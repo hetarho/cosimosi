@@ -238,8 +238,6 @@ export function SkySphere({
   // material must rebuild when they change — a mere color swap still just repaints the ramp (below).
   const count = stops.length
   const resolved: SkyEffect = resolveSkyEffect(effect)
-  const effectOpacity = opacity ?? resolved.opacity
-  const headroom = resolved.headroom
 
   // The weights are re-derived from their own VALUE key, so the array's identity moves only when a
   // weight actually moves. `stops` is rebuilt from every GetUniverse response, and keying the
@@ -250,28 +248,54 @@ export function SkySphere({
   const weightsKey = skyWeightsKey(normalizeSkyWeights(stops))
   const weights = useMemo(() => weightsKey.split(',').map(Number), [weightsKey])
 
-  const material = useMemo(() => {
-    return createSkyMaterial({
-      gradient,
-      time,
-      effect,
-      count,
-      weights,
-      opacity: effectOpacity,
-      headroom,
-    })
-  }, [gradient, time, effect, count, weights, effectOpacity, headroom])
+  // A sphere owns only the registered recipes it visits for this set of shader inputs. Colours
+  // are painted into the same texture, so changing only the colours keeps those materials valid.
+  const palette = useMemo(
+    () => ({
+      materials: new Map<SkyEffect, THREE.MeshBasicNodeMaterial>(),
+      build: (recipe: SkyEffect) =>
+        createSkyMaterial({
+          gradient,
+          time,
+          count,
+          weights,
+          effect: recipe.key,
+          opacity: opacity ?? recipe.opacity,
+          headroom: recipe.headroom,
+        }),
+    }),
+    [gradient, time, count, weights, opacity],
+  )
+  const material = useMemo(
+    () => palette.materials.get(resolved) ?? palette.build(resolved),
+    [palette, resolved],
+  )
+  // A render that suspends may never attach its material. Only a committed choice is retained.
+  useLayoutEffect(() => {
+    palette.materials.set(resolved, material)
+  }, [palette, resolved, material])
 
   // Repaint the ramp when the emotions change (no material rebuild). A LAYOUT effect, so the first
   // paint lands before R3F's first rendered frame rather than after it — a passive effect would let
   // one frame draw the unpainted (black) ramp.
   useLayoutEffect(() => updateEmotionGradientTexture(gradient, stops), [gradient, stops])
 
-  // Dispose each resource only when it is actually replaced (or on unmount) — the material is
-  // rebuilt on an effect switch, so its cleanup must NOT take the still-live geometry/gradient with it.
   useEffect(() => () => geometry.dispose(), [geometry])
   useEffect(() => () => gradient.dispose(), [gradient])
-  useEffect(() => () => material.dispose(), [material])
+  const activePalette = useRef<typeof palette | null>(null)
+  useEffect(() => {
+    activePalette.current = palette
+    return () => {
+      activePalette.current = null
+      // StrictMode reconnects the same owner before this microtask. A replaced palette or an
+      // unmounted sphere has no further use for its visited materials.
+      queueMicrotask(() => {
+        if (activePalette.current === palette) return
+        for (const visited of palette.materials.values()) visited.dispose()
+        palette.materials.clear()
+      })
+    }
+  }, [palette])
 
   const frozen = useRef(false)
   useFrame((_, delta) => {
