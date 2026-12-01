@@ -29,6 +29,8 @@ export const AdaptiveDprLayer = Noop
 // canvas host and a test reading that prop should see what ships.
 export const ADAPTIVE_DPR_FLOOR = 1
 export const createPrimitiveBodySource = () => ({ resolve: () => ({}) })
+export const withAwakenFlareLight = (primitive: ReturnType<typeof createPrimitiveBodySource>) =>
+  primitive
 export const DEFAULT_STAR_SHAPE = 'orb'
 export const createStarShapeBodySource = () => ({ resolve: () => ({}) })
 export const createCellStarBodySource = () => ({ resolve: () => ({}) })

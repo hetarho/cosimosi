@@ -148,5 +148,6 @@ export {
   type VisualBodyKind,
   type VisualBodyRequest,
   type VisualBodySource,
+  withAwakenFlareLight,
 } from './index.ts'
 export { UniverseCanvas, type UniverseCanvasProps } from './canvas/UniverseCanvas.native.tsx'

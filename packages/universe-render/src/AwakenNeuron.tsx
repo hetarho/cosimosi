@@ -4,6 +4,7 @@ import {
   FrameTick,
   InstancedNodeLayer,
   createPrimitiveBodySource,
+  withAwakenFlareLight,
   type CoordinateBufferRef,
 } from '@cosimosi/3d-renderer'
 import { VALUES } from '@cosimosi/config'
@@ -52,7 +53,10 @@ export function AwakenNeuron({
   reducedMotion = false,
 }: AwakenNeuronProps) {
   const bodySource = useMemo(
-    () => createPrimitiveBodySource({ [AWAKEN_BODY_ID]: { color: AWAKEN_PULSE_COLOR, radius: 1 } }),
+    () =>
+      withAwakenFlareLight(
+        createPrimitiveBodySource({ [AWAKEN_BODY_ID]: { color: AWAKEN_PULSE_COLOR, radius: 1 } }),
+      ),
     [],
   )
   const consume = useLatentConsumedStore((state) => state.consume)
