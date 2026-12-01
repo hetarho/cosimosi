@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { positionLocal, uniform } from 'three/tsl'
 import * as THREE from 'three/webgpu'
@@ -65,16 +65,6 @@ export function StarField({
   reducedMotion = false,
 }: StarFieldProps) {
   const ref = useRef<THREE.InstancedMesh | null>(null)
-  // A fresh mesh starts at full count with zero matrices — every mote stacked at the origin, which
-  // reads as an emptied field. Hide it until the matrix effect fills it, so a rebuild cannot paint
-  // one frame of that clump. A stable callback ref, so an unrelated re-render can't reset the count.
-  const attach = useCallback((mesh: THREE.InstancedMesh | null) => {
-    ref.current = mesh
-    if (mesh) {
-      mesh.count = 0
-      mesh.visible = false
-    }
-  }, [])
   const activeMote = resolveBackdropMote(mote)
   const activeField = resolveBackdropField(field)
   const moteCount = backdropMoteCount(activeField, count)
@@ -116,11 +106,10 @@ export function StarField({
     [activeField.scatter, moteCount, radius],
   )
 
-  // Write the instance matrices once per scatter. `form` and `material` are dependencies because
-  // either one rebuilds the mesh through `args`, and the attach ref holds the rebuilt one at count 0
-  // until this runs: without them, picking a mote that only changes the colour — or only the
-  // geometry — would leave the field blank behind an unchanged scatter.
-  useEffect(() => {
+  // R3F attaches each new mesh hidden. Publish it during layout, after reconstruction and before
+  // the first draw. Replaying the ref merely points to the same mesh and cannot hide it again.
+  // A form or material swap also reconstructs the mesh, even when the scatter stays the same.
+  useLayoutEffect(() => {
     const mesh = ref.current
     if (!mesh) return
     const dummy = new THREE.Object3D()
@@ -163,6 +152,11 @@ export function StarField({
   if (moteCount === 0) return null
 
   return (
-    <instancedMesh ref={attach} args={[form.geometry, material, moteCount]} frustumCulled={false} />
+    <instancedMesh
+      ref={ref}
+      args={[form.geometry, material, moteCount]}
+      visible={false}
+      frustumCulled={false}
+    />
   )
 }
