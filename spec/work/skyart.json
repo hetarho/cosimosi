@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "snapshotAt": "2026-12-01T19:47:22.089Z",
-  "sourceCommit": "164cb4eb96b27fa26a6cfbb795242bbb2d47f449",
+  "snapshotAt": "2026-12-01T19:53:14.375Z",
+  "sourceCommit": "ec63ec2d3783a4b84323621b9ef7f8d3474d7fc2",
   "group": {
     "id": "skyart",
     "branch": "gusta-session-self-improve-skyart-5e69d6a9",
@@ -42,12 +42,13 @@
       "T293",
       "T294",
       "T295",
-      "T296"
+      "T296",
+      "T297"
     ]
   },
   "summary": {
-    "total": 28,
-    "completed": 27,
+    "total": 29,
+    "completed": 28,
     "remaining": 1,
     "running": 1,
     "review": 0,
@@ -56,12 +57,12 @@
   },
   "tasks": [
     {
-      "id": "T292",
-      "title": "Separate active filament edges from their geometry buffer capacity",
+      "id": "T297",
+      "title": "Reuse visited sky materials within one live palette configuration",
       "dep": [
-        "T291"
+        "T288"
       ],
-      "status": "verifying"
+      "status": "preparing"
     }
   ],
   "attempts": [
@@ -1756,14 +1757,28 @@
       "contributors": [
         "objects"
       ],
-      "status": "verifying",
-      "reason": "The allocation design is effective and the steady output is intact. On both real backends 100 geometry/mesh allocations dropped to 8 and cumulative typed-array bytes dropped from 846384 to 42840. The first allocation remained 168 B; the resident 96-edge geometry grew from 16128 to 21504 B, and the old/new replacement peak rose from 32088 to 32256 B. All 28 settled PNGs, active channel/index prefixes, raycast behavior, disposal, and draw ranges matched the intended contract. The first submitted draw can nevertheless use colors from a previous edge count, including across a newly shared capacity class.",
+      "status": "integrated",
+      "reason": null,
       "createdAt": "2026-12-01T19:27:10.391Z",
       "startCommit": "4c1392539c9de3ae7380a1e37d3ef9656be2f123",
-      "submittedBase": "44bf7de7dec54357a34982ea46defd7806513b97",
-      "submissionId": "1465b3bb-2e0c-468a-8793-e9be7c08e57c",
-      "submittedAt": "2026-12-01T19:34:52.094Z",
+      "verifiedCommit": "be312da1f8614f504fa9ac6fbbcefd6e4dbfa830",
+      "submittedBase": "857a5f4cdf2b049bfd537dee45d8424154096758",
+      "submissionId": "25a9b1bb-0af9-4a44-ae28-c5338f401b9f",
+      "submittedAt": "2026-12-01T19:50:44.909Z",
       "risk": null,
+      "review": {
+        "id": "c21d8b8d-7643-4398-a0c8-21bd94e62996",
+        "owner": "sky",
+        "status": "approved",
+        "verdict": "approved",
+        "summary": "T292 approved. On the pinned be312da1 source I independently replayed the two real backend sweeps, including all color components, both endpoint positions, width and index count on the first draw after each of 256 combinations per backend. No stale 3↔4 generation drew. Both independent 100-step capacity runs matched all 28 original image and active-prefix controls, preserved picking, disposal, zero visibility and settled uploads. Geometry allocations fell from 100 to 8 and cumulative host attribute storage from 846,384 to 42,840 bytes. The 96-edge spare capacity costs 5,376 bytes and replacement overlap increased by 168 bytes. Fourteen focused regression tests and the submitted ARCH-47 checks pass. See T292/review-final-summary.json and review-final-generations-{webgpu,webgl2}/stress.json.",
+        "findings": [],
+        "commit": "be312da1f8614f504fa9ac6fbbcefd6e4dbfa830",
+        "baseCommit": "857a5f4cdf2b049bfd537dee45d8424154096758",
+        "submissionId": "25a9b1bb-0af9-4a44-ae28-c5338f401b9f",
+        "createdAt": "2026-12-01T19:50:45.971Z",
+        "finishedAt": "2026-12-01T19:52:22.069Z"
+      },
       "reviewHistory": [
         {
           "id": "eba779f8-cfb6-4d80-8dca-deba027f3828",
@@ -1790,13 +1805,13 @@
       "steps": [
         {
           "taskId": "T292",
-          "commit": "7df881edddcbe01d57cf6a88cb51a7699af6a020",
-          "at": "2026-12-01T19:34:52.077Z",
+          "commit": "be312da1f8614f504fa9ac6fbbcefd6e4dbfa830",
+          "at": "2026-12-01T19:50:44.896Z",
           "verification": [
             {
               "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
-              "startedAt": "2026-12-01T19:32:47.785Z",
-              "finishedAt": "2026-12-01T19:34:51.889Z"
+              "startedAt": "2026-12-01T19:47:03.648Z",
+              "finishedAt": "2026-12-01T19:50:44.730Z"
             }
           ]
         }
@@ -1804,8 +1819,8 @@
       "verification": [
         {
           "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
-          "startedAt": "2026-12-01T19:32:47.785Z",
-          "finishedAt": "2026-12-01T19:34:51.889Z"
+          "startedAt": "2026-12-01T19:47:03.648Z",
+          "finishedAt": "2026-12-01T19:50:44.730Z"
         }
       ]
     },
@@ -1829,6 +1844,9 @@
       "submittedBase": "a79f61c6406c635f36f2b963972bcbc513c44606",
       "submissionId": "a8135abb-13bc-490a-873a-a84ce9311549",
       "submittedAt": "2026-12-01T19:45:35.073Z",
+      "integratedCommit": "857a5f4cdf2b049bfd537dee45d8424154096758",
+      "integratedAt": "2026-12-01T19:49:28.263Z",
+      "cleanedAt": "2026-12-01T19:52:06.987Z",
       "risk": null,
       "review": {
         "id": "b1878219-7afa-4b3f-b800-dd2b687d1f78",
@@ -1862,6 +1880,13 @@
           "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
           "startedAt": "2026-12-01T19:42:46.067Z",
           "finishedAt": "2026-12-01T19:45:34.833Z"
+        }
+      ],
+      "integrationVerification": [
+        {
+          "command": "pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected",
+          "startedAt": "2026-12-01T19:47:33.624Z",
+          "finishedAt": "2026-12-01T19:49:27.832Z"
         }
       ]
     },
@@ -1930,6 +1955,22 @@
           "finishedAt": "2026-12-01T19:46:06.715Z"
         }
       ]
+    },
+    {
+      "id": "395602e7-23ce-4278-a171-d6bc52f4ccc2",
+      "group": "skyart",
+      "taskId": "T297",
+      "tasks": [
+        "T297"
+      ],
+      "lane": null,
+      "owner": "sky",
+      "contributors": [
+        "sky"
+      ],
+      "status": "preparing",
+      "createdAt": "2026-12-01T19:53:05.357Z",
+      "startCommit": "ec63ec2d3783a4b84323621b9ef7f8d3474d7fc2"
     }
   ],
   "history": [
@@ -8802,6 +8843,234 @@
       "group": "skyart",
       "attemptId": "40dce241-52ae-4b22-b76f-337ef355e372",
       "taskId": "T295",
+      "previousStatus": "approved",
+      "status": "integrating",
+      "changes": {
+        "status": "integrating"
+      }
+    },
+    {
+      "sequence": 340,
+      "at": "2026-12-01T19:49:27.988Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "40dce241-52ae-4b22-b76f-337ef355e372",
+      "taskId": "T295",
+      "previousStatus": "integrating",
+      "status": "integrating",
+      "changes": {
+        "integrationVerification": [
+          {
+            "command": "pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected",
+            "startedAt": "2026-12-01T19:47:33.624Z",
+            "finishedAt": "2026-12-01T19:49:27.832Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 341,
+      "at": "2026-12-01T19:49:28.263Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "40dce241-52ae-4b22-b76f-337ef355e372",
+      "taskId": "T295",
+      "previousStatus": "integrating",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "integratedCommit": "857a5f4cdf2b049bfd537dee45d8424154096758",
+        "integratedAt": "2026-12-01T19:49:28.263Z"
+      }
+    },
+    {
+      "sequence": 342,
+      "at": "2026-12-01T19:50:44.909Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "2ea37abb-1f04-461e-b0aa-ea1bafd2d262",
+      "taskId": "T292",
+      "previousStatus": "verifying",
+      "status": "ready",
+      "changes": {
+        "status": "ready",
+        "reason": null,
+        "submittedBase": "857a5f4cdf2b049bfd537dee45d8424154096758",
+        "submissionId": "25a9b1bb-0af9-4a44-ae28-c5338f401b9f",
+        "submittedAt": "2026-12-01T19:50:44.909Z",
+        "steps": [
+          {
+            "taskId": "T292",
+            "commit": "be312da1f8614f504fa9ac6fbbcefd6e4dbfa830",
+            "at": "2026-12-01T19:50:44.896Z",
+            "verification": [
+              {
+                "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+                "startedAt": "2026-12-01T19:47:03.648Z",
+                "finishedAt": "2026-12-01T19:50:44.730Z"
+              }
+            ]
+          }
+        ],
+        "verification": [
+          {
+            "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+            "startedAt": "2026-12-01T19:47:03.648Z",
+            "finishedAt": "2026-12-01T19:50:44.730Z"
+          }
+        ],
+        "verifiedCommit": "be312da1f8614f504fa9ac6fbbcefd6e4dbfa830"
+      }
+    },
+    {
+      "sequence": 343,
+      "at": "2026-12-01T19:50:45.972Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "2ea37abb-1f04-461e-b0aa-ea1bafd2d262",
+      "taskId": "T292",
+      "previousStatus": "ready",
+      "status": "reviewing",
+      "changes": {
+        "status": "reviewing",
+        "review": {
+          "id": "c21d8b8d-7643-4398-a0c8-21bd94e62996",
+          "owner": "sky",
+          "status": "reviewing",
+          "commit": "be312da1f8614f504fa9ac6fbbcefd6e4dbfa830",
+          "baseCommit": "857a5f4cdf2b049bfd537dee45d8424154096758",
+          "submissionId": "25a9b1bb-0af9-4a44-ae28-c5338f401b9f",
+          "createdAt": "2026-12-01T19:50:45.971Z"
+        }
+      }
+    },
+    {
+      "sequence": 344,
+      "at": "2026-12-01T19:51:43.678Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "40dce241-52ae-4b22-b76f-337ef355e372",
+      "taskId": "T295",
+      "previousStatus": "integrated",
+      "status": "cleaning",
+      "changes": {
+        "status": "cleaning"
+      }
+    },
+    {
+      "sequence": 345,
+      "at": "2026-12-01T19:52:06.987Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "40dce241-52ae-4b22-b76f-337ef355e372",
+      "taskId": "T295",
+      "previousStatus": "cleaning",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "cleanedAt": "2026-12-01T19:52:06.987Z"
+      }
+    },
+    {
+      "sequence": 346,
+      "at": "2026-12-01T19:52:22.069Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "2ea37abb-1f04-461e-b0aa-ea1bafd2d262",
+      "taskId": "T292",
+      "previousStatus": "reviewing",
+      "status": "approved",
+      "changes": {
+        "status": "approved",
+        "review": {
+          "id": "c21d8b8d-7643-4398-a0c8-21bd94e62996",
+          "owner": "sky",
+          "status": "approved",
+          "verdict": "approved",
+          "summary": "T292 approved. On the pinned be312da1 source I independently replayed the two real backend sweeps, including all color components, both endpoint positions, width and index count on the first draw after each of 256 combinations per backend. No stale 3↔4 generation drew. Both independent 100-step capacity runs matched all 28 original image and active-prefix controls, preserved picking, disposal, zero visibility and settled uploads. Geometry allocations fell from 100 to 8 and cumulative host attribute storage from 846,384 to 42,840 bytes. The 96-edge spare capacity costs 5,376 bytes and replacement overlap increased by 168 bytes. Fourteen focused regression tests and the submitted ARCH-47 checks pass. See T292/review-final-summary.json and review-final-generations-{webgpu,webgl2}/stress.json.",
+          "findings": [],
+          "commit": "be312da1f8614f504fa9ac6fbbcefd6e4dbfa830",
+          "baseCommit": "857a5f4cdf2b049bfd537dee45d8424154096758",
+          "submissionId": "25a9b1bb-0af9-4a44-ae28-c5338f401b9f",
+          "createdAt": "2026-12-01T19:50:45.971Z",
+          "finishedAt": "2026-12-01T19:52:22.069Z"
+        }
+      }
+    },
+    {
+      "sequence": 347,
+      "at": "2026-12-01T19:53:05.032Z",
+      "type": "group",
+      "group": "skyart",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "taskScope": [
+          "T268",
+          "T269",
+          "T270",
+          "T271",
+          "T272",
+          "T273",
+          "T275",
+          "T276",
+          "T277",
+          "T278",
+          "T279",
+          "T280",
+          "T281",
+          "T282",
+          "T283",
+          "T284",
+          "T285",
+          "T286",
+          "T287",
+          "T288",
+          "T289",
+          "T290",
+          "T291",
+          "T292",
+          "T293",
+          "T294",
+          "T295",
+          "T296",
+          "T297"
+        ]
+      }
+    },
+    {
+      "sequence": 348,
+      "at": "2026-12-01T19:53:05.357Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "395602e7-23ce-4278-a171-d6bc52f4ccc2",
+      "taskId": "T297",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "395602e7-23ce-4278-a171-d6bc52f4ccc2",
+        "group": "skyart",
+        "taskId": "T297",
+        "tasks": [
+          "T297"
+        ],
+        "lane": null,
+        "owner": "sky",
+        "contributors": [
+          "sky"
+        ],
+        "status": "preparing",
+        "createdAt": "2026-12-01T19:53:05.357Z",
+        "startCommit": "ec63ec2d3783a4b84323621b9ef7f8d3474d7fc2"
+      }
+    },
+    {
+      "sequence": 349,
+      "at": "2026-12-01T19:53:12.793Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "2ea37abb-1f04-461e-b0aa-ea1bafd2d262",
+      "taskId": "T292",
       "previousStatus": "approved",
       "status": "integrating",
       "changes": {

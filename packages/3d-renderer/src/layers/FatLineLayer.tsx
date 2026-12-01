@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useState } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three/webgpu'
 
@@ -9,6 +9,7 @@ import {
   buildFilamentFrame,
 } from '../assets/bodies/filament-body.ts'
 import { disposeBodyResources, useOwnedBodyResource } from './body-resources.ts'
+import { instanceAttributeCapacity } from './instance-attributes.ts'
 import type { CoordinateBufferRef } from './InstancedNodeLayer.tsx'
 import {
   createInstanceFrameKey,
@@ -61,7 +62,8 @@ export function FatLineLayer({
   colors,
 }: FatLineLayerProps) {
   const [material, replaceMaterial] = useOwnedBodyResource(disposeMaterial)
-  const capacity = Math.max(1, count)
+  // Grow and shrink in the same powers of two as the node channels. Only the active prefix draws.
+  const capacity = instanceAttributeCapacity(count)
 
   const geometry = useMemo(() => {
     const ribbon = new THREE.BufferGeometry()
@@ -127,8 +129,9 @@ export function FatLineLayer({
   useEffect(() => () => geometry.dispose(), [geometry])
 
   // Per-edge colors ride the geometry, uploaded whenever the color channel changes — not per
-  // frame (the read model / universe time changes rarely). All four verts of an edge share it.
-  useEffect(() => {
+  // frame (the read model / universe time changes rarely). Commit colours before the next draw
+  // can use its new edge count, even when that draw reuses the existing geometry.
+  useLayoutEffect(() => {
     const attribute = geometry.getAttribute(FILAMENT_VERTEX_COLOR) as THREE.BufferAttribute
     const target = attribute.array as Float32Array
     const edges = Math.min(capacity, Math.floor(colors.length / 3))
@@ -180,6 +183,7 @@ export function FatLineLayer({
     const edges = buffer ? Math.min(count, capacity) : 0
     if (edges <= 0) {
       // Hide rather than draw a 0-vertex range — a 0-count geometry trips the WebGPU backend.
+      if (geometry.drawRange.count !== 0) geometry.setDrawRange(0, 0)
       mesh.visible = false
       resetInstanceFrame(lastFrame)
       return
