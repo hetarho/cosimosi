@@ -91,28 +91,34 @@ export function ColorField({
     mat.depthWrite = false
     mat.depthTest = false
     const tint = attributeVec3Node(FIELD_INSTANCE_TINT).toVarying('vFieldTint')
-    // Reconstruct the old sphere-facing profile on a flat, centered disc: this preserves the soft
-    // falloff while avoiding the perspective offset between a sphere's bright front surface and
-    // its world-space origin. The amplitude is the additive weight (AdditiveBlending premultiplies
-    // src by this alpha, so contributions sum).
+    // The centred, view-facing disc reconstructs a spherical chord through the gas. Its
+    // midpoint projects onto the memory at any camera angle.
     const centered = uv().sub(float(0.5)).mul(float(2))
     const radiusSquared = dot(centered, centered)
     const facing = sqrt(clamp(float(1).sub(radiusSquared), float(0), float(1)))
-    const edgeFeather = facing.smoothstep(float(0.35), float(0.95)).pow(float(3))
-    // Integrate a continuous world-space density along the view ray through the same radius.
-    // Density controls scattering inside the original falloff; contributor colour and size are inputs.
     const worldRadius = attributeFloatNode(FIELD_INSTANCE_RADIUS).toVarying('vFieldRadius')
     const ray = normalize(cameraPosition.sub(positionWorld))
     const halfChord = facing.mul(worldRadius)
-    const start = positionWorld.sub(ray.mul(halfChord)).mul(0.12)
-    const scattering = volumeScattering(start, ray, halfChord.mul(0.24))
-    const density = scattering.div(scattering.add(0.8)).mul(1.6)
+    const gasScale = 0.29
+    const start = positionWorld.sub(ray.mul(halfChord)).mul(gasScale)
+    const scattering = volumeScattering(start, ray, halfChord.mul(2 * gasScale))
+    // Light gathers along the folds of the gas column. Denser gas keeps a wider wash
+    // between them, so the folds dissolve into the surrounding cloud.
+    const fold = scattering.sub(0.98).abs().smoothstep(0.08, 0.62).oneMinus()
+    const cloud = scattering.smoothstep(0.45, 1.56)
+    const envelope = fold.mul(0.49).add(cloud.mul(0.38)).add(0.13)
+    // The envelope is at most one. Blending it in away from the centre leaves the
+    // radial peak on the memory while the outer gas varies with the world-space column.
+    const outerWeight = radiusSquared.smoothstep(0.006, 0.28)
+    const gas = float(1).sub(outerWeight.mul(envelope.oneMinus()))
+    // Fade before the inscribed edge of the lower-resolution disc becomes visible.
+    const feather = facing.smoothstep(0.32, 0.7)
     mat.colorNode = tint
     mat.opacityNode = facing
       .pow(float(falloffExponent))
-      .mul(edgeFeather)
-      .mul(density)
-      .mul(float(baseIntensity))
+      .mul(gas)
+      .mul(feather)
+      .mul(baseIntensity * 0.74)
     return mat
   }, [falloffExponent, baseIntensity])
 

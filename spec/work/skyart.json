@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "snapshotAt": "2026-12-01T18:07:18.091Z",
-  "sourceCommit": "b8a80a918c794cc94594e0732c443750e5a5c9c2",
+  "snapshotAt": "2026-12-01T18:10:41.533Z",
+  "sourceCommit": "b14e17161a87dfea5aa51d9b1e503cbc3ebeac4d",
   "group": {
     "id": "skyart",
     "branch": "gusta-session-self-improve-skyart-5e69d6a9",
@@ -37,20 +37,14 @@
   },
   "summary": {
     "total": 18,
-    "completed": 16,
-    "remaining": 2,
-    "running": 2,
+    "completed": 17,
+    "remaining": 1,
+    "running": 1,
     "review": 0,
     "blocked": 0,
     "unassigned": 0
   },
   "tasks": [
-    {
-      "id": "T285",
-      "title": "Feather the colour nebula around each memory",
-      "dep": [],
-      "status": "verifying"
-    },
     {
       "id": "T286",
       "title": "Give the awaken flare a concentrated white-gold core",
@@ -975,6 +969,7 @@
       "submittedAt": "2026-12-01T18:02:10.809Z",
       "integratedCommit": "b8a80a918c794cc94594e0732c443750e5a5c9c2",
       "integratedAt": "2026-12-01T18:06:46.972Z",
+      "cleanedAt": "2026-12-01T18:08:08.462Z",
       "risk": null,
       "review": {
         "id": "e6034e56-6a56-4c96-bf7c-fec8531d7aae",
@@ -1038,6 +1033,9 @@
       "submittedBase": "7d2e59b8399fd1812bbcafb68825826945317af7",
       "submissionId": "924f8f46-d883-451f-8d7a-2d97ad6407bb",
       "submittedAt": "2026-12-01T18:05:46.678Z",
+      "integratedCommit": "b14e17161a87dfea5aa51d9b1e503cbc3ebeac4d",
+      "integratedAt": "2026-12-01T18:09:07.077Z",
+      "cleanedAt": "2026-12-01T18:09:56.883Z",
       "risk": null,
       "review": {
         "id": "6b002b45-4c1b-4a82-9238-8e9352214c67",
@@ -1108,6 +1106,13 @@
           "startedAt": "2026-12-01T18:02:19.894Z",
           "finishedAt": "2026-12-01T18:05:46.480Z"
         }
+      ],
+      "integrationVerification": [
+        {
+          "command": "pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected",
+          "startedAt": "2026-12-01T18:07:34.193Z",
+          "finishedAt": "2026-12-01T18:09:06.718Z"
+        }
       ]
     },
     {
@@ -1122,9 +1127,49 @@
       "contributors": [
         "objects"
       ],
-      "status": "verifying",
+      "status": "integrated",
+      "reason": null,
       "createdAt": "2026-12-01T17:48:01.660Z",
-      "startCommit": "35a22b3d14a0f0fb268aeed2c9e0131a2e563464"
+      "startCommit": "35a22b3d14a0f0fb268aeed2c9e0131a2e563464",
+      "verifiedCommit": "d4a68293bdf7de0b6321d522f517da0520d3d5d0",
+      "submittedBase": "b8a80a918c794cc94594e0732c443750e5a5c9c2",
+      "submissionId": "6c67e4a2-5c64-4d82-8110-ff691e323350",
+      "submittedAt": "2026-12-01T18:08:00.536Z",
+      "risk": null,
+      "review": {
+        "id": "e256f8ba-549d-476a-b3b9-f6afeb2e3670",
+        "owner": "sky",
+        "status": "approved",
+        "verdict": "approved",
+        "summary": "T285 d4a68293 meets the material, visual and verification acceptance checks. Its centre is exactly the disc origin because the bounded density envelope can only attenuate toward the perimeter. The existing colour, strength radius, cap, additive order, depth state and cleanup remain intact. I checked the public four-memory and thirteen-mood frames, all 24 actual backend PNG pairs (max 1/255 difference), the 26 peak measurements (max 0.6173 px), zero contribution and exact summed overlap. I independently recompiled the current source on WebGPU and WebGL2: both generated fragment shaders are byte-identical to the photographed source and each uses the original five depth samples. On both the old and current source I instrumented the actual vertex binding capacity during 1↔3 changes: 474 disc draws per source all had adequate tint and radius slots. The first diagnostic warning remains documented and unreproduced; the unchanged ownership code and matched direct binding checks establish no release-blocking material regression. ARCH-47 passed. Integrated, batch and physical-device checks remain with the coordinator.",
+        "findings": [],
+        "commit": "d4a68293bdf7de0b6321d522f517da0520d3d5d0",
+        "baseCommit": "b8a80a918c794cc94594e0732c443750e5a5c9c2",
+        "submissionId": "6c67e4a2-5c64-4d82-8110-ff691e323350",
+        "createdAt": "2026-12-01T18:08:03.148Z",
+        "finishedAt": "2026-12-01T18:10:29.895Z"
+      },
+      "steps": [
+        {
+          "taskId": "T285",
+          "commit": "d4a68293bdf7de0b6321d522f517da0520d3d5d0",
+          "at": "2026-12-01T18:08:00.508Z",
+          "verification": [
+            {
+              "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+              "startedAt": "2026-12-01T18:06:09.665Z",
+              "finishedAt": "2026-12-01T18:08:00.194Z"
+            }
+          ]
+        }
+      ],
+      "verification": [
+        {
+          "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+          "startedAt": "2026-12-01T18:06:09.665Z",
+          "finishedAt": "2026-12-01T18:08:00.194Z"
+        }
+      ]
     },
     {
       "id": "f166d5c7-d411-487e-be2b-d7a6f720c569",
@@ -5222,6 +5267,195 @@
       "group": "skyart",
       "attemptId": "05a928c1-e4a0-407d-80e3-b60503cbc4ae",
       "taskId": "T282",
+      "previousStatus": "approved",
+      "status": "integrating",
+      "changes": {
+        "status": "integrating"
+      }
+    },
+    {
+      "sequence": 201,
+      "at": "2026-12-01T18:07:36.907Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "42ede1e0-a695-4417-8e5b-cd9a57901fa3",
+      "taskId": "T283",
+      "previousStatus": "integrated",
+      "status": "cleaning",
+      "changes": {
+        "status": "cleaning"
+      }
+    },
+    {
+      "sequence": 202,
+      "at": "2026-12-01T18:08:00.536Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "5e825158-8f25-425d-83d6-d7255189cad1",
+      "taskId": "T285",
+      "previousStatus": "verifying",
+      "status": "ready",
+      "changes": {
+        "status": "ready",
+        "reason": null,
+        "verifiedCommit": "d4a68293bdf7de0b6321d522f517da0520d3d5d0",
+        "submittedBase": "b8a80a918c794cc94594e0732c443750e5a5c9c2",
+        "submissionId": "6c67e4a2-5c64-4d82-8110-ff691e323350",
+        "submittedAt": "2026-12-01T18:08:00.536Z",
+        "risk": null,
+        "steps": [
+          {
+            "taskId": "T285",
+            "commit": "d4a68293bdf7de0b6321d522f517da0520d3d5d0",
+            "at": "2026-12-01T18:08:00.508Z",
+            "verification": [
+              {
+                "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+                "startedAt": "2026-12-01T18:06:09.665Z",
+                "finishedAt": "2026-12-01T18:08:00.194Z"
+              }
+            ]
+          }
+        ],
+        "verification": [
+          {
+            "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+            "startedAt": "2026-12-01T18:06:09.665Z",
+            "finishedAt": "2026-12-01T18:08:00.194Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 203,
+      "at": "2026-12-01T18:08:03.148Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "5e825158-8f25-425d-83d6-d7255189cad1",
+      "taskId": "T285",
+      "previousStatus": "ready",
+      "status": "reviewing",
+      "changes": {
+        "status": "reviewing",
+        "review": {
+          "id": "e256f8ba-549d-476a-b3b9-f6afeb2e3670",
+          "owner": "sky",
+          "status": "reviewing",
+          "commit": "d4a68293bdf7de0b6321d522f517da0520d3d5d0",
+          "baseCommit": "b8a80a918c794cc94594e0732c443750e5a5c9c2",
+          "submissionId": "6c67e4a2-5c64-4d82-8110-ff691e323350",
+          "createdAt": "2026-12-01T18:08:03.148Z"
+        }
+      }
+    },
+    {
+      "sequence": 204,
+      "at": "2026-12-01T18:08:08.462Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "42ede1e0-a695-4417-8e5b-cd9a57901fa3",
+      "taskId": "T283",
+      "previousStatus": "cleaning",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "cleanedAt": "2026-12-01T18:08:08.462Z"
+      }
+    },
+    {
+      "sequence": 205,
+      "at": "2026-12-01T18:09:06.868Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "05a928c1-e4a0-407d-80e3-b60503cbc4ae",
+      "taskId": "T282",
+      "previousStatus": "integrating",
+      "status": "integrating",
+      "changes": {
+        "integrationVerification": [
+          {
+            "command": "pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected",
+            "startedAt": "2026-12-01T18:07:34.193Z",
+            "finishedAt": "2026-12-01T18:09:06.718Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 206,
+      "at": "2026-12-01T18:09:07.077Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "05a928c1-e4a0-407d-80e3-b60503cbc4ae",
+      "taskId": "T282",
+      "previousStatus": "integrating",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "integratedCommit": "b14e17161a87dfea5aa51d9b1e503cbc3ebeac4d",
+        "integratedAt": "2026-12-01T18:09:07.077Z"
+      }
+    },
+    {
+      "sequence": 207,
+      "at": "2026-12-01T18:09:23.459Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "05a928c1-e4a0-407d-80e3-b60503cbc4ae",
+      "taskId": "T282",
+      "previousStatus": "integrated",
+      "status": "cleaning",
+      "changes": {
+        "status": "cleaning"
+      }
+    },
+    {
+      "sequence": 208,
+      "at": "2026-12-01T18:09:56.883Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "05a928c1-e4a0-407d-80e3-b60503cbc4ae",
+      "taskId": "T282",
+      "previousStatus": "cleaning",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "cleanedAt": "2026-12-01T18:09:56.883Z"
+      }
+    },
+    {
+      "sequence": 209,
+      "at": "2026-12-01T18:10:29.895Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "5e825158-8f25-425d-83d6-d7255189cad1",
+      "taskId": "T285",
+      "previousStatus": "reviewing",
+      "status": "approved",
+      "changes": {
+        "status": "approved",
+        "review": {
+          "id": "e256f8ba-549d-476a-b3b9-f6afeb2e3670",
+          "owner": "sky",
+          "status": "approved",
+          "verdict": "approved",
+          "summary": "T285 d4a68293 meets the material, visual and verification acceptance checks. Its centre is exactly the disc origin because the bounded density envelope can only attenuate toward the perimeter. The existing colour, strength radius, cap, additive order, depth state and cleanup remain intact. I checked the public four-memory and thirteen-mood frames, all 24 actual backend PNG pairs (max 1/255 difference), the 26 peak measurements (max 0.6173 px), zero contribution and exact summed overlap. I independently recompiled the current source on WebGPU and WebGL2: both generated fragment shaders are byte-identical to the photographed source and each uses the original five depth samples. On both the old and current source I instrumented the actual vertex binding capacity during 1↔3 changes: 474 disc draws per source all had adequate tint and radius slots. The first diagnostic warning remains documented and unreproduced; the unchanged ownership code and matched direct binding checks establish no release-blocking material regression. ARCH-47 passed. Integrated, batch and physical-device checks remain with the coordinator.",
+          "findings": [],
+          "commit": "d4a68293bdf7de0b6321d522f517da0520d3d5d0",
+          "baseCommit": "b8a80a918c794cc94594e0732c443750e5a5c9c2",
+          "submissionId": "6c67e4a2-5c64-4d82-8110-ff691e323350",
+          "createdAt": "2026-12-01T18:08:03.148Z",
+          "finishedAt": "2026-12-01T18:10:29.895Z"
+        }
+      }
+    },
+    {
+      "sequence": 210,
+      "at": "2026-12-01T18:10:40.587Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "5e825158-8f25-425d-83d6-d7255189cad1",
+      "taskId": "T285",
       "previousStatus": "approved",
       "status": "integrating",
       "changes": {
