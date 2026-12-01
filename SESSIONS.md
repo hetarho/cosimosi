@@ -91,6 +91,7 @@
 - 261103 decided T203 T207: R4 refuses a byte-identical `pages/me/model/tabs.ts` in both apps, so the `/me` tab list gets ONE owner instead → `ME_TABS` in `packages/auth` (moves to `packages/account` with T207), both pages import it (alt: keep identical copies | differ the files to evade R4) ← one tab list is the point of the finding, and R4 forbids the copy
 - 261103 parked T198: both stacks' production `.env` need `DATABASE_URL=…?default_query_exec_mode=cache_describe` (session pooler 5432, DEPLOY.md §3) — an operator change on the VPS outside the repository
 - 261201 decided review/universe-art-261202: Owner delegated a five-hour universe art pass. Adopt F1–F5 and earlier landing F18 as T268–273, limited to renderer parameters, deterministic distributions and matching posters. Visual evidence at fixed palettes/poses, independent review and ARCH-47 checks are required.
+- 261201 decided review/universe-art-261202: Rendered comparison adopted F6–F11: visible prismatic rays, continuous lightfall, single ocular corona, reliable populated field selection, pinprick light and First Light relief. Keep Existing counts, geometry budgets and mood channels. Pinned production bench reproduced the Empty selection defect.
 
 ## log
 - 261201 gusta-create-task ARCH r7 → T274 (ARCH-3 support keys: no code impact)
