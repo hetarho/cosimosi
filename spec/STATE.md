@@ -15,7 +15,7 @@
 ## ssot
 | id | rev | tasked | pending | [?] |
 | ------ | --- | ------ | ------- | --- |
-| ARCH | 6 | 6 | - | 0 |
+| ARCH | 7 | 6 | ARCH-3✎ ARCH-47✎ | 0 |
 | PROD | 2 | 2 | - | 0 |
 | INV | 1 | 1 | - | 0 |
 | SCI | 1 | 1 | - | 0 |
@@ -83,4 +83,5 @@
 | local8h | 2 | 43 | 43 | 0 | 0 | 0 | 0 | 2026-11-08T22:06:48.859Z | [history](work/local8h.json) |
 
 ## next
+- gusta-create-task ARCH
 - inspect work board for remaining tasks
