@@ -107,6 +107,7 @@
 | T295 | Preserve the pinned home pose through early detail dismissal | ARCH | - | todo |
 | T296 | Clarify the existing architecture worktree preparation history | ARCH | - | todo |
 | T297 | Reuse visited sky materials within one live palette configuration | ARCH | T288 | todo |
+| T298 | Settle graphics initialization failures without a second rejection | ARCH | T289 | todo |
 
 ## work
 | id | workers | total | done | remaining | running | review | blocked | updated | history |
@@ -117,3 +118,4 @@
 - gusta-implement-task T269 T270
 - gusta-implement-task T268
 - gusta-implement-task T287
+- gusta-implement-task T298
