@@ -1,6 +1,6 @@
 # @cosimosi/web
 
-React 19 + Vite web shell for the clean platform.
+React 19 + Vite web app, laid out in Feature-Sliced Design.
 
 ## Commands
 
@@ -13,5 +13,4 @@ React 19 + Vite web shell for the clean platform.
 | `pnpm --filter @cosimosi/web build`                 | Typecheck and build the Vite app                          |
 | `pnpm --filter @cosimosi/web lint:boundaries:probe` | Verify that a deliberate forbidden FSD layer import fails |
 
-The web FSD boundary is intentionally active before feature slices exist. The current app shell is small, and later
-slices inherit the same one-way layer rule as they appear.
+Layer, slice and segment rules: ARCH-21–30 in [spec/ssot/ARCH.md](../../spec/ssot/ARCH.md).

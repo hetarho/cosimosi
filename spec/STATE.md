@@ -86,7 +86,6 @@
 | T275 | Show the prismatic burst as an off-axis fan of rays | ARCH | - | todo |
 | T276 | Break Lightfall into continuous tapered shafts | ARCH | - | todo |
 | T277 | Resolve each Evil Eye as a dark pupil, combed iris and broken corona | ARCH | - | todo |
-| T274 | The task tier runs its conditional gates from the diff and the hook only formats | ARCH | - | todo |
 | T278 | Restore the selected sky field when leaving Empty | ARCH | - | todo |
 | T279 | Give the default distant pinpricks a luminous optical core | ARCH | T278 | todo |
 | T280 | Show a photosphere beneath the light of First Light | ARCH | - | todo |
@@ -100,5 +99,5 @@
 | local8h | 2 | 43 | 43 | 0 | 0 | 0 | 0 | 2026-11-08T22:06:48.859Z | [history](work/local8h.json) |
 
 ## next
+- gusta-implement-task T269 T270
 - gusta-implement-task T268
-- gusta-implement-task T274

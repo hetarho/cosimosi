@@ -54,7 +54,26 @@ function fixture(linked = false, withGit = true) {
   mkdirSync(ordinary)
   ordinary = realpathSync(ordinary)
   mkdirSync(records)
-  put(ordinary, 'package.json', JSON.stringify({ name: 'fixture-root', private: true }))
+  put(
+    ordinary,
+    'package.json',
+    JSON.stringify({
+      name: 'fixture-root',
+      private: true,
+      scripts: {
+        'check:api': 'node gate.cjs check:api',
+        'test:guards': 'node gate.cjs test:guards',
+      },
+    }),
+  )
+  put(
+    ordinary,
+    'gate.cjs',
+    `const fs = require('node:fs'); const path = require('node:path');
+const gate = process.argv[2];
+fs.appendFileSync(path.join(process.env.COSIMOSI_AFFECTED_RECORDS, 'gates.jsonl'), JSON.stringify({gate}) + '\\n');
+if (process.env.COSIMOSI_GATE_FAIL === gate) process.exit(3);\n`,
+  )
   put(ordinary, 'pnpm-workspace.yaml', "packages:\n  - 'packages/*'\n")
   for (const file of ['check-affected.mjs', 'lib.mjs']) {
     mkdirSync(join(ordinary, 'scripts'), { recursive: true })
@@ -110,6 +129,17 @@ fs.appendFileSync(path.join(process.env.COSIMOSI_AFFECTED_RECORDS, name.replaceA
     '.node-version',
     'unknown.ts',
     'scripts/check-unknown.mjs',
+    'eslint.config.packages.mjs',
+    'packages/app/eslint.config.js',
+    'packages/app/.eslintrc.js',
+    'packages/app/.oxlintrc.json',
+    'packages/app/steiger.config.js',
+    '.claude/skills/example/SKILL.md',
+    '.claude/settings.json',
+    '.codex/skills/example/SKILL.md',
+    '.gusta-lock.json',
+    'skills-lock.json',
+    'spec/SETTINGS.md',
   ])
     put(ordinary, file, file === '.npmrc' ? '\n' : 'fixture\n')
   let base
@@ -380,6 +410,95 @@ test('known non-workspace changes and untracked-only changes explicitly select n
   assert.deepEqual(outside.records, [])
 })
 
+test('agent skills, skill locks and SETTINGS are documentation that selects no package check or gate', () => {
+  const workspace = fixture(true)
+  const paths = [
+    '.claude/skills/example/SKILL.md',
+    '.codex/skills/example/SKILL.md',
+    '.gusta-lock.json',
+    'skills-lock.json',
+    'spec/SETTINGS.md',
+  ]
+  for (const path of paths) put(workspace.root, path, 'changed\n')
+  const result = invoke(workspace, ['test', '--base', workspace.base])
+  assertExecutions(result, workspace, [], 'test')
+  assert.equal(result.report.reason, 'known-non-workspace-only')
+  assert.deepEqual(
+    result.report.outsideWorkspace,
+    paths.map((path) => ({ path, kind: 'documentation' })),
+  )
+  assert.deepEqual(result.report.gates, [])
+  for (const path of paths) git(workspace.root, 'restore', path)
+  put(workspace.root, '.claude/settings.json', 'changed\n')
+  const settings = invoke(workspace, ['list', '--base', workspace.base])
+  assert.equal(settings.status, 0, settings.stderr)
+  assert.equal(settings.report.reason, 'shared-or-unknown-input')
+})
+
+const bothGates = ['check:api', 'test:guards']
+
+test('gates select check:api, test:guards, both or none from the changed paths', (t) => {
+  const workspace = fixture(true)
+  for (const [paths, expected] of [
+    [['apps/api/main.go'], ['check:api']],
+    [['proto/fixture.proto'], ['check:api']],
+    [['scripts/lint-public-copy.mjs'], ['test:guards']],
+    [['packages/app/eslint.config.js'], ['test:guards']],
+    [['packages/app/.eslintrc.js'], ['test:guards']],
+    [['packages/app/.oxlintrc.json'], ['test:guards']],
+    [['packages/app/steiger.config.js'], ['test:guards']],
+    [['apps/api/main.go', 'scripts/lint-public-copy.mjs'], bothGates],
+    [['package.json'], bothGates],
+    [['eslint.config.packages.mjs'], bothGates],
+    [['unknown.ts'], bothGates],
+    [['README.md', 'spec/ssot/ARCH.md'], []],
+    [[`packages/a/src/${portableFile}`], []],
+    [['spec/values.yaml', 'packages/ui/src/tokens.ts'], []],
+  ]) {
+    for (const path of paths) {
+      const source = readFileSync(join(workspace.root, path), 'utf8')
+      put(
+        workspace.root,
+        path,
+        path === 'package.json'
+          ? JSON.stringify({ ...JSON.parse(source), description: 'changed' })
+          : `${source}\n`,
+      )
+    }
+    const result = invoke(workspace, ['gates', '--base', workspace.base, '--list'])
+    t.diagnostic(JSON.stringify({ paths, gates: result.report?.gates }))
+    assert.equal(result.status, 0, result.stderr)
+    assert.deepEqual(result.report.gates, expected)
+    assert.deepEqual(result.records, [])
+    for (const path of paths) git(workspace.root, 'restore', path)
+  }
+})
+
+test('gates run the selected root scripts in order and stop at the first failure', () => {
+  const workspace = fixture(true)
+  const none = invoke(workspace, ['gates', '--base', workspace.base])
+  assert.equal(none.status, 0, none.stderr)
+  assert.deepEqual(none.report.gates, [])
+  assert.deepEqual(none.records, [])
+  put(workspace.root, 'README.md', 'changed\n')
+  const docs = invoke(workspace, ['gates', '--base', workspace.base])
+  assert.equal(docs.status, 0, docs.stderr)
+  assert.deepEqual(docs.records, [])
+  put(workspace.root, 'apps/api/main.go', 'changed\n')
+  put(workspace.root, 'scripts/lint-public-copy.mjs', 'changed\n')
+  const both = invoke(workspace, ['gates'], { GUSTA_DIFF_BASE: workspace.base })
+  assert.equal(both.status, 0, both.stderr)
+  assert.deepEqual(
+    both.records,
+    bothGates.map((gate) => ({ gate })),
+  )
+  const failed = invoke(workspace, ['gates', '--base', workspace.base], {
+    COSIMOSI_GATE_FAIL: 'check:api',
+  })
+  assert.notEqual(failed.status, 0)
+  assert.deepEqual(failed.records, [{ gate: 'check:api' }])
+})
+
 test('a workspace with no named child projects is a discovery error', () => {
   const workspace = fixture(true)
   rmSync(join(workspace.root, 'packages'), { recursive: true })
@@ -391,7 +510,12 @@ test('a workspace with no named child projects is a discovery error', () => {
 
 test('invalid bases, invalid arguments and Git discovery failure cannot become empty success', () => {
   const workspace = fixture()
-  for (const args of [['list', '--base', 'does-not-exist'], ['test', '--base'], ['unexpected']]) {
+  for (const args of [
+    ['list', '--base', 'does-not-exist'],
+    ['gates', '--base', 'does-not-exist'],
+    ['test', '--base'],
+    ['unexpected'],
+  ]) {
     const result = invoke(workspace, args)
     assert.notEqual(result.status, 0)
     assert.deepEqual(result.records, [])
