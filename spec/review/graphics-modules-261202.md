@@ -23,6 +23,8 @@ Review the rendering modules after the approved universe art pass, with emphasis
 
 - F13 [o] P2 `layers/SkySphere.tsx:251–274`: revisiting a sky with the same inputs rebuilds its material and graphics pipeline. In the production demo, four rounds through the same twelve skies retained 32→44→56→68 WebGL programs after garbage collection in a single context. Navigating away released the context. A bounded trial reused visited recipe materials for a single set of structural inputs: the second and third rounds built zero pipelines on WebGPU and WebGL2. A single-sky scene visited just one recipe. Adopt the bounded reuse, with measured retention and zero-pixel comparisons. →T297
 
+- F14 [o] P2 `canvas/UniverseCanvas.tsx:177–205`: on production Chrome with both graphics backends unavailable, the two public pages display the correct poster but a second uncaught promise rejection escapes the recovery boundary. The original driver rejection starts at Three’s WebGL extension query with a null context. Disposing the uninitialized renderer requests an animation-loop reset that awaits the same rejected initialization. Limit failure cleanup to the appropriate setup phase, retain the original error for the existing boundary, and preserve the working device and loss paths. →T298
+
 ## notes
 - The owner delegated a behavior-preserving implementation and independent review of justified graphics refactors through 07:00 KST. The coordinator will verify the read-only proposals against this fixed art revision.
 - ARCH-25, ARCH-27, ARCH-28, VIS-21, VIS-28 and VIS-29 define the renderer, platform boundary and layer order. The original palette, motion and quality budgets are the comparison inputs.

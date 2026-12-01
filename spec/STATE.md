@@ -78,6 +78,7 @@
 | id | title | ssot | dep | st |
 | ---- | ---------------------------------------------------- | -------- | ------------------- | --------------------- |
 | T222 | LLM calls go through one OpenRouter adapter behind an evidence gate | AI ADMIN ERR | T221 | blocked@261103 |
+| T298 | Settle graphics initialization failures without a second rejection | ARCH | T289 | todo |
 
 ## work
 | id | workers | total | done | remaining | running | review | blocked | updated | history |
@@ -86,4 +87,4 @@
 | skyart | 2 | 29 | 29 | 0 | 0 | 0 | 0 | 2026-12-01T20:03:35.020Z | [history](work/skyart.json) |
 
 ## next
-- inspect work board for remaining tasks
+- gusta-implement-task T298
