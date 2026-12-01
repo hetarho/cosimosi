@@ -15,7 +15,7 @@
 ## ssot
 | id | rev | tasked | pending | [?] |
 | ------ | --- | ------ | ------- | --- |
-| ARCH | 6 | 6 | - | 0 |
+| ARCH | 7 | 7 | - | 0 |
 | PROD | 2 | 2 | - | 0 |
 | INV | 1 | 1 | - | 0 |
 | SCI | 1 | 1 | - | 0 |
@@ -83,6 +83,16 @@
 | T271 | Give the Milky Way a divided star stream and the spiral fields tapering arms | ARCH | - | todo |
 | T272 | Give the gist halo a dissolving limb and its echo softened ripples | ARCH | - | todo |
 | T273 | Bring the frozen hero and share image into the same sky as first paint | ARCH | T268 | todo |
+| T275 | Show the prismatic burst as an off-axis fan of rays | ARCH | - | todo |
+| T276 | Break Lightfall into continuous tapered shafts | ARCH | - | todo |
+| T277 | Resolve each Evil Eye as a dark pupil, combed iris and broken corona | ARCH | - | todo |
+| T274 | The task tier runs its conditional gates from the diff and the hook only formats | ARCH | - | todo |
+| T278 | Restore the selected sky field when leaving Empty | ARCH | - | todo |
+| T279 | Give the default distant pinpricks a luminous optical core | ARCH | T278 | todo |
+| T280 | Show a photosphere beneath the light of First Light | ARCH | - | todo |
+| T281 | Gather Ferrofluid into glossy magnetic crests | ARCH | - | todo |
+| T282 | Draw Floating Lines as coherent drifting contour bundles | ARCH | - | todo |
+| T283 | Give Plasma Wave luminous tube cores with a fading sheath | ARCH | - | todo |
 
 ## work
 | id | workers | total | done | remaining | running | review | blocked | updated | history |
@@ -91,3 +101,4 @@
 
 ## next
 - gusta-implement-task T268
+- gusta-implement-task T274

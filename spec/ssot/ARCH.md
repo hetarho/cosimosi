@@ -1,6 +1,6 @@
 # ARCH architecture
 
-> r6 | system shape, stack, placement and dependency rules, conventions, quality gates, test policy and verification tiers that every change follows
+> r7 | system shape, stack, placement and dependency rules, conventions, quality gates, test policy and verification tiers that every change follows
 
 ## decisions
 - ARCH-1 [o] cosimosi is one pnpm workspace of peer apps, shared packages and one RPC contract; each app builds and ships on its own
@@ -33,6 +33,13 @@
   - mobile MVP may reduce scope and polish (fewer post-FX, lower instance counts, deferred secondary features); the core loop and the 3D universe run on mobile, and the RN WebGPU renderer is in scope
   - `react-native-webgpu` is pre-1.0: exact version pin, New Architecture (RN ≥ 0.81), custom dev client (no Expo Go), render paths confirmed on a physical device because emulators fall back to a slow software adapter
   - mobile reuses the one shared stack: no parallel state, data, i18n or rendering library →~CLIENT-2
+  - product-stage: beta — the web open beta; mobile ships inside it at the MVP scope above
+  - supported-browsers: latest stable Chrome on desktop and Android
+  - supported-platforms: web through those browsers; the mobile app on the latest stable iOS and Android, New Architecture only
+  - supported-app-versions: none — no released mobile client exists to stay compatible with, so only the current client is supported
+  - excluded-support: every other browser (Safari, Firefox, Edge and every iOS browser) and older OS versions are untested: the WebGL2 fallback may render there, but no gate checks it →~VIS-21; emulator rendering is never evidence
+  - support-review: before the first mobile store release or the web leaving beta
+  - validation-baseline: measured 261202: Chrome 158.0.8127.38, Node 22.22.1 (`.node-version`), Go 1.26.4; iOS and Android device versions unresolved until checked
 - ARCH-4 [o] one canonical name per concept in every layer (domain, DB, proto, FE): the domain model is the naming authority, and the vocabulary itself is the UL's →~UL
   - representation-specific casing, pluralization, request/response suffixes and generated-code naming are allowed; a synonym, abbreviation or second product word for an existing concept is not
   - guard `pnpm lint:language` (`scripts/lint-ubiquitous-language.mjs`) reads the vocabulary at runtime and fails a rendering word outside visual/UI paths, a modeled memory↔memory edge (→~INV-4) and a forbidden synonym; i18n catalogues are scanned for synonyms only
@@ -322,18 +329,20 @@
   - the Go version moves together in `apps/api/go.mod`, the `golang:1.26` image and CI `setup-go`
   - `pnpm test:api` runs `pnpm db:migrate` first and points the Go suite at the compose Postgres
 - ARCH-47 [o] verification runs in three tiers: task (fast, before each task commit), batch (the full gate once on the final candidate), CI (once per code push)
-  - task, before each done commit: `pnpm lint` `pnpm typecheck:affected` `pnpm test:affected`
+  - task, before each done commit: `pnpm lint` `pnpm typecheck:affected` `pnpm test:affected` `pnpm gates:affected`
   - batch, before code push or final completion: `pnpm check`
   - CI, after code push: the `CI` workflow (`.github/workflows/ci.yml`) job `check` on every push and pull request to `main` and `develop`: `pnpm install --frozen-lockfile`, then `pnpm check`, with Node from `.node-version` and Go 1.26 from `setup-go`
+  - CI runs the full `pnpm check`, not only a browser E2E, until a browser E2E exists: there is none, and CI is the only clean-environment gate for a push that skipped the batch
   - affected checks select every workspace package changed since the task start and every package depending on one; `scripts/check-affected.mjs` resolves the actual root through Git and expands explicit package-name selectors through pnpm, including linked worktrees
   - the base is an explicit `--base` commit/ref, else `GUSTA_DIFF_BASE`, else `HEAD`; the tracked Git diff includes committed, modified and staged files, not untracked ones; rename/deletion handling retains both affected owners
   - shared workspace inputs or uncertain ownership conservatively select all child workspace projects; known non-workspace documentation, backend and guard-only changes report an intentional empty TypeScript selection, which never substitutes for their conditional Go, generation or guard obligations; discovery/inventory/selection failures are errors
   - Go is outside the pnpm workspace; the final full gate and every conditional check below remain required
-  - a change under `apps/api/` or `proto/` adds `pnpm check:api` to the task tier (gofmt, vet, the Go suite against the local compose Postgres, build)
-  - a change under `scripts/`, to an ESLint, oxlint or steiger config, or to a probe adds `pnpm test:guards` to the task tier
+  - `pnpm gates:affected` reads the same base and tracked diff as the affected checks and runs only the conditional gates below that the diff selects, nothing when none applies; uncertain ownership selects every gate
+  - a change under `apps/api/` or `proto/` selects `pnpm check:api` (gofmt, vet, the Go suite against the local compose Postgres, build)
+  - a change under `scripts/`, to an ESLint, oxlint or steiger config, or to a probe selects `pnpm test:guards`
   - a change to a generator input (`spec/values.yaml`, `packages/i18n/messages/`, `packages/ui/src/tokens.ts`, `proto/`, `apps/api/db/`) runs `pnpm gen` and commits the regenerated output with it
   - `pnpm lint` plus per-package tests never stands in for the full gate: it misses the root guard probes (`pnpm test:guards`), the site build, Go vet and build, and generated-code freshness, which `pnpm check` and CI run
-  - every commit also passes the husky pre-commit hook: `lint-staged`, `pnpm lint`, the web production build
+  - every commit also passes the husky pre-commit hook, which runs `lint-staged` only: `pnpm lint` runs once in the task tier and the web production build in the batch gate's `build:site`, so the hook never repeats them on the tree the task tier just checked
   - the batch gate needs a running Docker daemon, since the Go suite uses the compose Postgres and buf, sqlc and goose run in Docker →~ARCH-46
   - one owner runs the batch gate: the coordinating or standalone session, on the final integrated candidate; worker and review sessions run the task tier only and hand the rest off
 - ARCH-48 [o] tests are a default obligation: every task's acceptance names the tests it adds or changes, and no ARCH decision exempts a kind of change from them
@@ -370,14 +379,14 @@
   - the producer derives due-ness from its own canonical source fact; queue infrastructure owns only envelopes and lease fences, with no account rule or kind switch in its SQL →=ACCT-22 →!ARCH-8
 
 ## flow
-- change: edit → task tier(`pnpm lint`, affected typecheck and tests, conditional gates) → commit(pre-commit hook) → batch `pnpm check` on the final candidate → push → CI `pnpm check`
+- change: edit → task tier(`pnpm lint`, affected typecheck, tests and gates) → commit(pre-commit hook: `lint-staged`) → batch `pnpm check` on the final candidate → push → CI `pnpm check`
 - request: client transport(cache policy, request-id interceptor) → mux(CORS, request-id middleware) → interceptor chain → handler(proto→domain) → use-case(consumer-owned ports) → pg adapter(row↔domain) → Postgres
 
 ## constraints
 - ARCH owns no `values.yaml` group
-- the `be-architecture`, `fe-architecture` and `mobile-architecture` skills are procedures over these decisions, never a second source of their rules
 
 ## chg
+- r7 261202 ARCH-3✎ +product stage and support keys ; ARCH-47✎ conditional gates guidance-only→`pnpm gates:affected`, pre-commit hook lint-staged+lint+web build→lint-staged only, +CI keeps full `pnpm check` until a browser E2E ; constraints - placement skills line
 - r6 261108 ARCH-53+ explicit typed completed user-trigger recovery; ordinary enqueue, identity, safety stops and retention unchanged
 - r5 261108 ARCH-47✎ pnpm diff selectors→Git-root-aware affected check entrypoints; task, batch and CI obligations preserved
 

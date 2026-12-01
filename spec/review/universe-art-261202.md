@@ -10,6 +10,15 @@ The owner requested a five-hour local art pass on the existing universe concepts
 - F3 [o] P3 `star-shapes.ts:202–247`: Each face has one normal-derived shade, so its broad crown and film have no interior cut at close range. →T270
 - F4 [o] P3 `backdrop-scatter.ts:153–176`: Squeezing one plane and scattering four identical arms leaves little longitudinal structure. →T271
 - F5 [o] P3 `gist-star-body.ts:33–55 and gist-shapes.ts:146–153`: The halo samples grain after instancing and has a nonzero limb floor. The echo reduces amplitude at a fixed ring width. →T272
+- F6 [o] P3 `prismatic-burst-sky.ts:66,93–104`: The front angle and radial pass both suppress the entering view. The measured baseline has only 2.12% of pixels at maximum sRGB channel 24/255 or above, including stars. →T275
+- F7 [o] P3 `lightfall-sky.ts:58–65`: The meridional sawtooth resets at the same latitude through the width of a shaft, producing broad horizontal steps. →T276
+- F8 [o] P3 `evil-eye-sky.ts:51–69,105–108 and sky-domain.ts:68–71`: Isotropic waves swamp the small slit and an ungated tangent projection folds the backside onto the same eye. →T277
+- F9 [o] P2 `StarField.tsx:71–76,123–140,163`: bug: Empty → Milky Way leaves the selected mesh hidden with count zero despite populated matrices. Going directly from Even produces 6,240 visible instances on the same camera. →T278
+- F10 [o] P3 `backdrop-motes.ts:77–81,187–193 and StarField.tsx:84–93`: The largest default motes are flat grey shapes up to 9 × 7 display pixels on the five-feeling sky. Uniform material response removes the optical distinction between their centre and edge. →T279
+- F11 [o] P3 `star-body.ts:106–116`: The seeded orb has broad relief in its surface geometry, but the material gives its interior a faint high-frequency shimmer at nearly even value. →T280
+- F12 [o] P3 `ferrofluid-sky.ts:43–59`: Three views show a cloud with faint outlines. →T281
+- F13 [o] P3 `floating-lines-sky.ts:31–43,53–68 and sky-domain.ts:56–62`: The common near-vertical tangent turns most bundles into a screen of parallel poles. →T282
+- F14 [o] P3 `plasma-wave-sky.ts:60–75`: The lone coil can leave the opening almost empty and many coils add their broad halos to a pale wash. →T283
 
 ## notes
 - Direct gusta-self-improve delegation on 261202. The coordinator checked the cited source at 5480ab4d after read-only proposals from sky, objects and gallery. The observe log was empty. No new domain rule is required.
@@ -17,3 +26,6 @@ The owner requested a five-hour local art pass on the existing universe concepts
 - Review reduced-motion and live scenes at the same viewport, camera, palette, seed and developed time where possible. Observe frame timing on the same backend. Preserve interaction, emotion projection, layer order, instance counts and motion preferences.
 - The existing poster finding in review/landing-tutorial-ux-261109 F18 belongs to this pass because the revised default sky reaches /login and /about. The original finding owns the poster task.
 - Keep filament and cell-star meanings. Inspect the remaining sky families against a rendered contact sheet before widening any recipe work.
+- The gallery scout captured the twelve default-angle skies on the 5480ab4d renderer, using Chrome on Apple Metal. Based on those frames and their source, adopt F6–F8 within the same overall time budget. Each is limited to a named shader, with identical palette and camera checks and an independent review.
+- The gallery scout reproduced the Empty selection defect on the physical Metal adapter. The empty and broken Milky Way frames match byte-for-byte; direct selection produces a populated image. Adopt F9 to enable the ornament to be seen, F10 for the neutral default motes, and F11 for the orb. Preserve the VIS-43 primitive and the VIS-31 memory channels; the small real-render scenes are the visual measurement.
+- At one, five and thirteen moods with front and oblique views, adopt F12–F14. Keep the print grain of Grainstorm, dye marbling of Liquid Ether and dotted rings of Pixel Blast: all three read distinctly at those angles. The remaining body registries retain their existing character.
