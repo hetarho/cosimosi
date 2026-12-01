@@ -27,7 +27,9 @@ export interface AdaptiveDprSampler {
   /** The open window's accumulator. */
   windowSeconds: number
   windowFrames: number
-  /** The last step's direction: -1 down, +1 up, 0 none yet. */
+  /** A request stays unconfirmed until the host reports movement toward its target. */
+  pendingStep?: { from: number; to: number } | null
+  /** The last applied step's direction: -1 down, +1 up, 0 none yet. */
   lastDirection: number
   /** How many times the walk has reversed direction. */
   flipflops: number
@@ -72,6 +74,28 @@ export function sampleAdaptiveDpr(
     sampler.windowFrames = 0
     return null
   }
+  const pending = sampler.pendingStep
+  if (
+    pending &&
+    Number.isFinite(currentPixelRatio) &&
+    currentPixelRatio > 0 &&
+    currentPixelRatio !== pending.from
+  ) {
+    sampler.pendingStep = null
+    // A host can apply only part of a step. A change outside its range came from the device.
+    if (
+      currentPixelRatio >= Math.min(pending.from, pending.to) &&
+      currentPixelRatio <= Math.max(pending.from, pending.to)
+    ) {
+      const direction = Math.sign(currentPixelRatio - pending.from)
+      if (sampler.lastDirection !== 0 && direction !== sampler.lastDirection) {
+        sampler.flipflops += 1
+        if (sampler.flipflops >= thresholds.maxFlipflops) sampler.settled = true
+      }
+      sampler.lastDirection = direction
+    }
+  }
+  if (sampler.settled) return null
   sampler.windowSeconds += deltaSeconds
   sampler.windowFrames += 1
   if (sampler.windowSeconds < thresholds.windowSeconds) return null
@@ -80,21 +104,10 @@ export function sampleAdaptiveDpr(
   sampler.windowSeconds = 0
   sampler.windowFrames = 0
 
-  if (sampler.settled) return null
   if (!Number.isFinite(currentPixelRatio) || currentPixelRatio <= 0) return null
 
   const direction = fps < thresholds.downFps ? -1 : fps > thresholds.upFps ? 1 : 0
   if (direction === 0) return null
-
-  if (sampler.lastDirection !== 0 && direction !== sampler.lastDirection) {
-    sampler.flipflops += 1
-    if (sampler.flipflops >= thresholds.maxFlipflops) {
-      sampler.settled = true
-      // Settle on a ratio the device has actually held: a reversing step UP is the one that would
-      // put it back where it just failed, so it is refused.
-      if (direction > 0) return null
-    }
-  }
 
   const next = Math.min(
     Math.max(currentPixelRatio + direction * thresholds.step, ADAPTIVE_DPR_FLOOR),
@@ -102,6 +115,16 @@ export function sampleAdaptiveDpr(
   )
   // A step that hit a bound moved nothing, so it is not a direction the walk took.
   if (next === currentPixelRatio) return null
-  sampler.lastDirection = direction
+  if (
+    next > currentPixelRatio &&
+    sampler.lastDirection < 0 &&
+    sampler.flipflops + 1 >= thresholds.maxFlipflops
+  ) {
+    // The next climb would undo the last confirmed descent. Keep the lower working ratio.
+    sampler.pendingStep = null
+    sampler.settled = true
+    return null
+  }
+  sampler.pendingStep = { from: currentPixelRatio, to: next }
   return next
 }

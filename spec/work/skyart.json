@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "snapshotAt": "2026-12-01T19:29:13.656Z",
-  "sourceCommit": "4c1392539c9de3ae7380a1e37d3ef9656be2f123",
+  "snapshotAt": "2026-12-01T19:31:45.943Z",
+  "sourceCommit": "388c374bd7647efe75ac77c9062aafa32353f736",
   "group": {
     "id": "skyart",
     "branch": "gusta-session-self-improve-skyart-5e69d6a9",
@@ -46,11 +46,11 @@
     ]
   },
   "summary": {
-    "total": 28,
+    "total": 27,
     "completed": 24,
-    "remaining": 4,
+    "remaining": 3,
     "running": 2,
-    "review": 1,
+    "review": 0,
     "blocked": 0,
     "unassigned": 1
   },
@@ -64,16 +64,10 @@
       "status": "doing"
     },
     {
-      "id": "T294",
-      "title": "Count only applied changes in adaptive render resolution",
-      "dep": [],
-      "status": "reviewing"
-    },
-    {
       "id": "T295",
       "title": "Preserve the pinned home pose through early detail dismissal",
       "dep": [],
-      "status": "preparing"
+      "status": "doing"
     },
     {
       "id": "T296",
@@ -1642,7 +1636,7 @@
       "contributors": [
         "sky"
       ],
-      "status": "integrated",
+      "status": "cleaning",
       "reason": null,
       "createdAt": "2026-12-01T19:04:04.555Z",
       "startCommit": "2bb4ca8755d88d19ac5ec4c6febe528e7207c4a4",
@@ -1650,6 +1644,8 @@
       "submittedBase": "4c1392539c9de3ae7380a1e37d3ef9656be2f123",
       "submissionId": "72251e6f-7ae6-407e-ae99-363aee350f78",
       "submittedAt": "2026-12-01T19:26:54.420Z",
+      "integratedCommit": "388c374bd7647efe75ac77c9062aafa32353f736",
+      "integratedAt": "2026-12-01T19:31:15.594Z",
       "risk": null,
       "review": {
         "id": "7d259f82-9081-4c3a-9585-3e330790ccb7",
@@ -1684,6 +1680,13 @@
           "startedAt": "2026-12-01T19:23:53.826Z",
           "finishedAt": "2026-12-01T19:26:54.232Z"
         }
+      ],
+      "integrationVerification": [
+        {
+          "command": "pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected",
+          "startedAt": "2026-12-01T19:29:35.077Z",
+          "finishedAt": "2026-12-01T19:31:15.070Z"
+        }
       ]
     },
     {
@@ -1698,7 +1701,7 @@
       "contributors": [
         "gallery"
       ],
-      "status": "reviewing",
+      "status": "integrated",
       "reason": null,
       "createdAt": "2026-12-01T19:16:11.817Z",
       "startCommit": "f7dc90675a46d52e6fad7c09ac4738f8ff69a35c",
@@ -1710,11 +1713,15 @@
       "review": {
         "id": "8a66e6fc-c118-43bc-96ae-6621ab661088",
         "owner": "sky",
-        "status": "reviewing",
+        "status": "approved",
+        "verdict": "approved",
+        "summary": "T294 at 379c365b preserves the host binding and existing sampler-object inputs, and delays direction history until an actual in-range ratio change. The lower-ratio terminal decision and the delayed final downward application are covered; geometric size changes outside the pending step are ignored. I independently reproduced the original 800-pixel lock and reran the 495-frame product sequence on the submitted source. Native WebGPU at device DPR 1.5 recovered 960→800→960, and ANGLE WebGL2 at DPR 2 recovered 1280→1120→1280, with 21 draws throughout. All 15 targeted tests passed on rereview. I checked the controlled native mount/reset and distinguished it from physical mobile evidence.",
+        "findings": [],
         "commit": "379c365b7752010e6b1f2413d41faaf09adc2e28",
         "baseCommit": "4c1392539c9de3ae7380a1e37d3ef9656be2f123",
         "submissionId": "926db7e4-c349-4027-89cc-2ee622cb274a",
-        "createdAt": "2026-12-01T19:29:12.204Z"
+        "createdAt": "2026-12-01T19:29:12.204Z",
+        "finishedAt": "2026-12-01T19:31:39.464Z"
       },
       "steps": [
         {
@@ -1766,7 +1773,7 @@
       "contributors": [
         "sky"
       ],
-      "status": "preparing",
+      "status": "doing",
       "createdAt": "2026-12-01T19:29:13.507Z",
       "startCommit": "4c1392539c9de3ae7380a1e37d3ef9656be2f123"
     }
@@ -7957,6 +7964,105 @@
         "status": "preparing",
         "createdAt": "2026-12-01T19:29:13.507Z",
         "startCommit": "4c1392539c9de3ae7380a1e37d3ef9656be2f123"
+      }
+    },
+    {
+      "sequence": 305,
+      "at": "2026-12-01T19:29:34.698Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "40dce241-52ae-4b22-b76f-337ef355e372",
+      "taskId": "T295",
+      "previousStatus": "preparing",
+      "status": "doing",
+      "changes": {
+        "status": "doing"
+      }
+    },
+    {
+      "sequence": 306,
+      "at": "2026-12-01T19:31:15.348Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "8b9e820e-5a6b-431c-b5e8-c992058a8817",
+      "taskId": "T293",
+      "previousStatus": "integrating",
+      "status": "integrating",
+      "changes": {
+        "integrationVerification": [
+          {
+            "command": "pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected",
+            "startedAt": "2026-12-01T19:29:35.077Z",
+            "finishedAt": "2026-12-01T19:31:15.070Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 307,
+      "at": "2026-12-01T19:31:15.594Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "8b9e820e-5a6b-431c-b5e8-c992058a8817",
+      "taskId": "T293",
+      "previousStatus": "integrating",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "integratedCommit": "388c374bd7647efe75ac77c9062aafa32353f736",
+        "integratedAt": "2026-12-01T19:31:15.594Z"
+      }
+    },
+    {
+      "sequence": 308,
+      "at": "2026-12-01T19:31:26.172Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "8b9e820e-5a6b-431c-b5e8-c992058a8817",
+      "taskId": "T293",
+      "previousStatus": "integrated",
+      "status": "cleaning",
+      "changes": {
+        "status": "cleaning"
+      }
+    },
+    {
+      "sequence": 309,
+      "at": "2026-12-01T19:31:39.464Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "3db9e5de-da77-4081-8363-3577cbccfbcb",
+      "taskId": "T294",
+      "previousStatus": "reviewing",
+      "status": "approved",
+      "changes": {
+        "status": "approved",
+        "review": {
+          "id": "8a66e6fc-c118-43bc-96ae-6621ab661088",
+          "owner": "sky",
+          "status": "approved",
+          "verdict": "approved",
+          "summary": "T294 at 379c365b preserves the host binding and existing sampler-object inputs, and delays direction history until an actual in-range ratio change. The lower-ratio terminal decision and the delayed final downward application are covered; geometric size changes outside the pending step are ignored. I independently reproduced the original 800-pixel lock and reran the 495-frame product sequence on the submitted source. Native WebGPU at device DPR 1.5 recovered 960→800→960, and ANGLE WebGL2 at DPR 2 recovered 1280→1120→1280, with 21 draws throughout. All 15 targeted tests passed on rereview. I checked the controlled native mount/reset and distinguished it from physical mobile evidence.",
+          "findings": [],
+          "commit": "379c365b7752010e6b1f2413d41faaf09adc2e28",
+          "baseCommit": "4c1392539c9de3ae7380a1e37d3ef9656be2f123",
+          "submissionId": "926db7e4-c349-4027-89cc-2ee622cb274a",
+          "createdAt": "2026-12-01T19:29:12.204Z",
+          "finishedAt": "2026-12-01T19:31:39.464Z"
+        }
+      }
+    },
+    {
+      "sequence": 310,
+      "at": "2026-12-01T19:31:44.123Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "3db9e5de-da77-4081-8363-3577cbccfbcb",
+      "taskId": "T294",
+      "previousStatus": "approved",
+      "status": "integrating",
+      "changes": {
+        "status": "integrating"
       }
     }
   ]
