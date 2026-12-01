@@ -96,6 +96,7 @@
 - 261201 suggest ARCH-48: TestTwoLanesHalveTheDrainOfSlowJobs (apps/api/internal/platform/jobqueue/pg/lanes_integration_test.go) failed CI on 3 of the last 8 main pushes (4b7acf25, 79f4947e, 59b29cbd; docs/spec-only changes) and passes locally: it compares one-lane vs two-lane wall time on a shared runner (2.21s vs 2.96s on 59b29cbd). Plan a task that asserts lane concurrency (peak running jobs = 2) instead of elapsed time, or moves the timing comparison out of the parallel gate.
 - 261201 decided T285: Accept the scoped memory-nebula material finding from the four-memory render, preserving VIS-35 and existing sample budgets.
 - 261201 decided T286: Accept a flare-only optical falloff after observing the real first and second demo launches. VIS-34 timing, radius, pool and handoff remain the contract.
+- 261201 decided review/graphics-modules-261202: Approve T287–T293 against the fixed 81a6bd3c artwork. Repair actual buffer/input ownership, runtime renderer-loss propagation, native scene/layout synchronization and body resource release; unify sky author contracts, bound ribbon capacity and add an optional dual-backend shader smoke test. Preserve ordinary visual frames and document the empty-sky correction.
 
 ## unlanded
 | id | tag | branch | commit | at |
