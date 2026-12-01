@@ -36,12 +36,12 @@ import {
 import * as THREE from 'three/webgpu'
 
 import type { VisualBodySource } from '../../asset-source.ts'
-import { isoLine } from '../../shader-art/pattern.ts'
-import { asFloatNode, attributeFloatNode, attributeVec3Node } from '../../tsl.ts'
+import { attributeFloatNode, attributeVec3Node } from '../../tsl.ts'
 import {
   GIST_INSTANCE_DIFFUSE,
   GIST_INSTANCE_TINT,
   createGistStarBodySource,
+  gistRadialDistanceSquared,
 } from './gist-star-body.ts'
 
 export interface GistShape {
@@ -141,16 +141,35 @@ function buildCoronaBody(): THREE.Mesh {
   return new THREE.Mesh(sphere(), material)
 }
 
-// Echo: concentric rings drawn from the same falloff the plain form fades with, so the body reads as
-// a few repetitions of one shape — a summary said more than once.
+function echoCrest(distance: THREE.Node<'float'>) {
+  // The advancing edge rises more quickly than its wake dissipates.
+  const leading = distance.max(0)
+  return distance.mul(distance).add(leading.mul(leading).mul(1.5)).negate().exp2()
+}
+
+// Two successive wavefronts weaken as they travel out from a light nucleus. Their width grows
+// with abstraction and includes the screen footprint, so a distant ripple fades into its neighbour.
 function buildEchoBody(): THREE.Mesh {
   const { tint, soft } = gistInputs()
   const material = haze(new THREE.MeshBasicNodeMaterial())
-  const falloff = facing()
-  const rings = asFloatNode(isoLine(falloff, 3, 5)).mul(soft.oneMinus().mul(0.5).add(0.5))
-  const glow = rings.add(falloff.pow(float(3)).mul(float(0.35)))
-  material.colorNode = tint.mul(glow).mul(float(1.9))
-  material.opacityNode = glow.clamp(0, 1)
+  const radiusSquared = gistRadialDistanceSquared()
+  const radius = radiusSquared.sqrt()
+  const width = soft.mul(soft).mul(soft).mul(0.086).add(0.029)
+  const pixelWidth = radius.fwidth().mul(0.62)
+  const spread = width.mul(width).add(pixelWidth.mul(pixelWidth)).sqrt()
+  // Wavefronts share a direction in body space. The far return loses one flank first, while
+  // the nearer one carries light around the source. Their silhouettes stay softly imperfect.
+  const direction = normalGeometry.dot(vec3(0.76, -0.61, 0.22))
+  const innerDistance = radius.sub(soft.mul(0.045).add(0.4)).sub(direction.mul(0.055)).div(spread)
+  const outerDistance = radius.sub(soft.mul(0.04).add(0.73)).add(direction.mul(0.105)).div(spread)
+  const inner = echoCrest(innerDistance)
+  const outer = echoCrest(outerDistance)
+  const innerWave = inner.mul(direction.smoothstep(-0.36, 0.75).mul(0.96).add(0.16))
+  const outerWave = outer.mul(direction.negate().smoothstep(-0.25, 0.57)).mul(0.51)
+  const waves = innerWave.add(outerWave).mul(float(0.058).div(spread))
+  const nucleus = radiusSquared.mul(-21).exp2()
+  material.colorNode = tint.mul(nucleus.add(waves)).mul(1.35)
+  material.opacityNode = radiusSquared.smoothstep(0.72, 1).oneMinus()
   return new THREE.Mesh(sphere(), material)
 }
 

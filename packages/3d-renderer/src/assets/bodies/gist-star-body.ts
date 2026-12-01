@@ -5,11 +5,10 @@
 // stages read progressively more diffuse. Size is applied by the layer as per-instance scale,
 // so this body is authored at unit radius. TSL only (one source → WGSL + GLSL, §3.3); the
 // falloff graph is code, not config.
-import { float, normalView, positionLocal } from 'three/tsl'
+import { float, normalView, positionViewDirection } from 'three/tsl'
 import * as THREE from 'three/webgpu'
 
 import type { VisualBodySource } from '../../asset-source.ts'
-import { fbm } from '../../shader-art/noise.ts'
 import { attributeFloatNode, attributeVec3Node } from '../../tsl.ts'
 
 /** Per-instance emotion color (vec3, linear 0..1) — filled by the gist layer's channels. */
@@ -17,42 +16,35 @@ export const GIST_INSTANCE_TINT = 'aGistTint'
 /** Per-instance softness (float 0..1) — deeper gist stages feed a higher value [V5]. */
 export const GIST_INSTANCE_DIFFUSE = 'aGistDiffuse'
 
-// Diffuse-look grammar constants (the shader graph's visual vocabulary, not values.yaml tuning):
-// the facing-falloff exponent range the softness attribute sweeps (sharper core → hazier shell),
-// the faint breathing texture, and the emissive lift that lets the soft core still catch bloom.
-const EDGE_EXPONENT_SHARP = 2.6
-const EDGE_EXPONENT_SOFT = 0.9
-const HAZE_CONTRAST = 0.18
-const EMISSIVE_GAIN = 1.7
+/** Squared impact radius on the projected sphere. The normal and the view ray move with the
+ *  observer, so a translated camera/body pair sees exactly the same light, even off the view axis. */
+export function gistRadialDistanceSquared() {
+  const facing = normalView.dot(positionViewDirection).clamp(0, 1)
+  return facing.mul(facing).oneMinus()
+}
 
 function createGistMaterial(): THREE.MeshBasicNodeMaterial {
   const material = new THREE.MeshBasicNodeMaterial()
   const tint = attributeVec3Node(GIST_INSTANCE_TINT)
-  const softness = attributeFloatNode(GIST_INSTANCE_DIFFUSE)
+  const softness = attributeFloatNode(GIST_INSTANCE_DIFFUSE).clamp(0, 1)
+  const radiusSquared = gistRadialDistanceSquared()
 
-  // Facing falloff: bright toward the silhouette center, fading at the limb — a glow ball,
-  // not a lit sphere. The softness attribute eases the exponent from a defined core toward a
-  // near-formless haze, so a deeper stage genuinely reads "more gistified".
-  const facing = normalView.z.abs().clamp(0, 1)
-  const exponent = float(EDGE_EXPONENT_SHARP).sub(
-    softness.clamp(0, 1).mul(EDGE_EXPONENT_SHARP - EDGE_EXPONENT_SOFT),
-  )
-  const falloff = facing.pow(exponent)
+  // A concentrated point with long luminous wings. The integral of 1/(1 + k·r²)² over a disk
+  // scales as 1/(1 + k). Normalizing this central lobe spreads its light as the gist softens.
+  const concentration = float(18).sub(softness.mul(13))
+  const profile = radiusSquared.mul(concentration).add(1)
+  const light = concentration.add(1).mul(0.23).div(profile.mul(profile))
+  // The faint outer light persists below the bloom threshold, even when the wider nucleus no
+  // longer feeds the post-process glow. Stage changes the spread within the strength-owned shell.
+  const haze = softness.mul(softness).mul(softness).mul(0.3).add(0.025)
+  material.colorNode = tint.mul(light.add(haze))
 
-  // A faint grain keeps the haze from reading as a flat decal. Local-space sampling holds it
-  // still under camera motion; every instance shares the one pattern on purpose — a gist has
-  // no seed-form, no per-instance shape identity ([V5]).
-  const grain = fbm(positionLocal.mul(2.2)).mul(0.5).add(0.5).mul(HAZE_CONTRAST)
-
-  material.colorNode = tint.mul(falloff.add(grain)).mul(float(EMISSIVE_GAIN))
-  // Additive haze: gist bodies layer over the scene without occluding the hippocampus below;
-  // depth is still TESTED (a gist behind a star stays behind) but never written, so the
-  // translucent shells cannot punch holes in each other.
+  // The envelope vanishes before the mesh silhouette can trace a hard disk over the background.
+  const envelope = radiusSquared.oneMinus()
+  material.opacityNode = envelope.mul(envelope)
   material.transparent = true
   material.blending = THREE.AdditiveBlending
   material.depthWrite = false
-  const opacity = falloff.mul(float(0.85)).add(float(0.15))
-  material.opacityNode = opacity
   return material
 }
 

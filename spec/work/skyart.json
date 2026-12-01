@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "snapshotAt": "2026-12-01T17:02:53.516Z",
-  "sourceCommit": "f75665648073824c663a58a6a38d3991a37cef02",
+  "snapshotAt": "2026-12-01T17:08:21.106Z",
+  "sourceCommit": "6450f4ba546049672cff3cc02ccbc8f760bf554c",
   "group": {
     "id": "skyart",
     "branch": "gusta-session-self-improve-skyart-5e69d6a9",
@@ -36,25 +36,19 @@
   },
   "summary": {
     "total": 17,
-    "completed": 11,
-    "remaining": 6,
+    "completed": 12,
+    "remaining": 5,
     "running": 2,
     "review": 0,
     "blocked": 0,
-    "unassigned": 4
+    "unassigned": 3
   },
   "tasks": [
-    {
-      "id": "T272",
-      "title": "Give the gist halo a dissolving limb and its echo softened ripples",
-      "dep": [],
-      "status": "doing"
-    },
     {
       "id": "T280",
       "title": "Show a photosphere beneath the light of First Light",
       "dep": [],
-      "status": "todo"
+      "status": "doing"
     },
     {
       "id": "T281",
@@ -732,6 +726,9 @@
       "submittedBase": "f75665648073824c663a58a6a38d3991a37cef02",
       "submissionId": "ac00274b-4761-4abb-8e53-589209e0371d",
       "submittedAt": "2026-12-01T17:01:53.658Z",
+      "integratedCommit": "6450f4ba546049672cff3cc02ccbc8f760bf554c",
+      "integratedAt": "2026-12-01T17:05:00.468Z",
+      "cleanedAt": "2026-12-01T17:06:39.833Z",
       "risk": null,
       "review": {
         "id": "adbf7236-c7f1-417d-b0a5-ef8c65be6765",
@@ -766,6 +763,13 @@
           "startedAt": "2026-12-01T17:00:28.603Z",
           "finishedAt": "2026-12-01T17:01:53.481Z"
         }
+      ],
+      "integrationVerification": [
+        {
+          "command": "pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected",
+          "startedAt": "2026-12-01T17:03:05.511Z",
+          "finishedAt": "2026-12-01T17:04:59.995Z"
+        }
       ]
     },
     {
@@ -780,9 +784,49 @@
       "contributors": [
         "objects"
       ],
-      "status": "doing",
+      "status": "integrated",
+      "reason": null,
       "createdAt": "2026-12-01T16:50:16.107Z",
-      "startCommit": "bb62f0eb0fc93dae219c6abd8122e9d5f7f6b639"
+      "startCommit": "bb62f0eb0fc93dae219c6abd8122e9d5f7f6b639",
+      "verifiedCommit": "80cc54caa0878633ed1d965c4e5502dc29297b41",
+      "submittedBase": "6450f4ba546049672cff3cc02ccbc8f760bf554c",
+      "submissionId": "d4025770-811b-4529-ab4e-c26e13965c3f",
+      "submittedAt": "2026-12-01T17:06:51.317Z",
+      "risk": null,
+      "review": {
+        "id": "1f4c8474-98cb-4053-b40b-dc08654b1489",
+        "owner": "gallery",
+        "status": "approved",
+        "verdict": "approved",
+        "summary": "T272 preserves scale, seed independence, stage-driven softness and the additive depth configuration. The projected normal/view-ray radius is invariant under matched camera/body translation; the directional Echo remains body-local. The actual 118, 25 and 10 pixel samples resolve to a nucleus/envelope or two widening, antialiased wavefronts. Verified twenty byte-identical control PNGs across the other five catalogue forms and checked native GPU timestamps, including the +0.017 ms forty-Echo stress case. No shader clock or product interaction changed.",
+        "findings": [],
+        "commit": "80cc54caa0878633ed1d965c4e5502dc29297b41",
+        "baseCommit": "6450f4ba546049672cff3cc02ccbc8f760bf554c",
+        "submissionId": "d4025770-811b-4529-ab4e-c26e13965c3f",
+        "createdAt": "2026-12-01T17:06:51.354Z",
+        "finishedAt": "2026-12-01T17:08:08.873Z"
+      },
+      "steps": [
+        {
+          "taskId": "T272",
+          "commit": "80cc54caa0878633ed1d965c4e5502dc29297b41",
+          "at": "2026-12-01T17:06:51.306Z",
+          "verification": [
+            {
+              "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+              "startedAt": "2026-12-01T17:05:17.956Z",
+              "finishedAt": "2026-12-01T17:06:51.146Z"
+            }
+          ]
+        }
+      ],
+      "verification": [
+        {
+          "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+          "startedAt": "2026-12-01T17:05:17.956Z",
+          "finishedAt": "2026-12-01T17:06:51.146Z"
+        }
+      ]
     },
     {
       "id": "9c93a041-e05e-4479-b66f-83816ad5d6e5",
@@ -799,6 +843,22 @@
       "status": "doing",
       "createdAt": "2026-12-01T17:01:56.738Z",
       "startCommit": "f75665648073824c663a58a6a38d3991a37cef02"
+    },
+    {
+      "id": "7631d929-e5f0-4a7e-aae2-01b9a18b1d7e",
+      "group": "skyart",
+      "taskId": "T280",
+      "tasks": [
+        "T280"
+      ],
+      "lane": null,
+      "owner": "objects",
+      "contributors": [
+        "objects"
+      ],
+      "status": "doing",
+      "createdAt": "2026-12-01T17:06:52.190Z",
+      "startCommit": "6450f4ba546049672cff3cc02ccbc8f760bf554c"
     }
   ],
   "history": [
@@ -3595,6 +3655,220 @@
       "group": "skyart",
       "attemptId": "2fadae58-fffa-4b1e-b9b2-ed7e86479c2b",
       "taskId": "T277",
+      "previousStatus": "approved",
+      "status": "integrating",
+      "changes": {
+        "status": "integrating"
+      }
+    },
+    {
+      "sequence": 140,
+      "at": "2026-12-01T17:05:00.249Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "2fadae58-fffa-4b1e-b9b2-ed7e86479c2b",
+      "taskId": "T277",
+      "previousStatus": "integrating",
+      "status": "integrating",
+      "changes": {
+        "integrationVerification": [
+          {
+            "command": "pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected",
+            "startedAt": "2026-12-01T17:03:05.511Z",
+            "finishedAt": "2026-12-01T17:04:59.995Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 141,
+      "at": "2026-12-01T17:05:00.468Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "2fadae58-fffa-4b1e-b9b2-ed7e86479c2b",
+      "taskId": "T277",
+      "previousStatus": "integrating",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "integratedCommit": "6450f4ba546049672cff3cc02ccbc8f760bf554c",
+        "integratedAt": "2026-12-01T17:05:00.468Z"
+      }
+    },
+    {
+      "sequence": 142,
+      "at": "2026-12-01T17:05:17.782Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "982ffdc9-e5d7-4dc4-ad9b-1a308f1d3382",
+      "taskId": "T272",
+      "previousStatus": "doing",
+      "status": "verifying",
+      "changes": {
+        "status": "verifying"
+      }
+    },
+    {
+      "sequence": 143,
+      "at": "2026-12-01T17:06:11.303Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "2fadae58-fffa-4b1e-b9b2-ed7e86479c2b",
+      "taskId": "T277",
+      "previousStatus": "integrated",
+      "status": "cleaning",
+      "changes": {
+        "status": "cleaning"
+      }
+    },
+    {
+      "sequence": 144,
+      "at": "2026-12-01T17:06:39.833Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "2fadae58-fffa-4b1e-b9b2-ed7e86479c2b",
+      "taskId": "T277",
+      "previousStatus": "cleaning",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "cleanedAt": "2026-12-01T17:06:39.833Z"
+      }
+    },
+    {
+      "sequence": 145,
+      "at": "2026-12-01T17:06:51.317Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "982ffdc9-e5d7-4dc4-ad9b-1a308f1d3382",
+      "taskId": "T272",
+      "previousStatus": "verifying",
+      "status": "ready",
+      "changes": {
+        "status": "ready",
+        "reason": null,
+        "verifiedCommit": "80cc54caa0878633ed1d965c4e5502dc29297b41",
+        "submittedBase": "6450f4ba546049672cff3cc02ccbc8f760bf554c",
+        "submissionId": "d4025770-811b-4529-ab4e-c26e13965c3f",
+        "submittedAt": "2026-12-01T17:06:51.317Z",
+        "risk": null,
+        "steps": [
+          {
+            "taskId": "T272",
+            "commit": "80cc54caa0878633ed1d965c4e5502dc29297b41",
+            "at": "2026-12-01T17:06:51.306Z",
+            "verification": [
+              {
+                "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+                "startedAt": "2026-12-01T17:05:17.956Z",
+                "finishedAt": "2026-12-01T17:06:51.146Z"
+              }
+            ]
+          }
+        ],
+        "verification": [
+          {
+            "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+            "startedAt": "2026-12-01T17:05:17.956Z",
+            "finishedAt": "2026-12-01T17:06:51.146Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 146,
+      "at": "2026-12-01T17:06:51.354Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "982ffdc9-e5d7-4dc4-ad9b-1a308f1d3382",
+      "taskId": "T272",
+      "previousStatus": "ready",
+      "status": "reviewing",
+      "changes": {
+        "status": "reviewing",
+        "review": {
+          "id": "1f4c8474-98cb-4053-b40b-dc08654b1489",
+          "owner": "gallery",
+          "status": "reviewing",
+          "commit": "80cc54caa0878633ed1d965c4e5502dc29297b41",
+          "baseCommit": "6450f4ba546049672cff3cc02ccbc8f760bf554c",
+          "submissionId": "d4025770-811b-4529-ab4e-c26e13965c3f",
+          "createdAt": "2026-12-01T17:06:51.354Z"
+        }
+      }
+    },
+    {
+      "sequence": 147,
+      "at": "2026-12-01T17:06:52.190Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "7631d929-e5f0-4a7e-aae2-01b9a18b1d7e",
+      "taskId": "T280",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "7631d929-e5f0-4a7e-aae2-01b9a18b1d7e",
+        "group": "skyart",
+        "taskId": "T280",
+        "tasks": [
+          "T280"
+        ],
+        "lane": null,
+        "owner": "objects",
+        "contributors": [
+          "objects"
+        ],
+        "status": "preparing",
+        "createdAt": "2026-12-01T17:06:52.190Z",
+        "startCommit": "6450f4ba546049672cff3cc02ccbc8f760bf554c"
+      }
+    },
+    {
+      "sequence": 148,
+      "at": "2026-12-01T17:07:03.560Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "7631d929-e5f0-4a7e-aae2-01b9a18b1d7e",
+      "taskId": "T280",
+      "previousStatus": "preparing",
+      "status": "doing",
+      "changes": {
+        "status": "doing"
+      }
+    },
+    {
+      "sequence": 149,
+      "at": "2026-12-01T17:08:08.873Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "982ffdc9-e5d7-4dc4-ad9b-1a308f1d3382",
+      "taskId": "T272",
+      "previousStatus": "reviewing",
+      "status": "approved",
+      "changes": {
+        "status": "approved",
+        "review": {
+          "id": "1f4c8474-98cb-4053-b40b-dc08654b1489",
+          "owner": "gallery",
+          "status": "approved",
+          "verdict": "approved",
+          "summary": "T272 preserves scale, seed independence, stage-driven softness and the additive depth configuration. The projected normal/view-ray radius is invariant under matched camera/body translation; the directional Echo remains body-local. The actual 118, 25 and 10 pixel samples resolve to a nucleus/envelope or two widening, antialiased wavefronts. Verified twenty byte-identical control PNGs across the other five catalogue forms and checked native GPU timestamps, including the +0.017 ms forty-Echo stress case. No shader clock or product interaction changed.",
+          "findings": [],
+          "commit": "80cc54caa0878633ed1d965c4e5502dc29297b41",
+          "baseCommit": "6450f4ba546049672cff3cc02ccbc8f760bf554c",
+          "submissionId": "d4025770-811b-4529-ab4e-c26e13965c3f",
+          "createdAt": "2026-12-01T17:06:51.354Z",
+          "finishedAt": "2026-12-01T17:08:08.873Z"
+        }
+      }
+    },
+    {
+      "sequence": 150,
+      "at": "2026-12-01T17:08:20.130Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "982ffdc9-e5d7-4dc4-ad9b-1a308f1d3382",
+      "taskId": "T272",
       "previousStatus": "approved",
       "status": "integrating",
       "changes": {
