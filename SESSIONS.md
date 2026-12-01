@@ -119,8 +119,10 @@
 | T282 | work | gusta-session-self-improve-skyart-5e69d6a9 | b14e17161a87 | 2026-12-01T18:09Z |
 | T285 | work | gusta-session-self-improve-skyart-5e69d6a9 | ca06bf904328 | 2026-12-01T18:12Z |
 | T286 | work | gusta-session-self-improve-skyart-5e69d6a9 | 81a6bd3c65c8 | 2026-12-01T18:23Z |
+| T287 | work | gusta-session-self-improve-skyart-5e69d6a9 | 5f0eb895ce26 | 2026-12-01T18:46Z |
 
 ## log
+- 261201 T287 integrated
 - 261201 gusta-review-code graphics-modules-261202 start, fixed art at 81a6bd3c
 - 261201 T286 integrated
 - 261201 T285 integrated
@@ -140,4 +142,3 @@
 - 261201 T270 integrated
 - 261201 T268 integrated
 - 261201 T274 done
-- 261201 gusta-create-task ARCH r7 → T274 (ARCH-3 support keys: no code impact)
