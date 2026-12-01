@@ -1,10 +1,11 @@
-import { useCallback, useEffect, useMemo, useRef } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { cameraPosition, clamp, dot, float, normalize, positionWorld, sqrt, uv } from 'three/tsl'
 import * as THREE from 'three/webgpu'
 
 import { volumeScattering } from '../shader-art/volume.ts'
 import { attributeFloatNode, attributeVec3Node } from '../tsl.ts'
+import { uploadInstanceAttribute } from './instance-attributes.ts'
 import {
   createInstanceFrameKey,
   recordInstanceFrame,
@@ -122,38 +123,38 @@ export function ColorField({
     return mat
   }, [falloffExponent, baseIntensity])
 
-  // Upload per-contributor tints as an instance attribute (not per frame): reuse the live buffer
-  // in place when the count is unchanged, otherwise create a fresh attribute sized to capacity.
-  useEffect(() => {
-    const mesh = meshRef.current
-    if (!mesh || !tints || count <= 0) return
-    const existing = mesh.geometry.getAttribute(FIELD_INSTANCE_TINT) as
-      THREE.InstancedBufferAttribute | undefined
-    if (existing && existing.array.length === tints.length) {
-      ;(existing.array as Float32Array).set(tints)
-      existing.needsUpdate = true
-    } else {
-      // A count change remounts the mesh but keeps the memoized geometry, so the previous tint
-      // attribute is still attached — dispose its GPU buffer before replacing it, or it leaks (the
-      // geometry.dispose cleanup below runs on geometry replacement or unmount, not a count change).
-      existing?.dispose()
-      mesh.geometry.setAttribute(FIELD_INSTANCE_TINT, new THREE.InstancedBufferAttribute(tints, 3))
-    }
-    if (radii) {
-      const radiusAttribute = mesh.geometry.getAttribute(FIELD_INSTANCE_RADIUS) as
-        THREE.InstancedBufferAttribute | undefined
-      if (radiusAttribute && radiusAttribute.array.length === radii.length) {
-        ;(radiusAttribute.array as Float32Array).set(radii)
-        radiusAttribute.needsUpdate = true
-      } else {
-        radiusAttribute?.dispose()
-        mesh.geometry.setAttribute(
-          FIELD_INSTANCE_RADIUS,
-          new THREE.InstancedBufferAttribute(radii, 1),
-        )
+  const channelsReady =
+    count > 0 &&
+    nodeIndices !== null &&
+    nodeIndices.length >= count &&
+    tints !== null &&
+    tints.length >= count * 3 &&
+    radii !== null &&
+    radii.length >= count
+
+  // The mesh borrows this geometry across count changes. Prepare both renderer-owned attributes
+  // before the first draw, or withhold the mesh until the entire contributor set is available.
+  useLayoutEffect(() => {
+    if (!channelsReady) {
+      const mesh = meshRef.current
+      if (mesh) {
+        mesh.visible = false
+        mesh.count = 0
       }
+      return
     }
-  }, [geometry, tints, radii, count, instanceCount])
+    const tintAdded = uploadInstanceAttribute(geometry, {
+      name: FIELD_INSTANCE_TINT,
+      array: tints,
+      itemSize: 3,
+    })
+    const radiusAdded = uploadInstanceAttribute(geometry, {
+      name: FIELD_INSTANCE_RADIUS,
+      array: radii,
+      itemSize: 1,
+    })
+    if (tintAdded || radiusAdded) material.needsUpdate = true
+  }, [channelsReady, geometry, material, radii, tints])
 
   useEffect(() => () => geometry.dispose(), [geometry])
   useEffect(() => () => material.dispose(), [material])
@@ -170,7 +171,8 @@ export function ColorField({
     const mesh = meshRef.current
     if (!mesh) return
     const buffer = positions.current
-    if (!buffer || !nodeIndices || !radii || count <= 0) {
+    if (!buffer || !channelsReady) {
+      mesh.count = 0
       mesh.visible = false
       resetInstanceFrame(lastFrame)
       return
@@ -193,7 +195,7 @@ export function ColorField({
       rotation.z,
       rotation.w,
     )
-    if (sameInstanceFrame(lastFrame, nextFrame)) return
+    if (mesh.visible && sameInstanceFrame(lastFrame, nextFrame)) return
     for (let i = 0; i < count; i++) {
       const offset = (nodeIndices[i] ?? 0) * 3
       // No live coordinate for this contributor yet — e.g. a memory inserted optimistically before
