@@ -97,7 +97,6 @@
 ## unlanded
 | id | tag | branch | commit | at |
 |---|---|---|---|---|
-| T274 | gupd | gusta-session-start-gupd-217df061 | 68011d2072c7 | 2026-12-01T15:37Z |
 | T268 | work | gusta-session-self-improve-skyart-5e69d6a9 | db508a4a6096 | 2026-12-01T15:41Z |
 | T270 | work | gusta-session-self-improve-skyart-5e69d6a9 | 2db31d412d0b | 2026-12-01T15:45Z |
 
