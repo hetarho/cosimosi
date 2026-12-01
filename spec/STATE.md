@@ -78,7 +78,6 @@
 | ---- | ---------------------------------------------------- | -------- | ------------------- | --------------------- |
 | T222 | LLM calls go through one OpenRouter adapter behind an evidence gate | AI ADMIN ERR | T221 | blocked@261103 |
 | T282 | Draw Floating Lines as coherent drifting contour bundles | ARCH | - | todo |
-| T283 | Give Plasma Wave luminous tube cores with a fading sheath | ARCH | - | todo |
 | T285 | Feather the colour nebula around each memory | ARCH | - | todo |
 | T286 | Give the awaken flare a concentrated white-gold core | ARCH | - | todo |
 
@@ -86,7 +85,7 @@
 | id | workers | total | done | remaining | running | review | blocked | updated | history |
 |---|---|---|---|---|---|---|---|---|---|
 | local8h | 2 | 43 | 43 | 0 | 0 | 0 | 0 | 2026-11-08T22:06:48.859Z | [history](work/local8h.json) |
-| skyart | 2 | 18 | 14 | 4 | 2 | 0 | 0 | 2026-12-01T17:26:13.399Z | [history](work/skyart.json) |
+| skyart | 2 | 18 | 15 | 3 | 2 | 0 | 0 | 2026-12-01T18:04:47.721Z | [history](work/skyart.json) |
 
 ## next
 - inspect work board for remaining tasks

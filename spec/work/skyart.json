@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "snapshotAt": "2026-12-01T17:26:13.399Z",
-  "sourceCommit": "1d0d9ce467356597e68cf89f9d2344fe1d5e4c87",
+  "snapshotAt": "2026-12-01T18:04:47.721Z",
+  "sourceCommit": "7d2e59b8399fd1812bbcafb68825826945317af7",
   "group": {
     "id": "skyart",
     "branch": "gusta-session-self-improve-skyart-5e69d6a9",
@@ -37,31 +37,25 @@
   },
   "summary": {
     "total": 18,
-    "completed": 14,
-    "remaining": 4,
+    "completed": 15,
+    "remaining": 3,
     "running": 2,
     "review": 0,
     "blocked": 0,
-    "unassigned": 2
+    "unassigned": 1
   },
   "tasks": [
     {
       "id": "T282",
       "title": "Draw Floating Lines as coherent drifting contour bundles",
       "dep": [],
-      "status": "doing"
-    },
-    {
-      "id": "T283",
-      "title": "Give Plasma Wave luminous tube cores with a fading sheath",
-      "dep": [],
-      "status": "doing"
+      "status": "verifying"
     },
     {
       "id": "T285",
       "title": "Feather the colour nebula around each memory",
       "dep": [],
-      "status": "todo"
+      "status": "doing"
     },
     {
       "id": "T286",
@@ -853,6 +847,9 @@
       "submittedBase": "eeec71b6d117db556b8bc0a8f327975adcc31f8d",
       "submissionId": "4544dc82-0c97-425c-8a7f-7377aa614e59",
       "submittedAt": "2026-12-01T17:22:46.955Z",
+      "integratedCommit": "35a22b3d14a0f0fb268aeed2c9e0131a2e563464",
+      "integratedAt": "2026-12-01T17:27:53.063Z",
+      "cleanedAt": "2026-12-01T17:29:06.437Z",
       "risk": null,
       "review": {
         "id": "c8867ad8-e045-4c11-8a3a-e2d5e8f98fa9",
@@ -887,6 +884,13 @@
           "startedAt": "2026-12-01T17:21:19.660Z",
           "finishedAt": "2026-12-01T17:22:46.777Z"
         }
+      ],
+      "integrationVerification": [
+        {
+          "command": "pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected",
+          "startedAt": "2026-12-01T17:26:26.074Z",
+          "finishedAt": "2026-12-01T17:27:52.587Z"
+        }
       ]
     },
     {
@@ -911,6 +915,7 @@
       "submittedAt": "2026-12-01T17:21:11.201Z",
       "integratedCommit": "1d0d9ce467356597e68cf89f9d2344fe1d5e4c87",
       "integratedAt": "2026-12-01T17:26:09.122Z",
+      "cleanedAt": "2026-12-01T17:28:41.999Z",
       "risk": null,
       "review": {
         "id": "a2c9d4c9-0861-44c6-b6a0-b90db990463f",
@@ -966,9 +971,49 @@
       "contributors": [
         "sky"
       ],
-      "status": "doing",
+      "status": "integrated",
+      "reason": null,
       "createdAt": "2026-12-01T17:21:28.626Z",
-      "startCommit": "eeec71b6d117db556b8bc0a8f327975adcc31f8d"
+      "startCommit": "eeec71b6d117db556b8bc0a8f327975adcc31f8d",
+      "verifiedCommit": "3b3629d26a54b8c048e5622a323f2c55b01a26da",
+      "submittedBase": "7d2e59b8399fd1812bbcafb68825826945317af7",
+      "submissionId": "c9800008-ebde-42df-a2e7-74a14160a26e",
+      "submittedAt": "2026-12-01T18:02:10.809Z",
+      "risk": null,
+      "review": {
+        "id": "e6034e56-6a56-4c96-bf7c-fec8531d7aae",
+        "owner": "gallery",
+        "status": "approved",
+        "verdict": "approved",
+        "summary": "Reviewed 3b3629d2 against eeec71b6. Confirmed the exact material digest b25d2d86, empty ramp and 1/5/13 profiles, original weight-width expression, per-feeling ramp sample, analytic sheaths and finite zero before either exclusion boundary. Angular harmonics are integral across the azimuth seam. The epsilon guard handles undefined bearing only at an excluded axis, and screen derivatives precede the divergent branches. Independently counted 14 vec4 stage slots in the emitted WebGL2 shader (matching the WebGPU capture), 41 real frames with byte-equal closure at each of one and thirteen feelings, and independently rendered the weakest 0.4193% feeling alone in cyan from its actual anchor at eight seconds (8,245 cyan pixels, peak channel 196). Verified the 62-frame entrance, exact eight-second frozen repeat, eight dual-backend sky-only comparisons with maximum channel difference one, and fixed/active A/B/C native timing records. The thirteen-feeling fixed scene adds 0.029 ms above the control difference; five active feelings are within control variability. No blocking findings.",
+        "findings": [],
+        "commit": "3b3629d26a54b8c048e5622a323f2c55b01a26da",
+        "baseCommit": "7d2e59b8399fd1812bbcafb68825826945317af7",
+        "submissionId": "c9800008-ebde-42df-a2e7-74a14160a26e",
+        "createdAt": "2026-12-01T18:02:15.410Z",
+        "finishedAt": "2026-12-01T18:04:40.151Z"
+      },
+      "steps": [
+        {
+          "taskId": "T283",
+          "commit": "3b3629d26a54b8c048e5622a323f2c55b01a26da",
+          "at": "2026-12-01T18:02:10.798Z",
+          "verification": [
+            {
+              "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+              "startedAt": "2026-12-01T18:00:39.488Z",
+              "finishedAt": "2026-12-01T18:02:10.635Z"
+            }
+          ]
+        }
+      ],
+      "verification": [
+        {
+          "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+          "startedAt": "2026-12-01T18:00:39.488Z",
+          "finishedAt": "2026-12-01T18:02:10.635Z"
+        }
+      ]
     },
     {
       "id": "05a928c1-e4a0-407d-80e3-b60503cbc4ae",
@@ -982,9 +1027,87 @@
       "contributors": [
         "gallery"
       ],
-      "status": "doing",
+      "status": "verifying",
+      "reason": "integration failed",
       "createdAt": "2026-12-01T17:23:04.996Z",
-      "startCommit": "eeec71b6d117db556b8bc0a8f327975adcc31f8d"
+      "startCommit": "eeec71b6d117db556b8bc0a8f327975adcc31f8d",
+      "submittedBase": "35a22b3d14a0f0fb268aeed2c9e0131a2e563464",
+      "submissionId": "dd14847c-b4b5-4e87-9f2f-eab8da1a339b",
+      "submittedAt": "2026-12-01T17:48:00.639Z",
+      "risk": null,
+      "reviewHistory": [
+        {
+          "id": "fa8070b8-cb27-4789-a4a8-56487a07276a",
+          "owner": "objects",
+          "status": "approved",
+          "verdict": "approved",
+          "summary": "T282 f6523097258a1a78abbd6c8479730c7f720d7418 meets both acceptance checks. The submitted source SHA-256 matches the paired renderer evidence. Eleven independently recaptured production WebGPU frames were pixel-identical, and the 99th-percentile cross-backend difference was at most one 8-bit channel level. Independently measured near-pole bare night at 13 feelings is 86.42% versus 0% previously, with the foreground stars distinguishable. The 82-frame orbit, reduced-motion and seam controls support continuity. Generated WGSL and GLSL each carry the original direction plus a single shared vec4. The per-feeling ramp and original weight-to-count/width maps remain intact, with 2–5 strands, all derivatives evaluated before conditional shading and positive antialias widths. The 13-feeling scene costs an additional 0.122 ms in the measured Metal setup, with p50 0.278 ms. Task and submission checks passed. No blocking or advisory findings.",
+          "findings": [],
+          "commit": "f6523097258a1a78abbd6c8479730c7f720d7418",
+          "baseCommit": "35a22b3d14a0f0fb268aeed2c9e0131a2e563464",
+          "submissionId": "dd14847c-b4b5-4e87-9f2f-eab8da1a339b",
+          "createdAt": "2026-12-01T17:48:00.788Z",
+          "finishedAt": "2026-12-01T17:55:45.497Z",
+          "invalidatedAt": "2026-12-01T17:57:37.224Z",
+          "invalidationReason": "integration failed"
+        },
+        {
+          "id": "021f4989-3431-4c86-aa5b-ffccb6aab312",
+          "owner": "integration",
+          "status": "changes_requested",
+          "verdict": "changes_requested",
+          "summary": "Integration failed on the merged candidate.",
+          "findings": [
+            {
+              "priority": "P1",
+              "where": "integration",
+              "message": "Merge the group branch into this workspace, fix the failure, and resubmit: 검증 중 상위 브랜치가 이동했습니다. 새 기준으로 다시 통합하세요."
+            }
+          ],
+          "commit": "f6523097258a1a78abbd6c8479730c7f720d7418",
+          "baseCommit": "7d2e59b8399fd1812bbcafb68825826945317af7",
+          "finishedAt": "2026-12-01T17:57:37.224Z",
+          "invalidatedAt": "2026-12-01T18:02:19.753Z",
+          "invalidationReason": "new submission"
+        }
+      ],
+      "steps": [
+        {
+          "taskId": "T282",
+          "commit": "f6523097258a1a78abbd6c8479730c7f720d7418",
+          "at": "2026-12-01T17:48:00.628Z",
+          "verification": [
+            {
+              "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+              "startedAt": "2026-12-01T17:46:33.988Z",
+              "finishedAt": "2026-12-01T17:48:00.446Z"
+            }
+          ]
+        }
+      ],
+      "verification": [
+        {
+          "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+          "startedAt": "2026-12-01T17:46:33.988Z",
+          "finishedAt": "2026-12-01T17:48:00.446Z"
+        }
+      ]
+    },
+    {
+      "id": "5e825158-8f25-425d-83d6-d7255189cad1",
+      "group": "skyart",
+      "taskId": "T285",
+      "tasks": [
+        "T285"
+      ],
+      "lane": null,
+      "owner": "objects",
+      "contributors": [
+        "objects"
+      ],
+      "status": "doing",
+      "createdAt": "2026-12-01T17:48:01.660Z",
+      "startCommit": "35a22b3d14a0f0fb268aeed2c9e0131a2e563464"
     }
   ],
   "history": [
@@ -4426,6 +4549,460 @@
       "group": "skyart",
       "attemptId": "9c93a041-e05e-4479-b66f-83816ad5d6e5",
       "taskId": "T281",
+      "previousStatus": "approved",
+      "status": "integrating",
+      "changes": {
+        "status": "integrating"
+      }
+    },
+    {
+      "sequence": 172,
+      "at": "2026-12-01T17:27:52.841Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "9c93a041-e05e-4479-b66f-83816ad5d6e5",
+      "taskId": "T281",
+      "previousStatus": "integrating",
+      "status": "integrating",
+      "changes": {
+        "integrationVerification": [
+          {
+            "command": "pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected",
+            "startedAt": "2026-12-01T17:26:26.074Z",
+            "finishedAt": "2026-12-01T17:27:52.587Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 173,
+      "at": "2026-12-01T17:27:53.063Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "9c93a041-e05e-4479-b66f-83816ad5d6e5",
+      "taskId": "T281",
+      "previousStatus": "integrating",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "integratedCommit": "35a22b3d14a0f0fb268aeed2c9e0131a2e563464",
+        "integratedAt": "2026-12-01T17:27:53.063Z"
+      }
+    },
+    {
+      "sequence": 174,
+      "at": "2026-12-01T17:28:18.382Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "7631d929-e5f0-4a7e-aae2-01b9a18b1d7e",
+      "taskId": "T280",
+      "previousStatus": "integrated",
+      "status": "cleaning",
+      "changes": {
+        "status": "cleaning"
+      }
+    },
+    {
+      "sequence": 175,
+      "at": "2026-12-01T17:28:41.999Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "7631d929-e5f0-4a7e-aae2-01b9a18b1d7e",
+      "taskId": "T280",
+      "previousStatus": "cleaning",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "cleanedAt": "2026-12-01T17:28:41.999Z"
+      }
+    },
+    {
+      "sequence": 176,
+      "at": "2026-12-01T17:28:45.659Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "9c93a041-e05e-4479-b66f-83816ad5d6e5",
+      "taskId": "T281",
+      "previousStatus": "integrated",
+      "status": "cleaning",
+      "changes": {
+        "status": "cleaning"
+      }
+    },
+    {
+      "sequence": 177,
+      "at": "2026-12-01T17:29:06.437Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "9c93a041-e05e-4479-b66f-83816ad5d6e5",
+      "taskId": "T281",
+      "previousStatus": "cleaning",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "cleanedAt": "2026-12-01T17:29:06.437Z"
+      }
+    },
+    {
+      "sequence": 178,
+      "at": "2026-12-01T17:46:33.845Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "05a928c1-e4a0-407d-80e3-b60503cbc4ae",
+      "taskId": "T282",
+      "previousStatus": "doing",
+      "status": "verifying",
+      "changes": {
+        "status": "verifying"
+      }
+    },
+    {
+      "sequence": 179,
+      "at": "2026-12-01T17:48:00.639Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "05a928c1-e4a0-407d-80e3-b60503cbc4ae",
+      "taskId": "T282",
+      "previousStatus": "verifying",
+      "status": "ready",
+      "changes": {
+        "status": "ready",
+        "reason": null,
+        "verifiedCommit": "f6523097258a1a78abbd6c8479730c7f720d7418",
+        "submittedBase": "35a22b3d14a0f0fb268aeed2c9e0131a2e563464",
+        "submissionId": "dd14847c-b4b5-4e87-9f2f-eab8da1a339b",
+        "submittedAt": "2026-12-01T17:48:00.639Z",
+        "risk": null,
+        "steps": [
+          {
+            "taskId": "T282",
+            "commit": "f6523097258a1a78abbd6c8479730c7f720d7418",
+            "at": "2026-12-01T17:48:00.628Z",
+            "verification": [
+              {
+                "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+                "startedAt": "2026-12-01T17:46:33.988Z",
+                "finishedAt": "2026-12-01T17:48:00.446Z"
+              }
+            ]
+          }
+        ],
+        "verification": [
+          {
+            "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+            "startedAt": "2026-12-01T17:46:33.988Z",
+            "finishedAt": "2026-12-01T17:48:00.446Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 180,
+      "at": "2026-12-01T17:48:00.788Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "05a928c1-e4a0-407d-80e3-b60503cbc4ae",
+      "taskId": "T282",
+      "previousStatus": "ready",
+      "status": "reviewing",
+      "changes": {
+        "status": "reviewing",
+        "review": {
+          "id": "fa8070b8-cb27-4789-a4a8-56487a07276a",
+          "owner": "objects",
+          "status": "reviewing",
+          "commit": "f6523097258a1a78abbd6c8479730c7f720d7418",
+          "baseCommit": "35a22b3d14a0f0fb268aeed2c9e0131a2e563464",
+          "submissionId": "dd14847c-b4b5-4e87-9f2f-eab8da1a339b",
+          "createdAt": "2026-12-01T17:48:00.788Z"
+        }
+      }
+    },
+    {
+      "sequence": 181,
+      "at": "2026-12-01T17:48:01.660Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "5e825158-8f25-425d-83d6-d7255189cad1",
+      "taskId": "T285",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "5e825158-8f25-425d-83d6-d7255189cad1",
+        "group": "skyart",
+        "taskId": "T285",
+        "tasks": [
+          "T285"
+        ],
+        "lane": null,
+        "owner": "objects",
+        "contributors": [
+          "objects"
+        ],
+        "status": "preparing",
+        "createdAt": "2026-12-01T17:48:01.660Z",
+        "startCommit": "35a22b3d14a0f0fb268aeed2c9e0131a2e563464"
+      }
+    },
+    {
+      "sequence": 182,
+      "at": "2026-12-01T17:48:13.999Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "5e825158-8f25-425d-83d6-d7255189cad1",
+      "taskId": "T285",
+      "previousStatus": "preparing",
+      "status": "doing",
+      "changes": {
+        "status": "doing"
+      }
+    },
+    {
+      "sequence": 183,
+      "at": "2026-12-01T17:55:45.497Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "05a928c1-e4a0-407d-80e3-b60503cbc4ae",
+      "taskId": "T282",
+      "previousStatus": "reviewing",
+      "status": "approved",
+      "changes": {
+        "status": "approved",
+        "review": {
+          "id": "fa8070b8-cb27-4789-a4a8-56487a07276a",
+          "owner": "objects",
+          "status": "approved",
+          "verdict": "approved",
+          "summary": "T282 f6523097258a1a78abbd6c8479730c7f720d7418 meets both acceptance checks. The submitted source SHA-256 matches the paired renderer evidence. Eleven independently recaptured production WebGPU frames were pixel-identical, and the 99th-percentile cross-backend difference was at most one 8-bit channel level. Independently measured near-pole bare night at 13 feelings is 86.42% versus 0% previously, with the foreground stars distinguishable. The 82-frame orbit, reduced-motion and seam controls support continuity. Generated WGSL and GLSL each carry the original direction plus a single shared vec4. The per-feeling ramp and original weight-to-count/width maps remain intact, with 2–5 strands, all derivatives evaluated before conditional shading and positive antialias widths. The 13-feeling scene costs an additional 0.122 ms in the measured Metal setup, with p50 0.278 ms. Task and submission checks passed. No blocking or advisory findings.",
+          "findings": [],
+          "commit": "f6523097258a1a78abbd6c8479730c7f720d7418",
+          "baseCommit": "35a22b3d14a0f0fb268aeed2c9e0131a2e563464",
+          "submissionId": "dd14847c-b4b5-4e87-9f2f-eab8da1a339b",
+          "createdAt": "2026-12-01T17:48:00.788Z",
+          "finishedAt": "2026-12-01T17:55:45.497Z"
+        }
+      }
+    },
+    {
+      "sequence": 184,
+      "at": "2026-12-01T17:55:48.734Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "05a928c1-e4a0-407d-80e3-b60503cbc4ae",
+      "taskId": "T282",
+      "previousStatus": "approved",
+      "status": "integrating",
+      "changes": {
+        "status": "integrating"
+      }
+    },
+    {
+      "sequence": 185,
+      "at": "2026-12-01T17:57:37.224Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "05a928c1-e4a0-407d-80e3-b60503cbc4ae",
+      "taskId": "T282",
+      "previousStatus": "integrating",
+      "status": "changes_requested",
+      "changes": {
+        "status": "changes_requested",
+        "reason": "integration failed",
+        "review": {
+          "id": "021f4989-3431-4c86-aa5b-ffccb6aab312",
+          "owner": "integration",
+          "status": "changes_requested",
+          "verdict": "changes_requested",
+          "summary": "Integration failed on the merged candidate.",
+          "findings": [
+            {
+              "priority": "P1",
+              "where": "integration",
+              "message": "Merge the group branch into this workspace, fix the failure, and resubmit: 검증 중 상위 브랜치가 이동했습니다. 새 기준으로 다시 통합하세요."
+            }
+          ],
+          "commit": "f6523097258a1a78abbd6c8479730c7f720d7418",
+          "baseCommit": "7d2e59b8399fd1812bbcafb68825826945317af7",
+          "finishedAt": "2026-12-01T17:57:37.224Z"
+        },
+        "reviewHistory": [
+          {
+            "id": "fa8070b8-cb27-4789-a4a8-56487a07276a",
+            "owner": "objects",
+            "status": "approved",
+            "verdict": "approved",
+            "summary": "T282 f6523097258a1a78abbd6c8479730c7f720d7418 meets both acceptance checks. The submitted source SHA-256 matches the paired renderer evidence. Eleven independently recaptured production WebGPU frames were pixel-identical, and the 99th-percentile cross-backend difference was at most one 8-bit channel level. Independently measured near-pole bare night at 13 feelings is 86.42% versus 0% previously, with the foreground stars distinguishable. The 82-frame orbit, reduced-motion and seam controls support continuity. Generated WGSL and GLSL each carry the original direction plus a single shared vec4. The per-feeling ramp and original weight-to-count/width maps remain intact, with 2–5 strands, all derivatives evaluated before conditional shading and positive antialias widths. The 13-feeling scene costs an additional 0.122 ms in the measured Metal setup, with p50 0.278 ms. Task and submission checks passed. No blocking or advisory findings.",
+            "findings": [],
+            "commit": "f6523097258a1a78abbd6c8479730c7f720d7418",
+            "baseCommit": "35a22b3d14a0f0fb268aeed2c9e0131a2e563464",
+            "submissionId": "dd14847c-b4b5-4e87-9f2f-eab8da1a339b",
+            "createdAt": "2026-12-01T17:48:00.788Z",
+            "finishedAt": "2026-12-01T17:55:45.497Z",
+            "invalidatedAt": "2026-12-01T17:57:37.224Z",
+            "invalidationReason": "integration failed"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 186,
+      "at": "2026-12-01T18:00:39.342Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "42ede1e0-a695-4417-8e5b-cd9a57901fa3",
+      "taskId": "T283",
+      "previousStatus": "doing",
+      "status": "verifying",
+      "changes": {
+        "status": "verifying"
+      }
+    },
+    {
+      "sequence": 187,
+      "at": "2026-12-01T18:02:10.809Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "42ede1e0-a695-4417-8e5b-cd9a57901fa3",
+      "taskId": "T283",
+      "previousStatus": "verifying",
+      "status": "ready",
+      "changes": {
+        "status": "ready",
+        "reason": null,
+        "verifiedCommit": "3b3629d26a54b8c048e5622a323f2c55b01a26da",
+        "submittedBase": "7d2e59b8399fd1812bbcafb68825826945317af7",
+        "submissionId": "c9800008-ebde-42df-a2e7-74a14160a26e",
+        "submittedAt": "2026-12-01T18:02:10.809Z",
+        "risk": null,
+        "steps": [
+          {
+            "taskId": "T283",
+            "commit": "3b3629d26a54b8c048e5622a323f2c55b01a26da",
+            "at": "2026-12-01T18:02:10.798Z",
+            "verification": [
+              {
+                "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+                "startedAt": "2026-12-01T18:00:39.488Z",
+                "finishedAt": "2026-12-01T18:02:10.635Z"
+              }
+            ]
+          }
+        ],
+        "verification": [
+          {
+            "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+            "startedAt": "2026-12-01T18:00:39.488Z",
+            "finishedAt": "2026-12-01T18:02:10.635Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 188,
+      "at": "2026-12-01T18:02:15.410Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "42ede1e0-a695-4417-8e5b-cd9a57901fa3",
+      "taskId": "T283",
+      "previousStatus": "ready",
+      "status": "reviewing",
+      "changes": {
+        "status": "reviewing",
+        "review": {
+          "id": "e6034e56-6a56-4c96-bf7c-fec8531d7aae",
+          "owner": "gallery",
+          "status": "reviewing",
+          "commit": "3b3629d26a54b8c048e5622a323f2c55b01a26da",
+          "baseCommit": "7d2e59b8399fd1812bbcafb68825826945317af7",
+          "submissionId": "c9800008-ebde-42df-a2e7-74a14160a26e",
+          "createdAt": "2026-12-01T18:02:15.410Z"
+        }
+      }
+    },
+    {
+      "sequence": 189,
+      "at": "2026-12-01T18:02:19.753Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "05a928c1-e4a0-407d-80e3-b60503cbc4ae",
+      "taskId": "T282",
+      "previousStatus": "changes_requested",
+      "status": "verifying",
+      "changes": {
+        "status": "verifying",
+        "verifiedCommit": null,
+        "review": null,
+        "reviewHistory": [
+          {
+            "id": "fa8070b8-cb27-4789-a4a8-56487a07276a",
+            "owner": "objects",
+            "status": "approved",
+            "verdict": "approved",
+            "summary": "T282 f6523097258a1a78abbd6c8479730c7f720d7418 meets both acceptance checks. The submitted source SHA-256 matches the paired renderer evidence. Eleven independently recaptured production WebGPU frames were pixel-identical, and the 99th-percentile cross-backend difference was at most one 8-bit channel level. Independently measured near-pole bare night at 13 feelings is 86.42% versus 0% previously, with the foreground stars distinguishable. The 82-frame orbit, reduced-motion and seam controls support continuity. Generated WGSL and GLSL each carry the original direction plus a single shared vec4. The per-feeling ramp and original weight-to-count/width maps remain intact, with 2–5 strands, all derivatives evaluated before conditional shading and positive antialias widths. The 13-feeling scene costs an additional 0.122 ms in the measured Metal setup, with p50 0.278 ms. Task and submission checks passed. No blocking or advisory findings.",
+            "findings": [],
+            "commit": "f6523097258a1a78abbd6c8479730c7f720d7418",
+            "baseCommit": "35a22b3d14a0f0fb268aeed2c9e0131a2e563464",
+            "submissionId": "dd14847c-b4b5-4e87-9f2f-eab8da1a339b",
+            "createdAt": "2026-12-01T17:48:00.788Z",
+            "finishedAt": "2026-12-01T17:55:45.497Z",
+            "invalidatedAt": "2026-12-01T17:57:37.224Z",
+            "invalidationReason": "integration failed"
+          },
+          {
+            "id": "021f4989-3431-4c86-aa5b-ffccb6aab312",
+            "owner": "integration",
+            "status": "changes_requested",
+            "verdict": "changes_requested",
+            "summary": "Integration failed on the merged candidate.",
+            "findings": [
+              {
+                "priority": "P1",
+                "where": "integration",
+                "message": "Merge the group branch into this workspace, fix the failure, and resubmit: 검증 중 상위 브랜치가 이동했습니다. 새 기준으로 다시 통합하세요."
+              }
+            ],
+            "commit": "f6523097258a1a78abbd6c8479730c7f720d7418",
+            "baseCommit": "7d2e59b8399fd1812bbcafb68825826945317af7",
+            "finishedAt": "2026-12-01T17:57:37.224Z",
+            "invalidatedAt": "2026-12-01T18:02:19.753Z",
+            "invalidationReason": "new submission"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 190,
+      "at": "2026-12-01T18:04:40.151Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "42ede1e0-a695-4417-8e5b-cd9a57901fa3",
+      "taskId": "T283",
+      "previousStatus": "reviewing",
+      "status": "approved",
+      "changes": {
+        "status": "approved",
+        "review": {
+          "id": "e6034e56-6a56-4c96-bf7c-fec8531d7aae",
+          "owner": "gallery",
+          "status": "approved",
+          "verdict": "approved",
+          "summary": "Reviewed 3b3629d2 against eeec71b6. Confirmed the exact material digest b25d2d86, empty ramp and 1/5/13 profiles, original weight-width expression, per-feeling ramp sample, analytic sheaths and finite zero before either exclusion boundary. Angular harmonics are integral across the azimuth seam. The epsilon guard handles undefined bearing only at an excluded axis, and screen derivatives precede the divergent branches. Independently counted 14 vec4 stage slots in the emitted WebGL2 shader (matching the WebGPU capture), 41 real frames with byte-equal closure at each of one and thirteen feelings, and independently rendered the weakest 0.4193% feeling alone in cyan from its actual anchor at eight seconds (8,245 cyan pixels, peak channel 196). Verified the 62-frame entrance, exact eight-second frozen repeat, eight dual-backend sky-only comparisons with maximum channel difference one, and fixed/active A/B/C native timing records. The thirteen-feeling fixed scene adds 0.029 ms above the control difference; five active feelings are within control variability. No blocking findings.",
+          "findings": [],
+          "commit": "3b3629d26a54b8c048e5622a323f2c55b01a26da",
+          "baseCommit": "7d2e59b8399fd1812bbcafb68825826945317af7",
+          "submissionId": "c9800008-ebde-42df-a2e7-74a14160a26e",
+          "createdAt": "2026-12-01T18:02:15.410Z",
+          "finishedAt": "2026-12-01T18:04:40.151Z"
+        }
+      }
+    },
+    {
+      "sequence": 191,
+      "at": "2026-12-01T18:04:44.707Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "42ede1e0-a695-4417-8e5b-cd9a57901fa3",
+      "taskId": "T283",
       "previousStatus": "approved",
       "status": "integrating",
       "changes": {
