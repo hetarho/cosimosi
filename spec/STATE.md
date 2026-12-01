@@ -84,6 +84,7 @@
 | T281 | Gather Ferrofluid into glossy magnetic crests | ARCH | - | todo |
 | T282 | Draw Floating Lines as coherent drifting contour bundles | ARCH | - | todo |
 | T283 | Give Plasma Wave luminous tube cores with a fading sheath | ARCH | - | todo |
+| T285 | Feather the colour nebula around each memory | ARCH | - | todo |
 
 ## work
 | id | workers | total | done | remaining | running | review | blocked | updated | history |
