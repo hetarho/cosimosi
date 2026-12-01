@@ -84,6 +84,9 @@
 | T272 | Give the gist halo a dissolving limb and its echo softened ripples | ARCH | - | todo |
 | T273 | Bring the frozen hero and share image into the same sky as first paint | ARCH | T268 | todo |
 | T274 | The task tier runs its conditional gates from the diff and the hook only formats | ARCH | - | todo |
+| T275 | Show the prismatic burst as an off-axis fan of rays | ARCH | - | todo |
+| T276 | Break Lightfall into continuous tapered shafts | ARCH | - | todo |
+| T277 | Resolve each Evil Eye as a dark pupil, combed iris and broken corona | ARCH | - | todo |
 
 ## work
 | id | workers | total | done | remaining | running | review | blocked | updated | history |
