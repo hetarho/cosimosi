@@ -87,6 +87,9 @@
 | T276 | Break Lightfall into continuous tapered shafts | ARCH | - | todo |
 | T277 | Resolve each Evil Eye as a dark pupil, combed iris and broken corona | ARCH | - | todo |
 | T274 | The task tier runs its conditional gates from the diff and the hook only formats | ARCH | - | todo |
+| T278 | Restore the selected sky field when leaving Empty | ARCH | - | todo |
+| T279 | Give the default distant pinpricks a luminous optical core | ARCH | T278 | todo |
+| T280 | Show a photosphere beneath the light of First Light | ARCH | - | todo |
 
 ## work
 | id | workers | total | done | remaining | running | review | blocked | updated | history |
