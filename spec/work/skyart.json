@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "snapshotAt": "2026-12-01T19:11:30.509Z",
-  "sourceCommit": "2bb4ca8755d88d19ac5ec4c6febe528e7207c4a4",
+  "snapshotAt": "2026-12-01T19:17:49.872Z",
+  "sourceCommit": "f7dc90675a46d52e6fad7c09ac4738f8ff69a35c",
   "group": {
     "id": "skyart",
     "branch": "gusta-session-self-improve-skyart-5e69d6a9",
@@ -47,20 +47,14 @@
   },
   "summary": {
     "total": 28,
-    "completed": 22,
-    "remaining": 6,
+    "completed": 23,
+    "remaining": 5,
     "running": 2,
     "review": 0,
     "blocked": 0,
-    "unassigned": 4
+    "unassigned": 3
   },
   "tasks": [
-    {
-      "id": "T291",
-      "title": "Give instanced bodies and filament ribbons explicit resource ownership",
-      "dep": [],
-      "status": "doing"
-    },
     {
       "id": "T292",
       "title": "Separate active filament edges from their geometry buffer capacity",
@@ -81,7 +75,7 @@
       "id": "T294",
       "title": "Count only applied changes in adaptive render resolution",
       "dep": [],
-      "status": "todo"
+      "status": "doing"
     },
     {
       "id": "T295",
@@ -1501,14 +1495,28 @@
       "contributors": [
         "objects"
       ],
-      "status": "doing",
-      "reason": "Six real WebGPU/WebGL2 source comparisons and the 36 scene parity frames match. Shared references, invalid grouped ribbons and ordinary committed replacement/disposal are handled correctly. The caller still loses ownership when a resolved resource is queued for React adoption and the parent removes the layer before that adoption commits.",
+      "status": "integrated",
+      "reason": null,
       "createdAt": "2026-12-01T18:50:05.843Z",
       "startCommit": "5f0eb895ce26b86ccbd9497850baf00e3d039293",
-      "submittedBase": "2bb4ca8755d88d19ac5ec4c6febe528e7207c4a4",
-      "submissionId": "de3a53ce-9159-49dc-b41c-868dd7c140c8",
-      "submittedAt": "2026-12-01T19:04:01.927Z",
+      "verifiedCommit": "2154a8b3f5a4cb90261237a0e72d19a599d0c292",
+      "submittedBase": "f7dc90675a46d52e6fad7c09ac4738f8ff69a35c",
+      "submissionId": "ad882ba1-7b35-4806-80d8-674ac933c947",
+      "submittedAt": "2026-12-01T19:16:10.228Z",
       "risk": null,
+      "review": {
+        "id": "2f9231bd-300b-4177-b564-b13c01cfcec0",
+        "owner": "gallery",
+        "status": "approved",
+        "verdict": "approved",
+        "summary": "Verified the fixed 2154a8b3 product bytes and the precommit ownership repair. A fresh run on real WebGPU and WebGL2 released exactly one geometry and one material in all eight cases. Both discarded adoptions rendered zero frames; their two committed controls rendered 15–16 observations before disposal. Earlier captures on both backends showed the missing material and body disposals. Both focused test files (34 tests) passed independently. The allowed instanced six-group pattern and single-pass ribbons matched the original metadata, indices, positions, groups and PNG bytes on all six real frame pairs. The ARCH gate and 36 decoded-pixel parity receipts are pinned to this submission. The effect holds one pending resource until layout commit and the existing effect releases a committed resource after detachment. No blocking findings.",
+        "findings": [],
+        "commit": "2154a8b3f5a4cb90261237a0e72d19a599d0c292",
+        "baseCommit": "f7dc90675a46d52e6fad7c09ac4738f8ff69a35c",
+        "submissionId": "ad882ba1-7b35-4806-80d8-674ac933c947",
+        "createdAt": "2026-12-01T19:16:10.896Z",
+        "finishedAt": "2026-12-01T19:17:44.952Z"
+      },
       "reviewHistory": [
         {
           "id": "02cd71d8-2051-4d84-83d0-0962ca536e6e",
@@ -1535,13 +1543,13 @@
       "steps": [
         {
           "taskId": "T291",
-          "commit": "ef1431a9bf16063cfafd318018bb2c2e8dfb9fa7",
-          "at": "2026-12-01T19:04:01.914Z",
+          "commit": "2154a8b3f5a4cb90261237a0e72d19a599d0c292",
+          "at": "2026-12-01T19:16:10.214Z",
           "verification": [
             {
               "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
-              "startedAt": "2026-12-01T19:02:34.412Z",
-              "finishedAt": "2026-12-01T19:04:01.741Z"
+              "startedAt": "2026-12-01T19:14:32.421Z",
+              "finishedAt": "2026-12-01T19:16:10.020Z"
             }
           ]
         }
@@ -1549,8 +1557,8 @@
       "verification": [
         {
           "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
-          "startedAt": "2026-12-01T19:02:34.412Z",
-          "finishedAt": "2026-12-01T19:04:01.741Z"
+          "startedAt": "2026-12-01T19:14:32.421Z",
+          "finishedAt": "2026-12-01T19:16:10.020Z"
         }
       ]
     },
@@ -1574,6 +1582,9 @@
       "submittedBase": "2bb4ca8755d88d19ac5ec4c6febe528e7207c4a4",
       "submissionId": "b234ebaa-a877-4910-9070-d1e520173958",
       "submittedAt": "2026-12-01T19:09:44.119Z",
+      "integratedCommit": "f7dc90675a46d52e6fad7c09ac4738f8ff69a35c",
+      "integratedAt": "2026-12-01T19:13:21.935Z",
+      "cleanedAt": "2026-12-01T19:14:53.959Z",
       "risk": null,
       "review": {
         "id": "b6669a81-69d6-428c-831e-254f065848a0",
@@ -1608,6 +1619,13 @@
           "startedAt": "2026-12-01T19:08:20.832Z",
           "finishedAt": "2026-12-01T19:09:43.945Z"
         }
+      ],
+      "integrationVerification": [
+        {
+          "command": "pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected",
+          "startedAt": "2026-12-01T19:11:42.594Z",
+          "finishedAt": "2026-12-01T19:13:21.469Z"
+        }
       ]
     },
     {
@@ -1625,6 +1643,22 @@
       "status": "doing",
       "createdAt": "2026-12-01T19:04:04.555Z",
       "startCommit": "2bb4ca8755d88d19ac5ec4c6febe528e7207c4a4"
+    },
+    {
+      "id": "3db9e5de-da77-4081-8363-3577cbccfbcb",
+      "group": "skyart",
+      "taskId": "T294",
+      "tasks": [
+        "T294"
+      ],
+      "lane": null,
+      "owner": "gallery",
+      "contributors": [
+        "gallery"
+      ],
+      "status": "doing",
+      "createdAt": "2026-12-01T19:16:11.817Z",
+      "startCommit": "f7dc90675a46d52e6fad7c09ac4738f8ff69a35c"
     }
   ],
   "history": [
@@ -7254,6 +7288,219 @@
       "group": "skyart",
       "attemptId": "c9cc1198-0fb1-478e-ba68-60604cc70535",
       "taskId": "T290",
+      "previousStatus": "approved",
+      "status": "integrating",
+      "changes": {
+        "status": "integrating"
+      }
+    },
+    {
+      "sequence": 277,
+      "at": "2026-12-01T19:13:21.678Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "c9cc1198-0fb1-478e-ba68-60604cc70535",
+      "taskId": "T290",
+      "previousStatus": "integrating",
+      "status": "integrating",
+      "changes": {
+        "integrationVerification": [
+          {
+            "command": "pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected",
+            "startedAt": "2026-12-01T19:11:42.594Z",
+            "finishedAt": "2026-12-01T19:13:21.469Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 278,
+      "at": "2026-12-01T19:13:21.935Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "c9cc1198-0fb1-478e-ba68-60604cc70535",
+      "taskId": "T290",
+      "previousStatus": "integrating",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "integratedCommit": "f7dc90675a46d52e6fad7c09ac4738f8ff69a35c",
+        "integratedAt": "2026-12-01T19:13:21.935Z"
+      }
+    },
+    {
+      "sequence": 279,
+      "at": "2026-12-01T19:14:28.893Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "c9cc1198-0fb1-478e-ba68-60604cc70535",
+      "taskId": "T290",
+      "previousStatus": "integrated",
+      "status": "cleaning",
+      "changes": {
+        "status": "cleaning"
+      }
+    },
+    {
+      "sequence": 280,
+      "at": "2026-12-01T19:14:32.243Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "cfbfb4ea-ca77-456e-b717-9a342dec830b",
+      "taskId": "T291",
+      "previousStatus": "doing",
+      "status": "verifying",
+      "changes": {
+        "status": "verifying"
+      }
+    },
+    {
+      "sequence": 281,
+      "at": "2026-12-01T19:14:53.959Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "c9cc1198-0fb1-478e-ba68-60604cc70535",
+      "taskId": "T290",
+      "previousStatus": "cleaning",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "cleanedAt": "2026-12-01T19:14:53.959Z"
+      }
+    },
+    {
+      "sequence": 282,
+      "at": "2026-12-01T19:16:10.228Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "cfbfb4ea-ca77-456e-b717-9a342dec830b",
+      "taskId": "T291",
+      "previousStatus": "verifying",
+      "status": "ready",
+      "changes": {
+        "status": "ready",
+        "reason": null,
+        "submittedBase": "f7dc90675a46d52e6fad7c09ac4738f8ff69a35c",
+        "submissionId": "ad882ba1-7b35-4806-80d8-674ac933c947",
+        "submittedAt": "2026-12-01T19:16:10.228Z",
+        "steps": [
+          {
+            "taskId": "T291",
+            "commit": "2154a8b3f5a4cb90261237a0e72d19a599d0c292",
+            "at": "2026-12-01T19:16:10.214Z",
+            "verification": [
+              {
+                "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+                "startedAt": "2026-12-01T19:14:32.421Z",
+                "finishedAt": "2026-12-01T19:16:10.020Z"
+              }
+            ]
+          }
+        ],
+        "verification": [
+          {
+            "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+            "startedAt": "2026-12-01T19:14:32.421Z",
+            "finishedAt": "2026-12-01T19:16:10.020Z"
+          }
+        ],
+        "verifiedCommit": "2154a8b3f5a4cb90261237a0e72d19a599d0c292"
+      }
+    },
+    {
+      "sequence": 283,
+      "at": "2026-12-01T19:16:10.896Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "cfbfb4ea-ca77-456e-b717-9a342dec830b",
+      "taskId": "T291",
+      "previousStatus": "ready",
+      "status": "reviewing",
+      "changes": {
+        "status": "reviewing",
+        "review": {
+          "id": "2f9231bd-300b-4177-b564-b13c01cfcec0",
+          "owner": "gallery",
+          "status": "reviewing",
+          "commit": "2154a8b3f5a4cb90261237a0e72d19a599d0c292",
+          "baseCommit": "f7dc90675a46d52e6fad7c09ac4738f8ff69a35c",
+          "submissionId": "ad882ba1-7b35-4806-80d8-674ac933c947",
+          "createdAt": "2026-12-01T19:16:10.896Z"
+        }
+      }
+    },
+    {
+      "sequence": 284,
+      "at": "2026-12-01T19:16:11.817Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "3db9e5de-da77-4081-8363-3577cbccfbcb",
+      "taskId": "T294",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "3db9e5de-da77-4081-8363-3577cbccfbcb",
+        "group": "skyart",
+        "taskId": "T294",
+        "tasks": [
+          "T294"
+        ],
+        "lane": null,
+        "owner": "gallery",
+        "contributors": [
+          "gallery"
+        ],
+        "status": "preparing",
+        "createdAt": "2026-12-01T19:16:11.817Z",
+        "startCommit": "f7dc90675a46d52e6fad7c09ac4738f8ff69a35c"
+      }
+    },
+    {
+      "sequence": 285,
+      "at": "2026-12-01T19:16:23.287Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "3db9e5de-da77-4081-8363-3577cbccfbcb",
+      "taskId": "T294",
+      "previousStatus": "preparing",
+      "status": "doing",
+      "changes": {
+        "status": "doing"
+      }
+    },
+    {
+      "sequence": 286,
+      "at": "2026-12-01T19:17:44.952Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "cfbfb4ea-ca77-456e-b717-9a342dec830b",
+      "taskId": "T291",
+      "previousStatus": "reviewing",
+      "status": "approved",
+      "changes": {
+        "status": "approved",
+        "review": {
+          "id": "2f9231bd-300b-4177-b564-b13c01cfcec0",
+          "owner": "gallery",
+          "status": "approved",
+          "verdict": "approved",
+          "summary": "Verified the fixed 2154a8b3 product bytes and the precommit ownership repair. A fresh run on real WebGPU and WebGL2 released exactly one geometry and one material in all eight cases. Both discarded adoptions rendered zero frames; their two committed controls rendered 15–16 observations before disposal. Earlier captures on both backends showed the missing material and body disposals. Both focused test files (34 tests) passed independently. The allowed instanced six-group pattern and single-pass ribbons matched the original metadata, indices, positions, groups and PNG bytes on all six real frame pairs. The ARCH gate and 36 decoded-pixel parity receipts are pinned to this submission. The effect holds one pending resource until layout commit and the existing effect releases a committed resource after detachment. No blocking findings.",
+          "findings": [],
+          "commit": "2154a8b3f5a4cb90261237a0e72d19a599d0c292",
+          "baseCommit": "f7dc90675a46d52e6fad7c09ac4738f8ff69a35c",
+          "submissionId": "ad882ba1-7b35-4806-80d8-674ac933c947",
+          "createdAt": "2026-12-01T19:16:10.896Z",
+          "finishedAt": "2026-12-01T19:17:44.952Z"
+        }
+      }
+    },
+    {
+      "sequence": 287,
+      "at": "2026-12-01T19:17:48.912Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "cfbfb4ea-ca77-456e-b717-9a342dec830b",
+      "taskId": "T291",
       "previousStatus": "approved",
       "status": "integrating",
       "changes": {
