@@ -42,7 +42,7 @@
       "host": "ihaelam-ui-MacBookPro.local",
       "pid": 93415
     },
-    "phase": "checking",
+    "phase": "verified",
     "land": "main",
     "base": "73f63b3eafb9c0541641e9c97f48cc4500136ee6",
     "cohort": [
@@ -75,31 +75,31 @@
       {
         "command": "pnpm check",
         "schemaVersion": 1,
-        "ok": false,
-        "exitCode": 1,
+        "ok": true,
+        "exitCode": 0,
         "cached": false,
         "timedOut": false,
         "cancelled": false,
         "stale": false,
-        "ms": 1045,
+        "ms": 397187,
         "scope": {
           "TIER": "batch",
           "DIFF_BASE": "73f63b3eafb9c0541641e9c97f48cc4500136ee6",
           "TASK": "",
           "TASKS": ""
         },
-        "commit": "b5d1166c4be5dd535543511a0302e87c77fd9b20",
-        "tree": "4143f77329b08bceb07ae7c61e65f3391934fb3d",
-        "log": "/Users/ihaelam/project/cosimosi/.git/gusta/v1/logs/check-975e0b2c-0afb-4297-bba8-1ac9fd5b5cc4.log",
+        "commit": "644c3bd06f8aa8ead4e16a73706239dd904ad417",
+        "tree": "89ba506936c5320c023dbd79098d935013da57fc",
+        "log": "/Users/ihaelam/project/cosimosi/.git/gusta/v1/logs/check-a5d9b31e-48c0-4383-b0c3-9cdf63adac50.log",
         "tail": [
-          "  ✗ @cosimosi/universe-render → @cosimosi/universe is declared but not installed",
-          "  ✗ @cosimosi/universe-render → @cosimosi/api-client is declared but not installed",
+          "  ✓ wrote 47 token(s) + 1 theme block(s) to packages/ui/src/theme.gen.css",
           "",
-          "✗ the installed tree is behind package.json — run `pnpm install`",
-          " ELIFECYCLE  Command failed with exit code 1.",
-          " WARN   Local package.json exists, but node_modules missing, did you mean to install?",
-          " ELIFECYCLE  Command failed with exit code 1.",
-          " WARN   Local package.json exists, but node_modules missing, did you mean to install?"
+          "▶ codegen",
+          "  · buf generate (proto → Go·TS)",
+          "  ✓ buf 완료",
+          "  · sqlc generate (apps/api/db schema+queries → Go)",
+          "  ✓ sqlc 완료",
+          "  ✓ generated outputs are fresh"
         ],
         "failedTests": [],
         "cleanup": {
@@ -152,6 +152,48 @@
           }
         ],
         "at": "2026-12-01T15:41:37.839Z"
+      },
+      {
+        "candidate": "644c3bd06f8aa8ead4e16a73706239dd904ad417",
+        "checks": [
+          {
+            "command": "pnpm check",
+            "schemaVersion": 1,
+            "ok": true,
+            "exitCode": 0,
+            "cached": false,
+            "timedOut": false,
+            "cancelled": false,
+            "stale": false,
+            "ms": 397187,
+            "scope": {
+              "TIER": "batch",
+              "DIFF_BASE": "73f63b3eafb9c0541641e9c97f48cc4500136ee6",
+              "TASK": "",
+              "TASKS": ""
+            },
+            "commit": "644c3bd06f8aa8ead4e16a73706239dd904ad417",
+            "tree": "89ba506936c5320c023dbd79098d935013da57fc",
+            "log": "/Users/ihaelam/project/cosimosi/.git/gusta/v1/logs/check-a5d9b31e-48c0-4383-b0c3-9cdf63adac50.log",
+            "tail": [
+              "  ✓ wrote 47 token(s) + 1 theme block(s) to packages/ui/src/theme.gen.css",
+              "",
+              "▶ codegen",
+              "  · buf generate (proto → Go·TS)",
+              "  ✓ buf 완료",
+              "  · sqlc generate (apps/api/db schema+queries → Go)",
+              "  ✓ sqlc 완료",
+              "  ✓ generated outputs are fresh"
+            ],
+            "failedTests": [],
+            "cleanup": {
+              "scope": "process-group",
+              "signalled": false,
+              "escalated": false
+            }
+          }
+        ],
+        "at": "2026-12-01T15:52:19.747Z"
       }
     ],
     "path": "/Users/ihaelam/project/.gusta-worktrees/cosimosi-8f1613ce/integration-54ecfddd-3205-4af3-8c2d-3d24cb27b369",
