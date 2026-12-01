@@ -31,6 +31,7 @@ AGENTS.md
 spec/**/*.md
 
 # Generated outputs are owned by their generators.
+spec/work/*.json
 apps/api/db/gen/
 apps/api/internal/gen/
 apps/api/internal/platform/values/values_gen.go
