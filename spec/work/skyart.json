@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "snapshotAt": "2026-12-01T15:41:35.472Z",
-  "sourceCommit": "db508a4a6096913920659864c25c7c2cb5efe7d3",
+  "snapshotAt": "2026-12-01T15:53:17.258Z",
+  "sourceCommit": "2db31d412d0b9caebe1ef4f961b89590b7cfb6b4",
   "group": {
     "id": "skyart",
     "branch": "gusta-session-self-improve-skyart-5e69d6a9",
@@ -33,13 +33,13 @@
     ]
   },
   "summary": {
-    "total": 15,
+    "total": 14,
     "completed": 2,
-    "remaining": 13,
+    "remaining": 12,
     "running": 3,
     "review": 0,
     "blocked": 0,
-    "unassigned": 10
+    "unassigned": 9
   },
   "tasks": [
     {
@@ -66,12 +66,6 @@
       "dep": [
         "T268"
       ],
-      "status": "todo"
-    },
-    {
-      "id": "T275",
-      "title": "Show the prismatic burst as an off-axis fan of rays",
-      "dep": [],
       "status": "doing"
     },
     {
@@ -91,7 +85,7 @@
       "title": "Restore the selected sky field when leaving Empty",
       "dep": [],
       "lane": "star-field",
-      "status": "doing"
+      "status": "verifying"
     },
     {
       "id": "T279",
@@ -100,7 +94,7 @@
         "T278"
       ],
       "lane": "star-field",
-      "status": "doing"
+      "status": "verifying"
     },
     {
       "id": "T280",
@@ -140,7 +134,7 @@
       "contributors": [
         "sky"
       ],
-      "status": "integrated",
+      "status": "cleaning",
       "reason": null,
       "createdAt": "2026-12-01T15:14:42.586Z",
       "startCommit": "68335c4fa9944b874aec7f388cc61774a12cc24e",
@@ -213,6 +207,8 @@
       "submittedBase": "73f63b3eafb9c0541641e9c97f48cc4500136ee6",
       "submissionId": "06355341-3d39-45e8-9fe8-da6a8675e5a9",
       "submittedAt": "2026-12-01T15:36:00.509Z",
+      "integratedCommit": "2db31d412d0b9caebe1ef4f961b89590b7cfb6b4",
+      "integratedAt": "2026-12-01T15:45:39.989Z",
       "risk": null,
       "review": {
         "id": "dcd018b0-5534-4350-a36a-aa9512e48550",
@@ -247,6 +243,13 @@
           "startedAt": "2026-12-01T15:32:47.871Z",
           "finishedAt": "2026-12-01T15:36:00.297Z"
         }
+      ],
+      "integrationVerification": [
+        {
+          "command": "/Users/ihaelam/project/.gusta-worktrees/cosimosi-8f1613ce/skyart-evidence/deps.sh && pnpm typecheck:affected && pnpm test:affected",
+          "startedAt": "2026-12-01T15:41:35.830Z",
+          "finishedAt": "2026-12-01T15:45:39.249Z"
+        }
       ]
     },
     {
@@ -261,9 +264,49 @@
       "contributors": [
         "sky"
       ],
-      "status": "doing",
+      "status": "integrated",
+      "reason": null,
       "createdAt": "2026-12-01T15:35:59.086Z",
-      "startCommit": "73f63b3eafb9c0541641e9c97f48cc4500136ee6"
+      "startCommit": "73f63b3eafb9c0541641e9c97f48cc4500136ee6",
+      "verifiedCommit": "36b51f4579cf593c0913e9dd4899efe558db1144",
+      "submittedBase": "2db31d412d0b9caebe1ef4f961b89590b7cfb6b4",
+      "submissionId": "7ba61df4-73ab-42d2-9665-5ff23e3a0b1b",
+      "submittedAt": "2026-12-01T15:51:56.141Z",
+      "risk": null,
+      "review": {
+        "id": "57a98f1c-ca4f-4ba8-97e4-fbc0a3d83ff6",
+        "owner": "gallery",
+        "status": "approved",
+        "verdict": "approved",
+        "summary": "The fixed 36b51f45 diff replaces the sixteen-step march with spherical diffraction. Nine inspected front, intermediate, near-pole and rear frames across 1, 5 and 13 emotions and two alternate palettes preserve an off-axis source and restrained far hemisphere. Existing territory weights, sky seconds and capped finish remain in use. Actual fixed-scene GPU p50 fell from 2.83 ms to 1.48 ms across 432 samples. The affected checks and task gate passed.",
+        "findings": [],
+        "commit": "36b51f4579cf593c0913e9dd4899efe558db1144",
+        "baseCommit": "2db31d412d0b9caebe1ef4f961b89590b7cfb6b4",
+        "submissionId": "7ba61df4-73ab-42d2-9665-5ff23e3a0b1b",
+        "createdAt": "2026-12-01T15:52:08.995Z",
+        "finishedAt": "2026-12-01T15:53:01.650Z"
+      },
+      "steps": [
+        {
+          "taskId": "T275",
+          "commit": "36b51f4579cf593c0913e9dd4899efe558db1144",
+          "at": "2026-12-01T15:51:56.129Z",
+          "verification": [
+            {
+              "command": "/Users/ihaelam/project/.gusta-worktrees/cosimosi-8f1613ce/skyart-evidence/deps.sh && pnpm lint && pnpm typecheck:affected && pnpm test:affected && /Users/ihaelam/project/.gusta-worktrees/cosimosi-8f1613ce/skyart-evidence/conditional.sh",
+              "startedAt": "2026-12-01T15:49:31.629Z",
+              "finishedAt": "2026-12-01T15:51:55.870Z"
+            }
+          ]
+        }
+      ],
+      "verification": [
+        {
+          "command": "/Users/ihaelam/project/.gusta-worktrees/cosimosi-8f1613ce/skyart-evidence/deps.sh && pnpm lint && pnpm typecheck:affected && pnpm test:affected && /Users/ihaelam/project/.gusta-worktrees/cosimosi-8f1613ce/skyart-evidence/conditional.sh",
+          "startedAt": "2026-12-01T15:49:31.629Z",
+          "finishedAt": "2026-12-01T15:51:55.870Z"
+        }
+      ]
     },
     {
       "id": "9fe19787-2a42-4637-89ad-8a707d04225b",
@@ -278,9 +321,25 @@
       "contributors": [
         "objects"
       ],
-      "status": "doing",
+      "status": "verifying",
       "createdAt": "2026-12-01T15:36:16.829Z",
       "startCommit": "73f63b3eafb9c0541641e9c97f48cc4500136ee6"
+    },
+    {
+      "id": "d7af55bd-5188-4e15-801b-016639d79d7b",
+      "group": "skyart",
+      "taskId": "T273",
+      "tasks": [
+        "T273"
+      ],
+      "lane": null,
+      "owner": "gallery",
+      "contributors": [
+        "gallery"
+      ],
+      "status": "doing",
+      "createdAt": "2026-12-01T15:52:11.034Z",
+      "startCommit": "2db31d412d0b9caebe1ef4f961b89590b7cfb6b4"
     }
   ],
   "history": [
@@ -884,6 +943,223 @@
       "group": "skyart",
       "attemptId": "9b9bb655-2c5d-49a6-9aca-2c3d28b252bc",
       "taskId": "T270",
+      "previousStatus": "approved",
+      "status": "integrating",
+      "changes": {
+        "status": "integrating"
+      }
+    },
+    {
+      "sequence": 31,
+      "at": "2026-12-01T15:45:39.690Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "9b9bb655-2c5d-49a6-9aca-2c3d28b252bc",
+      "taskId": "T270",
+      "previousStatus": "integrating",
+      "status": "integrating",
+      "changes": {
+        "integrationVerification": [
+          {
+            "command": "/Users/ihaelam/project/.gusta-worktrees/cosimosi-8f1613ce/skyart-evidence/deps.sh && pnpm typecheck:affected && pnpm test:affected",
+            "startedAt": "2026-12-01T15:41:35.830Z",
+            "finishedAt": "2026-12-01T15:45:39.249Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 32,
+      "at": "2026-12-01T15:45:39.989Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "9b9bb655-2c5d-49a6-9aca-2c3d28b252bc",
+      "taskId": "T270",
+      "previousStatus": "integrating",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "integratedCommit": "2db31d412d0b9caebe1ef4f961b89590b7cfb6b4",
+        "integratedAt": "2026-12-01T15:45:39.989Z"
+      }
+    },
+    {
+      "sequence": 33,
+      "at": "2026-12-01T15:49:31.195Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "c2f4e417-28ee-4170-a62e-7749310b1a1e",
+      "taskId": "T275",
+      "previousStatus": "doing",
+      "status": "verifying",
+      "changes": {
+        "status": "verifying"
+      }
+    },
+    {
+      "sequence": 34,
+      "at": "2026-12-01T15:51:56.141Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "c2f4e417-28ee-4170-a62e-7749310b1a1e",
+      "taskId": "T275",
+      "previousStatus": "verifying",
+      "status": "ready",
+      "changes": {
+        "status": "ready",
+        "reason": null,
+        "verifiedCommit": "36b51f4579cf593c0913e9dd4899efe558db1144",
+        "submittedBase": "2db31d412d0b9caebe1ef4f961b89590b7cfb6b4",
+        "submissionId": "7ba61df4-73ab-42d2-9665-5ff23e3a0b1b",
+        "submittedAt": "2026-12-01T15:51:56.141Z",
+        "risk": null,
+        "steps": [
+          {
+            "taskId": "T275",
+            "commit": "36b51f4579cf593c0913e9dd4899efe558db1144",
+            "at": "2026-12-01T15:51:56.129Z",
+            "verification": [
+              {
+                "command": "/Users/ihaelam/project/.gusta-worktrees/cosimosi-8f1613ce/skyart-evidence/deps.sh && pnpm lint && pnpm typecheck:affected && pnpm test:affected && /Users/ihaelam/project/.gusta-worktrees/cosimosi-8f1613ce/skyart-evidence/conditional.sh",
+                "startedAt": "2026-12-01T15:49:31.629Z",
+                "finishedAt": "2026-12-01T15:51:55.870Z"
+              }
+            ]
+          }
+        ],
+        "verification": [
+          {
+            "command": "/Users/ihaelam/project/.gusta-worktrees/cosimosi-8f1613ce/skyart-evidence/deps.sh && pnpm lint && pnpm typecheck:affected && pnpm test:affected && /Users/ihaelam/project/.gusta-worktrees/cosimosi-8f1613ce/skyart-evidence/conditional.sh",
+            "startedAt": "2026-12-01T15:49:31.629Z",
+            "finishedAt": "2026-12-01T15:51:55.870Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 35,
+      "at": "2026-12-01T15:52:04.894Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "9fe19787-2a42-4637-89ad-8a707d04225b",
+      "taskId": "T278",
+      "tasks": [
+        "T278",
+        "T279"
+      ],
+      "previousStatus": "doing",
+      "status": "verifying",
+      "changes": {
+        "status": "verifying"
+      }
+    },
+    {
+      "sequence": 36,
+      "at": "2026-12-01T15:52:08.995Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "c2f4e417-28ee-4170-a62e-7749310b1a1e",
+      "taskId": "T275",
+      "previousStatus": "ready",
+      "status": "reviewing",
+      "changes": {
+        "status": "reviewing",
+        "review": {
+          "id": "57a98f1c-ca4f-4ba8-97e4-fbc0a3d83ff6",
+          "owner": "gallery",
+          "status": "reviewing",
+          "commit": "36b51f4579cf593c0913e9dd4899efe558db1144",
+          "baseCommit": "2db31d412d0b9caebe1ef4f961b89590b7cfb6b4",
+          "submissionId": "7ba61df4-73ab-42d2-9665-5ff23e3a0b1b",
+          "createdAt": "2026-12-01T15:52:08.995Z"
+        }
+      }
+    },
+    {
+      "sequence": 37,
+      "at": "2026-12-01T15:52:11.034Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "d7af55bd-5188-4e15-801b-016639d79d7b",
+      "taskId": "T273",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "d7af55bd-5188-4e15-801b-016639d79d7b",
+        "group": "skyart",
+        "taskId": "T273",
+        "tasks": [
+          "T273"
+        ],
+        "lane": null,
+        "owner": "gallery",
+        "contributors": [
+          "gallery"
+        ],
+        "status": "preparing",
+        "createdAt": "2026-12-01T15:52:11.034Z",
+        "startCommit": "2db31d412d0b9caebe1ef4f961b89590b7cfb6b4"
+      }
+    },
+    {
+      "sequence": 38,
+      "at": "2026-12-01T15:52:11.939Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "d7af55bd-5188-4e15-801b-016639d79d7b",
+      "taskId": "T273",
+      "previousStatus": "preparing",
+      "status": "doing",
+      "changes": {
+        "status": "doing"
+      }
+    },
+    {
+      "sequence": 39,
+      "at": "2026-12-01T15:52:59.244Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "022ad450-41be-43a5-a822-e035a0db40e0",
+      "taskId": "T268",
+      "previousStatus": "integrated",
+      "status": "cleaning",
+      "changes": {
+        "status": "cleaning"
+      }
+    },
+    {
+      "sequence": 40,
+      "at": "2026-12-01T15:53:01.650Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "c2f4e417-28ee-4170-a62e-7749310b1a1e",
+      "taskId": "T275",
+      "previousStatus": "reviewing",
+      "status": "approved",
+      "changes": {
+        "status": "approved",
+        "review": {
+          "id": "57a98f1c-ca4f-4ba8-97e4-fbc0a3d83ff6",
+          "owner": "gallery",
+          "status": "approved",
+          "verdict": "approved",
+          "summary": "The fixed 36b51f45 diff replaces the sixteen-step march with spherical diffraction. Nine inspected front, intermediate, near-pole and rear frames across 1, 5 and 13 emotions and two alternate palettes preserve an off-axis source and restrained far hemisphere. Existing territory weights, sky seconds and capped finish remain in use. Actual fixed-scene GPU p50 fell from 2.83 ms to 1.48 ms across 432 samples. The affected checks and task gate passed.",
+          "findings": [],
+          "commit": "36b51f4579cf593c0913e9dd4899efe558db1144",
+          "baseCommit": "2db31d412d0b9caebe1ef4f961b89590b7cfb6b4",
+          "submissionId": "7ba61df4-73ab-42d2-9665-5ff23e3a0b1b",
+          "createdAt": "2026-12-01T15:52:08.995Z",
+          "finishedAt": "2026-12-01T15:53:01.650Z"
+        }
+      }
+    },
+    {
+      "sequence": 41,
+      "at": "2026-12-01T15:53:14.864Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "c2f4e417-28ee-4170-a62e-7749310b1a1e",
+      "taskId": "T275",
       "previousStatus": "approved",
       "status": "integrating",
       "changes": {

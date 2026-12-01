@@ -81,7 +81,6 @@
 | T271 | Give the Milky Way a divided star stream and the spiral fields tapering arms | ARCH | - | todo |
 | T272 | Give the gist halo a dissolving limb and its echo softened ripples | ARCH | - | todo |
 | T273 | Bring the frozen hero and share image into the same sky as first paint | ARCH | T268 | todo |
-| T275 | Show the prismatic burst as an off-axis fan of rays | ARCH | - | todo |
 | T276 | Break Lightfall into continuous tapered shafts | ARCH | - | todo |
 | T277 | Resolve each Evil Eye as a dark pupil, combed iris and broken corona | ARCH | - | todo |
 | T274 | The task tier runs its conditional gates from the diff and the hook only formats | ARCH | - | todo |
@@ -96,7 +95,7 @@
 | id | workers | total | done | remaining | running | review | blocked | updated | history |
 |---|---|---|---|---|---|---|---|---|---|
 | local8h | 2 | 43 | 43 | 0 | 0 | 0 | 0 | 2026-11-08T22:06:48.859Z | [history](work/local8h.json) |
-| skyart | 2 | 15 | 2 | 13 | 3 | 0 | 0 | 2026-12-01T15:41:35.472Z | [history](work/skyart.json) |
+| skyart | 2 | 14 | 2 | 12 | 3 | 0 | 0 | 2026-12-01T15:53:17.258Z | [history](work/skyart.json) |
 
 ## next
 - inspect work board for remaining tasks
