@@ -1,74 +1,102 @@
-import { cos, exp, float, fract, smoothstep } from 'three/tsl'
+import { cos, exp, float, Fn, fwidth, If, sin, vec2, vec3 } from 'three/tsl'
 
 import { skyDir, skyTangentFrame } from './sky-domain.ts'
-import { emotionAnchors, emotionField } from './sky-emotion.ts'
-import { markSize, skyFinish } from './sky-finish.ts'
-import { skyLongitude, skySeconds, vec3Acc, type SkyNodeArgs } from './sky-node.ts'
-
-// Lightfall — thin rays of light falling, each carrying a feeling.
-//
-// domain   meridians (a periodic function of longitude, so there is no wrap line), scrolling downward
-//          along latitude
-// field    an exponential column profile, so a ray is a soft glow band rather than a hard line
-// emotion  one ray per feeling, at that feeling's own meridian, in that feeling's own colour, its
-//          column WIDTH from that feeling's weight
-// finish   under the headroom
-//
-// It carries one feeling by design: the light falls FROM somewhere, and one source reads as light while
-// several read as a fence. Handed more, each gets its own meridian and its own width.
-//
-// A ray belongs to a feeling, not to an index: its meridian, its colour and its width all come from the
-// emotion field. Spacing rays evenly around the sphere regardless of the feelings, or colouring them at
-// `i / (STREAKS − 1)` — evenly along the ramp rather than at the bands — makes the count decide the look
-// and leaves a ray carrying whichever hue its index landed on.
+import { emotionField } from './sky-emotion.ts'
+import { markSize, skyChromaHeadroom } from './sky-finish.ts'
+import { filmGrain, sampleRamp, skySeconds, type SkyNodeArgs } from './sky-node.ts'
 
 const SPEED = 0.6
-/** Column tightness: lower spreads a ray into a wider, softer band. */
-const COLUMN_MIN = 6
-const COLUMN_MAX = 13
-const DIM = 0.5
-/** How much of the bare sky the territory blend fills behind the rays. */
-const AMBIENT = 0.03
 
+/** A river of falling light on each feeling's meridian. The pulse has a compact bright head
+ * and a long wake only above it. Its phase is continuous across both ends of the period. */
 export function lightfallSkyNode({ gradient, time, count, weights, headroom }: SkyNodeArgs) {
+  if (count === 0) return sampleRamp(gradient, 0.5)
+
   const dir = skyDir()
-  const t = skySeconds(time, SPEED)
-  const lon = skyLongitude()
-  const emotion = emotionField({ gradient, count, weights, dir, sharpness: 1.5 })
-  const anchors = emotionAnchors(Math.max(1, count))
+  const clock = skySeconds(time, SPEED)
+  const emotion = emotionField({ gradient, count, weights, dir })
+  const azimuth = dir.xz.div(dir.xz.length().max(0.12))
+  const polarFade = float(1).sub(dir.y.abs().smoothstep(0.74, 0.98))
+  return Fn(([t]: [typeof clock]) => {
+    const light = vec3(0).toVar()
+    const angularFootprint = fwidth(azimuth).length().toVar()
 
-  // Fade the rays out toward the top pole. A meridian is a full pole-to-pole line and every meridian
-  // crowds into one point up there: at the bottom that reads as light pooling, which is kept, but at
-  // the top it read as a wheel hub. The rays dissolve instead, and a halo caps where they went.
-  const topTaper = smoothstep(float(0.95), float(0.35), dir.y)
+    for (const [i, anchor] of emotion.anchors.entries()) {
+      const tangent = skyTangentFrame(anchor).tangent
+      const meridian = Math.atan2(tangent[2], tangent[0])
+      const forward = azimuth.dot(vec2(Math.cos(meridian), Math.sin(meridian)))
+      const across = azimuth.dot(vec2(-Math.sin(meridian), Math.cos(meridian)))
+      const share = emotion.weights[i]
+      const width = markSize(share, { min: 0.1, max: 0.73 })
+      const strands = 20 + 42 * share
+      const river = across.mul(2).div(forward.add(1).max(0.32)).div(width)
+      const hue = emotion.colorOf(i).toVar()
+      // The wings have faded to black before this boundary. Skip a distant shaft's detailed
+      // interference and droplets while retaining its own width and colour where it is visible.
+      If(forward.greaterThan(-0.22).and(river.abs().lessThan(3.9)), () => {
+        const bend = sin(dir.y.mul(3.2).add(i * 2.19))
+          .mul(0.145 / (1 + share))
+          .add(sin(dir.y.mul(8.3).add(i * 1.73)).mul(0.018))
+        const x = river.add(bend)
+        const envelope = exp(x.mul(x).mul(-0.71))
+          .mul(forward.smoothstep(-0.22, 0.54))
+          .mul(float(1).sub(river.abs().smoothstep(3.2, 3.9)))
+        const track = x
+          .mul(strands)
+          .add(sin(x.mul(4.7).add(i * 1.61)).mul(1.85))
+          .add(dir.y.mul(0.85))
+        const crossSection = float(1).sub(cos(track))
+        const stream = exp(crossSection.mul(-3.4))
+        const widthOnScreen = angularFootprint
+          .mul((2 * 0.32 * strands) / width)
+          .div(forward.add(1).max(0.32))
+          .mul(sin(track).abs())
+          .add(0.061)
+        const thread = exp(crossSection.sub(0.16).abs().div(widthOnScreen).negate()).mul(
+          float(0.061).div(widthOnScreen),
+        )
 
-  let col = vec3Acc()
-  for (let i = 0; i < anchors.length; i++) {
-    const share = emotion.weights[i] ?? 1 / anchors.length
-    // The feeling's own meridian, taken from its anchor's tangent frame so rays and territories agree.
-    const tangent = skyTangentFrame(anchors[i]).tangent
-    const meridian = Math.atan2(tangent[2], tangent[0])
-    // Weight buys WIDTH: a strong feeling falls as a broad column, a faint one as a thread.
-    const tightness = COLUMN_MAX - (COLUMN_MAX - COLUMN_MIN) * markSize(share, { min: 0 })
-    const column = exp(
-      float(1)
-        .sub(cos(lon.sub(meridian)))
-        .mul(-tightness),
-    )
-    const fall = fract(
-      dir.y
-        .mul(1.5)
-        .add(t.mul(0.4))
-        .add(i * 0.37),
-    )
-    const glow = fall.mul(fall).mul(0.9).add(0.15)
-    col = col.add(emotion.colorOf(i).mul(column.mul(glow).mul(topTaper).mul(DIM)))
-  }
-
-  // The luminous origin the light falls from, so the top reads as a source rather than a line hub.
-  const topGlow = smoothstep(float(0.55), float(1), dir.y)
-  const lit = col
-    .add(emotion.color.mul(topGlow.mul(topGlow).mul(0.16)))
-    .add(emotion.color.mul(AMBIENT))
-  return skyFinish(lit, { contrast: 1.03, grain: 0.02, headroom })
+        // Flatten the phase across a bright filament. Its leading drop stays compact while the
+        // neighbouring filaments, and the two fringes around its wake, fall independently.
+        const lane = track.sub(sin(track)).div(strands)
+        const seed = sin(lane.mul(7.35).add(i * 1.73))
+        const phase = dir.y
+          .mul(seed.mul(0.9).add(6.4))
+          .add(t.mul(0.64 + (i % 3) * 0.07))
+          .add(i * 2.21)
+          .add(seed.mul(1.8))
+          .add(lane.mul(1.21))
+        const distance = float(1).sub(cos(phase))
+        const bead = exp(distance.mul(-128))
+        const spark = exp(distance.mul(-470)).mul(exp(crossSection.mul(-15)))
+        const accent = cos(lane.mul(12.7).add(i * 2.1))
+          .mul(0.5)
+          .add(0.5)
+          .smoothstep(0.24, 0.87)
+        const wake = exp(distance.mul(seed.mul(1.45).add(2.25)).negate()).mul(
+          sin(phase).smoothstep(-0.1, 0.42),
+        )
+        const breakUp = cos(phase.mul(4).add(lane.mul(8.7)))
+          .mul(0.23)
+          .add(0.77)
+        const fringes = thread.mul(wake.mul(4.3)).add(stream.mul(wake).mul(0.86))
+        const drops = bead
+          .mul(stream)
+          .mul(accent.mul(7).add(2.1))
+          .add(spark.mul(accent.mul(17).add(2.3)))
+        const fibres = drops.add(fringes.mul(breakUp).mul(accent.mul(0.65).add(0.62)))
+        // Diffuse light shared by the group lifts the spaces immediately around its densest rain.
+        const hazePhase = dir.y
+          .mul(3.8)
+          .add(t.mul(0.39))
+          .add(i * 2.48)
+        const mist = exp(float(1).sub(cos(hazePhase)).mul(-1.9))
+          .mul(0.13)
+          .add(bead.mul(stream).mul(0.22))
+          .add(0.008)
+        light.addAssign(hue.mul(fibres.add(mist).mul(envelope)))
+      })
+    }
+    return skyChromaHeadroom(light.mul(polarFade).mul(filmGrain(0.025).add(1)), headroom)
+  })(clock)
 }
