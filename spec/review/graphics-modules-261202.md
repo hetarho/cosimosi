@@ -17,6 +17,10 @@ Review the rendering modules after the approved universe art pass, with emphasis
 
 - F9 [o] P2 `canvas/UniverseCanvas.native.tsx:167–170,275`: the root reads the surface size once. On a 200×400 host a subsequent 400×200 layout never reaches R3F, leaving camera aspect and renderer size stale. Update the current root from the native layout without recreating the device. →T290
 
+- F10 [o] P2 `layers/adaptive-dpr.ts:90–106`: a request above the physical device ceiling records a direction even though the framebuffer did not change. On the 640-pixel universe and DPR 1.5, 200 fast frames, 55 slow frames and 240 fast frames moved 960→800→800 backing pixels. The lower-ratio lock had counted a reversal against a step the device never took. VIS-24 defines reversals of the resolution walk. →T294
+- F11 [o] P2 `layers/NavigationRig.tsx:262–304,425–452`: pinned home is managed only on idle frames. Closing detail 75 ms after selecting a star left the settled home offset at 39.81 instead of 86.27, relative to the moving centre. VIS-46 requires the previous pinned home when the star releases the frame. →T295
+- F12 [o] P3 `spec/ssot/ARCH.md:390`: the existing r8 worktree-prepare change record lacks the previous value. It produces the baseline GUSTA history-format warning during each unit integration. The r7 and r8 commits establish both states; the decision already describes the current command. →T296
+
 ## notes
 - The owner delegated a behavior-preserving implementation and independent review of justified graphics refactors through 07:00 KST. The coordinator will verify the read-only proposals against this fixed art revision.
 - ARCH-25, ARCH-27, ARCH-28, VIS-21, VIS-28 and VIS-29 define the renderer, platform boundary and layer order. The original palette, motion and quality budgets are the comparison inputs.
