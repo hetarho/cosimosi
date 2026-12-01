@@ -87,6 +87,7 @@
 - 261201 decided review/universe-art-261202: Owner delegated a five-hour universe art pass. Adopt F1–F5 and earlier landing F18 as T268–273, limited to renderer parameters, deterministic distributions and matching posters. Visual evidence at fixed palettes/poses, independent review and ARCH-47 checks are required.
 
 ## log
+- 261201 gusta-create-task ARCH r7 → T274 (ARCH-3 support keys: no code impact)
 - 261201 gusta-create-task ARCH start
 - 261201 gusta-create-task review/universe-art-261202 and existing landing F18 start
 - 261201 gusta-update-ssot ARCH start
@@ -106,4 +107,3 @@
 - 261108 T260 integrated
 - 261109 local13 lane demo-guide (T251 T252 T253) passed third review 610e450a and integrated 344242ad; T257 assigned
 - 261108 T251 T252 T253 integrated
-- 261109 local13 lane landing-scene (T256 T258) reviewed 4dc258d3 and integrated bc281117; T259 reviewed 1701a333 and integrated 2e1d2e54; create-task F34 → T260
