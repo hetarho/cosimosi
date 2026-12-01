@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "snapshotAt": "2026-12-01T19:31:45.943Z",
-  "sourceCommit": "388c374bd7647efe75ac77c9062aafa32353f736",
+  "snapshotAt": "2026-12-01T19:43:11.042Z",
+  "sourceCommit": "a79f61c6406c635f36f2b963972bcbc513c44606",
   "group": {
     "id": "skyart",
     "branch": "gusta-session-self-improve-skyart-5e69d6a9",
@@ -46,13 +46,13 @@
     ]
   },
   "summary": {
-    "total": 27,
-    "completed": 24,
-    "remaining": 3,
+    "total": 28,
+    "completed": 26,
+    "remaining": 2,
     "running": 2,
     "review": 0,
     "blocked": 0,
-    "unassigned": 1
+    "unassigned": 0
   },
   "tasks": [
     {
@@ -67,13 +67,7 @@
       "id": "T295",
       "title": "Preserve the pinned home pose through early detail dismissal",
       "dep": [],
-      "status": "doing"
-    },
-    {
-      "id": "T296",
-      "title": "Clarify the existing architecture worktree preparation history",
-      "dep": [],
-      "status": "todo"
+      "status": "verifying"
     }
   ],
   "attempts": [
@@ -1636,7 +1630,7 @@
       "contributors": [
         "sky"
       ],
-      "status": "cleaning",
+      "status": "integrated",
       "reason": null,
       "createdAt": "2026-12-01T19:04:04.555Z",
       "startCommit": "2bb4ca8755d88d19ac5ec4c6febe528e7207c4a4",
@@ -1646,6 +1640,7 @@
       "submittedAt": "2026-12-01T19:26:54.420Z",
       "integratedCommit": "388c374bd7647efe75ac77c9062aafa32353f736",
       "integratedAt": "2026-12-01T19:31:15.594Z",
+      "cleanedAt": "2026-12-01T19:32:14.533Z",
       "risk": null,
       "review": {
         "id": "7d259f82-9081-4c3a-9585-3e330790ccb7",
@@ -1709,6 +1704,9 @@
       "submittedBase": "4c1392539c9de3ae7380a1e37d3ef9656be2f123",
       "submissionId": "926db7e4-c349-4027-89cc-2ee622cb274a",
       "submittedAt": "2026-12-01T19:28:30.123Z",
+      "integratedCommit": "44bf7de7dec54357a34982ea46defd7806513b97",
+      "integratedAt": "2026-12-01T19:33:58.647Z",
+      "cleanedAt": "2026-12-01T19:35:55.476Z",
       "risk": null,
       "review": {
         "id": "8a66e6fc-c118-43bc-96ae-6621ab661088",
@@ -1743,6 +1741,13 @@
           "startedAt": "2026-12-01T19:26:51.869Z",
           "finishedAt": "2026-12-01T19:28:29.931Z"
         }
+      ],
+      "integrationVerification": [
+        {
+          "command": "pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected",
+          "startedAt": "2026-12-01T19:32:02.589Z",
+          "finishedAt": "2026-12-01T19:33:58.228Z"
+        }
       ]
     },
     {
@@ -1758,8 +1763,57 @@
         "objects"
       ],
       "status": "doing",
+      "reason": "The allocation design is effective and the steady output is intact. On both real backends 100 geometry/mesh allocations dropped to 8 and cumulative typed-array bytes dropped from 846384 to 42840. The first allocation remained 168 B; the resident 96-edge geometry grew from 16128 to 21504 B, and the old/new replacement peak rose from 32088 to 32256 B. All 28 settled PNGs, active channel/index prefixes, raycast behavior, disposal, and draw ranges matched the intended contract. The first submitted draw can nevertheless use colors from a previous edge count, including across a newly shared capacity class.",
       "createdAt": "2026-12-01T19:27:10.391Z",
-      "startCommit": "4c1392539c9de3ae7380a1e37d3ef9656be2f123"
+      "startCommit": "4c1392539c9de3ae7380a1e37d3ef9656be2f123",
+      "submittedBase": "44bf7de7dec54357a34982ea46defd7806513b97",
+      "submissionId": "1465b3bb-2e0c-468a-8793-e9be7c08e57c",
+      "submittedAt": "2026-12-01T19:34:52.094Z",
+      "risk": null,
+      "reviewHistory": [
+        {
+          "id": "eba779f8-cfb6-4d80-8dca-deba027f3828",
+          "owner": "gallery",
+          "status": "changes_requested",
+          "verdict": "changes_requested",
+          "summary": "The allocation design is effective and the steady output is intact. On both real backends 100 geometry/mesh allocations dropped to 8 and cumulative typed-array bytes dropped from 846384 to 42840. The first allocation remained 168 B; the resident 96-edge geometry grew from 16128 to 21504 B, and the old/new replacement peak rose from 32088 to 32256 B. All 28 settled PNGs, active channel/index prefixes, raycast behavior, disposal, and draw ranges matched the intended contract. The first submitted draw can nevertheless use colors from a previous edge count, including across a newly shared capacity class.",
+          "findings": [
+            {
+              "priority": "P2",
+              "where": "T292 packages/3d-renderer/src/layers/FatLineLayer.tsx:133",
+              "message": "The color attribute is uploaded in a passive effect, after the React commit exposes the reused ribbon and the frame callback updates its active range. My unmodified WebGL2 rerun caught 0 cool → 1 warm drawing red .11 instead of .8 on its first draw. A separate ordinary automatic-frame sweep simply varied the timing of each render request by 0–16 ms. With fixed 7df881ed, request 190 grew 3→4 on the same geometry: the real draw submitted 24 indices but red .11 instead of .8. Request 253 shrank 4→3 with 18 indices but red .8 instead of .11. New allocations also showed a zero first color. The original art reference sometimes drew zeroed fresh colors; with the new common allocation range the previous emotion now flashes for a frame. Update the color attribute during commit before any renderer draw using the new active count; retain no per-frame upload, zero draws while hidden, and the measured capacity changes. Add a focused first-draw-before-passive-effects regression, plus repeat both actual backends. Source and receipts are skyart-evidence/T292/first-draw-phase.mjs, offset-current-gl/stress.json, offset-original-gl/stress.json, independent-{webgpu,webgl2}/manifest.json and independent-summary.json."
+            }
+          ],
+          "commit": "7df881edddcbe01d57cf6a88cb51a7699af6a020",
+          "baseCommit": "44bf7de7dec54357a34982ea46defd7806513b97",
+          "submissionId": "1465b3bb-2e0c-468a-8793-e9be7c08e57c",
+          "createdAt": "2026-12-01T19:34:53.873Z",
+          "finishedAt": "2026-12-01T19:38:35.050Z",
+          "invalidatedAt": "2026-12-01T19:42:25.864Z",
+          "invalidationReason": "correction assigned"
+        }
+      ],
+      "steps": [
+        {
+          "taskId": "T292",
+          "commit": "7df881edddcbe01d57cf6a88cb51a7699af6a020",
+          "at": "2026-12-01T19:34:52.077Z",
+          "verification": [
+            {
+              "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+              "startedAt": "2026-12-01T19:32:47.785Z",
+              "finishedAt": "2026-12-01T19:34:51.889Z"
+            }
+          ]
+        }
+      ],
+      "verification": [
+        {
+          "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+          "startedAt": "2026-12-01T19:32:47.785Z",
+          "finishedAt": "2026-12-01T19:34:51.889Z"
+        }
+      ]
     },
     {
       "id": "40dce241-52ae-4b22-b76f-337ef355e372",
@@ -1773,9 +1827,65 @@
       "contributors": [
         "sky"
       ],
-      "status": "doing",
+      "status": "verifying",
       "createdAt": "2026-12-01T19:29:13.507Z",
       "startCommit": "4c1392539c9de3ae7380a1e37d3ef9656be2f123"
+    },
+    {
+      "id": "dcc3e4e3-3b69-4cf7-a1f3-ecc16042f4d2",
+      "group": "skyart",
+      "taskId": "T296",
+      "tasks": [
+        "T296"
+      ],
+      "lane": null,
+      "owner": "gallery",
+      "contributors": [
+        "gallery"
+      ],
+      "status": "integrated",
+      "reason": null,
+      "createdAt": "2026-12-01T19:34:54.856Z",
+      "startCommit": "44bf7de7dec54357a34982ea46defd7806513b97",
+      "verifiedCommit": "5f99f65bbdc20077119375362a6391467961d2d4",
+      "submittedBase": "a79f61c6406c635f36f2b963972bcbc513c44606",
+      "submissionId": "d38a4700-8a17-4678-a746-9d56ffc428c0",
+      "submittedAt": "2026-12-01T19:42:05.027Z",
+      "risk": null,
+      "review": {
+        "id": "5fd26eba-ee90-4b8f-a9cd-9592778abb3c",
+        "owner": "objects",
+        "status": "approved",
+        "verdict": "approved",
+        "summary": "T296 verified historical 644c3bd0 against its r7 predecessor: it introduces the declared frozen/offline preparation in each GUSTA-created worktree. 5b5c2348 changes only one r8 history line, preserving every other byte, rule, flag, date and revision. The canonical a79f61c6 document and the submitted architecture file at 5f99f65b are byte-identical; only the T296 task result differs from its canonical merge base. Repeated GUSTA lint on 5f99f65b, zero r8 history warnings; the existing unrelated r3 length advisory remains.",
+        "findings": [],
+        "commit": "5f99f65bbdc20077119375362a6391467961d2d4",
+        "baseCommit": "a79f61c6406c635f36f2b963972bcbc513c44606",
+        "submissionId": "d38a4700-8a17-4678-a746-9d56ffc428c0",
+        "createdAt": "2026-12-01T19:42:05.316Z",
+        "finishedAt": "2026-12-01T19:43:08.591Z"
+      },
+      "steps": [
+        {
+          "taskId": "T296",
+          "commit": "5f99f65bbdc20077119375362a6391467961d2d4",
+          "at": "2026-12-01T19:42:05.013Z",
+          "verification": [
+            {
+              "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+              "startedAt": "2026-12-01T19:41:32.020Z",
+              "finishedAt": "2026-12-01T19:42:04.835Z"
+            }
+          ]
+        }
+      ],
+      "verification": [
+        {
+          "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+          "startedAt": "2026-12-01T19:41:32.020Z",
+          "finishedAt": "2026-12-01T19:42:04.835Z"
+        }
+      ]
     }
   ],
   "history": [
@@ -8059,6 +8169,420 @@
       "group": "skyart",
       "attemptId": "3db9e5de-da77-4081-8363-3577cbccfbcb",
       "taskId": "T294",
+      "previousStatus": "approved",
+      "status": "integrating",
+      "changes": {
+        "status": "integrating"
+      }
+    },
+    {
+      "sequence": 311,
+      "at": "2026-12-01T19:32:14.533Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "8b9e820e-5a6b-431c-b5e8-c992058a8817",
+      "taskId": "T293",
+      "previousStatus": "cleaning",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "cleanedAt": "2026-12-01T19:32:14.533Z"
+      }
+    },
+    {
+      "sequence": 312,
+      "at": "2026-12-01T19:32:47.616Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "2ea37abb-1f04-461e-b0aa-ea1bafd2d262",
+      "taskId": "T292",
+      "previousStatus": "doing",
+      "status": "verifying",
+      "changes": {
+        "status": "verifying"
+      }
+    },
+    {
+      "sequence": 313,
+      "at": "2026-12-01T19:33:58.392Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "3db9e5de-da77-4081-8363-3577cbccfbcb",
+      "taskId": "T294",
+      "previousStatus": "integrating",
+      "status": "integrating",
+      "changes": {
+        "integrationVerification": [
+          {
+            "command": "pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected",
+            "startedAt": "2026-12-01T19:32:02.589Z",
+            "finishedAt": "2026-12-01T19:33:58.228Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 314,
+      "at": "2026-12-01T19:33:58.647Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "3db9e5de-da77-4081-8363-3577cbccfbcb",
+      "taskId": "T294",
+      "previousStatus": "integrating",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "integratedCommit": "44bf7de7dec54357a34982ea46defd7806513b97",
+        "integratedAt": "2026-12-01T19:33:58.647Z"
+      }
+    },
+    {
+      "sequence": 315,
+      "at": "2026-12-01T19:34:52.094Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "2ea37abb-1f04-461e-b0aa-ea1bafd2d262",
+      "taskId": "T292",
+      "previousStatus": "verifying",
+      "status": "ready",
+      "changes": {
+        "status": "ready",
+        "reason": null,
+        "verifiedCommit": "7df881edddcbe01d57cf6a88cb51a7699af6a020",
+        "submittedBase": "44bf7de7dec54357a34982ea46defd7806513b97",
+        "submissionId": "1465b3bb-2e0c-468a-8793-e9be7c08e57c",
+        "submittedAt": "2026-12-01T19:34:52.094Z",
+        "risk": null,
+        "steps": [
+          {
+            "taskId": "T292",
+            "commit": "7df881edddcbe01d57cf6a88cb51a7699af6a020",
+            "at": "2026-12-01T19:34:52.077Z",
+            "verification": [
+              {
+                "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+                "startedAt": "2026-12-01T19:32:47.785Z",
+                "finishedAt": "2026-12-01T19:34:51.889Z"
+              }
+            ]
+          }
+        ],
+        "verification": [
+          {
+            "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+            "startedAt": "2026-12-01T19:32:47.785Z",
+            "finishedAt": "2026-12-01T19:34:51.889Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 316,
+      "at": "2026-12-01T19:34:53.873Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "2ea37abb-1f04-461e-b0aa-ea1bafd2d262",
+      "taskId": "T292",
+      "previousStatus": "ready",
+      "status": "reviewing",
+      "changes": {
+        "status": "reviewing",
+        "review": {
+          "id": "eba779f8-cfb6-4d80-8dca-deba027f3828",
+          "owner": "gallery",
+          "status": "reviewing",
+          "commit": "7df881edddcbe01d57cf6a88cb51a7699af6a020",
+          "baseCommit": "44bf7de7dec54357a34982ea46defd7806513b97",
+          "submissionId": "1465b3bb-2e0c-468a-8793-e9be7c08e57c",
+          "createdAt": "2026-12-01T19:34:53.873Z"
+        }
+      }
+    },
+    {
+      "sequence": 317,
+      "at": "2026-12-01T19:34:54.856Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "dcc3e4e3-3b69-4cf7-a1f3-ecc16042f4d2",
+      "taskId": "T296",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "dcc3e4e3-3b69-4cf7-a1f3-ecc16042f4d2",
+        "group": "skyart",
+        "taskId": "T296",
+        "tasks": [
+          "T296"
+        ],
+        "lane": null,
+        "owner": "gallery",
+        "contributors": [
+          "gallery"
+        ],
+        "status": "preparing",
+        "createdAt": "2026-12-01T19:34:54.856Z",
+        "startCommit": "44bf7de7dec54357a34982ea46defd7806513b97"
+      }
+    },
+    {
+      "sequence": 318,
+      "at": "2026-12-01T19:35:07.297Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "dcc3e4e3-3b69-4cf7-a1f3-ecc16042f4d2",
+      "taskId": "T296",
+      "previousStatus": "preparing",
+      "status": "doing",
+      "changes": {
+        "status": "doing"
+      }
+    },
+    {
+      "sequence": 319,
+      "at": "2026-12-01T19:35:21.320Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "3db9e5de-da77-4081-8363-3577cbccfbcb",
+      "taskId": "T294",
+      "previousStatus": "integrated",
+      "status": "cleaning",
+      "changes": {
+        "status": "cleaning"
+      }
+    },
+    {
+      "sequence": 320,
+      "at": "2026-12-01T19:35:55.476Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "3db9e5de-da77-4081-8363-3577cbccfbcb",
+      "taskId": "T294",
+      "previousStatus": "cleaning",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "cleanedAt": "2026-12-01T19:35:55.476Z"
+      }
+    },
+    {
+      "sequence": 321,
+      "at": "2026-12-01T19:38:35.050Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "2ea37abb-1f04-461e-b0aa-ea1bafd2d262",
+      "taskId": "T292",
+      "previousStatus": "reviewing",
+      "status": "changes_requested",
+      "changes": {
+        "status": "changes_requested",
+        "reason": "The allocation design is effective and the steady output is intact. On both real backends 100 geometry/mesh allocations dropped to 8 and cumulative typed-array bytes dropped from 846384 to 42840. The first allocation remained 168 B; the resident 96-edge geometry grew from 16128 to 21504 B, and the old/new replacement peak rose from 32088 to 32256 B. All 28 settled PNGs, active channel/index prefixes, raycast behavior, disposal, and draw ranges matched the intended contract. The first submitted draw can nevertheless use colors from a previous edge count, including across a newly shared capacity class.",
+        "review": {
+          "id": "eba779f8-cfb6-4d80-8dca-deba027f3828",
+          "owner": "gallery",
+          "status": "changes_requested",
+          "verdict": "changes_requested",
+          "summary": "The allocation design is effective and the steady output is intact. On both real backends 100 geometry/mesh allocations dropped to 8 and cumulative typed-array bytes dropped from 846384 to 42840. The first allocation remained 168 B; the resident 96-edge geometry grew from 16128 to 21504 B, and the old/new replacement peak rose from 32088 to 32256 B. All 28 settled PNGs, active channel/index prefixes, raycast behavior, disposal, and draw ranges matched the intended contract. The first submitted draw can nevertheless use colors from a previous edge count, including across a newly shared capacity class.",
+          "findings": [
+            {
+              "priority": "P2",
+              "where": "T292 packages/3d-renderer/src/layers/FatLineLayer.tsx:133",
+              "message": "The color attribute is uploaded in a passive effect, after the React commit exposes the reused ribbon and the frame callback updates its active range. My unmodified WebGL2 rerun caught 0 cool → 1 warm drawing red .11 instead of .8 on its first draw. A separate ordinary automatic-frame sweep simply varied the timing of each render request by 0–16 ms. With fixed 7df881ed, request 190 grew 3→4 on the same geometry: the real draw submitted 24 indices but red .11 instead of .8. Request 253 shrank 4→3 with 18 indices but red .8 instead of .11. New allocations also showed a zero first color. The original art reference sometimes drew zeroed fresh colors; with the new common allocation range the previous emotion now flashes for a frame. Update the color attribute during commit before any renderer draw using the new active count; retain no per-frame upload, zero draws while hidden, and the measured capacity changes. Add a focused first-draw-before-passive-effects regression, plus repeat both actual backends. Source and receipts are skyart-evidence/T292/first-draw-phase.mjs, offset-current-gl/stress.json, offset-original-gl/stress.json, independent-{webgpu,webgl2}/manifest.json and independent-summary.json."
+            }
+          ],
+          "commit": "7df881edddcbe01d57cf6a88cb51a7699af6a020",
+          "baseCommit": "44bf7de7dec54357a34982ea46defd7806513b97",
+          "submissionId": "1465b3bb-2e0c-468a-8793-e9be7c08e57c",
+          "createdAt": "2026-12-01T19:34:53.873Z",
+          "finishedAt": "2026-12-01T19:38:35.050Z"
+        }
+      }
+    },
+    {
+      "sequence": 322,
+      "at": "2026-12-01T19:40:13.563Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "dcc3e4e3-3b69-4cf7-a1f3-ecc16042f4d2",
+      "taskId": "T296",
+      "previousStatus": "doing",
+      "status": "verifying",
+      "changes": {
+        "status": "verifying"
+      }
+    },
+    {
+      "sequence": 323,
+      "at": "2026-12-01T19:40:13.684Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "dcc3e4e3-3b69-4cf7-a1f3-ecc16042f4d2",
+      "taskId": "T296",
+      "previousStatus": "verifying",
+      "status": "blocked",
+      "changes": {
+        "status": "blocked",
+        "reason": "ARCH: 상위 브랜치의 SSOT가 달라졌습니다. 동기화 후 다시 검증하세요."
+      }
+    },
+    {
+      "sequence": 324,
+      "at": "2026-12-01T19:41:31.866Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "dcc3e4e3-3b69-4cf7-a1f3-ecc16042f4d2",
+      "taskId": "T296",
+      "previousStatus": "blocked",
+      "status": "verifying",
+      "changes": {
+        "status": "verifying"
+      }
+    },
+    {
+      "sequence": 325,
+      "at": "2026-12-01T19:42:05.027Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "dcc3e4e3-3b69-4cf7-a1f3-ecc16042f4d2",
+      "taskId": "T296",
+      "previousStatus": "verifying",
+      "status": "ready",
+      "changes": {
+        "status": "ready",
+        "reason": null,
+        "verifiedCommit": "5f99f65bbdc20077119375362a6391467961d2d4",
+        "submittedBase": "a79f61c6406c635f36f2b963972bcbc513c44606",
+        "submissionId": "d38a4700-8a17-4678-a746-9d56ffc428c0",
+        "submittedAt": "2026-12-01T19:42:05.027Z",
+        "risk": null,
+        "steps": [
+          {
+            "taskId": "T296",
+            "commit": "5f99f65bbdc20077119375362a6391467961d2d4",
+            "at": "2026-12-01T19:42:05.013Z",
+            "verification": [
+              {
+                "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+                "startedAt": "2026-12-01T19:41:32.020Z",
+                "finishedAt": "2026-12-01T19:42:04.835Z"
+              }
+            ]
+          }
+        ],
+        "verification": [
+          {
+            "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+            "startedAt": "2026-12-01T19:41:32.020Z",
+            "finishedAt": "2026-12-01T19:42:04.835Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 326,
+      "at": "2026-12-01T19:42:05.316Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "dcc3e4e3-3b69-4cf7-a1f3-ecc16042f4d2",
+      "taskId": "T296",
+      "previousStatus": "ready",
+      "status": "reviewing",
+      "changes": {
+        "status": "reviewing",
+        "review": {
+          "id": "5fd26eba-ee90-4b8f-a9cd-9592778abb3c",
+          "owner": "objects",
+          "status": "reviewing",
+          "commit": "5f99f65bbdc20077119375362a6391467961d2d4",
+          "baseCommit": "a79f61c6406c635f36f2b963972bcbc513c44606",
+          "submissionId": "d38a4700-8a17-4678-a746-9d56ffc428c0",
+          "createdAt": "2026-12-01T19:42:05.316Z"
+        }
+      }
+    },
+    {
+      "sequence": 327,
+      "at": "2026-12-01T19:42:25.864Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "2ea37abb-1f04-461e-b0aa-ea1bafd2d262",
+      "taskId": "T292",
+      "previousStatus": "changes_requested",
+      "status": "doing",
+      "changes": {
+        "status": "doing",
+        "verifiedCommit": null,
+        "review": null,
+        "reviewHistory": [
+          {
+            "id": "eba779f8-cfb6-4d80-8dca-deba027f3828",
+            "owner": "gallery",
+            "status": "changes_requested",
+            "verdict": "changes_requested",
+            "summary": "The allocation design is effective and the steady output is intact. On both real backends 100 geometry/mesh allocations dropped to 8 and cumulative typed-array bytes dropped from 846384 to 42840. The first allocation remained 168 B; the resident 96-edge geometry grew from 16128 to 21504 B, and the old/new replacement peak rose from 32088 to 32256 B. All 28 settled PNGs, active channel/index prefixes, raycast behavior, disposal, and draw ranges matched the intended contract. The first submitted draw can nevertheless use colors from a previous edge count, including across a newly shared capacity class.",
+            "findings": [
+              {
+                "priority": "P2",
+                "where": "T292 packages/3d-renderer/src/layers/FatLineLayer.tsx:133",
+                "message": "The color attribute is uploaded in a passive effect, after the React commit exposes the reused ribbon and the frame callback updates its active range. My unmodified WebGL2 rerun caught 0 cool → 1 warm drawing red .11 instead of .8 on its first draw. A separate ordinary automatic-frame sweep simply varied the timing of each render request by 0–16 ms. With fixed 7df881ed, request 190 grew 3→4 on the same geometry: the real draw submitted 24 indices but red .11 instead of .8. Request 253 shrank 4→3 with 18 indices but red .8 instead of .11. New allocations also showed a zero first color. The original art reference sometimes drew zeroed fresh colors; with the new common allocation range the previous emotion now flashes for a frame. Update the color attribute during commit before any renderer draw using the new active count; retain no per-frame upload, zero draws while hidden, and the measured capacity changes. Add a focused first-draw-before-passive-effects regression, plus repeat both actual backends. Source and receipts are skyart-evidence/T292/first-draw-phase.mjs, offset-current-gl/stress.json, offset-original-gl/stress.json, independent-{webgpu,webgl2}/manifest.json and independent-summary.json."
+              }
+            ],
+            "commit": "7df881edddcbe01d57cf6a88cb51a7699af6a020",
+            "baseCommit": "44bf7de7dec54357a34982ea46defd7806513b97",
+            "submissionId": "1465b3bb-2e0c-468a-8793-e9be7c08e57c",
+            "createdAt": "2026-12-01T19:34:53.873Z",
+            "finishedAt": "2026-12-01T19:38:35.050Z",
+            "invalidatedAt": "2026-12-01T19:42:25.864Z",
+            "invalidationReason": "correction assigned"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 328,
+      "at": "2026-12-01T19:42:45.914Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "40dce241-52ae-4b22-b76f-337ef355e372",
+      "taskId": "T295",
+      "previousStatus": "doing",
+      "status": "verifying",
+      "changes": {
+        "status": "verifying"
+      }
+    },
+    {
+      "sequence": 329,
+      "at": "2026-12-01T19:43:08.591Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "dcc3e4e3-3b69-4cf7-a1f3-ecc16042f4d2",
+      "taskId": "T296",
+      "previousStatus": "reviewing",
+      "status": "approved",
+      "changes": {
+        "status": "approved",
+        "review": {
+          "id": "5fd26eba-ee90-4b8f-a9cd-9592778abb3c",
+          "owner": "objects",
+          "status": "approved",
+          "verdict": "approved",
+          "summary": "T296 verified historical 644c3bd0 against its r7 predecessor: it introduces the declared frozen/offline preparation in each GUSTA-created worktree. 5b5c2348 changes only one r8 history line, preserving every other byte, rule, flag, date and revision. The canonical a79f61c6 document and the submitted architecture file at 5f99f65b are byte-identical; only the T296 task result differs from its canonical merge base. Repeated GUSTA lint on 5f99f65b, zero r8 history warnings; the existing unrelated r3 length advisory remains.",
+          "findings": [],
+          "commit": "5f99f65bbdc20077119375362a6391467961d2d4",
+          "baseCommit": "a79f61c6406c635f36f2b963972bcbc513c44606",
+          "submissionId": "d38a4700-8a17-4678-a746-9d56ffc428c0",
+          "createdAt": "2026-12-01T19:42:05.316Z",
+          "finishedAt": "2026-12-01T19:43:08.591Z"
+        }
+      }
+    },
+    {
+      "sequence": 330,
+      "at": "2026-12-01T19:43:10.091Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "dcc3e4e3-3b69-4cf7-a1f3-ecc16042f4d2",
+      "taskId": "T296",
       "previousStatus": "approved",
       "status": "integrating",
       "changes": {

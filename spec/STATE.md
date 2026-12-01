@@ -80,13 +80,12 @@
 | T222 | LLM calls go through one OpenRouter adapter behind an evidence gate | AI ADMIN ERR | T221 | blocked@261103 |
 | T292 | Separate active filament edges from their geometry buffer capacity | ARCH | T291 | todo |
 | T295 | Preserve the pinned home pose through early detail dismissal | ARCH | - | todo |
-| T296 | Clarify the existing architecture worktree preparation history | ARCH | - | todo |
 
 ## work
 | id | workers | total | done | remaining | running | review | blocked | updated | history |
 |---|---|---|---|---|---|---|---|---|---|
 | local8h | 2 | 43 | 43 | 0 | 0 | 0 | 0 | 2026-11-08T22:06:48.859Z | [history](work/local8h.json) |
-| skyart | 2 | 27 | 24 | 3 | 2 | 0 | 0 | 2026-12-01T19:31:45.943Z | [history](work/skyart.json) |
+| skyart | 2 | 28 | 26 | 2 | 2 | 0 | 0 | 2026-12-01T19:43:11.042Z | [history](work/skyart.json) |
 
 ## next
 - inspect work board for remaining tasks
