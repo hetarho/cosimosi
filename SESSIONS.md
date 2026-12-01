@@ -98,8 +98,10 @@
 |---|---|---|---|---|
 | T268 | work | gusta-session-self-improve-skyart-5e69d6a9 | db508a4a6096 | 2026-12-01T15:41Z |
 | T270 | work | gusta-session-self-improve-skyart-5e69d6a9 | 2db31d412d0b | 2026-12-01T15:45Z |
+| T275 | work | gusta-session-self-improve-skyart-5e69d6a9 | 35acd8788ed7 | 2026-12-01T15:59Z |
 
 ## log
+- 261201 T275 integrated
 - 261201 T270 integrated
 - 261201 T268 integrated
 - 261201 T274 done
@@ -119,4 +121,3 @@
 - 261109 local13 T264 reviewed b4174ae0 and integrated 98a91639; create-task F41 → T265 (run debt)
 - 261108 T264 integrated
 - 261108 T257 integrated
-- 261109 create-task review/landing-tutorial-ux-261109 F35 F36 F37 F38 → T261 T262 (lane universe-tour) T263 (not started) T264; F39 F40 parked
