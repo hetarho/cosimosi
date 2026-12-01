@@ -33,10 +33,12 @@ export interface BackdropTwinkle {
 
 export interface BackdropGraphInputs {
   /** Seconds, host-timed — frozen to one still frame under reduced motion. */
-  readonly time: unknown
+  readonly time: number | Parameters<typeof float>[0]
   /** The mote's world position over the shell radius, so it lies inside the unit ball. */
-  readonly place: unknown
+  readonly place: THREE.Vector3 | THREE.Node<'vec3'>
 }
+
+type BackdropBuilder<T extends 'float' | 'vec3'> = (inputs: BackdropGraphInputs) => THREE.Node<T>
 
 const TAU = Math.PI * 2
 
@@ -55,7 +57,7 @@ function graded(pulse: unknown, floorGlow: unknown, dim: unknown) {
     .mul(asFloatNode(dim))
 }
 
-const LIFE_BUILDERS: Record<BackdropLifeKey, (inputs: BackdropGraphInputs) => unknown> = {
+const LIFE_BUILDERS: Record<BackdropLifeKey, BackdropBuilder<'float'>> = {
   // Starlight: every mote on its own phase, rate, pulse shape and steady glow, so nothing sweeps
   // through the field in order. The ranges stay moderate on purpose — a steep exponent spends most
   // of each cycle near the floor, and the field reads as dead dots instead of a shimmering sky.
@@ -137,7 +139,7 @@ function toneColor(hex: number) {
   return vec3(color.r, color.g, color.b)
 }
 
-const TONE_BUILDERS: Record<BackdropToneKey, (inputs: BackdropGraphInputs) => unknown> = {
+const TONE_BUILDERS: Record<BackdropToneKey, BackdropBuilder<'vec3'>> = {
   // Cool white — the colour a sky of distant stars already is, and the one that leaves the emotion
   // sky behind it as the only source of hue in frame.
   starlight: () => toneColor(TONE_COLORS.starlight),

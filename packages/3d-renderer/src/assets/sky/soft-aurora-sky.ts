@@ -4,7 +4,7 @@ import { gnoise } from '../../shader-art/noise.ts'
 import { skyBand, skyDir, skyTangentFrame, type SkyAnchor } from './sky-domain.ts'
 import { emotionField } from './sky-emotion.ts'
 import { skyChromaHeadroom } from './sky-finish.ts'
-import { filmGrain, sampleRamp, skySeconds, type SkyNodeArgs } from './sky-node.ts'
+import { filmGrain, skySeconds, type SkyNodeArgs } from './sky-node.ts'
 
 const NEAR_POLE: SkyAnchor = [0.22, 0.97, 0.1]
 const FAR_POLE: SkyAnchor = [-0.22, 0.96, 0.18]
@@ -75,8 +75,6 @@ function curtain(
 }
 
 export function softAuroraSkyNode({ gradient, time, count, weights, headroom }: SkyNodeArgs) {
-  if (count === 0) return sampleRamp(gradient, 0.5)
-
   const dir = skyDir()
   const t = skySeconds(time, 0.24)
   const emotion = emotionField({ gradient, count, weights, dir, sharpness: 1.7 })

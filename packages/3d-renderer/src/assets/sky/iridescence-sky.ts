@@ -4,7 +4,7 @@ import { fbm, gnoise } from '../../shader-art/noise'
 import { skyBand, skyDir, skyDrift } from './sky-domain.ts'
 import { emotionField } from './sky-emotion.ts'
 import { skyChromaHeadroom } from './sky-finish.ts'
-import { filmGrain, floatAcc, sampleRamp, skySeconds, type SkyNodeArgs } from './sky-node.ts'
+import { filmGrain, floatAcc, skySeconds, type SkyNodeArgs } from './sky-node.ts'
 
 // Iridescence — an oil-slick sheen rolling across the sky.
 //
@@ -34,8 +34,6 @@ function filmCoordinate(position: ReturnType<typeof skyDrift>) {
 }
 
 export function iridescenceSkyNode({ gradient, time, count, weights, headroom }: SkyNodeArgs) {
-  if (count === 0) return sampleRamp(gradient, 0.5)
-
   const dir = skyDir()
   const t = skySeconds(time, SPEED)
 

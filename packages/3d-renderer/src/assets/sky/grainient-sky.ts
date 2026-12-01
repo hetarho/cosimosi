@@ -5,7 +5,7 @@ import { volumeScattering } from '../../shader-art/volume.ts'
 import { skyBand, skyDir, skySpin, type SkyFrameSpin } from './sky-domain.ts'
 import { emotionField } from './sky-emotion.ts'
 import { skyChromaHeadroom } from './sky-finish.ts'
-import { filmGrain, sampleRamp, skySeconds, type SkyNodeArgs } from './sky-node.ts'
+import { filmGrain, skySeconds, type SkyNodeArgs } from './sky-node.ts'
 
 /** How fast Grainient's own clock runs against the sky's seconds. */
 const CLOCK = 0.25
@@ -13,7 +13,7 @@ const CLOCK = 0.25
 /** The turn that carries Grainient's marble past the viewer, 0.15 radians per second of its clock. */
 export const GRAINIENT_SPIN: SkyFrameSpin = { axis: [0.25, 1, 0.2], rate: 0.15 * CLOCK }
 
-function grainientFrame(time: unknown) {
+function grainientFrame(time: SkyNodeArgs['time']) {
   const t = skySeconds(time, CLOCK)
   // The frame moves by ROTATION, because it feeds a normalize below: a translating frame accumulates
   // until every fragment normalizes to the drift axis and the marble dies to one value (skyDrift's
@@ -33,8 +33,6 @@ function grainientFrame(time: unknown) {
 /** A folded arm seen through foreground dust. The same five depth samples shape both the
  * emitting gas and the edge of the absorbing lane, so the two meet along a broken shoreline. */
 export function grainientSkyNode({ gradient, time, count, weights, headroom }: SkyNodeArgs) {
-  if (count === 0) return sampleRamp(gradient, 0.5)
-
   const { direction, gasDirection, swirl } = grainientFrame(time)
   const emotion = emotionField({ gradient, count, weights, dir: direction, sharpness: 2.05 })
   // The gas is compressed across the plane of the arm. This stretches the existing depth

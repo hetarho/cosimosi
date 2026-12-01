@@ -1,5 +1,5 @@
 import { positionLocal, uniform } from 'three/tsl'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, expectTypeOf, it } from 'vitest'
 import * as THREE from 'three/webgpu'
 
 import { VALUES } from '@cosimosi/config'
@@ -29,6 +29,17 @@ import {
 const WEB_COUNT = VALUES.rendering.starFieldCount
 const WEB_RADIUS = VALUES.rendering.starFieldRadius
 const graphInputs = () => ({ time: uniform(0), place: positionLocal.div(WEB_RADIUS) })
+
+it('builds scalar life and RGB tone for both fixed and live inputs', () => {
+  const fixed = { time: 8, place: new THREE.Vector3(0.1, 0.2, 0.3) }
+  for (const inputs of [fixed, graphInputs()]) {
+    const life = backdropBrightness('shimmer', inputs)
+    const tone = backdropTint('duotone', inputs)
+    expectTypeOf(life).toExtend<THREE.Node<'float'>>()
+    expectTypeOf(tone).toExtend<THREE.Node<'vec3'>>()
+    expect(life.isNode && tone.isNode).toBe(true)
+  }
+})
 
 // A mote is one particle — its form and its colour — and the catalogue's contract is that every row
 // actually builds and stays inside the size band a mote is legible in.

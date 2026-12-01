@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest'
-import { uniform } from 'three/tsl'
+import { describe, expect, expectTypeOf, it } from 'vitest'
+import { bool, int, uint, uniform } from 'three/tsl'
 import * as THREE from 'three/webgpu'
 
 import { buildEmotionGradientTexture } from '../assets/sky/emotion-gradient.ts'
@@ -8,6 +8,7 @@ import { GRAINSTORM_SPIN } from '../assets/sky/grainstorm-sky.ts'
 import { LIQUID_ETHER_SPIN } from '../assets/sky/liquid-ether-sky.ts'
 import type { SkyFrameSpin } from '../assets/sky/sky-domain.ts'
 import { SKY_EFFECTS, resolveSkyEffect, type SkyEffect } from '../assets/sky/sky-effects.ts'
+import type { SkyNodeArgs, SkyNodeBuilder } from '../assets/sky/sky-node.ts'
 import { emotionAnchors } from '../assets/sky/sky-emotion.ts'
 import {
   advanceSkyFacing,
@@ -26,6 +27,34 @@ describe('emotion sky material', () => {
       expect(effect.opacity, effect.key).toBeGreaterThan(0)
       expect(effect.opacity, effect.key).toBeLessThan(1)
     }
+  })
+
+  it('samples only the supplied ramp for an empty sky through every public builder', () => {
+    const gradient = buildEmotionGradientTexture([])
+    const clock = uniform(8)
+    for (const effect of SKY_EFFECTS) {
+      const result = effect.build({ gradient, time: clock, count: 0, weights: [] })
+      const textures: THREE.Texture[] = []
+      let usesClock = false
+      result.traverse((node) => {
+        if (node instanceof THREE.TextureNode) textures.push(node.value)
+        if (node === clock) usesClock = true
+      })
+      expect(textures, effect.key).toEqual([gradient])
+      expect(usesClock, effect.key).toBe(false)
+    }
+    gradient.dispose()
+  })
+
+  it('accepts fixed seconds and scalar clocks and requires a colour node from a recipe', () => {
+    const gradient = buildEmotionGradientTexture([{ color: '#e8ae7d', weight: 1 }])
+    for (const time of [8, uniform(8), int(8), uint(8), bool(true)]) {
+      const result = resolveSkyEffect('grainient').build({ gradient, time, count: 1, weights: [1] })
+      expect(result.isNode).toBe(true)
+    }
+    expectTypeOf<{ seconds: number }>().not.toExtend<SkyNodeArgs['time']>()
+    expectTypeOf<() => { color: string }>().not.toExtend<SkyNodeBuilder>()
+    gradient.dispose()
   })
 
   it('uses normal transparency as a depth-tested, non-writing backdrop', () => {

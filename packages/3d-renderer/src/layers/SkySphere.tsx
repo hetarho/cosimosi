@@ -11,6 +11,7 @@ import {
 import type { SkyFrameSpin } from '../assets/sky/sky-domain.ts'
 import { DEFAULT_SKY_EFFECT, resolveSkyEffect, type SkyEffect } from '../assets/sky/sky-effects.ts'
 import { emotionAnchors } from '../assets/sky/sky-emotion.ts'
+import type { SkyNodeArgs } from '../assets/sky/sky-node.ts'
 import { SKY_SPHERE_RADIUS } from '../backdrop-scale.ts'
 import { REDUCED_MOTION_FROZEN_TIME } from './reduced-motion.ts'
 
@@ -64,7 +65,7 @@ export interface SkySphereProps {
 
 interface SkyMaterialOptions {
   readonly gradient: THREE.Texture
-  readonly time: unknown
+  readonly time: SkyNodeArgs['time']
   readonly effect: string
   readonly count: number
   readonly weights: readonly number[]
@@ -97,7 +98,7 @@ export function createSkyMaterial({
     count,
     weights,
     headroom,
-  }) as never
+  })
   return mat
 }
 
@@ -322,6 +323,7 @@ export function SkySphere({
   return (
     <mesh
       ref={mesh}
+      visible={count > 0}
       geometry={geometry}
       material={material}
       frustumCulled={false}

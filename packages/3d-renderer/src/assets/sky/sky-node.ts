@@ -1,5 +1,5 @@
 import { acos, atan, clamp, cos, dot, float, fract, sin, texture, vec2, vec3 } from 'three/tsl'
-import type { Texture } from 'three/webgpu'
+import type { Node, Texture } from 'three/webgpu'
 
 import { asFloatNode, asVec2Node } from '../../tsl'
 import { skyDir } from './sky-domain.ts'
@@ -27,8 +27,8 @@ import { skyDir } from './sky-domain.ts'
 export interface SkyNodeArgs {
   /** The emotion palette ramp (see `buildEmotionGradientTexture`). */
   readonly gradient: Texture
-  /** Seconds-elapsed uniform node (host-controlled; frozen under reduced motion). */
-  readonly time: unknown
+  /** Elapsed seconds as a fixed value or scalar TSL node. The host freezes its uniform under reduced motion. */
+  readonly time: number | Parameters<typeof float>[0]
   /** How many emotions the universe holds. Unrolled at build time — the material is rebuilt when the
    *  count changes — so a recipe may loop over it in plain JS. */
   readonly count: number
@@ -40,11 +40,11 @@ export interface SkyNodeArgs {
 }
 
 /** A sky recipe: palette ramp + time → the sphere's surface colour node. */
-export type SkyNodeBuilder = (args: SkyNodeArgs) => unknown
+export type SkyNodeBuilder = (args: SkyNodeArgs) => Node<'vec3'> | Node<'vec4'> | Node<'color'>
 
 /** The time uniform as a seconds float node, optionally scaled. */
-export function skySeconds(time: unknown, speed = 1) {
-  return float(time as never).mul(speed)
+export function skySeconds(time: SkyNodeArgs['time'], speed = 1) {
+  return asFloatNode(time).mul(speed)
 }
 
 // Accumulator seeds. A bare `float(0)` / `vec3(0)` infers as a narrow const-var node the TSL types

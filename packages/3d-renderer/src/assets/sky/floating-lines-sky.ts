@@ -3,7 +3,7 @@ import { cos, exp2, float, Fn, fwidth, If, sin, varying, vec3, vec4 } from 'thre
 import { skyBand, skyDir, skyTangentFrame, type SkyAnchor } from './sky-domain.ts'
 import { emotionField } from './sky-emotion.ts'
 import { markSize, skyChromaHeadroom } from './sky-finish.ts'
-import { filmGrain, sampleRamp, skySeconds, type SkyNodeArgs } from './sky-node.ts'
+import { filmGrain, skySeconds, type SkyNodeArgs } from './sky-node.ts'
 
 // Floating Lines — fine contours open and close around currents on the sphere.
 // Each feeling owns a tilted family. Weight sets the width and number of its lines.
@@ -44,7 +44,6 @@ function eddyField(across: Scalar, along: Scalar, facing: Scalar, t: Scalar, ind
 }
 
 export function floatingLinesSkyNode({ gradient, time, count, weights, headroom }: SkyNodeArgs) {
-  if (count === 0) return sampleRamp(gradient, 0.5)
   const dir = skyDir()
   const clock = skySeconds(time, 0.22)
   const emotion = emotionField({ gradient, count, weights, dir })
