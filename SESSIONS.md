@@ -108,8 +108,10 @@
 | T278 | work | gusta-session-self-improve-skyart-5e69d6a9 | 358c9be86537 | 2026-12-01T16:43Z |
 | T279 | work | gusta-session-self-improve-skyart-5e69d6a9 | 358c9be86537 | 2026-12-01T16:43Z |
 | T269 | work | gusta-session-self-improve-skyart-5e69d6a9 | bb62f0eb0fc9 | 2026-12-01T16:47Z |
+| T271 | work | gusta-session-self-improve-skyart-5e69d6a9 | f75665648073 | 2026-12-01T16:53Z |
 
 ## log
+- 261201 T271 integrated
 - 261201 T269 integrated
 - 261201 T278 T279 integrated
 - 261201 T276 integrated
@@ -129,4 +131,3 @@
 - 261108 T266 integrated
 - 261109 local13 final gate passes cc042070 (pnpm check 197s) with T250–T265 integrated; create-task F42 → T266 as the last cycle before publication
 - 261108 T263 integrated
-- 261108 T265 integrated
