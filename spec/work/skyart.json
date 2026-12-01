@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "snapshotAt": "2026-12-01T15:53:17.258Z",
-  "sourceCommit": "2db31d412d0b9caebe1ef4f961b89590b7cfb6b4",
+  "snapshotAt": "2026-12-01T16:23:55.065Z",
+  "sourceCommit": "bbf97a105ea5233903360c9669afb4694394e86e",
   "group": {
     "id": "skyart",
     "branch": "gusta-session-self-improve-skyart-5e69d6a9",
@@ -29,24 +29,25 @@
       "T280",
       "T281",
       "T282",
-      "T283"
+      "T283",
+      "T284"
     ]
   },
   "summary": {
-    "total": 14,
-    "completed": 2,
+    "total": 16,
+    "completed": 4,
     "remaining": 12,
-    "running": 3,
-    "review": 0,
-    "blocked": 0,
-    "unassigned": 9
+    "running": 2,
+    "review": 2,
+    "blocked": 1,
+    "unassigned": 7
   },
   "tasks": [
     {
       "id": "T269",
       "title": "Differentiate the auroral curtain and iridescent film",
       "dep": [],
-      "status": "todo"
+      "status": "blocked"
     },
     {
       "id": "T271",
@@ -72,7 +73,7 @@
       "id": "T276",
       "title": "Break Lightfall into continuous tapered shafts",
       "dep": [],
-      "status": "todo"
+      "status": "doing"
     },
     {
       "id": "T277",
@@ -85,7 +86,7 @@
       "title": "Restore the selected sky field when leaving Empty",
       "dep": [],
       "lane": "star-field",
-      "status": "verifying"
+      "status": "ready"
     },
     {
       "id": "T279",
@@ -94,7 +95,7 @@
         "T278"
       ],
       "lane": "star-field",
-      "status": "verifying"
+      "status": "ready"
     },
     {
       "id": "T280",
@@ -134,8 +135,8 @@
       "contributors": [
         "sky"
       ],
-      "status": "cleaning",
-      "reason": null,
+      "status": "integrated",
+      "reason": "이미 정리된 실행입니다.",
       "createdAt": "2026-12-01T15:14:42.586Z",
       "startCommit": "68335c4fa9944b874aec7f388cc61774a12cc24e",
       "verifiedCommit": "c17724c4f7339f900acfc6ef39fe1e8c4c9f0c05",
@@ -144,6 +145,7 @@
       "submittedAt": "2026-12-01T15:35:49.348Z",
       "integratedCommit": "db508a4a6096913920659864c25c7c2cb5efe7d3",
       "integratedAt": "2026-12-01T15:41:26.151Z",
+      "cleanedAt": "2026-12-01T15:54:09.415Z",
       "risk": null,
       "review": {
         "id": "d0e68b04-a812-459d-904d-aec0a34739d9",
@@ -200,7 +202,7 @@
         "objects"
       ],
       "status": "integrated",
-      "reason": null,
+      "reason": "이미 정리된 실행입니다.",
       "createdAt": "2026-12-01T15:14:44.122Z",
       "startCommit": "68335c4fa9944b874aec7f388cc61774a12cc24e",
       "verifiedCommit": "4cd49d55893e4823256ea26a067d1b334b406970",
@@ -209,6 +211,7 @@
       "submittedAt": "2026-12-01T15:36:00.509Z",
       "integratedCommit": "2db31d412d0b9caebe1ef4f961b89590b7cfb6b4",
       "integratedAt": "2026-12-01T15:45:39.989Z",
+      "cleanedAt": "2026-12-01T15:55:44.947Z",
       "risk": null,
       "review": {
         "id": "dcd018b0-5534-4350-a36a-aa9512e48550",
@@ -272,6 +275,9 @@
       "submittedBase": "2db31d412d0b9caebe1ef4f961b89590b7cfb6b4",
       "submissionId": "7ba61df4-73ab-42d2-9665-5ff23e3a0b1b",
       "submittedAt": "2026-12-01T15:51:56.141Z",
+      "integratedCommit": "35acd8788ed7e8d942e82f79692cbe811874889a",
+      "integratedAt": "2026-12-01T15:59:05.912Z",
+      "cleanedAt": "2026-12-01T16:15:23.432Z",
       "risk": null,
       "review": {
         "id": "57a98f1c-ca4f-4ba8-97e4-fbc0a3d83ff6",
@@ -306,12 +312,19 @@
           "startedAt": "2026-12-01T15:49:31.629Z",
           "finishedAt": "2026-12-01T15:51:55.870Z"
         }
+      ],
+      "integrationVerification": [
+        {
+          "command": "/Users/ihaelam/project/.gusta-worktrees/cosimosi-8f1613ce/skyart-evidence/deps.sh && pnpm typecheck:affected && pnpm test:affected",
+          "startedAt": "2026-12-01T15:53:17.685Z",
+          "finishedAt": "2026-12-01T15:59:04.932Z"
+        }
       ]
     },
     {
       "id": "9fe19787-2a42-4637-89ad-8a707d04225b",
       "group": "skyart",
-      "taskId": "T278",
+      "taskId": "T279",
       "tasks": [
         "T278",
         "T279"
@@ -321,9 +334,65 @@
       "contributors": [
         "objects"
       ],
-      "status": "verifying",
+      "status": "ready",
+      "reason": "T278: 태스크 계약(quote)이 상위 브랜치와 다릅니다. 워커는 acceptance 체크([v])·result만 바꿉니다. 기획 변경이면 작업을 동기화하세요.",
       "createdAt": "2026-12-01T15:36:16.829Z",
-      "startCommit": "73f63b3eafb9c0541641e9c97f48cc4500136ee6"
+      "startCommit": "73f63b3eafb9c0541641e9c97f48cc4500136ee6",
+      "verifiedCommit": "bf0a9c0f116a48b41c16e8e0f5c780e814cb4429",
+      "submittedBase": "2db31d412d0b9caebe1ef4f961b89590b7cfb6b4",
+      "submissionId": "9ceccec9-e11c-4cdc-af08-b56fdbeb21ac",
+      "submittedAt": "2026-12-01T15:55:57.692Z",
+      "risk": null,
+      "reviewHistory": [
+        {
+          "id": "50f6bb84-6906-472f-8e0e-8747affc1175",
+          "owner": "objects-review-sky",
+          "status": "approved",
+          "verdict": "approved",
+          "summary": "Reviewed T278 and T279 at bf0a9c0f against 2db31d41. The actual StrictMode attach sequence publishes a populated mesh in layout, preserves material and geometry disposal, and the empty selection has no mesh. Three direct/restored Milky Way Metal frame hashes match. Pinprick retains its original opaque depth-writing icosahedron, region-independent freeze and size mix; the resolved optical profile and subpixel energy are supported by dark/coloured frame crops, while Ice Spark and Orb frames match the originals byte for byte. No P1/P2 findings.",
+          "findings": [],
+          "commit": "bf0a9c0f116a48b41c16e8e0f5c780e814cb4429",
+          "baseCommit": "2db31d412d0b9caebe1ef4f961b89590b7cfb6b4",
+          "submissionId": "9ceccec9-e11c-4cdc-af08-b56fdbeb21ac",
+          "createdAt": "2026-12-01T15:56:30.204Z",
+          "finishedAt": "2026-12-01T15:57:57.544Z",
+          "invalidatedAt": "2026-12-01T16:08:48.559Z",
+          "invalidationReason": "review snapshot changed"
+        }
+      ],
+      "steps": [
+        {
+          "taskId": "T278",
+          "commit": "bf0a9c0f116a48b41c16e8e0f5c780e814cb4429",
+          "at": "2026-12-01T15:55:57.671Z",
+          "verification": [
+            {
+              "command": "/Users/ihaelam/project/.gusta-worktrees/cosimosi-8f1613ce/skyart-evidence/deps.sh && pnpm lint && pnpm typecheck:affected && pnpm test:affected && /Users/ihaelam/project/.gusta-worktrees/cosimosi-8f1613ce/skyart-evidence/conditional.sh",
+              "startedAt": "2026-12-01T15:52:05.061Z",
+              "finishedAt": "2026-12-01T15:55:57.241Z"
+            }
+          ]
+        },
+        {
+          "taskId": "T279",
+          "commit": "bf0a9c0f116a48b41c16e8e0f5c780e814cb4429",
+          "at": "2026-12-01T15:55:57.671Z",
+          "verification": [
+            {
+              "command": "/Users/ihaelam/project/.gusta-worktrees/cosimosi-8f1613ce/skyart-evidence/deps.sh && pnpm lint && pnpm typecheck:affected && pnpm test:affected && /Users/ihaelam/project/.gusta-worktrees/cosimosi-8f1613ce/skyart-evidence/conditional.sh",
+              "startedAt": "2026-12-01T15:52:05.061Z",
+              "finishedAt": "2026-12-01T15:55:57.241Z"
+            }
+          ]
+        }
+      ],
+      "verification": [
+        {
+          "command": "/Users/ihaelam/project/.gusta-worktrees/cosimosi-8f1613ce/skyart-evidence/deps.sh && pnpm lint && pnpm typecheck:affected && pnpm test:affected && /Users/ihaelam/project/.gusta-worktrees/cosimosi-8f1613ce/skyart-evidence/conditional.sh",
+          "startedAt": "2026-12-01T15:52:05.061Z",
+          "finishedAt": "2026-12-01T15:55:57.241Z"
+        }
+      ]
     },
     {
       "id": "d7af55bd-5188-4e15-801b-016639d79d7b",
@@ -338,8 +407,98 @@
         "gallery"
       ],
       "status": "doing",
+      "reason": null,
       "createdAt": "2026-12-01T15:52:11.034Z",
       "startCommit": "2db31d412d0b9caebe1ef4f961b89590b7cfb6b4"
+    },
+    {
+      "id": "d83c83f8-5688-4caa-af9b-ca7e1ed140cc",
+      "group": "skyart",
+      "taskId": "T269",
+      "tasks": [
+        "T269"
+      ],
+      "lane": null,
+      "owner": "sky",
+      "contributors": [
+        "sky"
+      ],
+      "status": "blocked",
+      "reason": "ART and matched GPU validation completed. Waiting for separate T284 to fix generated checkpoint formatting and refresh ARCH r8; shader commit ad3e392c preserved.",
+      "createdAt": "2026-12-01T15:56:31.813Z",
+      "startCommit": "2db31d412d0b9caebe1ef4f961b89590b7cfb6b4"
+    },
+    {
+      "id": "16028948-04b5-4430-a2d3-e629ada11a43",
+      "group": "skyart",
+      "taskId": "T284",
+      "tasks": [
+        "T284"
+      ],
+      "lane": null,
+      "owner": "objects",
+      "contributors": [
+        "objects"
+      ],
+      "status": "integrated",
+      "reason": null,
+      "createdAt": "2026-12-01T16:07:28.272Z",
+      "startCommit": "bbf97a105ea5233903360c9669afb4694394e86e",
+      "verifiedCommit": "2fce8a407384379d5f7c6c708de0232664880c2b",
+      "submittedBase": "bbf97a105ea5233903360c9669afb4694394e86e",
+      "submissionId": "82b11f00-ed3d-4e40-8e3b-fc3d2f946431",
+      "submittedAt": "2026-12-01T16:22:11.937Z",
+      "risk": null,
+      "review": {
+        "id": "ba892ae4-a36f-45f5-93d2-3694f9399911",
+        "owner": "gallery",
+        "status": "approved",
+        "verdict": "approved",
+        "summary": "Only the generated direct-child spec/work/*.json files are newly ignored. In an independent temporary workspace, both real GUSTA checkpoint versions parsed, retained identical SHA-256 bytes and changed from rejected to accepted by Prettier. Under both rules a valid TypeScript file passed and malformed TypeScript and nested JSON continued to fail (16 expected CLI results). The fixed submission's complete task gate passed.",
+        "findings": [],
+        "commit": "2fce8a407384379d5f7c6c708de0232664880c2b",
+        "baseCommit": "bbf97a105ea5233903360c9669afb4694394e86e",
+        "submissionId": "82b11f00-ed3d-4e40-8e3b-fc3d2f946431",
+        "createdAt": "2026-12-01T16:22:34.288Z",
+        "finishedAt": "2026-12-01T16:23:44.054Z"
+      },
+      "steps": [
+        {
+          "taskId": "T284",
+          "commit": "2fce8a407384379d5f7c6c708de0232664880c2b",
+          "at": "2026-12-01T16:22:11.926Z",
+          "verification": [
+            {
+              "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+              "startedAt": "2026-12-01T16:17:34.856Z",
+              "finishedAt": "2026-12-01T16:22:11.732Z"
+            }
+          ]
+        }
+      ],
+      "verification": [
+        {
+          "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+          "startedAt": "2026-12-01T16:17:34.856Z",
+          "finishedAt": "2026-12-01T16:22:11.732Z"
+        }
+      ]
+    },
+    {
+      "id": "bd7a77ec-5612-4e74-beef-10667e710956",
+      "group": "skyart",
+      "taskId": "T276",
+      "tasks": [
+        "T276"
+      ],
+      "lane": null,
+      "owner": "sky",
+      "contributors": [
+        "sky"
+      ],
+      "status": "doing",
+      "createdAt": "2026-12-01T16:18:04.740Z",
+      "startCommit": "bbf97a105ea5233903360c9669afb4694394e86e"
     }
   ],
   "history": [
@@ -1164,6 +1323,664 @@
       "status": "integrating",
       "changes": {
         "status": "integrating"
+      }
+    },
+    {
+      "sequence": 42,
+      "at": "2026-12-01T15:54:09.415Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "022ad450-41be-43a5-a822-e035a0db40e0",
+      "taskId": "T268",
+      "previousStatus": "cleaning",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "cleanedAt": "2026-12-01T15:54:09.415Z"
+      }
+    },
+    {
+      "sequence": 43,
+      "at": "2026-12-01T15:54:09.441Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "9b9bb655-2c5d-49a6-9aca-2c3d28b252bc",
+      "taskId": "T270",
+      "previousStatus": "integrated",
+      "status": "cleaning",
+      "changes": {
+        "status": "cleaning"
+      }
+    },
+    {
+      "sequence": 44,
+      "at": "2026-12-01T15:55:44.947Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "9b9bb655-2c5d-49a6-9aca-2c3d28b252bc",
+      "taskId": "T270",
+      "previousStatus": "cleaning",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "cleanedAt": "2026-12-01T15:55:44.947Z"
+      }
+    },
+    {
+      "sequence": 45,
+      "at": "2026-12-01T15:55:57.692Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "9fe19787-2a42-4637-89ad-8a707d04225b",
+      "taskId": "T279",
+      "tasks": [
+        "T278",
+        "T279"
+      ],
+      "previousStatus": "verifying",
+      "status": "ready",
+      "changes": {
+        "taskId": "T279",
+        "status": "ready",
+        "reason": null,
+        "verifiedCommit": "bf0a9c0f116a48b41c16e8e0f5c780e814cb4429",
+        "submittedBase": "2db31d412d0b9caebe1ef4f961b89590b7cfb6b4",
+        "submissionId": "9ceccec9-e11c-4cdc-af08-b56fdbeb21ac",
+        "submittedAt": "2026-12-01T15:55:57.692Z",
+        "risk": null,
+        "steps": [
+          {
+            "taskId": "T278",
+            "commit": "bf0a9c0f116a48b41c16e8e0f5c780e814cb4429",
+            "at": "2026-12-01T15:55:57.671Z",
+            "verification": [
+              {
+                "command": "/Users/ihaelam/project/.gusta-worktrees/cosimosi-8f1613ce/skyart-evidence/deps.sh && pnpm lint && pnpm typecheck:affected && pnpm test:affected && /Users/ihaelam/project/.gusta-worktrees/cosimosi-8f1613ce/skyart-evidence/conditional.sh",
+                "startedAt": "2026-12-01T15:52:05.061Z",
+                "finishedAt": "2026-12-01T15:55:57.241Z"
+              }
+            ]
+          },
+          {
+            "taskId": "T279",
+            "commit": "bf0a9c0f116a48b41c16e8e0f5c780e814cb4429",
+            "at": "2026-12-01T15:55:57.671Z",
+            "verification": [
+              {
+                "command": "/Users/ihaelam/project/.gusta-worktrees/cosimosi-8f1613ce/skyart-evidence/deps.sh && pnpm lint && pnpm typecheck:affected && pnpm test:affected && /Users/ihaelam/project/.gusta-worktrees/cosimosi-8f1613ce/skyart-evidence/conditional.sh",
+                "startedAt": "2026-12-01T15:52:05.061Z",
+                "finishedAt": "2026-12-01T15:55:57.241Z"
+              }
+            ]
+          }
+        ],
+        "verification": [
+          {
+            "command": "/Users/ihaelam/project/.gusta-worktrees/cosimosi-8f1613ce/skyart-evidence/deps.sh && pnpm lint && pnpm typecheck:affected && pnpm test:affected && /Users/ihaelam/project/.gusta-worktrees/cosimosi-8f1613ce/skyart-evidence/conditional.sh",
+            "startedAt": "2026-12-01T15:52:05.061Z",
+            "finishedAt": "2026-12-01T15:55:57.241Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 46,
+      "at": "2026-12-01T15:56:30.204Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "9fe19787-2a42-4637-89ad-8a707d04225b",
+      "taskId": "T279",
+      "tasks": [
+        "T278",
+        "T279"
+      ],
+      "previousStatus": "ready",
+      "status": "reviewing",
+      "changes": {
+        "status": "reviewing",
+        "review": {
+          "id": "50f6bb84-6906-472f-8e0e-8747affc1175",
+          "owner": "objects-review-sky",
+          "status": "reviewing",
+          "commit": "bf0a9c0f116a48b41c16e8e0f5c780e814cb4429",
+          "baseCommit": "2db31d412d0b9caebe1ef4f961b89590b7cfb6b4",
+          "submissionId": "9ceccec9-e11c-4cdc-af08-b56fdbeb21ac",
+          "createdAt": "2026-12-01T15:56:30.204Z"
+        }
+      }
+    },
+    {
+      "sequence": 47,
+      "at": "2026-12-01T15:56:31.813Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "d83c83f8-5688-4caa-af9b-ca7e1ed140cc",
+      "taskId": "T269",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "d83c83f8-5688-4caa-af9b-ca7e1ed140cc",
+        "group": "skyart",
+        "taskId": "T269",
+        "tasks": [
+          "T269"
+        ],
+        "lane": null,
+        "owner": "sky",
+        "contributors": [
+          "sky"
+        ],
+        "status": "preparing",
+        "createdAt": "2026-12-01T15:56:31.813Z",
+        "startCommit": "2db31d412d0b9caebe1ef4f961b89590b7cfb6b4"
+      }
+    },
+    {
+      "sequence": 48,
+      "at": "2026-12-01T15:56:32.859Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "d83c83f8-5688-4caa-af9b-ca7e1ed140cc",
+      "taskId": "T269",
+      "previousStatus": "preparing",
+      "status": "doing",
+      "changes": {
+        "status": "doing"
+      }
+    },
+    {
+      "sequence": 49,
+      "at": "2026-12-01T15:57:57.544Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "9fe19787-2a42-4637-89ad-8a707d04225b",
+      "taskId": "T279",
+      "tasks": [
+        "T278",
+        "T279"
+      ],
+      "previousStatus": "reviewing",
+      "status": "approved",
+      "changes": {
+        "status": "approved",
+        "review": {
+          "id": "50f6bb84-6906-472f-8e0e-8747affc1175",
+          "owner": "objects-review-sky",
+          "status": "approved",
+          "verdict": "approved",
+          "summary": "Reviewed T278 and T279 at bf0a9c0f against 2db31d41. The actual StrictMode attach sequence publishes a populated mesh in layout, preserves material and geometry disposal, and the empty selection has no mesh. Three direct/restored Milky Way Metal frame hashes match. Pinprick retains its original opaque depth-writing icosahedron, region-independent freeze and size mix; the resolved optical profile and subpixel energy are supported by dark/coloured frame crops, while Ice Spark and Orb frames match the originals byte for byte. No P1/P2 findings.",
+          "findings": [],
+          "commit": "bf0a9c0f116a48b41c16e8e0f5c780e814cb4429",
+          "baseCommit": "2db31d412d0b9caebe1ef4f961b89590b7cfb6b4",
+          "submissionId": "9ceccec9-e11c-4cdc-af08-b56fdbeb21ac",
+          "createdAt": "2026-12-01T15:56:30.204Z",
+          "finishedAt": "2026-12-01T15:57:57.544Z"
+        }
+      }
+    },
+    {
+      "sequence": 50,
+      "at": "2026-12-01T15:59:05.243Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "c2f4e417-28ee-4170-a62e-7749310b1a1e",
+      "taskId": "T275",
+      "previousStatus": "integrating",
+      "status": "integrating",
+      "changes": {
+        "integrationVerification": [
+          {
+            "command": "/Users/ihaelam/project/.gusta-worktrees/cosimosi-8f1613ce/skyart-evidence/deps.sh && pnpm typecheck:affected && pnpm test:affected",
+            "startedAt": "2026-12-01T15:53:17.685Z",
+            "finishedAt": "2026-12-01T15:59:04.932Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 51,
+      "at": "2026-12-01T15:59:05.912Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "c2f4e417-28ee-4170-a62e-7749310b1a1e",
+      "taskId": "T275",
+      "previousStatus": "integrating",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "integratedCommit": "35acd8788ed7e8d942e82f79692cbe811874889a",
+        "integratedAt": "2026-12-01T15:59:05.912Z"
+      }
+    },
+    {
+      "sequence": 52,
+      "at": "2026-12-01T15:59:09.642Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "9fe19787-2a42-4637-89ad-8a707d04225b",
+      "taskId": "T279",
+      "tasks": [
+        "T278",
+        "T279"
+      ],
+      "previousStatus": "approved",
+      "status": "integrating",
+      "changes": {
+        "status": "integrating"
+      }
+    },
+    {
+      "sequence": 53,
+      "at": "2026-12-01T16:04:55.174Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "d7af55bd-5188-4e15-801b-016639d79d7b",
+      "taskId": "T273",
+      "previousStatus": "doing",
+      "status": "blocked",
+      "changes": {
+        "status": "blocked",
+        "reason": "Unchanged CLI-generated spec/work/skyart.json trips Prettier. Coordinator is assigning a scoped generator ownership correction; preserve artwork and local checks."
+      }
+    },
+    {
+      "sequence": 54,
+      "at": "2026-12-01T16:05:55.909Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "9fe19787-2a42-4637-89ad-8a707d04225b",
+      "taskId": "T279",
+      "tasks": [
+        "T278",
+        "T279"
+      ],
+      "previousStatus": "integrating",
+      "status": "approved",
+      "changes": {
+        "status": "approved",
+        "reason": "검증 실패: /Users/ihaelam/project/.gusta-worktrees/cosimosi-8f1613ce/skyart-evidence/deps.sh && pnpm typecheck:affected && pnpm test:affected"
+      }
+    },
+    {
+      "sequence": 55,
+      "at": "2026-12-01T16:07:27.397Z",
+      "type": "group",
+      "group": "skyart",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "taskScope": [
+          "T268",
+          "T269",
+          "T270",
+          "T271",
+          "T272",
+          "T273",
+          "T275",
+          "T276",
+          "T277",
+          "T278",
+          "T279",
+          "T280",
+          "T281",
+          "T282",
+          "T283",
+          "T284"
+        ]
+      }
+    },
+    {
+      "sequence": 56,
+      "at": "2026-12-01T16:07:28.273Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "16028948-04b5-4430-a2d3-e629ada11a43",
+      "taskId": "T284",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "16028948-04b5-4430-a2d3-e629ada11a43",
+        "group": "skyart",
+        "taskId": "T284",
+        "tasks": [
+          "T284"
+        ],
+        "lane": null,
+        "owner": "objects",
+        "contributors": [
+          "objects"
+        ],
+        "status": "preparing",
+        "createdAt": "2026-12-01T16:07:28.272Z",
+        "startCommit": "bbf97a105ea5233903360c9669afb4694394e86e"
+      }
+    },
+    {
+      "sequence": 57,
+      "at": "2026-12-01T16:07:58.745Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "16028948-04b5-4430-a2d3-e629ada11a43",
+      "taskId": "T284",
+      "previousStatus": "preparing",
+      "status": "doing",
+      "changes": {
+        "status": "doing"
+      }
+    },
+    {
+      "sequence": 58,
+      "at": "2026-12-01T16:08:48.000Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "9fe19787-2a42-4637-89ad-8a707d04225b",
+      "taskId": "T279",
+      "tasks": [
+        "T278",
+        "T279"
+      ],
+      "previousStatus": "approved",
+      "status": "integrating",
+      "changes": {
+        "status": "integrating"
+      }
+    },
+    {
+      "sequence": 59,
+      "at": "2026-12-01T16:08:48.559Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "9fe19787-2a42-4637-89ad-8a707d04225b",
+      "taskId": "T279",
+      "tasks": [
+        "T278",
+        "T279"
+      ],
+      "previousStatus": "integrating",
+      "status": "ready",
+      "changes": {
+        "status": "ready",
+        "reason": "T278: 태스크 계약(quote)이 상위 브랜치와 다릅니다. 워커는 acceptance 체크([v])·result만 바꿉니다. 기획 변경이면 작업을 동기화하세요.",
+        "review": null,
+        "reviewHistory": [
+          {
+            "id": "50f6bb84-6906-472f-8e0e-8747affc1175",
+            "owner": "objects-review-sky",
+            "status": "approved",
+            "verdict": "approved",
+            "summary": "Reviewed T278 and T279 at bf0a9c0f against 2db31d41. The actual StrictMode attach sequence publishes a populated mesh in layout, preserves material and geometry disposal, and the empty selection has no mesh. Three direct/restored Milky Way Metal frame hashes match. Pinprick retains its original opaque depth-writing icosahedron, region-independent freeze and size mix; the resolved optical profile and subpixel energy are supported by dark/coloured frame crops, while Ice Spark and Orb frames match the originals byte for byte. No P1/P2 findings.",
+            "findings": [],
+            "commit": "bf0a9c0f116a48b41c16e8e0f5c780e814cb4429",
+            "baseCommit": "2db31d412d0b9caebe1ef4f961b89590b7cfb6b4",
+            "submissionId": "9ceccec9-e11c-4cdc-af08-b56fdbeb21ac",
+            "createdAt": "2026-12-01T15:56:30.204Z",
+            "finishedAt": "2026-12-01T15:57:57.544Z",
+            "invalidatedAt": "2026-12-01T16:08:48.559Z",
+            "invalidationReason": "review snapshot changed"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 60,
+      "at": "2026-12-01T16:14:19.396Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "022ad450-41be-43a5-a822-e035a0db40e0",
+      "taskId": "T268",
+      "previousStatus": "integrated",
+      "status": "cleaning",
+      "changes": {
+        "status": "cleaning"
+      }
+    },
+    {
+      "sequence": 61,
+      "at": "2026-12-01T16:14:19.421Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "022ad450-41be-43a5-a822-e035a0db40e0",
+      "taskId": "T268",
+      "previousStatus": "cleaning",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "reason": "이미 정리된 실행입니다."
+      }
+    },
+    {
+      "sequence": 62,
+      "at": "2026-12-01T16:14:19.743Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "c2f4e417-28ee-4170-a62e-7749310b1a1e",
+      "taskId": "T275",
+      "previousStatus": "integrated",
+      "status": "cleaning",
+      "changes": {
+        "status": "cleaning"
+      }
+    },
+    {
+      "sequence": 63,
+      "at": "2026-12-01T16:15:23.432Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "c2f4e417-28ee-4170-a62e-7749310b1a1e",
+      "taskId": "T275",
+      "previousStatus": "cleaning",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "cleanedAt": "2026-12-01T16:15:23.432Z"
+      }
+    },
+    {
+      "sequence": 64,
+      "at": "2026-12-01T16:15:26.945Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "9b9bb655-2c5d-49a6-9aca-2c3d28b252bc",
+      "taskId": "T270",
+      "previousStatus": "integrated",
+      "status": "cleaning",
+      "changes": {
+        "status": "cleaning"
+      }
+    },
+    {
+      "sequence": 65,
+      "at": "2026-12-01T16:15:26.960Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "9b9bb655-2c5d-49a6-9aca-2c3d28b252bc",
+      "taskId": "T270",
+      "previousStatus": "cleaning",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "reason": "이미 정리된 실행입니다."
+      }
+    },
+    {
+      "sequence": 66,
+      "at": "2026-12-01T16:17:34.647Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "16028948-04b5-4430-a2d3-e629ada11a43",
+      "taskId": "T284",
+      "previousStatus": "doing",
+      "status": "verifying",
+      "changes": {
+        "status": "verifying"
+      }
+    },
+    {
+      "sequence": 67,
+      "at": "2026-12-01T16:18:04.361Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "d83c83f8-5688-4caa-af9b-ca7e1ed140cc",
+      "taskId": "T269",
+      "previousStatus": "doing",
+      "status": "blocked",
+      "changes": {
+        "status": "blocked",
+        "reason": "ART and matched GPU validation completed. Waiting for separate T284 to fix generated checkpoint formatting and refresh ARCH r8; shader commit ad3e392c preserved."
+      }
+    },
+    {
+      "sequence": 68,
+      "at": "2026-12-01T16:18:04.740Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "bd7a77ec-5612-4e74-beef-10667e710956",
+      "taskId": "T276",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "bd7a77ec-5612-4e74-beef-10667e710956",
+        "group": "skyart",
+        "taskId": "T276",
+        "tasks": [
+          "T276"
+        ],
+        "lane": null,
+        "owner": "sky",
+        "contributors": [
+          "sky"
+        ],
+        "status": "preparing",
+        "createdAt": "2026-12-01T16:18:04.740Z",
+        "startCommit": "bbf97a105ea5233903360c9669afb4694394e86e"
+      }
+    },
+    {
+      "sequence": 69,
+      "at": "2026-12-01T16:18:21.598Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "bd7a77ec-5612-4e74-beef-10667e710956",
+      "taskId": "T276",
+      "previousStatus": "preparing",
+      "status": "doing",
+      "changes": {
+        "status": "doing"
+      }
+    },
+    {
+      "sequence": 70,
+      "at": "2026-12-01T16:22:11.937Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "16028948-04b5-4430-a2d3-e629ada11a43",
+      "taskId": "T284",
+      "previousStatus": "verifying",
+      "status": "ready",
+      "changes": {
+        "status": "ready",
+        "reason": null,
+        "verifiedCommit": "2fce8a407384379d5f7c6c708de0232664880c2b",
+        "submittedBase": "bbf97a105ea5233903360c9669afb4694394e86e",
+        "submissionId": "82b11f00-ed3d-4e40-8e3b-fc3d2f946431",
+        "submittedAt": "2026-12-01T16:22:11.937Z",
+        "risk": null,
+        "steps": [
+          {
+            "taskId": "T284",
+            "commit": "2fce8a407384379d5f7c6c708de0232664880c2b",
+            "at": "2026-12-01T16:22:11.926Z",
+            "verification": [
+              {
+                "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+                "startedAt": "2026-12-01T16:17:34.856Z",
+                "finishedAt": "2026-12-01T16:22:11.732Z"
+              }
+            ]
+          }
+        ],
+        "verification": [
+          {
+            "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+            "startedAt": "2026-12-01T16:17:34.856Z",
+            "finishedAt": "2026-12-01T16:22:11.732Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 71,
+      "at": "2026-12-01T16:22:34.288Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "16028948-04b5-4430-a2d3-e629ada11a43",
+      "taskId": "T284",
+      "previousStatus": "ready",
+      "status": "reviewing",
+      "changes": {
+        "status": "reviewing",
+        "review": {
+          "id": "ba892ae4-a36f-45f5-93d2-3694f9399911",
+          "owner": "gallery",
+          "status": "reviewing",
+          "commit": "2fce8a407384379d5f7c6c708de0232664880c2b",
+          "baseCommit": "bbf97a105ea5233903360c9669afb4694394e86e",
+          "submissionId": "82b11f00-ed3d-4e40-8e3b-fc3d2f946431",
+          "createdAt": "2026-12-01T16:22:34.288Z"
+        }
+      }
+    },
+    {
+      "sequence": 72,
+      "at": "2026-12-01T16:23:44.054Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "16028948-04b5-4430-a2d3-e629ada11a43",
+      "taskId": "T284",
+      "previousStatus": "reviewing",
+      "status": "approved",
+      "changes": {
+        "status": "approved",
+        "review": {
+          "id": "ba892ae4-a36f-45f5-93d2-3694f9399911",
+          "owner": "gallery",
+          "status": "approved",
+          "verdict": "approved",
+          "summary": "Only the generated direct-child spec/work/*.json files are newly ignored. In an independent temporary workspace, both real GUSTA checkpoint versions parsed, retained identical SHA-256 bytes and changed from rejected to accepted by Prettier. Under both rules a valid TypeScript file passed and malformed TypeScript and nested JSON continued to fail (16 expected CLI results). The fixed submission's complete task gate passed.",
+          "findings": [],
+          "commit": "2fce8a407384379d5f7c6c708de0232664880c2b",
+          "baseCommit": "bbf97a105ea5233903360c9669afb4694394e86e",
+          "submissionId": "82b11f00-ed3d-4e40-8e3b-fc3d2f946431",
+          "createdAt": "2026-12-01T16:22:34.288Z",
+          "finishedAt": "2026-12-01T16:23:44.054Z"
+        }
+      }
+    },
+    {
+      "sequence": 73,
+      "at": "2026-12-01T16:23:54.125Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "16028948-04b5-4430-a2d3-e629ada11a43",
+      "taskId": "T284",
+      "previousStatus": "approved",
+      "status": "integrating",
+      "changes": {
+        "status": "integrating"
+      }
+    },
+    {
+      "sequence": 74,
+      "at": "2026-12-01T16:23:54.555Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "d7af55bd-5188-4e15-801b-016639d79d7b",
+      "taskId": "T273",
+      "previousStatus": "blocked",
+      "status": "doing",
+      "changes": {
+        "status": "doing",
+        "reason": null
       }
     }
   ]

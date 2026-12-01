@@ -89,13 +89,12 @@
 | T281 | Gather Ferrofluid into glossy magnetic crests | ARCH | - | todo |
 | T282 | Draw Floating Lines as coherent drifting contour bundles | ARCH | - | todo |
 | T283 | Give Plasma Wave luminous tube cores with a fading sheath | ARCH | - | todo |
-| T284 | Keep GUSTA work snapshots in the generator's canonical format | ARCH | - | todo |
 
 ## work
 | id | workers | total | done | remaining | running | review | blocked | updated | history |
 |---|---|---|---|---|---|---|---|---|---|
 | local8h | 2 | 43 | 43 | 0 | 0 | 0 | 0 | 2026-11-08T22:06:48.859Z | [history](work/local8h.json) |
-| skyart | 2 | 14 | 2 | 12 | 3 | 0 | 0 | 2026-12-01T15:53:17.258Z | [history](work/skyart.json) |
+| skyart | 2 | 16 | 4 | 12 | 2 | 2 | 1 | 2026-12-01T16:23:55.065Z | [history](work/skyart.json) |
 
 ## next
 - inspect work board for remaining tasks
