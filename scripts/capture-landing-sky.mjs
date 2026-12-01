@@ -7,11 +7,9 @@
 // The optional output directory is useful for comparing two captures on the same GPU and browser.
 import { mkdtemp, mkdir, rename, rm, writeFile } from 'node:fs/promises'
 import { createHash } from 'node:crypto'
-import { tmpdir } from 'node:os'
 import path from 'node:path'
-import { fileURLToPath, pathToFileURL } from 'node:url'
 import sharp from 'sharp'
-import { createServer } from 'vite'
+import { webRoot, withRendererBrowser } from './universe-review/renderer-browser.mjs'
 import { REDUCED_MOTION_FROZEN_TIME } from '../packages/3d-renderer/src/layers/reduced-motion.ts'
 
 const [playwrightModule, executablePath, requestedOutput] = process.argv.slice(2)
@@ -20,9 +18,7 @@ if (!playwrightModule || !executablePath) {
     'Usage: node scripts/capture-landing-sky.mjs <playwright-module> <chrome-executable> [output-directory]',
   )
 }
-const webRoot = fileURLToPath(new URL('../apps/web/', import.meta.url))
 const output = requestedOutput ? path.resolve(requestedOutput) : path.join(webRoot, 'public')
-const { chromium } = await import(pathToFileURL(path.resolve(playwrightModule)).href)
 const shots = [
   { name: 'landing-hero.png', width: 1600, height: 900 },
   { name: 'landing-og.png', width: 1200, height: 630 },
@@ -141,20 +137,7 @@ async function capture(browser, origin, { width, height }) {
   }
 }
 
-const cacheDir = await mkdtemp(path.join(tmpdir(), 'cosimosi-sky-vite-'))
-let server
-let browser
-try {
-  server = await createServer({
-    root: webRoot,
-    cacheDir,
-    server: { host: '127.0.0.1', port: 0, strictPort: false },
-  })
-  await server.listen()
-  const origin = 'http://127.0.0.1:' + server.httpServer.address().port
-  const args = ['--enable-unsafe-webgpu', '--force-color-profile=srgb']
-  if (process.platform === 'darwin') args.push('--use-angle=metal')
-  browser = await chromium.launch({ executablePath, headless: true, args })
+await withRendererBrowser(playwrightModule, executablePath, async (browser, origin) => {
   const captures = []
   for (const shot of shots)
     captures.push({ name: shot.name, pixels: await capture(browser, origin, shot) })
@@ -171,8 +154,4 @@ try {
   } finally {
     await rm(staging, { recursive: true, force: true })
   }
-} finally {
-  await browser?.close()
-  await server?.close()
-  await rm(cacheDir, { recursive: true, force: true })
-}
+})
