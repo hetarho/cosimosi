@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "snapshotAt": "2026-12-01T18:04:47.721Z",
-  "sourceCommit": "7d2e59b8399fd1812bbcafb68825826945317af7",
+  "snapshotAt": "2026-12-01T18:07:18.091Z",
+  "sourceCommit": "b8a80a918c794cc94594e0732c443750e5a5c9c2",
   "group": {
     "id": "skyart",
     "branch": "gusta-session-self-improve-skyart-5e69d6a9",
@@ -37,31 +37,25 @@
   },
   "summary": {
     "total": 18,
-    "completed": 15,
-    "remaining": 3,
+    "completed": 16,
+    "remaining": 2,
     "running": 2,
     "review": 0,
     "blocked": 0,
-    "unassigned": 1
+    "unassigned": 0
   },
   "tasks": [
-    {
-      "id": "T282",
-      "title": "Draw Floating Lines as coherent drifting contour bundles",
-      "dep": [],
-      "status": "verifying"
-    },
     {
       "id": "T285",
       "title": "Feather the colour nebula around each memory",
       "dep": [],
-      "status": "doing"
+      "status": "verifying"
     },
     {
       "id": "T286",
       "title": "Give the awaken flare a concentrated white-gold core",
       "dep": [],
-      "status": "todo"
+      "status": "doing"
     }
   ],
   "attempts": [
@@ -979,6 +973,8 @@
       "submittedBase": "7d2e59b8399fd1812bbcafb68825826945317af7",
       "submissionId": "c9800008-ebde-42df-a2e7-74a14160a26e",
       "submittedAt": "2026-12-01T18:02:10.809Z",
+      "integratedCommit": "b8a80a918c794cc94594e0732c443750e5a5c9c2",
+      "integratedAt": "2026-12-01T18:06:46.972Z",
       "risk": null,
       "review": {
         "id": "e6034e56-6a56-4c96-bf7c-fec8531d7aae",
@@ -1013,6 +1009,13 @@
           "startedAt": "2026-12-01T18:00:39.488Z",
           "finishedAt": "2026-12-01T18:02:10.635Z"
         }
+      ],
+      "integrationVerification": [
+        {
+          "command": "pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected",
+          "startedAt": "2026-12-01T18:05:04.845Z",
+          "finishedAt": "2026-12-01T18:06:46.507Z"
+        }
       ]
     },
     {
@@ -1027,14 +1030,28 @@
       "contributors": [
         "gallery"
       ],
-      "status": "verifying",
-      "reason": "integration failed",
+      "status": "integrated",
+      "reason": null,
       "createdAt": "2026-12-01T17:23:04.996Z",
       "startCommit": "eeec71b6d117db556b8bc0a8f327975adcc31f8d",
-      "submittedBase": "35a22b3d14a0f0fb268aeed2c9e0131a2e563464",
-      "submissionId": "dd14847c-b4b5-4e87-9f2f-eab8da1a339b",
-      "submittedAt": "2026-12-01T17:48:00.639Z",
+      "verifiedCommit": "db06bdb625929b3e55decb784cc4a5061288e8d5",
+      "submittedBase": "7d2e59b8399fd1812bbcafb68825826945317af7",
+      "submissionId": "924f8f46-d883-451f-8d7a-2d97ad6407bb",
+      "submittedAt": "2026-12-01T18:05:46.678Z",
       "risk": null,
+      "review": {
+        "id": "6b002b45-4c1b-4a82-9238-8e9352214c67",
+        "owner": "sky",
+        "status": "approved",
+        "verdict": "approved",
+        "summary": "T282 db06bdb6 has exactly two changed paths from 7d2e59b8. The shader and task evidence blobs match independently approved f6523097 byte for byte. The source SHA-256 matches the direct GPU evidence. I inspected the matched before/after and three-material orbit views, palette/weight bounds, handed frame, width and antialiasing, the prior eleven production recaptures, seam and reduced-motion equality, and the +0.122 ms thirteen-feeling cost. Upstream changes affect a separate named recipe and body. The refreshed ARCH-47 submission gate passed on the fixed commit. Integrated and physical-device checks remain with the coordinator.",
+        "findings": [],
+        "commit": "db06bdb625929b3e55decb784cc4a5061288e8d5",
+        "baseCommit": "7d2e59b8399fd1812bbcafb68825826945317af7",
+        "submissionId": "924f8f46-d883-451f-8d7a-2d97ad6407bb",
+        "createdAt": "2026-12-01T18:05:51.327Z",
+        "finishedAt": "2026-12-01T18:07:14.952Z"
+      },
       "reviewHistory": [
         {
           "id": "fa8070b8-cb27-4789-a4a8-56487a07276a",
@@ -1074,13 +1091,13 @@
       "steps": [
         {
           "taskId": "T282",
-          "commit": "f6523097258a1a78abbd6c8479730c7f720d7418",
-          "at": "2026-12-01T17:48:00.628Z",
+          "commit": "db06bdb625929b3e55decb784cc4a5061288e8d5",
+          "at": "2026-12-01T18:05:46.665Z",
           "verification": [
             {
               "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
-              "startedAt": "2026-12-01T17:46:33.988Z",
-              "finishedAt": "2026-12-01T17:48:00.446Z"
+              "startedAt": "2026-12-01T18:02:19.894Z",
+              "finishedAt": "2026-12-01T18:05:46.480Z"
             }
           ]
         }
@@ -1088,8 +1105,8 @@
       "verification": [
         {
           "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
-          "startedAt": "2026-12-01T17:46:33.988Z",
-          "finishedAt": "2026-12-01T17:48:00.446Z"
+          "startedAt": "2026-12-01T18:02:19.894Z",
+          "finishedAt": "2026-12-01T18:05:46.480Z"
         }
       ]
     },
@@ -1105,9 +1122,25 @@
       "contributors": [
         "objects"
       ],
-      "status": "doing",
+      "status": "verifying",
       "createdAt": "2026-12-01T17:48:01.660Z",
       "startCommit": "35a22b3d14a0f0fb268aeed2c9e0131a2e563464"
+    },
+    {
+      "id": "f166d5c7-d411-487e-be2b-d7a6f720c569",
+      "group": "skyart",
+      "taskId": "T286",
+      "tasks": [
+        "T286"
+      ],
+      "lane": null,
+      "owner": "gallery",
+      "contributors": [
+        "gallery"
+      ],
+      "status": "doing",
+      "createdAt": "2026-12-01T18:05:52.250Z",
+      "startCommit": "7d2e59b8399fd1812bbcafb68825826945317af7"
     }
   ],
   "history": [
@@ -5003,6 +5036,192 @@
       "group": "skyart",
       "attemptId": "42ede1e0-a695-4417-8e5b-cd9a57901fa3",
       "taskId": "T283",
+      "previousStatus": "approved",
+      "status": "integrating",
+      "changes": {
+        "status": "integrating"
+      }
+    },
+    {
+      "sequence": 192,
+      "at": "2026-12-01T18:05:46.678Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "05a928c1-e4a0-407d-80e3-b60503cbc4ae",
+      "taskId": "T282",
+      "previousStatus": "verifying",
+      "status": "ready",
+      "changes": {
+        "status": "ready",
+        "reason": null,
+        "submittedBase": "7d2e59b8399fd1812bbcafb68825826945317af7",
+        "submissionId": "924f8f46-d883-451f-8d7a-2d97ad6407bb",
+        "submittedAt": "2026-12-01T18:05:46.678Z",
+        "steps": [
+          {
+            "taskId": "T282",
+            "commit": "db06bdb625929b3e55decb784cc4a5061288e8d5",
+            "at": "2026-12-01T18:05:46.665Z",
+            "verification": [
+              {
+                "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+                "startedAt": "2026-12-01T18:02:19.894Z",
+                "finishedAt": "2026-12-01T18:05:46.480Z"
+              }
+            ]
+          }
+        ],
+        "verification": [
+          {
+            "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+            "startedAt": "2026-12-01T18:02:19.894Z",
+            "finishedAt": "2026-12-01T18:05:46.480Z"
+          }
+        ],
+        "verifiedCommit": "db06bdb625929b3e55decb784cc4a5061288e8d5"
+      }
+    },
+    {
+      "sequence": 193,
+      "at": "2026-12-01T18:05:51.327Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "05a928c1-e4a0-407d-80e3-b60503cbc4ae",
+      "taskId": "T282",
+      "previousStatus": "ready",
+      "status": "reviewing",
+      "changes": {
+        "status": "reviewing",
+        "review": {
+          "id": "6b002b45-4c1b-4a82-9238-8e9352214c67",
+          "owner": "sky",
+          "status": "reviewing",
+          "commit": "db06bdb625929b3e55decb784cc4a5061288e8d5",
+          "baseCommit": "7d2e59b8399fd1812bbcafb68825826945317af7",
+          "submissionId": "924f8f46-d883-451f-8d7a-2d97ad6407bb",
+          "createdAt": "2026-12-01T18:05:51.327Z"
+        }
+      }
+    },
+    {
+      "sequence": 194,
+      "at": "2026-12-01T18:05:52.250Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "f166d5c7-d411-487e-be2b-d7a6f720c569",
+      "taskId": "T286",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "f166d5c7-d411-487e-be2b-d7a6f720c569",
+        "group": "skyart",
+        "taskId": "T286",
+        "tasks": [
+          "T286"
+        ],
+        "lane": null,
+        "owner": "gallery",
+        "contributors": [
+          "gallery"
+        ],
+        "status": "preparing",
+        "createdAt": "2026-12-01T18:05:52.250Z",
+        "startCommit": "7d2e59b8399fd1812bbcafb68825826945317af7"
+      }
+    },
+    {
+      "sequence": 195,
+      "at": "2026-12-01T18:06:08.864Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "5e825158-8f25-425d-83d6-d7255189cad1",
+      "taskId": "T285",
+      "previousStatus": "doing",
+      "status": "verifying",
+      "changes": {
+        "status": "verifying"
+      }
+    },
+    {
+      "sequence": 196,
+      "at": "2026-12-01T18:06:11.998Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "f166d5c7-d411-487e-be2b-d7a6f720c569",
+      "taskId": "T286",
+      "previousStatus": "preparing",
+      "status": "doing",
+      "changes": {
+        "status": "doing"
+      }
+    },
+    {
+      "sequence": 197,
+      "at": "2026-12-01T18:06:46.737Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "42ede1e0-a695-4417-8e5b-cd9a57901fa3",
+      "taskId": "T283",
+      "previousStatus": "integrating",
+      "status": "integrating",
+      "changes": {
+        "integrationVerification": [
+          {
+            "command": "pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected",
+            "startedAt": "2026-12-01T18:05:04.845Z",
+            "finishedAt": "2026-12-01T18:06:46.507Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 198,
+      "at": "2026-12-01T18:06:46.972Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "42ede1e0-a695-4417-8e5b-cd9a57901fa3",
+      "taskId": "T283",
+      "previousStatus": "integrating",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "integratedCommit": "b8a80a918c794cc94594e0732c443750e5a5c9c2",
+        "integratedAt": "2026-12-01T18:06:46.972Z"
+      }
+    },
+    {
+      "sequence": 199,
+      "at": "2026-12-01T18:07:14.952Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "05a928c1-e4a0-407d-80e3-b60503cbc4ae",
+      "taskId": "T282",
+      "previousStatus": "reviewing",
+      "status": "approved",
+      "changes": {
+        "status": "approved",
+        "review": {
+          "id": "6b002b45-4c1b-4a82-9238-8e9352214c67",
+          "owner": "sky",
+          "status": "approved",
+          "verdict": "approved",
+          "summary": "T282 db06bdb6 has exactly two changed paths from 7d2e59b8. The shader and task evidence blobs match independently approved f6523097 byte for byte. The source SHA-256 matches the direct GPU evidence. I inspected the matched before/after and three-material orbit views, palette/weight bounds, handed frame, width and antialiasing, the prior eleven production recaptures, seam and reduced-motion equality, and the +0.122 ms thirteen-feeling cost. Upstream changes affect a separate named recipe and body. The refreshed ARCH-47 submission gate passed on the fixed commit. Integrated and physical-device checks remain with the coordinator.",
+          "findings": [],
+          "commit": "db06bdb625929b3e55decb784cc4a5061288e8d5",
+          "baseCommit": "7d2e59b8399fd1812bbcafb68825826945317af7",
+          "submissionId": "924f8f46-d883-451f-8d7a-2d97ad6407bb",
+          "createdAt": "2026-12-01T18:05:51.327Z",
+          "finishedAt": "2026-12-01T18:07:14.952Z"
+        }
+      }
+    },
+    {
+      "sequence": 200,
+      "at": "2026-12-01T18:07:16.870Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "05a928c1-e4a0-407d-80e3-b60503cbc4ae",
+      "taskId": "T282",
       "previousStatus": "approved",
       "status": "integrating",
       "changes": {
