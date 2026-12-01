@@ -94,6 +94,7 @@
 | T283 | Give Plasma Wave luminous tube cores with a fading sheath | ARCH | - | todo |
 | T284 | Keep GUSTA work snapshots in the generator's canonical format | ARCH | - | todo |
 | T285 | Feather the colour nebula around each memory | ARCH | - | todo |
+| T286 | Give the awaken flare a concentrated white-gold core | ARCH | - | todo |
 
 ## work
 | id | workers | total | done | remaining | running | review | blocked | updated | history |
