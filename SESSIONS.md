@@ -98,8 +98,10 @@
 | id | tag | branch | commit | at |
 |---|---|---|---|---|
 | T274 | gupd | gusta-session-start-gupd-217df061 | 68011d2072c7 | 2026-12-01T15:37Z |
+| T268 | work | gusta-session-self-improve-skyart-5e69d6a9 | db508a4a6096 | 2026-12-01T15:41Z |
 
 ## log
+- 261201 T268 integrated
 - 261201 T274 done
 - 261201 gusta-create-task ARCH r7 → T274 (ARCH-3 support keys: no code impact)
 - 261201 gusta-create-task ARCH start
@@ -119,4 +121,3 @@
 - 261108 T257 integrated
 - 261109 create-task review/landing-tutorial-ux-261109 F35 F36 F37 F38 → T261 T262 (lane universe-tour) T263 (not started) T264; F39 F40 parked
 - 261108 T260 integrated
-- 261109 local13 lane demo-guide (T251 T252 T253) passed third review 610e450a and integrated 344242ad; T257 assigned
