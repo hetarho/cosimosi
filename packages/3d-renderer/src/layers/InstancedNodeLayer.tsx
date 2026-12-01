@@ -3,6 +3,7 @@ import { useFrame, type ThreeEvent } from '@react-three/fiber'
 import * as THREE from 'three/webgpu'
 
 import type { VisualBodyKind, VisualBodySource } from '../asset-source.ts'
+import { disposeBodyResources } from './body-resources.ts'
 import { uploadInstanceAttribute } from './instance-attributes.ts'
 import {
   invalidatePickVolume,
@@ -203,7 +204,7 @@ export function InstancedNodeLayer({
         const mesh = object instanceof THREE.Mesh ? object : null
         if (cancelled || !mesh) {
           // Not adopted (unmounted meanwhile, or a source yielded a non-Mesh) — release it.
-          disposeBody(object)
+          disposeBodyResources(object)
           return
         }
         setBody(mesh)
@@ -222,7 +223,7 @@ export function InstancedNodeLayer({
   // geometry/material that were already disposed.
   useEffect(() => {
     if (!body) return
-    return () => disposeBody(body)
+    return () => disposeBodyResources(body)
   }, [body])
 
   // Per-instance attributes ride the geometry, uploaded whenever the channels (and the adopted
@@ -376,15 +377,4 @@ export function InstancedNodeLayer({
       }
     />
   )
-}
-
-function disposeBody(object: THREE.Object3D) {
-  object.traverse((child) => {
-    const mesh = child as THREE.Mesh
-    if (!mesh.isMesh) return
-    mesh.geometry.dispose()
-    const material = mesh.material
-    if (Array.isArray(material)) material.forEach((entry) => entry.dispose())
-    else material.dispose()
-  })
 }

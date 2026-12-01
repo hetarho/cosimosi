@@ -1,0 +1,225 @@
+import { Component, type ReactNode } from 'react'
+import { act, createRoot, type RootState, type RootStore } from '@react-three/fiber'
+import * as THREE from 'three/webgpu'
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+
+import type { VisualBodySource } from '../asset-source.ts'
+import { FatLineLayer } from './FatLineLayer.tsx'
+
+beforeEach(() => vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true))
+afterEach(() => vi.unstubAllGlobals())
+
+class Boundary extends Component<{ caught: Error[]; children: ReactNode }, { failed: boolean }> {
+  state = { failed: false }
+  static getDerivedStateFromError() {
+    return { failed: true }
+  }
+  componentDidCatch(error: Error) {
+    this.props.caught.push(error)
+  }
+  render() {
+    return this.state.failed ? null : this.props.children
+  }
+}
+
+async function ribbonHarness() {
+  const canvas = {
+    width: 80,
+    height: 60,
+    style: {},
+    addEventListener() {},
+    removeEventListener() {},
+  } as unknown as HTMLCanvasElement
+  const gl = {
+    domElement: canvas,
+    setSize() {},
+    setPixelRatio() {},
+    render() {},
+    xr: { isPresenting: false, addEventListener() {}, removeEventListener() {} },
+    renderLists: { dispose() {} },
+    forceContextLoss() {},
+  } as unknown as RootState['gl']
+  const caught: Error[] = []
+  const diagnostic = vi.spyOn(console, 'error').mockImplementation(() => {})
+  const warning = vi.spyOn(console, 'warn').mockImplementation(() => {})
+  const root = createRoot(canvas)
+  try {
+    await root.configure({
+      gl,
+      dpr: 1,
+      frameloop: 'never',
+      size: { width: 80, height: 60, left: 0, top: 0 },
+    })
+    expect(warning.mock.calls).toEqual([
+      ['THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.'],
+    ])
+  } finally {
+    warning.mockRestore()
+  }
+  let store: RootStore
+  return {
+    caught,
+    async render(source: VisualBodySource | null) {
+      await act(async () => {
+        store = root.render(
+          <Boundary caught={caught}>
+            {source && (
+              <FatLineLayer
+                source={source}
+                bodyId="filament"
+                positions={{ current: new Float32Array([1, 2, 3, 4, 6, 5]), version: 1 }}
+                endpointPairs={[0, 1]}
+                count={1}
+                widths={[0.2]}
+                colors={[1, 0.5, 0.25]}
+              />
+            )}
+          </Boundary>,
+        )
+      })
+    },
+    mesh() {
+      return store.getState().scene.children.find((child) => child instanceof THREE.Mesh)
+    },
+    async dispose() {
+      vi.useFakeTimers()
+      try {
+        await act(async () => root.unmount())
+        await vi.runOnlyPendingTimersAsync()
+        expect(diagnostic.mock.calls.map((args) => args[0])).toEqual(caught)
+      } finally {
+        vi.useRealTimers()
+        diagnostic.mockRestore()
+      }
+    },
+  }
+}
+
+function observe(resource: THREE.Material | THREE.BufferGeometry) {
+  const disposed = vi.fn()
+  resource.addEventListener('dispose', disposed)
+  return disposed
+}
+
+function deferredSource() {
+  let resolve!: (object: THREE.Object3D) => void
+  let reject!: (error: Error) => void
+  const promise = new Promise<THREE.Object3D>((yes, no) => {
+    resolve = yes
+    reject = no
+  })
+  return { promise, resolve, reject }
+}
+
+function sourceTree() {
+  const geometry = new THREE.BoxGeometry()
+  const retained = new THREE.MeshBasicNodeMaterial()
+  const discarded = new THREE.MeshBasicNodeMaterial()
+  const body = new THREE.Mesh(geometry, retained)
+  const childGeometry = new THREE.BufferGeometry()
+  body.add(
+    new THREE.Mesh(childGeometry, [retained, discarded]),
+    new THREE.Mesh(geometry, discarded),
+  )
+  return {
+    body,
+    retained,
+    rootGeometry: observe(geometry),
+    childGeometry: observe(childGeometry),
+    kept: observe(retained),
+    extra: observe(discarded),
+  }
+}
+
+it('keeps only the live ribbon material and releases shared source resources once', async () => {
+  const view = await ribbonHarness()
+  const first = sourceTree()
+  const next = sourceTree()
+  try {
+    await view.render({ resolve: () => first.body })
+    expect(view.mesh()?.material).toBe(first.retained)
+    expect(view.mesh()?.geometry).not.toBe(first.body.geometry)
+    expect(first.rootGeometry).toHaveBeenCalledOnce()
+    expect(first.childGeometry).toHaveBeenCalledOnce()
+    expect(first.extra).toHaveBeenCalledOnce()
+    expect(first.kept).not.toHaveBeenCalled()
+    await view.render({ resolve: () => next.body })
+    expect(view.mesh()?.material).toBe(next.retained)
+    expect(first.kept).toHaveBeenCalledOnce()
+    expect(next.kept).not.toHaveBeenCalled()
+    await view.render(null)
+    expect(next.kept).toHaveBeenCalledOnce()
+    expect(view.caught).toEqual([])
+  } finally {
+    await view.dispose()
+  }
+})
+
+it.each(['replacement', 'unmount'])('releases a late shared tree after %s', async (reason) => {
+  const view = await ribbonHarness()
+  const late = sourceTree()
+  const current = reason === 'replacement' ? sourceTree() : null
+  const deferred = deferredSource()
+  try {
+    await view.render({ resolve: () => deferred.promise })
+    await view.render(current ? { resolve: () => current.body } : null)
+    await act(async () => deferred.resolve(late.body))
+    expect(view.mesh()?.material).toBe(current?.retained)
+    for (const event of [late.rootGeometry, late.childGeometry, late.kept, late.extra]) {
+      expect(event).toHaveBeenCalledOnce()
+    }
+    expect(view.caught).toEqual([])
+  } finally {
+    await view.dispose()
+  }
+})
+
+it('releases a source without a root mesh and leaves the ribbon unmounted', async () => {
+  const view = await ribbonHarness()
+  const tree = sourceTree()
+  try {
+    await view.render({ resolve: () => new THREE.Group().add(tree.body) })
+    expect(view.mesh()).toBeUndefined()
+    for (const event of [tree.rootGeometry, tree.childGeometry, tree.kept, tree.extra]) {
+      expect(event).toHaveBeenCalledOnce()
+    }
+    expect(view.caught).toEqual([])
+  } finally {
+    await view.dispose()
+  }
+})
+
+it('releases incompatible grouped materials and reports the current source failure to the boundary', async () => {
+  const view = await ribbonHarness()
+  const first = new THREE.MeshBasicNodeMaterial()
+  const second = new THREE.MeshBasicNodeMaterial()
+  const geo = new THREE.BoxGeometry()
+  for (const group of geo.groups) group.materialIndex = (group.materialIndex ?? 0) % 2
+  const root = new THREE.Mesh(geo, [first, second])
+  root.add(new THREE.Mesh(geo, first))
+  const disposals = [geo, first, second].map(observe)
+  try {
+    await view.render({ resolve: () => root })
+    expect(view.mesh()).toBeUndefined()
+    expect(view.caught).toHaveLength(1)
+    expect(view.caught[0]?.message).toMatch(/filament.*single material/i)
+    for (const event of disposals) expect(event).toHaveBeenCalledOnce()
+  } finally {
+    await view.dispose()
+  }
+})
+
+it('propagates the original current rejection and ignores an obsolete rejection', async () => {
+  const view = await ribbonHarness()
+  const pending = deferredSource()
+  const current = new Error('current filament')
+  try {
+    await view.render({ resolve: () => pending.promise })
+    await view.render({ resolve: () => Promise.reject(current) })
+    await act(async () => pending.reject(new Error('obsolete filament')))
+    expect(view.caught).toEqual([current])
+    expect(view.mesh()).toBeUndefined()
+  } finally {
+    await view.dispose()
+  }
+})

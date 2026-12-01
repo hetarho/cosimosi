@@ -732,3 +732,36 @@ describe('current asset failure propagation', () => {
     }
   })
 })
+
+describe('grouped body ownership', () => {
+  beforeEach(() => vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true))
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('keeps the source geometry groups and material array until their last use', async () => {
+    const layer = await createAssetHarness(new Error('unexpected body failure'))
+    const base = layer.makeBody('grouped')
+    const second = new THREE.MeshBasicNodeMaterial()
+    const released = vi.fn()
+    second.addEventListener('dispose', released)
+    const materials = [base.material, second]
+    const grouped = new THREE.Mesh(base.geometry, materials)
+    for (const group of grouped.geometry.groups)
+      group.materialIndex = (group.materialIndex ?? 0) % 2
+    grouped.add(new THREE.Mesh(base.geometry, [second, base.material]))
+    try {
+      await layer.render(layer.source(() => grouped))
+      const frame = await layer.frame()
+      expect(frame.meshes[0]?.geometry).toBe(base.geometry)
+      expect(frame.meshes[0]?.material).toBe(materials)
+      expect(frame.meshes[0]?.geometry.groups.map((g) => g.materialIndex)).toEqual([
+        0, 1, 0, 1, 0, 1,
+      ])
+      expect(frame.meshes[0]?.matrices).toEqual(CONTIGUOUS_MATRICES)
+      expect(released).not.toHaveBeenCalled()
+      await layer.renderChild(null)
+      expect(released).toHaveBeenCalledOnce()
+    } finally {
+      await layer.dispose()
+    }
+  })
+})

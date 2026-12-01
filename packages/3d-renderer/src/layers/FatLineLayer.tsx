@@ -8,6 +8,7 @@ import {
   FILAMENT_VERTEX_EDGE,
   buildFilamentFrame,
 } from '../assets/bodies/filament-body.ts'
+import { disposeBodyResources } from './body-resources.ts'
 import type { CoordinateBufferRef } from './InstancedNodeLayer.tsx'
 import {
   createInstanceFrameKey,
@@ -23,7 +24,7 @@ const WORLD_UP = new THREE.Vector3(0, 1, 0)
 const WORLD_RIGHT = new THREE.Vector3(1, 0, 0)
 
 export interface FatLineLayerProps {
-  /** Body port (§3.4): the fat-line material comes from a VisualBodySource, never a direct import. */
+  /** Body port (§3.4): the ribbon adopts one material from the source Mesh and builds its own geometry. */
   readonly source: VisualBodySource
   readonly bodyId: string
   readonly kind?: VisualBodyKind
@@ -44,7 +45,7 @@ export interface FatLineLayerProps {
 // reads as a thicker line regardless of view. The caller supplies which node-index pairs to
 // connect (only neuron slots, structurally excluding a star↔star line [I4][I6]) plus the
 // per-edge width/color channels. The material comes through the asset-source port; this layer
-// owns the batched geometry (and disposes the body's placeholder geometry). raycast is a
+// owns the batched geometry and releases unused source resources. raycast is a
 // no-op so picking stays on the instanced nodes; frustumCulled off because bounds are never
 // recomputed per frame.
 export function FatLineLayer({
@@ -97,23 +98,20 @@ export function FatLineLayer({
     Promise.resolve()
       .then(() => source.resolve({ kind, id: bodyId }))
       .then((object) => {
-        const mesh = object instanceof THREE.Mesh ? object : null
-        // The layer owns the ribbon geometry; adopt only the material and release the body's
-        // placeholder geometry (and the whole object — geometry and material — if a source yielded
-        // a non-Mesh or resolved after unmount).
-        if (cancelled || !mesh) {
-          object.traverse((child) => {
-            const asMesh = child as THREE.Mesh
-            if (!asMesh.isMesh) return
-            asMesh.geometry.dispose()
-            const bodyMaterial = asMesh.material
-            if (Array.isArray(bodyMaterial)) bodyMaterial.forEach((entry) => entry.dispose())
-            else bodyMaterial.dispose()
-          })
+        if (cancelled || !(object instanceof THREE.Mesh)) {
+          disposeBodyResources(object)
           return
         }
-        mesh.geometry.dispose()
-        setMaterial(mesh.material as THREE.Material)
+        // The ribbon supplies its own geometry without material groups. Source groups index a
+        // different geometry, so an array cannot select a material for these edges.
+        if (Array.isArray(object.material)) {
+          disposeBodyResources(object)
+          throw new Error(
+            `Filament body "${bodyId}" must provide a single material for the ribbon.`,
+          )
+        }
+        disposeBodyResources(object, object.material)
+        setMaterial(object.material)
       })
       .catch((error: unknown) => {
         if (!cancelled) setSourceError(error)
