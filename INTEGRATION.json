@@ -40,9 +40,9 @@
     "via": "merge",
     "executor": {
       "host": "ihaelam-ui-MacBookPro.local",
-      "pid": 82341
+      "pid": 93415
     },
-    "phase": "failed",
+    "phase": "checking",
     "land": "main",
     "base": "73f63b3eafb9c0541641e9c97f48cc4500136ee6",
     "cohort": [
@@ -70,7 +70,7 @@
     ],
     "at": "2026-12-01T15:38:40.628Z",
     "deadline": "2026-12-01T16:38:25.332Z",
-    "candidate": "b5d1166c4be5dd535543511a0302e87c77fd9b20",
+    "candidate": "644c3bd06f8aa8ead4e16a73706239dd904ad417",
     "checks": [
       {
         "command": "pnpm check",
