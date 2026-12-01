@@ -221,6 +221,27 @@ describe('backdrop scatter', () => {
     }
   })
 
+  // The observer lives inside the field. A thin galactic plane can have thousands of valid
+  // matrices yet leave a whole sky empty when viewed face-on. Even the leaner phone profile
+  // should retain some foreground stars between its streams in every principal direction.
+  it.each(['milky-way', 'spiral'])('keeps %s wrapped around the observer', (key) => {
+    const field = resolveBackdropField(key)
+    const { positions } = scatterBackdrop(field.scatter, {
+      count: backdropMoteCount(field, VALUES.rendering.starFieldCountMobile),
+      radius: VALUES.rendering.starFieldRadiusMobile,
+    })
+    const directions = new Set<string>()
+    const cone = Math.cos(Math.PI / 8)
+    const point = new THREE.Vector3()
+    for (let i = 0; i < positions.length; i += 3) {
+      point.fromArray(positions, i).normalize()
+      for (const axis of ['x', 'y', 'z'] as const) {
+        if (Math.abs(point[axis]) > cone) directions.add(axis + Math.sign(point[axis]))
+      }
+    }
+    expect(directions.size).toBe(6)
+  })
+
   it('gives every mote a positive size', () => {
     const placed = scatterBackdrop('volume', { count: 200, radius: WEB_RADIUS })
     for (let i = 0; i < 200; i++) expect(placed.scales[i]).toBeGreaterThan(0)

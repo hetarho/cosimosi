@@ -135,6 +135,15 @@ function bell(random: () => number): number {
   return (random() + random() + random()) / 1.5 - 1
 }
 
+// Each galactic field has a fixed pole in world space. Inclining its geography through all three
+// axes lets an observer inside the shell cross the stream and look along it as they orbit.
+function galacticOrientation(x: number, y: number, z: number): THREE.Quaternion {
+  return new THREE.Quaternion().setFromUnitVectors(
+    new THREE.Vector3(0, 1, 0),
+    new THREE.Vector3(x, y, z).normalize(),
+  )
+}
+
 const SCATTER_BUILDERS: Record<BackdropScatterKey, ScatterBuilder> = {
   // Even through the whole shell — the plain sky. Independent draws per mote rather than a
   // Fibonacci lattice: an index-driven spread leaves a spiral you can trace across the sky, and it
@@ -150,31 +159,64 @@ const SCATTER_BUILDERS: Record<BackdropScatterKey, ScatterBuilder> = {
     randomDirection(random, out).multiplyScalar(radius * (0.9 + 0.1 * random()))
   },
 
-  // A galactic band: the same volume, squeezed toward one plane. A minority of the motes keep the
-  // full sphere, so the band lies ACROSS a sparse sky instead of floating in a void.
-  band: (random, _count, radius) => (_index, out) => {
-    const stray = random() < 0.18
-    randomDirection(random, out)
-    if (!stray) out.setY(out.y * 0.16).normalize()
-    out.multiplyScalar(volumeRadius(random, radius, stray ? INNER_FRACTION : 0.35))
+  // Two stellar banks skirt the same dust rift. Some longitude ranges gather clouds; between them
+  // the banks thin out, and near strays give the rift depth when the observer moves across it.
+  band: (random, _count, radius) => {
+    const orientation = galacticOrientation(0.53, -0.48, -0.7)
+    const clouds = [0.34, 1.52, 2.08, 3.18, 4.64, 5.52]
+    return (_index, out) => {
+      const population = random()
+      if (population < 0.16) {
+        randomDirection(random, out).multiplyScalar(volumeRadius(random, radius))
+        return
+      }
+      const cloud = population < 0.46
+      const knot = Math.floor(random() * clouds.length)
+      const longitude = cloud ? (clouds[knot] ?? 0) + bell(random) * 0.59 : random() * Math.PI * 2
+      const bend = 0.13 * Math.sin(2 * longitude + 0.8) + 0.055 * Math.sin(5 * longitude)
+      const gap = 0.066 + 0.038 * Math.sin(3 * longitude - 0.6)
+      const northern = cloud ? knot % 2 === 0 : random() < 0.5 + 0.16 * Math.sin(2 * longitude)
+      const bank = northern ? 1 : -1
+      const breadth = (cloud ? 0.42 : 0.275) * (0.76 + 0.24 * Math.cos(3 * longitude + bank))
+      const latitude = bend + bank * (gap + random() ** 1.65 * breadth) + bell(random) * 0.043
+      out.setFromSphericalCoords(
+        volumeRadius(random, radius, 0.48),
+        Math.PI / 2 - latitude,
+        longitude,
+      )
+      out.applyQuaternion(orientation)
+    }
   },
 
-  // Spiral arms: an angle that advances with distance, so each branch trails behind its own radius.
-  // The offset is raised to a power before being scaled by the radius, which leaves the arms tight
-  // near the core and frayed at the rim — the shape a particle galaxy is recognisable by.
+  // A whirl seen from within the shell. The arms wind out from one pole as their stars recede
+  // through space. Two long trails and a shorter spur have independent reach and pitch; the thin
+  // outer tips open onto a loose halo which continues all the way around the observer.
   spiral: (random, _count, radius) => {
-    const branches = 4
-    const spin = 2.4
-    return (index, out) => {
-      const branch = ((index % branches) / branches) * Math.PI * 2
-      const distance = radius * (0.3 + 0.7 * random() ** 0.55)
-      const angle = branch + (distance / radius) * spin
-      const spread = (distance / radius) * 0.42
-      out.set(
-        Math.cos(angle) * distance + bell(random) * spread * radius,
-        bell(random) * spread * radius * 0.28,
-        Math.sin(angle) * distance + bell(random) * spread * radius,
-      )
+    const orientation = galacticOrientation(-0.28, 0.78, -0.55)
+    const arms = [
+      { phase: 0.32, start: 0.035, length: 2.86, winding: 3.25 },
+      { phase: 3.47, start: 0.14, length: 2.5, winding: 2.84 },
+      { phase: 1.72, start: 0.52, length: 1.53, winding: 2.54 },
+    ] as const
+    return (_index, out) => {
+      const population = random()
+      if (population < 0.18) {
+        randomDirection(random, out).multiplyScalar(volumeRadius(random, radius))
+        return
+      }
+      const arm = population < 0.56 ? arms[0] : population < 0.85 ? arms[1] : arms[2]
+      // Gathering stars at different points on each curve breaks the continuous outline of an arm.
+      const sample = random() ** 1.12
+      const along = sample + 0.135 * sample * (1 - sample) * Math.sin(13 * sample + arm.phase)
+      const width = 0.052 + 0.18 * (1 - along)
+      const polarAngle = arm.start + arm.length * along + bell(random) * width
+      const longitude =
+        arm.phase +
+        arm.winding * Math.log1p(15 * along) +
+        0.16 * Math.sin(3 * polarAngle + arm.phase) +
+        bell(random) * (width + 0.065)
+      const distance = radius * (0.42 + 0.41 * along + 0.15 * random())
+      out.setFromSphericalCoords(distance, polarAngle, longitude).applyQuaternion(orientation)
     }
   },
 
