@@ -15,7 +15,7 @@
 ## ssot
 | id | rev | tasked | pending | [?] |
 | ------ | --- | ------ | ------- | --- |
-| ARCH | 6 | 6 | - | 0 |
+| ARCH | 7 | 6 | ARCH-3✎ ARCH-47✎ | 0 |
 | PROD | 2 | 2 | - | 0 |
 | INV | 1 | 1 | - | 0 |
 | SCI | 1 | 1 | - | 0 |
@@ -91,3 +91,4 @@
 
 ## next
 - gusta-implement-task T268
+- gusta-create-task ARCH
