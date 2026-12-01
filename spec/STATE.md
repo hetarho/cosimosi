@@ -78,7 +78,6 @@
 | ---- | ---------------------------------------------------- | -------- | ------------------- | --------------------- |
 | T222 | LLM calls go through one OpenRouter adapter behind an evidence gate | AI ADMIN ERR | T221 | blocked@261103 |
 | T272 | Give the gist halo a dissolving limb and its echo softened ripples | ARCH | - | todo |
-| T277 | Resolve each Evil Eye as a dark pupil, combed iris and broken corona | ARCH | - | todo |
 | T280 | Show a photosphere beneath the light of First Light | ARCH | - | todo |
 | T281 | Gather Ferrofluid into glossy magnetic crests | ARCH | - | todo |
 | T282 | Draw Floating Lines as coherent drifting contour bundles | ARCH | - | todo |
@@ -89,7 +88,7 @@
 | id | workers | total | done | remaining | running | review | blocked | updated | history |
 |---|---|---|---|---|---|---|---|---|---|
 | local8h | 2 | 43 | 43 | 0 | 0 | 0 | 0 | 2026-11-08T22:06:48.859Z | [history](work/local8h.json) |
-| skyart | 2 | 17 | 10 | 7 | 2 | 0 | 0 | 2026-12-01T16:52:02.840Z | [history](work/skyart.json) |
+| skyart | 2 | 17 | 11 | 6 | 2 | 0 | 0 | 2026-12-01T17:02:53.516Z | [history](work/skyart.json) |
 
 ## next
 - inspect work board for remaining tasks
