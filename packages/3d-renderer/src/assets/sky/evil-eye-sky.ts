@@ -3,7 +3,7 @@ import { atan, cos, dFdx, dFdy, exp, float, Fn, If, mix, sin, vec2 } from 'three
 import { skyBand, skyDir, skyLocal2D } from './sky-domain.ts'
 import { emotionField, emotionRadius } from './sky-emotion.ts'
 import { markSize, skyChromaHeadroom } from './sky-finish.ts'
-import { filmGrain, sampleRamp, skySeconds, valueNoise, type SkyNodeArgs } from './sky-node.ts'
+import { filmGrain, skySeconds, valueNoise, type SkyNodeArgs } from './sky-node.ts'
 
 const EYE_OF_TERRITORY = 0.62
 const EYE_MIN = 0.18
@@ -159,7 +159,6 @@ function occultation(
 }
 
 export function evilEyeSkyNode({ gradient, time, count, weights, headroom }: SkyNodeArgs) {
-  if (count === 0) return sampleRamp(gradient, 0.5)
   const dir = skyDir()
   const clock = skySeconds(time, 0.3)
   const emotion = emotionField({ gradient, count, weights, dir, sharpness: 1.7 })

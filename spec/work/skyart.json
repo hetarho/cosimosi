@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "snapshotAt": "2026-12-01T18:44:37.944Z",
-  "sourceCommit": "c62230f3559222a9d07b841f468936110fc6c070",
+  "snapshotAt": "2026-12-01T18:52:30.265Z",
+  "sourceCommit": "5f0eb895ce26b86ccbd9497850baf00e3d039293",
   "group": {
     "id": "skyart",
     "branch": "gusta-session-self-improve-skyart-5e69d6a9",
@@ -44,25 +44,19 @@
   },
   "summary": {
     "total": 25,
-    "completed": 19,
-    "remaining": 6,
+    "completed": 20,
+    "remaining": 5,
     "running": 2,
     "review": 0,
     "blocked": 0,
-    "unassigned": 4
+    "unassigned": 3
   },
   "tasks": [
-    {
-      "id": "T288",
-      "title": "Give sky recipes one empty-state policy and a typed TSL boundary",
-      "dep": [],
-      "status": "doing"
-    },
     {
       "id": "T289",
       "title": "Route a live graphics-device loss to the existing web recovery UI",
       "dep": [],
-      "status": "doing"
+      "status": "verifying"
     },
     {
       "id": "T290",
@@ -74,7 +68,7 @@
       "id": "T291",
       "title": "Give instanced bodies and filament ribbons explicit resource ownership",
       "dep": [],
-      "status": "todo"
+      "status": "doing"
     },
     {
       "id": "T292",
@@ -1308,6 +1302,9 @@
       "submittedBase": "c62230f3559222a9d07b841f468936110fc6c070",
       "submissionId": "e07ab718-d48d-4c14-98e1-ba7cdf628b96",
       "submittedAt": "2026-12-01T18:43:32.297Z",
+      "integratedCommit": "5f0eb895ce26b86ccbd9497850baf00e3d039293",
+      "integratedAt": "2026-12-01T18:46:37.753Z",
+      "cleanedAt": "2026-12-01T18:49:31.586Z",
       "risk": null,
       "review": {
         "id": "2db4f7c8-a06a-4497-a554-f6084d9c5e28",
@@ -1342,6 +1339,13 @@
           "startedAt": "2026-12-01T18:41:48.339Z",
           "finishedAt": "2026-12-01T18:43:31.933Z"
         }
+      ],
+      "integrationVerification": [
+        {
+          "command": "pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected",
+          "startedAt": "2026-12-01T18:44:49.813Z",
+          "finishedAt": "2026-12-01T18:46:37.325Z"
+        }
       ]
     },
     {
@@ -1356,9 +1360,49 @@
       "contributors": [
         "sky"
       ],
-      "status": "doing",
+      "status": "integrated",
+      "reason": null,
       "createdAt": "2026-12-01T18:33:47.153Z",
-      "startCommit": "3d6d87c32dfeccbc00d6e2de9bf9598a184cb4f7"
+      "startCommit": "3d6d87c32dfeccbc00d6e2de9bf9598a184cb4f7",
+      "verifiedCommit": "73b08b168c95e4ba145c924ce618a181ba2bd1cb",
+      "submittedBase": "5f0eb895ce26b86ccbd9497850baf00e3d039293",
+      "submissionId": "d61f7cf0-b6b1-4e40-ba61-f67e80323f58",
+      "submittedAt": "2026-12-01T18:50:02.712Z",
+      "risk": null,
+      "review": {
+        "id": "94f2fd43-edb0-4d45-bbe9-326d377ce93c",
+        "owner": "objects",
+        "status": "approved",
+        "verdict": "approved",
+        "summary": "Reviewed T288 at 73b08b168c95e4ba145c924ce618a181ba2bd1cb against 3d6d87c3. All 12 registered builders preserve their public keys and normalize a zero ramp before recipe evaluation. The mounted dome suppresses empty draws while its live clock, facing and resource owners remain mounted. I independently verified all 72 nonempty reference/candidate PNGs and 144 actual raw vertex/fragment stages byte for byte on WebGPU and WebGL2, 24 empty images exactly equal to backend clear, and replayed both real 0→1→0→1 lifecycles. The live rate/facing, frozen 8s, recolor and one disposal per departed resource held. Compiler replay accepted numeric seconds, float uniforms/scalars, existing scalar clock conversions and a typed color recipe, and rejected all five invalid boundary probes. The task receipt and corrected art reference agree. No findings.",
+        "findings": [],
+        "commit": "73b08b168c95e4ba145c924ce618a181ba2bd1cb",
+        "baseCommit": "5f0eb895ce26b86ccbd9497850baf00e3d039293",
+        "submissionId": "d61f7cf0-b6b1-4e40-ba61-f67e80323f58",
+        "createdAt": "2026-12-01T18:50:04.645Z",
+        "finishedAt": "2026-12-01T18:52:25.999Z"
+      },
+      "steps": [
+        {
+          "taskId": "T288",
+          "commit": "73b08b168c95e4ba145c924ce618a181ba2bd1cb",
+          "at": "2026-12-01T18:50:02.696Z",
+          "verification": [
+            {
+              "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+              "startedAt": "2026-12-01T18:47:57.271Z",
+              "finishedAt": "2026-12-01T18:50:02.497Z"
+            }
+          ]
+        }
+      ],
+      "verification": [
+        {
+          "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+          "startedAt": "2026-12-01T18:47:57.271Z",
+          "finishedAt": "2026-12-01T18:50:02.497Z"
+        }
+      ]
     },
     {
       "id": "716af330-a1ad-4207-bd58-40b7e987e5ee",
@@ -1372,9 +1416,25 @@
       "contributors": [
         "gallery"
       ],
-      "status": "doing",
+      "status": "verifying",
       "createdAt": "2026-12-01T18:43:34.218Z",
       "startCommit": "c62230f3559222a9d07b841f468936110fc6c070"
+    },
+    {
+      "id": "cfbfb4ea-ca77-456e-b717-9a342dec830b",
+      "group": "skyart",
+      "taskId": "T291",
+      "tasks": [
+        "T291"
+      ],
+      "lane": null,
+      "owner": "objects",
+      "contributors": [
+        "objects"
+      ],
+      "status": "doing",
+      "createdAt": "2026-12-01T18:50:05.843Z",
+      "startCommit": "5f0eb895ce26b86ccbd9497850baf00e3d039293"
     }
   ],
   "history": [
@@ -6180,6 +6240,233 @@
       "changes": {
         "status": "integrated",
         "cleanedAt": "2026-12-01T18:44:37.296Z"
+      }
+    },
+    {
+      "sequence": 238,
+      "at": "2026-12-01T18:46:37.461Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "91d6b4a9-e16d-49be-959e-c115f4c7fc67",
+      "taskId": "T287",
+      "previousStatus": "integrating",
+      "status": "integrating",
+      "changes": {
+        "integrationVerification": [
+          {
+            "command": "pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected",
+            "startedAt": "2026-12-01T18:44:49.813Z",
+            "finishedAt": "2026-12-01T18:46:37.325Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 239,
+      "at": "2026-12-01T18:46:37.753Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "91d6b4a9-e16d-49be-959e-c115f4c7fc67",
+      "taskId": "T287",
+      "previousStatus": "integrating",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "integratedCommit": "5f0eb895ce26b86ccbd9497850baf00e3d039293",
+        "integratedAt": "2026-12-01T18:46:37.753Z"
+      }
+    },
+    {
+      "sequence": 240,
+      "at": "2026-12-01T18:47:57.128Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "8bf0e3de-0e64-44ba-9589-f2d543887353",
+      "taskId": "T288",
+      "previousStatus": "doing",
+      "status": "verifying",
+      "changes": {
+        "status": "verifying"
+      }
+    },
+    {
+      "sequence": 241,
+      "at": "2026-12-01T18:48:51.891Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "91d6b4a9-e16d-49be-959e-c115f4c7fc67",
+      "taskId": "T287",
+      "previousStatus": "integrated",
+      "status": "cleaning",
+      "changes": {
+        "status": "cleaning"
+      }
+    },
+    {
+      "sequence": 242,
+      "at": "2026-12-01T18:49:31.586Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "91d6b4a9-e16d-49be-959e-c115f4c7fc67",
+      "taskId": "T287",
+      "previousStatus": "cleaning",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "cleanedAt": "2026-12-01T18:49:31.586Z"
+      }
+    },
+    {
+      "sequence": 243,
+      "at": "2026-12-01T18:50:02.712Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "8bf0e3de-0e64-44ba-9589-f2d543887353",
+      "taskId": "T288",
+      "previousStatus": "verifying",
+      "status": "ready",
+      "changes": {
+        "status": "ready",
+        "reason": null,
+        "verifiedCommit": "73b08b168c95e4ba145c924ce618a181ba2bd1cb",
+        "submittedBase": "5f0eb895ce26b86ccbd9497850baf00e3d039293",
+        "submissionId": "d61f7cf0-b6b1-4e40-ba61-f67e80323f58",
+        "submittedAt": "2026-12-01T18:50:02.712Z",
+        "risk": null,
+        "steps": [
+          {
+            "taskId": "T288",
+            "commit": "73b08b168c95e4ba145c924ce618a181ba2bd1cb",
+            "at": "2026-12-01T18:50:02.696Z",
+            "verification": [
+              {
+                "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+                "startedAt": "2026-12-01T18:47:57.271Z",
+                "finishedAt": "2026-12-01T18:50:02.497Z"
+              }
+            ]
+          }
+        ],
+        "verification": [
+          {
+            "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+            "startedAt": "2026-12-01T18:47:57.271Z",
+            "finishedAt": "2026-12-01T18:50:02.497Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 244,
+      "at": "2026-12-01T18:50:04.645Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "8bf0e3de-0e64-44ba-9589-f2d543887353",
+      "taskId": "T288",
+      "previousStatus": "ready",
+      "status": "reviewing",
+      "changes": {
+        "status": "reviewing",
+        "review": {
+          "id": "94f2fd43-edb0-4d45-bbe9-326d377ce93c",
+          "owner": "objects",
+          "status": "reviewing",
+          "commit": "73b08b168c95e4ba145c924ce618a181ba2bd1cb",
+          "baseCommit": "5f0eb895ce26b86ccbd9497850baf00e3d039293",
+          "submissionId": "d61f7cf0-b6b1-4e40-ba61-f67e80323f58",
+          "createdAt": "2026-12-01T18:50:04.645Z"
+        }
+      }
+    },
+    {
+      "sequence": 245,
+      "at": "2026-12-01T18:50:05.843Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "cfbfb4ea-ca77-456e-b717-9a342dec830b",
+      "taskId": "T291",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "cfbfb4ea-ca77-456e-b717-9a342dec830b",
+        "group": "skyart",
+        "taskId": "T291",
+        "tasks": [
+          "T291"
+        ],
+        "lane": null,
+        "owner": "objects",
+        "contributors": [
+          "objects"
+        ],
+        "status": "preparing",
+        "createdAt": "2026-12-01T18:50:05.843Z",
+        "startCommit": "5f0eb895ce26b86ccbd9497850baf00e3d039293"
+      }
+    },
+    {
+      "sequence": 246,
+      "at": "2026-12-01T18:50:22.861Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "cfbfb4ea-ca77-456e-b717-9a342dec830b",
+      "taskId": "T291",
+      "previousStatus": "preparing",
+      "status": "doing",
+      "changes": {
+        "status": "doing"
+      }
+    },
+    {
+      "sequence": 247,
+      "at": "2026-12-01T18:51:44.476Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "716af330-a1ad-4207-bd58-40b7e987e5ee",
+      "taskId": "T289",
+      "previousStatus": "doing",
+      "status": "verifying",
+      "changes": {
+        "status": "verifying"
+      }
+    },
+    {
+      "sequence": 248,
+      "at": "2026-12-01T18:52:25.999Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "8bf0e3de-0e64-44ba-9589-f2d543887353",
+      "taskId": "T288",
+      "previousStatus": "reviewing",
+      "status": "approved",
+      "changes": {
+        "status": "approved",
+        "review": {
+          "id": "94f2fd43-edb0-4d45-bbe9-326d377ce93c",
+          "owner": "objects",
+          "status": "approved",
+          "verdict": "approved",
+          "summary": "Reviewed T288 at 73b08b168c95e4ba145c924ce618a181ba2bd1cb against 3d6d87c3. All 12 registered builders preserve their public keys and normalize a zero ramp before recipe evaluation. The mounted dome suppresses empty draws while its live clock, facing and resource owners remain mounted. I independently verified all 72 nonempty reference/candidate PNGs and 144 actual raw vertex/fragment stages byte for byte on WebGPU and WebGL2, 24 empty images exactly equal to backend clear, and replayed both real 0→1→0→1 lifecycles. The live rate/facing, frozen 8s, recolor and one disposal per departed resource held. Compiler replay accepted numeric seconds, float uniforms/scalars, existing scalar clock conversions and a typed color recipe, and rejected all five invalid boundary probes. The task receipt and corrected art reference agree. No findings.",
+          "findings": [],
+          "commit": "73b08b168c95e4ba145c924ce618a181ba2bd1cb",
+          "baseCommit": "5f0eb895ce26b86ccbd9497850baf00e3d039293",
+          "submissionId": "d61f7cf0-b6b1-4e40-ba61-f67e80323f58",
+          "createdAt": "2026-12-01T18:50:04.645Z",
+          "finishedAt": "2026-12-01T18:52:25.999Z"
+        }
+      }
+    },
+    {
+      "sequence": 249,
+      "at": "2026-12-01T18:52:29.215Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "8bf0e3de-0e64-44ba-9589-f2d543887353",
+      "taskId": "T288",
+      "previousStatus": "approved",
+      "status": "integrating",
+      "changes": {
+        "status": "integrating"
       }
     }
   ]

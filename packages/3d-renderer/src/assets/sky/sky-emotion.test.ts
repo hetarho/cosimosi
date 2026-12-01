@@ -118,7 +118,7 @@ describe('emotion field graph', () => {
     const texture = buildEmotionGradientTexture(stops([0.6, 0.4]))
     const field = emotionField({ gradient: texture, count: 2, weights: [0.6, 0.4] })
     const material = new THREE.MeshBasicNodeMaterial()
-    material.colorNode = field.color as never
+    material.colorNode = field.color
     expect(material.colorNode).toBeDefined()
     material.dispose()
     texture.dispose()

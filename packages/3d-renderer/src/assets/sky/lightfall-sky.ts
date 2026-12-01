@@ -3,15 +3,13 @@ import { cos, exp, float, Fn, fwidth, If, sin, vec2, vec3 } from 'three/tsl'
 import { skyDir, skyTangentFrame } from './sky-domain.ts'
 import { emotionField } from './sky-emotion.ts'
 import { markSize, skyChromaHeadroom } from './sky-finish.ts'
-import { filmGrain, sampleRamp, skySeconds, type SkyNodeArgs } from './sky-node.ts'
+import { filmGrain, skySeconds, type SkyNodeArgs } from './sky-node.ts'
 
 const SPEED = 0.6
 
 /** A river of falling light on each feeling's meridian. The pulse has a compact bright head
  * and a long wake only above it. Its phase is continuous across both ends of the period. */
 export function lightfallSkyNode({ gradient, time, count, weights, headroom }: SkyNodeArgs) {
-  if (count === 0) return sampleRamp(gradient, 0.5)
-
   const dir = skyDir()
   const clock = skySeconds(time, SPEED)
   const emotion = emotionField({ gradient, count, weights, dir })

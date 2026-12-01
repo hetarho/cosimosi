@@ -19,7 +19,7 @@ import {
 import { skyDir, skyTangentFrame } from './sky-domain.ts'
 import { emotionField } from './sky-emotion.ts'
 import { markSize, skyChromaHeadroom } from './sky-finish.ts'
-import { sampleRamp, skySeconds, type SkyNodeArgs } from './sky-node.ts'
+import { skySeconds, type SkyNodeArgs } from './sky-node.ts'
 
 const CORE_TIGHT_MAX = 58
 const CORE_TIGHT_MIN = 30
@@ -104,7 +104,6 @@ function discharge(az: Scalar, x: Scalar, t: Scalar, i: number, footprint: Scala
 
 /** Each feeling owns one tumbling closed discharge. Its charge travels along that ring. */
 export function plasmaWaveSkyNode({ gradient, time, count, weights, headroom }: SkyNodeArgs) {
-  if (count === 0) return sampleRamp(gradient, 0.5)
   const dir = skyDir()
   const clock = skySeconds(time)
   const emotion = emotionField({ gradient, count, weights, dir, sharpness: 1.5 })

@@ -3,15 +3,13 @@ import { atan, cos, exp, float, fwidth, length, sin, vec2, vec3 } from 'three/ts
 import { skyBand, skyCloud, skyDir, skyLocal2D, type SkyAnchor } from './sky-domain.ts'
 import { emotionField } from './sky-emotion.ts'
 import { skyFinish } from './sky-finish.ts'
-import { sampleRamp, skySeconds, type SkyNodeArgs } from './sky-node.ts'
+import { skySeconds, type SkyNodeArgs } from './sky-node.ts'
 
 const SOURCE: SkyAnchor = [-0.46, 0.09, -Math.sqrt(1 - 0.46 ** 2 - 0.09 ** 2)]
 
 /** Light from an unresolved slit splits into two unequal fans. Their rays cross real emotion
  * territories on the sphere and disperse into fine fringes along the way. */
 export function prismaticBurstSkyNode({ gradient, time, count, weights, headroom }: SkyNodeArgs) {
-  if (count === 0) return sampleRamp(gradient, 0.5)
-
   const dir = skyDir()
   const patch = skyLocal2D(dir, SOURCE)
   const x = patch.x.negate()

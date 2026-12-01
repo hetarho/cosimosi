@@ -1,7 +1,7 @@
 import { VALUES } from '@cosimosi/config'
 
 import type { SkyFrameSpin } from './sky-domain.ts'
-import type { SkyNodeBuilder } from './sky-node.ts'
+import { sampleRamp, type SkyNodeArgs, type SkyNodeBuilder } from './sky-node.ts'
 
 import { evilEyeSkyNode } from './evil-eye-sky.ts'
 import { ferrofluidSkyNode } from './ferrofluid-sky.ts'
@@ -52,7 +52,18 @@ export interface SkyEffect {
   readonly spin?: SkyFrameSpin
 }
 
-export const SKY_EFFECTS = [
+/** Keep the empty ramp independent of the chosen recipe, including for direct builder calls. */
+function registerSkyEffects<const Rows extends readonly SkyEffect[]>(
+  ...rows: Rows
+): { readonly [I in keyof Rows]: Omit<Rows[I], 'build'> & Pick<SkyEffect, 'build'> }
+function registerSkyEffects(...rows: SkyEffect[]) {
+  return rows.map(({ build, ...row }) => ({
+    ...row,
+    build: (args: SkyNodeArgs) => (args.count === 0 ? sampleRamp(args.gradient, 0.5) : build(args)),
+  }))
+}
+
+export const SKY_EFFECTS = registerSkyEffects(
   {
     key: 'grainient',
     label: 'Grainient',
@@ -153,7 +164,7 @@ export const SKY_EFFECTS = [
     opacity: VALUES.rendering.emotionSkyOpacity.pixel_blast,
     headroom: VALUES.rendering.emotionSkyHeadroom.pixel_blast,
   },
-] as const satisfies readonly SkyEffect[]
+)
 
 export type SkyEffectKey = (typeof SKY_EFFECTS)[number]['key']
 

@@ -4,7 +4,7 @@ import { fbm01 } from '../../shader-art/noise'
 import { skyDir, skyDrift } from './sky-domain.ts'
 import { emotionField } from './sky-emotion.ts'
 import { skyChromaHeadroom } from './sky-finish.ts'
-import { filmGrain, sampleRamp, skySeconds, type SkyNodeArgs } from './sky-node.ts'
+import { filmGrain, skySeconds, type SkyNodeArgs } from './sky-node.ts'
 
 type SkyScalar = ReturnType<typeof skySeconds>
 
@@ -43,7 +43,6 @@ function magneticPeak(side: SkyScalar, axial: SkyScalar, strain: SkyScalar) {
 /** A magnetic raft buckles into rows of liquid peaks. Each peak has a conical
  * tip, a rounded foot and a narrow meniscus where it meets the dark pool. */
 export function ferrofluidSkyNode({ gradient, time, count, weights, headroom }: SkyNodeArgs) {
-  if (count === 0) return sampleRamp(gradient, 0.5)
   const dir = skyDir()
   const drift = skyDrift(dir.mul(1.9), skySeconds(time, 0.045), [0, 0, 1])
   const curl = fbm01(drift, { octaves: 3, gain: 0.28 })
