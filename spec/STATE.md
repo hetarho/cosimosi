@@ -79,7 +79,6 @@
 | ---- | ---------------------------------------------------- | -------- | ------------------- | --------------------- |
 | T222 | LLM calls go through one OpenRouter adapter behind an evidence gate | AI ADMIN ERR | T221 | blocked@261103 |
 | T292 | Separate active filament edges from their geometry buffer capacity | ARCH | T291 | todo |
-| T293 | Add a repeatable local WebGPU and WebGL2 shader compilation check | ARCH | T288 | todo |
 | T294 | Count only applied changes in adaptive render resolution | ARCH | - | todo |
 | T295 | Preserve the pinned home pose through early detail dismissal | ARCH | - | todo |
 | T296 | Clarify the existing architecture worktree preparation history | ARCH | - | todo |
@@ -88,7 +87,7 @@
 | id | workers | total | done | remaining | running | review | blocked | updated | history |
 |---|---|---|---|---|---|---|---|---|---|
 | local8h | 2 | 43 | 43 | 0 | 0 | 0 | 0 | 2026-11-08T22:06:48.859Z | [history](work/local8h.json) |
-| skyart | 2 | 28 | 23 | 5 | 2 | 0 | 0 | 2026-12-01T19:17:49.872Z | [history](work/skyart.json) |
+| skyart | 2 | 28 | 24 | 4 | 2 | 1 | 0 | 2026-12-01T19:29:13.656Z | [history](work/skyart.json) |
 
 ## next
 - inspect work board for remaining tasks
