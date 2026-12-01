@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "snapshotAt": "2026-12-01T16:23:55.065Z",
-  "sourceCommit": "bbf97a105ea5233903360c9669afb4694394e86e",
+  "snapshotAt": "2026-12-01T16:36:37.161Z",
+  "sourceCommit": "e056641b75d5b02a9ef3a0c00bedc07aa4f71955",
   "group": {
     "id": "skyart",
     "branch": "gusta-session-self-improve-skyart-5e69d6a9",
@@ -35,11 +35,11 @@
   },
   "summary": {
     "total": 16,
-    "completed": 4,
-    "remaining": 12,
-    "running": 2,
-    "review": 2,
-    "blocked": 1,
+    "completed": 5,
+    "remaining": 11,
+    "running": 3,
+    "review": 1,
+    "blocked": 0,
     "unassigned": 7
   },
   "tasks": [
@@ -47,7 +47,7 @@
       "id": "T269",
       "title": "Differentiate the auroral curtain and iridescent film",
       "dep": [],
-      "status": "blocked"
+      "status": "doing"
     },
     {
       "id": "T271",
@@ -62,18 +62,10 @@
       "status": "todo"
     },
     {
-      "id": "T273",
-      "title": "Bring the frozen hero and share image into the same sky as first paint",
-      "dep": [
-        "T268"
-      ],
-      "status": "doing"
-    },
-    {
       "id": "T276",
       "title": "Break Lightfall into continuous tapered shafts",
       "dep": [],
-      "status": "doing"
+      "status": "reviewing"
     },
     {
       "id": "T277",
@@ -86,7 +78,7 @@
       "title": "Restore the selected sky field when leaving Empty",
       "dep": [],
       "lane": "star-field",
-      "status": "ready"
+      "status": "verifying"
     },
     {
       "id": "T279",
@@ -95,7 +87,7 @@
         "T278"
       ],
       "lane": "star-field",
-      "status": "ready"
+      "status": "verifying"
     },
     {
       "id": "T280",
@@ -334,11 +326,10 @@
       "contributors": [
         "objects"
       ],
-      "status": "ready",
-      "reason": "T278: 태스크 계약(quote)이 상위 브랜치와 다릅니다. 워커는 acceptance 체크([v])·result만 바꿉니다. 기획 변경이면 작업을 동기화하세요.",
+      "status": "verifying",
+      "reason": null,
       "createdAt": "2026-12-01T15:36:16.829Z",
       "startCommit": "73f63b3eafb9c0541641e9c97f48cc4500136ee6",
-      "verifiedCommit": "bf0a9c0f116a48b41c16e8e0f5c780e814cb4429",
       "submittedBase": "2db31d412d0b9caebe1ef4f961b89590b7cfb6b4",
       "submissionId": "9ceccec9-e11c-4cdc-af08-b56fdbeb21ac",
       "submittedAt": "2026-12-01T15:55:57.692Z",
@@ -406,10 +397,55 @@
       "contributors": [
         "gallery"
       ],
-      "status": "doing",
+      "status": "integrated",
       "reason": null,
       "createdAt": "2026-12-01T15:52:11.034Z",
-      "startCommit": "2db31d412d0b9caebe1ef4f961b89590b7cfb6b4"
+      "startCommit": "2db31d412d0b9caebe1ef4f961b89590b7cfb6b4",
+      "verifiedCommit": "ca39dd79b01b4ff1cfd9daf07b37f4ff2b764b8f",
+      "submittedBase": "e056641b75d5b02a9ef3a0c00bedc07aa4f71955",
+      "submissionId": "69283178-2d0e-4edd-add3-76f6f503ef7a",
+      "submittedAt": "2026-12-01T16:33:00.438Z",
+      "risk": null,
+      "review": {
+        "id": "5ee9f41a-1e87-4110-948d-6a5cbf4151c3",
+        "owner": "objects",
+        "status": "approved",
+        "verdict": "approved",
+        "summary": "T273 at ca39dd79b01b4ff1cfd9daf07b37f4ff2b764b8f satisfies both acceptance checks. An independent cold Chromium/Metal capture from a different working directory reproduced the checked-in 1600×900 hero and 1200×630 OG byte-for-byte, matching two earlier cold captures. The PNGs reconstruct independent live frames at 49.35 and 49.03 dB. Both Korean routes at 1600×900 and 390×844 displayed the poster with zero background canvases, zero page errors, and minimum headline-glyph contrast of 7.95:1. A failed browser launch preserved both existing output files and cleaned the producer's own Vite directory. No product runtime code, dependencies or other tracked files changed.",
+        "findings": [
+          {
+            "priority": "P3",
+            "where": "T273 scripts/capture-landing-sky.mjs:157",
+            "message": "An intentionally nonexistent Chromium executable makes Playwright allocate two temporary entries (playwright-artifacts-* and playwright_chromiumdev_profile-*) before launch rejects. The producer correctly removes its own Vite cache and leaves the two destination files intact. An optional early executable existence/access check would also avoid this dependency-level residue when the CLI arguments are mistyped."
+          }
+        ],
+        "commit": "ca39dd79b01b4ff1cfd9daf07b37f4ff2b764b8f",
+        "baseCommit": "e056641b75d5b02a9ef3a0c00bedc07aa4f71955",
+        "submissionId": "69283178-2d0e-4edd-add3-76f6f503ef7a",
+        "createdAt": "2026-12-01T16:33:23.987Z",
+        "finishedAt": "2026-12-01T16:36:18.314Z"
+      },
+      "steps": [
+        {
+          "taskId": "T273",
+          "commit": "ca39dd79b01b4ff1cfd9daf07b37f4ff2b764b8f",
+          "at": "2026-12-01T16:33:00.427Z",
+          "verification": [
+            {
+              "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+              "startedAt": "2026-12-01T16:30:15.063Z",
+              "finishedAt": "2026-12-01T16:33:00.252Z"
+            }
+          ]
+        }
+      ],
+      "verification": [
+        {
+          "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+          "startedAt": "2026-12-01T16:30:15.063Z",
+          "finishedAt": "2026-12-01T16:33:00.252Z"
+        }
+      ]
     },
     {
       "id": "d83c83f8-5688-4caa-af9b-ca7e1ed140cc",
@@ -423,8 +459,8 @@
       "contributors": [
         "sky"
       ],
-      "status": "blocked",
-      "reason": "ART and matched GPU validation completed. Waiting for separate T284 to fix generated checkpoint formatting and refresh ARCH r8; shader commit ad3e392c preserved.",
+      "status": "doing",
+      "reason": null,
       "createdAt": "2026-12-01T15:56:31.813Z",
       "startCommit": "2db31d412d0b9caebe1ef4f961b89590b7cfb6b4"
     },
@@ -448,6 +484,8 @@
       "submittedBase": "bbf97a105ea5233903360c9669afb4694394e86e",
       "submissionId": "82b11f00-ed3d-4e40-8e3b-fc3d2f946431",
       "submittedAt": "2026-12-01T16:22:11.937Z",
+      "integratedCommit": "e056641b75d5b02a9ef3a0c00bedc07aa4f71955",
+      "integratedAt": "2026-12-01T16:25:33.320Z",
       "risk": null,
       "review": {
         "id": "ba892ae4-a36f-45f5-93d2-3694f9399911",
@@ -482,6 +520,13 @@
           "startedAt": "2026-12-01T16:17:34.856Z",
           "finishedAt": "2026-12-01T16:22:11.732Z"
         }
+      ],
+      "integrationVerification": [
+        {
+          "command": "pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected",
+          "startedAt": "2026-12-01T16:24:07.741Z",
+          "finishedAt": "2026-12-01T16:25:32.991Z"
+        }
       ]
     },
     {
@@ -496,9 +541,45 @@
       "contributors": [
         "sky"
       ],
-      "status": "doing",
+      "status": "reviewing",
+      "reason": null,
       "createdAt": "2026-12-01T16:18:04.740Z",
-      "startCommit": "bbf97a105ea5233903360c9669afb4694394e86e"
+      "startCommit": "bbf97a105ea5233903360c9669afb4694394e86e",
+      "verifiedCommit": "510b15d9458ace821306e73404ee264d1c2593bf",
+      "submittedBase": "e056641b75d5b02a9ef3a0c00bedc07aa4f71955",
+      "submissionId": "92c787e5-f1bf-4955-892f-be93ff7d1800",
+      "submittedAt": "2026-12-01T16:33:46.822Z",
+      "risk": null,
+      "review": {
+        "id": "bd3ff6e8-abd4-4244-9f40-2fde39cbf2b1",
+        "owner": "gallery",
+        "status": "reviewing",
+        "commit": "510b15d9458ace821306e73404ee264d1c2593bf",
+        "baseCommit": "e056641b75d5b02a9ef3a0c00bedc07aa4f71955",
+        "submissionId": "92c787e5-f1bf-4955-892f-be93ff7d1800",
+        "createdAt": "2026-12-01T16:36:36.129Z"
+      },
+      "steps": [
+        {
+          "taskId": "T276",
+          "commit": "510b15d9458ace821306e73404ee264d1c2593bf",
+          "at": "2026-12-01T16:33:46.811Z",
+          "verification": [
+            {
+              "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+              "startedAt": "2026-12-01T16:32:21.488Z",
+              "finishedAt": "2026-12-01T16:33:46.644Z"
+            }
+          ]
+        }
+      ],
+      "verification": [
+        {
+          "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+          "startedAt": "2026-12-01T16:32:21.488Z",
+          "finishedAt": "2026-12-01T16:33:46.644Z"
+        }
+      ]
     }
   ],
   "history": [
@@ -1981,6 +2062,284 @@
       "changes": {
         "status": "doing",
         "reason": null
+      }
+    },
+    {
+      "sequence": 75,
+      "at": "2026-12-01T16:25:33.105Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "16028948-04b5-4430-a2d3-e629ada11a43",
+      "taskId": "T284",
+      "previousStatus": "integrating",
+      "status": "integrating",
+      "changes": {
+        "integrationVerification": [
+          {
+            "command": "pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected",
+            "startedAt": "2026-12-01T16:24:07.741Z",
+            "finishedAt": "2026-12-01T16:25:32.991Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 76,
+      "at": "2026-12-01T16:25:33.320Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "16028948-04b5-4430-a2d3-e629ada11a43",
+      "taskId": "T284",
+      "previousStatus": "integrating",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "integratedCommit": "e056641b75d5b02a9ef3a0c00bedc07aa4f71955",
+        "integratedAt": "2026-12-01T16:25:33.320Z"
+      }
+    },
+    {
+      "sequence": 77,
+      "at": "2026-12-01T16:30:14.894Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "d7af55bd-5188-4e15-801b-016639d79d7b",
+      "taskId": "T273",
+      "previousStatus": "doing",
+      "status": "verifying",
+      "changes": {
+        "status": "verifying"
+      }
+    },
+    {
+      "sequence": 78,
+      "at": "2026-12-01T16:32:21.342Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "bd7a77ec-5612-4e74-beef-10667e710956",
+      "taskId": "T276",
+      "previousStatus": "doing",
+      "status": "verifying",
+      "changes": {
+        "status": "verifying"
+      }
+    },
+    {
+      "sequence": 79,
+      "at": "2026-12-01T16:33:00.438Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "d7af55bd-5188-4e15-801b-016639d79d7b",
+      "taskId": "T273",
+      "previousStatus": "verifying",
+      "status": "ready",
+      "changes": {
+        "status": "ready",
+        "verifiedCommit": "ca39dd79b01b4ff1cfd9daf07b37f4ff2b764b8f",
+        "submittedBase": "e056641b75d5b02a9ef3a0c00bedc07aa4f71955",
+        "submissionId": "69283178-2d0e-4edd-add3-76f6f503ef7a",
+        "submittedAt": "2026-12-01T16:33:00.438Z",
+        "risk": null,
+        "steps": [
+          {
+            "taskId": "T273",
+            "commit": "ca39dd79b01b4ff1cfd9daf07b37f4ff2b764b8f",
+            "at": "2026-12-01T16:33:00.427Z",
+            "verification": [
+              {
+                "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+                "startedAt": "2026-12-01T16:30:15.063Z",
+                "finishedAt": "2026-12-01T16:33:00.252Z"
+              }
+            ]
+          }
+        ],
+        "verification": [
+          {
+            "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+            "startedAt": "2026-12-01T16:30:15.063Z",
+            "finishedAt": "2026-12-01T16:33:00.252Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 80,
+      "at": "2026-12-01T16:33:23.987Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "d7af55bd-5188-4e15-801b-016639d79d7b",
+      "taskId": "T273",
+      "previousStatus": "ready",
+      "status": "reviewing",
+      "changes": {
+        "status": "reviewing",
+        "review": {
+          "id": "5ee9f41a-1e87-4110-948d-6a5cbf4151c3",
+          "owner": "objects",
+          "status": "reviewing",
+          "commit": "ca39dd79b01b4ff1cfd9daf07b37f4ff2b764b8f",
+          "baseCommit": "e056641b75d5b02a9ef3a0c00bedc07aa4f71955",
+          "submissionId": "69283178-2d0e-4edd-add3-76f6f503ef7a",
+          "createdAt": "2026-12-01T16:33:23.987Z"
+        }
+      }
+    },
+    {
+      "sequence": 81,
+      "at": "2026-12-01T16:33:24.915Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "9fe19787-2a42-4637-89ad-8a707d04225b",
+      "taskId": "T279",
+      "tasks": [
+        "T278",
+        "T279"
+      ],
+      "previousStatus": "ready",
+      "status": "doing",
+      "changes": {
+        "status": "doing",
+        "reason": null,
+        "verifiedCommit": null
+      }
+    },
+    {
+      "sequence": 82,
+      "at": "2026-12-01T16:33:44.891Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "9fe19787-2a42-4637-89ad-8a707d04225b",
+      "taskId": "T279",
+      "tasks": [
+        "T278",
+        "T279"
+      ],
+      "previousStatus": "doing",
+      "status": "verifying",
+      "changes": {
+        "status": "verifying"
+      }
+    },
+    {
+      "sequence": 83,
+      "at": "2026-12-01T16:33:46.822Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "bd7a77ec-5612-4e74-beef-10667e710956",
+      "taskId": "T276",
+      "previousStatus": "verifying",
+      "status": "ready",
+      "changes": {
+        "status": "ready",
+        "reason": null,
+        "verifiedCommit": "510b15d9458ace821306e73404ee264d1c2593bf",
+        "submittedBase": "e056641b75d5b02a9ef3a0c00bedc07aa4f71955",
+        "submissionId": "92c787e5-f1bf-4955-892f-be93ff7d1800",
+        "submittedAt": "2026-12-01T16:33:46.822Z",
+        "risk": null,
+        "steps": [
+          {
+            "taskId": "T276",
+            "commit": "510b15d9458ace821306e73404ee264d1c2593bf",
+            "at": "2026-12-01T16:33:46.811Z",
+            "verification": [
+              {
+                "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+                "startedAt": "2026-12-01T16:32:21.488Z",
+                "finishedAt": "2026-12-01T16:33:46.644Z"
+              }
+            ]
+          }
+        ],
+        "verification": [
+          {
+            "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+            "startedAt": "2026-12-01T16:32:21.488Z",
+            "finishedAt": "2026-12-01T16:33:46.644Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 84,
+      "at": "2026-12-01T16:34:10.494Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "d83c83f8-5688-4caa-af9b-ca7e1ed140cc",
+      "taskId": "T269",
+      "previousStatus": "blocked",
+      "status": "doing",
+      "changes": {
+        "status": "doing",
+        "reason": null
+      }
+    },
+    {
+      "sequence": 85,
+      "at": "2026-12-01T16:36:18.314Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "d7af55bd-5188-4e15-801b-016639d79d7b",
+      "taskId": "T273",
+      "previousStatus": "reviewing",
+      "status": "approved",
+      "changes": {
+        "status": "approved",
+        "review": {
+          "id": "5ee9f41a-1e87-4110-948d-6a5cbf4151c3",
+          "owner": "objects",
+          "status": "approved",
+          "verdict": "approved",
+          "summary": "T273 at ca39dd79b01b4ff1cfd9daf07b37f4ff2b764b8f satisfies both acceptance checks. An independent cold Chromium/Metal capture from a different working directory reproduced the checked-in 1600×900 hero and 1200×630 OG byte-for-byte, matching two earlier cold captures. The PNGs reconstruct independent live frames at 49.35 and 49.03 dB. Both Korean routes at 1600×900 and 390×844 displayed the poster with zero background canvases, zero page errors, and minimum headline-glyph contrast of 7.95:1. A failed browser launch preserved both existing output files and cleaned the producer's own Vite directory. No product runtime code, dependencies or other tracked files changed.",
+          "findings": [
+            {
+              "priority": "P3",
+              "where": "T273 scripts/capture-landing-sky.mjs:157",
+              "message": "An intentionally nonexistent Chromium executable makes Playwright allocate two temporary entries (playwright-artifacts-* and playwright_chromiumdev_profile-*) before launch rejects. The producer correctly removes its own Vite cache and leaves the two destination files intact. An optional early executable existence/access check would also avoid this dependency-level residue when the CLI arguments are mistyped."
+            }
+          ],
+          "commit": "ca39dd79b01b4ff1cfd9daf07b37f4ff2b764b8f",
+          "baseCommit": "e056641b75d5b02a9ef3a0c00bedc07aa4f71955",
+          "submissionId": "69283178-2d0e-4edd-add3-76f6f503ef7a",
+          "createdAt": "2026-12-01T16:33:23.987Z",
+          "finishedAt": "2026-12-01T16:36:18.314Z"
+        }
+      }
+    },
+    {
+      "sequence": 86,
+      "at": "2026-12-01T16:36:35.659Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "d7af55bd-5188-4e15-801b-016639d79d7b",
+      "taskId": "T273",
+      "previousStatus": "approved",
+      "status": "integrating",
+      "changes": {
+        "status": "integrating"
+      }
+    },
+    {
+      "sequence": 87,
+      "at": "2026-12-01T16:36:36.129Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "bd7a77ec-5612-4e74-beef-10667e710956",
+      "taskId": "T276",
+      "previousStatus": "ready",
+      "status": "reviewing",
+      "changes": {
+        "status": "reviewing",
+        "review": {
+          "id": "bd3ff6e8-abd4-4244-9f40-2fde39cbf2b1",
+          "owner": "gallery",
+          "status": "reviewing",
+          "commit": "510b15d9458ace821306e73404ee264d1c2593bf",
+          "baseCommit": "e056641b75d5b02a9ef3a0c00bedc07aa4f71955",
+          "submissionId": "92c787e5-f1bf-4955-892f-be93ff7d1800",
+          "createdAt": "2026-12-01T16:36:36.129Z"
+        }
       }
     }
   ]

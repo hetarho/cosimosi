@@ -80,7 +80,6 @@
 | T269 | Differentiate the auroral curtain and iridescent film | ARCH | - | todo |
 | T271 | Give the Milky Way a divided star stream and the spiral fields tapering arms | ARCH | - | todo |
 | T272 | Give the gist halo a dissolving limb and its echo softened ripples | ARCH | - | todo |
-| T273 | Bring the frozen hero and share image into the same sky as first paint | ARCH | T268 | todo |
 | T276 | Break Lightfall into continuous tapered shafts | ARCH | - | todo |
 | T277 | Resolve each Evil Eye as a dark pupil, combed iris and broken corona | ARCH | - | todo |
 | T278 | Restore the selected sky field when leaving Empty | ARCH | - | todo |
@@ -94,7 +93,7 @@
 | id | workers | total | done | remaining | running | review | blocked | updated | history |
 |---|---|---|---|---|---|---|---|---|---|
 | local8h | 2 | 43 | 43 | 0 | 0 | 0 | 0 | 2026-11-08T22:06:48.859Z | [history](work/local8h.json) |
-| skyart | 2 | 16 | 4 | 12 | 2 | 2 | 1 | 2026-12-01T16:23:55.065Z | [history](work/skyart.json) |
+| skyart | 2 | 16 | 5 | 11 | 3 | 1 | 0 | 2026-12-01T16:36:37.161Z | [history](work/skyart.json) |
 
 ## next
 - inspect work board for remaining tasks
