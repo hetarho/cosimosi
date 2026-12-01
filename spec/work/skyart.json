@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "snapshotAt": "2026-12-01T16:44:53.551Z",
-  "sourceCommit": "358c9be865378c46ef45f6e81b8965d512cb9cf2",
+  "snapshotAt": "2026-12-01T16:52:02.840Z",
+  "sourceCommit": "4a504c7aeea6536f54240d4939d52bb60c7ca6c7",
   "group": {
     "id": "skyart",
     "branch": "gusta-session-self-improve-skyart-5e69d6a9",
@@ -30,12 +30,13 @@
       "T281",
       "T282",
       "T283",
-      "T284"
+      "T284",
+      "T285"
     ]
   },
   "summary": {
-    "total": 16,
-    "completed": 9,
+    "total": 17,
+    "completed": 10,
     "remaining": 7,
     "running": 2,
     "review": 0,
@@ -44,16 +45,10 @@
   },
   "tasks": [
     {
-      "id": "T271",
-      "title": "Give the Milky Way a divided star stream and the spiral fields tapering arms",
-      "dep": [],
-      "status": "doing"
-    },
-    {
       "id": "T272",
       "title": "Give the gist halo a dissolving limb and its echo softened ripples",
       "dep": [],
-      "status": "todo"
+      "status": "doing"
     },
     {
       "id": "T277",
@@ -82,6 +77,12 @@
     {
       "id": "T283",
       "title": "Give Plasma Wave luminous tube cores with a fading sheath",
+      "dep": [],
+      "status": "todo"
+    },
+    {
+      "id": "T285",
+      "title": "Feather the colour nebula around each memory",
       "dep": [],
       "status": "todo"
     }
@@ -308,6 +309,7 @@
       "submittedAt": "2026-12-01T16:37:21.591Z",
       "integratedCommit": "358c9be865378c46ef45f6e81b8965d512cb9cf2",
       "integratedAt": "2026-12-01T16:43:35.058Z",
+      "cleanedAt": "2026-12-01T16:49:39.056Z",
       "risk": null,
       "review": {
         "id": "f6beb34b-6372-4e7d-af6d-2e373a6c5770",
@@ -402,6 +404,7 @@
       "submittedAt": "2026-12-01T16:33:00.438Z",
       "integratedCommit": "c05ef0d86a7405b3906b453b731e16bc19d43534",
       "integratedAt": "2026-12-01T16:38:47.951Z",
+      "cleanedAt": "2026-12-01T16:47:56.978Z",
       "risk": null,
       "review": {
         "id": "5ee9f41a-1e87-4110-948d-6a5cbf4151c3",
@@ -471,6 +474,9 @@
       "submittedBase": "fad7c9a6fc741266b75c1cc1f49fa68976f0b9f0",
       "submissionId": "f606619f-604e-48b4-a224-2ac0433f9e2f",
       "submittedAt": "2026-12-01T16:40:56.309Z",
+      "integratedCommit": "bb62f0eb0fc93dae219c6abd8122e9d5f7f6b639",
+      "integratedAt": "2026-12-01T16:47:33.060Z",
+      "cleanedAt": "2026-12-01T16:48:50.924Z",
       "risk": null,
       "review": {
         "id": "feb8e493-4918-4463-affa-68a0a8ff6456",
@@ -505,6 +511,13 @@
           "startedAt": "2026-12-01T16:38:50.066Z",
           "finishedAt": "2026-12-01T16:40:56.113Z"
         }
+      ],
+      "integrationVerification": [
+        {
+          "command": "pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected",
+          "startedAt": "2026-12-01T16:45:05.726Z",
+          "finishedAt": "2026-12-01T16:47:32.416Z"
+        }
       ]
     },
     {
@@ -529,6 +542,7 @@
       "submittedAt": "2026-12-01T16:22:11.937Z",
       "integratedCommit": "e056641b75d5b02a9ef3a0c00bedc07aa4f71955",
       "integratedAt": "2026-12-01T16:25:33.320Z",
+      "cleanedAt": "2026-12-01T16:47:14.655Z",
       "risk": null,
       "review": {
         "id": "ba892ae4-a36f-45f5-93d2-3694f9399911",
@@ -594,6 +608,7 @@
       "submittedAt": "2026-12-01T16:33:46.822Z",
       "integratedCommit": "fad7c9a6fc741266b75c1cc1f49fa68976f0b9f0",
       "integratedAt": "2026-12-01T16:40:55.952Z",
+      "cleanedAt": "2026-12-01T16:48:19.921Z",
       "risk": null,
       "review": {
         "id": "bd3ff6e8-abd4-4244-9f40-2fde39cbf2b1",
@@ -649,9 +664,49 @@
       "contributors": [
         "objects"
       ],
-      "status": "doing",
+      "status": "integrated",
+      "reason": null,
       "createdAt": "2026-12-01T16:37:37.659Z",
-      "startCommit": "e056641b75d5b02a9ef3a0c00bedc07aa4f71955"
+      "startCommit": "e056641b75d5b02a9ef3a0c00bedc07aa4f71955",
+      "verifiedCommit": "031f443508c883996a56e077166e22c012d04872",
+      "submittedBase": "bb62f0eb0fc93dae219c6abd8122e9d5f7f6b639",
+      "submissionId": "7314e184-29d0-45f5-9eb4-966cf91d2ff9",
+      "submittedAt": "2026-12-01T16:50:03.316Z",
+      "risk": null,
+      "review": {
+        "id": "dc15dc7f-d312-4948-b599-f514baa0639b",
+        "owner": "sky",
+        "status": "approved",
+        "verdict": "approved",
+        "summary": "Reviewed 031f4435 against bb62f0eb for T271. Only the two assigned placements, their six-direction coverage test, and the task result changed. Independent execution reproduced seeded position and scale buffers, exact size deals and profile populations (6240/2400, 5200/2000), finite in-shell points, positive scales, and seven unchanged modes byte for byte. Compared matching arrival, lateral, high-angle and colored memory scenes: the divided banks and unequal spiral trails remain distinct around the observer. Both builders are bounded setup work with no additional per-frame or GPU path. Host-only Milky Way setup rose by approximately 1.9 ms at web count, documented separately; no correctness or scope findings.",
+        "findings": [],
+        "commit": "031f443508c883996a56e077166e22c012d04872",
+        "baseCommit": "bb62f0eb0fc93dae219c6abd8122e9d5f7f6b639",
+        "submissionId": "7314e184-29d0-45f5-9eb4-966cf91d2ff9",
+        "createdAt": "2026-12-01T16:50:15.194Z",
+        "finishedAt": "2026-12-01T16:51:37.517Z"
+      },
+      "steps": [
+        {
+          "taskId": "T271",
+          "commit": "031f443508c883996a56e077166e22c012d04872",
+          "at": "2026-12-01T16:50:03.305Z",
+          "verification": [
+            {
+              "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+              "startedAt": "2026-12-01T16:48:22.257Z",
+              "finishedAt": "2026-12-01T16:50:03.131Z"
+            }
+          ]
+        }
+      ],
+      "verification": [
+        {
+          "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+          "startedAt": "2026-12-01T16:48:22.257Z",
+          "finishedAt": "2026-12-01T16:50:03.131Z"
+        }
+      ]
     },
     {
       "id": "2fadae58-fffa-4b1e-b9b2-ed7e86479c2b",
@@ -668,6 +723,22 @@
       "status": "doing",
       "createdAt": "2026-12-01T16:41:17.512Z",
       "startCommit": "fad7c9a6fc741266b75c1cc1f49fa68976f0b9f0"
+    },
+    {
+      "id": "982ffdc9-e5d7-4dc4-ad9b-1a308f1d3382",
+      "group": "skyart",
+      "taskId": "T272",
+      "tasks": [
+        "T272"
+      ],
+      "lane": null,
+      "owner": "objects",
+      "contributors": [
+        "objects"
+      ],
+      "status": "doing",
+      "createdAt": "2026-12-01T16:50:16.107Z",
+      "startCommit": "bb62f0eb0fc93dae219c6abd8122e9d5f7f6b639"
     }
   ],
   "history": [
@@ -2891,6 +2962,365 @@
       "group": "skyart",
       "attemptId": "d83c83f8-5688-4caa-af9b-ca7e1ed140cc",
       "taskId": "T269",
+      "previousStatus": "approved",
+      "status": "integrating",
+      "changes": {
+        "status": "integrating"
+      }
+    },
+    {
+      "sequence": 109,
+      "at": "2026-12-01T16:46:21.764Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "16028948-04b5-4430-a2d3-e629ada11a43",
+      "taskId": "T284",
+      "previousStatus": "integrated",
+      "status": "cleaning",
+      "changes": {
+        "status": "cleaning"
+      }
+    },
+    {
+      "sequence": 110,
+      "at": "2026-12-01T16:47:14.655Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "16028948-04b5-4430-a2d3-e629ada11a43",
+      "taskId": "T284",
+      "previousStatus": "cleaning",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "cleanedAt": "2026-12-01T16:47:14.655Z"
+      }
+    },
+    {
+      "sequence": 111,
+      "at": "2026-12-01T16:47:31.617Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "d7af55bd-5188-4e15-801b-016639d79d7b",
+      "taskId": "T273",
+      "previousStatus": "integrated",
+      "status": "cleaning",
+      "changes": {
+        "status": "cleaning"
+      }
+    },
+    {
+      "sequence": 112,
+      "at": "2026-12-01T16:47:32.789Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "d83c83f8-5688-4caa-af9b-ca7e1ed140cc",
+      "taskId": "T269",
+      "previousStatus": "integrating",
+      "status": "integrating",
+      "changes": {
+        "integrationVerification": [
+          {
+            "command": "pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected",
+            "startedAt": "2026-12-01T16:45:05.726Z",
+            "finishedAt": "2026-12-01T16:47:32.416Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 113,
+      "at": "2026-12-01T16:47:33.060Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "d83c83f8-5688-4caa-af9b-ca7e1ed140cc",
+      "taskId": "T269",
+      "previousStatus": "integrating",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "integratedCommit": "bb62f0eb0fc93dae219c6abd8122e9d5f7f6b639",
+        "integratedAt": "2026-12-01T16:47:33.060Z"
+      }
+    },
+    {
+      "sequence": 114,
+      "at": "2026-12-01T16:47:56.978Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "d7af55bd-5188-4e15-801b-016639d79d7b",
+      "taskId": "T273",
+      "previousStatus": "cleaning",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "cleanedAt": "2026-12-01T16:47:56.978Z"
+      }
+    },
+    {
+      "sequence": 115,
+      "at": "2026-12-01T16:47:57.198Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "bd7a77ec-5612-4e74-beef-10667e710956",
+      "taskId": "T276",
+      "previousStatus": "integrated",
+      "status": "cleaning",
+      "changes": {
+        "status": "cleaning"
+      }
+    },
+    {
+      "sequence": 116,
+      "at": "2026-12-01T16:48:19.921Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "bd7a77ec-5612-4e74-beef-10667e710956",
+      "taskId": "T276",
+      "previousStatus": "cleaning",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "cleanedAt": "2026-12-01T16:48:19.921Z"
+      }
+    },
+    {
+      "sequence": 117,
+      "at": "2026-12-01T16:48:22.109Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "70c5347f-42a2-4d93-ae94-39d79c880a34",
+      "taskId": "T271",
+      "previousStatus": "doing",
+      "status": "verifying",
+      "changes": {
+        "status": "verifying"
+      }
+    },
+    {
+      "sequence": 118,
+      "at": "2026-12-01T16:48:24.228Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "d83c83f8-5688-4caa-af9b-ca7e1ed140cc",
+      "taskId": "T269",
+      "previousStatus": "integrated",
+      "status": "cleaning",
+      "changes": {
+        "status": "cleaning"
+      }
+    },
+    {
+      "sequence": 119,
+      "at": "2026-12-01T16:48:50.924Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "d83c83f8-5688-4caa-af9b-ca7e1ed140cc",
+      "taskId": "T269",
+      "previousStatus": "cleaning",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "cleanedAt": "2026-12-01T16:48:50.924Z"
+      }
+    },
+    {
+      "sequence": 120,
+      "at": "2026-12-01T16:48:51.100Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "9fe19787-2a42-4637-89ad-8a707d04225b",
+      "taskId": "T279",
+      "tasks": [
+        "T278",
+        "T279"
+      ],
+      "previousStatus": "integrated",
+      "status": "cleaning",
+      "changes": {
+        "status": "cleaning"
+      }
+    },
+    {
+      "sequence": 121,
+      "at": "2026-12-01T16:49:39.056Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "9fe19787-2a42-4637-89ad-8a707d04225b",
+      "taskId": "T279",
+      "tasks": [
+        "T278",
+        "T279"
+      ],
+      "previousStatus": "cleaning",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "cleanedAt": "2026-12-01T16:49:39.056Z"
+      }
+    },
+    {
+      "sequence": 122,
+      "at": "2026-12-01T16:50:03.316Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "70c5347f-42a2-4d93-ae94-39d79c880a34",
+      "taskId": "T271",
+      "previousStatus": "verifying",
+      "status": "ready",
+      "changes": {
+        "status": "ready",
+        "reason": null,
+        "verifiedCommit": "031f443508c883996a56e077166e22c012d04872",
+        "submittedBase": "bb62f0eb0fc93dae219c6abd8122e9d5f7f6b639",
+        "submissionId": "7314e184-29d0-45f5-9eb4-966cf91d2ff9",
+        "submittedAt": "2026-12-01T16:50:03.316Z",
+        "risk": null,
+        "steps": [
+          {
+            "taskId": "T271",
+            "commit": "031f443508c883996a56e077166e22c012d04872",
+            "at": "2026-12-01T16:50:03.305Z",
+            "verification": [
+              {
+                "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+                "startedAt": "2026-12-01T16:48:22.257Z",
+                "finishedAt": "2026-12-01T16:50:03.131Z"
+              }
+            ]
+          }
+        ],
+        "verification": [
+          {
+            "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+            "startedAt": "2026-12-01T16:48:22.257Z",
+            "finishedAt": "2026-12-01T16:50:03.131Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 123,
+      "at": "2026-12-01T16:50:15.194Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "70c5347f-42a2-4d93-ae94-39d79c880a34",
+      "taskId": "T271",
+      "previousStatus": "ready",
+      "status": "reviewing",
+      "changes": {
+        "status": "reviewing",
+        "review": {
+          "id": "dc15dc7f-d312-4948-b599-f514baa0639b",
+          "owner": "sky",
+          "status": "reviewing",
+          "commit": "031f443508c883996a56e077166e22c012d04872",
+          "baseCommit": "bb62f0eb0fc93dae219c6abd8122e9d5f7f6b639",
+          "submissionId": "7314e184-29d0-45f5-9eb4-966cf91d2ff9",
+          "createdAt": "2026-12-01T16:50:15.194Z"
+        }
+      }
+    },
+    {
+      "sequence": 124,
+      "at": "2026-12-01T16:50:16.107Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "982ffdc9-e5d7-4dc4-ad9b-1a308f1d3382",
+      "taskId": "T272",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "982ffdc9-e5d7-4dc4-ad9b-1a308f1d3382",
+        "group": "skyart",
+        "taskId": "T272",
+        "tasks": [
+          "T272"
+        ],
+        "lane": null,
+        "owner": "objects",
+        "contributors": [
+          "objects"
+        ],
+        "status": "preparing",
+        "createdAt": "2026-12-01T16:50:16.107Z",
+        "startCommit": "bb62f0eb0fc93dae219c6abd8122e9d5f7f6b639"
+      }
+    },
+    {
+      "sequence": 125,
+      "at": "2026-12-01T16:50:27.468Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "982ffdc9-e5d7-4dc4-ad9b-1a308f1d3382",
+      "taskId": "T272",
+      "previousStatus": "preparing",
+      "status": "doing",
+      "changes": {
+        "status": "doing"
+      }
+    },
+    {
+      "sequence": 126,
+      "at": "2026-12-01T16:51:37.517Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "70c5347f-42a2-4d93-ae94-39d79c880a34",
+      "taskId": "T271",
+      "previousStatus": "reviewing",
+      "status": "approved",
+      "changes": {
+        "status": "approved",
+        "review": {
+          "id": "dc15dc7f-d312-4948-b599-f514baa0639b",
+          "owner": "sky",
+          "status": "approved",
+          "verdict": "approved",
+          "summary": "Reviewed 031f4435 against bb62f0eb for T271. Only the two assigned placements, their six-direction coverage test, and the task result changed. Independent execution reproduced seeded position and scale buffers, exact size deals and profile populations (6240/2400, 5200/2000), finite in-shell points, positive scales, and seven unchanged modes byte for byte. Compared matching arrival, lateral, high-angle and colored memory scenes: the divided banks and unequal spiral trails remain distinct around the observer. Both builders are bounded setup work with no additional per-frame or GPU path. Host-only Milky Way setup rose by approximately 1.9 ms at web count, documented separately; no correctness or scope findings.",
+          "findings": [],
+          "commit": "031f443508c883996a56e077166e22c012d04872",
+          "baseCommit": "bb62f0eb0fc93dae219c6abd8122e9d5f7f6b639",
+          "submissionId": "7314e184-29d0-45f5-9eb4-966cf91d2ff9",
+          "createdAt": "2026-12-01T16:50:15.194Z",
+          "finishedAt": "2026-12-01T16:51:37.517Z"
+        }
+      }
+    },
+    {
+      "sequence": 127,
+      "at": "2026-12-01T16:51:58.659Z",
+      "type": "group",
+      "group": "skyart",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "taskScope": [
+          "T268",
+          "T269",
+          "T270",
+          "T271",
+          "T272",
+          "T273",
+          "T275",
+          "T276",
+          "T277",
+          "T278",
+          "T279",
+          "T280",
+          "T281",
+          "T282",
+          "T283",
+          "T284",
+          "T285"
+        ]
+      }
+    },
+    {
+      "sequence": 128,
+      "at": "2026-12-01T16:52:01.883Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "70c5347f-42a2-4d93-ae94-39d79c880a34",
+      "taskId": "T271",
       "previousStatus": "approved",
       "status": "integrating",
       "changes": {
