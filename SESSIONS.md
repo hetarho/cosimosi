@@ -92,6 +92,7 @@
 - 261201 decided review/universe-art-261202: Owner delegated a five-hour universe art pass. Adopt F1–F5 and earlier landing F18 as T268–273, limited to renderer parameters, deterministic distributions and matching posters. Visual evidence at fixed palettes/poses, independent review and ARCH-47 checks are required.
 - 261201 decided review/universe-art-261202: Rendered comparison adopted F6–F11: visible prismatic rays, continuous lightfall, single ocular corona, reliable populated field selection, pinprick light and First Light relief. Keep Existing counts, geometry budgets and mood channels. Pinned production bench reproduced the Empty selection defect.
 - 261201 decided review/universe-art-261202: Across the default view and oblique one/five/thirteen-feeling plates, select the magnetic ridges, contour bundles and plasma coils F12–F14 for art work. Preserve Grainstorm, Liquid Ether and Pixel Blast. User additionally confirms push to main after review and full verification.
+- 261201 decided review/universe-art-261202: Owner extended this session through 2026-12-02 07:00 KST. After artwork is complete, review WebGL2/WebGPU graphics modules and implement supported maintainability and extensibility refactors. Retain matched scene baselines, independent review and final verified push to main. Reserve final batch and CI time.
 
 ## unlanded
 | id | tag | branch | commit | at |
