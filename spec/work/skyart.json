@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "snapshotAt": "2026-12-01T16:38:52.035Z",
-  "sourceCommit": "c05ef0d86a7405b3906b453b731e16bc19d43534",
+  "snapshotAt": "2026-12-01T16:42:00.057Z",
+  "sourceCommit": "fad7c9a6fc741266b75c1cc1f49fa68976f0b9f0",
   "group": {
     "id": "skyart",
     "branch": "gusta-session-self-improve-skyart-5e69d6a9",
@@ -35,19 +35,19 @@
   },
   "summary": {
     "total": 16,
-    "completed": 6,
-    "remaining": 10,
+    "completed": 8,
+    "remaining": 8,
     "running": 2,
-    "review": 2,
+    "review": 1,
     "blocked": 0,
-    "unassigned": 6
+    "unassigned": 5
   },
   "tasks": [
     {
       "id": "T269",
       "title": "Differentiate the auroral curtain and iridescent film",
       "dep": [],
-      "status": "verifying"
+      "status": "reviewing"
     },
     {
       "id": "T271",
@@ -65,23 +65,7 @@
       "id": "T277",
       "title": "Resolve each Evil Eye as a dark pupil, combed iris and broken corona",
       "dep": [],
-      "status": "todo"
-    },
-    {
-      "id": "T278",
-      "title": "Restore the selected sky field when leaving Empty",
-      "dep": [],
-      "lane": "star-field",
-      "status": "reviewing"
-    },
-    {
-      "id": "T279",
-      "title": "Give the default distant pinpricks a luminous optical core",
-      "dep": [
-        "T278"
-      ],
-      "lane": "star-field",
-      "status": "reviewing"
+      "status": "doing"
     },
     {
       "id": "T280",
@@ -320,7 +304,7 @@
       "contributors": [
         "objects"
       ],
-      "status": "reviewing",
+      "status": "integrated",
       "reason": null,
       "createdAt": "2026-12-01T15:36:16.829Z",
       "startCommit": "73f63b3eafb9c0541641e9c97f48cc4500136ee6",
@@ -332,11 +316,15 @@
       "review": {
         "id": "f6beb34b-6372-4e7d-af6d-2e373a6c5770",
         "owner": "gallery",
-        "status": "reviewing",
+        "status": "approved",
+        "verdict": "approved",
+        "summary": "The resubmitted lane differs from e056641b only in StarField, its coverage and the two task records. I compared the actual Git blobs to bf0a9c0f: the material/lifecycle file and regression tests are byte-identical. New meshes start hidden, populate before first draw and survive ref replay. Direct, post-Empty and post-Spiral Milky Way captures match exactly at 6,240 instances. The optical profile is specific to Pinprick, keeps the opaque hull and small-mote twinkle, and gives a measured cool core (160/175/202) with a tapered edge on both dark and coloured backgrounds. The fixed r8 submission passed its pinned task commands with VITEST_MAX_WORKERS=3, the four focused renderer cases passed, and the previously timed-out isolated web App case passed without changing its timeout.",
+        "findings": [],
         "commit": "d9ba4e9890248037ffba848ff3fd7430d4f1a049",
         "baseCommit": "e056641b75d5b02a9ef3a0c00bedc07aa4f71955",
         "submissionId": "c5c024f5-f38c-4172-af0e-1b93a7accd30",
-        "createdAt": "2026-12-01T16:38:20.037Z"
+        "createdAt": "2026-12-01T16:38:20.037Z",
+        "finishedAt": "2026-12-01T16:39:38.882Z"
       },
       "reviewHistory": [
         {
@@ -472,10 +460,45 @@
       "contributors": [
         "sky"
       ],
-      "status": "verifying",
+      "status": "reviewing",
       "reason": null,
       "createdAt": "2026-12-01T15:56:31.813Z",
-      "startCommit": "2db31d412d0b9caebe1ef4f961b89590b7cfb6b4"
+      "startCommit": "2db31d412d0b9caebe1ef4f961b89590b7cfb6b4",
+      "verifiedCommit": "1e7bc96dc6f3d59aa04ad405a63a7a538b97f212",
+      "submittedBase": "fad7c9a6fc741266b75c1cc1f49fa68976f0b9f0",
+      "submissionId": "f606619f-604e-48b4-a224-2ac0433f9e2f",
+      "submittedAt": "2026-12-01T16:40:56.309Z",
+      "risk": null,
+      "review": {
+        "id": "feb8e493-4918-4463-affa-68a0a8ff6456",
+        "owner": "gallery",
+        "status": "reviewing",
+        "commit": "1e7bc96dc6f3d59aa04ad405a63a7a538b97f212",
+        "baseCommit": "fad7c9a6fc741266b75c1cc1f49fa68976f0b9f0",
+        "submissionId": "f606619f-604e-48b4-a224-2ac0433f9e2f",
+        "createdAt": "2026-12-01T16:41:16.609Z"
+      },
+      "steps": [
+        {
+          "taskId": "T269",
+          "commit": "1e7bc96dc6f3d59aa04ad405a63a7a538b97f212",
+          "at": "2026-12-01T16:40:56.298Z",
+          "verification": [
+            {
+              "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+              "startedAt": "2026-12-01T16:38:50.066Z",
+              "finishedAt": "2026-12-01T16:40:56.113Z"
+            }
+          ]
+        }
+      ],
+      "verification": [
+        {
+          "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+          "startedAt": "2026-12-01T16:38:50.066Z",
+          "finishedAt": "2026-12-01T16:40:56.113Z"
+        }
+      ]
     },
     {
       "id": "16028948-04b5-4430-a2d3-e629ada11a43",
@@ -562,6 +585,8 @@
       "submittedBase": "e056641b75d5b02a9ef3a0c00bedc07aa4f71955",
       "submissionId": "92c787e5-f1bf-4955-892f-be93ff7d1800",
       "submittedAt": "2026-12-01T16:33:46.822Z",
+      "integratedCommit": "fad7c9a6fc741266b75c1cc1f49fa68976f0b9f0",
+      "integratedAt": "2026-12-01T16:40:55.952Z",
       "risk": null,
       "review": {
         "id": "bd3ff6e8-abd4-4244-9f40-2fde39cbf2b1",
@@ -596,6 +621,13 @@
           "startedAt": "2026-12-01T16:32:21.488Z",
           "finishedAt": "2026-12-01T16:33:46.644Z"
         }
+      ],
+      "integrationVerification": [
+        {
+          "command": "pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected",
+          "startedAt": "2026-12-01T16:39:03.652Z",
+          "finishedAt": "2026-12-01T16:40:55.567Z"
+        }
       ]
     },
     {
@@ -613,6 +645,22 @@
       "status": "doing",
       "createdAt": "2026-12-01T16:37:37.659Z",
       "startCommit": "e056641b75d5b02a9ef3a0c00bedc07aa4f71955"
+    },
+    {
+      "id": "2fadae58-fffa-4b1e-b9b2-ed7e86479c2b",
+      "group": "skyart",
+      "taskId": "T277",
+      "tasks": [
+        "T277"
+      ],
+      "lane": null,
+      "owner": "gallery",
+      "contributors": [
+        "gallery"
+      ],
+      "status": "doing",
+      "createdAt": "2026-12-01T16:41:17.512Z",
+      "startCommit": "fad7c9a6fc741266b75c1cc1f49fa68976f0b9f0"
     }
   ],
   "history": [
@@ -2574,6 +2622,187 @@
       "group": "skyart",
       "attemptId": "bd7a77ec-5612-4e74-beef-10667e710956",
       "taskId": "T276",
+      "previousStatus": "approved",
+      "status": "integrating",
+      "changes": {
+        "status": "integrating"
+      }
+    },
+    {
+      "sequence": 97,
+      "at": "2026-12-01T16:39:38.882Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "9fe19787-2a42-4637-89ad-8a707d04225b",
+      "taskId": "T279",
+      "tasks": [
+        "T278",
+        "T279"
+      ],
+      "previousStatus": "reviewing",
+      "status": "approved",
+      "changes": {
+        "status": "approved",
+        "review": {
+          "id": "f6beb34b-6372-4e7d-af6d-2e373a6c5770",
+          "owner": "gallery",
+          "status": "approved",
+          "verdict": "approved",
+          "summary": "The resubmitted lane differs from e056641b only in StarField, its coverage and the two task records. I compared the actual Git blobs to bf0a9c0f: the material/lifecycle file and regression tests are byte-identical. New meshes start hidden, populate before first draw and survive ref replay. Direct, post-Empty and post-Spiral Milky Way captures match exactly at 6,240 instances. The optical profile is specific to Pinprick, keeps the opaque hull and small-mote twinkle, and gives a measured cool core (160/175/202) with a tapered edge on both dark and coloured backgrounds. The fixed r8 submission passed its pinned task commands with VITEST_MAX_WORKERS=3, the four focused renderer cases passed, and the previously timed-out isolated web App case passed without changing its timeout.",
+          "findings": [],
+          "commit": "d9ba4e9890248037ffba848ff3fd7430d4f1a049",
+          "baseCommit": "e056641b75d5b02a9ef3a0c00bedc07aa4f71955",
+          "submissionId": "c5c024f5-f38c-4172-af0e-1b93a7accd30",
+          "createdAt": "2026-12-01T16:38:20.037Z",
+          "finishedAt": "2026-12-01T16:39:38.882Z"
+        }
+      }
+    },
+    {
+      "sequence": 98,
+      "at": "2026-12-01T16:40:55.720Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "bd7a77ec-5612-4e74-beef-10667e710956",
+      "taskId": "T276",
+      "previousStatus": "integrating",
+      "status": "integrating",
+      "changes": {
+        "integrationVerification": [
+          {
+            "command": "pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected",
+            "startedAt": "2026-12-01T16:39:03.652Z",
+            "finishedAt": "2026-12-01T16:40:55.567Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 99,
+      "at": "2026-12-01T16:40:55.952Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "bd7a77ec-5612-4e74-beef-10667e710956",
+      "taskId": "T276",
+      "previousStatus": "integrating",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "integratedCommit": "fad7c9a6fc741266b75c1cc1f49fa68976f0b9f0",
+        "integratedAt": "2026-12-01T16:40:55.952Z"
+      }
+    },
+    {
+      "sequence": 100,
+      "at": "2026-12-01T16:40:56.309Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "d83c83f8-5688-4caa-af9b-ca7e1ed140cc",
+      "taskId": "T269",
+      "previousStatus": "verifying",
+      "status": "ready",
+      "changes": {
+        "status": "ready",
+        "verifiedCommit": "1e7bc96dc6f3d59aa04ad405a63a7a538b97f212",
+        "submittedBase": "fad7c9a6fc741266b75c1cc1f49fa68976f0b9f0",
+        "submissionId": "f606619f-604e-48b4-a224-2ac0433f9e2f",
+        "submittedAt": "2026-12-01T16:40:56.309Z",
+        "risk": null,
+        "steps": [
+          {
+            "taskId": "T269",
+            "commit": "1e7bc96dc6f3d59aa04ad405a63a7a538b97f212",
+            "at": "2026-12-01T16:40:56.298Z",
+            "verification": [
+              {
+                "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+                "startedAt": "2026-12-01T16:38:50.066Z",
+                "finishedAt": "2026-12-01T16:40:56.113Z"
+              }
+            ]
+          }
+        ],
+        "verification": [
+          {
+            "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+            "startedAt": "2026-12-01T16:38:50.066Z",
+            "finishedAt": "2026-12-01T16:40:56.113Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 101,
+      "at": "2026-12-01T16:41:16.609Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "d83c83f8-5688-4caa-af9b-ca7e1ed140cc",
+      "taskId": "T269",
+      "previousStatus": "ready",
+      "status": "reviewing",
+      "changes": {
+        "status": "reviewing",
+        "review": {
+          "id": "feb8e493-4918-4463-affa-68a0a8ff6456",
+          "owner": "gallery",
+          "status": "reviewing",
+          "commit": "1e7bc96dc6f3d59aa04ad405a63a7a538b97f212",
+          "baseCommit": "fad7c9a6fc741266b75c1cc1f49fa68976f0b9f0",
+          "submissionId": "f606619f-604e-48b4-a224-2ac0433f9e2f",
+          "createdAt": "2026-12-01T16:41:16.609Z"
+        }
+      }
+    },
+    {
+      "sequence": 102,
+      "at": "2026-12-01T16:41:17.513Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "2fadae58-fffa-4b1e-b9b2-ed7e86479c2b",
+      "taskId": "T277",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "2fadae58-fffa-4b1e-b9b2-ed7e86479c2b",
+        "group": "skyart",
+        "taskId": "T277",
+        "tasks": [
+          "T277"
+        ],
+        "lane": null,
+        "owner": "gallery",
+        "contributors": [
+          "gallery"
+        ],
+        "status": "preparing",
+        "createdAt": "2026-12-01T16:41:17.512Z",
+        "startCommit": "fad7c9a6fc741266b75c1cc1f49fa68976f0b9f0"
+      }
+    },
+    {
+      "sequence": 103,
+      "at": "2026-12-01T16:41:29.172Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "2fadae58-fffa-4b1e-b9b2-ed7e86479c2b",
+      "taskId": "T277",
+      "previousStatus": "preparing",
+      "status": "doing",
+      "changes": {
+        "status": "doing"
+      }
+    },
+    {
+      "sequence": 104,
+      "at": "2026-12-01T16:41:59.048Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "9fe19787-2a42-4637-89ad-8a707d04225b",
+      "taskId": "T279",
+      "tasks": [
+        "T278",
+        "T279"
+      ],
       "previousStatus": "approved",
       "status": "integrating",
       "changes": {
