@@ -51,6 +51,7 @@ export {
   type GistShape,
   type GistShapeKey,
 } from './assets/bodies/gist-shapes.ts'
+export { withAwakenFlareLight } from './assets/bodies/awaken-flare.ts'
 export { createCellStarBodySource } from './assets/bodies/cell-star-body.ts'
 export { createFilamentBodySource, FILAMENT_VERTEX_COLOR } from './assets/bodies/filament-body.ts'
 export {

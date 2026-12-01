@@ -8,6 +8,7 @@ vi.mock('@cosimosi/3d-renderer', () => ({
   FrameTick: () => null,
   InstancedNodeLayer: () => null,
   createPrimitiveBodySource: () => ({}),
+  withAwakenFlareLight: (primitive: unknown) => primitive,
 }))
 
 import { AwakenNeuron } from './AwakenNeuron.tsx'

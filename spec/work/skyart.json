@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "snapshotAt": "2026-12-01T18:10:41.533Z",
-  "sourceCommit": "b14e17161a87dfea5aa51d9b1e503cbc3ebeac4d",
+  "snapshotAt": "2026-12-01T18:21:34.068Z",
+  "sourceCommit": "0f0e7bda91e1b812d5acaa5ba1e21ee73b86e343",
   "group": {
     "id": "skyart",
     "branch": "gusta-session-self-improve-skyart-5e69d6a9",
@@ -37,21 +37,14 @@
   },
   "summary": {
     "total": 18,
-    "completed": 17,
-    "remaining": 1,
-    "running": 1,
+    "completed": 18,
+    "remaining": 0,
+    "running": 0,
     "review": 0,
     "blocked": 0,
     "unassigned": 0
   },
-  "tasks": [
-    {
-      "id": "T286",
-      "title": "Give the awaken flare a concentrated white-gold core",
-      "dep": [],
-      "status": "doing"
-    }
-  ],
+  "tasks": [],
   "attempts": [
     {
       "id": "022ad450-41be-43a5-a822-e035a0db40e0",
@@ -1135,6 +1128,9 @@
       "submittedBase": "b8a80a918c794cc94594e0732c443750e5a5c9c2",
       "submissionId": "6c67e4a2-5c64-4d82-8110-ff691e323350",
       "submittedAt": "2026-12-01T18:08:00.536Z",
+      "integratedCommit": "ca06bf904328ca750c4a6f24d8c1f9b215a79c87",
+      "integratedAt": "2026-12-01T18:12:19.471Z",
+      "cleanedAt": "2026-12-01T18:15:33.362Z",
       "risk": null,
       "review": {
         "id": "e256f8ba-549d-476a-b3b9-f6afeb2e3670",
@@ -1169,6 +1165,13 @@
           "startedAt": "2026-12-01T18:06:09.665Z",
           "finishedAt": "2026-12-01T18:08:00.194Z"
         }
+      ],
+      "integrationVerification": [
+        {
+          "command": "pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected",
+          "startedAt": "2026-12-01T18:10:52.302Z",
+          "finishedAt": "2026-12-01T18:12:19.049Z"
+        }
       ]
     },
     {
@@ -1183,9 +1186,49 @@
       "contributors": [
         "gallery"
       ],
-      "status": "doing",
+      "status": "integrated",
+      "reason": null,
       "createdAt": "2026-12-01T18:05:52.250Z",
-      "startCommit": "7d2e59b8399fd1812bbcafb68825826945317af7"
+      "startCommit": "7d2e59b8399fd1812bbcafb68825826945317af7",
+      "verifiedCommit": "d4a8285682a20010e81b45d91fbe841483af259b",
+      "submittedBase": "0f0e7bda91e1b812d5acaa5ba1e21ee73b86e343",
+      "submissionId": "bcc8c0f6-9610-4ea4-902c-bea60461b91d",
+      "submittedAt": "2026-12-01T18:19:36.750Z",
+      "risk": null,
+      "review": {
+        "id": "9cd65568-7f32-40ec-932f-3ef28bf474f1",
+        "owner": "sky",
+        "status": "approved",
+        "verdict": "approved",
+        "summary": "T286 d4a82856 meets its acceptance criteria. The public web/default and react-native entries export the same source wrapper. The sphere, original white-gold, seed claim, pool, movement and scale timing are unchanged; only the fresh generic material is decorated. I independently repeated the two normal /demo launches and the narrow reduced-motion WebGL2 route: three then two seeds were claimed. At 0.55 seconds normal scale was 0.9 and all five bright core centroids were within 0.28 px of their projections. Median inner-to-outer flare contributions were 0.828/0.396/0.079/0.017. At 1.1 seconds the normal pool was clear; reduced motion kept all flares hidden. Actual postprocessing and geometry kept 11 draw calls in both peak scenes. I also independently exercised the generic and real route ownership: same resolved material and geometry, separate fresh primitive unaffected, actual route exit disposed each resource exactly once. ARCH-47 passed, including mobile App.test.tsx and all 121 mobile Jest tests. Physical mobile GPU and integrated acceptance remain with the coordinator.",
+        "findings": [],
+        "commit": "d4a8285682a20010e81b45d91fbe841483af259b",
+        "baseCommit": "0f0e7bda91e1b812d5acaa5ba1e21ee73b86e343",
+        "submissionId": "bcc8c0f6-9610-4ea4-902c-bea60461b91d",
+        "createdAt": "2026-12-01T18:19:41.470Z",
+        "finishedAt": "2026-12-01T18:21:21.952Z"
+      },
+      "steps": [
+        {
+          "taskId": "T286",
+          "commit": "d4a8285682a20010e81b45d91fbe841483af259b",
+          "at": "2026-12-01T18:19:36.738Z",
+          "verification": [
+            {
+              "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+              "startedAt": "2026-12-01T18:18:12.431Z",
+              "finishedAt": "2026-12-01T18:19:36.580Z"
+            }
+          ]
+        }
+      ],
+      "verification": [
+        {
+          "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+          "startedAt": "2026-12-01T18:18:12.431Z",
+          "finishedAt": "2026-12-01T18:19:36.580Z"
+        }
+      ]
     }
   ],
   "history": [
@@ -5456,6 +5499,181 @@
       "group": "skyart",
       "attemptId": "5e825158-8f25-425d-83d6-d7255189cad1",
       "taskId": "T285",
+      "previousStatus": "approved",
+      "status": "integrating",
+      "changes": {
+        "status": "integrating"
+      }
+    },
+    {
+      "sequence": 211,
+      "at": "2026-12-01T18:12:19.254Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "5e825158-8f25-425d-83d6-d7255189cad1",
+      "taskId": "T285",
+      "previousStatus": "integrating",
+      "status": "integrating",
+      "changes": {
+        "integrationVerification": [
+          {
+            "command": "pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected",
+            "startedAt": "2026-12-01T18:10:52.302Z",
+            "finishedAt": "2026-12-01T18:12:19.049Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 212,
+      "at": "2026-12-01T18:12:19.471Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "5e825158-8f25-425d-83d6-d7255189cad1",
+      "taskId": "T285",
+      "previousStatus": "integrating",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "integratedCommit": "ca06bf904328ca750c4a6f24d8c1f9b215a79c87",
+        "integratedAt": "2026-12-01T18:12:19.471Z"
+      }
+    },
+    {
+      "sequence": 213,
+      "at": "2026-12-01T18:15:11.782Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "5e825158-8f25-425d-83d6-d7255189cad1",
+      "taskId": "T285",
+      "previousStatus": "integrated",
+      "status": "cleaning",
+      "changes": {
+        "status": "cleaning"
+      }
+    },
+    {
+      "sequence": 214,
+      "at": "2026-12-01T18:15:33.362Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "5e825158-8f25-425d-83d6-d7255189cad1",
+      "taskId": "T285",
+      "previousStatus": "cleaning",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "cleanedAt": "2026-12-01T18:15:33.362Z"
+      }
+    },
+    {
+      "sequence": 215,
+      "at": "2026-12-01T18:18:12.293Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "f166d5c7-d411-487e-be2b-d7a6f720c569",
+      "taskId": "T286",
+      "previousStatus": "doing",
+      "status": "verifying",
+      "changes": {
+        "status": "verifying"
+      }
+    },
+    {
+      "sequence": 216,
+      "at": "2026-12-01T18:19:36.750Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "f166d5c7-d411-487e-be2b-d7a6f720c569",
+      "taskId": "T286",
+      "previousStatus": "verifying",
+      "status": "ready",
+      "changes": {
+        "status": "ready",
+        "reason": null,
+        "verifiedCommit": "d4a8285682a20010e81b45d91fbe841483af259b",
+        "submittedBase": "0f0e7bda91e1b812d5acaa5ba1e21ee73b86e343",
+        "submissionId": "bcc8c0f6-9610-4ea4-902c-bea60461b91d",
+        "submittedAt": "2026-12-01T18:19:36.750Z",
+        "risk": null,
+        "steps": [
+          {
+            "taskId": "T286",
+            "commit": "d4a8285682a20010e81b45d91fbe841483af259b",
+            "at": "2026-12-01T18:19:36.738Z",
+            "verification": [
+              {
+                "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+                "startedAt": "2026-12-01T18:18:12.431Z",
+                "finishedAt": "2026-12-01T18:19:36.580Z"
+              }
+            ]
+          }
+        ],
+        "verification": [
+          {
+            "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+            "startedAt": "2026-12-01T18:18:12.431Z",
+            "finishedAt": "2026-12-01T18:19:36.580Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 217,
+      "at": "2026-12-01T18:19:41.470Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "f166d5c7-d411-487e-be2b-d7a6f720c569",
+      "taskId": "T286",
+      "previousStatus": "ready",
+      "status": "reviewing",
+      "changes": {
+        "status": "reviewing",
+        "review": {
+          "id": "9cd65568-7f32-40ec-932f-3ef28bf474f1",
+          "owner": "sky",
+          "status": "reviewing",
+          "commit": "d4a8285682a20010e81b45d91fbe841483af259b",
+          "baseCommit": "0f0e7bda91e1b812d5acaa5ba1e21ee73b86e343",
+          "submissionId": "bcc8c0f6-9610-4ea4-902c-bea60461b91d",
+          "createdAt": "2026-12-01T18:19:41.470Z"
+        }
+      }
+    },
+    {
+      "sequence": 218,
+      "at": "2026-12-01T18:21:21.952Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "f166d5c7-d411-487e-be2b-d7a6f720c569",
+      "taskId": "T286",
+      "previousStatus": "reviewing",
+      "status": "approved",
+      "changes": {
+        "status": "approved",
+        "review": {
+          "id": "9cd65568-7f32-40ec-932f-3ef28bf474f1",
+          "owner": "sky",
+          "status": "approved",
+          "verdict": "approved",
+          "summary": "T286 d4a82856 meets its acceptance criteria. The public web/default and react-native entries export the same source wrapper. The sphere, original white-gold, seed claim, pool, movement and scale timing are unchanged; only the fresh generic material is decorated. I independently repeated the two normal /demo launches and the narrow reduced-motion WebGL2 route: three then two seeds were claimed. At 0.55 seconds normal scale was 0.9 and all five bright core centroids were within 0.28 px of their projections. Median inner-to-outer flare contributions were 0.828/0.396/0.079/0.017. At 1.1 seconds the normal pool was clear; reduced motion kept all flares hidden. Actual postprocessing and geometry kept 11 draw calls in both peak scenes. I also independently exercised the generic and real route ownership: same resolved material and geometry, separate fresh primitive unaffected, actual route exit disposed each resource exactly once. ARCH-47 passed, including mobile App.test.tsx and all 121 mobile Jest tests. Physical mobile GPU and integrated acceptance remain with the coordinator.",
+          "findings": [],
+          "commit": "d4a8285682a20010e81b45d91fbe841483af259b",
+          "baseCommit": "0f0e7bda91e1b812d5acaa5ba1e21ee73b86e343",
+          "submissionId": "bcc8c0f6-9610-4ea4-902c-bea60461b91d",
+          "createdAt": "2026-12-01T18:19:41.470Z",
+          "finishedAt": "2026-12-01T18:21:21.952Z"
+        }
+      }
+    },
+    {
+      "sequence": 219,
+      "at": "2026-12-01T18:21:33.107Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "f166d5c7-d411-487e-be2b-d7a6f720c569",
+      "taskId": "T286",
       "previousStatus": "approved",
       "status": "integrating",
       "changes": {

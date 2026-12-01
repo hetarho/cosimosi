@@ -77,13 +77,12 @@
 | id | title | ssot | dep | st |
 | ---- | ---------------------------------------------------- | -------- | ------------------- | --------------------- |
 | T222 | LLM calls go through one OpenRouter adapter behind an evidence gate | AI ADMIN ERR | T221 | blocked@261103 |
-| T286 | Give the awaken flare a concentrated white-gold core | ARCH | - | todo |
 
 ## work
 | id | workers | total | done | remaining | running | review | blocked | updated | history |
 |---|---|---|---|---|---|---|---|---|---|
 | local8h | 2 | 43 | 43 | 0 | 0 | 0 | 0 | 2026-11-08T22:06:48.859Z | [history](work/local8h.json) |
-| skyart | 2 | 18 | 17 | 1 | 1 | 0 | 0 | 2026-12-01T18:10:41.533Z | [history](work/skyart.json) |
+| skyart | 2 | 18 | 18 | 0 | 0 | 0 | 0 | 2026-12-01T18:21:34.068Z | [history](work/skyart.json) |
 
 ## next
 - inspect work board for remaining tasks
