@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "snapshotAt": "2026-12-01T19:43:11.042Z",
-  "sourceCommit": "a79f61c6406c635f36f2b963972bcbc513c44606",
+  "snapshotAt": "2026-12-01T19:47:22.089Z",
+  "sourceCommit": "164cb4eb96b27fa26a6cfbb795242bbb2d47f449",
   "group": {
     "id": "skyart",
     "branch": "gusta-session-self-improve-skyart-5e69d6a9",
@@ -47,9 +47,9 @@
   },
   "summary": {
     "total": 28,
-    "completed": 26,
-    "remaining": 2,
-    "running": 2,
+    "completed": 27,
+    "remaining": 1,
+    "running": 1,
     "review": 0,
     "blocked": 0,
     "unassigned": 0
@@ -61,12 +61,6 @@
       "dep": [
         "T291"
       ],
-      "status": "doing"
-    },
-    {
-      "id": "T295",
-      "title": "Preserve the pinned home pose through early detail dismissal",
-      "dep": [],
       "status": "verifying"
     }
   ],
@@ -1762,7 +1756,7 @@
       "contributors": [
         "objects"
       ],
-      "status": "doing",
+      "status": "verifying",
       "reason": "The allocation design is effective and the steady output is intact. On both real backends 100 geometry/mesh allocations dropped to 8 and cumulative typed-array bytes dropped from 846384 to 42840. The first allocation remained 168 B; the resident 96-edge geometry grew from 16128 to 21504 B, and the old/new replacement peak rose from 32088 to 32256 B. All 28 settled PNGs, active channel/index prefixes, raycast behavior, disposal, and draw ranges matched the intended contract. The first submitted draw can nevertheless use colors from a previous edge count, including across a newly shared capacity class.",
       "createdAt": "2026-12-01T19:27:10.391Z",
       "startCommit": "4c1392539c9de3ae7380a1e37d3ef9656be2f123",
@@ -1827,9 +1821,49 @@
       "contributors": [
         "sky"
       ],
-      "status": "verifying",
+      "status": "integrated",
+      "reason": null,
       "createdAt": "2026-12-01T19:29:13.507Z",
-      "startCommit": "4c1392539c9de3ae7380a1e37d3ef9656be2f123"
+      "startCommit": "4c1392539c9de3ae7380a1e37d3ef9656be2f123",
+      "verifiedCommit": "a134c7e7c77d5272a578f3b3813bed99fc17cf5b",
+      "submittedBase": "a79f61c6406c635f36f2b963972bcbc513c44606",
+      "submissionId": "a8135abb-13bc-490a-873a-a84ce9311549",
+      "submittedAt": "2026-12-01T19:45:35.073Z",
+      "risk": null,
+      "review": {
+        "id": "b1878219-7afa-4b3f-b800-dd2b687d1f78",
+        "owner": "gallery",
+        "status": "approved",
+        "verdict": "approved",
+        "summary": "The fixed a134c7e7 change invalidates the pinned rig's settled state when a focus/fly glide takes the camera, preserving the last confirmed home instead of recording an intermediate pose as the viewer's zoom. Idle, free, held, opening, targeting, live-centre damping and control disposal retain their own branches. I reran all seven rig tests and two real isolated /universe trials: an actual viewer-wheel zoom followed by quick dismissal on WebGPU returned 127.378 to 127.241 (3D offset error 0.252); a WebGL2 dismissal at arrival returned 86.900 to 86.809 (offset error 0.285). The full seven-gesture logs on each backend cover quick/late, both viewer zooms, retarget, free and exact arrival with continuity and actual frame traces. I independently decoded and compared all 36 RGBA goldens: every pixel matched. The earlier no-dome contract intentionally changes only each backend's zero-emotion sky metadata (34/36 completely identical ordinary receipts, both exceptional empty frames pixel-exact); the two standard comparisons correctly report it. No blocking findings.",
+        "findings": [],
+        "commit": "a134c7e7c77d5272a578f3b3813bed99fc17cf5b",
+        "baseCommit": "a79f61c6406c635f36f2b963972bcbc513c44606",
+        "submissionId": "a8135abb-13bc-490a-873a-a84ce9311549",
+        "createdAt": "2026-12-01T19:45:35.464Z",
+        "finishedAt": "2026-12-01T19:47:19.708Z"
+      },
+      "steps": [
+        {
+          "taskId": "T295",
+          "commit": "a134c7e7c77d5272a578f3b3813bed99fc17cf5b",
+          "at": "2026-12-01T19:45:35.055Z",
+          "verification": [
+            {
+              "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+              "startedAt": "2026-12-01T19:42:46.067Z",
+              "finishedAt": "2026-12-01T19:45:34.833Z"
+            }
+          ]
+        }
+      ],
+      "verification": [
+        {
+          "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+          "startedAt": "2026-12-01T19:42:46.067Z",
+          "finishedAt": "2026-12-01T19:45:34.833Z"
+        }
+      ]
     },
     {
       "id": "dcc3e4e3-3b69-4cf7-a1f3-ecc16042f4d2",
@@ -1851,6 +1885,9 @@
       "submittedBase": "a79f61c6406c635f36f2b963972bcbc513c44606",
       "submissionId": "d38a4700-8a17-4678-a746-9d56ffc428c0",
       "submittedAt": "2026-12-01T19:42:05.027Z",
+      "integratedCommit": "164cb4eb96b27fa26a6cfbb795242bbb2d47f449",
+      "integratedAt": "2026-12-01T19:46:07.160Z",
+      "cleanedAt": "2026-12-01T19:47:14.877Z",
       "risk": null,
       "review": {
         "id": "5fd26eba-ee90-4b8f-a9cd-9592778abb3c",
@@ -1884,6 +1921,13 @@
           "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
           "startedAt": "2026-12-01T19:41:32.020Z",
           "finishedAt": "2026-12-01T19:42:04.835Z"
+        }
+      ],
+      "integrationVerification": [
+        {
+          "command": "pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected",
+          "startedAt": "2026-12-01T19:43:22.980Z",
+          "finishedAt": "2026-12-01T19:46:06.715Z"
         }
       ]
     }
@@ -8583,6 +8627,181 @@
       "group": "skyart",
       "attemptId": "dcc3e4e3-3b69-4cf7-a1f3-ecc16042f4d2",
       "taskId": "T296",
+      "previousStatus": "approved",
+      "status": "integrating",
+      "changes": {
+        "status": "integrating"
+      }
+    },
+    {
+      "sequence": 331,
+      "at": "2026-12-01T19:45:35.073Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "40dce241-52ae-4b22-b76f-337ef355e372",
+      "taskId": "T295",
+      "previousStatus": "verifying",
+      "status": "ready",
+      "changes": {
+        "status": "ready",
+        "reason": null,
+        "verifiedCommit": "a134c7e7c77d5272a578f3b3813bed99fc17cf5b",
+        "submittedBase": "a79f61c6406c635f36f2b963972bcbc513c44606",
+        "submissionId": "a8135abb-13bc-490a-873a-a84ce9311549",
+        "submittedAt": "2026-12-01T19:45:35.073Z",
+        "risk": null,
+        "steps": [
+          {
+            "taskId": "T295",
+            "commit": "a134c7e7c77d5272a578f3b3813bed99fc17cf5b",
+            "at": "2026-12-01T19:45:35.055Z",
+            "verification": [
+              {
+                "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+                "startedAt": "2026-12-01T19:42:46.067Z",
+                "finishedAt": "2026-12-01T19:45:34.833Z"
+              }
+            ]
+          }
+        ],
+        "verification": [
+          {
+            "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+            "startedAt": "2026-12-01T19:42:46.067Z",
+            "finishedAt": "2026-12-01T19:45:34.833Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 332,
+      "at": "2026-12-01T19:45:35.464Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "40dce241-52ae-4b22-b76f-337ef355e372",
+      "taskId": "T295",
+      "previousStatus": "ready",
+      "status": "reviewing",
+      "changes": {
+        "status": "reviewing",
+        "review": {
+          "id": "b1878219-7afa-4b3f-b800-dd2b687d1f78",
+          "owner": "gallery",
+          "status": "reviewing",
+          "commit": "a134c7e7c77d5272a578f3b3813bed99fc17cf5b",
+          "baseCommit": "a79f61c6406c635f36f2b963972bcbc513c44606",
+          "submissionId": "a8135abb-13bc-490a-873a-a84ce9311549",
+          "createdAt": "2026-12-01T19:45:35.464Z"
+        }
+      }
+    },
+    {
+      "sequence": 333,
+      "at": "2026-12-01T19:46:06.891Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "dcc3e4e3-3b69-4cf7-a1f3-ecc16042f4d2",
+      "taskId": "T296",
+      "previousStatus": "integrating",
+      "status": "integrating",
+      "changes": {
+        "integrationVerification": [
+          {
+            "command": "pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected",
+            "startedAt": "2026-12-01T19:43:22.980Z",
+            "finishedAt": "2026-12-01T19:46:06.715Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 334,
+      "at": "2026-12-01T19:46:07.160Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "dcc3e4e3-3b69-4cf7-a1f3-ecc16042f4d2",
+      "taskId": "T296",
+      "previousStatus": "integrating",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "integratedCommit": "164cb4eb96b27fa26a6cfbb795242bbb2d47f449",
+        "integratedAt": "2026-12-01T19:46:07.160Z"
+      }
+    },
+    {
+      "sequence": 335,
+      "at": "2026-12-01T19:46:51.982Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "dcc3e4e3-3b69-4cf7-a1f3-ecc16042f4d2",
+      "taskId": "T296",
+      "previousStatus": "integrated",
+      "status": "cleaning",
+      "changes": {
+        "status": "cleaning"
+      }
+    },
+    {
+      "sequence": 336,
+      "at": "2026-12-01T19:47:03.445Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "2ea37abb-1f04-461e-b0aa-ea1bafd2d262",
+      "taskId": "T292",
+      "previousStatus": "doing",
+      "status": "verifying",
+      "changes": {
+        "status": "verifying"
+      }
+    },
+    {
+      "sequence": 337,
+      "at": "2026-12-01T19:47:14.877Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "dcc3e4e3-3b69-4cf7-a1f3-ecc16042f4d2",
+      "taskId": "T296",
+      "previousStatus": "cleaning",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "cleanedAt": "2026-12-01T19:47:14.877Z"
+      }
+    },
+    {
+      "sequence": 338,
+      "at": "2026-12-01T19:47:19.708Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "40dce241-52ae-4b22-b76f-337ef355e372",
+      "taskId": "T295",
+      "previousStatus": "reviewing",
+      "status": "approved",
+      "changes": {
+        "status": "approved",
+        "review": {
+          "id": "b1878219-7afa-4b3f-b800-dd2b687d1f78",
+          "owner": "gallery",
+          "status": "approved",
+          "verdict": "approved",
+          "summary": "The fixed a134c7e7 change invalidates the pinned rig's settled state when a focus/fly glide takes the camera, preserving the last confirmed home instead of recording an intermediate pose as the viewer's zoom. Idle, free, held, opening, targeting, live-centre damping and control disposal retain their own branches. I reran all seven rig tests and two real isolated /universe trials: an actual viewer-wheel zoom followed by quick dismissal on WebGPU returned 127.378 to 127.241 (3D offset error 0.252); a WebGL2 dismissal at arrival returned 86.900 to 86.809 (offset error 0.285). The full seven-gesture logs on each backend cover quick/late, both viewer zooms, retarget, free and exact arrival with continuity and actual frame traces. I independently decoded and compared all 36 RGBA goldens: every pixel matched. The earlier no-dome contract intentionally changes only each backend's zero-emotion sky metadata (34/36 completely identical ordinary receipts, both exceptional empty frames pixel-exact); the two standard comparisons correctly report it. No blocking findings.",
+          "findings": [],
+          "commit": "a134c7e7c77d5272a578f3b3813bed99fc17cf5b",
+          "baseCommit": "a79f61c6406c635f36f2b963972bcbc513c44606",
+          "submissionId": "a8135abb-13bc-490a-873a-a84ce9311549",
+          "createdAt": "2026-12-01T19:45:35.464Z",
+          "finishedAt": "2026-12-01T19:47:19.708Z"
+        }
+      }
+    },
+    {
+      "sequence": 339,
+      "at": "2026-12-01T19:47:21.201Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "40dce241-52ae-4b22-b76f-337ef355e372",
+      "taskId": "T295",
       "previousStatus": "approved",
       "status": "integrating",
       "changes": {

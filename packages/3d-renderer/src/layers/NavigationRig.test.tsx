@@ -3,7 +3,7 @@ import { render } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { PerspectiveCamera, Vector3 } from 'three/webgpu'
 
-import { NavigationRig, type PinnedView } from './NavigationRig.tsx'
+import { NavigationRig, type NavigationPose, type PinnedView } from './NavigationRig.tsx'
 
 // The real controls attach pointer listeners and run their own math. What is under test is the rig's
 // own half — the pinned envelope and the return — so both families are plain records here, and the
@@ -237,6 +237,50 @@ describe('NavigationRig — pinned', () => {
     expect(returned.azimuth).toBeCloseTo(home.azimuth, 2)
     expect(returned.elevation).toBeCloseTo(home.elevation, 2)
     expect(returned.radius).toBeCloseTo(home.radius, 0)
+  })
+
+  it('keeps the chosen zoom through a retargeted glide when the panel closes before arrival', () => {
+    let pose: NavigationPose = IDLE
+    let homeCenter: [number, number, number] = [0, 0, 0]
+    const arrived = vi.fn(() => {
+      // The panel already closed. The first idle frame will see the live home centre immediately.
+      pose = IDLE
+    })
+    camera.position.set(-72, 50, 16)
+    const view = render(
+      <NavigationRig
+        pinned
+        getPose={() => pose}
+        getPinnedView={() => ({ center: pose.target ?? homeCenter, held: pose.target !== null })}
+        onArrived={arrived}
+        {...RIG}
+      />,
+    )
+    run(1)
+    camera.position.set(-135, 64, 24)
+    camera.lookAt(0, 0, 0)
+    run(0.25)
+    const chosenOffset = camera.position.clone()
+
+    pose = { mode: 'focusing', targetId: 'first', target: [25, 60, 4] }
+    run(0.1)
+    pose = { mode: 'focusing', targetId: 'second', target: [63, -35, -2] }
+    homeCenter = [6, -8, 3]
+    for (let i = 0; i < 360 && !arrived.mock.calls.length; i++) frame?.(null, 1 / 60)
+    expect(arrived).toHaveBeenCalledOnce()
+
+    const beforeReturn = camera.position.clone()
+    const goal = chosenOffset.add(new Vector3(...homeCenter))
+    frame?.(null, 1 / 240)
+    expect(camera.position.distanceTo(beforeReturn)).toBeLessThan(
+      beforeReturn.distanceTo(goal) / 10,
+    )
+    run(8)
+    expect(camera.position.distanceTo(goal)).toBeLessThan(RIG.arriveEpsilon * 2)
+    expect(orbits[0]?.enabled).toBe(true)
+    expect(arrived).toHaveBeenCalledOnce()
+    view.unmount()
+    expect(orbits[0]?.dispose).toHaveBeenCalledOnce()
   })
 
   it('holds the free tumble unchanged when the universe is not pinned', () => {
