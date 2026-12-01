@@ -15,7 +15,7 @@
 ## ssot
 | id | rev | tasked | pending | [?] |
 | ------ | --- | ------ | ------- | --- |
-| ARCH | 7 | 6 | ARCH-3✎ ARCH-47✎ | 0 |
+| ARCH | 7 | 7 | - | 0 |
 | PROD | 2 | 2 | - | 0 |
 | INV | 1 | 1 | - | 0 |
 | SCI | 1 | 1 | - | 0 |
@@ -86,6 +86,7 @@
 | T275 | Show the prismatic burst as an off-axis fan of rays | ARCH | - | todo |
 | T276 | Break Lightfall into continuous tapered shafts | ARCH | - | todo |
 | T277 | Resolve each Evil Eye as a dark pupil, combed iris and broken corona | ARCH | - | todo |
+| T274 | The task tier runs its conditional gates from the diff and the hook only formats | ARCH | - | todo |
 
 ## work
 | id | workers | total | done | remaining | running | review | blocked | updated | history |
@@ -94,4 +95,4 @@
 
 ## next
 - gusta-implement-task T268
-- gusta-create-task ARCH
+- gusta-implement-task T274
