@@ -98,7 +98,7 @@ export function UniverseCanvas({
   exposure = VALUES.rendering.toneMappingExposure,
   active = true,
 }: UniverseCanvasProps) {
-  const [initError, setInitError] = useState<unknown>(null)
+  const [rendererError, setRendererError] = useState<unknown>(null)
   const mounted = useRef(true)
   const [ready, setReady] = useState(false)
   const frameloop = ready && active ? 'always' : 'never'
@@ -142,7 +142,7 @@ export function UniverseCanvas({
     }
   }, [])
 
-  if (initError) throw initError
+  if (rendererError) throw rendererError
   return (
     <Canvas
       frameloop={frameloop}
@@ -166,7 +166,19 @@ export function UniverseCanvas({
         renderer.toneMapping = resolveToneMapping(toneMapping)
         renderer.toneMappingExposure = exposure
         rendererRef.current = renderer
-        const lifetime = createAsyncResourceLifetime(() => renderer.dispose())
+        // Both backends report a lost device here. Three must still mark it lost and stop drawing.
+        const onDeviceLost = renderer.onDeviceLost
+        renderer.onDeviceLost = (info) => {
+          onDeviceLost.call(renderer, info)
+          if (mounted.current && rendererRef.current === renderer) {
+            setRendererError(new Error(`${info.api} device lost: ${info.message}`))
+          }
+        }
+        const lifetime = createAsyncResourceLifetime(() => {
+          // A WebGL2 dispose can itself lose the context. Only Three owns that notification.
+          renderer.onDeviceLost = onDeviceLost
+          renderer.dispose()
+        })
         releaseRenderer.current = lifetime.release
         // Start the render loop only once WebGPU is ready (see the frameloop note above).
         void Promise.resolve()
@@ -183,7 +195,7 @@ export function UniverseCanvas({
           .catch((error: unknown) => {
             lifetime.release()
             lifetime.finish()
-            if (mounted.current && rendererRef.current === renderer) setInitError(error)
+            if (mounted.current && rendererRef.current === renderer) setRendererError(error)
           })
         return renderer
       }}

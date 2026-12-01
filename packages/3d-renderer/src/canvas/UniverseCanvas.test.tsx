@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { act, cleanup, render } from '@testing-library/react'
 import { StrictMode } from 'react'
+import type { WebGPURenderer } from 'three/webgpu'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 // R3F's real <Canvas> measures its container with react-use-measure and configures nothing while
@@ -34,6 +35,11 @@ vi.mock('@react-three/fiber', async () => {
 })
 
 const disposeSpy = vi.hoisted(() => vi.fn())
+const backend = vi.hoisted(() => ({
+  devices: [] as Pick<WebGPURenderer, 'onDeviceLost'>[],
+  init: vi.fn(async () => undefined),
+  loss: vi.fn<WebGPURenderer['onDeviceLost']>(),
+}))
 
 vi.mock('three/webgpu', () => {
   class WebGPURenderer {
@@ -41,7 +47,11 @@ vi.mock('three/webgpu', () => {
     toneMappingExposure = 1
     dispose = disposeSpy
     setClearColor = vi.fn()
-    init = vi.fn(async () => undefined)
+    init = backend.init
+    onDeviceLost = backend.loss
+    constructor() {
+      backend.devices.push(this)
+    }
   }
   return {
     WebGPURenderer,
@@ -61,10 +71,14 @@ describe('UniverseCanvas (web) device lifecycle', () => {
   beforeEach(() => {
     disposeSpy.mockClear()
     glFactoryCalls.count = 0
+    backend.devices.length = 0
+    backend.loss.mockClear()
     vi.useFakeTimers()
   })
 
   afterEach(() => {
+    cleanup()
+    vi.runAllTimers()
     vi.useRealTimers()
   })
 
@@ -123,6 +137,78 @@ describe('UniverseCanvas (web) device lifecycle', () => {
     view.unmount()
     vi.runAllTimers()
     expect(disposeSpy).toHaveBeenCalledTimes(1)
+  })
+
+  const scene = (
+    <UniverseCanvas>
+      <group />
+    </UniverseCanvas>
+  )
+  const loss = {
+    api: 'WebGPU',
+    message: 'Adapter reset',
+    reason: 'unknown',
+    originalEvent: {},
+  } as const
+
+  it('surfaces a live device loss after StrictMode remount and retains the engine notification', async () => {
+    render(<StrictMode>{scene}</StrictMode>)
+    await act(async () => {})
+    const device = backend.devices.at(-1)!
+    await expect(act(async () => device.onDeviceLost(loss))).rejects.toThrow('Adapter reset')
+    expect(backend.loss).toHaveBeenCalledWith(loss)
+    expect(backend.loss.mock.contexts.at(-1)).toBe(device)
+    vi.runAllTimers()
+    expect(disposeSpy).toHaveBeenCalledTimes(1)
+  })
+
+  it('surfaces a loss during initialization and releases once when initialization settles', async () => {
+    let finish!: () => void
+    backend.init.mockImplementationOnce(
+      () =>
+        new Promise<undefined>((resolve) => {
+          finish = () => resolve(undefined)
+        }),
+    )
+    render(scene)
+    await act(async () => {})
+    const device = backend.devices.at(-1)!
+    await expect(act(async () => device.onDeviceLost(loss))).rejects.toThrow('Adapter reset')
+    vi.runAllTimers()
+    expect(disposeSpy).not.toHaveBeenCalled()
+    await act(async () => finish())
+    expect(disposeSpy).toHaveBeenCalledTimes(1)
+  })
+
+  it('preserves the initialization error when early disposal also signals a lost device', async () => {
+    backend.init.mockRejectedValueOnce(new Error('Adapter unavailable'))
+    render(scene)
+    const device = backend.devices.at(-1)!
+    disposeSpy.mockImplementationOnce(() => device.onDeviceLost(loss))
+    await expect(act(async () => {})).rejects.toThrow('Adapter unavailable')
+    expect(backend.loss).toHaveBeenCalledTimes(1)
+    vi.runAllTimers()
+    expect(disposeSpy).toHaveBeenCalledTimes(1)
+  })
+
+  it('keeps a replacement alive when the retired renderer reports loss at or after disposal', async () => {
+    const original = render(scene)
+    await act(async () => {})
+    const retired = backend.devices.at(-1)!
+    const lateNotification = retired.onDeviceLost.bind(retired)
+    disposeSpy.mockImplementationOnce(() => retired.onDeviceLost(loss))
+    original.unmount()
+    const replacement = render(scene)
+    await act(async () => {
+      vi.runAllTimers()
+      lateNotification(loss)
+    })
+    expect(backend.loss).toHaveBeenCalledTimes(2)
+    expect(disposeSpy).toHaveBeenCalledTimes(1)
+    expect(replacement.getByTestId('r3f-canvas').getAttribute('data-frameloop')).toBe('always')
+    replacement.unmount()
+    vi.runAllTimers()
+    expect(disposeSpy).toHaveBeenCalledTimes(2)
   })
 })
 

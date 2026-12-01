@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "snapshotAt": "2026-12-01T18:52:30.265Z",
-  "sourceCommit": "5f0eb895ce26b86ccbd9497850baf00e3d039293",
+  "snapshotAt": "2026-12-01T18:55:46.243Z",
+  "sourceCommit": "3f2cf9843f54d2242dc8f1578a2e0037a871b6f3",
   "group": {
     "id": "skyart",
     "branch": "gusta-session-self-improve-skyart-5e69d6a9",
@@ -44,25 +44,19 @@
   },
   "summary": {
     "total": 25,
-    "completed": 20,
-    "remaining": 5,
+    "completed": 21,
+    "remaining": 4,
     "running": 2,
     "review": 0,
     "blocked": 0,
-    "unassigned": 3
+    "unassigned": 2
   },
   "tasks": [
-    {
-      "id": "T289",
-      "title": "Route a live graphics-device loss to the existing web recovery UI",
-      "dep": [],
-      "status": "verifying"
-    },
     {
       "id": "T290",
       "title": "Keep the scene and viewport current on the native renderer root",
       "dep": [],
-      "status": "todo"
+      "status": "doing"
     },
     {
       "id": "T291",
@@ -1368,6 +1362,8 @@
       "submittedBase": "5f0eb895ce26b86ccbd9497850baf00e3d039293",
       "submissionId": "d61f7cf0-b6b1-4e40-ba61-f67e80323f58",
       "submittedAt": "2026-12-01T18:50:02.712Z",
+      "integratedCommit": "3f2cf9843f54d2242dc8f1578a2e0037a871b6f3",
+      "integratedAt": "2026-12-01T18:54:25.059Z",
       "risk": null,
       "review": {
         "id": "94f2fd43-edb0-4d45-bbe9-326d377ce93c",
@@ -1402,6 +1398,13 @@
           "startedAt": "2026-12-01T18:47:57.271Z",
           "finishedAt": "2026-12-01T18:50:02.497Z"
         }
+      ],
+      "integrationVerification": [
+        {
+          "command": "pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected",
+          "startedAt": "2026-12-01T18:52:45.005Z",
+          "finishedAt": "2026-12-01T18:54:24.676Z"
+        }
       ]
     },
     {
@@ -1416,9 +1419,49 @@
       "contributors": [
         "gallery"
       ],
-      "status": "verifying",
+      "status": "integrated",
+      "reason": null,
       "createdAt": "2026-12-01T18:43:34.218Z",
-      "startCommit": "c62230f3559222a9d07b841f468936110fc6c070"
+      "startCommit": "c62230f3559222a9d07b841f468936110fc6c070",
+      "verifiedCommit": "58b5a229653a462a4ec523b2259aa7aa4510023b",
+      "submittedBase": "5f0eb895ce26b86ccbd9497850baf00e3d039293",
+      "submissionId": "42bb47ad-247a-42ae-a3fd-c53ac04870cf",
+      "submittedAt": "2026-12-01T18:53:23.764Z",
+      "risk": null,
+      "review": {
+        "id": "076ba579-0512-459b-a6a3-12f31fa44be0",
+        "owner": "sky",
+        "status": "approved",
+        "verdict": "approved",
+        "summary": "T289 at 58b5a229 correctly reports loss from the current web renderer to the existing route boundary. Both Three backends dispatch through onDeviceLost. The wrapper preserves the engine receiver and notification, guards current ownership, and restores it before deferred disposal. I reran all 11 canvas/lifetime tests and checked the six real route receipts, the 36 original-matching frames and the submitted affected gate. WebGPU process loss and WebGL2 context loss each recovered three memories and 21 draws after the existing retry. Public posters and unsupported-backend outcomes were preserved.",
+        "findings": [],
+        "commit": "58b5a229653a462a4ec523b2259aa7aa4510023b",
+        "baseCommit": "5f0eb895ce26b86ccbd9497850baf00e3d039293",
+        "submissionId": "42bb47ad-247a-42ae-a3fd-c53ac04870cf",
+        "createdAt": "2026-12-01T18:53:25.427Z",
+        "finishedAt": "2026-12-01T18:54:44.047Z"
+      },
+      "steps": [
+        {
+          "taskId": "T289",
+          "commit": "58b5a229653a462a4ec523b2259aa7aa4510023b",
+          "at": "2026-12-01T18:53:23.751Z",
+          "verification": [
+            {
+              "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+              "startedAt": "2026-12-01T18:51:44.617Z",
+              "finishedAt": "2026-12-01T18:53:23.561Z"
+            }
+          ]
+        }
+      ],
+      "verification": [
+        {
+          "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+          "startedAt": "2026-12-01T18:51:44.617Z",
+          "finishedAt": "2026-12-01T18:53:23.561Z"
+        }
+      ]
     },
     {
       "id": "cfbfb4ea-ca77-456e-b717-9a342dec830b",
@@ -1434,6 +1477,22 @@
       ],
       "status": "doing",
       "createdAt": "2026-12-01T18:50:05.843Z",
+      "startCommit": "5f0eb895ce26b86ccbd9497850baf00e3d039293"
+    },
+    {
+      "id": "c9cc1198-0fb1-478e-ba68-60604cc70535",
+      "group": "skyart",
+      "taskId": "T290",
+      "tasks": [
+        "T290"
+      ],
+      "lane": null,
+      "owner": "gallery",
+      "contributors": [
+        "gallery"
+      ],
+      "status": "doing",
+      "createdAt": "2026-12-01T18:53:26.675Z",
       "startCommit": "5f0eb895ce26b86ccbd9497850baf00e3d039293"
     }
   ],
@@ -6463,6 +6522,180 @@
       "group": "skyart",
       "attemptId": "8bf0e3de-0e64-44ba-9589-f2d543887353",
       "taskId": "T288",
+      "previousStatus": "approved",
+      "status": "integrating",
+      "changes": {
+        "status": "integrating"
+      }
+    },
+    {
+      "sequence": 250,
+      "at": "2026-12-01T18:53:23.764Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "716af330-a1ad-4207-bd58-40b7e987e5ee",
+      "taskId": "T289",
+      "previousStatus": "verifying",
+      "status": "ready",
+      "changes": {
+        "status": "ready",
+        "reason": null,
+        "verifiedCommit": "58b5a229653a462a4ec523b2259aa7aa4510023b",
+        "submittedBase": "5f0eb895ce26b86ccbd9497850baf00e3d039293",
+        "submissionId": "42bb47ad-247a-42ae-a3fd-c53ac04870cf",
+        "submittedAt": "2026-12-01T18:53:23.764Z",
+        "risk": null,
+        "steps": [
+          {
+            "taskId": "T289",
+            "commit": "58b5a229653a462a4ec523b2259aa7aa4510023b",
+            "at": "2026-12-01T18:53:23.751Z",
+            "verification": [
+              {
+                "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+                "startedAt": "2026-12-01T18:51:44.617Z",
+                "finishedAt": "2026-12-01T18:53:23.561Z"
+              }
+            ]
+          }
+        ],
+        "verification": [
+          {
+            "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+            "startedAt": "2026-12-01T18:51:44.617Z",
+            "finishedAt": "2026-12-01T18:53:23.561Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 251,
+      "at": "2026-12-01T18:53:25.427Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "716af330-a1ad-4207-bd58-40b7e987e5ee",
+      "taskId": "T289",
+      "previousStatus": "ready",
+      "status": "reviewing",
+      "changes": {
+        "status": "reviewing",
+        "review": {
+          "id": "076ba579-0512-459b-a6a3-12f31fa44be0",
+          "owner": "sky",
+          "status": "reviewing",
+          "commit": "58b5a229653a462a4ec523b2259aa7aa4510023b",
+          "baseCommit": "5f0eb895ce26b86ccbd9497850baf00e3d039293",
+          "submissionId": "42bb47ad-247a-42ae-a3fd-c53ac04870cf",
+          "createdAt": "2026-12-01T18:53:25.427Z"
+        }
+      }
+    },
+    {
+      "sequence": 252,
+      "at": "2026-12-01T18:53:26.675Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "c9cc1198-0fb1-478e-ba68-60604cc70535",
+      "taskId": "T290",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "c9cc1198-0fb1-478e-ba68-60604cc70535",
+        "group": "skyart",
+        "taskId": "T290",
+        "tasks": [
+          "T290"
+        ],
+        "lane": null,
+        "owner": "gallery",
+        "contributors": [
+          "gallery"
+        ],
+        "status": "preparing",
+        "createdAt": "2026-12-01T18:53:26.675Z",
+        "startCommit": "5f0eb895ce26b86ccbd9497850baf00e3d039293"
+      }
+    },
+    {
+      "sequence": 253,
+      "at": "2026-12-01T18:53:40.639Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "c9cc1198-0fb1-478e-ba68-60604cc70535",
+      "taskId": "T290",
+      "previousStatus": "preparing",
+      "status": "doing",
+      "changes": {
+        "status": "doing"
+      }
+    },
+    {
+      "sequence": 254,
+      "at": "2026-12-01T18:54:24.827Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "8bf0e3de-0e64-44ba-9589-f2d543887353",
+      "taskId": "T288",
+      "previousStatus": "integrating",
+      "status": "integrating",
+      "changes": {
+        "integrationVerification": [
+          {
+            "command": "pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected",
+            "startedAt": "2026-12-01T18:52:45.005Z",
+            "finishedAt": "2026-12-01T18:54:24.676Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 255,
+      "at": "2026-12-01T18:54:25.059Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "8bf0e3de-0e64-44ba-9589-f2d543887353",
+      "taskId": "T288",
+      "previousStatus": "integrating",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "integratedCommit": "3f2cf9843f54d2242dc8f1578a2e0037a871b6f3",
+        "integratedAt": "2026-12-01T18:54:25.059Z"
+      }
+    },
+    {
+      "sequence": 256,
+      "at": "2026-12-01T18:54:44.047Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "716af330-a1ad-4207-bd58-40b7e987e5ee",
+      "taskId": "T289",
+      "previousStatus": "reviewing",
+      "status": "approved",
+      "changes": {
+        "status": "approved",
+        "review": {
+          "id": "076ba579-0512-459b-a6a3-12f31fa44be0",
+          "owner": "sky",
+          "status": "approved",
+          "verdict": "approved",
+          "summary": "T289 at 58b5a229 correctly reports loss from the current web renderer to the existing route boundary. Both Three backends dispatch through onDeviceLost. The wrapper preserves the engine receiver and notification, guards current ownership, and restores it before deferred disposal. I reran all 11 canvas/lifetime tests and checked the six real route receipts, the 36 original-matching frames and the submitted affected gate. WebGPU process loss and WebGL2 context loss each recovered three memories and 21 draws after the existing retry. Public posters and unsupported-backend outcomes were preserved.",
+          "findings": [],
+          "commit": "58b5a229653a462a4ec523b2259aa7aa4510023b",
+          "baseCommit": "5f0eb895ce26b86ccbd9497850baf00e3d039293",
+          "submissionId": "42bb47ad-247a-42ae-a3fd-c53ac04870cf",
+          "createdAt": "2026-12-01T18:53:25.427Z",
+          "finishedAt": "2026-12-01T18:54:44.047Z"
+        }
+      }
+    },
+    {
+      "sequence": 257,
+      "at": "2026-12-01T18:55:45.352Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "716af330-a1ad-4207-bd58-40b7e987e5ee",
+      "taskId": "T289",
       "previousStatus": "approved",
       "status": "integrating",
       "changes": {
