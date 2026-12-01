@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { act, render } from '@testing-library/react'
-import { StrictMode, useMemo, useState } from 'react'
+import { StrictMode, useMemo, useState, type ReactNode } from 'react'
+import type { LayoutChangeEvent } from 'react-native'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { VALUES } from '@cosimosi/config'
@@ -23,6 +24,10 @@ const spies = vi.hoisted(() => ({
   unmountComponentAtNode: vi.fn(),
   dispose: vi.fn(),
   setDpr: vi.fn(),
+  setSize: vi.fn(),
+  init: vi.fn<() => Promise<void>>().mockResolvedValue(undefined),
+  surface: { width: 200, height: 400 },
+  onLayout: null as null | ((event: LayoutChangeEvent) => void),
   setFrameloop: vi.fn(),
   updateProjectionMatrix: vi.fn(),
   setClearColor: vi.fn(),
@@ -43,6 +48,7 @@ vi.mock('@react-three/fiber', () => ({
   events: () => ({}),
   unmountComponentAtNode: spies.unmountComponentAtNode,
   createRoot: (canvas: unknown) => {
+    const rootIndex = spies.createRoot.mock.calls.length
     spies.createRoot(canvas)
     return {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -53,7 +59,7 @@ vi.mock('@react-three/fiber', () => ({
         spies.onCreated = props.onCreated ?? null
         return undefined
       },
-      render: spies.renderScene,
+      render: (children: ReactNode) => spies.renderScene(rootIndex, children),
     }
   },
 }))
@@ -85,11 +91,23 @@ function emitAppState(status: string) {
 vi.mock('react-native-webgpu', () => ({
   // Stands in for the native surface: a fresh DOM-canvas-shaped shim per getContext call, which is
   // what the real module does (each call mints a new GPUCanvasContext with its own canvas).
-  Canvas: ({ ref }: { ref: { current: unknown } }) => {
+  Canvas: ({
+    ref,
+    onLayout,
+  }: {
+    ref: { current: unknown }
+    onLayout?: (event: LayoutChangeEvent) => void
+  }) => {
+    spies.onLayout = onLayout ?? null
     if (ref) {
       ref.current = {
         getContext: () => ({
-          canvas: { width: 0, height: 0, clientWidth: 200, clientHeight: 400 },
+          canvas: {
+            width: 0,
+            height: 0,
+            clientWidth: spies.surface.width,
+            clientHeight: spies.surface.height,
+          },
           present: () => undefined,
         }),
       }
@@ -102,9 +120,9 @@ vi.mock('three/webgpu', () => {
   class WebGPURenderer {
     toneMapping = 0
     toneMappingExposure = 1
-    dispose = spies.dispose
+    dispose = () => spies.dispose(this)
     setClearColor = spies.setClearColor
-    init = vi.fn(async () => undefined)
+    init = spies.init
     getRenderTarget = () => null
     render = vi.fn()
     constructor() {
@@ -127,11 +145,18 @@ const { UniverseCanvas } = await import('./UniverseCanvas.native.tsx')
 const { ADAPTIVE_DPR_FLOOR, createAdaptiveDprSampler, sampleAdaptiveDpr } =
   await import('../layers/adaptive-dpr.ts')
 
+function emitLayout(width: number, height: number) {
+  const event = { nativeEvent: { layout: { width, height, x: 0, y: 0 } } } as LayoutChangeEvent
+  act(() => spies.onLayout?.(event))
+}
+
 /** Hand the host the R3F state its `onCreated` would receive, so live config has somewhere to land. */
 async function completeR3FBringUp() {
   await vi.waitFor(() => expect(spies.onCreated).not.toBeNull())
   spies.onCreated?.({
     camera: spies.camera,
+    size: spies.configure.mock.lastCall?.[0].size,
+    setSize: spies.setSize,
     setDpr: spies.setDpr,
     setFrameloop: spies.setFrameloop,
   })
@@ -169,6 +194,9 @@ describe('UniverseCanvas (native) device lifecycle', () => {
     ]) {
       spy.mockClear()
     }
+    spies.setSize.mockClear()
+    spies.surface = { width: 200, height: 400 }
+    spies.onLayout = null
     spies.renderers.length = 0
     spies.onCreated = null
     spies.camera.fov = 0
@@ -180,9 +208,8 @@ describe('UniverseCanvas (native) device lifecycle', () => {
 
   it('re-renders new children into the same root without touching the device', async () => {
     const view = render(<UniverseCanvas>{SCENE_A}</UniverseCanvas>)
-    await vi.waitFor(() => expect(spies.renderers).toHaveLength(1))
+    await vi.waitFor(() => expect(spies.renderScene).toHaveBeenCalledTimes(1))
     const device = spies.renderers[0]
-    expect(spies.renderScene).toHaveBeenCalledTimes(1)
 
     view.rerender(<UniverseCanvas>{SCENE_B}</UniverseCanvas>)
 
@@ -237,7 +264,7 @@ describe('UniverseCanvas (native) device lifecycle', () => {
 
   it('rebuilds the device only when the GPU backend switches', async () => {
     const view = render(<UniverseCanvas forceWebGL={false}>{SCENE_A}</UniverseCanvas>)
-    await vi.waitFor(() => expect(spies.renderers).toHaveLength(1))
+    await vi.waitFor(() => expect(spies.renderScene).toHaveBeenCalledTimes(1))
 
     view.rerender(<UniverseCanvas forceWebGL>{SCENE_A}</UniverseCanvas>)
     await vi.waitFor(() => expect(spies.renderers).toHaveLength(2))
@@ -247,6 +274,96 @@ describe('UniverseCanvas (native) device lifecycle', () => {
     expect(spies.dispose).toHaveBeenCalledTimes(1)
     expect(spies.createRoot).toHaveBeenCalledTimes(2)
     expect(spies.renderers[1]).not.toBe(spies.renderers[0])
+    await vi.waitFor(() =>
+      expect(spies.renderScene.mock.calls).toEqual([
+        [0, SCENE_A],
+        [1, SCENE_A],
+      ]),
+    )
+  })
+
+  it('publishes the latest committed children only to a ready root, even if a retired init resolves late', async () => {
+    let finishOld!: () => void
+    let finishNew!: () => void
+    spies.init.mockImplementationOnce(
+      () =>
+        new Promise<void>((resolve) => {
+          finishOld = resolve
+        }),
+    )
+    spies.init.mockImplementationOnce(
+      () =>
+        new Promise<void>((resolve) => {
+          finishNew = resolve
+        }),
+    )
+    const view = render(<UniverseCanvas>{SCENE_A}</UniverseCanvas>)
+    view.rerender(<UniverseCanvas forceWebGL>{SCENE_A}</UniverseCanvas>)
+    view.rerender(<UniverseCanvas forceWebGL>{SCENE_B}</UniverseCanvas>)
+    await act(async () => finishNew())
+    await act(async () => finishOld())
+    expect(spies.renderScene.mock.calls).toEqual([[1, SCENE_B]])
+    expect(spies.dispose.mock.calls).toEqual([[spies.renderers[0]]])
+    view.unmount()
+    expect(spies.dispose.mock.calls).toEqual([[spies.renderers[0]], [spies.renderers[1]]])
+  })
+
+  it('applies the latest valid size on readiness and resizes the running root once per change', async () => {
+    const view = render(<UniverseCanvas active={false}>{SCENE_A}</UniverseCanvas>)
+    emitLayout(320, 640)
+    emitLayout(0, 0)
+    emitLayout(400, 200)
+    await completeR3FBringUp()
+    expect(spies.setSize.mock.calls).toEqual([[400, 200]])
+    expect(spies.setFrameloop).toHaveBeenLastCalledWith('never')
+    emitLayout(400, 200)
+    emitLayout(400, 0)
+    emitLayout(200, 400)
+    expect(spies.setSize.mock.calls).toEqual([
+      [400, 200],
+      [200, 400],
+    ])
+    expect(spies.createRoot).toHaveBeenCalledTimes(1)
+    expect(spies.renderers).toHaveLength(1)
+    expect(spies.dispose).not.toHaveBeenCalled()
+    view.unmount()
+  })
+
+  it('does not start a retired zero-sized surface after an old layout arrives', () => {
+    spies.surface = { width: 0, height: 0 }
+    const view = render(<UniverseCanvas>{SCENE_A}</UniverseCanvas>)
+    view.unmount()
+    emitLayout(400, 200)
+    expect(spies.configure).not.toHaveBeenCalled()
+    expect(spies.renderScene).not.toHaveBeenCalled()
+    expect(spies.dispose).not.toHaveBeenCalled()
+    expect(spies.unmountComponentAtNode).toHaveBeenCalledOnce()
+  })
+
+  it('waits for positive native dimensions when the mounted surface starts at zero', async () => {
+    spies.surface = { width: 0, height: 0 }
+    const view = render(<UniverseCanvas>{SCENE_A}</UniverseCanvas>)
+    emitLayout(0, 0)
+    expect(spies.configure).not.toHaveBeenCalled()
+    view.rerender(
+      <UniverseCanvas dpr={1.5} cameraPosition={[10, 20, 30]}>
+        {SCENE_B}
+      </UniverseCanvas>,
+    )
+    emitLayout(320, 640)
+    await completeR3FBringUp()
+    expect(spies.configure.mock.calls[0][0].size).toEqual({
+      width: 320,
+      height: 640,
+      top: 0,
+      left: 0,
+    })
+    expect(spies.configure.mock.calls[0][0].dpr).toBe(1.5)
+    expect(spies.configure.mock.calls[0][0].camera.position).toEqual([10, 20, 30])
+    expect(spies.renderScene.mock.calls).toEqual([[0, SCENE_B]])
+    expect(spies.setSize).not.toHaveBeenCalled()
+    view.unmount()
+    expect(spies.dispose).toHaveBeenCalledTimes(1)
   })
 
   it('pauses the frame loop while the app is backgrounded and resumes on foreground', async () => {

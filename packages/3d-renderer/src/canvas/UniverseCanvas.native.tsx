@@ -1,7 +1,7 @@
 import type { ReconcilerRoot, RootState } from '@react-three/fiber'
 import { createRoot, events, extend, unmountComponentAtNode } from '@react-three/fiber'
-import { useEffect, useRef, useState } from 'react'
-import { AppState, PixelRatio, type AppStateStatus } from 'react-native'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { AppState, PixelRatio, type AppStateStatus, type LayoutChangeEvent } from 'react-native'
 import { Canvas, type CanvasRef } from 'react-native-webgpu'
 import * as THREE from 'three/webgpu'
 
@@ -56,6 +56,8 @@ type LiveConfig = Pick<
   'dpr' | 'fov' | 'far' | 'cameraPosition' | 'clearColor' | 'toneMapping' | 'exposure'
 >
 
+type SurfaceSize = Pick<RootState['size'], 'width' | 'height'>
+
 /**
  * The native renderer host, hosting the SAME shared R3F scene as the web
  * `UniverseCanvas.tsx`. R3F's web `<Canvas>` can't run on React Native — it needs a DOM
@@ -95,10 +97,26 @@ export function UniverseCanvas({
 }: UniverseCanvasProps) {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const root = useRef<ReconcilerRoot<any> | null>(null)
+  const currentChildren = useRef(children)
+  const layout = useRef<SurfaceSize | null>(null)
+  const startOnLayout = useRef<((size: SurfaceSize) => void) | null>(null)
   const [initError, setInitError] = useState<unknown>(null)
   const canvasRef = useRef<CanvasRef>(null)
   const renderer = useRef<THREE.WebGPURenderer | null>(null)
   const r3fState = useRef<RootState | null>(null)
+  const onLayout = useCallback(({ nativeEvent }: LayoutChangeEvent) => {
+    const { width, height } = nativeEvent.layout
+    if (!(width > 0 && height > 0)) return
+    if (layout.current?.width === width && layout.current.height === height) return
+    layout.current = { width, height }
+    if (startOnLayout.current) {
+      const start = startOnLayout.current
+      startOnLayout.current = null
+      start(layout.current)
+    } else {
+      r3fState.current?.setSize(width, height)
+    }
+  }, [])
   // Read by `onCreated` and the AppState subscription, which outlive the render that set it.
   const activeRef = useRef(active)
   activeRef.current = active
@@ -160,18 +178,9 @@ export function UniverseCanvas({
       ownedRenderer.dispose()
     }
     const canvas = context.canvas
-    const initial = live.current
     const reconciler = createRoot(canvas)
-    root.current = reconciler
-    const configuration = reconciler.configure({
-      // No measurement on native: the shim reports the surface's own bounds, and R3F multiplies
-      // this logical size by the dpr below to size the drawing buffer.
-      size: { top: 0, left: 0, width: canvas.clientWidth, height: canvas.clientHeight },
-      dpr: resolvePixelRatio(initial.dpr),
+    const options: Parameters<typeof reconciler.configure>[0] = {
       events,
-      // The entry pose is read once at device bring-up (like fov/far's initial read): it is where
-      // the camera ENTERS, and every later move belongs to the rig/controls, not to a prop.
-      camera: { fov: initial.fov, far: initial.far, position: [...initial.cameraPosition] },
       // Async gl factory: R3F awaits it before starting the render loop, so the WebGPU
       // backend is initialized before the first render() (a bare renderer would throw
       // "render() called before the backend is initialized").
@@ -187,9 +196,10 @@ export function UniverseCanvas({
           // afford paying for it twice.
           antialias: false,
         })
-        gpuRenderer.setClearColor(initial.clearColor, 1)
-        gpuRenderer.toneMapping = resolveToneMapping(initial.toneMapping)
-        gpuRenderer.toneMappingExposure = initial.exposure
+        const { clearColor, toneMapping, exposure } = live.current
+        gpuRenderer.setClearColor(clearColor, 1)
+        gpuRenderer.toneMapping = resolveToneMapping(toneMapping)
+        gpuRenderer.toneMappingExposure = exposure
         renderer.current = gpuRenderer
         ownedRenderer = gpuRenderer
         try {
@@ -221,20 +231,47 @@ export function UniverseCanvas({
       onCreated: (state) => {
         if (cancelled) return
         r3fState.current = state
+        const latest = layout.current
+        if (latest && (latest.width !== state.size.width || latest.height !== state.size.height)) {
+          state.setSize(latest.width, latest.height)
+        }
         applyLiveConfig.current()
         // A device brought up while the app is already backgrounded (or the host inactive) must not
         // start rendering; the subscription below only sees CHANGES, so the initial state is read here.
         state.setFrameloop(frameloopFor(AppState.currentState, activeRef.current))
       },
-    })
+    }
 
-    void configuration.catch((error: unknown) => {
-      if (initialized) disposeOwned()
-      if (!cancelled) setInitError(error)
-    })
+    const start = (size: SurfaceSize) => {
+      layout.current = size
+      const { dpr, fov, far, cameraPosition } = live.current
+      void reconciler
+        .configure({
+          ...options,
+          dpr: resolvePixelRatio(dpr),
+          size: { top: 0, left: 0, ...size },
+          // Take the latest entry pose at bring-up. Subsequent moves belong to the camera rig.
+          camera: { fov, far, position: [...cameraPosition] },
+        })
+        .then(() => {
+          if (cancelled) return
+          root.current = reconciler
+          reconciler.render(currentChildren.current)
+        })
+        .catch((error: unknown) => {
+          if (initialized) disposeOwned()
+          if (!cancelled) setInitError(error)
+        })
+    }
+    // On first mount the native shim normally already knows its logical size. A hidden surface
+    // can still be zero-sized. Its first positive layout starts this same root and context.
+    const size = layout.current ?? { width: canvas.clientWidth, height: canvas.clientHeight }
+    if (size.width > 0 && size.height > 0) start(size)
+    else startOnLayout.current = start
 
     return () => {
       cancelled = true
+      if (startOnLayout.current === start) startOnLayout.current = null
       unmountComponentAtNode(canvas)
       root.current = null
       r3fState.current = null
@@ -249,6 +286,7 @@ export function UniverseCanvas({
   }, [forceWebGL])
 
   useEffect(() => {
+    currentChildren.current = children
     root.current?.render(children)
   }, [children])
 
@@ -272,7 +310,7 @@ export function UniverseCanvas({
   }, [active])
 
   if (initError) throw initError
-  return <Canvas ref={canvasRef} style={styles.fill} />
+  return <Canvas ref={canvasRef} style={styles.fill} onLayout={onLayout} />
 }
 
 // Inline to avoid importing react-native's StyleSheet type surface into this thin host.
