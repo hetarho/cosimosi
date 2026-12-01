@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "snapshotAt": "2026-12-01T16:42:00.057Z",
-  "sourceCommit": "fad7c9a6fc741266b75c1cc1f49fa68976f0b9f0",
+  "snapshotAt": "2026-12-01T16:44:53.551Z",
+  "sourceCommit": "358c9be865378c46ef45f6e81b8965d512cb9cf2",
   "group": {
     "id": "skyart",
     "branch": "gusta-session-self-improve-skyart-5e69d6a9",
@@ -35,20 +35,14 @@
   },
   "summary": {
     "total": 16,
-    "completed": 8,
-    "remaining": 8,
+    "completed": 9,
+    "remaining": 7,
     "running": 2,
-    "review": 1,
+    "review": 0,
     "blocked": 0,
     "unassigned": 5
   },
   "tasks": [
-    {
-      "id": "T269",
-      "title": "Differentiate the auroral curtain and iridescent film",
-      "dep": [],
-      "status": "reviewing"
-    },
     {
       "id": "T271",
       "title": "Give the Milky Way a divided star stream and the spiral fields tapering arms",
@@ -312,6 +306,8 @@
       "submittedBase": "e056641b75d5b02a9ef3a0c00bedc07aa4f71955",
       "submissionId": "c5c024f5-f38c-4172-af0e-1b93a7accd30",
       "submittedAt": "2026-12-01T16:37:21.591Z",
+      "integratedCommit": "358c9be865378c46ef45f6e81b8965d512cb9cf2",
+      "integratedAt": "2026-12-01T16:43:35.058Z",
       "risk": null,
       "review": {
         "id": "f6beb34b-6372-4e7d-af6d-2e373a6c5770",
@@ -374,6 +370,13 @@
           "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
           "startedAt": "2026-12-01T16:33:45.065Z",
           "finishedAt": "2026-12-01T16:37:21.172Z"
+        }
+      ],
+      "integrationVerification": [
+        {
+          "command": "pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected",
+          "startedAt": "2026-12-01T16:42:10.829Z",
+          "finishedAt": "2026-12-01T16:43:34.711Z"
         }
       ]
     },
@@ -460,7 +463,7 @@
       "contributors": [
         "sky"
       ],
-      "status": "reviewing",
+      "status": "integrated",
       "reason": null,
       "createdAt": "2026-12-01T15:56:31.813Z",
       "startCommit": "2db31d412d0b9caebe1ef4f961b89590b7cfb6b4",
@@ -472,11 +475,15 @@
       "review": {
         "id": "feb8e493-4918-4463-affa-68a0a8ff6456",
         "owner": "gallery",
-        "status": "reviewing",
+        "status": "approved",
+        "verdict": "approved",
+        "summary": "T269 retains two wrap-safe aurora curtains and eight iterations of coherent optical film. Fixed 1/5/13-stop views, both empty returns, palette, late-clock and repeat eight-second frames verified. The low-frequency varyings preserve the fragment composition; narrow film crests displace locally as documented. Both measured E scene shaders agree with the final sources modulo whitespace and beat both paired controls at the fixed five-mood Metal scene. Three-dot diff is confined to the two materials and result.",
+        "findings": [],
         "commit": "1e7bc96dc6f3d59aa04ad405a63a7a538b97f212",
         "baseCommit": "fad7c9a6fc741266b75c1cc1f49fa68976f0b9f0",
         "submissionId": "f606619f-604e-48b4-a224-2ac0433f9e2f",
-        "createdAt": "2026-12-01T16:41:16.609Z"
+        "createdAt": "2026-12-01T16:41:16.609Z",
+        "finishedAt": "2026-12-01T16:44:34.638Z"
       },
       "steps": [
         {
@@ -2803,6 +2810,87 @@
         "T278",
         "T279"
       ],
+      "previousStatus": "approved",
+      "status": "integrating",
+      "changes": {
+        "status": "integrating"
+      }
+    },
+    {
+      "sequence": 105,
+      "at": "2026-12-01T16:43:34.841Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "9fe19787-2a42-4637-89ad-8a707d04225b",
+      "taskId": "T279",
+      "tasks": [
+        "T278",
+        "T279"
+      ],
+      "previousStatus": "integrating",
+      "status": "integrating",
+      "changes": {
+        "integrationVerification": [
+          {
+            "command": "pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected",
+            "startedAt": "2026-12-01T16:42:10.829Z",
+            "finishedAt": "2026-12-01T16:43:34.711Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 106,
+      "at": "2026-12-01T16:43:35.058Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "9fe19787-2a42-4637-89ad-8a707d04225b",
+      "taskId": "T279",
+      "tasks": [
+        "T278",
+        "T279"
+      ],
+      "previousStatus": "integrating",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "integratedCommit": "358c9be865378c46ef45f6e81b8965d512cb9cf2",
+        "integratedAt": "2026-12-01T16:43:35.058Z"
+      }
+    },
+    {
+      "sequence": 107,
+      "at": "2026-12-01T16:44:34.638Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "d83c83f8-5688-4caa-af9b-ca7e1ed140cc",
+      "taskId": "T269",
+      "previousStatus": "reviewing",
+      "status": "approved",
+      "changes": {
+        "status": "approved",
+        "review": {
+          "id": "feb8e493-4918-4463-affa-68a0a8ff6456",
+          "owner": "gallery",
+          "status": "approved",
+          "verdict": "approved",
+          "summary": "T269 retains two wrap-safe aurora curtains and eight iterations of coherent optical film. Fixed 1/5/13-stop views, both empty returns, palette, late-clock and repeat eight-second frames verified. The low-frequency varyings preserve the fragment composition; narrow film crests displace locally as documented. Both measured E scene shaders agree with the final sources modulo whitespace and beat both paired controls at the fixed five-mood Metal scene. Three-dot diff is confined to the two materials and result.",
+          "findings": [],
+          "commit": "1e7bc96dc6f3d59aa04ad405a63a7a538b97f212",
+          "baseCommit": "fad7c9a6fc741266b75c1cc1f49fa68976f0b9f0",
+          "submissionId": "f606619f-604e-48b4-a224-2ac0433f9e2f",
+          "createdAt": "2026-12-01T16:41:16.609Z",
+          "finishedAt": "2026-12-01T16:44:34.638Z"
+        }
+      }
+    },
+    {
+      "sequence": 108,
+      "at": "2026-12-01T16:44:52.468Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "d83c83f8-5688-4caa-af9b-ca7e1ed140cc",
+      "taskId": "T269",
       "previousStatus": "approved",
       "status": "integrating",
       "changes": {
