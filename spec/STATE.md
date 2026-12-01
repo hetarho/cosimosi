@@ -78,7 +78,6 @@
 | id | title | ssot | dep | st |
 | ---- | ---------------------------------------------------- | -------- | ------------------- | --------------------- |
 | T222 | LLM calls go through one OpenRouter adapter behind an evidence gate | AI ADMIN ERR | T221 | blocked@261103 |
-| T290 | Keep the scene and viewport current on the native renderer root | ARCH | - | todo |
 | T291 | Give instanced bodies and filament ribbons explicit resource ownership | ARCH | - | todo |
 | T292 | Separate active filament edges from their geometry buffer capacity | ARCH | T291 | todo |
 | T293 | Add a repeatable local WebGPU and WebGL2 shader compilation check | ARCH | T288 | todo |
@@ -90,7 +89,7 @@
 | id | workers | total | done | remaining | running | review | blocked | updated | history |
 |---|---|---|---|---|---|---|---|---|---|
 | local8h | 2 | 43 | 43 | 0 | 0 | 0 | 0 | 2026-11-08T22:06:48.859Z | [history](work/local8h.json) |
-| skyart | 2 | 25 | 21 | 4 | 2 | 0 | 0 | 2026-12-01T18:55:46.243Z | [history](work/skyart.json) |
+| skyart | 2 | 28 | 22 | 6 | 2 | 0 | 0 | 2026-12-01T19:11:30.509Z | [history](work/skyart.json) |
 
 ## next
 - inspect work board for remaining tasks
