@@ -20,6 +20,8 @@
 // scale channel. Sampling a noise field off `positionLocal` would anchor the surface to the sky
 // instead of the star, and turning `positionLocal` would move the star rather than rotate it.
 import {
+  cameraPosition,
+  cross,
   dot,
   float,
   mix,
@@ -28,8 +30,11 @@ import {
   normalize,
   positionGeometry,
   positionLocal,
+  positionWorld,
   sin,
   time,
+  varying,
+  vec2,
   vec3,
 } from 'three/tsl'
 import * as THREE from 'three/webgpu'
@@ -199,52 +204,123 @@ function icosphere(segments: number): THREE.BufferGeometry {
 
 // ── the looks ────────────────────────────────────────────────────────────────────────────────
 
-// Cut facet: 20 flat faces, one tone each. The hardest-edged look in the set — the emotion reads as
-// a stone that was cut rather than a body that grew, and the lit crowns flare toward white so the
-// silhouette holds its corners through the bloom.
+// One tangent per actual polygon. Its length maps the distance from the face centre to an edge
+// to one. The three triangles making up a dodecahedron's pentagon all receive the same tangent.
+const CUT_AXIS = 'aCutFaceAxis'
+
+function cutGeometry(sides: 3 | 5) {
+  const geometry =
+    sides === 3 ? new THREE.IcosahedronGeometry(1, 0) : new THREE.DodecahedronGeometry(1, 0)
+  const positions = geometry.getAttribute('position')
+  const normals = geometry.getAttribute('normal')
+  const axes = new Float32Array(positions.count * 3)
+  const normal = new THREE.Vector3()
+  const axis = new THREE.Vector3()
+  const faceVertices = (sides - 2) * 3
+  for (let start = 0; start < positions.count; start += faceVertices) {
+    normal.fromBufferAttribute(normals, start)
+    axis.fromBufferAttribute(positions, start).projectOnPlane(normal)
+    axis.multiplyScalar(1 / (axis.lengthSq() * Math.cos(Math.PI / sides)))
+    for (let vertex = start; vertex < start + faceVertices; vertex++) {
+      axis.toArray(axes, vertex * 3)
+    }
+  }
+  geometry.setAttribute(CUT_AXIS, new THREE.BufferAttribute(axes, 3))
+  return geometry
+}
+
+/** Which true edge is closest, and how that edge faces the light as the stone turns. Coordinates
+ *  and light vectors interpolate across a whole face; only choosing the side happens per pixel. */
+function cutFace(sides: 3 | 5, seed: InstanceInputs['seed'], animate: boolean, life: unknown) {
+  const axis = attributeVec3Node(CUT_AXIS)
+  const side = cross(axis, normalGeometry)
+  const point = varying(vec2(dot(positionGeometry, side), dot(positionGeometry, axis)))
+  const speed = asFloatNode(life).mul(RIGID_TURN_SPEED)
+  const normal = seededTurn(normalGeometry, seed, animate, speed)
+  const up = seededTurn(normalize(axis), seed, animate, speed)
+  const right = cross(up, normal)
+  const light = varying(vec3(dot(right, KEY_LIGHT), dot(up, KEY_LIGHT), dot(normal, KEY_LIGHT)))
+  const half = normalize(KEY_LIGHT.add(normalize(cameraPosition.sub(positionWorld))))
+  const polish = varying(vec3(dot(right, half), dot(up, half), dot(normal, half)))
+  let radius = point.y.negate()
+  let edgeLight = light.y.negate()
+  let edgePolish = polish.y.negate()
+  // One edge faces down; the others occur in mirrored pairs about the vertex at the top.
+  for (let i = 0; i < (sides - 1) / 2; i++) {
+    const angle = ((2 * i + 1) * Math.PI) / sides
+    const dx = Math.sin(angle)
+    const dy = Math.cos(angle)
+    const distance = point.x.abs().mul(dx).add(point.y.mul(dy))
+    const signedX = point.x.sign().mul(dx)
+    const nearest = distance.greaterThan(radius)
+    edgeLight = nearest.select(light.x.mul(signedX).add(light.y.mul(dy)), edgeLight)
+    edgePolish = nearest.select(polish.x.mul(signedX).add(polish.y.mul(dy)), edgePolish)
+    radius = radius.max(distance)
+  }
+  return { point, radius, light, polish, edgeLight, edgePolish }
+}
+
+// A triangular table surrounded by three sloping crown cuts. Only the shoulder turned toward the
+// light catches the fine reflection at its junction with the table.
 function buildFacetBody(animate: boolean): THREE.Mesh {
   const { seed, tint, brightness, scale } = instanceInputs()
   const life = starLife(brightness)
   const material = new THREE.MeshBasicNodeMaterial()
   material.positionNode = turnedInto(seed, scale, animate, life)
-  const shade = keyShade(
-    seededTurn(normalGeometry, seed, animate, asFloatNode(life).mul(RIGID_TURN_SPEED)),
-    0.14,
-    1.9,
-  )
-  // The key light has to SHAPE the stone, which means the unlit faces must actually go dark. A
-  // 0.72 constant lift put the darkest face at 76% of the brightest — a 1.3:1 spread across twenty
-  // faces, which reads as one saturated tone rather than a cut solid, and holds the whole silhouette
-  // at near-full chroma (the "one flat colour" complaint). Trading most of that lift for gain widens
-  // the spread to roughly 4:1: faces separate, the away side drops into shadow the surrounding colour
-  // field can be seen through, and only the crowns turned toward the light carry full emotion colour.
-  const glow = shade.mul(float(1.1)).add(float(0.16)).mul(float(STAR_EMISSIVE_GAIN))
-  // Broader and stronger than a pinpoint specular: the near-white crest is the one cue that reads as
-  // a SURFACE (rather than a silhouette) once bloom has softened the corners, so it needs enough
-  // width to survive the pass.
-  const flare = shade.pow(float(6)).mul(float(0.34))
-  material.colorNode = tint.mul(glow).add(HIGHLIGHT.mul(flare)).mul(brightness)
-  return new THREE.Mesh(new THREE.IcosahedronGeometry(1, 0), material)
+  const { point, radius, light, polish, edgeLight, edgePolish } = cutFace(3, seed, animate, life)
+  const cut = radius.add(point.x.mul(0.14)).sub(point.y.mul(0.09))
+  const tableEdge = light.z.mul(0.08).add(0.76)
+  const pixel = cut.fwidth().clamp(0.012, 0.25)
+  const crown = cut.smoothstep(tableEdge.sub(pixel), tableEdge.add(pixel))
+  const shoulder = light.z.mul(0.79).add(edgeLight.mul(0.61))
+  const shade = mix(light.z, shoulder, crown).mul(0.5).add(0.5).clamp(0, 1)
+  // A little of the opposite pavilion shows through the table. It rolls with the viewing angle
+  // and stays the colour of the stone, including on faces that catch no direct glint.
+  const pavilion = dot(point, polish.xy).mul(1.4).add(polish.z.mul(0.42)).smoothstep(-0.09, 0.17)
+  const transmission = mix(pavilion.mul(0.18).add(0.86), float(1), crown)
+  const glow = shade.pow(1.8).mul(1.06).add(0.22).mul(STAR_EMISSIVE_GAIN).mul(transmission)
+  const hairline = cut.sub(tableEdge).abs().smoothstep(0.012, pixel.add(0.022)).oneMinus()
+  const bevelPolish = polish.z.mul(0.79).add(edgePolish.mul(0.61))
+  const reflection = bevelPolish
+    .clamp(0, 1)
+    .pow(22)
+    .mul(crown)
+    .mul(0.41)
+    .add(bevelPolish.smoothstep(0.75, 0.98).mul(hairline).mul(0.56))
+    .add(polish.z.clamp(0, 1).pow(18).mul(0.14))
+  material.colorNode = tint
+    .mul(glow)
+    .add(mix(tint, HIGHLIGHT, 0.58).mul(reflection))
+    .mul(brightness)
+  return new THREE.Mesh(cutGeometry(3), material)
 }
 
-// Prism: twelve pentagonal faces under a thin-film sheen — the hue slides per face while the mood
-// stays the dominant half of the mix, so the star is unmistakably its emotion and still catches
-// light like a jewel.
+// A pentagonal terrace carries two reflections through a thin film. The slanted sweep breaks
+// the reflections on the unlit side and leaves pools of clear emotion colour between them.
 function buildPrismBody(animate: boolean): THREE.Mesh {
   const { seed, tint, brightness, scale } = instanceInputs()
   const life = starLife(brightness)
   const material = new THREE.MeshBasicNodeMaterial()
   material.positionNode = turnedInto(seed, scale, animate, life)
-  const normal = seededTurn(normalGeometry, seed, animate, asFloatNode(life).mul(RIGID_TURN_SPEED))
-  const shade = keyShade(normal, 0.18, 1.4)
-  const phase = asFloatNode(dot(asVec3Node(normal), KEY_LIGHT))
-    .mul(float(3.1))
-    .add(seed.mul(TAU))
-  const film = iridescent(phase, { baseHue: 0.58, range: 0.34, sat: 0.72, val: 0.85 })
-  material.colorNode = mix(tint, film, float(0.2))
-    .mul(shade.mul(float(1.8)))
-    .mul(brightness)
-  return new THREE.Mesh(new THREE.DodecahedronGeometry(1, 0), material)
+  const { point, radius, light, polish } = cutFace(5, seed, animate, life)
+  const along = point.x.mul(0.88).add(point.y.mul(0.48))
+  const depth = point.y
+    .mul(0.88)
+    .sub(point.x.mul(0.48))
+    .add(radius.mul(0.12))
+    .add(polish.x.mul(0.4))
+  const pixel = depth.fwidth().clamp(0.012, 0.18)
+  const broad = depth.sub(0.18).abs().smoothstep(0.016, pixel.add(0.19)).oneMinus()
+  const fine = depth.sub(0.42).abs().smoothstep(0.012, pixel.add(0.046)).oneMinus()
+  const taper = along.smoothstep(-1.04, 0.09).mul(along.smoothstep(0.66, 1.18).oneMinus())
+  const lamellae = broad.mul(0.9).add(fine).mul(taper).mul(polish.z.smoothstep(-0.09, 0.86))
+  const phase = depth.mul(8.4).add(light.z.mul(2)).add(seed.mul(TAU))
+  const film = iridescent(phase, { baseHue: 0.53, range: 0.27, sat: 0.55, val: 0.94 })
+  const shade = light.z.mul(0.5).add(0.5).pow(1.6)
+  const body = tint.mul(shade.mul(0.99).add(0.23))
+  const reflection = mix(tint, film, 0.53).mul(lamellae).mul(shade.mul(0.86).add(0.35))
+  material.colorNode = body.add(reflection).mul(brightness)
+  return new THREE.Mesh(cutGeometry(5), material)
 }
 
 // Geode: a cracked crystal shell. Worley cells pull their interiors in and leave the boundaries

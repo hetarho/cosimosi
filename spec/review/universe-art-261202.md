@@ -19,6 +19,7 @@ The owner requested a five-hour local art pass on the existing universe concepts
 - F12 [o] P3 `ferrofluid-sky.ts:43–59`: Three views show a cloud with faint outlines. →T281
 - F13 [o] P3 `floating-lines-sky.ts:31–43,53–68 and sky-domain.ts:56–62`: The common near-vertical tangent turns most bundles into a screen of parallel poles. →T282
 - F14 [o] P3 `plasma-wave-sky.ts:60–75`: The lone coil can leave the opening almost empty and many coils add their broad halos to a pale wash. →T283
+- F15 [o] P2 `spec/work/skyart.json`: the generated work snapshot fails the repository Prettier gate on a clean integration commit. New arrays written by GUSTA use its own JSON serialization. →T284
 
 ## notes
 - Direct gusta-self-improve delegation on 261202. The coordinator checked the cited source at 5480ab4d after read-only proposals from sky, objects and gallery. The observe log was empty. No new domain rule is required.
@@ -29,3 +30,4 @@ The owner requested a five-hour local art pass on the existing universe concepts
 - The gallery scout captured the twelve default-angle skies on the 5480ab4d renderer, using Chrome on Apple Metal. Based on those frames and their source, adopt F6–F8 within the same overall time budget. Each is limited to a named shader, with identical palette and camera checks and an independent review.
 - The gallery scout reproduced the Empty selection defect on the physical Metal adapter. The empty and broken Milky Way frames match byte-for-byte; direct selection produces a populated image. Adopt F9 to enable the ornament to be seen, F10 for the neutral default motes, and F11 for the orb. Preserve the VIS-43 primitive and the VIS-31 memory channels; the small real-render scenes are the visual measurement.
 - At one, five and thirteen moods with front and oblique views, adopt F12–F14. Keep the print grain of Grainstorm, dye marbling of Liquid Ether and dotted rings of Pixel Blast: all three read distinctly at those angles. The remaining body registries retain their existing character.
+- The poster worker reproduced F15 on 2db31d41 and the coordinator confirmed it on the clean 35acd878 descendant. Follow the established treatment of generator-owned outputs. Validate snapshot JSON remains readable, all source formatting stays checked and the producer can write a fresh snapshot without breaking a subsequent task.

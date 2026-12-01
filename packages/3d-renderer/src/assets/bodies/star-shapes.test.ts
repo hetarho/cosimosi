@@ -54,6 +54,43 @@ describe('star shape catalogue', () => {
     }
   })
 
+  it.each([
+    ['facet', 3, 20],
+    ['prism', 5, 12],
+  ] as const)('gives every true face of %s one continuous cut plane', (key, sides, faces) => {
+    const mesh = createStarShapeBodySource(key).resolve({ kind: 'shader', id: key }) as THREE.Mesh
+    const positions = mesh.geometry.getAttribute('position')
+    const normals = mesh.geometry.getAttribute('normal')
+    const axes = mesh.geometry.getAttribute('aCutFaceAxis')
+    const faceAxes = new Map<string, THREE.Vector3>()
+    expect(positions.count).toBe(faces * (sides - 2) * 3)
+    for (let vertex = 0; vertex < positions.count; vertex++) {
+      const normal = new THREE.Vector3().fromBufferAttribute(normals, vertex)
+      const up = new THREE.Vector3().fromBufferAttribute(axes, vertex)
+      const plane = normal
+        .toArray()
+        .map((n) => Math.round(n * 1e5))
+        .join('/')
+      const existing = faceAxes.get(plane)
+      if (existing) expect(up.distanceTo(existing)).toBeLessThan(1e-6)
+      else faceAxes.set(plane, up)
+      // A true corner lies on two perimeter edges in the shader's plane, regardless of which
+      // triangles reference it. Using each triangle's own chart would cut diagonals into a prism.
+      const corner = new THREE.Vector3().fromBufferAttribute(positions, vertex)
+      const x = corner.dot(new THREE.Vector3().crossVectors(up, normal))
+      const y = corner.dot(up)
+      const edges = Array.from({ length: sides }, (_, i) => {
+        const angle = ((i * 2 + 1) * Math.PI) / sides
+        return x * Math.sin(angle) + y * Math.cos(angle)
+      }).sort((a, b) => b - a)
+      expect(edges[0]).toBeCloseTo(1, 5)
+      expect(edges[1]).toBeCloseTo(1, 5)
+    }
+    expect(faceAxes.size).toBe(faces)
+    mesh.geometry.dispose()
+    ;(mesh.material as THREE.Material).dispose()
+  })
+
   it('builds every look in animated and reduced-motion modes', () => {
     for (const shape of STAR_SHAPES) {
       const still = createStarShapeBodySource(shape.key, { animate: false }).resolve({
