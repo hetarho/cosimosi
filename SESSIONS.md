@@ -86,6 +86,7 @@
 - 261103 parked T198: both stacks' production `.env` need `DATABASE_URL=…?default_query_exec_mode=cache_describe` (session pooler 5432, DEPLOY.md §3) — an operator change on the VPS outside the repository
 
 ## log
+- 261201 gusta-create-task review/universe-art-261202 and existing landing F18 start
 - 261201 gusta-update-ssot ARCH start
 - 261109 local13 complete: T250–T267 integrated, final gate 4a1789fd passes; source published once to main per cfg push
 - 261108 T267 integrated
@@ -105,4 +106,3 @@
 - 261108 T251 T252 T253 integrated
 - 261109 local13 lane landing-scene (T256 T258) reviewed 4dc258d3 and integrated bc281117; T259 reviewed 1701a333 and integrated 2e1d2e54; create-task F34 → T260
 - 261108 T256 T258 integrated
-- 261108 T259 integrated
