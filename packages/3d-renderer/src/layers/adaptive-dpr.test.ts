@@ -113,6 +113,76 @@ describe('adaptive dpr walk', () => {
     expect(steps).toEqual([1.75, 1.5, 1.25, ADAPTIVE_DPR_FLOOR])
   })
 
+  it('recovers after the web or native host clamps its early fast windows', () => {
+    const sampler = createAdaptiveDprSampler()
+    const applied = [1.5]
+    let ratio = 1.5
+    for (const [hz, frames] of [
+      [60, 200],
+      [30, 55],
+      [60, 240],
+    ]) {
+      for (let i = 0; i < frames; i++) {
+        const next = sampleAdaptiveDpr(sampler, 1 / hz, ratio, THRESHOLDS)
+        if (next !== null) {
+          const clamped = Math.min(next, 1.5)
+          if (clamped !== ratio) applied.push(clamped)
+          ratio = clamped
+        }
+      }
+    }
+    expect(applied).toEqual([1.5, 1.25, 1.5])
+    expect(sampler.flipflops).toBe(1)
+    expect(sampler.settled).toBe(false)
+  })
+
+  it('waits for delayed and partially applied steps across windows and a pause', () => {
+    const sampler = createAdaptiveDprSampler()
+    const thresholds = { ...THRESHOLDS, windowSeconds: 0.125 }
+    const frame = (fps: number, ratio: number) =>
+      sampleAdaptiveDpr(sampler, 1 / fps, ratio, thresholds)
+    const runWindow = (fps: number, ratio: number) =>
+      Array.from({ length: fps / 8 }, () => frame(fps, ratio)).at(-1)
+
+    expect(runWindow(64, 1.25)).toBe(1.5)
+    expect(runWindow(64, 1.25)).toBe(1.5)
+    expect(sampler.lastDirection).toBe(0)
+    sampleAdaptiveDpr(sampler, 3, 1.25, thresholds)
+    expect(frame(64, 1.4)).toBeNull()
+    expect(sampler.lastDirection).toBe(1)
+    sampleAdaptiveDpr(sampler, 3, 1.4, thresholds)
+    expect(runWindow(32, 1.4)).toBe(1.15)
+    expect(runWindow(32, 1.4)).toBe(1.15)
+    expect(sampler.flipflops).toBe(0)
+    frame(48, 1.3)
+    expect(sampler.lastDirection).toBe(-1)
+    expect(sampler.flipflops).toBe(1)
+    expect(createAdaptiveDprSampler().lastDirection).toBe(0)
+  })
+
+  it('keeps trying the final descent until the host applies it', () => {
+    const sampler = createAdaptiveDprSampler()
+    const thresholds = { ...THRESHOLDS, windowSeconds: 0.125, maxFlipflops: 1 }
+    for (let i = 0; i < 8; i++) sampleAdaptiveDpr(sampler, 1 / 64, 1.25, thresholds)
+    for (let i = 0; i < 8; i++) sampleAdaptiveDpr(sampler, 1 / 32, 1.5, thresholds)
+    expect(sampler.lastDirection).toBe(1)
+    expect(sampler.flipflops).toBe(0)
+    expect(sampler.settled).toBe(false)
+    sampleAdaptiveDpr(sampler, 1 / 32, 1.25, thresholds)
+    expect(sampler.lastDirection).toBe(-1)
+    expect(sampler.flipflops).toBe(1)
+    expect(sampler.settled).toBe(true)
+  })
+
+  it.each([1.25, 2])('ignores an unrelated device ratio change to %s', (deviceRatio) => {
+    const sampler = createAdaptiveDprSampler()
+    const thresholds = { ...THRESHOLDS, windowSeconds: 0.125 }
+    for (let i = 0; i < 8; i++) sampleAdaptiveDpr(sampler, 1 / 64, 1.5, thresholds)
+    sampleAdaptiveDpr(sampler, 1 / 64, deviceRatio, thresholds)
+    expect(sampler.lastDirection).toBe(0)
+    expect(sampler.flipflops).toBe(0)
+  })
+
   it('ignores a resume gap instead of reading it as a one-frame window', () => {
     const sampler = createAdaptiveDprSampler()
     // A backgrounded app foregrounding reports one enormous delta. Averaged in it would read as

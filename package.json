@@ -119,6 +119,7 @@
     "test:mobile": "pnpm --filter @cosimosi/mobile test",
     "test:api": "node scripts/go-check.mjs test",
     "vet:api": "node scripts/go-check.mjs vet",
+    "check:sky-shaders": "node scripts/check-sky-shaders.mjs",
     "check:api": "node scripts/go-check.mjs",
     "check:gen": "node scripts/check-generated.mjs",
     "check:node": "node scripts/check-node-version.mjs",
