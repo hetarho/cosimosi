@@ -15,7 +15,7 @@
 ## ssot
 | id | rev | tasked | pending | [?] |
 | ------ | --- | ------ | ------- | --- |
-| ARCH | 7 | 6 | ARCH-3✎ ARCH-47✎ | 0 |
+| ARCH | 7 | 7 | - | 0 |
 | PROD | 2 | 2 | - | 0 |
 | INV | 1 | 1 | - | 0 |
 | SCI | 1 | 1 | - | 0 |
@@ -83,6 +83,7 @@
 | T271 | Give the Milky Way a divided star stream and the spiral fields tapering arms | ARCH | - | todo |
 | T272 | Give the gist halo a dissolving limb and its echo softened ripples | ARCH | - | todo |
 | T273 | Bring the frozen hero and share image into the same sky as first paint | ARCH | T268 | todo |
+| T274 | The task tier runs its conditional gates from the diff and the hook only formats | ARCH | - | todo |
 
 ## work
 | id | workers | total | done | remaining | running | review | blocked | updated | history |
@@ -90,5 +91,5 @@
 | local8h | 2 | 43 | 43 | 0 | 0 | 0 | 0 | 2026-11-08T22:06:48.859Z | [history](work/local8h.json) |
 
 ## next
-- gusta-create-task ARCH
+- gusta-implement-task T274
 - gusta-implement-task T268
