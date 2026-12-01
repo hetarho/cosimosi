@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useState } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three/webgpu'
 
@@ -129,8 +129,9 @@ export function FatLineLayer({
   useEffect(() => () => geometry.dispose(), [geometry])
 
   // Per-edge colors ride the geometry, uploaded whenever the color channel changes — not per
-  // frame (the read model / universe time changes rarely). All four verts of an edge share it.
-  useEffect(() => {
+  // frame (the read model / universe time changes rarely). Commit colours before the next draw
+  // can use its new edge count, even when that draw reuses the existing geometry.
+  useLayoutEffect(() => {
     const attribute = geometry.getAttribute(FILAMENT_VERTEX_COLOR) as THREE.BufferAttribute
     const target = attribute.array as Float32Array
     const edges = Math.min(capacity, Math.floor(colors.length / 3))

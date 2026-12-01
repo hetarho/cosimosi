@@ -1,5 +1,12 @@
-import { Component, useMemo, useState, type ReactNode } from 'react'
-import { act, createRoot, extend, type RootState, type RootStore } from '@react-three/fiber'
+import { Component, useLayoutEffect, useMemo, useState, type ReactNode } from 'react'
+import {
+  act,
+  createRoot,
+  extend,
+  useThree,
+  type RootState,
+  type RootStore,
+} from '@react-three/fiber'
 import * as THREE from 'three/webgpu'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
@@ -278,6 +285,16 @@ it.each(['ribbon', 'instanced'])(
   },
 )
 
+// R3F may draw between React's layout and passive effects.
+function ReadCommittedRibbon({ observe }: { observe: (mesh: THREE.Mesh) => void }) {
+  const scene = useThree((state) => state.scene)
+  useLayoutEffect(() => {
+    const mesh = scene.children.find((object) => object instanceof THREE.Mesh)
+    if (mesh) observe(mesh)
+  }, [scene, observe])
+  return null
+}
+
 async function ribbonCounts() {
   const view = await ribbonHarness()
   const source = { resolve: () => sourceTree().body }
@@ -286,18 +303,21 @@ async function ribbonCounts() {
   const widths = new Float32Array([0.25, 0.3, 0.15, 0.2, 0.1])
   return {
     ...view,
-    async edges(count: number, color: number) {
+    async edges(count: number, color: number, beforePaint?: (mesh: THREE.Mesh) => void) {
       const colors = new Float32Array(3 * count).fill(color)
       await view.renderChild(
-        <FatLineLayer
-          source={source}
-          bodyId="filament"
-          positions={positions}
-          endpointPairs={endpoints}
-          widths={widths}
-          colors={colors}
-          count={count}
-        />,
+        <>
+          <FatLineLayer
+            source={source}
+            bodyId="filament"
+            positions={positions}
+            endpointPairs={endpoints}
+            widths={widths}
+            colors={colors}
+            count={count}
+          />
+          {beforePaint && <ReadCommittedRibbon observe={beforePaint} />}
+        </>,
       )
       await view.frame()
       const mesh = view.mesh()!
@@ -345,6 +365,26 @@ it('keeps the zero-edge draw range empty when the first edge disappears and retu
     expect(first).toBe(empty)
     expect(await view.edges(0, 0)).toBe(first)
     expect(await view.edges(1, 0.75)).toBe(first)
+  } finally {
+    await view.dispose()
+  }
+})
+
+it.each([
+  [0, 1],
+  [1, 3],
+  [3, 4],
+  [4, 3],
+])('commits every ribbon colour before the first possible draw on %i→%i', async (before, count) => {
+  const view = await ribbonCounts()
+  try {
+    await view.edges(before, 0.25)
+    const firstColours: number[][] = []
+    await view.edges(count, 0.75, (mesh) => {
+      const tint = mesh.geometry.getAttribute(FILAMENT_VERTEX_COLOR)
+      firstColours.push(Array.from(tint.array.slice(0, count * 4 * 3)))
+    })
+    expect(firstColours).toEqual([Array<number>(count * 4 * 3).fill(0.75)])
   } finally {
     await view.dispose()
   }
