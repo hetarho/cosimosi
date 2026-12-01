@@ -56,6 +56,7 @@
     "lint:raw-strings:probe": "node scripts/lint-raw-strings.mjs --probe",
     "typecheck:affected": "node scripts/check-affected.mjs typecheck",
     "test:affected": "node scripts/check-affected.mjs test",
+    "gates:affected": "node scripts/check-affected.mjs gates",
     "typecheck": "pnpm typecheck:config && pnpm typecheck:color && pnpm typecheck:emotion && pnpm typecheck:memory-logic && pnpm typecheck:twinkle-logic && pnpm typecheck:twinkle && pnpm typecheck:memory && pnpm typecheck:force-sim && pnpm typecheck:universe && pnpm typecheck:universe-render && pnpm typecheck:3d-renderer && pnpm typecheck:api-client && pnpm typecheck:auth && pnpm typecheck:account && pnpm typecheck:client-cache && pnpm typecheck:errors && pnpm typecheck:observability && pnpm typecheck:state-machine && pnpm typecheck:store && pnpm typecheck:achievement && pnpm typecheck:demo && pnpm typecheck:sequence && pnpm typecheck:onboarding && pnpm typecheck:i18n && pnpm typecheck:ui && pnpm typecheck:web && pnpm typecheck:mobile && pnpm typecheck:blog",
     "typecheck:config": "pnpm --filter @cosimosi/config typecheck",
     "typecheck:color": "pnpm --filter @cosimosi/color typecheck",
