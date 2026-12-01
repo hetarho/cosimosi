@@ -90,6 +90,9 @@
 | T278 | Restore the selected sky field when leaving Empty | ARCH | - | todo |
 | T279 | Give the default distant pinpricks a luminous optical core | ARCH | T278 | todo |
 | T280 | Show a photosphere beneath the light of First Light | ARCH | - | todo |
+| T281 | Gather Ferrofluid into glossy magnetic crests | ARCH | - | todo |
+| T282 | Draw Floating Lines as coherent drifting contour bundles | ARCH | - | todo |
+| T283 | Give Plasma Wave luminous tube cores with a fading sheath | ARCH | - | todo |
 
 ## work
 | id | workers | total | done | remaining | running | review | blocked | updated | history |
