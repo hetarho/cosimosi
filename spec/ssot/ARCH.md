@@ -387,7 +387,7 @@
 - ARCH owns no `values.yaml` group
 
 ## chg
-- r8 261202 ARCH-47✎ +prepare `pnpm install --frozen-lockfile --prefer-offline` in every gusta-created worktree
+- r8 261202 ARCH-47✎ no declared worktree prepare command→prepare `pnpm install --frozen-lockfile --prefer-offline` in every gusta-created worktree
 - r7 261202 ARCH-3✎ +product stage and support keys ; ARCH-47✎ conditional gates guidance-only→`pnpm gates:affected`, pre-commit hook lint-staged+lint+web build→lint-staged only, +CI keeps full `pnpm check` until a browser E2E ; constraints - placement skills line
 - r6 261108 ARCH-53+ explicit typed completed user-trigger recovery; ordinary enqueue, identity, safety stops and retention unchanged
 - r5 261108 ARCH-47✎ pnpm diff selectors→Git-root-aware affected check entrypoints; task, batch and CI obligations preserved
