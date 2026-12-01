@@ -81,7 +81,7 @@
 | T287 | Publish complete renderer-owned nebula instance channels | ARCH | - | todo |
 | T288 | Give sky recipes one empty-state policy and a typed TSL boundary | ARCH | - | todo |
 | T289 | Route a live graphics-device loss to the existing web recovery UI | ARCH | - | todo |
-| T290 | Attach the current scene to each new native renderer root | ARCH | - | todo |
+| T290 | Keep the scene and viewport current on the native renderer root | ARCH | - | todo |
 | T291 | Give instanced bodies and filament ribbons explicit resource ownership | ARCH | - | todo |
 | T292 | Separate active filament edges from their geometry buffer capacity | ARCH | T291 | todo |
 | T293 | Add a repeatable local WebGPU and WebGL2 shader compilation check | ARCH | T288 | todo |
