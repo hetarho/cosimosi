@@ -93,6 +93,7 @@
 - 261201 decided review/universe-art-261202: Rendered comparison adopted F6–F11: visible prismatic rays, continuous lightfall, single ocular corona, reliable populated field selection, pinprick light and First Light relief. Keep Existing counts, geometry budgets and mood channels. Pinned production bench reproduced the Empty selection defect.
 - 261201 decided review/universe-art-261202: Across the default view and oblique one/five/thirteen-feeling plates, select the magnetic ridges, contour bundles and plasma coils F12–F14 for art work. Preserve Grainstorm, Liquid Ether and Pixel Blast. User additionally confirms push to main after review and full verification.
 - 261201 decided review/universe-art-261202: Owner extended this session through 2026-12-02 07:00 KST. After artwork is complete, review WebGL2/WebGPU graphics modules and implement supported maintainability and extensibility refactors. Retain matched scene baselines, independent review and final verified push to main. Reserve final batch and CI time.
+- 261201 suggest ARCH-48: TestTwoLanesHalveTheDrainOfSlowJobs (apps/api/internal/platform/jobqueue/pg/lanes_integration_test.go) failed CI on 3 of the last 8 main pushes (4b7acf25, 79f4947e, 59b29cbd; docs/spec-only changes) and passes locally: it compares one-lane vs two-lane wall time on a shared runner (2.21s vs 2.96s on 59b29cbd). Plan a task that asserts lane concurrency (peak running jobs = 2) instead of elapsed time, or moves the timing comparison out of the parallel gate.
 
 ## unlanded
 | id | tag | branch | commit | at |
