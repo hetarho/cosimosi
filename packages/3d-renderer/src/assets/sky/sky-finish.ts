@@ -68,6 +68,14 @@ export function skyHeadroom(color: unknown, ceiling: number) {
   return c.div(c.div(cap).add(1))
 }
 
+/** Compress the brightest channel once after spatial lighting. Applying its scale to all three
+ * channels retains a cloud's mood hue even where a narrow emission front is much brighter. */
+export function skyChromaHeadroom(color: unknown, ceiling = 1) {
+  const light = asVec3Node(color).max(0)
+  const peak = light.r.max(light.g).max(light.b)
+  return light.div(peak.div(Math.max(0.05, Math.min(1, ceiling))).add(1))
+}
+
 /** The finish shared across the recipes: gentle contrast, a whisper of grain so flats never band, and
  *  the sky's headroom. Everything a recipe returns should pass through this. */
 export function skyFinish(color: unknown, { contrast = 1.1, grain = 0.04, headroom = 1 } = {}) {
