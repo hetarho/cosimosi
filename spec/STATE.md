@@ -77,7 +77,6 @@
 | id | title | ssot | dep | st |
 | ---- | ---------------------------------------------------- | -------- | ------------------- | --------------------- |
 | T222 | LLM calls go through one OpenRouter adapter behind an evidence gate | AI ADMIN ERR | T221 | blocked@261103 |
-| T268 | Carve an oblique dust rift into the marbled default sky | ARCH | - | todo |
 | T269 | Differentiate the auroral curtain and iridescent film | ARCH | - | todo |
 | T270 | Bring out crown cuts and lamellar reflections in facet and prism | ARCH | - | todo |
 | T271 | Give the Milky Way a divided star stream and the spiral fields tapering arms | ARCH | - | todo |
@@ -98,7 +97,8 @@
 | id | workers | total | done | remaining | running | review | blocked | updated | history |
 |---|---|---|---|---|---|---|---|---|---|
 | local8h | 2 | 43 | 43 | 0 | 0 | 0 | 0 | 2026-11-08T22:06:48.859Z | [history](work/local8h.json) |
+| skyart | 2 | 15 | 1 | 14 | 3 | 1 | 0 | 2026-12-01T15:37:11.963Z | [history](work/skyart.json) |
 
 ## next
-- gusta-implement-task T268
+- inspect work board for remaining tasks
 - gusta-implement-task T274
