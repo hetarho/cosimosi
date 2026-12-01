@@ -82,6 +82,9 @@
 | T291 | Give instanced bodies and filament ribbons explicit resource ownership | ARCH | - | todo |
 | T292 | Separate active filament edges from their geometry buffer capacity | ARCH | T291 | todo |
 | T293 | Add a repeatable local WebGPU and WebGL2 shader compilation check | ARCH | T288 | todo |
+| T294 | Count only applied changes in adaptive render resolution | ARCH | - | todo |
+| T295 | Preserve the pinned home pose through early detail dismissal | ARCH | - | todo |
+| T296 | Clarify the existing architecture worktree preparation history | ARCH | - | todo |
 
 ## work
 | id | workers | total | done | remaining | running | review | blocked | updated | history |
