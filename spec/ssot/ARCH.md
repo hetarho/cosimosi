@@ -1,6 +1,6 @@
 # ARCH architecture
 
-> r7 | system shape, stack, placement and dependency rules, conventions, quality gates, test policy and verification tiers that every change follows
+> r8 | system shape, stack, placement and dependency rules, conventions, quality gates, test policy and verification tiers that every change follows
 
 ## decisions
 - ARCH-1 [o] cosimosi is one pnpm workspace of peer apps, shared packages and one RPC contract; each app builds and ships on its own
@@ -33,7 +33,7 @@
   - mobile MVP may reduce scope and polish (fewer post-FX, lower instance counts, deferred secondary features); the core loop and the 3D universe run on mobile, and the RN WebGPU renderer is in scope
   - `react-native-webgpu` is pre-1.0: exact version pin, New Architecture (RN ≥ 0.81), custom dev client (no Expo Go), render paths confirmed on a physical device because emulators fall back to a slow software adapter
   - mobile reuses the one shared stack: no parallel state, data, i18n or rendering library →~CLIENT-2
-  - product-stage: beta — the web open beta; mobile ships inside it at the MVP scope above
+  - product-stage: beta
   - supported-browsers: latest stable Chrome on desktop and Android
   - supported-platforms: web through those browsers; the mobile app on the latest stable iOS and Android, New Architecture only
   - supported-app-versions: none — no released mobile client exists to stay compatible with, so only the current client is supported
@@ -331,6 +331,7 @@
 - ARCH-47 [o] verification runs in three tiers: task (fast, before each task commit), batch (the full gate once on the final candidate), CI (once per code push)
   - task, before each done commit: `pnpm lint` `pnpm typecheck:affected` `pnpm test:affected` `pnpm gates:affected`
   - batch, before code push or final completion: `pnpm check`
+  - prepare, once in every worktree gusta creates (session, worker, integration candidate) before any check: `pnpm install --frozen-lockfile --prefer-offline`; it leaves tracked files unchanged, and a fresh worktree has no installed dependencies without it
   - CI, after code push: the `CI` workflow (`.github/workflows/ci.yml`) job `check` on every push and pull request to `main` and `develop`: `pnpm install --frozen-lockfile`, then `pnpm check`, with Node from `.node-version` and Go 1.26 from `setup-go`
   - CI runs the full `pnpm check`, not only a browser E2E, until a browser E2E exists: there is none, and CI is the only clean-environment gate for a push that skipped the batch
   - affected checks select every workspace package changed since the task start and every package depending on one; `scripts/check-affected.mjs` resolves the actual root through Git and expands explicit package-name selectors through pnpm, including linked worktrees
@@ -386,6 +387,7 @@
 - ARCH owns no `values.yaml` group
 
 ## chg
+- r8 261202 ARCH-47✎ +prepare `pnpm install --frozen-lockfile --prefer-offline` in every gusta-created worktree
 - r7 261202 ARCH-3✎ +product stage and support keys ; ARCH-47✎ conditional gates guidance-only→`pnpm gates:affected`, pre-commit hook lint-staged+lint+web build→lint-staged only, +CI keeps full `pnpm check` until a browser E2E ; constraints - placement skills line
 - r6 261108 ARCH-53+ explicit typed completed user-trigger recovery; ordinary enqueue, identity, safety stops and retention unchanged
 - r5 261108 ARCH-47✎ pnpm diff selectors→Git-root-aware affected check entrypoints; task, batch and CI obligations preserved

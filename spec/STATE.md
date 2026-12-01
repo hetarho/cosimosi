@@ -15,7 +15,7 @@
 ## ssot
 | id | rev | tasked | pending | [?] |
 | ------ | --- | ------ | ------- | --- |
-| ARCH | 7 | 7 | - | 0 |
+| ARCH | 8 | 8 | - | 0 |
 | PROD | 2 | 2 | - | 0 |
 | INV | 1 | 1 | - | 0 |
 | SCI | 1 | 1 | - | 0 |
@@ -81,10 +81,8 @@
 | T271 | Give the Milky Way a divided star stream and the spiral fields tapering arms | ARCH | - | todo |
 | T272 | Give the gist halo a dissolving limb and its echo softened ripples | ARCH | - | todo |
 | T273 | Bring the frozen hero and share image into the same sky as first paint | ARCH | T268 | todo |
-| T275 | Show the prismatic burst as an off-axis fan of rays | ARCH | - | todo |
 | T276 | Break Lightfall into continuous tapered shafts | ARCH | - | todo |
 | T277 | Resolve each Evil Eye as a dark pupil, combed iris and broken corona | ARCH | - | todo |
-| T274 | The task tier runs its conditional gates from the diff and the hook only formats | ARCH | - | todo |
 | T278 | Restore the selected sky field when leaving Empty | ARCH | - | todo |
 | T279 | Give the default distant pinpricks a luminous optical core | ARCH | T278 | todo |
 | T280 | Show a photosphere beneath the light of First Light | ARCH | - | todo |
@@ -96,8 +94,8 @@
 | id | workers | total | done | remaining | running | review | blocked | updated | history |
 |---|---|---|---|---|---|---|---|---|---|
 | local8h | 2 | 43 | 43 | 0 | 0 | 0 | 0 | 2026-11-08T22:06:48.859Z | [history](work/local8h.json) |
-| skyart | 2 | 15 | 2 | 13 | 3 | 0 | 0 | 2026-12-01T15:41:35.472Z | [history](work/skyart.json) |
+| skyart | 2 | 16 | 4 | 12 | 2 | 2 | 1 | 2026-12-01T16:23:55.065Z | [history](work/skyart.json) |
 
 ## next
 - inspect work board for remaining tasks
-- gusta-implement-task T274
+- gusta-implement-task T269 T270

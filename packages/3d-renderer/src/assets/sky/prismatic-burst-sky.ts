@@ -1,106 +1,100 @@
-import { clamp, cos, float, length, min, sin, smoothstep, vec3, vec4 } from 'three/tsl'
+import { atan, cos, exp, float, fwidth, length, sin, vec2, vec3 } from 'three/tsl'
 
-import { asFloatNode, asVec3Node } from '../../tsl'
-import { skyDir } from './sky-domain.ts'
+import { skyBand, skyCloud, skyDir, skyLocal2D, type SkyAnchor } from './sky-domain.ts'
 import { emotionField } from './sky-emotion.ts'
 import { skyFinish } from './sky-finish.ts'
-import {
-  floatAcc,
-  skyFrontAngle,
-  skySeconds,
-  spin,
-  valueNoise,
-  vec3Acc,
-  type SkyNodeArgs,
-} from './sky-node.ts'
+import { sampleRamp, skySeconds, type SkyNodeArgs } from './sky-node.ts'
 
-// PrismaticBurst — rays of light fired outward through a bent interference pattern.
-//
-// domain   the surface direction, volume-marched per fragment — each pixel walks its own ray, so the
-//          burst wraps the scene with nothing projected and nothing to gather
-// field    a bent interference pattern sampled along the march, accumulating energy where it fires
-// emotion  the territory blend, so a ray carries the feeling of the region it crosses
-// finish   an outward falloff, then the headroom
-//
-// WEAK FEELINGS KEEP THEIR HUE. The rays were coloured by sampling the ramp at the AZIMUTH — a thin
-// sector for a low-weighted feeling, which a sparse ray pattern then mostly missed, so a faint feeling
-// was not merely small on screen, it was absent from it. (The ramp made that worse by mixing low-weight
-// colours toward the night; that is fixed at the source in `emotion-gradient`.) A territory is a region
-// of the sphere rather than a wedge of a ramp coordinate, so every feeling gets rays through it, and
-// its colour there is its own at full chroma.
+const SOURCE: SkyAnchor = [-0.46, 0.09, -Math.sqrt(1 - 0.46 ** 2 - 0.09 ** 2)]
 
-const PI = Math.PI
-const STEPS = 16
-const AMP = 0.3
-const JITTER = 0.05
-const INTENSITY = 1.6
-/** How much of the far side the territory blend washes, so the back is not dead black. */
-const AMBIENT = 0.09
-
-/** Three summed sines that twist the march coordinates. */
-function bendAngle(q: unknown, t: unknown) {
-  const qv = asVec3Node(q)
-  const tt = asFloatNode(t)
-  return sin(qv.x.mul(0.55).add(tt.mul(0.6)))
-    .mul(0.8)
-    .add(sin(qv.y.mul(0.5).sub(tt.mul(0.5))).mul(0.7))
-    .add(sin(qv.z.mul(0.6).add(tt.mul(0.7))).mul(0.6))
-}
-
+/** Light from an unresolved slit splits into two unequal fans. Their rays cross real emotion
+ * territories on the sphere and disperse into fine fringes along the way. */
 export function prismaticBurstSkyNode({ gradient, time, count, weights, headroom }: SkyNodeArgs) {
-  const t = skySeconds(time, 1)
+  if (count === 0) return sampleRamp(gradient, 0.5)
+
   const dir = skyDir()
-  const n = valueNoise(dir.xy.mul(60)) // per-pixel step jitter
+  const patch = skyLocal2D(dir, SOURCE)
+  const x = patch.x.negate()
+  const y = patch.y
+  const radius = length(dir.sub(vec3(...SOURCE)))
+  const facing = skyBand(dir, SOURCE)
+  const t = skySeconds(time, 0.13)
+  const emotion = emotionField({ gradient, count, weights, dir, sharpness: 2.8 })
 
-  // The self-animating rotation applied to the march's xz each step.
-  const cc = cos(t.mul(0.2).add(vec4(0, 33, 11, 0)))
+  // Integer angular harmonics meet across the seam. The coordinate's two singular directions
+  // are the luminous source and its unlit antipode. The fringes resolve away from the source.
+  const bearingX = x.mul(x).add(y.mul(y)).lessThan(1e-10).select(float(1), x)
+  const angle = atan(y, bearingX)
+  const dustFrame = dir.add(vec3(t.mul(0.027), 0, 0))
+  const dust = skyCloud(dustFrame, 4.1, 2)
+  const grains = dustFrame
+    .add(vec3(0.45, 1.6, 0.24).mul(y))
+    .add(dust.mul(0.17))
+    .add(vec3(1.7, -2.8, 0.4))
+  const silt = skyCloud(grains, 13.5, 2)
+  const scatter = dust.mul(0.42).add(silt.mul(0.58)).smoothstep(0.25, 0.75)
+  const bend = sin(radius.mul(3.2).sub(t)).mul(0.042).add(dust.sub(0.5).mul(0.019)).mul(radius)
+  const az = angle.add(bend)
+  const lobe = cos(az.add(0.25)).smoothstep(0.54, 0.97)
+  const fringeLight = cos(az.sub(0.52)).smoothstep(0.79, 1)
+  const visible = facing.smoothstep(-0.9, 0.67)
+  const range = exp(radius.mul(radius).mul(-0.72)).mul(visible)
 
-  // A ray takes the colour of the territory it crosses. Sharp enough that the sectors read as distinct
-  // coloured fans rather than one wash, soft enough that they do not show a hard edge mid-ray.
-  const emotion = emotionField({ gradient, count, weights, dir, sharpness: 2.2 })
-  const emo = emotion.color.mul(2)
+  const phase = az.mul(17).add(sin(az.mul(3).sub(t.mul(0.25))).mul(2.5))
+  const stripe = cos(phase).mul(0.5).add(0.5)
+  const mainOrder = stripe.pow(9).mul(1.36).add(stripe.pow(1.5).mul(0.25))
+  const groups = cos(az.mul(5).add(radius.mul(1.7)).add(1.2))
+    .mul(0.5)
+    .add(0.5)
+  const reach = cos(az.mul(9).add(0.8)).mul(1.12).add(1.16)
+  const dustWindow = scatter.smoothstep(0.14, 0.71)
+  const fansInDust = exp(radius.mul(radius).mul(reach).negate()).mul(
+    scatter.mul(dustWindow).mul(2.0).add(0.16),
+  )
+  const fan = mainOrder.mul(groups.mul(groups).mul(2.35).add(0.26)).mul(lobe).mul(fansInDust)
 
-  let col = vec3Acc()
-  let marchT = floatAcc(0.01)
-  for (let i = 0; i < STEPS; i++) {
-    const P = vec3(dir.x.mul(marchT), dir.y.mul(marchT), dir.z.mul(marchT).sub(2))
-    const rad = length(P)
-    let Pl = P.mul(float(10).div(rad.max(1e-6)))
-    Pl = vec3(cc.x.mul(Pl.x).add(cc.z.mul(Pl.z)), Pl.y, cc.y.mul(Pl.x).add(cc.w.mul(Pl.z)))
+  // Finer orders resolve where the main rays have separated. Vary the spacing within each
+  // packet and interrupt it along its length, without cutting a circular boundary in the sky.
+  const beating = sin(az.mul(4).add(radius.mul(3.1)).sub(t.mul(0.17)))
+  const finePhase = az.mul(69).add(beating.mul(4.1)).add(sin(phase).mul(1.4))
+  const split = radius.smoothstep(0.13, 0.95).mul(0.92)
+  const strongLine = cos(finePhase.sub(split)).mul(0.5).add(0.5).pow(20)
+  const echoLine = cos(finePhase.add(split)).mul(0.5).add(0.5).pow(24)
+  // Fade the doublet as its angular frequency approaches a pixel's footprint at the core.
+  const resolved = float(1).sub(fwidth(finePhase).smoothstep(0.55, 2.4))
+  const hairline = strongLine.add(echoLine.mul(0.44)).mul(resolved)
+  const fine = hairline
+    .mul(fringeLight.add(lobe.mul(groups).mul(0.26)))
+    .mul(beating.mul(0.34).add(0.66))
+    .mul(radius.smoothstep(0.035, 0.2))
 
-    const stepLen = min(rad.sub(0.3), n.mul(JITTER)).add(0.1)
-    const grow = smoothstep(float(0.35), float(3), marchT)
-    const a1 = grow.mul(AMP).mul(bendAngle(Pl.mul(0.6), t))
-    const a2 = grow.mul(AMP * 0.5).mul(bendAngle(Pl.zyx.mul(0.5).add(3.1), t.mul(0.9)))
-
-    // Bend the coordinates through two rotations, then read the interference pattern.
-    const xz = spin(Pl.xz, a1)
-    const xy = spin(vec3(xz.x, Pl.y, xz.y).xy, a2)
-    const Pb = vec3(xy.x, xy.y, xz.y)
-    const ray = smoothstep(
-      float(0.5),
-      float(0.7),
-      sin(Pb.x.add(cos(Pb.y).mul(cos(Pb.z)))).mul(sin(Pb.z.add(sin(Pb.y).mul(cos(Pb.x.add(t)))))),
-    )
-
-    const base = emo.mul(float(0.05).div(stepLen.add(0.4))).mul(smoothstep(float(5), float(0), rad))
-    col = col.add(base.mul(ray))
-    marchT = marchT.add(stepLen)
-  }
-
-  // Outward falloff over the seamless front angle, so the rays stream out rather than sitting on a disc.
-  // Monotonic by construction: any re-brightened mid band reads as a hard concentric ring in front.
-  const r = skyFrontAngle().div(PI)
-  const s = r
-    .mul(r)
-    .mul(r)
-    .mul(r.mul(r.mul(6).sub(15)).add(10))
-  const lit = col.mul(clamp(s, float(0), float(1))).mul(INTENSITY)
-
-  // The far side, kept to the rear third so it never forms a ring, with a whisper of noise so it is not
-  // a flat plate.
-  const ambient = emotion.color
-    .mul(smoothstep(float(0.55), float(1), r))
-    .mul(float(AMBIENT).add(n.mul(0.04)))
-  return skyFinish(lit.add(ambient), { contrast: 1.02, grain: 0.02, headroom })
+  // A short folded lip breaks up the source. The narrow caustic follows the edge of the lamp,
+  // leaving the inner tip luminous as the unresolved orders merge into it.
+  const axis = x.mul(0.96).add(y.mul(0.28))
+  const edge = y.mul(0.96).sub(x.mul(0.28)).sub(axis.mul(axis).mul(0.82))
+  const slit = length(vec2(axis.mul(0.63), edge.mul(2.2)))
+  const lamp = exp(slit.mul(-36)).mul(6.4)
+  const caustic = exp(edge.abs().mul(-150))
+    .mul(exp(axis.add(0.02).abs().mul(-18)))
+    .mul(3.4)
+  const nearDust = exp(radius.mul(-4.4)).mul(0.1)
+  const open = radius.smoothstep(0.024, 0.12)
+  const bladeWidth = radius.mul(0.009).add(0.0023)
+  const bladeDist = y.sub(x.mul(0.115)).sub(x.mul(x).mul(0.025)).div(bladeWidth)
+  const blade = exp(bladeDist.mul(bladeDist).negate())
+    .mul(x.smoothstep(-0.008, 0.05))
+    .mul(exp(radius.mul(-0.62)))
+    .mul(scatter.mul(0.86).add(0.42))
+  const light = fan
+    .add(fine.mul(scatter.mul(0.61).add(0.66)))
+    .mul(open)
+    .mul(2.08)
+    .add(blade.mul(1.5))
+    .add(lobe.mul(scatter).mul(0.06))
+    .add(lamp)
+    .add(caustic)
+    .add(nearDust)
+    .mul(range)
+    .add(float(0.022))
+  return skyFinish(emotion.color.mul(light), { contrast: 1.01, grain: 0.003, headroom })
 }
