@@ -95,6 +95,7 @@
 - 261201 decided review/universe-art-261202: Owner extended this session through 2026-12-02 07:00 KST. After artwork is complete, review WebGL2/WebGPU graphics modules and implement supported maintainability and extensibility refactors. Retain matched scene baselines, independent review and final verified push to main. Reserve final batch and CI time.
 - 261201 suggest ARCH-48: TestTwoLanesHalveTheDrainOfSlowJobs (apps/api/internal/platform/jobqueue/pg/lanes_integration_test.go) failed CI on 3 of the last 8 main pushes (4b7acf25, 79f4947e, 59b29cbd; docs/spec-only changes) and passes locally: it compares one-lane vs two-lane wall time on a shared runner (2.21s vs 2.96s on 59b29cbd). Plan a task that asserts lane concurrency (peak running jobs = 2) instead of elapsed time, or moves the timing comparison out of the parallel gate.
 - 261201 decided T285: Accept the scoped memory-nebula material finding from the four-memory render, preserving VIS-35 and existing sample budgets.
+- 261201 decided T286: Accept a flare-only optical falloff after observing the real first and second demo launches. VIS-34 timing, radius, pool and handoff remain the contract.
 
 ## unlanded
 | id | tag | branch | commit | at |
