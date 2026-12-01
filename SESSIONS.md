@@ -92,6 +92,7 @@
 - 261103 parked T198: both stacks' production `.env` need `DATABASE_URL=…?default_query_exec_mode=cache_describe` (session pooler 5432, DEPLOY.md §3) — an operator change on the VPS outside the repository
 - 261201 decided review/universe-art-261202: Owner delegated a five-hour universe art pass. Adopt F1–F5 and earlier landing F18 as T268–273, limited to renderer parameters, deterministic distributions and matching posters. Visual evidence at fixed palettes/poses, independent review and ARCH-47 checks are required.
 - 261201 decided review/universe-art-261202: Rendered comparison adopted F6–F11: visible prismatic rays, continuous lightfall, single ocular corona, reliable populated field selection, pinprick light and First Light relief. Keep Existing counts, geometry budgets and mood channels. Pinned production bench reproduced the Empty selection defect.
+- 261201 decided review/universe-art-261202: Across the default view and oblique one/five/thirteen-feeling plates, select the magnetic ridges, contour bundles and plasma coils F12–F14 for art work. Preserve Grainstorm, Liquid Ether and Pixel Blast. User additionally confirms push to main after review and full verification.
 
 ## log
 - 261201 gusta-create-task ARCH r7 → T274 (ARCH-3 support keys: no code impact)
