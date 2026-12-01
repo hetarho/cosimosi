@@ -51,6 +51,7 @@
 ## review
 | id | st |
 | ------------------------------------- | ---------------- |
+| universe-art-261202 | converted@261202 |
 | landing-tutorial-ux-261109 | converted@261109 |
 | local-reliability-261108 | converted@261108 |
 | post-refactor-261102                  | converted@261103 |
@@ -76,6 +77,12 @@
 | id | title | ssot | dep | st |
 | ---- | ---------------------------------------------------- | -------- | ------------------- | --------------------- |
 | T222 | LLM calls go through one OpenRouter adapter behind an evidence gate | AI ADMIN ERR | T221 | blocked@261103 |
+| T268 | Carve an oblique dust rift into the marbled default sky | ARCH | - | todo |
+| T269 | Differentiate the auroral curtain and iridescent film | ARCH | - | todo |
+| T270 | Bring out crown cuts and lamellar reflections in facet and prism | ARCH | - | todo |
+| T271 | Give the Milky Way a divided star stream and the spiral fields tapering arms | ARCH | - | todo |
+| T272 | Give the gist halo a dissolving limb and its echo softened ripples | ARCH | - | todo |
+| T273 | Bring the frozen hero and share image into the same sky as first paint | ARCH | T268 | todo |
 
 ## work
 | id | workers | total | done | remaining | running | review | blocked | updated | history |
@@ -84,4 +91,4 @@
 
 ## next
 - gusta-create-task ARCH
-- inspect work board for remaining tasks
+- gusta-implement-task T268
