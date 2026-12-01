@@ -33,7 +33,7 @@
   - mobile MVP may reduce scope and polish (fewer post-FX, lower instance counts, deferred secondary features); the core loop and the 3D universe run on mobile, and the RN WebGPU renderer is in scope
   - `react-native-webgpu` is pre-1.0: exact version pin, New Architecture (RN ≥ 0.81), custom dev client (no Expo Go), render paths confirmed on a physical device because emulators fall back to a slow software adapter
   - mobile reuses the one shared stack: no parallel state, data, i18n or rendering library →~CLIENT-2
-  - product-stage: beta — the web open beta; mobile ships inside it at the MVP scope above
+  - product-stage: beta
   - supported-browsers: latest stable Chrome on desktop and Android
   - supported-platforms: web through those browsers; the mobile app on the latest stable iOS and Android, New Architecture only
   - supported-app-versions: none — no released mobile client exists to stay compatible with, so only the current client is supported
