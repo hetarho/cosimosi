@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "snapshotAt": "2026-12-01T17:08:21.106Z",
-  "sourceCommit": "6450f4ba546049672cff3cc02ccbc8f760bf554c",
+  "snapshotAt": "2026-12-01T17:24:27.728Z",
+  "sourceCommit": "eeec71b6d117db556b8bc0a8f327975adcc31f8d",
   "group": {
     "id": "skyart",
     "branch": "gusta-session-self-improve-skyart-5e69d6a9",
@@ -31,46 +31,47 @@
       "T282",
       "T283",
       "T284",
-      "T285"
+      "T285",
+      "T286"
     ]
   },
   "summary": {
-    "total": 17,
-    "completed": 12,
+    "total": 18,
+    "completed": 13,
     "remaining": 5,
     "running": 2,
-    "review": 0,
+    "review": 1,
     "blocked": 0,
-    "unassigned": 3
+    "unassigned": 2
   },
   "tasks": [
-    {
-      "id": "T280",
-      "title": "Show a photosphere beneath the light of First Light",
-      "dep": [],
-      "status": "doing"
-    },
     {
       "id": "T281",
       "title": "Gather Ferrofluid into glossy magnetic crests",
       "dep": [],
-      "status": "doing"
+      "status": "reviewing"
     },
     {
       "id": "T282",
       "title": "Draw Floating Lines as coherent drifting contour bundles",
       "dep": [],
-      "status": "todo"
+      "status": "doing"
     },
     {
       "id": "T283",
       "title": "Give Plasma Wave luminous tube cores with a fading sheath",
       "dep": [],
-      "status": "todo"
+      "status": "doing"
     },
     {
       "id": "T285",
       "title": "Feather the colour nebula around each memory",
+      "dep": [],
+      "status": "todo"
+    },
+    {
+      "id": "T286",
+      "title": "Give the awaken flare a concentrated white-gold core",
       "dep": [],
       "status": "todo"
     }
@@ -792,6 +793,9 @@
       "submittedBase": "6450f4ba546049672cff3cc02ccbc8f760bf554c",
       "submissionId": "d4025770-811b-4529-ab4e-c26e13965c3f",
       "submittedAt": "2026-12-01T17:06:51.317Z",
+      "integratedCommit": "a0cbe8b39734668be9f931b61cef353b79b08aa7",
+      "integratedAt": "2026-12-01T17:09:55.261Z",
+      "cleanedAt": "2026-12-01T17:11:06.213Z",
       "risk": null,
       "review": {
         "id": "1f4c8474-98cb-4053-b40b-dc08654b1489",
@@ -826,6 +830,13 @@
           "startedAt": "2026-12-01T17:05:17.956Z",
           "finishedAt": "2026-12-01T17:06:51.146Z"
         }
+      ],
+      "integrationVerification": [
+        {
+          "command": "pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected",
+          "startedAt": "2026-12-01T17:08:32.227Z",
+          "finishedAt": "2026-12-01T17:09:54.915Z"
+        }
       ]
     },
     {
@@ -840,9 +851,45 @@
       "contributors": [
         "sky"
       ],
-      "status": "doing",
+      "status": "reviewing",
+      "reason": null,
       "createdAt": "2026-12-01T17:01:56.738Z",
-      "startCommit": "f75665648073824c663a58a6a38d3991a37cef02"
+      "startCommit": "f75665648073824c663a58a6a38d3991a37cef02",
+      "verifiedCommit": "a0b18d3b131635d15abeebae371478a753b18e25",
+      "submittedBase": "eeec71b6d117db556b8bc0a8f327975adcc31f8d",
+      "submissionId": "4544dc82-0c97-425c-8a7f-7377aa614e59",
+      "submittedAt": "2026-12-01T17:22:46.955Z",
+      "risk": null,
+      "review": {
+        "id": "c8867ad8-e045-4c11-8a3a-e2d5e8f98fa9",
+        "owner": "gallery",
+        "status": "reviewing",
+        "commit": "a0b18d3b131635d15abeebae371478a753b18e25",
+        "baseCommit": "eeec71b6d117db556b8bc0a8f327975adcc31f8d",
+        "submissionId": "4544dc82-0c97-425c-8a7f-7377aa614e59",
+        "createdAt": "2026-12-01T17:24:26.434Z"
+      },
+      "steps": [
+        {
+          "taskId": "T281",
+          "commit": "a0b18d3b131635d15abeebae371478a753b18e25",
+          "at": "2026-12-01T17:22:46.944Z",
+          "verification": [
+            {
+              "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+              "startedAt": "2026-12-01T17:21:19.660Z",
+              "finishedAt": "2026-12-01T17:22:46.777Z"
+            }
+          ]
+        }
+      ],
+      "verification": [
+        {
+          "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+          "startedAt": "2026-12-01T17:21:19.660Z",
+          "finishedAt": "2026-12-01T17:22:46.777Z"
+        }
+      ]
     },
     {
       "id": "7631d929-e5f0-4a7e-aae2-01b9a18b1d7e",
@@ -856,9 +903,81 @@
       "contributors": [
         "objects"
       ],
-      "status": "doing",
+      "status": "integrated",
+      "reason": null,
       "createdAt": "2026-12-01T17:06:52.190Z",
-      "startCommit": "6450f4ba546049672cff3cc02ccbc8f760bf554c"
+      "startCommit": "6450f4ba546049672cff3cc02ccbc8f760bf554c",
+      "verifiedCommit": "8c615ce286c3fbf9481afc418f4d34bf6110298d",
+      "submittedBase": "eeec71b6d117db556b8bc0a8f327975adcc31f8d",
+      "submissionId": "673220c5-183d-4cfd-b940-9d1ce820a5c9",
+      "submittedAt": "2026-12-01T17:21:11.201Z",
+      "risk": null,
+      "review": {
+        "id": "a2c9d4c9-0861-44c6-b6a0-b90db990463f",
+        "owner": "sky",
+        "status": "approved",
+        "verdict": "approved",
+        "summary": "T280 at 8c615ce2 against 6450f4ba changes only the First Light material and task record. The original vertex relief sample is reused, the compiled vertex calls the three-octave field once and the fragment two gradient calls. The fragment multiplies the retained instance tint and brightness; seed, life, displacement scale, sphere resolution, and layer allocation/disposal contracts continue through the normal and preview entry points. Eight independently compared silhouette hashes, the 15 projection sets, the nominal 10/21-pixel and detail views, the public demo handoff and the two renderer captures support the optical change. In the quiet repeat, the original controls agreed while the candidate was faster for a single star and a 40-instance draw. Frozen affected gate passed; physical devices and integrated batch remain with coordinator.",
+        "findings": [],
+        "commit": "8c615ce286c3fbf9481afc418f4d34bf6110298d",
+        "baseCommit": "eeec71b6d117db556b8bc0a8f327975adcc31f8d",
+        "submissionId": "673220c5-183d-4cfd-b940-9d1ce820a5c9",
+        "createdAt": "2026-12-01T17:21:27.755Z",
+        "finishedAt": "2026-12-01T17:24:23.916Z"
+      },
+      "steps": [
+        {
+          "taskId": "T280",
+          "commit": "8c615ce286c3fbf9481afc418f4d34bf6110298d",
+          "at": "2026-12-01T17:21:11.191Z",
+          "verification": [
+            {
+              "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+              "startedAt": "2026-12-01T17:19:39.851Z",
+              "finishedAt": "2026-12-01T17:21:11.033Z"
+            }
+          ]
+        }
+      ],
+      "verification": [
+        {
+          "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+          "startedAt": "2026-12-01T17:19:39.851Z",
+          "finishedAt": "2026-12-01T17:21:11.033Z"
+        }
+      ]
+    },
+    {
+      "id": "42ede1e0-a695-4417-8e5b-cd9a57901fa3",
+      "group": "skyart",
+      "taskId": "T283",
+      "tasks": [
+        "T283"
+      ],
+      "lane": null,
+      "owner": "sky",
+      "contributors": [
+        "sky"
+      ],
+      "status": "doing",
+      "createdAt": "2026-12-01T17:21:28.626Z",
+      "startCommit": "eeec71b6d117db556b8bc0a8f327975adcc31f8d"
+    },
+    {
+      "id": "05a928c1-e4a0-407d-80e3-b60503cbc4ae",
+      "group": "skyart",
+      "taskId": "T282",
+      "tasks": [
+        "T282"
+      ],
+      "lane": null,
+      "owner": "gallery",
+      "contributors": [
+        "gallery"
+      ],
+      "status": "doing",
+      "createdAt": "2026-12-01T17:23:04.996Z",
+      "startCommit": "eeec71b6d117db556b8bc0a8f327975adcc31f8d"
     }
   ],
   "history": [
@@ -3869,6 +3988,364 @@
       "group": "skyart",
       "attemptId": "982ffdc9-e5d7-4dc4-ad9b-1a308f1d3382",
       "taskId": "T272",
+      "previousStatus": "approved",
+      "status": "integrating",
+      "changes": {
+        "status": "integrating"
+      }
+    },
+    {
+      "sequence": 151,
+      "at": "2026-12-01T17:09:55.050Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "982ffdc9-e5d7-4dc4-ad9b-1a308f1d3382",
+      "taskId": "T272",
+      "previousStatus": "integrating",
+      "status": "integrating",
+      "changes": {
+        "integrationVerification": [
+          {
+            "command": "pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected",
+            "startedAt": "2026-12-01T17:08:32.227Z",
+            "finishedAt": "2026-12-01T17:09:54.915Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 152,
+      "at": "2026-12-01T17:09:55.262Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "982ffdc9-e5d7-4dc4-ad9b-1a308f1d3382",
+      "taskId": "T272",
+      "previousStatus": "integrating",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "integratedCommit": "a0cbe8b39734668be9f931b61cef353b79b08aa7",
+        "integratedAt": "2026-12-01T17:09:55.261Z"
+      }
+    },
+    {
+      "sequence": 153,
+      "at": "2026-12-01T17:10:45.699Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "982ffdc9-e5d7-4dc4-ad9b-1a308f1d3382",
+      "taskId": "T272",
+      "previousStatus": "integrated",
+      "status": "cleaning",
+      "changes": {
+        "status": "cleaning"
+      }
+    },
+    {
+      "sequence": 154,
+      "at": "2026-12-01T17:11:06.213Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "982ffdc9-e5d7-4dc4-ad9b-1a308f1d3382",
+      "taskId": "T272",
+      "previousStatus": "cleaning",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "cleanedAt": "2026-12-01T17:11:06.213Z"
+      }
+    },
+    {
+      "sequence": 155,
+      "at": "2026-12-01T17:15:17.920Z",
+      "type": "group",
+      "group": "skyart",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "taskScope": [
+          "T268",
+          "T269",
+          "T270",
+          "T271",
+          "T272",
+          "T273",
+          "T275",
+          "T276",
+          "T277",
+          "T278",
+          "T279",
+          "T280",
+          "T281",
+          "T282",
+          "T283",
+          "T284",
+          "T285",
+          "T286"
+        ]
+      }
+    },
+    {
+      "sequence": 156,
+      "at": "2026-12-01T17:19:39.709Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "7631d929-e5f0-4a7e-aae2-01b9a18b1d7e",
+      "taskId": "T280",
+      "previousStatus": "doing",
+      "status": "verifying",
+      "changes": {
+        "status": "verifying"
+      }
+    },
+    {
+      "sequence": 157,
+      "at": "2026-12-01T17:21:11.201Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "7631d929-e5f0-4a7e-aae2-01b9a18b1d7e",
+      "taskId": "T280",
+      "previousStatus": "verifying",
+      "status": "ready",
+      "changes": {
+        "status": "ready",
+        "reason": null,
+        "verifiedCommit": "8c615ce286c3fbf9481afc418f4d34bf6110298d",
+        "submittedBase": "eeec71b6d117db556b8bc0a8f327975adcc31f8d",
+        "submissionId": "673220c5-183d-4cfd-b940-9d1ce820a5c9",
+        "submittedAt": "2026-12-01T17:21:11.201Z",
+        "risk": null,
+        "steps": [
+          {
+            "taskId": "T280",
+            "commit": "8c615ce286c3fbf9481afc418f4d34bf6110298d",
+            "at": "2026-12-01T17:21:11.191Z",
+            "verification": [
+              {
+                "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+                "startedAt": "2026-12-01T17:19:39.851Z",
+                "finishedAt": "2026-12-01T17:21:11.033Z"
+              }
+            ]
+          }
+        ],
+        "verification": [
+          {
+            "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+            "startedAt": "2026-12-01T17:19:39.851Z",
+            "finishedAt": "2026-12-01T17:21:11.033Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 158,
+      "at": "2026-12-01T17:21:19.489Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "9c93a041-e05e-4479-b66f-83816ad5d6e5",
+      "taskId": "T281",
+      "previousStatus": "doing",
+      "status": "verifying",
+      "changes": {
+        "status": "verifying"
+      }
+    },
+    {
+      "sequence": 159,
+      "at": "2026-12-01T17:21:27.755Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "7631d929-e5f0-4a7e-aae2-01b9a18b1d7e",
+      "taskId": "T280",
+      "previousStatus": "ready",
+      "status": "reviewing",
+      "changes": {
+        "status": "reviewing",
+        "review": {
+          "id": "a2c9d4c9-0861-44c6-b6a0-b90db990463f",
+          "owner": "sky",
+          "status": "reviewing",
+          "commit": "8c615ce286c3fbf9481afc418f4d34bf6110298d",
+          "baseCommit": "eeec71b6d117db556b8bc0a8f327975adcc31f8d",
+          "submissionId": "673220c5-183d-4cfd-b940-9d1ce820a5c9",
+          "createdAt": "2026-12-01T17:21:27.755Z"
+        }
+      }
+    },
+    {
+      "sequence": 160,
+      "at": "2026-12-01T17:21:28.626Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "42ede1e0-a695-4417-8e5b-cd9a57901fa3",
+      "taskId": "T283",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "42ede1e0-a695-4417-8e5b-cd9a57901fa3",
+        "group": "skyart",
+        "taskId": "T283",
+        "tasks": [
+          "T283"
+        ],
+        "lane": null,
+        "owner": "sky",
+        "contributors": [
+          "sky"
+        ],
+        "status": "preparing",
+        "createdAt": "2026-12-01T17:21:28.626Z",
+        "startCommit": "eeec71b6d117db556b8bc0a8f327975adcc31f8d"
+      }
+    },
+    {
+      "sequence": 161,
+      "at": "2026-12-01T17:21:40.798Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "42ede1e0-a695-4417-8e5b-cd9a57901fa3",
+      "taskId": "T283",
+      "previousStatus": "preparing",
+      "status": "doing",
+      "changes": {
+        "status": "doing"
+      }
+    },
+    {
+      "sequence": 162,
+      "at": "2026-12-01T17:22:46.955Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "9c93a041-e05e-4479-b66f-83816ad5d6e5",
+      "taskId": "T281",
+      "previousStatus": "verifying",
+      "status": "ready",
+      "changes": {
+        "status": "ready",
+        "reason": null,
+        "verifiedCommit": "a0b18d3b131635d15abeebae371478a753b18e25",
+        "submittedBase": "eeec71b6d117db556b8bc0a8f327975adcc31f8d",
+        "submissionId": "4544dc82-0c97-425c-8a7f-7377aa614e59",
+        "submittedAt": "2026-12-01T17:22:46.955Z",
+        "risk": null,
+        "steps": [
+          {
+            "taskId": "T281",
+            "commit": "a0b18d3b131635d15abeebae371478a753b18e25",
+            "at": "2026-12-01T17:22:46.944Z",
+            "verification": [
+              {
+                "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+                "startedAt": "2026-12-01T17:21:19.660Z",
+                "finishedAt": "2026-12-01T17:22:46.777Z"
+              }
+            ]
+          }
+        ],
+        "verification": [
+          {
+            "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+            "startedAt": "2026-12-01T17:21:19.660Z",
+            "finishedAt": "2026-12-01T17:22:46.777Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 163,
+      "at": "2026-12-01T17:23:04.996Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "05a928c1-e4a0-407d-80e3-b60503cbc4ae",
+      "taskId": "T282",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "05a928c1-e4a0-407d-80e3-b60503cbc4ae",
+        "group": "skyart",
+        "taskId": "T282",
+        "tasks": [
+          "T282"
+        ],
+        "lane": null,
+        "owner": "gallery",
+        "contributors": [
+          "gallery"
+        ],
+        "status": "preparing",
+        "createdAt": "2026-12-01T17:23:04.996Z",
+        "startCommit": "eeec71b6d117db556b8bc0a8f327975adcc31f8d"
+      }
+    },
+    {
+      "sequence": 164,
+      "at": "2026-12-01T17:23:16.722Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "05a928c1-e4a0-407d-80e3-b60503cbc4ae",
+      "taskId": "T282",
+      "previousStatus": "preparing",
+      "status": "doing",
+      "changes": {
+        "status": "doing"
+      }
+    },
+    {
+      "sequence": 165,
+      "at": "2026-12-01T17:24:23.916Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "7631d929-e5f0-4a7e-aae2-01b9a18b1d7e",
+      "taskId": "T280",
+      "previousStatus": "reviewing",
+      "status": "approved",
+      "changes": {
+        "status": "approved",
+        "review": {
+          "id": "a2c9d4c9-0861-44c6-b6a0-b90db990463f",
+          "owner": "sky",
+          "status": "approved",
+          "verdict": "approved",
+          "summary": "T280 at 8c615ce2 against 6450f4ba changes only the First Light material and task record. The original vertex relief sample is reused, the compiled vertex calls the three-octave field once and the fragment two gradient calls. The fragment multiplies the retained instance tint and brightness; seed, life, displacement scale, sphere resolution, and layer allocation/disposal contracts continue through the normal and preview entry points. Eight independently compared silhouette hashes, the 15 projection sets, the nominal 10/21-pixel and detail views, the public demo handoff and the two renderer captures support the optical change. In the quiet repeat, the original controls agreed while the candidate was faster for a single star and a 40-instance draw. Frozen affected gate passed; physical devices and integrated batch remain with coordinator.",
+          "findings": [],
+          "commit": "8c615ce286c3fbf9481afc418f4d34bf6110298d",
+          "baseCommit": "eeec71b6d117db556b8bc0a8f327975adcc31f8d",
+          "submissionId": "673220c5-183d-4cfd-b940-9d1ce820a5c9",
+          "createdAt": "2026-12-01T17:21:27.755Z",
+          "finishedAt": "2026-12-01T17:24:23.916Z"
+        }
+      }
+    },
+    {
+      "sequence": 166,
+      "at": "2026-12-01T17:24:26.434Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "9c93a041-e05e-4479-b66f-83816ad5d6e5",
+      "taskId": "T281",
+      "previousStatus": "ready",
+      "status": "reviewing",
+      "changes": {
+        "status": "reviewing",
+        "review": {
+          "id": "c8867ad8-e045-4c11-8a3a-e2d5e8f98fa9",
+          "owner": "gallery",
+          "status": "reviewing",
+          "commit": "a0b18d3b131635d15abeebae371478a753b18e25",
+          "baseCommit": "eeec71b6d117db556b8bc0a8f327975adcc31f8d",
+          "submissionId": "4544dc82-0c97-425c-8a7f-7377aa614e59",
+          "createdAt": "2026-12-01T17:24:26.434Z"
+        }
+      }
+    },
+    {
+      "sequence": 167,
+      "at": "2026-12-01T17:24:26.495Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "7631d929-e5f0-4a7e-aae2-01b9a18b1d7e",
+      "taskId": "T280",
       "previousStatus": "approved",
       "status": "integrating",
       "changes": {

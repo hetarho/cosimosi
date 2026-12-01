@@ -4,13 +4,24 @@
 // channel [V2][I3]. Size is applied by the layer as per-instance scale, so this body is
 // authored at unit radius. TSL only (one source → WGSL + GLSL, §3.3); the seed-form graph is
 // code, not config (the shader graph is excluded from values.yaml).
-import { float, normalGeometry, positionGeometry, positionLocal, sin, time, vec3 } from 'three/tsl'
+import {
+  float,
+  normalGeometry,
+  normalView,
+  positionGeometry,
+  positionLocal,
+  positionViewDirection,
+  sin,
+  time,
+  varying,
+  vec3,
+} from 'three/tsl'
 import * as THREE from 'three/webgpu'
 
 import { VALUES } from '@cosimosi/config'
 
 import type { VisualBodySource } from '../../asset-source.ts'
-import { fbm, ridged } from '../../shader-art/noise.ts'
+import { fbm, gnoise } from '../../shader-art/noise.ts'
 import { asFloatNode, attributeFloatNode, attributeVec3Node } from '../../tsl.ts'
 
 /** Per-instance emotion color (vec3, linear 0..1) — filled by the star layer's channels. */
@@ -27,7 +38,6 @@ export const STAR_INSTANCE_SCALE = 'aStarScale'
 // excludes them from values.yaml.
 const FORM_FREQUENCY = 1.4
 const FORM_RELIEF = 0.28
-const SURFACE_CONTRAST = 0.35
 
 // The scene bloom threshold is deliberately low, so a near-neutral gain lets the core catch light
 // without washing the emotion tint toward white. This is part of the body's luminosity grammar,
@@ -103,17 +113,29 @@ function createStarMaterial(animate: boolean): THREE.MeshBasicNodeMaterial {
     .mul(float(0.12))
     .mul(life)
     .add(float(0.88))
-  const relief = ridged(field, { octaves: 3 }).mul(FORM_RELIEF).mul(travellingBreath)
+  // Keep the signed sample behind the original ridges so the surface can follow the same relief.
+  const convectionField = fbm(field, { octaves: 3 }).toVar()
+  const relief = convectionField.abs().oneMinus().mul(FORM_RELIEF).mul(travellingBreath)
   material.positionNode = positionLocal.add(normalGeometry.mul(relief).mul(scale))
 
-  // Color is emotion only [I3]: the per-instance tint, given a subtle seed-keyed surface shimmer for
-  // texture, then scaled by the brightness channel — the read-time forgetting fade, floored at the
-  // brightness-floor minimum [V2][F2].
-  const shimmer = fbm(field.mul(2)).mul(0.5).add(0.5).mul(SURFACE_CONTRAST)
-  material.colorNode = tint
-    .mul(float(1).add(shimmer))
-    .mul(brightness)
-    .mul(float(STAR_EMISSIVE_GAIN))
+  // The vertex field locates broad active regions. Two finer noise samples break them into
+  // cool pores with soft penumbrae, leaving stretches of the bright photosphere exposed.
+  const region = varying(convectionField)
+  const granule = gnoise(field.mul(4.3)).toVar()
+  const fine = gnoise(field.mul(10.8).add(vec3(granule.mul(0.72), granule.mul(-0.46), granule)))
+  const upwelling = granule.add(fine.mul(0.31)).smoothstep(-0.48, 0.46)
+  const activityField = region.add(granule.mul(0.28)).add(fine.mul(0.09))
+  const penumbra = activityField.smoothstep(-0.46, -0.12).oneMinus()
+  const pore = activityField.smoothstep(-0.55, -0.34).oneMinus()
+
+  // The disk darkens toward the limb. Only luminous granules in a shallow grazing band flare.
+  const facing = normalView.dot(positionViewDirection).clamp(0, 1)
+  const disk = facing.mul(0.7).add(0.4)
+  const grazing = facing.smoothstep(0.01, 0.23).mul(facing.smoothstep(0.27, 0.65).oneMinus())
+  const heat = upwelling.mul(0.7).add(0.86).sub(penumbra.mul(0.31)).sub(pore.mul(0.32))
+  const facula = region.smoothstep(-0.14, 0.23).mul(upwelling).mul(grazing).mul(0.58)
+  const light = heat.mul(disk).add(facula)
+  material.colorNode = tint.mul(light).mul(brightness).mul(STAR_EMISSIVE_GAIN)
   return material
 }
 
