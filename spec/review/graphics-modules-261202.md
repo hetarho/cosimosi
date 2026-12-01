@@ -21,6 +21,8 @@ Review the rendering modules after the approved universe art pass, with emphasis
 - F11 [o] P2 `layers/NavigationRig.tsx:262–304,425–452`: pinned home is managed only on idle frames. Closing detail 75 ms after selecting a star left the settled home offset at 39.81 instead of 86.27, relative to the moving centre. VIS-46 requires the previous pinned home when the star releases the frame. →T295
 - F12 [o] P3 `spec/ssot/ARCH.md:390`: the existing r8 worktree-prepare change record lacks the previous value. It produces the baseline GUSTA history-format warning during each unit integration. The r7 and r8 commits establish both states; the decision already describes the current command. →T296
 
+- F13 [o] P2 `layers/SkySphere.tsx:251–274`: revisiting a sky with the same inputs rebuilds its material and graphics pipeline. In the production demo, four rounds through the same twelve skies retained 32→44→56→68 WebGL programs after garbage collection in a single context. Navigating away released the context. A bounded trial reused visited recipe materials for a single set of structural inputs: the second and third rounds built zero pipelines on WebGPU and WebGL2. A single-sky scene visited just one recipe. Adopt the bounded reuse, with measured retention and zero-pixel comparisons. →T297
+
 ## notes
 - The owner delegated a behavior-preserving implementation and independent review of justified graphics refactors through 07:00 KST. The coordinator will verify the read-only proposals against this fixed art revision.
 - ARCH-25, ARCH-27, ARCH-28, VIS-21, VIS-28 and VIS-29 define the renderer, platform boundary and layer order. The original palette, motion and quality budgets are the comparison inputs.
