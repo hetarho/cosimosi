@@ -3,7 +3,7 @@ import { useFrame, type ThreeEvent } from '@react-three/fiber'
 import * as THREE from 'three/webgpu'
 
 import type { VisualBodyKind, VisualBodySource } from '../asset-source.ts'
-import { disposeBodyResources } from './body-resources.ts'
+import { disposeBodyResources, useOwnedBodyResource } from './body-resources.ts'
 import { uploadInstanceAttribute } from './instance-attributes.ts'
 import {
   invalidatePickVolume,
@@ -125,7 +125,7 @@ export function InstancedNodeLayer({
   onNodeDoubleClick,
   onNodeHover,
 }: InstancedNodeLayerProps) {
-  const [body, setBody] = useState<THREE.Mesh | null>(null)
+  const [body, replaceBody] = useOwnedBodyResource<THREE.Mesh>(disposeBodyResources)
   const meshRef = useRef<THREE.InstancedMesh | null>(null)
   // The vertex-scale attribute, resolved when it is attached instead of looked up by name every
   // frame; `null` until the layout effect below attaches one.
@@ -207,24 +207,16 @@ export function InstancedNodeLayer({
           disposeBodyResources(object)
           return
         }
-        setBody(mesh)
+        replaceBody(mesh)
       })
       .catch((error: unknown) => {
         if (!cancelled) setSourceError(error)
       })
     return () => {
       cancelled = true
-      setBody(null)
+      replaceBody(null)
     }
-  }, [source, bodyId, kind])
-
-  // Disposal is keyed on the adopted body and runs in this effect's cleanup — i.e. after the
-  // commit that swapped the mesh to a new body — so a mounted InstancedMesh never draws
-  // geometry/material that were already disposed.
-  useEffect(() => {
-    if (!body) return
-    return () => disposeBodyResources(body)
-  }, [body])
+  }, [source, bodyId, kind, replaceBody])
 
   // Per-instance attributes ride the geometry, uploaded whenever the channels (and the adopted
   // body) change — not per frame. When the size is unchanged (the hot path: a per-tick channel

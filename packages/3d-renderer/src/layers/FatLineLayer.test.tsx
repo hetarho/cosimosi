@@ -1,10 +1,13 @@
-import { Component, type ReactNode } from 'react'
-import { act, createRoot, type RootState, type RootStore } from '@react-three/fiber'
+import { Component, useMemo, useState, type ReactNode } from 'react'
+import { act, createRoot, extend, type RootState, type RootStore } from '@react-three/fiber'
 import * as THREE from 'three/webgpu'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
 import type { VisualBodySource } from '../asset-source.ts'
 import { FatLineLayer } from './FatLineLayer.tsx'
+import { InstancedNodeLayer } from './InstancedNodeLayer.tsx'
+
+extend({ InstancedMesh: THREE.InstancedMesh })
 
 beforeEach(() => vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true))
 afterEach(() => vi.unstubAllGlobals())
@@ -57,26 +60,16 @@ async function ribbonHarness() {
     warning.mockRestore()
   }
   let store: RootStore
+  async function renderChild(child: ReactNode) {
+    await act(async () => {
+      store = root.render(<Boundary caught={caught}>{child}</Boundary>)
+    })
+  }
   return {
     caught,
-    async render(source: VisualBodySource | null) {
-      await act(async () => {
-        store = root.render(
-          <Boundary caught={caught}>
-            {source && (
-              <FatLineLayer
-                source={source}
-                bodyId="filament"
-                positions={{ current: new Float32Array([1, 2, 3, 4, 6, 5]), version: 1 }}
-                endpointPairs={[0, 1]}
-                count={1}
-                widths={[0.2]}
-                colors={[1, 0.5, 0.25]}
-              />
-            )}
-          </Boundary>,
-        )
-      })
+    renderChild,
+    render(source: VisualBodySource | null) {
+      return renderChild(source && ribbon(source))
     },
     mesh() {
       return store.getState().scene.children.find((child) => child instanceof THREE.Mesh)
@@ -93,6 +86,20 @@ async function ribbonHarness() {
       }
     },
   }
+}
+
+function ribbon(source: VisualBodySource) {
+  return (
+    <FatLineLayer
+      source={source}
+      bodyId="filament"
+      positions={{ current: new Float32Array([1, 2, 3, 4, 6, 5]), version: 1 }}
+      endpointPairs={[0, 1]}
+      count={1}
+      widths={[0.2]}
+      colors={[1, 0.5, 0.25]}
+    />
+  )
 }
 
 function observe(resource: THREE.Material | THREE.BufferGeometry) {
@@ -223,3 +230,45 @@ it('propagates the original current rejection and ignores an obsolete rejection'
     await view.dispose()
   }
 })
+
+it.each(['ribbon', 'instanced'])(
+  'releases a resolved %s removed before its first commit',
+  async (kind) => {
+    const view = await ribbonHarness()
+    const tree = sourceTree()
+    function Parent() {
+      const [shown, setShown] = useState(true)
+      const source = useMemo(
+        () => ({
+          resolve() {
+            // The resolver queues adoption, then the parent removes the layer in the same React batch.
+            queueMicrotask(() => queueMicrotask(() => setShown(false)))
+            return tree.body
+          },
+        }),
+        [],
+      )
+      if (!shown) return null
+      return kind === 'ribbon' ? (
+        ribbon(source)
+      ) : (
+        <InstancedNodeLayer
+          source={source}
+          bodyId="node"
+          count={1}
+          positions={{ current: new Float32Array([0, 0, 0]), version: 1 }}
+        />
+      )
+    }
+    try {
+      await view.renderChild(<Parent />)
+      expect(view.mesh()).toBeUndefined()
+      for (const event of [tree.rootGeometry, tree.childGeometry, tree.kept, tree.extra]) {
+        expect(event).toHaveBeenCalledOnce()
+      }
+      expect(view.caught).toEqual([])
+    } finally {
+      await view.dispose()
+    }
+  },
+)

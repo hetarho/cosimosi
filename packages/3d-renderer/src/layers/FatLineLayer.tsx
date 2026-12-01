@@ -8,7 +8,7 @@ import {
   FILAMENT_VERTEX_EDGE,
   buildFilamentFrame,
 } from '../assets/bodies/filament-body.ts'
-import { disposeBodyResources } from './body-resources.ts'
+import { disposeBodyResources, useOwnedBodyResource } from './body-resources.ts'
 import type { CoordinateBufferRef } from './InstancedNodeLayer.tsx'
 import {
   createInstanceFrameKey,
@@ -18,6 +18,8 @@ import {
   createCameraRevision,
   updateCameraRevision,
 } from './instance-frame-gate.ts'
+
+const disposeMaterial = (material: THREE.Material) => material.dispose()
 
 // Fallback axes for the billboard perpendicular when the edge is seen end-on (view ∥ edge).
 const WORLD_UP = new THREE.Vector3(0, 1, 0)
@@ -58,7 +60,7 @@ export function FatLineLayer({
   widths,
   colors,
 }: FatLineLayerProps) {
-  const [material, setMaterial] = useState<THREE.Material | null>(null)
+  const [material, replaceMaterial] = useOwnedBodyResource(disposeMaterial)
   const capacity = Math.max(1, count)
 
   const geometry = useMemo(() => {
@@ -111,22 +113,18 @@ export function FatLineLayer({
           )
         }
         disposeBodyResources(object, object.material)
-        setMaterial(object.material)
+        replaceMaterial(object.material)
       })
       .catch((error: unknown) => {
         if (!cancelled) setSourceError(error)
       })
     return () => {
       cancelled = true
-      setMaterial(null)
+      replaceMaterial(null)
     }
-  }, [source, bodyId, kind])
+  }, [source, bodyId, kind, replaceMaterial])
 
   useEffect(() => () => geometry.dispose(), [geometry])
-  useEffect(() => {
-    if (!material) return
-    return () => material.dispose()
-  }, [material])
 
   // Per-edge colors ride the geometry, uploaded whenever the color channel changes — not per
   // frame (the read model / universe time changes rarely). All four verts of an edge share it.
