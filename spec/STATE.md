@@ -78,7 +78,6 @@
 | id | title | ssot | dep | st |
 | ---- | ---------------------------------------------------- | -------- | ------------------- | --------------------- |
 | T222 | LLM calls go through one OpenRouter adapter behind an evidence gate | AI ADMIN ERR | T221 | blocked@261103 |
-| T287 | Publish complete renderer-owned nebula instance channels | ARCH | - | todo |
 | T288 | Give sky recipes one empty-state policy and a typed TSL boundary | ARCH | - | todo |
 | T289 | Route a live graphics-device loss to the existing web recovery UI | ARCH | - | todo |
 | T290 | Keep the scene and viewport current on the native renderer root | ARCH | - | todo |
@@ -90,8 +89,7 @@
 | id | workers | total | done | remaining | running | review | blocked | updated | history |
 |---|---|---|---|---|---|---|---|---|---|
 | local8h | 2 | 43 | 43 | 0 | 0 | 0 | 0 | 2026-11-08T22:06:48.859Z | [history](work/local8h.json) |
-| skyart | 2 | 18 | 18 | 0 | 0 | 0 | 0 | 2026-12-01T18:21:34.068Z | [history](work/skyart.json) |
+| skyart | 2 | 25 | 19 | 6 | 2 | 0 | 0 | 2026-12-01T18:44:37.944Z | [history](work/skyart.json) |
 
 ## next
 - inspect work board for remaining tasks
-- gusta-implement-task T287

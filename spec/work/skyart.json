@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "snapshotAt": "2026-12-01T18:21:34.068Z",
-  "sourceCommit": "0f0e7bda91e1b812d5acaa5ba1e21ee73b86e343",
+  "snapshotAt": "2026-12-01T18:44:37.944Z",
+  "sourceCommit": "c62230f3559222a9d07b841f468936110fc6c070",
   "group": {
     "id": "skyart",
     "branch": "gusta-session-self-improve-skyart-5e69d6a9",
@@ -32,19 +32,67 @@
       "T283",
       "T284",
       "T285",
-      "T286"
+      "T286",
+      "T287",
+      "T288",
+      "T289",
+      "T290",
+      "T291",
+      "T292",
+      "T293"
     ]
   },
   "summary": {
-    "total": 18,
-    "completed": 18,
-    "remaining": 0,
-    "running": 0,
+    "total": 25,
+    "completed": 19,
+    "remaining": 6,
+    "running": 2,
     "review": 0,
     "blocked": 0,
-    "unassigned": 0
+    "unassigned": 4
   },
-  "tasks": [],
+  "tasks": [
+    {
+      "id": "T288",
+      "title": "Give sky recipes one empty-state policy and a typed TSL boundary",
+      "dep": [],
+      "status": "doing"
+    },
+    {
+      "id": "T289",
+      "title": "Route a live graphics-device loss to the existing web recovery UI",
+      "dep": [],
+      "status": "doing"
+    },
+    {
+      "id": "T290",
+      "title": "Keep the scene and viewport current on the native renderer root",
+      "dep": [],
+      "status": "todo"
+    },
+    {
+      "id": "T291",
+      "title": "Give instanced bodies and filament ribbons explicit resource ownership",
+      "dep": [],
+      "status": "todo"
+    },
+    {
+      "id": "T292",
+      "title": "Separate active filament edges from their geometry buffer capacity",
+      "dep": [
+        "T291"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "T293",
+      "title": "Add a repeatable local WebGPU and WebGL2 shader compilation check",
+      "dep": [
+        "T288"
+      ],
+      "status": "todo"
+    }
+  ],
   "attempts": [
     {
       "id": "022ad450-41be-43a5-a822-e035a0db40e0",
@@ -1194,6 +1242,9 @@
       "submittedBase": "0f0e7bda91e1b812d5acaa5ba1e21ee73b86e343",
       "submissionId": "bcc8c0f6-9610-4ea4-902c-bea60461b91d",
       "submittedAt": "2026-12-01T18:19:36.750Z",
+      "integratedCommit": "81a6bd3c65c8fefe87ac848f68e297737283d5b7",
+      "integratedAt": "2026-12-01T18:23:07.933Z",
+      "cleanedAt": "2026-12-01T18:44:37.296Z",
       "risk": null,
       "review": {
         "id": "9cd65568-7f32-40ec-932f-3ef28bf474f1",
@@ -1228,7 +1279,102 @@
           "startedAt": "2026-12-01T18:18:12.431Z",
           "finishedAt": "2026-12-01T18:19:36.580Z"
         }
+      ],
+      "integrationVerification": [
+        {
+          "command": "pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected",
+          "startedAt": "2026-12-01T18:21:44.848Z",
+          "finishedAt": "2026-12-01T18:23:07.605Z"
+        }
       ]
+    },
+    {
+      "id": "91d6b4a9-e16d-49be-959e-c115f4c7fc67",
+      "group": "skyart",
+      "taskId": "T287",
+      "tasks": [
+        "T287"
+      ],
+      "lane": null,
+      "owner": "objects",
+      "contributors": [
+        "objects"
+      ],
+      "status": "integrated",
+      "reason": null,
+      "createdAt": "2026-12-01T18:33:35.270Z",
+      "startCommit": "3d6d87c32dfeccbc00d6e2de9bf9598a184cb4f7",
+      "verifiedCommit": "ca4b943245c82fa574a0ed486839531c32aecec7",
+      "submittedBase": "c62230f3559222a9d07b841f468936110fc6c070",
+      "submissionId": "e07ab718-d48d-4c14-98e1-ba7cdf628b96",
+      "submittedAt": "2026-12-01T18:43:32.297Z",
+      "risk": null,
+      "review": {
+        "id": "2db4f7c8-a06a-4497-a554-f6084d9c5e28",
+        "owner": "gallery",
+        "status": "approved",
+        "verdict": "approved",
+        "summary": "T287의 ca4b9432를 검토했습니다. ColorField는 활성 개수를 공개하기 전에 렌더러 소유 배열로 두 채널을 채우고, 부족하면 즉시 숨깁니다. retained A를 B에서 복원하는 입력 및 속성, tint-only와 null/short 복구, 비어 있는 프레임과 안정된 행렬/속성 버전, 양 백엔드의 실제 binding byte 검사까지 확인했습니다. 기준 81a6bd3c와 제품 변경 4522bcee의 고정 18장씩을 독립적으로 디코딩해 36장과 모든 mesh receipts가 일치했습니다. 결과 커밋은 task 기록만 바꿉니다.",
+        "findings": [],
+        "commit": "ca4b943245c82fa574a0ed486839531c32aecec7",
+        "baseCommit": "c62230f3559222a9d07b841f468936110fc6c070",
+        "submissionId": "e07ab718-d48d-4c14-98e1-ba7cdf628b96",
+        "createdAt": "2026-12-01T18:43:33.183Z",
+        "finishedAt": "2026-12-01T18:44:34.651Z"
+      },
+      "steps": [
+        {
+          "taskId": "T287",
+          "commit": "ca4b943245c82fa574a0ed486839531c32aecec7",
+          "at": "2026-12-01T18:43:32.277Z",
+          "verification": [
+            {
+              "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+              "startedAt": "2026-12-01T18:41:48.339Z",
+              "finishedAt": "2026-12-01T18:43:31.933Z"
+            }
+          ]
+        }
+      ],
+      "verification": [
+        {
+          "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+          "startedAt": "2026-12-01T18:41:48.339Z",
+          "finishedAt": "2026-12-01T18:43:31.933Z"
+        }
+      ]
+    },
+    {
+      "id": "8bf0e3de-0e64-44ba-9589-f2d543887353",
+      "group": "skyart",
+      "taskId": "T288",
+      "tasks": [
+        "T288"
+      ],
+      "lane": null,
+      "owner": "sky",
+      "contributors": [
+        "sky"
+      ],
+      "status": "doing",
+      "createdAt": "2026-12-01T18:33:47.153Z",
+      "startCommit": "3d6d87c32dfeccbc00d6e2de9bf9598a184cb4f7"
+    },
+    {
+      "id": "716af330-a1ad-4207-bd58-40b7e987e5ee",
+      "group": "skyart",
+      "taskId": "T289",
+      "tasks": [
+        "T289"
+      ],
+      "lane": null,
+      "owner": "gallery",
+      "contributors": [
+        "gallery"
+      ],
+      "status": "doing",
+      "createdAt": "2026-12-01T18:43:34.218Z",
+      "startCommit": "c62230f3559222a9d07b841f468936110fc6c070"
     }
   ],
   "history": [
@@ -5678,6 +5824,362 @@
       "status": "integrating",
       "changes": {
         "status": "integrating"
+      }
+    },
+    {
+      "sequence": 220,
+      "at": "2026-12-01T18:23:07.730Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "f166d5c7-d411-487e-be2b-d7a6f720c569",
+      "taskId": "T286",
+      "previousStatus": "integrating",
+      "status": "integrating",
+      "changes": {
+        "integrationVerification": [
+          {
+            "command": "pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected",
+            "startedAt": "2026-12-01T18:21:44.848Z",
+            "finishedAt": "2026-12-01T18:23:07.605Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 221,
+      "at": "2026-12-01T18:23:07.933Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "f166d5c7-d411-487e-be2b-d7a6f720c569",
+      "taskId": "T286",
+      "previousStatus": "integrating",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "integratedCommit": "81a6bd3c65c8fefe87ac848f68e297737283d5b7",
+        "integratedAt": "2026-12-01T18:23:07.933Z"
+      }
+    },
+    {
+      "sequence": 222,
+      "at": "2026-12-01T18:33:27.507Z",
+      "type": "group",
+      "group": "skyart",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "taskScope": [
+          "T268",
+          "T269",
+          "T270",
+          "T271",
+          "T272",
+          "T273",
+          "T275",
+          "T276",
+          "T277",
+          "T278",
+          "T279",
+          "T280",
+          "T281",
+          "T282",
+          "T283",
+          "T284",
+          "T285",
+          "T286",
+          "T287",
+          "T288",
+          "T289",
+          "T290",
+          "T291",
+          "T292",
+          "T293"
+        ]
+      }
+    },
+    {
+      "sequence": 223,
+      "at": "2026-12-01T18:33:35.270Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "91d6b4a9-e16d-49be-959e-c115f4c7fc67",
+      "taskId": "T287",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "91d6b4a9-e16d-49be-959e-c115f4c7fc67",
+        "group": "skyart",
+        "taskId": "T287",
+        "tasks": [
+          "T287"
+        ],
+        "lane": null,
+        "owner": "objects",
+        "contributors": [
+          "objects"
+        ],
+        "status": "preparing",
+        "createdAt": "2026-12-01T18:33:35.270Z",
+        "startCommit": "3d6d87c32dfeccbc00d6e2de9bf9598a184cb4f7"
+      }
+    },
+    {
+      "sequence": 224,
+      "at": "2026-12-01T18:33:46.910Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "91d6b4a9-e16d-49be-959e-c115f4c7fc67",
+      "taskId": "T287",
+      "previousStatus": "preparing",
+      "status": "doing",
+      "changes": {
+        "status": "doing"
+      }
+    },
+    {
+      "sequence": 225,
+      "at": "2026-12-01T18:33:47.153Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "8bf0e3de-0e64-44ba-9589-f2d543887353",
+      "taskId": "T288",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "8bf0e3de-0e64-44ba-9589-f2d543887353",
+        "group": "skyart",
+        "taskId": "T288",
+        "tasks": [
+          "T288"
+        ],
+        "lane": null,
+        "owner": "sky",
+        "contributors": [
+          "sky"
+        ],
+        "status": "preparing",
+        "createdAt": "2026-12-01T18:33:47.153Z",
+        "startCommit": "3d6d87c32dfeccbc00d6e2de9bf9598a184cb4f7"
+      }
+    },
+    {
+      "sequence": 226,
+      "at": "2026-12-01T18:33:59.078Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "8bf0e3de-0e64-44ba-9589-f2d543887353",
+      "taskId": "T288",
+      "previousStatus": "preparing",
+      "status": "doing",
+      "changes": {
+        "status": "doing"
+      }
+    },
+    {
+      "sequence": 227,
+      "at": "2026-12-01T18:41:27.720Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "91d6b4a9-e16d-49be-959e-c115f4c7fc67",
+      "taskId": "T287",
+      "previousStatus": "doing",
+      "status": "verifying",
+      "changes": {
+        "status": "verifying"
+      }
+    },
+    {
+      "sequence": 228,
+      "at": "2026-12-01T18:41:27.837Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "91d6b4a9-e16d-49be-959e-c115f4c7fc67",
+      "taskId": "T287",
+      "previousStatus": "verifying",
+      "status": "blocked",
+      "changes": {
+        "status": "blocked",
+        "reason": "T287: 태스크 result에 at 기록이 필요합니다."
+      }
+    },
+    {
+      "sequence": 229,
+      "at": "2026-12-01T18:41:48.195Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "91d6b4a9-e16d-49be-959e-c115f4c7fc67",
+      "taskId": "T287",
+      "previousStatus": "blocked",
+      "status": "verifying",
+      "changes": {
+        "status": "verifying"
+      }
+    },
+    {
+      "sequence": 230,
+      "at": "2026-12-01T18:43:32.297Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "91d6b4a9-e16d-49be-959e-c115f4c7fc67",
+      "taskId": "T287",
+      "previousStatus": "verifying",
+      "status": "ready",
+      "changes": {
+        "status": "ready",
+        "reason": null,
+        "verifiedCommit": "ca4b943245c82fa574a0ed486839531c32aecec7",
+        "submittedBase": "c62230f3559222a9d07b841f468936110fc6c070",
+        "submissionId": "e07ab718-d48d-4c14-98e1-ba7cdf628b96",
+        "submittedAt": "2026-12-01T18:43:32.297Z",
+        "risk": null,
+        "steps": [
+          {
+            "taskId": "T287",
+            "commit": "ca4b943245c82fa574a0ed486839531c32aecec7",
+            "at": "2026-12-01T18:43:32.277Z",
+            "verification": [
+              {
+                "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+                "startedAt": "2026-12-01T18:41:48.339Z",
+                "finishedAt": "2026-12-01T18:43:31.933Z"
+              }
+            ]
+          }
+        ],
+        "verification": [
+          {
+            "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+            "startedAt": "2026-12-01T18:41:48.339Z",
+            "finishedAt": "2026-12-01T18:43:31.933Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 231,
+      "at": "2026-12-01T18:43:33.184Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "91d6b4a9-e16d-49be-959e-c115f4c7fc67",
+      "taskId": "T287",
+      "previousStatus": "ready",
+      "status": "reviewing",
+      "changes": {
+        "status": "reviewing",
+        "review": {
+          "id": "2db4f7c8-a06a-4497-a554-f6084d9c5e28",
+          "owner": "gallery",
+          "status": "reviewing",
+          "commit": "ca4b943245c82fa574a0ed486839531c32aecec7",
+          "baseCommit": "c62230f3559222a9d07b841f468936110fc6c070",
+          "submissionId": "e07ab718-d48d-4c14-98e1-ba7cdf628b96",
+          "createdAt": "2026-12-01T18:43:33.183Z"
+        }
+      }
+    },
+    {
+      "sequence": 232,
+      "at": "2026-12-01T18:43:34.218Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "716af330-a1ad-4207-bd58-40b7e987e5ee",
+      "taskId": "T289",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "716af330-a1ad-4207-bd58-40b7e987e5ee",
+        "group": "skyart",
+        "taskId": "T289",
+        "tasks": [
+          "T289"
+        ],
+        "lane": null,
+        "owner": "gallery",
+        "contributors": [
+          "gallery"
+        ],
+        "status": "preparing",
+        "createdAt": "2026-12-01T18:43:34.218Z",
+        "startCommit": "c62230f3559222a9d07b841f468936110fc6c070"
+      }
+    },
+    {
+      "sequence": 233,
+      "at": "2026-12-01T18:43:45.997Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "716af330-a1ad-4207-bd58-40b7e987e5ee",
+      "taskId": "T289",
+      "previousStatus": "preparing",
+      "status": "doing",
+      "changes": {
+        "status": "doing"
+      }
+    },
+    {
+      "sequence": 234,
+      "at": "2026-12-01T18:44:15.667Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "f166d5c7-d411-487e-be2b-d7a6f720c569",
+      "taskId": "T286",
+      "previousStatus": "integrated",
+      "status": "cleaning",
+      "changes": {
+        "status": "cleaning"
+      }
+    },
+    {
+      "sequence": 235,
+      "at": "2026-12-01T18:44:34.651Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "91d6b4a9-e16d-49be-959e-c115f4c7fc67",
+      "taskId": "T287",
+      "previousStatus": "reviewing",
+      "status": "approved",
+      "changes": {
+        "status": "approved",
+        "review": {
+          "id": "2db4f7c8-a06a-4497-a554-f6084d9c5e28",
+          "owner": "gallery",
+          "status": "approved",
+          "verdict": "approved",
+          "summary": "T287의 ca4b9432를 검토했습니다. ColorField는 활성 개수를 공개하기 전에 렌더러 소유 배열로 두 채널을 채우고, 부족하면 즉시 숨깁니다. retained A를 B에서 복원하는 입력 및 속성, tint-only와 null/short 복구, 비어 있는 프레임과 안정된 행렬/속성 버전, 양 백엔드의 실제 binding byte 검사까지 확인했습니다. 기준 81a6bd3c와 제품 변경 4522bcee의 고정 18장씩을 독립적으로 디코딩해 36장과 모든 mesh receipts가 일치했습니다. 결과 커밋은 task 기록만 바꿉니다.",
+          "findings": [],
+          "commit": "ca4b943245c82fa574a0ed486839531c32aecec7",
+          "baseCommit": "c62230f3559222a9d07b841f468936110fc6c070",
+          "submissionId": "e07ab718-d48d-4c14-98e1-ba7cdf628b96",
+          "createdAt": "2026-12-01T18:43:33.183Z",
+          "finishedAt": "2026-12-01T18:44:34.651Z"
+        }
+      }
+    },
+    {
+      "sequence": 236,
+      "at": "2026-12-01T18:44:36.722Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "91d6b4a9-e16d-49be-959e-c115f4c7fc67",
+      "taskId": "T287",
+      "previousStatus": "approved",
+      "status": "integrating",
+      "changes": {
+        "status": "integrating"
+      }
+    },
+    {
+      "sequence": 237,
+      "at": "2026-12-01T18:44:37.296Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "f166d5c7-d411-487e-be2b-d7a6f720c569",
+      "taskId": "T286",
+      "previousStatus": "cleaning",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "cleanedAt": "2026-12-01T18:44:37.296Z"
       }
     }
   ]

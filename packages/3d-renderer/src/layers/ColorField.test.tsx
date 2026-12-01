@@ -2,7 +2,7 @@ import { act, createRoot, extend, type RootState, type RootStore } from '@react-
 import * as THREE from 'three/webgpu'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { ColorField } from './ColorField.tsx'
+import { ColorField, type ColorFieldProps } from './ColorField.tsx'
 
 extend({ InstancedMesh: THREE.InstancedMesh })
 
@@ -67,9 +67,9 @@ async function createFieldHarness() {
   return {
     props,
     camera,
-    async render(key = 'field') {
+    async render(key = 'field', channels: Partial<ColorFieldProps> = {}) {
       await act(async () => {
-        store = root.render(<ColorField key={key} {...props} />)
+        store = root.render(<ColorField key={key} {...props} {...channels} />)
       })
     },
     mesh() {
@@ -295,4 +295,112 @@ describe('ColorField resource ownership', () => {
       }
     },
   )
+})
+
+function contributorChannels(count: number) {
+  return {
+    count,
+    nodeIndices: Int32Array.from({ length: count }, (_, slot) => slot),
+    radii: Float32Array.from({ length: count }, (_, slot) => 1 + slot / 8),
+    tints: Float32Array.from({ length: count * 3 }, (_, index) => (index % 7) / 8),
+  }
+}
+
+describe('ColorField contributor publication', () => {
+  it('preserves caller arrays across replacement, palette-only changes and replay', async () => {
+    const field = await createFieldHarness()
+    const a = contributorChannels(1)
+    const b = { ...a, tints: new Float32Array([0.75, 0.5, 0.25]), radii: new Float32Array([7]) }
+    const originalTint = a.tints.slice()
+    const originalRadius = a.radii.slice()
+    try {
+      await field.render('field', a)
+      await field.frame()
+      const mesh = field.mesh()
+      const tint = mesh.geometry.getAttribute('aFieldTint') as THREE.InstancedBufferAttribute
+      const radius = mesh.geometry.getAttribute('aFieldRadius') as THREE.InstancedBufferAttribute
+      const matrixVersion = mesh.instanceMatrix.version
+      const radiusVersion = radius.version
+      await field.render('field', { ...a, tints: b.tints })
+      await field.frame()
+      expect(tint.array).toEqual(b.tints)
+      expect(mesh.instanceMatrix.version).toBe(matrixVersion)
+      expect.soft(radius.version).toBe(radiusVersion)
+      await field.render('field', b)
+      await field.frame()
+      expect(radius.getX(0)).toBe(7)
+      expect.soft(a.tints).toEqual(originalTint)
+      expect.soft(a.radii).toEqual(originalRadius)
+      await field.render('field', a)
+      await field.frame()
+      expect.soft(tint.array).toEqual(originalTint)
+      expect(radius.array).toEqual(originalRadius)
+    } finally {
+      await field.dispose()
+    }
+  })
+
+  it('withholds incomplete channels and recovers with the same inputs and mesh', async () => {
+    const field = await createFieldHarness()
+    const complete = contributorChannels(3)
+    const partial = [
+      { tints: null },
+      { tints: new Float32Array(8) },
+      { radii: null },
+      { radii: new Float32Array(2) },
+      { nodeIndices: null },
+      { nodeIndices: new Int32Array(2) },
+    ]
+    try {
+      await field.render('field', contributorChannels(1))
+      await field.frame()
+      for (const missing of partial) {
+        await field.render('field', { ...complete, ...missing })
+        const mesh = field.mesh()
+        expect(mesh.visible).toBe(false)
+        expect(mesh.count).toBe(0)
+        await field.frame()
+        expect(mesh.visible).toBe(false)
+        expect(mesh.count).toBe(0)
+        await field.render('field', complete)
+        await field.frame()
+        expect(field.mesh()).toBe(mesh)
+        expect(mesh.visible).toBe(true)
+        expect(mesh.count).toBe(3)
+        expect(mesh.geometry.getAttribute('aFieldTint').count).toBeGreaterThanOrEqual(3)
+        expect(mesh.geometry.getAttribute('aFieldRadius').count).toBeGreaterThanOrEqual(3)
+      }
+      // Recovery can commit before the frame loop has observed the incomplete input.
+      await field.render('field', { ...complete, tints: null })
+      await field.render('field', complete)
+      await field.frame()
+      expect(field.mesh().visible).toBe(true)
+      expect(field.mesh().count).toBe(3)
+    } finally {
+      await field.dispose()
+    }
+  })
+
+  it('keeps the active prefix valid through growth, shrink and an empty field', async () => {
+    const field = await createFieldHarness()
+    field.props.positions.current = Float32Array.from({ length: 96 * 3 }, (_, i) => i)
+    try {
+      for (const count of [0, 1, 3, 96, 3, 1, 0]) {
+        const channels = contributorChannels(count)
+        await field.render('field', channels)
+        await field.frame()
+        const mesh = field.mesh()
+        expect(mesh.visible).toBe(count > 0)
+        expect(mesh.count).toBe(count)
+        if (!count) continue
+        const tint = mesh.geometry.getAttribute('aFieldTint') as THREE.InstancedBufferAttribute
+        const radius = mesh.geometry.getAttribute('aFieldRadius') as THREE.InstancedBufferAttribute
+        expect(tint.array.slice(0, count * 3)).toEqual(channels.tints)
+        expect(radius.array.slice(0, count)).toEqual(channels.radii)
+        expect(mesh.instanceMatrix.array[(count - 1) * 16 + 12]).toBe((count - 1) * 3)
+      }
+    } finally {
+      await field.dispose()
+    }
+  })
 })
