@@ -78,13 +78,12 @@
 | id | title | ssot | dep | st |
 | ---- | ---------------------------------------------------- | -------- | ------------------- | --------------------- |
 | T222 | LLM calls go through one OpenRouter adapter behind an evidence gate | AI ADMIN ERR | T221 | blocked@261103 |
-| T297 | Reuse visited sky materials within one live palette configuration | ARCH | T288 | todo |
 
 ## work
 | id | workers | total | done | remaining | running | review | blocked | updated | history |
 |---|---|---|---|---|---|---|---|---|---|
 | local8h | 2 | 43 | 43 | 0 | 0 | 0 | 0 | 2026-11-08T22:06:48.859Z | [history](work/local8h.json) |
-| skyart | 2 | 29 | 28 | 1 | 1 | 0 | 0 | 2026-12-01T19:53:14.375Z | [history](work/skyart.json) |
+| skyart | 2 | 29 | 29 | 0 | 0 | 0 | 0 | 2026-12-01T20:03:35.020Z | [history](work/skyart.json) |
 
 ## next
 - inspect work board for remaining tasks

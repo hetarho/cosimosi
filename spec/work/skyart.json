@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "snapshotAt": "2026-12-01T19:53:14.375Z",
-  "sourceCommit": "ec63ec2d3783a4b84323621b9ef7f8d3474d7fc2",
+  "snapshotAt": "2026-12-01T20:03:35.020Z",
+  "sourceCommit": "08c4ccbc517288990a6e0861b2ab3a6e7d179a6c",
   "group": {
     "id": "skyart",
     "branch": "gusta-session-self-improve-skyart-5e69d6a9",
@@ -48,23 +48,14 @@
   },
   "summary": {
     "total": 29,
-    "completed": 28,
-    "remaining": 1,
-    "running": 1,
+    "completed": 29,
+    "remaining": 0,
+    "running": 0,
     "review": 0,
     "blocked": 0,
     "unassigned": 0
   },
-  "tasks": [
-    {
-      "id": "T297",
-      "title": "Reuse visited sky materials within one live palette configuration",
-      "dep": [
-        "T288"
-      ],
-      "status": "preparing"
-    }
-  ],
+  "tasks": [],
   "attempts": [
     {
       "id": "022ad450-41be-43a5-a822-e035a0db40e0",
@@ -1765,6 +1756,9 @@
       "submittedBase": "857a5f4cdf2b049bfd537dee45d8424154096758",
       "submissionId": "25a9b1bb-0af9-4a44-ae28-c5338f401b9f",
       "submittedAt": "2026-12-01T19:50:44.909Z",
+      "integratedCommit": "08c4ccbc517288990a6e0861b2ab3a6e7d179a6c",
+      "integratedAt": "2026-12-01T19:55:00.498Z",
+      "cleanedAt": "2026-12-01T19:55:31.203Z",
       "risk": null,
       "review": {
         "id": "c21d8b8d-7643-4398-a0c8-21bd94e62996",
@@ -1821,6 +1815,13 @@
           "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
           "startedAt": "2026-12-01T19:47:03.648Z",
           "finishedAt": "2026-12-01T19:50:44.730Z"
+        }
+      ],
+      "integrationVerification": [
+        {
+          "command": "pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected",
+          "startedAt": "2026-12-01T19:53:26.331Z",
+          "finishedAt": "2026-12-01T19:55:00.093Z"
         }
       ]
     },
@@ -1968,9 +1969,49 @@
       "contributors": [
         "sky"
       ],
-      "status": "preparing",
+      "status": "integrated",
+      "reason": null,
       "createdAt": "2026-12-01T19:53:05.357Z",
-      "startCommit": "ec63ec2d3783a4b84323621b9ef7f8d3474d7fc2"
+      "startCommit": "ec63ec2d3783a4b84323621b9ef7f8d3474d7fc2",
+      "verifiedCommit": "9c340746aa2397cc8fb00e1ddb04444c63d7e30d",
+      "submittedBase": "08c4ccbc517288990a6e0861b2ab3a6e7d179a6c",
+      "submissionId": "f4c89020-1b8f-416d-a1c1-9ee493d5758e",
+      "submittedAt": "2026-12-01T20:02:26.903Z",
+      "risk": null,
+      "review": {
+        "id": "bf68090a-5c29-4a8c-ba1a-ec5a7a9c8ff2",
+        "owner": "objects",
+        "status": "approved",
+        "verdict": "approved",
+        "summary": "T297 at 9c340746 preserves the live material until commit and scopes its bounded visited set to each sphere. Independently reran 25 focused tests, both real-browser interrupted StrictMode cases (uncommitted CPU wrappers reclaimed, no pipeline increase under suspension, zero after unmount), and an eight-transition two-sphere isolation control on WebGPU and WebGL2. Unknown keys resolve to an existing registry object. The public picker’s three warmed passes held at 32/32/32 valid GL programs and 36/36/36 cumulative WebGPU pipeline creations; pre-change controls added 24 in passes two and three. Verified one initial vs twelve visited materials, each disposed once, actual post-GC heap samples and context ownership. Fixed-art comparator reported zero changed pixels in all 36 frames with the T288 empty-dome metadata reconciliation. No findings.",
+        "findings": [],
+        "commit": "9c340746aa2397cc8fb00e1ddb04444c63d7e30d",
+        "baseCommit": "08c4ccbc517288990a6e0861b2ab3a6e7d179a6c",
+        "submissionId": "f4c89020-1b8f-416d-a1c1-9ee493d5758e",
+        "createdAt": "2026-12-01T20:02:30.678Z",
+        "finishedAt": "2026-12-01T20:03:22.078Z"
+      },
+      "steps": [
+        {
+          "taskId": "T297",
+          "commit": "9c340746aa2397cc8fb00e1ddb04444c63d7e30d",
+          "at": "2026-12-01T20:02:26.890Z",
+          "verification": [
+            {
+              "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+              "startedAt": "2026-12-01T20:01:03.919Z",
+              "finishedAt": "2026-12-01T20:02:26.736Z"
+            }
+          ]
+        }
+      ],
+      "verification": [
+        {
+          "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+          "startedAt": "2026-12-01T20:01:03.919Z",
+          "finishedAt": "2026-12-01T20:02:26.736Z"
+        }
+      ]
     }
   ],
   "history": [
@@ -9071,6 +9112,194 @@
       "group": "skyart",
       "attemptId": "2ea37abb-1f04-461e-b0aa-ea1bafd2d262",
       "taskId": "T292",
+      "previousStatus": "approved",
+      "status": "integrating",
+      "changes": {
+        "status": "integrating"
+      }
+    },
+    {
+      "sequence": 350,
+      "at": "2026-12-01T19:53:16.308Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "395602e7-23ce-4278-a171-d6bc52f4ccc2",
+      "taskId": "T297",
+      "previousStatus": "preparing",
+      "status": "doing",
+      "changes": {
+        "status": "doing"
+      }
+    },
+    {
+      "sequence": 351,
+      "at": "2026-12-01T19:55:00.220Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "2ea37abb-1f04-461e-b0aa-ea1bafd2d262",
+      "taskId": "T292",
+      "previousStatus": "integrating",
+      "status": "integrating",
+      "changes": {
+        "integrationVerification": [
+          {
+            "command": "pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected",
+            "startedAt": "2026-12-01T19:53:26.331Z",
+            "finishedAt": "2026-12-01T19:55:00.093Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 352,
+      "at": "2026-12-01T19:55:00.498Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "2ea37abb-1f04-461e-b0aa-ea1bafd2d262",
+      "taskId": "T292",
+      "previousStatus": "integrating",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "integratedCommit": "08c4ccbc517288990a6e0861b2ab3a6e7d179a6c",
+        "integratedAt": "2026-12-01T19:55:00.498Z"
+      }
+    },
+    {
+      "sequence": 353,
+      "at": "2026-12-01T19:55:07.880Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "2ea37abb-1f04-461e-b0aa-ea1bafd2d262",
+      "taskId": "T292",
+      "previousStatus": "integrated",
+      "status": "cleaning",
+      "changes": {
+        "status": "cleaning"
+      }
+    },
+    {
+      "sequence": 354,
+      "at": "2026-12-01T19:55:31.203Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "2ea37abb-1f04-461e-b0aa-ea1bafd2d262",
+      "taskId": "T292",
+      "previousStatus": "cleaning",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "cleanedAt": "2026-12-01T19:55:31.203Z"
+      }
+    },
+    {
+      "sequence": 355,
+      "at": "2026-12-01T20:01:03.781Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "395602e7-23ce-4278-a171-d6bc52f4ccc2",
+      "taskId": "T297",
+      "previousStatus": "doing",
+      "status": "verifying",
+      "changes": {
+        "status": "verifying"
+      }
+    },
+    {
+      "sequence": 356,
+      "at": "2026-12-01T20:02:26.903Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "395602e7-23ce-4278-a171-d6bc52f4ccc2",
+      "taskId": "T297",
+      "previousStatus": "verifying",
+      "status": "ready",
+      "changes": {
+        "status": "ready",
+        "reason": null,
+        "verifiedCommit": "9c340746aa2397cc8fb00e1ddb04444c63d7e30d",
+        "submittedBase": "08c4ccbc517288990a6e0861b2ab3a6e7d179a6c",
+        "submissionId": "f4c89020-1b8f-416d-a1c1-9ee493d5758e",
+        "submittedAt": "2026-12-01T20:02:26.903Z",
+        "risk": null,
+        "steps": [
+          {
+            "taskId": "T297",
+            "commit": "9c340746aa2397cc8fb00e1ddb04444c63d7e30d",
+            "at": "2026-12-01T20:02:26.890Z",
+            "verification": [
+              {
+                "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+                "startedAt": "2026-12-01T20:01:03.919Z",
+                "finishedAt": "2026-12-01T20:02:26.736Z"
+              }
+            ]
+          }
+        ],
+        "verification": [
+          {
+            "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+            "startedAt": "2026-12-01T20:01:03.919Z",
+            "finishedAt": "2026-12-01T20:02:26.736Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 357,
+      "at": "2026-12-01T20:02:30.678Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "395602e7-23ce-4278-a171-d6bc52f4ccc2",
+      "taskId": "T297",
+      "previousStatus": "ready",
+      "status": "reviewing",
+      "changes": {
+        "status": "reviewing",
+        "review": {
+          "id": "bf68090a-5c29-4a8c-ba1a-ec5a7a9c8ff2",
+          "owner": "objects",
+          "status": "reviewing",
+          "commit": "9c340746aa2397cc8fb00e1ddb04444c63d7e30d",
+          "baseCommit": "08c4ccbc517288990a6e0861b2ab3a6e7d179a6c",
+          "submissionId": "f4c89020-1b8f-416d-a1c1-9ee493d5758e",
+          "createdAt": "2026-12-01T20:02:30.678Z"
+        }
+      }
+    },
+    {
+      "sequence": 358,
+      "at": "2026-12-01T20:03:22.079Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "395602e7-23ce-4278-a171-d6bc52f4ccc2",
+      "taskId": "T297",
+      "previousStatus": "reviewing",
+      "status": "approved",
+      "changes": {
+        "status": "approved",
+        "review": {
+          "id": "bf68090a-5c29-4a8c-ba1a-ec5a7a9c8ff2",
+          "owner": "objects",
+          "status": "approved",
+          "verdict": "approved",
+          "summary": "T297 at 9c340746 preserves the live material until commit and scopes its bounded visited set to each sphere. Independently reran 25 focused tests, both real-browser interrupted StrictMode cases (uncommitted CPU wrappers reclaimed, no pipeline increase under suspension, zero after unmount), and an eight-transition two-sphere isolation control on WebGPU and WebGL2. Unknown keys resolve to an existing registry object. The public picker’s three warmed passes held at 32/32/32 valid GL programs and 36/36/36 cumulative WebGPU pipeline creations; pre-change controls added 24 in passes two and three. Verified one initial vs twelve visited materials, each disposed once, actual post-GC heap samples and context ownership. Fixed-art comparator reported zero changed pixels in all 36 frames with the T288 empty-dome metadata reconciliation. No findings.",
+          "findings": [],
+          "commit": "9c340746aa2397cc8fb00e1ddb04444c63d7e30d",
+          "baseCommit": "08c4ccbc517288990a6e0861b2ab3a6e7d179a6c",
+          "submissionId": "f4c89020-1b8f-416d-a1c1-9ee493d5758e",
+          "createdAt": "2026-12-01T20:02:30.678Z",
+          "finishedAt": "2026-12-01T20:03:22.078Z"
+        }
+      }
+    },
+    {
+      "sequence": 359,
+      "at": "2026-12-01T20:03:34.067Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "395602e7-23ce-4278-a171-d6bc52f4ccc2",
+      "taskId": "T297",
       "previousStatus": "approved",
       "status": "integrating",
       "changes": {
