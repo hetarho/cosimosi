@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "snapshotAt": "2026-12-01T16:36:37.161Z",
-  "sourceCommit": "e056641b75d5b02a9ef3a0c00bedc07aa4f71955",
+  "snapshotAt": "2026-12-01T16:38:52.035Z",
+  "sourceCommit": "c05ef0d86a7405b3906b453b731e16bc19d43534",
   "group": {
     "id": "skyart",
     "branch": "gusta-session-self-improve-skyart-5e69d6a9",
@@ -35,37 +35,31 @@
   },
   "summary": {
     "total": 16,
-    "completed": 5,
-    "remaining": 11,
-    "running": 3,
-    "review": 1,
+    "completed": 6,
+    "remaining": 10,
+    "running": 2,
+    "review": 2,
     "blocked": 0,
-    "unassigned": 7
+    "unassigned": 6
   },
   "tasks": [
     {
       "id": "T269",
       "title": "Differentiate the auroral curtain and iridescent film",
       "dep": [],
-      "status": "doing"
+      "status": "verifying"
     },
     {
       "id": "T271",
       "title": "Give the Milky Way a divided star stream and the spiral fields tapering arms",
       "dep": [],
-      "status": "todo"
+      "status": "doing"
     },
     {
       "id": "T272",
       "title": "Give the gist halo a dissolving limb and its echo softened ripples",
       "dep": [],
       "status": "todo"
-    },
-    {
-      "id": "T276",
-      "title": "Break Lightfall into continuous tapered shafts",
-      "dep": [],
-      "status": "reviewing"
     },
     {
       "id": "T277",
@@ -78,7 +72,7 @@
       "title": "Restore the selected sky field when leaving Empty",
       "dep": [],
       "lane": "star-field",
-      "status": "verifying"
+      "status": "reviewing"
     },
     {
       "id": "T279",
@@ -87,7 +81,7 @@
         "T278"
       ],
       "lane": "star-field",
-      "status": "verifying"
+      "status": "reviewing"
     },
     {
       "id": "T280",
@@ -326,14 +320,24 @@
       "contributors": [
         "objects"
       ],
-      "status": "verifying",
+      "status": "reviewing",
       "reason": null,
       "createdAt": "2026-12-01T15:36:16.829Z",
       "startCommit": "73f63b3eafb9c0541641e9c97f48cc4500136ee6",
-      "submittedBase": "2db31d412d0b9caebe1ef4f961b89590b7cfb6b4",
-      "submissionId": "9ceccec9-e11c-4cdc-af08-b56fdbeb21ac",
-      "submittedAt": "2026-12-01T15:55:57.692Z",
+      "verifiedCommit": "d9ba4e9890248037ffba848ff3fd7430d4f1a049",
+      "submittedBase": "e056641b75d5b02a9ef3a0c00bedc07aa4f71955",
+      "submissionId": "c5c024f5-f38c-4172-af0e-1b93a7accd30",
+      "submittedAt": "2026-12-01T16:37:21.591Z",
       "risk": null,
+      "review": {
+        "id": "f6beb34b-6372-4e7d-af6d-2e373a6c5770",
+        "owner": "gallery",
+        "status": "reviewing",
+        "commit": "d9ba4e9890248037ffba848ff3fd7430d4f1a049",
+        "baseCommit": "e056641b75d5b02a9ef3a0c00bedc07aa4f71955",
+        "submissionId": "c5c024f5-f38c-4172-af0e-1b93a7accd30",
+        "createdAt": "2026-12-01T16:38:20.037Z"
+      },
       "reviewHistory": [
         {
           "id": "50f6bb84-6906-472f-8e0e-8747affc1175",
@@ -366,22 +370,22 @@
         },
         {
           "taskId": "T279",
-          "commit": "bf0a9c0f116a48b41c16e8e0f5c780e814cb4429",
-          "at": "2026-12-01T15:55:57.671Z",
+          "commit": "d9ba4e9890248037ffba848ff3fd7430d4f1a049",
+          "at": "2026-12-01T16:37:21.569Z",
           "verification": [
             {
-              "command": "/Users/ihaelam/project/.gusta-worktrees/cosimosi-8f1613ce/skyart-evidence/deps.sh && pnpm lint && pnpm typecheck:affected && pnpm test:affected && /Users/ihaelam/project/.gusta-worktrees/cosimosi-8f1613ce/skyart-evidence/conditional.sh",
-              "startedAt": "2026-12-01T15:52:05.061Z",
-              "finishedAt": "2026-12-01T15:55:57.241Z"
+              "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+              "startedAt": "2026-12-01T16:33:45.065Z",
+              "finishedAt": "2026-12-01T16:37:21.172Z"
             }
           ]
         }
       ],
       "verification": [
         {
-          "command": "/Users/ihaelam/project/.gusta-worktrees/cosimosi-8f1613ce/skyart-evidence/deps.sh && pnpm lint && pnpm typecheck:affected && pnpm test:affected && /Users/ihaelam/project/.gusta-worktrees/cosimosi-8f1613ce/skyart-evidence/conditional.sh",
-          "startedAt": "2026-12-01T15:52:05.061Z",
-          "finishedAt": "2026-12-01T15:55:57.241Z"
+          "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+          "startedAt": "2026-12-01T16:33:45.065Z",
+          "finishedAt": "2026-12-01T16:37:21.172Z"
         }
       ]
     },
@@ -405,6 +409,8 @@
       "submittedBase": "e056641b75d5b02a9ef3a0c00bedc07aa4f71955",
       "submissionId": "69283178-2d0e-4edd-add3-76f6f503ef7a",
       "submittedAt": "2026-12-01T16:33:00.438Z",
+      "integratedCommit": "c05ef0d86a7405b3906b453b731e16bc19d43534",
+      "integratedAt": "2026-12-01T16:38:47.951Z",
       "risk": null,
       "review": {
         "id": "5ee9f41a-1e87-4110-948d-6a5cbf4151c3",
@@ -445,6 +451,13 @@
           "startedAt": "2026-12-01T16:30:15.063Z",
           "finishedAt": "2026-12-01T16:33:00.252Z"
         }
+      ],
+      "integrationVerification": [
+        {
+          "command": "pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected",
+          "startedAt": "2026-12-01T16:36:53.143Z",
+          "finishedAt": "2026-12-01T16:38:47.600Z"
+        }
       ]
     },
     {
@@ -459,7 +472,7 @@
       "contributors": [
         "sky"
       ],
-      "status": "doing",
+      "status": "verifying",
       "reason": null,
       "createdAt": "2026-12-01T15:56:31.813Z",
       "startCommit": "2db31d412d0b9caebe1ef4f961b89590b7cfb6b4"
@@ -541,7 +554,7 @@
       "contributors": [
         "sky"
       ],
-      "status": "reviewing",
+      "status": "integrated",
       "reason": null,
       "createdAt": "2026-12-01T16:18:04.740Z",
       "startCommit": "bbf97a105ea5233903360c9669afb4694394e86e",
@@ -553,11 +566,15 @@
       "review": {
         "id": "bd3ff6e8-abd4-4244-9f40-2fde39cbf2b1",
         "owner": "gallery",
-        "status": "reviewing",
+        "status": "approved",
+        "verdict": "approved",
+        "summary": "The fixed material preserves the original per-anchor tangent meridian, normalized share-controlled width, sampled emotion hue and capped finish. Periodic sine/cosine heads and wakes have no shared sawtooth reset. Both branch edges attenuate to zero and angular derivatives are computed before the diverging branch. Reviewed front, rear, both near-poles, 1/5/13 moods, custom palette, phone, zero stops and fixed eight-second frames. Symmetric independent image registration found downward displacement in nine distributed live intervals (4–7 pixels, correlation at least 0.983), consistent with the 58-interval motion record. The submitted SHA matches the independently timed shader, whose paired scene GPU median improved by 2.6% and 17.2% at 5/13 moods; its task gate passed.",
+        "findings": [],
         "commit": "510b15d9458ace821306e73404ee264d1c2593bf",
         "baseCommit": "e056641b75d5b02a9ef3a0c00bedc07aa4f71955",
         "submissionId": "92c787e5-f1bf-4955-892f-be93ff7d1800",
-        "createdAt": "2026-12-01T16:36:36.129Z"
+        "createdAt": "2026-12-01T16:36:36.129Z",
+        "finishedAt": "2026-12-01T16:38:08.187Z"
       },
       "steps": [
         {
@@ -580,6 +597,22 @@
           "finishedAt": "2026-12-01T16:33:46.644Z"
         }
       ]
+    },
+    {
+      "id": "70c5347f-42a2-4d93-ae94-39d79c880a34",
+      "group": "skyart",
+      "taskId": "T271",
+      "tasks": [
+        "T271"
+      ],
+      "lane": null,
+      "owner": "objects",
+      "contributors": [
+        "objects"
+      ],
+      "status": "doing",
+      "createdAt": "2026-12-01T16:37:37.659Z",
+      "startCommit": "e056641b75d5b02a9ef3a0c00bedc07aa4f71955"
     }
   ],
   "history": [
@@ -2340,6 +2373,211 @@
           "submissionId": "92c787e5-f1bf-4955-892f-be93ff7d1800",
           "createdAt": "2026-12-01T16:36:36.129Z"
         }
+      }
+    },
+    {
+      "sequence": 88,
+      "at": "2026-12-01T16:37:21.591Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "9fe19787-2a42-4637-89ad-8a707d04225b",
+      "taskId": "T279",
+      "tasks": [
+        "T278",
+        "T279"
+      ],
+      "previousStatus": "verifying",
+      "status": "ready",
+      "changes": {
+        "status": "ready",
+        "submittedBase": "e056641b75d5b02a9ef3a0c00bedc07aa4f71955",
+        "submissionId": "c5c024f5-f38c-4172-af0e-1b93a7accd30",
+        "submittedAt": "2026-12-01T16:37:21.591Z",
+        "steps": [
+          {
+            "taskId": "T278",
+            "commit": "bf0a9c0f116a48b41c16e8e0f5c780e814cb4429",
+            "at": "2026-12-01T15:55:57.671Z",
+            "verification": [
+              {
+                "command": "/Users/ihaelam/project/.gusta-worktrees/cosimosi-8f1613ce/skyart-evidence/deps.sh && pnpm lint && pnpm typecheck:affected && pnpm test:affected && /Users/ihaelam/project/.gusta-worktrees/cosimosi-8f1613ce/skyart-evidence/conditional.sh",
+                "startedAt": "2026-12-01T15:52:05.061Z",
+                "finishedAt": "2026-12-01T15:55:57.241Z"
+              }
+            ]
+          },
+          {
+            "taskId": "T279",
+            "commit": "d9ba4e9890248037ffba848ff3fd7430d4f1a049",
+            "at": "2026-12-01T16:37:21.569Z",
+            "verification": [
+              {
+                "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+                "startedAt": "2026-12-01T16:33:45.065Z",
+                "finishedAt": "2026-12-01T16:37:21.172Z"
+              }
+            ]
+          }
+        ],
+        "verification": [
+          {
+            "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+            "startedAt": "2026-12-01T16:33:45.065Z",
+            "finishedAt": "2026-12-01T16:37:21.172Z"
+          }
+        ],
+        "verifiedCommit": "d9ba4e9890248037ffba848ff3fd7430d4f1a049"
+      }
+    },
+    {
+      "sequence": 89,
+      "at": "2026-12-01T16:37:37.659Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "70c5347f-42a2-4d93-ae94-39d79c880a34",
+      "taskId": "T271",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "70c5347f-42a2-4d93-ae94-39d79c880a34",
+        "group": "skyart",
+        "taskId": "T271",
+        "tasks": [
+          "T271"
+        ],
+        "lane": null,
+        "owner": "objects",
+        "contributors": [
+          "objects"
+        ],
+        "status": "preparing",
+        "createdAt": "2026-12-01T16:37:37.659Z",
+        "startCommit": "e056641b75d5b02a9ef3a0c00bedc07aa4f71955"
+      }
+    },
+    {
+      "sequence": 90,
+      "at": "2026-12-01T16:37:51.238Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "70c5347f-42a2-4d93-ae94-39d79c880a34",
+      "taskId": "T271",
+      "previousStatus": "preparing",
+      "status": "doing",
+      "changes": {
+        "status": "doing"
+      }
+    },
+    {
+      "sequence": 91,
+      "at": "2026-12-01T16:38:08.187Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "bd7a77ec-5612-4e74-beef-10667e710956",
+      "taskId": "T276",
+      "previousStatus": "reviewing",
+      "status": "approved",
+      "changes": {
+        "status": "approved",
+        "review": {
+          "id": "bd3ff6e8-abd4-4244-9f40-2fde39cbf2b1",
+          "owner": "gallery",
+          "status": "approved",
+          "verdict": "approved",
+          "summary": "The fixed material preserves the original per-anchor tangent meridian, normalized share-controlled width, sampled emotion hue and capped finish. Periodic sine/cosine heads and wakes have no shared sawtooth reset. Both branch edges attenuate to zero and angular derivatives are computed before the diverging branch. Reviewed front, rear, both near-poles, 1/5/13 moods, custom palette, phone, zero stops and fixed eight-second frames. Symmetric independent image registration found downward displacement in nine distributed live intervals (4–7 pixels, correlation at least 0.983), consistent with the 58-interval motion record. The submitted SHA matches the independently timed shader, whose paired scene GPU median improved by 2.6% and 17.2% at 5/13 moods; its task gate passed.",
+          "findings": [],
+          "commit": "510b15d9458ace821306e73404ee264d1c2593bf",
+          "baseCommit": "e056641b75d5b02a9ef3a0c00bedc07aa4f71955",
+          "submissionId": "92c787e5-f1bf-4955-892f-be93ff7d1800",
+          "createdAt": "2026-12-01T16:36:36.129Z",
+          "finishedAt": "2026-12-01T16:38:08.187Z"
+        }
+      }
+    },
+    {
+      "sequence": 92,
+      "at": "2026-12-01T16:38:20.037Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "9fe19787-2a42-4637-89ad-8a707d04225b",
+      "taskId": "T279",
+      "tasks": [
+        "T278",
+        "T279"
+      ],
+      "previousStatus": "ready",
+      "status": "reviewing",
+      "changes": {
+        "status": "reviewing",
+        "review": {
+          "id": "f6beb34b-6372-4e7d-af6d-2e373a6c5770",
+          "owner": "gallery",
+          "status": "reviewing",
+          "commit": "d9ba4e9890248037ffba848ff3fd7430d4f1a049",
+          "baseCommit": "e056641b75d5b02a9ef3a0c00bedc07aa4f71955",
+          "submissionId": "c5c024f5-f38c-4172-af0e-1b93a7accd30",
+          "createdAt": "2026-12-01T16:38:20.037Z"
+        }
+      }
+    },
+    {
+      "sequence": 93,
+      "at": "2026-12-01T16:38:47.747Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "d7af55bd-5188-4e15-801b-016639d79d7b",
+      "taskId": "T273",
+      "previousStatus": "integrating",
+      "status": "integrating",
+      "changes": {
+        "integrationVerification": [
+          {
+            "command": "pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected",
+            "startedAt": "2026-12-01T16:36:53.143Z",
+            "finishedAt": "2026-12-01T16:38:47.600Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 94,
+      "at": "2026-12-01T16:38:47.951Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "d7af55bd-5188-4e15-801b-016639d79d7b",
+      "taskId": "T273",
+      "previousStatus": "integrating",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "integratedCommit": "c05ef0d86a7405b3906b453b731e16bc19d43534",
+        "integratedAt": "2026-12-01T16:38:47.951Z"
+      }
+    },
+    {
+      "sequence": 95,
+      "at": "2026-12-01T16:38:49.922Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "d83c83f8-5688-4caa-af9b-ca7e1ed140cc",
+      "taskId": "T269",
+      "previousStatus": "doing",
+      "status": "verifying",
+      "changes": {
+        "status": "verifying"
+      }
+    },
+    {
+      "sequence": 96,
+      "at": "2026-12-01T16:38:50.939Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "bd7a77ec-5612-4e74-beef-10667e710956",
+      "taskId": "T276",
+      "previousStatus": "approved",
+      "status": "integrating",
+      "changes": {
+        "status": "integrating"
       }
     }
   ]
