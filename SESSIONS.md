@@ -114,8 +114,10 @@
 | T272 | work | gusta-session-self-improve-skyart-5e69d6a9 | a0cbe8b39734 | 2026-12-01T17:09Z |
 | T280 | work | gusta-session-self-improve-skyart-5e69d6a9 | 1d0d9ce46735 | 2026-12-01T17:26Z |
 | T281 | work | gusta-session-self-improve-skyart-5e69d6a9 | 35a22b3d14a0 | 2026-12-01T17:27Z |
+| T283 | work | gusta-session-self-improve-skyart-5e69d6a9 | b8a80a918c79 | 2026-12-01T18:06Z |
 
 ## log
+- 261201 T283 integrated
 - 261201 T281 integrated
 - 261201 T280 integrated
 - 261201 T272 integrated
@@ -135,4 +137,3 @@
 - 261201 gusta-create-task review/universe-art-261202 and existing landing F18 start
 - 261201 gusta-update-ssot ARCH start
 - 261109 local13 complete: T250–T267 integrated, final gate 4a1789fd passes; source published once to main per cfg push
-- 261108 T267 integrated
