@@ -297,6 +297,9 @@ export function NavigationRig({
       return
     }
 
+    // The glide owns the camera. If the panel closes before arrival, the next idle frame
+    // must return home before treating the current zoom and angle as the viewer's choice.
+    pinnedMemory.settled = false
     if (controls) controls.enabled = false
     targetVec.set(pose.target[0], pose.target[1], pose.target[2])
     approach.copy(camera.position).sub(targetVec)
