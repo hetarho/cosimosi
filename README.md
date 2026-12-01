@@ -8,13 +8,14 @@
 
 이 저장소는 **스펙 주도(spec-driven)** 로 개발한다. 스펙은 [GUSTA](https://github.com/hetarho/gusta) 구조를 따르고, _지금 유효한 규칙_ 은 전부 `spec/ssot/`에 도메인별 결정으로 있다. 읽는 순서: **PROD → INV → UL → ARCH → 필요한 도메인**.
 
-| 문서                             | 내용                                                                                                  |
-| -------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| [spec/STATE.md](spec/STATE.md)   | **지금 어디까지** — 도메인별 SSOT 개정(rev) 현황, 남은 태스크, 다음 할 일                             |
-| [spec/FORMAT.md](spec/FORMAT.md) | **표기 규칙** — 결정 ID(`TWINK-4`), 문서 골격, 상태 규칙. 코드의 `[G4]` 같은 옛 규칙 ID 대응표도 여기 |
-| [spec/ssot/](spec/ssot/)         | **무엇을 / 왜 / 어떻게** — 도메인별 SSOT. 제품 `PROD`, 불변식 `INV`, 용어 `UL`, 아키텍처 `ARCH` 등    |
-| [spec/tasks/](spec/tasks/)       | **남은 일** — 태스크. `tasks/done/`은 완료 이력(옛 plan·job·change 원문 포함, 현재 규칙의 근거 아님)  |
-| [spec/review/](spec/review/)     | **코드 리뷰** — 우선순위가 붙은 finding과 채택 여부                                                   |
+| 문서                                 | 내용                                                                                                  |
+| ------------------------------------ | ----------------------------------------------------------------------------------------------------- |
+| [spec/STATE.md](spec/STATE.md)       | **지금 어디까지** — 도메인별 SSOT 개정(rev) 현황, 남은 태스크, 다음 할 일                             |
+| [spec/SETTINGS.md](spec/SETTINGS.md) | **실행 설정** — land·push·배포·버전 등 gusta CLI 동작값 (`/gusta-preference`)                         |
+| [spec/FORMAT.md](spec/FORMAT.md)     | **표기 규칙** — 결정 ID(`TWINK-4`), 문서 골격, 상태 규칙. 코드의 `[G4]` 같은 옛 규칙 ID 대응표도 여기 |
+| [spec/ssot/](spec/ssot/)             | **무엇을 / 왜 / 어떻게** — 도메인별 SSOT. 제품 `PROD`, 불변식 `INV`, 용어 `UL`, 아키텍처 `ARCH` 등    |
+| [spec/tasks/](spec/tasks/)           | **남은 일** — 태스크. `tasks/done/`은 완료 이력(옛 plan·job·change 원문 포함, 현재 규칙의 근거 아님)  |
+| [spec/review/](spec/review/)         | **코드 리뷰** — 우선순위가 붙은 finding과 채택 여부                                                   |
 
 ## 상태
 
@@ -66,71 +67,51 @@ teardown은 `dev-` 접두사 행만 지우므로, **dev 앱에서 손으로 쓴 
 **빌드:** `pnpm build:web` → `apps/web/dist` · `pnpm build:blog` → `apps/blog/dist` ·
 `pnpm build:api` → `go build ./...` in `apps/api` (host Go when present, otherwise Docker `golang:1.26`).
 
-## Quality gates
+## 검증
 
-Run the complete local merge gate with:
+단계와 각 명령이 하는 일은 [ARCH-40·41·47](spec/ssot/ARCH.md)이 정한다.
 
-```bash
-pnpm check
-```
+| 단계  | 명령                                                                             | 언제                         |
+| ----- | -------------------------------------------------------------------------------- | ---------------------------- |
+| task  | `pnpm lint` `pnpm typecheck:affected` `pnpm test:affected` `pnpm gates:affected` | 태스크 커밋 직전 한 번       |
+| batch | `pnpm check`                                                                     | push 전, 최종 후보에서 한 번 |
+| CI    | `pnpm check` (`.github/workflows/ci.yml`)                                        | `main`·`develop` push·PR마다 |
 
-For task checks, run `pnpm typecheck:affected` and `pnpm test:affected`. They select tracked
-changes since `GUSTA_DIFF_BASE` (default `HEAD`) and every dependent workspace package. Override
-that base with `--base <commit-or-ref>`; add `--list` to print the JSON selection without running
-package checks, for example `pnpm typecheck:affected --base HEAD~1 --list`.
+`*:affected`는 `GUSTA_DIFF_BASE`(없으면 `HEAD`) 이후의 추적된 변경으로 대상을 고른다. `--base <ref>`로
+기준을 바꾸고, `--list`를 붙이면 실행 없이 고른 결과(JSON)만 출력한다 — 예: `pnpm gates:affected --base HEAD~1 --list`.
+새 파일은 stage해야 선택에 들어간다. `gates:affected`는 그 diff가 고른 `pnpm check:api`·`pnpm test:guards`만 돌린다.
+pre-commit 훅은 `lint-staged`(포맷)만 돌린다.
 
-The diff includes committed, staged and unstaged tracked changes; stage new files before relying
-on their selection. Shared configuration, generator inputs, proto changes and uncertain ownership
-conservatively select every child project. Known documentation, backend-only and guard-only
-changes may report an intentional empty TypeScript selection. Their separate Go, generation and
-guard checks still apply, and `pnpm check` remains the final gate.
-
-These entrypoints use Git's actual root in ordinary and linked worktrees. The installed pnpm
-Git-diff selector can miss linked-worktree changes; direct `pnpm --filter "...[<base>]"` commands
-do not receive this project wrapper's correction.
-
-The root gate is split into composable commands:
-
-| Command          | Runs                                                                                               |
-| ---------------- | -------------------------------------------------------------------------------------------------- |
-| `pnpm lint`      | web oxlint + FSD/ESLint boundaries, mobile ESLint, api gofmt cleanliness, ubiquitous-language lint |
-| `pnpm typecheck` | web TypeScript, mobile TypeScript, blog Astro build/type generation                                |
-| `pnpm test`      | web Vitest, api `go test ./...`                                                                    |
-| `pnpm check:gen` | `pnpm gen`, then fails if generated outputs are dirty                                              |
-| `pnpm check:api` | api gofmt, vet, test, and build together                                                           |
-
-Backend gates run on host Go when available and fall back to Docker with the same commands. The vocabulary lint reads
-`spec/ssot/UL.md` (UL-25) and scans only active source roots. Probe commands for deliberate failures:
-
-```bash
-pnpm --filter @cosimosi/web lint:boundaries:probe
-node scripts/lint-ubiquitous-language.mjs --probe=visual
-node scripts/lint-ubiquitous-language.mjs --probe=edge
-```
+백엔드 검사는 호스트 Go가 있으면 그걸로, 없으면 같은 명령을 Docker `golang:1.26`으로 돌린다(ARCH-46). 배치 검사는
+Docker 데몬이 필요하다.
 
 ## 디렉터리
 
 ```
 cosimosi/
-├── spec/            ← 기획·아키텍처·작업 스펙 (source of truth)
-├── scripts/         ← DX 래퍼 — spec·gen·db (Docker 기반, 셸 무관)
-├── proto/           ← .proto 단일 계약 (전송 유닛부터 사용)
+├── spec/            ← 규칙·태스크·진행 상황 (source of truth)
+├── scripts/         ← gen·db·검증 래퍼와 가드 (Docker 기반, 셸 무관)
+├── proto/           ← RPC 단일 계약 (buf → Go·TS)
 ├── apps/
-│   ├── api/         ← Go — cmd/api (net/http hello world)
-│   ├── web/         ← React 19 + Vite + TS (FSD: 현재 app/ 셸만)
-│   ├── mobile/      ← React Native + TS (Metro, ios/ + android/)
-│   └── blog/        ← Astro 정적 블로그 (콘텐츠: src/blog.md)
-└── packages/        ← 공유 패키지 경계 (promote-on-reuse; 빈 패키지 선제 생성 금지)
+│   ├── api/         ← Go 백엔드 (도메인 우선)
+│   ├── web/         ← React 19 + Vite 웹 앱 (Feature-Sliced Design)
+│   ├── mobile/      ← React Native 앱 (웹과 같은 FSD, ios/ + android/)
+│   └── blog/        ← Astro 블로그 (글: src/content/posts/)
+└── packages/        ← 웹·모바일이 처음부터 함께 쓰는 공유 코어
 ```
 
-배치 규칙·의존 방향은 [spec/ssot/ARCH.md](spec/ssot/ARCH.md).
+구조·배치 규칙·의존 방향은 [spec/ssot/ARCH.md](spec/ssot/ARCH.md)(ARCH-1·5–30).
 
 ## 개발 방식 (spec-driven)
 
-1. **`/start-vibe`** 로 시작한다 — STATE를 읽고 기획(`create-ssot`·`update-ssot`·`create-task`)과 구현(`implement-task`)을 골라 진행한다. 아이디어는 `/ideation`, 화면을 보며 다듬는 일은 `/start-design`.
-2. 기획 변경은 SSOT 개정(rev+1, `## chg` 기록)으로 먼저 남기고, 태스크(`spec/tasks/T###`)로 쪼갠 뒤 구현한다.
-3. 작업을 끝낼 때마다 **Conventional Commits** 변형으로 커밋한다:
-   `type(scope): English title`. 커밋 제목은 영어로 쓰고, 본문/코멘트는 한국어로 쓴다.
+[GUSTA](https://github.com/hetarho/gusta) 스킬로 진행한다. 브랜치·push·배포·버전 동작은
+[spec/SETTINGS.md](spec/SETTINGS.md)가 정한다(`/gusta-preference`로 보고 바꾼다).
+
+1. **기획** — `/gusta-plan`(말로 정하기), `/gusta-sketch`(시안을 보고 고르기), `/gusta-showcase`(코드로 만들어 비교).
+   SSOT 개정(rev+1, `## chg`)과 태스크(`spec/tasks/T###`)까지 만든다.
+2. **구현** — `/gusta-start`가 남은 태스크를 전용 worktree·하위 브랜치에서 구현·검증하고 공동 통합으로 land에 반영한다.
+   화면을 보면서 바로 고치는 일은 `/gusta-design-mode`.
+3. **커밋** — 규칙은 ARCH-38(제목 `type(scope): English title`), 코드·주석 언어는 ARCH-36이 정한다.
 
 ## 비-목표
 
