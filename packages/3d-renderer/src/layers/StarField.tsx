@@ -1,6 +1,16 @@
 import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
-import { positionLocal, uniform } from 'three/tsl'
+import {
+  dot,
+  mix,
+  modelViewMatrix,
+  positionGeometry,
+  positionLocal,
+  positionViewDirection,
+  uniform,
+  varying,
+  vec4,
+} from 'three/tsl'
 import * as THREE from 'three/webgpu'
 
 import { VALUES } from '@cosimosi/config'
@@ -13,6 +23,7 @@ import {
 import { backdropBrightness, backdropTint } from '../assets/backdrop/backdrop-life.ts'
 import {
   DEFAULT_BACKDROP_MOTE,
+  MOTE_RADIUS,
   createBackdropMoteForm,
   resolveBackdropMote,
 } from '../assets/backdrop/backdrop-motes.ts'
@@ -50,6 +61,20 @@ export const STAR_FIELD_PROFILE = {
 
 export type StarFieldProfile = (typeof STAR_FIELD_PROFILE)[keyof typeof STAR_FIELD_PROFILE]
 
+// A resolved pinprick has a small core and a broader shoulder inside its existing icosahedron.
+// Project its body-space offset onto the plane facing the eye: the flat triangle normals cannot
+// describe a round point. Subpixel motes keep their full twinkle at every covered sample.
+function pinprickProfile() {
+  const offset = varying(modelViewMatrix.mul(vec4(positionGeometry.div(MOTE_RADIUS), 0)).xyz)
+  const projected = offset.sub(positionViewDirection.mul(dot(offset, positionViewDirection)))
+  const falloff = dot(projected, projected).oneMinus().clamp(0, 1)
+  const profile = falloff.pow(17).mul(1.82).add(falloff.pow(3).mul(0.72)).add(0.38)
+  const dx = projected.dFdx()
+  const dy = projected.dFdy()
+  const pixelSpanSquared = dot(dx, dx).max(dot(dy, dy))
+  return mix(profile, 1, pixelSpanSquared.smoothstep(0.08, 0.62))
+}
+
 // Shared R3F layer: the decorative field behind everything — the universe backdrop every emotion sky
 // wears. It carries no domain data at all, so what it looks like is free: a mote (form · colour) is
 // poured into a field (place · density · twinkle) at a chosen size, and the whole thing is rebuilt
@@ -75,12 +100,13 @@ export function StarField({
     // `positionLocal` carries the instance transform, so this IS the mote's world position; over the
     // shell radius it lands inside the unit ball, which is the space both graphs read place in.
     const inputs = { time, place: positionLocal.div(radius) }
-    mat.colorNode = backdropTint(activeMote.tone, inputs).mul(
+    const light = backdropTint(activeMote.tone, inputs).mul(
       backdropBrightness(activeField.life, inputs, {
         rate: activeField.twinkleRate,
         depth: activeField.twinkleDepth,
       }),
     )
+    mat.colorNode = activeMote.key === 'pinprick' ? light.mul(pinprickProfile()) : light
     if (form.doubleSided) mat.side = THREE.DoubleSide
     if (form.additive) {
       // A hollow or flat mote only reads as LIGHT if the ones behind it show through, and at this
@@ -95,7 +121,7 @@ export function StarField({
     activeField.life,
     activeField.twinkleDepth,
     activeField.twinkleRate,
-    activeMote.tone,
+    activeMote,
     form,
     radius,
     time,
