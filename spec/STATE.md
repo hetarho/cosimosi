@@ -106,6 +106,7 @@
 | T294 | Count only applied changes in adaptive render resolution | ARCH | - | todo |
 | T295 | Preserve the pinned home pose through early detail dismissal | ARCH | - | todo |
 | T296 | Clarify the existing architecture worktree preparation history | ARCH | - | todo |
+| T297 | Reuse visited sky materials within one live palette configuration | ARCH | T288 | todo |
 
 ## work
 | id | workers | total | done | remaining | running | review | blocked | updated | history |
