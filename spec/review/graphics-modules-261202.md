@@ -1,0 +1,23 @@
+# REVIEW graphics-modules-261202
+> st:converted@261202 | scope:packages/3d-renderer packages/universe-render renderer entry points | at:81a6bd3c | base:ARCH@8
+
+## summary
+Review the rendering modules after the approved universe art pass, with emphasis on extensibility, resource ownership, and a shared shader and platform contract.
+
+## findings
+- F1 [o] P1 `layers/ColorField.tsx:127–155,169–216`: the draw count can become visible before both tint and radius bindings cover it. The first buffer also aliases the caller's array, which changes an earlier payload when the next equal-sized payload arrives. Use the renderer's owned channel upload and guard publication of a complete batch. A Metal command trace recorded a three-instance draw with 12 bytes of tint bound out of 36 required. →T287
+- F2 [o] P2 `assets/sky/sky-node.ts:31–46, layers/SkySphere.tsx:67–100`: the recipe builder accepts an unknown clock and returns unknown, then material construction suppresses validation with a never cast. A misspelled object passes the present TypeScript check. The current twelve outputs are valid Three colour nodes. →T288
+- F3 [o] P2 `assets/sky/sky-effects.ts:60–152, layers/SkySphere.tsx:238–275`: nine recipes implement an empty-palette check independently. Three construct a populated graph for an empty sky. On the same canvas eleven recipes differed from the no-sphere control; the application contract specifies the host's bare night. Centralize the empty case and keep the clock and orientation through empty-to-populated transitions. →T288
+- F4 [o] P2 `canvas/UniverseCanvas.native.tsx:164,249–253`: rebuilding a native root after a backend change does not mount unchanged children on that root. A focused host test created two distinct renderers and two roots while forwarding the current scene only once. The product design preview uses its own remount key; the common host still promises this prop transition. →T290
+
+- F5 [o] P2 `layers/FatLineLayer.tsx:98–130, layers/InstancedNodeLayer.tsx:381`: a ribbon casts a material array to a single material and calls dispose on the array. A real mount/unmount raised TypeError and left both materials unreleased. Children of an adopted mesh also receive no release. Distinguish the material retained for the ribbon from the rest of the source tree. →T291
+- F6 [o] P3 `layers/FatLineLayer.tsx:61–88,127,235`: changing the active edge count recreates all four backing arrays and their geometry. The 100-step 1…96 growth and 95/96 oscillation allocated 100 geometries and 846,384 cumulative typed-array bytes. Active draw range and allocation capacity can be managed independently. →T292
+- F7 [o] P1 `canvas/UniverseCanvas.tsx:169–186`: only initialization failures reach the existing recovery boundary. On the actual universe route, losing the current WebGL2 context took 21 draws to zero and a restored context left Three's renderer lost without a retry control. Forward a current owner's live loss and ignore late events from retired owners. →T289
+- F8 [o] P3 `layers/SkySphere.test.ts, assets/sky/sky-emotion.test.ts`: constructing a node in a CPU test does not compile or link its device shaders. Three recent recipes needed separate local browser probes, and Plasma Wave used 14 of 16 inter-stage slots. Give new recipes an opt-in device check that enumerates the existing registry. →T293
+
+## notes
+- The owner delegated a behavior-preserving implementation and independent review of justified graphics refactors through 07:00 KST. The coordinator will verify the read-only proposals against this fixed art revision.
+- ARCH-25, ARCH-27, ARCH-28, VIS-21, VIS-28 and VIS-29 define the renderer, platform boundary and layer order. The original palette, motion and quality budgets are the comparison inputs.
+- The integrated art commit is the visual reference. Matching camera, time, seed, palette, mesh counts and matrices are recorded on WebGPU and WebGL2. Desktop viewport and mobile profile evidence are reported separately from native-device evidence.
+- The coordinator checked the fixed source and raw GPU binding, R3F host, context-loss and shader compiler receipts. Adopt F1–F8 under the owner’s explicit maintenance delegation. An initial full-input tint growth warning has no proven cause in ordinary traffic. The separately reproduced null-channel draw and producer-array corruption justify F1.
+- Keep named package exports and the platform boundary in ARCH-27. The mobile test adapter duplicates a public symbol, but the existing export parity guard caught the discrepancy. Keep the current contract until a lower-complexity alternative is demonstrated. The incomplete-endpoint ribbon probe also needs product evidence before changing its coordinate policy.

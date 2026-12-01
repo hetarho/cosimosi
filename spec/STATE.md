@@ -51,6 +51,7 @@
 ## review
 | id | st |
 | ------------------------------------- | ---------------- |
+| graphics-modules-261202 | converted@261202 |
 | universe-art-261202 | converted@261202 |
 | landing-tutorial-ux-261109 | converted@261109 |
 | local-reliability-261108 | converted@261108 |
@@ -77,6 +78,13 @@
 | id | title | ssot | dep | st |
 | ---- | ---------------------------------------------------- | -------- | ------------------- | --------------------- |
 | T222 | LLM calls go through one OpenRouter adapter behind an evidence gate | AI ADMIN ERR | T221 | blocked@261103 |
+| T287 | Publish complete renderer-owned nebula instance channels | ARCH | - | todo |
+| T288 | Give sky recipes one empty-state policy and a typed TSL boundary | ARCH | - | todo |
+| T289 | Route a live graphics-device loss to the existing web recovery UI | ARCH | - | todo |
+| T290 | Attach the current scene to each new native renderer root | ARCH | - | todo |
+| T291 | Give instanced bodies and filament ribbons explicit resource ownership | ARCH | - | todo |
+| T292 | Separate active filament edges from their geometry buffer capacity | ARCH | T291 | todo |
+| T293 | Add a repeatable local WebGPU and WebGL2 shader compilation check | ARCH | T288 | todo |
 
 ## work
 | id | workers | total | done | remaining | running | review | blocked | updated | history |
@@ -86,4 +94,4 @@
 
 ## next
 - inspect work board for remaining tasks
-- gusta-implement-task T270
+- gusta-implement-task T287
