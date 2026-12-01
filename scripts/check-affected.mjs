@@ -17,12 +17,12 @@ function options(args) {
       if (base !== undefined || !args[index + 1] || args[index + 1].startsWith('--'))
         throw new Error('--base requires one commit or ref')
       base = args[++index]
-    } else if (['typecheck', 'test', 'list'].includes(argument) && !mode) mode = argument
+    } else if (['typecheck', 'test', 'gates', 'list'].includes(argument) && !mode) mode = argument
     else throw new Error(`Unknown affected-check argument: ${argument}`)
   }
   if (!mode && list) mode = 'list'
   if (!mode)
-    throw new Error('Usage: check-affected.mjs typecheck|test|list [--base <ref>] [--list]')
+    throw new Error('Usage: check-affected.mjs typecheck|test|gates|list [--base <ref>] [--list]')
   return {
     mode,
     list: list || mode === 'list',
@@ -134,6 +134,7 @@ const GUARD_FILES = new Set([
 
 // These locations contain no workspace implementation. Unrecognized paths retain all checks;
 // in particular, spec/values.yaml and Markdown inside a workspace are not documentation exemptions.
+// Agent skills and the skill locks feed only `lint:spec`, which `pnpm lint` runs in every task.
 function outsideKind(path) {
   if (
     [
@@ -144,13 +145,48 @@ function outsideKind(path) {
       'spec/FORMAT.md',
       'spec/STATE.md',
       'spec/NARRATIVE.md',
+      'spec/SETTINGS.md',
+      '.gusta-lock.json',
+      'skills-lock.json',
     ].includes(path) ||
-    /^spec\/(ssot|tasks|review|reports|ideation)\/.+\.md$/.test(path)
+    /^spec\/(ssot|tasks|review|reports|ideation)\/.+\.md$/.test(path) ||
+    /^\.(claude|codex)\/skills\/./.test(path)
   )
     return 'documentation'
   if (path.startsWith('apps/api/')) return 'backend'
   if (GUARD_FILES.has(path)) return 'guards'
   return null
+}
+
+// The conditional task gates (ARCH-47), in the order they run. Each predicate names the paths that
+// select its gate; the root toolchain and any unclassified path select every gate, because their
+// effect on the Go suite or the guards cannot be read from the path.
+const GATES = [
+  {
+    script: 'check:api',
+    selects: (path) => path.startsWith('apps/api/') || path.startsWith('proto/'),
+  },
+  {
+    script: 'test:guards',
+    selects: (path) =>
+      path.startsWith('scripts/') ||
+      /^(eslint\.config\.[cm]?js|\.eslintrc(\.[cm]?js|\.json)?|\.oxlintrc\.json|steiger\.config\.[cm]?js)$/.test(
+        path.split('/').at(-1),
+      ),
+  },
+]
+const TOOLCHAIN_FILES = new Set([
+  'package.json',
+  'pnpm-lock.yaml',
+  'pnpm-workspace.yaml',
+  '.npmrc',
+  '.node-version',
+])
+
+function selectedGates(paths, uncertain) {
+  if (uncertain.length || paths.some((path) => TOOLCHAIN_FILES.has(path)))
+    return GATES.map(({ script }) => script)
+  return GATES.filter((gate) => paths.some(gate.selects)).map(({ script }) => script)
 }
 
 function selection(config, workspaceRoot) {
@@ -178,7 +214,9 @@ function selection(config, workspaceRoot) {
   ).filter((project) => project.path !== workspaceRoot)
   if (!projects.length) throw new Error('Workspace inventory has no named child projects')
   const changed = new Set()
+  const localPaths = []
   const fallbackPaths = []
+  const unclassified = []
   const outsideWorkspace = []
   const owners = [...projects].sort((a, b) => b.path.length - a.path.length)
   for (const file of changedFiles) {
@@ -186,13 +224,17 @@ function selection(config, workspaceRoot) {
     if (!inside(workspaceRoot, absolute))
       throw new Error('Git returned a change outside the project')
     const local = relative(workspaceRoot, absolute).split(sep).join('/')
+    localPaths.push(local)
     const owner = owners.find((project) => inside(project.path, absolute))
     if (owner) changed.add(owner.name)
     if (sharedInput(local)) fallbackPaths.push(local)
     else if (!owner) {
       const kind = outsideKind(local)
       if (kind) outsideWorkspace.push({ path: local, kind })
-      else fallbackPaths.push(local)
+      else {
+        fallbackPaths.push(local)
+        unclassified.push(local)
+      }
     }
   }
   const requested = projects.filter((project) => fallbackPaths.length || changed.has(project.name))
@@ -237,6 +279,7 @@ function selection(config, workspaceRoot) {
             : 'no-tracked-changes',
       fallbackPaths,
       outsideWorkspace,
+      gates: selectedGates(localPaths, unclassified),
     },
     filters,
   }
@@ -247,7 +290,15 @@ try {
   const workspaceRoot = realpathSync(repoRoot)
   const { report, filters } = selection(config, workspaceRoot)
   process.stdout.write(`${JSON.stringify(report)}\n`)
-  if (!config.list && report.projects.length)
+  if (!config.list && config.mode === 'gates') {
+    for (const script of report.gates) {
+      const status = pnpm(['run', script], workspaceRoot, false)
+      if (status) {
+        process.exitCode = status
+        break
+      }
+    }
+  } else if (!config.list && report.projects.length)
     process.exitCode = pnpm(
       ['-r', '--fail-if-no-match', ...filters, 'run', config.mode],
       workspaceRoot,

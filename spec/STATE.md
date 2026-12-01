@@ -15,7 +15,7 @@
 ## ssot
 | id | rev | tasked | pending | [?] |
 | ------ | --- | ------ | ------- | --- |
-| ARCH | 7 | 7 | - | 0 |
+| ARCH | 8 | 8 | - | 0 |
 | PROD | 2 | 2 | - | 0 |
 | INV | 1 | 1 | - | 0 |
 | SCI | 1 | 1 | - | 0 |
@@ -83,7 +83,6 @@
 | T273 | Bring the frozen hero and share image into the same sky as first paint | ARCH | T268 | todo |
 | T276 | Break Lightfall into continuous tapered shafts | ARCH | - | todo |
 | T277 | Resolve each Evil Eye as a dark pupil, combed iris and broken corona | ARCH | - | todo |
-| T274 | The task tier runs its conditional gates from the diff and the hook only formats | ARCH | - | todo |
 | T278 | Restore the selected sky field when leaving Empty | ARCH | - | todo |
 | T279 | Give the default distant pinpricks a luminous optical core | ARCH | T278 | todo |
 | T280 | Show a photosphere beneath the light of First Light | ARCH | - | todo |
@@ -99,4 +98,4 @@
 
 ## next
 - inspect work board for remaining tasks
-- gusta-implement-task T274
+- gusta-implement-task T269 T270
