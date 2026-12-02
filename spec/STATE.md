@@ -35,14 +35,14 @@
 | SOCIAL | 1 | 1 | - | 0 |
 | TWINK | 4 | 4 | - | 0 |
 | ACH    | 2   | 2      | -       | 0   |
-| MKT | 2 | 2 | - | 0 |
+| MKT | 3 | 3 | - | 0 |
 | DEMO | 5 | 1 | DEMO-14✎ DEMO-22✎ DEMO-25✎ DEMO-26✎ DEMO-27✎ DEMO-29✎ DEMO-31✎ | 0 |
 | ONB | 4 | 4 | - | 1 |
 | VIS | 3 | 3 | - | 0 |
 | ACCT | 4 | 4 | - | 1 |
 | AUTH | 3 | 3 | - | 0 |
 | CLIENT | 3 | 3 | - | 0 |
-| UI | 3 | 3 | - | 2 |
+| UI | 4 | 4 | - | 2 |
 | ERR | 3 | 3 | - | 0 |
 | OBS | 1 | 1 | - | 0 |
 | AI | 3 | 3 | - | 1 |
@@ -51,6 +51,7 @@
 ## review
 | id | st |
 | ------------------------------------- | ---------------- |
+| about-design-261202 | open@261202 |
 | graphics-modules-261202 | converted@261202 |
 | universe-art-261202 | converted@261202 |
 | landing-tutorial-ux-261109 | converted@261109 |
@@ -80,9 +81,8 @@
 | T222 | LLM calls go through one OpenRouter adapter behind an evidence gate | AI ADMIN | T306 T307 | blocked@261103 |
 | T307 | Env examples and DEPLOY name the OpenRouter LLM env and the operator's gated steps | AI ADMIN | T304 | todo |
 | T298 | Settle graphics initialization failures without a second rejection | ARCH | T289 | todo |
-| T299 | Ship Cosimosi share artwork | MKT | - | todo |
-| T300 | Ship Cosimosi native launcher artwork | UI | - | todo |
-| T301 | Draw the shared Cosimosi control icon family | UI | - | todo |
+| T308 | Illustrate the about page's theory introduction and clarify its links | MKT UI | - | todo |
+| T309 | Keep web tooltips readable and dismissible | UI | - | todo |
 
 ## work
 | id | workers | total | done | remaining | running | review | blocked | updated | history |
@@ -92,4 +92,4 @@
 
 ## next
 - gusta-implement-task T298
-- gusta-implement-task T299 T300 T301
+- gusta-implement-task T308 T309

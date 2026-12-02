@@ -1,5 +1,5 @@
 # MKT marketing & blog
-> r2 | the public funnel's own surfaces (the landing page at `/about`, the blog at `/blog/`) and the honesty rules every public sentence obeys
+> r3 | the public funnel's own surfaces (the landing page at `/about`, the blog at `/blog/`) and the honesty rules every public sentence obeys
 
 ## decisions
 - MKT-1 [o] the landing page's sections run in one fixed order: `hero → walkthrough → theory → blog → closing-cta`
@@ -146,6 +146,8 @@
   - the walkthrough has no panel of its own: its controls sit on the veiled sky in three anchored bands (chrome at the top, the run in the middle, the invitation at the foot)
   - the caption box is as tall as the longest caption, measured over every state in the visitor's language and width, never a hard-coded minimum height
   - theory cards are glass (`Card variant="glass"`) because the sky moves behind them
+  - the theory introduction pairs its existing copy with a quiet editorial image of a diary becoming a memory star. The image is separate from the text, decorative, local, and lazy-loaded with intrinsic dimensions. It follows the copy on narrow screens and sits alongside it when both can read comfortably
+  - theory and blog links have a visible underline at rest. Each theory link's accessible name includes its strand title, and the scroll cue stays still until activated →~UI-11/56
   - motion timings come from the design tokens (`lib/step-motion.ts`); the walkthrough runs under `MotionConfig reducedMotion="user"`
   - the scroll cue is a real button (`landing_scroll_cue`) at the foot of the hero and of the walkthrough; reduced motion jumps instantly
   - sections after the hero rise into place once, on first reach (`LandingReveal`); the hero never waits on an observer
@@ -244,5 +246,6 @@
 - no surface in this domain reads or writes product data: the landing cannot obtain a transport →=MKT-23, and the blog depends on no product package →=MKT-34
 
 ## chg
+- r3 261202 MKT-21✎ text-only theory introduction→diary-to-star artwork, hover-only link underline→visible underline with strand names, bouncing cue→still cue
 - r2 261202 MKT-24✎ live-sky share capture→generated brand illustration MKT-32✎ bare sky→generated blog illustration
 - r1 261102 initial
