@@ -1,5 +1,5 @@
 # MKT marketing & blog
-> r1 | the public funnel's own surfaces (the landing page at `/about`, the blog at `/blog/`) and the honesty rules every public sentence obeys
+> r2 | the public funnel's own surfaces (the landing page at `/about`, the blog at `/blog/`) and the honesty rules every public sentence obeys
 
 ## decisions
 - MKT-1 [o] the landing page's sections run in one fixed order: `hero → walkthrough → theory → blog → closing-cta`
@@ -170,7 +170,8 @@
   - one canonical for every URL, `/about`: a client-rendered SPA serves one shell, and listing `/` or `/demo` would ask a crawler to index a self-declared duplicate; both stay allowed so a shared link is never blocked
   - `apps/web/index.html` carries the title, description, absolute canonical, `theme-color`, OG/Twitter tags over the raster `landing-og.png` (1200×630), and a `<noscript>` block with the hero line, the mirror definition and a `/blog/` link
   - every absolute URL uses the origin `DEPLOY.md` §1 owns; `lang="en"` is the shell default, corrected once the locale resolves
-  - `landing-hero.png` (1600×900) and `landing-og.png` are generated procedurally and deterministically from the bare-night base and the illustrative mood weights
+  - `landing-hero.png` (1600×900) captures the frozen live sky so the poster matches the first rendered view →=MKT-20
+  - `landing-og.png` is a committed generated brand illustration with the Cosimosi mark against an indigo night sky
 - MKT-25 [o] the landing is client-rendered with no prerender and no SSR: a crawler that runs no JS sees the shell ← the theory tier is already static HTML on the blog
   - revisit when organic search becomes a real acquisition channel
 - MKT-26 [o] the landing, the blog and the `/blog/$` miss route are web only ← a native app has no marketing or article route, and whoever installed the app has already converted
@@ -213,6 +214,7 @@
   - the blog stays outside the i18n seam and its gates (`lint:raw-strings` does not scan it); its chrome is authored in the Astro app →~CLIENT
   - no second-language index: every post lists in the one index with its `lang` chip
 - MKT-32 [o] every post page carries an absolute canonical under `/blog/`, OG/Twitter tags over the committed raster `og-blog.png` (1200×630), an RSS `alternate` link, and `BlogPosting` JSON-LD whose `citation` entries come from `sources[]`
+  - a committed generated illustration pairs the Cosimosi mark and the blog wordmark with sparse stars and fibres on the same indigo palette as the landing card →~MKT-24
   - no SVG share image: the major social crawlers do not render SVG
   - the DOIs are visible below the essay and machine-readable above it, from one source
   - the foot carries the citations (label and DOI), up to `RELATED_LIMIT` other posts of the same strand, and one CTA pair, `/demo` then `/about` →=MKT-3
@@ -242,4 +244,5 @@
 - no surface in this domain reads or writes product data: the landing cannot obtain a transport →=MKT-23, and the blog depends on no product package →=MKT-34
 
 ## chg
+- r2 261202 MKT-24✎ live-sky share capture→generated brand illustration MKT-32✎ bare sky→generated blog illustration
 - r1 261102 initial

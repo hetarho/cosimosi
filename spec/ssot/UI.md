@@ -1,5 +1,5 @@
 # UI 2D UI design
-> r2 | the 2D chrome of web and mobile: the criteria a surface is judged against, the design-review protocol, the design-system mechanism (`@cosimosi/ui`, tokens, primitives, accessibility) and the visual language it carries
+> r3 | the 2D chrome of web and mobile: the criteria a surface is judged against, the design-review protocol, the design-system mechanism (`@cosimosi/ui`, tokens, primitives, accessibility) and the visual language it carries
 
 ## decisions
 - UI-1 [o] the product is a universe you look into: 2D chrome exists to let the user read and act without covering it, under three commitments
@@ -275,8 +275,9 @@
   - durations by the size of the change: `duration.fast` state feedback, `duration.base` chrome entering or leaving, `duration.slow` a surface crossing the screen
   - `ease.standard` everywhere; `ease.emphasized` only where something should feel picked up (a checkbox tick, a springing control)
   - reduced motion is global (`base.css` collapses transitions and animations, `useReducedMotion` drops JS motion); if something would be lost, the motion carried meaning it should not have →~UI-10
-- UI-57 [o] icons are one family, Phosphor, named in one place: `packages/ui/src/primitives/icons.tsx` and its `.native` sibling bind each glyph to a product meaning (`DiaryIcon`, `BackIcon`, …); a slice imports the meaning and never draws its own SVG
-  - two meanings may share a glyph and stay two exports (`StarActionsIcon`, `SettingsIcon`), so rebinding one is one edit; RN imports per glyph, because Metro does not tree-shake
+- UI-57 [o] web and native use the same Cosimosi vector control glyphs from `packages/ui/src/primitives/icon-glyphs.ts`; the platform renderers expose product meanings (`DiaryIcon`, `BackIcon`, …) to consumers
+  - the set uses rounded strokes on a 24-unit grid and keeps each action recognizable at toolbar size
+  - two meanings can share a glyph and stay two exports (`StarActionsIcon`, `SettingsIcon`); daily Twinkle is outlined and permanent Twinkle is filled
   - size `ICON_SIZE` in `currentColor` (RN: an explicit token colour, default neutral text); `ICON_SIZE_LG` only for a glyph standing alone with no rim or plate, where only the ink grows, never the touch target
   - `aria-hidden` on every icon; an icon-only control carries its name in `label`; icons clarify a label and never replace it, except in a dense toolbar, where the tooltip is then mandatory
   - the showcase's own outline glyphs are anatomy specimens, imported by nothing outside it
@@ -319,6 +320,9 @@
   - neither sign-off had an independent designer at the keyboard, so a designer's round supersedes both →~UI-21
   - the 3D rubric's performance floor keeps the rendering floors (instancing, the frame budget, TSL rendering) and the web + RN parity path →=VIS
 
+- UI-64 [o] the native launcher shows the existing lavender faceted Cosimosi mark on a midnight navy tile
+  - iOS uses an opaque app icon in the AppIcon asset catalog; Android uses matching square and round launcher resources at each supported density
+
 ## flow
 - design change: decide in the language → express in `packages/ui` (`tokens.ts` → `pnpm gen:tokens`, primitives, `base.css`) → render on `/design` → review round(score every dimension, log every note) → (any Needs-work or Blocking: fix → round | all Meets: sign-off)
 
@@ -327,5 +331,6 @@
 - every string reaches a primitive through props from `packages/i18n`; no copy lives in `packages/ui` →=CLIENT
 
 ## chg
+- r3 261202 UI-57✎ Phosphor→shared Cosimosi control glyphs, UI-64+ native launcher artwork
 - r2 261103 UI-30- the background seam (tone + accent store and `useBackground`), unused by both apps
 - r1 261102 initial
