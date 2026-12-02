@@ -1,6 +1,11 @@
 # SESSIONS
 > Running sessions, their claims, the inbox and the log. Written by the gusta CLI on its own branch; never merged into a code branch.
 
+## active
+| tag | host | mode | since | at | doing | branch | commit | session |
+|---|---|---|---|---|---|---|---|---|
+| gfxinit | ihaelam-ui-MacBookPro | autopilot | 2026-12-02T13:39Z | 2026-12-02T13:39Z | - | gusta-session-start-gfxinit-8f96e628 | f250bc68ae5a | dc259da8317d421d3b62bbfd |
+
 ## inbox
 - 261109 decided T250 T251 T252 T253 T254 T255 T256 T257 T258 T259 T260 T261 T262 T263 T264 T265 T266 T267: local13 six-hour run integrated 18 independently reviewed tasks for landing, demo and post-signup tour UX; final pnpm check passes 4a1789fd in 190s; 26 owner options parked in review/landing-tutorial-ux-261109 with a decision page linked from reports/261109-local13
 - 261109 decided review/landing-tutorial-ux-261109 T261 T262 T264: a throwaway probe ran the real post-signup tour on a mock transport → adopt the skip/HUD collision (ONB-12/13), the welcome-line overlap and -습니다 (ONB-3/UI-62) and the draft ring missing split (ONB-17); T263 (arrival caption before the star, ONB-9) is planned but left for the next run (alt: start all four and risk an unintegrated lane at the deadline)
