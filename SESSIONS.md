@@ -5,7 +5,7 @@
 | tag | host | mode | since | at | doing | branch | commit | session |
 |---|---|---|---|---|---|---|---|---|
 | gfxinit | ihaelam-ui-MacBookPro | autopilot | 2026-12-02T13:39Z | 2026-12-02T14:18Z | - | gusta-session-start-gfxinit-8f96e628 | b779c49f60d2 | dc259da8317d421d3b62bbfd |
-| orgw | ihaelam-ui-MacBookPro | pair | 2026-12-02T13:53Z | 2026-12-02T14:47Z | T307 | gusta-session-start-orgw-044db7e1 | e21ad7554fe2 | 842cf24a5e4d7a49b50cf1a2 |
+| orgw | ihaelam-ui-MacBookPro | pair | 2026-12-02T13:53Z | 2026-12-02T14:53Z | - | gusta-session-start-orgw-044db7e1 | e21ad755 | 842cf24a5e4d7a49b50cf1a2 |
 | aboutux | ihaelam-ui-MacBookPro | autopilot | 2026-12-02T14:46Z | 2026-12-02T14:50Z | - | gusta-session-self-improve-aboutux-fbd12dc2 | 00b644dd1c02 | 11f502ba49889c1daa9dc0dd |
 
 ## inbox
@@ -125,8 +125,10 @@
 | T308 | work | gusta-session-self-improve-aboutux-fbd12dc2 | 13ba38bfced5 | 2026-12-02T14:42Z |
 | T306 | orgw | gusta-session-start-orgw-044db7e1 | 6cf96dac | 2026-12-02T14:44Z |
 | T309 | work | gusta-session-self-improve-aboutux-fbd12dc2 | 97ca2e89e807 | 2026-12-02T14:45Z |
+| T307 | orgw | gusta-session-start-orgw-044db7e1 | e21ad755 | 2026-12-02T14:53Z |
 
 ## log
+- 261202 T307 done
 - 261202 AI r4 tasked: T222 phase 2 gains the approval release (allowlist rows, transition set kept), phase 3 is deletions only; T307 runbook order follows
 - 261202 gusta-create-task AI start (r4: revise T222 T307)
 - 261202 AI r4: AI-41✎ the approval deploys its allowlist under the transition set before the cutover removes the direct adapters; affects T222 (blocked), T307 (todo)
@@ -146,4 +148,3 @@
 - 261202 T299 done
 - 261201 T297 integrated
 - 261201 T292 integrated
-- 261201 T295 integrated
