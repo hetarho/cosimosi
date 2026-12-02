@@ -101,6 +101,7 @@
 - 261201 decided review/graphics-modules-261202: Approve T287–T293 against the fixed 81a6bd3c artwork. Repair actual buffer/input ownership, runtime renderer-loss propagation, native scene/layout synchronization and body resource release; unify sky author contracts, bound ribbon capacity and add an optional dual-backend shader smoke test. Preserve ordinary visual frames and document the empty-sky correction.
 - 261202 decided T298: T298 runs on codex/gpt-6.1-terra@high instead of claude/sonnet@high: the last unit there ended it unfinished with no commit or newly checked acceptance (alt: the same route again)
 - 261202 decided MKT-24 UI-57 UI-64: How should the generated artwork reach the app? Use generated brand artwork for the social cards and native launcher, and redraw the control study as shared vectors for 16~20 px sizing and token ink. Keep the live sky capture for the public backdrop so the first rendered frame follows the same scene.
+- 261202 decided AI-40 ADMIN-19 T303 T305: who decides curated vs advisory model lists → the provider declares a per-capability model policy at registration (uniform per capability, panics otherwise); admin reads it through ProviderCatalog, the web applies the per-capability policy because ADMIN-19 forbids a new proto field; only provider packages and composition roots name a vendor (alt: hard-code openrouter in admin/web, rejected: every provider change edits admin and web again | add a model_policy proto field, rejected by ADMIN-19)
 
 ## unlanded
 | id | tag | branch | commit | at |
