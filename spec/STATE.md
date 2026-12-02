@@ -45,7 +45,7 @@
 | UI | 4 | 4 | - | 2 |
 | ERR | 3 | 3 | - | 0 |
 | OBS | 1 | 1 | - | 0 |
-| AI | 4 | 3 | AI-41✎ | 1 |
+| AI | 4 | 4 | - | 1 |
 | ADMIN | 4 | 4 | - | 0 |
 
 ## review
@@ -91,6 +91,6 @@
 | skyart | 2 | 29 | 29 | 0 | 0 | 0 | 0 | 2026-12-02T12:34:26.509Z | [history](work/skyart.json) |
 
 ## next
-- gusta-create-task AI
+- gusta-implement-task T307
 - gusta-implement-task T298
 - gusta-implement-task T308 T309
