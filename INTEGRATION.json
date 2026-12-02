@@ -53,6 +53,22 @@
       "agentChecks": [],
       "verificationCommands": [],
       "reason": "session-failures"
+    },
+    "842cf24a5e4d7a49b50cf1a2": {
+      "id": "842cf24a5e4d7a49b50cf1a2",
+      "owner": "4be268eb-e756-4aa7-84ea-4c0b12b8dff7",
+      "tag": "orgw",
+      "kind": "start",
+      "publication": "merge",
+      "host": "ihaelam-ui-MacBookPro",
+      "device": "ihaelam-ui-MacBookPro",
+      "branch": "gusta-session-start-orgw-044db7e1",
+      "head": "fc1a9a159d2e8b0bbd4be66018820d3fae45bd20",
+      "land": "main",
+      "status": "working",
+      "at": "2026-12-02T13:39:49.353Z",
+      "agentChecks": [],
+      "verificationCommands": []
     }
   },
   "gate": null,
