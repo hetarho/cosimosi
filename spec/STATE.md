@@ -35,14 +35,14 @@
 | SOCIAL | 1 | 1 | - | 0 |
 | TWINK | 4 | 4 | - | 0 |
 | ACH    | 2   | 2      | -       | 0   |
-| MKT | 2 | 2 | - | 0 |
+| MKT | 3 | 3 | - | 0 |
 | DEMO | 5 | 1 | DEMO-14✎ DEMO-22✎ DEMO-25✎ DEMO-26✎ DEMO-27✎ DEMO-29✎ DEMO-31✎ | 0 |
 | ONB | 4 | 4 | - | 1 |
 | VIS | 3 | 3 | - | 0 |
 | ACCT | 4 | 4 | - | 1 |
 | AUTH | 3 | 3 | - | 0 |
 | CLIENT | 3 | 3 | - | 0 |
-| UI | 3 | 3 | - | 2 |
+| UI | 4 | 4 | - | 2 |
 | ERR | 3 | 3 | - | 0 |
 | OBS | 1 | 1 | - | 0 |
 | AI | 3 | 3 | - | 1 |
@@ -51,6 +51,7 @@
 ## review
 | id | st |
 | ------------------------------------- | ---------------- |
+| about-design-261202 | open@261202 |
 | graphics-modules-261202 | converted@261202 |
 | universe-art-261202 | converted@261202 |
 | landing-tutorial-ux-261109 | converted@261109 |
@@ -85,6 +86,8 @@
 | T305 | Admin applies the registry's model policy and refuses non-curated LLM saves | ADMIN ERR AI | T304 | todo |
 | T306 | The console's LLM row offers only the curated list | ADMIN ERR AI | T305 | todo |
 | T307 | Env examples and DEPLOY name the OpenRouter LLM env and the operator's gated steps | AI ADMIN | T304 | todo |
+| T308 | Illustrate the about page's theory introduction and clarify its links | MKT UI | - | todo |
+| T309 | Keep web tooltips readable and dismissible | UI | - | todo |
 
 ## work
 | id | workers | total | done | remaining | running | review | blocked | updated | history |
@@ -93,5 +96,6 @@
 | skyart | 2 | 29 | 29 | 0 | 0 | 0 | 0 | 2026-12-02T12:34:26.509Z | [history](work/skyart.json) |
 
 ## next
+- gusta-implement-task T308 T309
 - gusta-implement-task T298
 - gusta-implement-task T302

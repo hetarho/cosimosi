@@ -1,5 +1,5 @@
 # UI 2D UI design
-> r3 | the 2D chrome of web and mobile: the criteria a surface is judged against, the design-review protocol, the design-system mechanism (`@cosimosi/ui`, tokens, primitives, accessibility) and the visual language it carries
+> r4 | the 2D chrome of web and mobile: the criteria a surface is judged against, the design-review protocol, the design-system mechanism (`@cosimosi/ui`, tokens, primitives, accessibility) and the visual language it carries
 
 ## decisions
 - UI-1 [o] the product is a universe you look into: 2D chrome exists to let the user read and act without covering it, under three commitments
@@ -264,6 +264,7 @@
 - UI-53 [o] `Tooltip` is portalled to `document.body` with stated placement, re-placing itself on resize and scroll ← glass and lit labels open stacking contexts that would trap a tip rendered beside its trigger
   - a hover-only tip is the default for a name the control already carries
   - a tooltip that is the content (an explanation behind ⓘ) also opens on press, stays held until a press elsewhere, Escape or blur, and gives up width at a screen edge
+  - on web, a pointer can move from the trigger to the open tip and keep reading it. An open tip persists while the trigger has keyboard focus or the trigger or tip is hovered. Escape dismisses it without moving focus, and the dismissed tip waits for a new focus, hover or press before reopening
 - UI-54 [o] `Progress` is determinate only: `value` and `max` are server integers read verbatim, with no indeterminate mode and no ratio prop ← a fill the caller computes can disagree with the number beside it
   - web `role="progressbar"` and RN `accessibilityRole` plus `accessibilityValue` announce the same pair
   - `ObscuredText` renders runs decided elsewhere: an obscured run keeps its characters under a blur no shape survives (selection disabled; a solid system-ink bar under forced colours; a text-shadow smear on RN), and every run stays in the accessibility tree →=FORGET
@@ -331,6 +332,7 @@
 - every string reaches a primitive through props from `packages/i18n`; no copy lives in `packages/ui` →=CLIENT
 
 ## chg
+- r4 261202 UI-53✎ trigger-only hover and held Escape→hoverable and dismissible web tooltips
 - r3 261202 UI-57✎ Phosphor→shared Cosimosi control glyphs, UI-64+ native launcher artwork
 - r2 261103 UI-30- the background seam (tone + accent store and `useBackground`), unused by both apps
 - r1 261102 initial
