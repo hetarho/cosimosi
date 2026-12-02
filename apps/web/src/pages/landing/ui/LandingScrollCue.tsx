@@ -12,9 +12,7 @@ import { m } from '../../../shared/i18n/index.ts'
  * droppable into any screen-sized section without the page threading a ref to each place it appears.
  *
  * A real button, not a decorated div: it moves the viewport, so it has to be reachable by keyboard and
- * has to say what it does. The bounce is `motion-safe`, and the jump itself falls back to an instant
- * scroll under reduced motion — a long smooth scroll is exactly the kind of motion the preference is
- * asking to be spared.
+ * has to say what it does. Under reduced motion, the jump scrolls instantly.
  */
 export function LandingScrollCue({ className }: { readonly className?: string }) {
   const ref = useRef<HTMLButtonElement>(null)
@@ -36,7 +34,7 @@ export function LandingScrollCue({ className }: { readonly className?: string })
       onClick={goDown}
       aria-label={m.landing_scroll_cue()}
       className={
-        'absolute bottom-8 left-1/2 -translate-x-1/2 rounded-full p-2 text-text-subtle transition-colors hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg motion-safe:animate-bounce' +
+        'absolute bottom-8 left-1/2 -translate-x-1/2 rounded-full p-2 text-text-subtle transition-colors hover:text-text focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg' +
         (className === undefined ? '' : ` ${className}`)
       }
     >

@@ -1,0 +1,343 @@
+{
+  "schemaVersion": 1,
+  "snapshotAt": "2026-12-02T14:41:33.752Z",
+  "sourceCommit": "b6facae8686ed6eefa9a6ec0108a930373e27c25",
+  "group": {
+    "id": "aboutux",
+    "branch": "gusta-session-self-improve-aboutux-fbd12dc2",
+    "status": "active",
+    "createdAt": "2026-12-02T14:31:13.201Z",
+    "limits": {
+      "workers": 2,
+      "reviewers": 1,
+      "maxPending": 8
+    },
+    "push": null,
+    "review": "all",
+    "taskScope": [
+      "T308",
+      "T309"
+    ]
+  },
+  "summary": {
+    "total": 2,
+    "completed": 1,
+    "remaining": 1,
+    "running": 1,
+    "review": 0,
+    "blocked": 0,
+    "unassigned": 0
+  },
+  "tasks": [
+    {
+      "id": "T309",
+      "title": "Keep web tooltips readable and dismissible",
+      "dep": [],
+      "status": "doing"
+    }
+  ],
+  "attempts": [
+    {
+      "id": "988afc81-db23-4401-837c-2594315f7395",
+      "group": "aboutux",
+      "taskId": "T308",
+      "tasks": [
+        "T308"
+      ],
+      "lane": null,
+      "owner": "codex-a308",
+      "contributors": [
+        "codex-a308"
+      ],
+      "status": "integrated",
+      "reason": null,
+      "createdAt": "2026-12-02T14:31:21.530Z",
+      "startCommit": "7629744dc5b6bddac78dc9a133df88fdb97610e3",
+      "verifiedCommit": "7173e53e728f587be9e898ce57ee51bea23a9359",
+      "submittedBase": "b6facae8686ed6eefa9a6ec0108a930373e27c25",
+      "submissionId": "fbe98980-b76c-42e6-8fec-261170a291ba",
+      "submittedAt": "2026-12-02T14:40:51.246Z",
+      "risk": null,
+      "review": {
+        "id": "e4752ddc-4683-4045-a844-99ce2f48d806",
+        "owner": "codex-rvux",
+        "status": "approved",
+        "verdict": "approved",
+        "summary": "T308 fixed candidate 7173e53e. The local WebP matches the approved image. KO and EN at 320, 390, and 1440 CSS px show the full artwork and five underlined, individually named destinations with no overflow. Both cues preserve their scroll behavior. Keyboard focus is visible in normal and forced colours. The task records exact observations and applicable native waiver.",
+        "findings": [],
+        "commit": "7173e53e728f587be9e898ce57ee51bea23a9359",
+        "baseCommit": "b6facae8686ed6eefa9a6ec0108a930373e27c25",
+        "submissionId": "fbe98980-b76c-42e6-8fec-261170a291ba",
+        "createdAt": "2026-12-02T14:40:52.143Z",
+        "finishedAt": "2026-12-02T14:41:21.942Z"
+      },
+      "steps": [
+        {
+          "taskId": "T308",
+          "commit": "7173e53e728f587be9e898ce57ee51bea23a9359",
+          "at": "2026-12-02T14:40:51.151Z",
+          "verification": [
+            {
+              "command": "pnpm --filter @cosimosi/web test src/pages/landing && pnpm lint:style-escapes",
+              "startedAt": "2026-12-02T14:40:01.861Z",
+              "finishedAt": "2026-12-02T14:40:50.778Z"
+            }
+          ]
+        }
+      ],
+      "verification": [
+        {
+          "command": "pnpm --filter @cosimosi/web test src/pages/landing && pnpm lint:style-escapes",
+          "startedAt": "2026-12-02T14:40:01.861Z",
+          "finishedAt": "2026-12-02T14:40:50.778Z"
+        }
+      ]
+    },
+    {
+      "id": "f0bc0971-2479-413d-8aae-803c4b9b844e",
+      "group": "aboutux",
+      "taskId": "T309",
+      "tasks": [
+        "T309"
+      ],
+      "lane": null,
+      "owner": "codex-a309",
+      "contributors": [
+        "codex-a309"
+      ],
+      "status": "doing",
+      "createdAt": "2026-12-02T14:31:26.348Z",
+      "startCommit": "7629744dc5b6bddac78dc9a133df88fdb97610e3"
+    }
+  ],
+  "history": [
+    {
+      "sequence": 372,
+      "at": "2026-12-02T14:31:13.390Z",
+      "type": "group",
+      "group": "aboutux",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "aboutux",
+        "branch": "gusta-session-self-improve-aboutux-fbd12dc2",
+        "status": "preparing",
+        "createdAt": "2026-12-02T14:31:13.201Z",
+        "limits": {
+          "workers": 2,
+          "reviewers": 1,
+          "maxPending": 8
+        },
+        "push": null,
+        "review": "all",
+        "taskScope": [
+          "T308",
+          "T309"
+        ]
+      }
+    },
+    {
+      "sequence": 373,
+      "at": "2026-12-02T14:31:14.236Z",
+      "type": "group",
+      "group": "aboutux",
+      "previousStatus": "preparing",
+      "status": "active",
+      "changes": {
+        "status": "active"
+      }
+    },
+    {
+      "sequence": 374,
+      "at": "2026-12-02T14:31:21.530Z",
+      "type": "attempt",
+      "group": "aboutux",
+      "attemptId": "988afc81-db23-4401-837c-2594315f7395",
+      "taskId": "T308",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "988afc81-db23-4401-837c-2594315f7395",
+        "group": "aboutux",
+        "taskId": "T308",
+        "tasks": [
+          "T308"
+        ],
+        "lane": null,
+        "owner": "codex-a308",
+        "contributors": [
+          "codex-a308"
+        ],
+        "status": "preparing",
+        "createdAt": "2026-12-02T14:31:21.530Z",
+        "startCommit": "7629744dc5b6bddac78dc9a133df88fdb97610e3"
+      }
+    },
+    {
+      "sequence": 375,
+      "at": "2026-12-02T14:31:26.361Z",
+      "type": "attempt",
+      "group": "aboutux",
+      "attemptId": "f0bc0971-2479-413d-8aae-803c4b9b844e",
+      "taskId": "T309",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "f0bc0971-2479-413d-8aae-803c4b9b844e",
+        "group": "aboutux",
+        "taskId": "T309",
+        "tasks": [
+          "T309"
+        ],
+        "lane": null,
+        "owner": "codex-a309",
+        "contributors": [
+          "codex-a309"
+        ],
+        "status": "preparing",
+        "createdAt": "2026-12-02T14:31:26.348Z",
+        "startCommit": "7629744dc5b6bddac78dc9a133df88fdb97610e3"
+      }
+    },
+    {
+      "sequence": 376,
+      "at": "2026-12-02T14:32:59.128Z",
+      "type": "attempt",
+      "group": "aboutux",
+      "attemptId": "988afc81-db23-4401-837c-2594315f7395",
+      "taskId": "T308",
+      "previousStatus": "preparing",
+      "status": "doing",
+      "changes": {
+        "status": "doing"
+      }
+    },
+    {
+      "sequence": 377,
+      "at": "2026-12-02T14:32:59.881Z",
+      "type": "attempt",
+      "group": "aboutux",
+      "attemptId": "f0bc0971-2479-413d-8aae-803c4b9b844e",
+      "taskId": "T309",
+      "previousStatus": "preparing",
+      "status": "doing",
+      "changes": {
+        "status": "doing"
+      }
+    },
+    {
+      "sequence": 378,
+      "at": "2026-12-02T14:40:01.369Z",
+      "type": "attempt",
+      "group": "aboutux",
+      "attemptId": "988afc81-db23-4401-837c-2594315f7395",
+      "taskId": "T308",
+      "previousStatus": "doing",
+      "status": "verifying",
+      "changes": {
+        "status": "verifying"
+      }
+    },
+    {
+      "sequence": 379,
+      "at": "2026-12-02T14:40:51.246Z",
+      "type": "attempt",
+      "group": "aboutux",
+      "attemptId": "988afc81-db23-4401-837c-2594315f7395",
+      "taskId": "T308",
+      "previousStatus": "verifying",
+      "status": "ready",
+      "changes": {
+        "status": "ready",
+        "reason": null,
+        "verifiedCommit": "7173e53e728f587be9e898ce57ee51bea23a9359",
+        "submittedBase": "b6facae8686ed6eefa9a6ec0108a930373e27c25",
+        "submissionId": "fbe98980-b76c-42e6-8fec-261170a291ba",
+        "submittedAt": "2026-12-02T14:40:51.246Z",
+        "risk": null,
+        "steps": [
+          {
+            "taskId": "T308",
+            "commit": "7173e53e728f587be9e898ce57ee51bea23a9359",
+            "at": "2026-12-02T14:40:51.151Z",
+            "verification": [
+              {
+                "command": "pnpm --filter @cosimosi/web test src/pages/landing && pnpm lint:style-escapes",
+                "startedAt": "2026-12-02T14:40:01.861Z",
+                "finishedAt": "2026-12-02T14:40:50.778Z"
+              }
+            ]
+          }
+        ],
+        "verification": [
+          {
+            "command": "pnpm --filter @cosimosi/web test src/pages/landing && pnpm lint:style-escapes",
+            "startedAt": "2026-12-02T14:40:01.861Z",
+            "finishedAt": "2026-12-02T14:40:50.778Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 380,
+      "at": "2026-12-02T14:40:52.143Z",
+      "type": "attempt",
+      "group": "aboutux",
+      "attemptId": "988afc81-db23-4401-837c-2594315f7395",
+      "taskId": "T308",
+      "previousStatus": "ready",
+      "status": "reviewing",
+      "changes": {
+        "status": "reviewing",
+        "review": {
+          "id": "e4752ddc-4683-4045-a844-99ce2f48d806",
+          "owner": "codex-rvux",
+          "status": "reviewing",
+          "commit": "7173e53e728f587be9e898ce57ee51bea23a9359",
+          "baseCommit": "b6facae8686ed6eefa9a6ec0108a930373e27c25",
+          "submissionId": "fbe98980-b76c-42e6-8fec-261170a291ba",
+          "createdAt": "2026-12-02T14:40:52.143Z"
+        }
+      }
+    },
+    {
+      "sequence": 381,
+      "at": "2026-12-02T14:41:21.943Z",
+      "type": "attempt",
+      "group": "aboutux",
+      "attemptId": "988afc81-db23-4401-837c-2594315f7395",
+      "taskId": "T308",
+      "previousStatus": "reviewing",
+      "status": "approved",
+      "changes": {
+        "status": "approved",
+        "review": {
+          "id": "e4752ddc-4683-4045-a844-99ce2f48d806",
+          "owner": "codex-rvux",
+          "status": "approved",
+          "verdict": "approved",
+          "summary": "T308 fixed candidate 7173e53e. The local WebP matches the approved image. KO and EN at 320, 390, and 1440 CSS px show the full artwork and five underlined, individually named destinations with no overflow. Both cues preserve their scroll behavior. Keyboard focus is visible in normal and forced colours. The task records exact observations and applicable native waiver.",
+          "findings": [],
+          "commit": "7173e53e728f587be9e898ce57ee51bea23a9359",
+          "baseCommit": "b6facae8686ed6eefa9a6ec0108a930373e27c25",
+          "submissionId": "fbe98980-b76c-42e6-8fec-261170a291ba",
+          "createdAt": "2026-12-02T14:40:52.143Z",
+          "finishedAt": "2026-12-02T14:41:21.942Z"
+        }
+      }
+    },
+    {
+      "sequence": 382,
+      "at": "2026-12-02T14:41:29.646Z",
+      "type": "attempt",
+      "group": "aboutux",
+      "attemptId": "988afc81-db23-4401-837c-2594315f7395",
+      "taskId": "T308",
+      "previousStatus": "approved",
+      "status": "integrating",
+      "changes": {
+        "status": "integrating"
+      }
+    }
+  ]
+}
