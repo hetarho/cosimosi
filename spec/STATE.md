@@ -79,7 +79,6 @@
 | id | title | ssot | dep | st |
 | ---- | ---------------------------------------------------- | -------- | ------------------- | --------------------- |
 | T222 | LLM calls go through one OpenRouter adapter behind an evidence gate | AI ADMIN | T306 T307 | blocked@261103 |
-| T298 | Settle graphics initialization failures without a second rejection | ARCH | T289 | todo |
 | T302 | The OpenRouter package splits its transport from its chat, catalog and allowlist parts | AI | - | todo |
 | T303 | Each provider registration declares its capability's model policy | AI | T302 | todo |
 | T304 | Both roots refuse an unregistered LLM selection before serving, with OpenRouter in the transition set | AI ADMIN | T303 | todo |
@@ -97,6 +96,6 @@
 
 ## next
 - gusta-implement-task T308 T309
-- gusta-implement-task T298
 - gusta-implement-task T302
 - gusta-implement-task T307
+- no runnable task: resolve blocked, parked or deps
