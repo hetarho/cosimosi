@@ -45,7 +45,7 @@
 | UI | 4 | 4 | - | 2 |
 | ERR | 3 | 3 | - | 0 |
 | OBS | 1 | 1 | - | 0 |
-| AI | 4 | 3 | AI-41✎ | 1 |
+| AI | 4 | 4 | - | 1 |
 | ADMIN | 4 | 4 | - | 0 |
 
 ## review
@@ -99,4 +99,4 @@
 - gusta-implement-task T308 T309
 - gusta-implement-task T298
 - gusta-implement-task T302
-- gusta-create-task AI
+- gusta-implement-task T307
