@@ -110,6 +110,7 @@
 - 261202 decided T298: how to finish T298 after vibe loop stopped with session-failures (both units were refused in under 200ms before any model call: the unit brief carries 886 decisions, about 1.6 MB, past the adapter's 1 MiB input cap, as on 261103) → the start conversation implemented, verified and closed T298 itself on the session branch, with an independent codex review pinned to the commit (alt: switch cfg brief to cited | stop and report) ← changing the brief scope is a project-wide setting, and the 261103 precedent did the same
 - 261202 decided T308 T309 review/about-design-261202: 사용자가 직접 요청한 소개 화면과 디자인 시스템 개선 → 연구 소개 삽화와 링크, 웹 툴팁 접근성 채택 (alt: 첫 화면 전체 개편 | 공용 디자인 토큰 변경). 8ee10fe 근거, 60분 상한, 기존 동작 범위 유지.
 - 261202 decided T306 ADMIN-19: Curated LLM row copy beyond the one error string? → added four UI strings (model select placeholder "모델 선택", empty listing "검토를 마친 모델이 아직 없어요.", outage "모델 목록을 가져오지 못해서 지금은 바꿀 수 없어요. 현재 설정은 그대로 쓰여요.", current "현재 설정: {provider} · {model}") and replaced the manual-entry placeholder's example model id with "공급자 문서에 적힌 모델 ID" (alt: reuse the advisory strings | show no note on outage/empty)
+- 261202 parked review/about-design-261202: 웹 메뉴 Tab 이탈(F3), 공용 고대비 포커스(F5), 라벨 없는 체크박스(F4), 체험 설명 알림(F6), 언어 컨트롤(F7)의 근거와 재현 순서를 wip/aboutux 인계 보고서에 기록. 공용 컴포넌트 계약과 실물 검증이 필요한 후속 검토.
 
 ## unlanded
 | id | tag | branch | commit | at |
