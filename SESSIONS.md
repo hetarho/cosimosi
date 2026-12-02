@@ -118,8 +118,10 @@
 | T304 | orgw | gusta-session-start-orgw-044db7e1 | 1993a7af | 2026-12-02T14:08Z |
 | T298 | gfxinit | gusta-session-start-gfxinit-8f96e628 | e6d2f8589540 | 2026-12-02T14:14Z |
 | T305 | orgw | gusta-session-start-orgw-044db7e1 | 9fb3fbf4 | 2026-12-02T14:19Z |
+| T308 | work | gusta-session-self-improve-aboutux-fbd12dc2 | 13ba38bfced5 | 2026-12-02T14:42Z |
 
 ## log
+- 261202 T308 integrated
 - 261202 T305 done
 - 261202 T298 done
 - 261202 T304 done
@@ -139,4 +141,3 @@
 - 261201 T291 integrated
 - 261201 T290 integrated
 - 261201 gusta-create-task graphics-module follow-up and ARCH log typography
-- 261201 T289 integrated
