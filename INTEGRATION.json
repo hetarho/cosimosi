@@ -65,8 +65,8 @@
       "branch": "gusta-session-start-orgw-044db7e1",
       "head": "0ca38151159582d1f0d79fb686b6f5db90fff821",
       "land": "main",
-      "status": "paused",
-      "at": "2026-12-02T13:52:59.618Z",
+      "status": "working",
+      "at": "2026-12-02T13:53:18.718Z",
       "agentChecks": [],
       "verificationCommands": [],
       "reason": "session-ended"
