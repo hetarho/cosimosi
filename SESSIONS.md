@@ -107,6 +107,7 @@
 - 261202 decided T222 T302: where the OpenRouter docs recheck lives → it stays T222's open phase-1 AC, rerun with /library-setup before phase 2, because AI-19 rechecks prices, fees and routing at every evaluation and autopilot units have no web lookup (alt: an AC on T302, rejected: an AC no unit can meet without web access would block the key-free chain)
 - 261202 decided ADMIN-19 T305 T306: how the console tells a fixed LLM provider from a choice without a new field → fixed text when exactly one provider has supports_llm and implemented_llm in ListProviderKeys, a select during the transition; the curated control and the existing advisory control are split by policy; T305 keeps 6 touches because two are pnpm gen output of the proto comment edit (alt: the proto comment as its own task, rejected: a comment-only regen is not a session of work)
 - 261202 decided T302: T302 runs on codex/gpt-6.1-terra@high instead of claude/sonnet@high: the last unit there ended it unfinished with no commit or newly checked acceptance (alt: the same route again)
+- 261202 suggest T298: with no usable GPU (production build, headless Chrome with hardware and software rendering disabled) /demo has no graphics boundary of its own, so the renderer error replaces the whole page with the router default "Something went wrong! Show Error" instead of a poster or retry; a real WebGL2 context loss on /demo ends the same way; identical before and after T298 (observed on base f250bc68 and 7ee920db), outside its touches
 
 ## unlanded
 | id | tag | branch | commit | at |
