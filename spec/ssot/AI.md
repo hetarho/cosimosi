@@ -1,5 +1,5 @@
 # AI AI providers & worker
-> r2 | the AI seam behind the memory-owned ports (provider clients, runtime config, metering, keyless mock) and the Postgres job queue and worker that run slow AI work
+> r3 | the AI seam behind the memory-owned ports (provider clients, runtime config, metering, keyless mock) and the Postgres job queue and worker that run slow AI work
 
 ## decisions
 - AI-1 [o] AI is consumed only through five memory-owned ports; `internal/ai` holds their concrete adapters and no domain behavior (no split, dedup, linking, synapse, gist or diary rule) →=ARCH
@@ -41,7 +41,7 @@
   - no per-provider prompt forks: a provider that cannot honour the structured-output contract is not a valid provider
 - AI-6 [o] the capability interfaces are `LLMClient.CompleteJSON` (prompt + output JSON Schema + max output tokens → conforming JSON) and `EmbeddingClient.Embed` (texts + dimension → vectors), declared in `internal/ai` beside the port adapters →!AI-5
   - minimal by design: no streaming, no tool calling, no chat-session state; a capability is added when a consumer earns it
-  - dependency points inward: provider subpackages import `internal/ai`, never the reverse; the driver registry (`RegisterLLMProvider`, `RegisterEmbeddingProvider`, the model-lister twins, called from each `init`) is filled by blank imports in `cmd/*`
+  - dependency points inward: provider subpackages import `internal/ai`, never the reverse; the driver registry (one registration per provider and capability carrying its client factory, model lister and model policy, called from each `init`) is filled by blank imports in `cmd/*` →=AI-40
   - adding a provider is a new subpackage plus one blank import per root, with no consumer change
 - AI-7 [o] `LLMClient` guarantees full requested-schema conformance: a completion is returned only when it finished and validates locally against the whole requested schema, else `MalformedStructuredOutputError` ← a truncated or filtered body can still be valid JSON →~AI-29
   - native structured output is defense in depth, never the trust boundary; the validator (`santhosh-tekuri/jsonschema`) stays inside the provider package
@@ -71,6 +71,7 @@
   - no OpenRouter BYOK fan-out to direct vendor keys
   - no embedding request goes through OpenRouter, and the LLM provider never causes re-embedding →=AI-13
   - no cost, latency or availability improvement is claimed without the evaluation evidence →~AI-19
+  - the table is the end state; until the cutover the direct adapters stay registered beside `openrouter` →=AI-41
 - AI-12 [x] direct LLM adapters: Anthropic (`internal/ai/anthropic`, `claude-opus-4-8`, official SDK, native json_schema output) and DeepSeek (`internal/ai/deepseek`, `deepseek-v4-flash`, JSON Output + local schema validation) ← removed in r2: OpenRouter serves the curated models through one adapter, and the Anthropic SDK leaves `go.mod` with them
 - AI-13 [o] the Voyage embedding catalog is exactly one embedding generation wide, the `voyage-4` family (`voyage-4` default, `voyage-4-large`, `voyage-4-lite`) sharing one space ← `embeddings` keeps one vector per neuron with no model column, so a second generation would silently degrade the dedup kNN →=ENC-10
   - an unlisted model is rejected at construction, never guessed
@@ -78,12 +79,12 @@
   - requests send `input_type = document` and `output_dimension = ai.embedding_dim`
   - no Voyage listing endpoint exists: the lister answers from the catalog, filtered to models that can produce `ai.embedding_dim`
   - guard: `TestCatalogIsOneEmbeddingGenerationWide` (`internal/ai/voyage`)
-- AI-14 [o] each capability resolves its config independently, in order DB selection → env → keyless mock; the LLM provider identity is fixed to `openrouter`, never an operator choice
+- AI-14 [o] each capability resolves its config independently, in order DB selection → env → keyless mock; the LLM provider identity is implied when exactly one LLM provider is registered (`openrouter` after the cutover →=AI-41), never an operator choice
   | capability | env fallback |
   |---|---|
   | LLM | `COSIMOSI_LLM_API_KEY` (an OpenRouter key), `COSIMOSI_LLM_MODEL` (an allowlisted `vendor/model`) |
   | embedding | `COSIMOSI_EMBEDDING_PROVIDER`, `COSIMOSI_EMBEDDING_API_KEY`, optional `COSIMOSI_EMBEDDING_MODEL` |
-  - `COSIMOSI_LLM_PROVIDER` is not read; a still-set value fails preflight →=AI-23
+  - with one registered LLM provider `COSIMOSI_LLM_PROVIDER` is not read and a still-set value fails preflight →=AI-23; while the transition set is registered it selects among them
   - no key and no selection ⇒ that capability's keyless mock →=AI-30
   - an embedding provider named without a key, or an unknown or unimplemented provider, fails the adapter build: never a silent default
   - DB: a per-capability selection (`ai_provider_config`: provider + model) and a per-provider encrypted key (`ai_provider_keys`), both written through the admin console →=ADMIN
@@ -132,8 +133,9 @@
   | caller cancellation or deadline | `ctx.Err()` unchanged |
   - credit exhaustion is a provider-operations failure: it never masquerades as the per-call or daily cap →~AI-10
   - the error envelope's message, metadata and body never cross the adapter
-- AI-23 [o] a legacy direct-provider LLM selection fails closed: a stored non-`openrouter` LLM selection or a still-set `COSIMOSI_LLM_PROVIDER` stops the API and the worker before they serve work, with an actionable migration error
+- AI-23 [o] a legacy LLM selection fails closed: a stored LLM selection naming a provider not registered for the LLM capability, or a still-set `COSIMOSI_LLM_PROVIDER` when exactly one LLM provider is registered, stops the API and the worker before they serve work, with an actionable migration error naming the registered provider and an allowlisted `vendor/model`
   - checked before key lookup and env fallback, so such a selection never becomes OpenRouter, env or mock, and is never reinterpreted with its old key
+  - derived from the registry: removing the direct registrations at the cutover makes a stored `anthropic` or `deepseek` selection fail here with no code edit →=AI-41
 - AI-24 [o] dormant encrypted legacy provider-key rows are never deleted automatically; removing them is an explicit operator action after the rollback window ← a rollback stays possible and no secret vanishes as a migration side effect
   - the LLM cutover carries no schema change or migration: the existing rows hold `openrouter` + `vendor/model`
 - AI-25 [o] cost metering is a decorator at the capability-interface seam, so its caps and cache apply to every provider alike; the keyless mock bypasses it, unmetered and uncached
@@ -218,6 +220,21 @@
   - per-provider `http.Client` timeouts are deployment budgets owned by each composition root (code constants); adapters own endpoints and request shape
   - a queue-contract migration runs only after both old processes stop; a failed migration restores the prior image and only the services that were running →=ARCH
 
+- AI-40 [o] a provider declares each capability's model policy at registration; no consumer decides it ← a provider change or consolidation then edits the provider package and the composition roots, never the admin or web console
+  | policy | listing | save |
+  |---|---|---|
+  | `curated` | the selectable set | a non-empty model inside the current listing; no default, unlisted or custom id; a listing or auth failure blocks a new save |
+  | `advisory` | input help | any model id; the client build enforces it |
+  - every provider registered for one capability declares the same policy, guarded by a registry test: LLM `curated`, embedding `advisory`
+  - the LLM slot set is the registered LLM providers, with no dormant LLM-only slot; embedding keeps its dormant slots →=AI-11
+  - only provider packages and composition roots name a vendor; `internal/admin` reads the policy and provider set through its catalog ports, and the web console applies each capability's policy and shows the server-reported providers →=ADMIN-19
+  - serving another capability through an already-registered provider is one more registration inside that provider package, never a consumer change; AI-11 still decides which capability a provider may serve
+- AI-41 [o] the OpenRouter-only cutover is gated on the evidence gate: until at least one model is approved, the direct adapters (`anthropic`, `deepseek`) stay registered for LLM beside `openrouter` as the transition set →!AI-19 ← an empty allowlist must not leave production without a real LLM
+  - in the transition the direct adapters keep their recorded default models and declare `curated` over their own live listings; AI-17 holds for `openrouter` now and for every LLM call from the cutover
+  - the cutover is its own change after the approval: fill the allowlist from the approved `EVALUATION.md` rows and remove the direct adapters, their blank imports and the Anthropic SDK →~AI-12
+  - the cutover edits no admin, web, runtime-policy, prompt, schema or port code: the fixed identity (AI-14) and the legacy-selection preflight (AI-23) follow from the registry
+  - the gate is never waived to reach the cutover
+
 ## flow
 - port call: use-case → resolving adapter(fingerprint same: reuse | changed: rebuild) → port adapter(prompt, schema, cache key) → meter(cache hit: return | cap reached: `CostLimitError` | charge) → provider client(finished + schema-valid | typed error) → `Validate`(reject | pass) → `Cacheable`(cache | return only) → port error translation
 - job: use-case tx(write + enqueue) → claim(`SKIP LOCKED`, lease) → (claim ceiling of a non-durable kind | unregistered kind: `DeadLetter`) → handler(fenced read → port → fenced write) → complete | retry(own retry time: no attempt | backoff) | `Fail`(durable kind: retry)
@@ -228,5 +245,6 @@
 - runtime env and secrets stay out of `spec/values.yaml` →=AI-16
 
 ## chg
+- r3 261202 AI-6✎ registry factory+lister→+model policy per registration · AI-40+ provider-declared model policy · AI-41+ transition set until the gate admits a model, cutover gated · AI-11✎ +transition ref · AI-14✎ fixed `openrouter`→implied by the single registered LLM provider · AI-23✎ non-`openrouter`→not registered for LLM, derived from the registry
 - r2 261102 AI-7✎ partial-native local check→every completion · AI-11✎ 6 LLM slots→openrouter · AI-12- direct LLM adapters · AI-14✎ LLM provider choice→fixed · AI-16✎ id/model/key/endpoint→+catalog/privacy/prices · AI-17✎ LLM default model→explicit allowlisted · AI-18✎ advisory list→enforced allowlist · AI-19+ gate · AI-20+ ZDR · AI-21+ same-model · AI-22+ errors · AI-23+ preflight · AI-24+ keys
 - r1 261102 initial

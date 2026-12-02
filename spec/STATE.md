@@ -45,8 +45,8 @@
 | UI | 3 | 3 | - | 2 |
 | ERR | 3 | 3 | - | 0 |
 | OBS | 1 | 1 | - | 0 |
-| AI | 2 | 2 | - | 1 |
-| ADMIN | 3 | 3 | - | 0 |
+| AI | 3 | 3 | - | 1 |
+| ADMIN | 4 | 4 | - | 0 |
 
 ## review
 | id | st |
@@ -77,8 +77,14 @@
 ## tasks
 | id | title | ssot | dep | st |
 | ---- | ---------------------------------------------------- | -------- | ------------------- | --------------------- |
-| T222 | LLM calls go through one OpenRouter adapter behind an evidence gate | AI ADMIN ERR | T221 | blocked@261103 |
+| T222 | LLM calls go through one OpenRouter adapter behind an evidence gate | AI ADMIN | T306 T307 | blocked@261103 |
 | T298 | Settle graphics initialization failures without a second rejection | ARCH | T289 | todo |
+| T302 | The OpenRouter package splits its transport from its chat, catalog and allowlist parts | AI | - | todo |
+| T303 | Each provider registration declares its capability's model policy | AI | T302 | todo |
+| T304 | Both roots refuse an unregistered LLM selection before serving, with OpenRouter in the transition set | AI ADMIN | T303 | todo |
+| T305 | Admin applies the registry's model policy and refuses non-curated LLM saves | ADMIN ERR AI | T304 | todo |
+| T306 | The console's LLM row offers only the curated list | ADMIN ERR AI | T305 | todo |
+| T307 | Env examples and DEPLOY name the OpenRouter LLM env and the operator's gated steps | AI ADMIN | T304 | todo |
 
 ## work
 | id | workers | total | done | remaining | running | review | blocked | updated | history |
@@ -88,3 +94,4 @@
 
 ## next
 - gusta-implement-task T298
+- gusta-implement-task T302
