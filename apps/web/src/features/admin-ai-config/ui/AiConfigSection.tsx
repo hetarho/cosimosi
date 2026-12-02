@@ -7,18 +7,16 @@ import {
   AICapability,
   createGetAIConfigQueryOptions,
   createListProviderKeysQueryOptions,
-  createListProviderModelsQueryOptions,
   type ProviderKey,
 } from '@cosimosi/api-client'
-import { Badge, Button, Select, TextField } from '@cosimosi/ui'
+import { Badge, Button, TextField } from '@cosimosi/ui'
 
 import { useErrorToast } from '@cosimosi/errors/react'
 import { m } from '../../../shared/i18n/index.ts'
-import {
-  useClearProviderKey,
-  useSetAIConfig,
-  useSetProviderKey,
-} from '../api/ai-config-mutations.ts'
+import { useClearProviderKey, useSetProviderKey } from '../api/ai-config-mutations.ts'
+import { capableProviders, fixedProvider, modelPolicyFor } from '../model/model-policy.ts'
+import { AdvisoryCapabilityRow } from './AdvisoryCapabilityRow.tsx'
+import { CuratedCapabilityRow } from './CuratedCapabilityRow.tsx'
 // Provider API keys are managed once per provider (not per capability). Each capability then selects
 // among the keyed providers. The key input is WRITE-ONLY — only "set/unset" + a masked hint shows.
 export function ProviderKeysSection() {
@@ -129,7 +127,8 @@ function ProviderKeyRow({ provider, onChanged }: { provider: ProviderKey; onChan
 }
 
 // Each capability selects a provider among those with a key that support + implement it, plus a
-// model. No key here — keys live in the provider-keys tab.
+// model, under its own model policy (AI-40): the curated row offers only the server's listing, the
+// advisory row treats it as input help. No key here — keys live in the provider-keys tab.
 export function ModelSelectSection() {
   const transport = useTransport()
   const keysQuery = useQuery(createListProviderKeysQueryOptions(transport))
@@ -143,196 +142,38 @@ export function ModelSelectSection() {
   }
   const providers = keysQuery.data?.providers ?? []
   const selections = configQuery.data?.selections ?? []
-  const selectionFor = (capability: AICapability) =>
-    selections.find((selection) => selection.capability === capability)
+  const rows = [
+    { capability: AICapability.AI_CAPABILITY_LLM, label: m.admin_ai_capability_llm() },
+    { capability: AICapability.AI_CAPABILITY_EMBEDDING, label: m.admin_ai_capability_embedding() },
+  ]
 
   return (
     <div className="flex flex-col gap-4">
-      <CapabilityRow
-        capability={AICapability.AI_CAPABILITY_LLM}
-        label={m.admin_ai_capability_llm()}
-        providers={providers.filter((p) => p.keySet && p.supportsLlm && p.implementedLlm)}
-        selection={selectionFor(AICapability.AI_CAPABILITY_LLM)}
-        onChanged={() => void configQuery.refetch()}
-      />
-      <CapabilityRow
-        capability={AICapability.AI_CAPABILITY_EMBEDDING}
-        label={m.admin_ai_capability_embedding()}
-        providers={providers.filter(
-          (p) => p.keySet && p.supportsEmbedding && p.implementedEmbedding,
-        )}
-        selection={selectionFor(AICapability.AI_CAPABILITY_EMBEDDING)}
-        onChanged={() => void configQuery.refetch()}
-      />
+      {rows.map(({ capability, label }) => {
+        const keyed = capableProviders(capability, providers).filter((p) => p.keySet)
+        const selection = selections.find((entry) => entry.capability === capability)
+        const onChanged = () => void configQuery.refetch()
+        return modelPolicyFor(capability) === 'curated' ? (
+          <CuratedCapabilityRow
+            key={capability}
+            capability={capability}
+            label={label}
+            fixed={fixedProvider(capability, providers)}
+            providers={keyed}
+            selection={selection}
+            onChanged={onChanged}
+          />
+        ) : (
+          <AdvisoryCapabilityRow
+            key={capability}
+            capability={capability}
+            label={label}
+            providers={keyed}
+            selection={selection}
+            onChanged={onChanged}
+          />
+        )
+      })}
     </div>
   )
-}
-
-// The model select's sentinel for "type the id yourself" — never a real vendor model id.
-const CUSTOM_MODEL_OPTION = '__custom__'
-
-function CapabilityRow({
-  capability,
-  label,
-  providers,
-  selection,
-  onChanged,
-}: {
-  capability: AICapability
-  label: string
-  providers: ProviderKey[]
-  selection?: { provider: string; model: string; source: string }
-  onChanged: () => void
-}) {
-  const transport = useTransport()
-  const showError = useErrorToast()
-  const [provider, setProvider] = useState(selection?.provider ?? '')
-  const [model, setModel] = useState(selection?.model ?? '')
-  const [customEntry, setCustomEntry] = useState(false)
-  const setConfig = useSetAIConfig()
-  const [saved, setSaved] = useState(false)
-
-  // The vendor's live model list for the selected provider — advisory input help only. A failed
-  // fetch degrades to manual entry below (no retries: the operator should not wait through
-  // backoff to type an id); saving stays possible either way.
-  const modelsQuery = useQuery({
-    ...createListProviderModelsQueryOptions(transport, { provider, capability }),
-    enabled: provider !== '',
-    retry: false,
-  })
-  const listedModels = modelsQuery.data?.models ?? []
-  const listingFailed = provider !== '' && modelsQuery.isError
-  const manualEntry = customEntry || listingFailed
-  // The saved/current id may predate the list or be a brand-new vendor model — keep it
-  // selectable rather than silently dropping it.
-  const unlisted = model !== '' && !listedModels.some((entry) => entry.id === model)
-
-  return (
-    <div className="flex flex-col gap-3 rounded-xl border border-border p-4">
-      <div className="flex items-center justify-between">
-        <span className="text-sm font-semibold text-text">{label}</span>
-        <Badge variant="neutral">
-          {m.admin_ai_source()}: {sourceLabel(selection?.source)}
-        </Badge>
-      </div>
-      {providers.length === 0 ? (
-        <span className="text-sm text-text-muted">{m.admin_model_none_available()}</span>
-      ) : (
-        <>
-          <div className="flex flex-wrap items-end gap-3">
-            <Select
-              ariaLabel={label}
-              items={[
-                { value: '', label: m.admin_model_provider_placeholder() },
-                ...providers.map((p) => ({ value: p.provider, label: p.provider })),
-              ]}
-              value={provider}
-              onValueChange={(next) => {
-                setProvider(next)
-                setCustomEntry(false)
-                // A model id belongs to its provider — carrying one across a provider switch
-                // (invisibly, while the new list loads) could save a stale cross-vendor pair.
-                // Returning to the saved provider restores the saved model; anywhere else
-                // starts from the adapter default.
-                setModel(next === selection?.provider ? selection.model : '')
-              }}
-            />
-            <div className="min-w-48 flex-1">
-              {manualEntry ? (
-                <TextField
-                  label={m.admin_ai_model()}
-                  placeholder={m.admin_model_placeholder()}
-                  // Why this control replaced the list, said beside it and programmatically associated
-                  // — the field is not invalid, the list is simply missing.
-                  description={listingFailed ? m.admin_model_list_failed() : undefined}
-                  value={model}
-                  onChange={(event) => setModel(event.target.value)}
-                />
-              ) : (
-                <Select
-                  label={m.admin_ai_model()}
-                  items={
-                    modelsQuery.isLoading
-                      ? [{ value: '', label: m.admin_model_loading() }]
-                      : [
-                          { value: '', label: m.admin_model_default_option() },
-                          ...(unlisted
-                            ? [
-                                {
-                                  value: model,
-                                  label: `${model} ${m.admin_model_unlisted_suffix()}`,
-                                },
-                              ]
-                            : []),
-                          ...listedModels.map((entry) => ({
-                            value: entry.id,
-                            label:
-                              entry.displayName !== '' && entry.displayName !== entry.id
-                                ? `${entry.id} — ${entry.displayName}`
-                                : entry.id,
-                          })),
-                          { value: CUSTOM_MODEL_OPTION, label: m.admin_model_custom_option() },
-                        ]
-                  }
-                  value={modelsQuery.isLoading ? '' : model}
-                  disabled={provider === '' || modelsQuery.isLoading}
-                  onValueChange={(next) => {
-                    if (next === CUSTOM_MODEL_OPTION) {
-                      setCustomEntry(true)
-                      return
-                    }
-                    setModel(next)
-                  }}
-                />
-              )}
-            </div>
-            <Button
-              color="primary"
-              size="sm"
-              loading={setConfig.isPending}
-              disabled={provider === ''}
-              onClick={() => {
-                setSaved(false)
-                setConfig.mutate(
-                  { capability, provider, model },
-                  {
-                    onSuccess: () => {
-                      setSaved(true)
-                      onChanged()
-                    },
-                    onError: showError,
-                  },
-                )
-              }}
-            >
-              {m.admin_ai_save()}
-            </Button>
-            {saved ? <span className="text-sm text-text-muted">{m.admin_ai_saved()}</span> : null}
-          </div>
-          {customEntry && !listingFailed ? (
-            <button
-              type="button"
-              className="self-start text-sm text-text-muted underline underline-offset-2"
-              onClick={() => setCustomEntry(false)}
-            >
-              {m.admin_model_pick_from_list()}
-            </button>
-          ) : null}
-        </>
-      )}
-    </div>
-  )
-}
-
-// The server's source enum ('db' | 'env' | 'unset') rendered through the i18n seam; anything
-// unexpected reads as unset rather than leaking a raw enum value.
-function sourceLabel(source: string | undefined): string {
-  switch (source) {
-    case 'db':
-      return m.admin_ai_source_db()
-    case 'env':
-      return m.admin_ai_source_env()
-    default:
-      return m.admin_ai_source_unset()
-  }
 }

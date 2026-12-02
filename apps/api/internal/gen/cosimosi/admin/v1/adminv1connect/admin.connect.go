@@ -105,10 +105,15 @@ type AdminServiceClient interface {
 	GetAIConfig(context.Context, *connect.Request[v1.GetAIConfigRequest]) (*connect.Response[v1.GetAIConfigResponse], error)
 	// Select one capability's provider + model among the keyed, capability-compatible, implemented
 	// providers (DB override, applied without redeploy). No key here — keys are set per provider.
+	// Each capability's model policy is declared by its providers: under "curated" the model must
+	// be non-empty and inside the provider's current ListProviderModels listing (an empty listing
+	// admits nothing, a listing failure refuses the save), and an empty provider means the
+	// capability's single selectable provider; under "advisory" any model id is saved.
 	SetAIConfig(context.Context, *connect.Request[v1.SetAIConfigRequest]) (*connect.Response[v1.SetAIConfigResponse], error)
 	// The model ids a keyed provider currently serves for one capability — fetched live from the
-	// vendor (or the adapter's curated set when the vendor has no listing endpoint). Advisory input
-	// help for SetAIConfig, which stays free of model-list validation. The stored key is used
+	// vendor (or the adapter's curated set when the vendor has no listing endpoint). Under the
+	// capability's "curated" policy it is the selectable set SetAIConfig checks a save against,
+	// with no manual-entry fallback; under "advisory" it is input help. The stored key is used
 	// server-side only; it never crosses this contract. Side-effect-free.
 	ListProviderModels(context.Context, *connect.Request[v1.ListProviderModelsRequest]) (*connect.Response[v1.ListProviderModelsResponse], error)
 	// Today's AI call usage against the metering caps (read-only; process-local snapshot).
@@ -353,10 +358,15 @@ type AdminServiceHandler interface {
 	GetAIConfig(context.Context, *connect.Request[v1.GetAIConfigRequest]) (*connect.Response[v1.GetAIConfigResponse], error)
 	// Select one capability's provider + model among the keyed, capability-compatible, implemented
 	// providers (DB override, applied without redeploy). No key here — keys are set per provider.
+	// Each capability's model policy is declared by its providers: under "curated" the model must
+	// be non-empty and inside the provider's current ListProviderModels listing (an empty listing
+	// admits nothing, a listing failure refuses the save), and an empty provider means the
+	// capability's single selectable provider; under "advisory" any model id is saved.
 	SetAIConfig(context.Context, *connect.Request[v1.SetAIConfigRequest]) (*connect.Response[v1.SetAIConfigResponse], error)
 	// The model ids a keyed provider currently serves for one capability — fetched live from the
-	// vendor (or the adapter's curated set when the vendor has no listing endpoint). Advisory input
-	// help for SetAIConfig, which stays free of model-list validation. The stored key is used
+	// vendor (or the adapter's curated set when the vendor has no listing endpoint). Under the
+	// capability's "curated" policy it is the selectable set SetAIConfig checks a save against,
+	// with no manual-entry fallback; under "advisory" it is input help. The stored key is used
 	// server-side only; it never crosses this contract. Side-effect-free.
 	ListProviderModels(context.Context, *connect.Request[v1.ListProviderModelsRequest]) (*connect.Response[v1.ListProviderModelsResponse], error)
 	// Today's AI call usage against the metering caps (read-only; process-local snapshot).

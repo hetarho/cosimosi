@@ -32,6 +32,8 @@ export const ERROR_REASONS = {
   adminProviderKeyMissing: 'ADMIN_PROVIDER_KEY_MISSING',
   adminSecretboxDisabled: 'ADMIN_SECRETBOX_DISABLED',
   adminModelListingUnavailable: 'ADMIN_MODEL_LISTING_UNAVAILABLE',
+  adminModelRequired: 'ADMIN_MODEL_REQUIRED',
+  adminModelNotCurated: 'ADMIN_MODEL_NOT_CURATED',
   adminUserSearchTooBroad: 'ADMIN_USER_SEARCH_TOO_BROAD',
   memoryDiaryDateInvalid: 'MEMORY_DIARY_DATE_INVALID',
   memoryEncodeInputRequired: 'MEMORY_ENCODE_INPUT_REQUIRED',

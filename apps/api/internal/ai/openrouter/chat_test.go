@@ -36,7 +36,7 @@ func testClient(t *testing.T, handler http.HandlerFunc) *Client {
 	if err != nil {
 		t.Fatalf("newClient: %v", err)
 	}
-	client.endpoint = server.URL
+	client.transport.baseURL = server.URL
 	return client
 }
 
@@ -254,7 +254,7 @@ func TestCompleteJSONKeepsCallerCancellationAndRetriesTransportFaults(t *testing
 	if err != nil {
 		t.Fatalf("newClient: %v", err)
 	}
-	broken.endpoint = "http://127.0.0.1:1"
+	broken.transport.baseURL = "http://127.0.0.1:1"
 	var rateLimited *ai.RateLimitedError
 	if _, err := broken.CompleteJSON(context.Background(), request()); !errors.As(err, &rateLimited) {
 		t.Fatalf("transport fault = %v, want RateLimitedError", err)

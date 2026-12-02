@@ -201,7 +201,8 @@ func (a adminJobHealth) Health(ctx context.Context) (admin.JobHealth, error) {
 // model listers. The raw key is resolved and consumed HERE, on the composition-root side of the
 // port — it never enters the admin context, mirroring the runtime config source's key handling.
 // Every lookup/vendor failure is normalized to admin.ErrModelListingUnavailable (with the cause
-// in the message) so the console degrades to manual entry instead of surfacing an internal error.
+// in the message): a curated save is blocked and an advisory console degrades to manual entry,
+// instead of surfacing an internal error.
 type aiModelCatalog struct {
 	reader      ai.ConfigReader
 	decrypter   ai.KeyDecrypter
@@ -250,6 +251,23 @@ func (aiProviderCatalog) SupportsLLM(p string) bool          { return ai.Support
 func (aiProviderCatalog) SupportsEmbedding(p string) bool    { return ai.SupportsEmbedding(p) }
 func (aiProviderCatalog) ImplementedLLM(p string) bool       { return ai.ImplementedLLM(p) }
 func (aiProviderCatalog) ImplementedEmbedding(p string) bool { return ai.ImplementedEmbedding(p) }
+
+// ModelPolicy maps the registry's declared policy; anything but an explicit advisory declaration —
+// an unregistered capability included — reads as curated, so a save is never loosened by default.
+func (aiProviderCatalog) ModelPolicy(capability admin.AICapability) admin.ModelPolicy {
+	var policy ai.ModelPolicy
+	var ok bool
+	switch capability {
+	case admin.CapabilityLLM:
+		policy, ok = ai.LLMModelPolicy()
+	case admin.CapabilityEmbedding:
+		policy, ok = ai.EmbeddingModelPolicy()
+	}
+	if ok && policy == ai.ModelPolicyAdvisory {
+		return admin.ModelPolicyAdvisory
+	}
+	return admin.ModelPolicyCurated
+}
 
 // adminEnvConfig reports the env-configured provider selection so GetAIConfig can show the effective
 // config when no DB override exists — never the plaintext key, only whether one is set.

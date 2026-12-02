@@ -92,7 +92,7 @@ Preview URL. 빌드 로그 맨 끝(Deploying 단계)에도 같은 URL이 찍힌�
   `SUPABASE_SERVICE_ROLE_KEY`(**서버 전용**, Auth Admin API와 withdrawal credential purge에 필수; `VITE_*`로
   노출 금지) · `INVITE_TOKEN_SIGNING_KEY`(표준 base64 32바이트 이상, 초대 링크 HMAC 및 가입 시 초대 바인딩에
   필수; `openssl rand -base64 32`) · `COSIMOSI_LLM_*`/`COSIMOSI_EMBEDDING_*` (관리자 콘솔 미선택 시
-  provider별 env fallback) · `SENTRY_DSN`/`SENTRY_ENVIRONMENT` ·
+  provider별 env fallback, LLM 전환 순서는 §8) · `SENTRY_DSN`/`SENTRY_ENVIRONMENT` ·
   `COSIMOSI_ERROR_DETAIL`. `SUPABASE_PROJECT_URL`·`SUPABASE_SERVICE_ROLE_KEY`·`INVITE_TOKEN_SIGNING_KEY`·
   `COSIMOSI_CORS_ORIGINS` 중 하나라도 비거나 초대 키가 올바른 base64 32바이트 미만이면 배포가
   pull/quiesce 전에 중단된다. Use the exact value `verbose` only temporarily for staging diagnostics;
@@ -323,3 +323,57 @@ Data API 불필요하면 끔), GHCR PAT(`read:packages`, classic).
   0이어도 구버전이 조회 직후 새 영수증을 만들 수 있으므로 이 2단계를 생략하지 않는다. 행을 수정하면 불변 영수증
   계약이 깨지고, 일부든 전체든 삭제하면 idempotency가 사라져 재결제가 생길 수 있으므로 정합화/sweep으로
   우회하지 않는다.
+
+## 8. LLM — OpenRouter 전환 런북
+
+지금 빌드는 LLM 공급자 셋(`anthropic` · `deepseek` · `openrouter`)을 **전환 세트**로 등록한다
+([AI-41](spec/ssot/AI.md)). `openrouter`는 큐레이션 허용목록(`apps/api/internal/ai/openrouter/allowlist.go`)에
+든 `vendor/model`만 받는데, 이 목록은 증거 게이트(AI-19)가 모델을 승인하기 전까지 **비어 있다**. 그래서 지금은
+관리자 콘솔의 `openrouter` 모델 목록이 비어 저장이 안 되고, env로 `openrouter`를 지정해도 클라이언트를 만들지
+못해 LLM 호출이 오류로 끝난다(mock으로 빠지지 않는다). 실제 LLM은 게이트를 통과할 때까지 직결 공급자가 맡는다.
+직결 어댑터를 지우는 전환(T222)은 **아직 하지 않았다**. 아래 순서를 건너뛰지 않는다.
+
+1. **OpenRouter 키 보관.** 키는 리포·이슈·`.env` 예시에 적지 않는다. 운영 키는 관리자 콘솔(`/admin` → 공급자 키)에
+   넣는 것이 기본이다 — `LLM_KEY_ENCRYPTION_KEY`로 암호화돼 DB에만 남는다. 배포 시 fallback이 꼭 필요할 때만 스택
+   `.env`의 `COSIMOSI_LLM_API_KEY`에 둔다.
+2. **프롬프트 로깅 opt-in 끄기.** 운영 OpenRouter 워크스페이스 설정에서 프롬프트 로깅 opt-in이 꺼져 있는지 운영자가
+   직접 확인하고 `EVALUATION.md` §1·§5에 적는다. 요청마다 붙는 ZDR·데이터 수집 거부와는 별개인 계정 설정이다.
+3. **실측 평가.** 과금되는 실호출이라 평소 테스트(`go test ./...`)에서는 건너뛴다. 합성 코퍼스만 쓰고, 키는
+   셸 env로만 넘긴다(명령줄에 적으면 셸 히스토리에 남는다). `apps/api`에서:
+
+   ```bash
+   read -rs COSIMOSI_LIVE_LLM_EVAL_API_KEY && export COSIMOSI_LIVE_LLM_EVAL_API_KEY
+   COSIMOSI_LIVE_LLM_EVAL=1 \
+   COSIMOSI_LIVE_LLM_EVAL_PROVIDER=openrouter \
+   COSIMOSI_LIVE_LLM_EVAL_MODEL=<vendor/model> \
+   go test ./internal/ai/openrouter -run TestLiveLLMEvaluation -count=1 -v
+   ```
+
+   표본 수는 `COSIMOSI_LIVE_LLM_EVAL_WARMUPS`(기본 1)·`COSIMOSI_LIVE_LLM_EVAL_SAMPLES`(기본 5)로 바꾼다. 직결
+   기준선은 같은 명령에 `_PROVIDER=anthropic`/`deepseek`와 그 공급자 키·모델로 받는다 — 직결 어댑터를 지우면 다시
+   못 받으니 먼저 받는다. 원문 응답·프롬프트는 커밋하지 않고 집계만 옮긴다.
+
+4. **리뷰어 승인 → 허용목록 배포.** 이름 있는 리뷰어가 `apps/api/internal/ai/openrouter/EVALUATION.md`의 행을 채점하고,
+   승인한 행의 결정을 `approved`로, §6에 리뷰어·날짜·승인 모델을 적는다. 승인 기록과 허용목록은 같은 변경으로
+   들어간다(`TestAllowlistMatchesApprovedEvaluation`이 둘을 같게 묶는다). 이 변경(T222 2단계의 끝)은 직결 어댑터를
+   그대로 둔 채 배포된다 — 그래야 운영이 `openrouter`로 먼저 옮겨 탈 수 있다.
+5. **LLM 행을 `openrouter`로 다시 저장.** 허용목록이 든 빌드가 뜨면 관리자 콘솔 LLM 행에서 `openrouter` + 승인 모델을
+   저장한다. staging·prod가 같은 DB를 쓰므로 한 번 저장하면 두 스택 모두 바뀐다. env fallback을 쓰는 스택은
+   `COSIMOSI_LLM_PROVIDER=openrouter`, `COSIMOSI_LLM_API_KEY`=OpenRouter 키, `COSIMOSI_LLM_MODEL`=승인 모델로 바꾼다.
+   직결 어댑터가 아직 빌드에 있으니, 문제가 생기면 콘솔에서 직결 공급자로 되돌리면 재배포 없이 바로 적용된다.
+6. **전환 배포 전에 `COSIMOSI_LLM_PROVIDER` 지우기.** 전환(T222 3단계)이 직결 어댑터를 지우면 LLM 공급자는 `openrouter`
+   하나뿐이라 고를 것이 없다(AI-14). 그 빌드를 받기 **전에** 두 스택 `.env`에서 `COSIMOSI_LLM_PROVIDER` 줄을 지운다.
+   이 줄이 남아 있거나 DB LLM 행이 아직 `anthropic`/`deepseek`면, 시작 전 검사(preflight)가 API와 워커를 둘 다
+   세우고 `openrouter`와 허용 모델로 옮기라는 오류를 남긴다(AI-23). 그때는 `.env`·LLM 행을 고치고
+   `docker compose -f docker-compose.prod.yml up -d`, 급하면 §6처럼 `IMAGE_TAG`를 되돌린다.
+7. **옛 키 행 정리는 손으로, 롤백할 일이 없다고 판단한 뒤에.** 전환 뒤에도 `anthropic`/`deepseek` 키는 암호화된 채
+   `ai_provider_keys`에 남는다 — 자동으로 지우지 않는다(AI-24). 이전 이미지로 롤백할 때 그 키가 필요하기 때문이다.
+   전환 빌드의 콘솔에는 이 공급자들이 더 이상 보이지 않아(등록된 슬롯이 아니라 키 삭제도 `ADMIN_UNKNOWN_PROVIDER`로
+   거절된다) 운영자가 DB에서 직접 지운다: `DIRECT_DATABASE_URL`(§3)로 접속해
+   `DELETE FROM ai_provider_keys WHERE provider IN ('anthropic', 'deepseek');`. 두 스택이 같은 DB를 쓰니 한 번이면
+   되고, 콘솔 감사 로그에는 남지 않으므로 언제 누가 지웠는지 따로 적어 둔다.
+
+**비용과 지연.** OpenRouter의 추론 비용은 모델 단가대로 토큰마다 나가고, 크레딧을 살 때 붙는 수수료는 그와 별개인
+한 줄이다 — 두 값을 합쳐 추론 비용으로 적지 않는다. 같은 모델의 다른 엔드포인트로 넘어가는 fallback은 요청을
+느리게 할 수 있다. 가격·지연·가용성 수치는 `EVALUATION.md`에 측정·기록된 것만 쓰고, 여기에는 적지 않는다(AI-11,
+AI-19, AI-21).

@@ -13,6 +13,7 @@ import (
 	_ "time/tzdata"
 
 	"github.com/cosimosi/api/cmd/internal/wiring"
+	adminpg "github.com/cosimosi/api/internal/admin/pg"
 	"github.com/cosimosi/api/internal/ai"
 	platformdb "github.com/cosimosi/api/internal/platform/db"
 	"github.com/cosimosi/api/internal/platform/secretbox"
@@ -55,6 +56,10 @@ func run(ctx context.Context, logger *log.Logger) error {
 		return err
 	}
 	defer pool.Close()
+	// A legacy LLM selection stops the worker before its first claim (AI-23).
+	if err := wiring.PreflightAI(ctx, adminpg.NewStore(pool.PgxPool())); err != nil {
+		return err
+	}
 
 	worker, err := newWorker(pool, logger)
 	if err != nil {

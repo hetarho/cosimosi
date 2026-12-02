@@ -498,3 +498,13 @@ func TestListModelsOffersOnlyDimensionCompatibleModels(t *testing.T) {
 		t.Errorf("curated list %+v does not include the default model %q", models, defaultModel)
 	}
 }
+
+// The provider declares its capability's model policy at registration (AI-40).
+func TestRegistersWithAdvisoryModelPolicy(t *testing.T) {
+	if !ai.ImplementedEmbedding(providerName) {
+		t.Fatalf("%q did not register for embedding", providerName)
+	}
+	if policy, ok := ai.EmbeddingModelPolicy(); !ok || policy != ai.ModelPolicyAdvisory {
+		t.Fatalf("embedding model policy = %q, %v; want %q", policy, ok, ai.ModelPolicyAdvisory)
+	}
+}

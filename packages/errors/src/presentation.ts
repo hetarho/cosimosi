@@ -79,6 +79,11 @@ function reasonMessage(reason: string): string | undefined {
     // restores, and one that was never reached.
     case ERROR_REASONS.adminUserSearchTooBroad:
       return m.error_admin_user_search_too_broad()
+    // Whether a model is curated depends on the live listing, not on what the operator typed, so the
+    // coarse failed-precondition line would blame the input. The console refetches the list and this
+    // says to pick again from it (ADMIN-19). ADMIN_MODEL_REQUIRED and the listing outage stay coarse.
+    case ERROR_REASONS.adminModelNotCurated:
+      return m.error_admin_model_not_curated()
     case ERROR_REASONS.achievementScopeRequired:
       return m.error_achievement_scope_required()
     case ERROR_REASONS.achievementInputRequired:

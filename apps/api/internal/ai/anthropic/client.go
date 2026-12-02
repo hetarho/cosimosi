@@ -32,8 +32,12 @@ const defaultModel = "claude-opus-4-8"
 const modelListLimit = 100
 
 func init() {
-	ai.RegisterLLMProvider(providerName, New)
-	ai.RegisterLLMModelLister(providerName, ListModels)
+	ai.RegisterLLM(ai.LLMRegistration{
+		Name:   providerName,
+		Client: New,
+		Lister: ListModels,
+		Policy: ai.ModelPolicyCurated,
+	})
 }
 
 // Client realizes ai.LLMClient over the Anthropic Messages API. Structured output is

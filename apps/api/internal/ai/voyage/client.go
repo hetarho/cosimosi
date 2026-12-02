@@ -60,8 +60,12 @@ var modelDimensions = map[string][]int{
 }
 
 func init() {
-	ai.RegisterEmbeddingProvider(providerName, New)
-	ai.RegisterEmbeddingModelLister(providerName, ListModels)
+	ai.RegisterEmbedding(ai.EmbeddingRegistration{
+		Name:   providerName,
+		Client: New,
+		Lister: ListModels,
+		Policy: ai.ModelPolicyAdvisory,
+	})
 }
 
 // ListModels answers from the adapter-owned modelDimensions catalog — Voyage has no public

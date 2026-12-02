@@ -520,6 +520,9 @@ func TestProviderRegistersWithFactory(t *testing.T) {
 	if err := ai.ValidateLLMProvider(providerName, defaultModel); err != nil {
 		t.Fatalf("factory rejected registered deepseek provider: %v", err)
 	}
+	if policy, ok := ai.LLMModelPolicy(); !ok || policy != ai.ModelPolicyCurated {
+		t.Fatalf("LLM model policy = %q, %v; want curated (AI-41)", policy, ok)
+	}
 }
 
 func TestListModelsFetchesVendorList(t *testing.T) {

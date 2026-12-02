@@ -7,27 +7,32 @@ import (
 	"testing"
 )
 
-// The model-listing registries carry the factory's slot semantics: a name outside the contract
-// slots is unknown, a recognized slot without a registered lister is unimplemented, and a
-// registered lister is dispatched with the vendor-neutral config. (No provider subpackage is
-// imported in package-ai tests, so the registries start empty here.)
+// Model listing carries the factory's slot semantics: a name outside the slots is unknown, a named
+// embedding slot without a registration is unimplemented, and a registered lister is dispatched
+// with the vendor-neutral config. LLM has no dormant slot, so a former one is unknown.
 func TestModelListerRegistryMirrorsFactorySlotSemantics(t *testing.T) {
+	useTestRegistry(t)
 	ctx := context.Background()
 
 	if _, err := ListLLMModels(ctx, CapabilityConfig{Provider: "nope"}); !errors.Is(err, ErrUnknownProvider) {
 		t.Fatalf("unknown llm provider err = %v, want ErrUnknownProvider", err)
 	}
-	if _, err := ListLLMModels(ctx, CapabilityConfig{Provider: "kimi"}); !errors.Is(err, ErrProviderNotImplemented) {
-		t.Fatalf("unimplemented llm slot err = %v, want ErrProviderNotImplemented", err)
+	if _, err := ListLLMModels(ctx, CapabilityConfig{Provider: "kimi"}); !errors.Is(err, ErrUnknownProvider) {
+		t.Fatalf("former dormant llm slot err = %v, want ErrUnknownProvider", err)
 	}
 	if _, err := ListEmbeddingModels(ctx, CapabilityConfig{Provider: "gemini"}); !errors.Is(err, ErrProviderNotImplemented) {
 		t.Fatalf("unimplemented embedding slot err = %v, want ErrProviderNotImplemented", err)
 	}
 
 	var got ProviderConfig
-	RegisterLLMModelLister("GLM", func(_ context.Context, cfg ProviderConfig) ([]ModelInfo, error) {
-		got = cfg
-		return []ModelInfo{{ID: "glm-x"}}, nil
+	RegisterLLM(LLMRegistration{
+		Name:   "GLM",
+		Client: stubLLM,
+		Lister: func(_ context.Context, cfg ProviderConfig) ([]ModelInfo, error) {
+			got = cfg
+			return []ModelInfo{{ID: "glm-x"}}, nil
+		},
+		Policy: ModelPolicyCurated,
 	})
 	httpClient := &http.Client{}
 	models, err := ListLLMModels(

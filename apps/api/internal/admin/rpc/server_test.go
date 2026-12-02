@@ -31,6 +31,8 @@ func TestDomainErrorMapsAdminErrors(t *testing.T) {
 		{admin.ErrProviderNotImplemented, connect.CodeFailedPrecondition, reasonProviderNotImplemented},
 		{admin.ErrProviderKeyMissing, connect.CodeFailedPrecondition, reasonProviderKeyMissing},
 		{admin.ErrModelListingUnavailable, connect.CodeUnavailable, reasonModelListingUnavailable},
+		{admin.ErrModelRequired, connect.CodeInvalidArgument, reasonModelRequired},
+		{admin.ErrModelNotCurated, connect.CodeFailedPrecondition, reasonModelNotCurated},
 		{admin.ErrUserSearchTooBroad, connect.CodeResourceExhausted, reasonUserSearchTooBroad},
 		{secretbox.ErrDisabled, connect.CodeFailedPrecondition, reasonSecretboxDisabled},
 	} {

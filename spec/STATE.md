@@ -79,12 +79,6 @@
 | id | title | ssot | dep | st |
 | ---- | ---------------------------------------------------- | -------- | ------------------- | --------------------- |
 | T222 | LLM calls go through one OpenRouter adapter behind an evidence gate | AI ADMIN | T306 T307 | blocked@261103 |
-| T302 | The OpenRouter package splits its transport from its chat, catalog and allowlist parts | AI | - | todo |
-| T303 | Each provider registration declares its capability's model policy | AI | T302 | todo |
-| T304 | Both roots refuse an unregistered LLM selection before serving, with OpenRouter in the transition set | AI ADMIN | T303 | todo |
-| T305 | Admin applies the registry's model policy and refuses non-curated LLM saves | ADMIN ERR AI | T304 | todo |
-| T306 | The console's LLM row offers only the curated list | ADMIN ERR AI | T305 | todo |
-| T307 | Env examples and DEPLOY name the OpenRouter LLM env and the operator's gated steps | AI ADMIN | T304 | todo |
 | T308 | Illustrate the about page's theory introduction and clarify its links | MKT UI | - | todo |
 | T309 | Keep web tooltips readable and dismissible | UI | - | todo |
 
@@ -96,6 +90,4 @@
 
 ## next
 - gusta-implement-task T308 T309
-- gusta-implement-task T302
-- gusta-implement-task T307
 - no runnable task: resolve blocked, parked or deps

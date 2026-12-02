@@ -42,9 +42,16 @@ var (
 	// ErrProviderKeyMissing rejects selecting a provider that has no stored API key.
 	ErrProviderKeyMissing = errors.New("AI provider has no API key configured")
 	// ErrModelListingUnavailable reports that the vendor's live model listing could not be
-	// fetched (vendor outage, rejected key, unusable stored key). The listing is advisory —
-	// the console degrades to manual model entry; nothing else is affected.
+	// fetched (vendor outage, rejected key, unusable stored key). Under the curated policy it
+	// blocks a new save (the current selection stays); under the advisory policy the console
+	// degrades to manual model entry.
 	ErrModelListingUnavailable = errors.New("AI provider model listing is unavailable")
+	// ErrModelRequired rejects a curated-capability save with no model: there is no default.
+	ErrModelRequired = errors.New("AI config requires a model")
+	// ErrModelNotCurated rejects a curated-capability save whose model is not in the current
+	// listing, an empty listing included. Whether a model is curated depends on the live listing,
+	// not on the argument alone, so the console refetches on it (ADMIN-19).
+	ErrModelNotCurated = errors.New("AI model is not in the current curated listing")
 	// ErrUserSearchTooBroad reports that the account directory could not resolve a searched page
 	// within its scan bound. The list is refused rather than shortened: a user list that silently
 	// drops later matches reads as proof an account does not exist.

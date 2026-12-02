@@ -4,9 +4,11 @@ import (
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
+	"errors"
 	"fmt"
 	"log"
 	"os"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -235,15 +237,91 @@ func (e resolvingSealSuggester) Suggest(ctx context.Context, mem memory.MemorySu
 // EnvCapabilityConfigs reads the per-capability env selection (the same COSIMOSI_* vars
 // NewAdaptersFromEnv uses) — the fallback beneath a DB override.
 func EnvCapabilityConfigs() (llm CapabilityConfig, embedding CapabilityConfig) {
-	llm = CapabilityConfig{
-		Provider: strings.TrimSpace(os.Getenv(EnvLLMProvider)),
-		APIKey:   strings.TrimSpace(os.Getenv(EnvLLMAPIKey)),
-		Model:    strings.TrimSpace(os.Getenv(EnvLLMModel)),
-	}
+	llm = llmEnvConfig(os.Getenv, LLMProviders())
 	embedding = CapabilityConfig{
 		Provider: strings.TrimSpace(os.Getenv(EnvEmbeddingProvider)),
 		APIKey:   strings.TrimSpace(os.Getenv(EnvEmbeddingAPIKey)),
 		Model:    strings.TrimSpace(os.Getenv(EnvEmbeddingModel)),
 	}
 	return llm, embedding
+}
+
+// llmEnvConfig is the one reading of the LLM env fallback (AI-14). With exactly one registered LLM
+// provider its identity is implied: COSIMOSI_LLM_PROVIDER is not read (the preflight refuses a
+// still-set one) and a key resolves to that provider; without a key the provider stays empty, so the
+// capability degrades to its keyless mock. With more registered providers — the transition set
+// (AI-41) — the env names the provider as before.
+func llmEnvConfig(getenv func(string) string, registered []string) CapabilityConfig {
+	cfg := CapabilityConfig{
+		APIKey: strings.TrimSpace(getenv(EnvLLMAPIKey)),
+		Model:  strings.TrimSpace(getenv(EnvLLMModel)),
+	}
+	if provider, implied := impliedLLMProvider(registered); implied {
+		if cfg.APIKey != "" {
+			cfg.Provider = provider
+		}
+		return cfg
+	}
+	cfg.Provider = strings.TrimSpace(getenv(EnvLLMProvider))
+	return cfg
+}
+
+// impliedLLMProvider is the fixed LLM provider identity: the sole registered LLM provider, if there
+// is exactly one.
+func impliedLLMProvider(registered []string) (string, bool) {
+	if len(registered) != 1 {
+		return "", false
+	}
+	return registered[0], true
+}
+
+// ErrLegacyLLMSelection marks an LLM selection naming a provider this build no longer serves (AI-23).
+var ErrLegacyLLMSelection = errors.New("ai: legacy LLM provider selection")
+
+// PreflightLLMConfig refuses, before a root serves work, an LLM selection the registry no longer
+// backs (AI-23): a stored selection naming a provider outside the registered LLM providers, or an env
+// COSIMOSI_LLM_PROVIDER that is still set when the identity is implied or names an unregistered
+// provider. It reads the stored selection only — never a key row — and writes nothing (AI-24), so a
+// legacy selection is never reinterpreted with its old key. Because the rule is derived from the
+// registry, removing a provider's registration makes its stored selections fail here with no edit.
+func PreflightLLMConfig(ctx context.Context, reader ConfigReader, getenv func(string) string) error {
+	return preflightLLM(ctx, reader, getenv, LLMProviders())
+}
+
+func preflightLLM(ctx context.Context, reader ConfigReader, getenv func(string) string, registered []string) error {
+	if reader != nil {
+		provider, _, found, err := reader.ReadCapabilityConfig(ctx, "llm")
+		if err != nil {
+			return fmt.Errorf("ai: preflight read of the stored LLM selection: %w", err)
+		}
+		if stored := strings.TrimSpace(provider); found && stored != "" && !slices.Contains(registered, normalizeProvider(stored)) {
+			return legacyLLMSelection(fmt.Sprintf("the stored LLM selection names provider %q", stored), registered)
+		}
+	}
+	if env := strings.TrimSpace(getenv(EnvLLMProvider)); env != "" {
+		if _, implied := impliedLLMProvider(registered); implied {
+			return legacyLLMSelection(fmt.Sprintf("%s is set to %q, but the LLM provider is fixed and that variable is no longer read", EnvLLMProvider, env), registered)
+		}
+		if !slices.Contains(registered, normalizeProvider(env)) {
+			return legacyLLMSelection(fmt.Sprintf("%s names provider %q", EnvLLMProvider, env), registered)
+		}
+	}
+	return nil
+}
+
+// legacyLLMSelection names what was found and the replacement: a registered provider with a
+// `vendor/model` from its curated listing. It names no vendor of its own; the registry does.
+func legacyLLMSelection(found string, registered []string) error {
+	replacement := fmt.Sprintf("select one of the registered LLM providers %v", registered)
+	if provider, implied := impliedLLMProvider(registered); implied {
+		replacement = fmt.Sprintf("unset %s and select provider %q", EnvLLMProvider, provider)
+	}
+	if len(registered) == 0 {
+		replacement = "register an LLM provider in this build"
+	}
+	return fmt.Errorf(
+		"%w: %s, which this build does not serve; %s with an allowlisted vendor/model from its curated listing "+
+			"(admin console, or %s and %s). Stored provider keys are left for the operator to remove",
+		ErrLegacyLLMSelection, found, replacement, EnvLLMAPIKey, EnvLLMModel,
+	)
 }

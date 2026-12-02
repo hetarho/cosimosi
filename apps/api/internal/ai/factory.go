@@ -5,15 +5,14 @@ import (
 	"fmt"
 	"net/http"
 	"os"
-	"slices"
 	"strings"
 
 	"github.com/cosimosi/api/internal/memory"
 )
 
-// Per-capability runtime selection env. Provider identity is an ops choice,
-// not a tuning value — it never enters spec/values.yaml. The two capabilities are
-// selected independently (e.g. Anthropic for LLM, Voyage for embeddings).
+// Per-capability runtime selection env. Provider identity is runtime identity, not a tuning value —
+// it never enters spec/values.yaml. The two capabilities are selected independently. With exactly
+// one registered LLM provider EnvLLMProvider is not read: the identity is implied (llmEnvConfig).
 const (
 	EnvLLMProvider = "COSIMOSI_LLM_PROVIDER"
 	EnvLLMAPIKey   = "COSIMOSI_LLM_API_KEY"
@@ -32,71 +31,6 @@ var (
 	// that has no adapter yet — also fails fast, never a silent default.
 	ErrProviderNotImplemented = errors.New("ai: provider recognized but not implemented")
 )
-
-// The contract slots name every provider the seam supports, even the ones without an
-// adapter yet. Adding a provider later is a new subpackage + a factory
-// registration (via init), never a consumer change. Only implemented slots register.
-var (
-	llmProviderSlots       = []string{"anthropic", "openai", "deepseek", "glm", "gemini", "kimi"}
-	embeddingProviderSlots = []string{"voyage", "openai", "gemini"}
-
-	llmProviders       = map[string]func(ProviderConfig) (LLMClient, error){}
-	embeddingProviders = map[string]func(ProviderConfig) (EmbeddingClient, error){}
-)
-
-// ProviderSlots is the union of every provider the seam supports across capabilities — the set the
-// admin console offers per-provider API-key management for. Sorted, deduplicated.
-func ProviderSlots() []string {
-	seen := map[string]struct{}{}
-	out := []string{}
-	for _, list := range [][]string{llmProviderSlots, embeddingProviderSlots} {
-		for _, p := range list {
-			if _, ok := seen[p]; ok {
-				continue
-			}
-			seen[p] = struct{}{}
-			out = append(out, p)
-		}
-	}
-	slices.Sort(out)
-	return out
-}
-
-// SupportsLLM / SupportsEmbedding report whether a provider slot offers that capability (Anthropic
-// has no embedding API, Voyage no LLM, …) — the admin console filters each capability's selectable
-// providers by this.
-func SupportsLLM(provider string) bool {
-	return slices.Contains(llmProviderSlots, strings.ToLower(strings.TrimSpace(provider)))
-}
-
-func SupportsEmbedding(provider string) bool {
-	return slices.Contains(embeddingProviderSlots, strings.ToLower(strings.TrimSpace(provider)))
-}
-
-// ImplementedLLM / ImplementedEmbedding report whether a concrete adapter is registered for the
-// provider (vs a named-but-unbuilt slot). The console can offer a keyed slot but flag that
-// selecting an unimplemented one will fail until its adapter ships.
-func ImplementedLLM(provider string) bool {
-	_, ok := llmProviders[strings.ToLower(strings.TrimSpace(provider))]
-	return ok
-}
-
-func ImplementedEmbedding(provider string) bool {
-	_, ok := embeddingProviders[strings.ToLower(strings.TrimSpace(provider))]
-	return ok
-}
-
-// RegisterLLMProvider / RegisterEmbeddingProvider are the driver seam: a provider
-// subpackage registers its constructor from init(), so this package never imports the
-// vendor subpackages (that would be an import cycle). cmd/* blank-imports the
-// subpackages it wants available.
-func RegisterLLMProvider(name string, factory func(ProviderConfig) (LLMClient, error)) {
-	llmProviders[strings.ToLower(name)] = factory
-}
-
-func RegisterEmbeddingProvider(name string, factory func(ProviderConfig) (EmbeddingClient, error)) {
-	embeddingProviders[strings.ToLower(name)] = factory
-}
 
 // CapabilityConfig is one capability's runtime selection: which provider, its key,
 // and an optional model override. The provider's endpoint is NOT here — each adapter
@@ -145,11 +79,7 @@ func (c HTTPClients) ForEmbedding(provider string) *http.Client {
 
 func NewAdaptersFromEnv(opts FactoryOptions) (Adapters, error) {
 	if opts.LLM == (CapabilityConfig{}) {
-		opts.LLM = CapabilityConfig{
-			Provider: strings.TrimSpace(os.Getenv(EnvLLMProvider)),
-			APIKey:   strings.TrimSpace(os.Getenv(EnvLLMAPIKey)),
-			Model:    strings.TrimSpace(os.Getenv(EnvLLMModel)),
-		}
+		opts.LLM = llmEnvConfig(os.Getenv, LLMProviders())
 	}
 	if opts.Embedding == (CapabilityConfig{}) {
 		opts.Embedding = CapabilityConfig{
@@ -267,25 +197,19 @@ func NewAdapters(opts FactoryOptions) (Adapters, error) {
 }
 
 func newLLMClient(cfg CapabilityConfig, httpClient *http.Client) (LLMClient, error) {
-	name := strings.ToLower(strings.TrimSpace(cfg.Provider))
-	if factory, ok := llmProviders[name]; ok {
-		return factory(providerConfig(cfg, httpClient))
+	entry, err := providers.llm.lookup(cfg.Provider)
+	if err != nil {
+		return nil, err
 	}
-	if slices.Contains(llmProviderSlots, name) {
-		return nil, fmt.Errorf("%w: llm provider %q", ErrProviderNotImplemented, cfg.Provider)
-	}
-	return nil, fmt.Errorf("%w: llm provider %q", ErrUnknownProvider, cfg.Provider)
+	return entry.client(providerConfig(cfg, httpClient))
 }
 
 func newEmbeddingClient(cfg CapabilityConfig, httpClient *http.Client) (EmbeddingClient, error) {
-	name := strings.ToLower(strings.TrimSpace(cfg.Provider))
-	if factory, ok := embeddingProviders[name]; ok {
-		return factory(providerConfig(cfg, httpClient))
+	entry, err := providers.embedding.lookup(cfg.Provider)
+	if err != nil {
+		return nil, err
 	}
-	if slices.Contains(embeddingProviderSlots, name) {
-		return nil, fmt.Errorf("%w: embedding provider %q", ErrProviderNotImplemented, cfg.Provider)
-	}
-	return nil, fmt.Errorf("%w: embedding provider %q", ErrUnknownProvider, cfg.Provider)
+	return entry.client(providerConfig(cfg, httpClient))
 }
 
 func providerConfig(cfg CapabilityConfig, httpClient *http.Client) ProviderConfig {
@@ -299,25 +223,13 @@ func providerConfig(cfg CapabilityConfig, httpClient *http.Client) ProviderConfi
 // the next AI call. The embedding dimension itself is still enforced when the client is built /
 // first used (the AI-provider abstraction); model is accepted here for that future static check.
 func ValidateLLMProvider(provider string, _ string) error {
-	name := strings.ToLower(strings.TrimSpace(provider))
-	if _, ok := llmProviders[name]; ok {
-		return nil
-	}
-	if slices.Contains(llmProviderSlots, name) {
-		return fmt.Errorf("%w: llm provider %q", ErrProviderNotImplemented, provider)
-	}
-	return fmt.Errorf("%w: llm provider %q", ErrUnknownProvider, provider)
+	_, err := providers.llm.lookup(provider)
+	return err
 }
 
 func ValidateEmbeddingProvider(provider string, _ string) error {
-	name := strings.ToLower(strings.TrimSpace(provider))
-	if _, ok := embeddingProviders[name]; ok {
-		return nil
-	}
-	if slices.Contains(embeddingProviderSlots, name) {
-		return fmt.Errorf("%w: embedding provider %q", ErrProviderNotImplemented, provider)
-	}
-	return fmt.Errorf("%w: embedding provider %q", ErrUnknownProvider, provider)
+	_, err := providers.embedding.lookup(provider)
+	return err
 }
 
 // ProviderValidator adapts the package validators to the admin console's consumer-owned
