@@ -108,6 +108,7 @@
 - 261202 decided T302: T302 runs on codex/gpt-6.1-terra@high instead of claude/sonnet@high: the last unit there ended it unfinished with no commit or newly checked acceptance (alt: the same route again)
 - 261202 suggest T298: with no usable GPU (production build, headless Chrome with hardware and software rendering disabled) /demo has no graphics boundary of its own, so the renderer error replaces the whole page with the router default "Something went wrong! Show Error" instead of a poster or retry; a real WebGL2 context loss on /demo ends the same way; identical before and after T298 (observed on base f250bc68 and 7ee920db), outside its touches
 - 261202 decided T298: how to finish T298 after vibe loop stopped with session-failures (both units were refused in under 200ms before any model call: the unit brief carries 886 decisions, about 1.6 MB, past the adapter's 1 MiB input cap, as on 261103) → the start conversation implemented, verified and closed T298 itself on the session branch, with an independent codex review pinned to the commit (alt: switch cfg brief to cited | stop and report) ← changing the brief scope is a project-wide setting, and the 261103 precedent did the same
+- 261202 decided T308 T309 review/about-design-261202: 사용자가 직접 요청한 소개 화면과 디자인 시스템 개선 → 연구 소개 삽화와 링크, 웹 툴팁 접근성 채택 (alt: 첫 화면 전체 개편 | 공용 디자인 토큰 변경). 8ee10fe 근거, 60분 상한, 기존 동작 범위 유지.
 
 ## unlanded
 | id | tag | branch | commit | at |
