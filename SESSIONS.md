@@ -114,19 +114,6 @@
 - 261202 parked review/about-design-261202: 웹 메뉴 Tab 이탈(F3), 공용 고대비 포커스(F5), 라벨 없는 체크박스(F4), 체험 설명 알림(F6), 언어 컨트롤(F7)의 근거와 재현 순서를 wip/aboutux 인계 보고서에 기록. 공용 컴포넌트 계약과 실물 검증이 필요한 후속 검토.
 - 261202 suggest T307 AI-24 ADMIN-11: after the OpenRouter cutover the console cannot list or clear the legacy anthropic/deepseek key rows (no longer registered slots), so DEPLOY.md §8 removes them with a direct DELETE on ai_provider_keys that the admin audit log misses; an audited console path for unregistered key rows could replace it if that matters
 
-## unlanded
-| id | tag | branch | commit | at |
-|---|---|---|---|---|
-| T302 | orgw | gusta-session-start-orgw-044db7e1 | 0ca38151 | 2026-12-02T13:59Z |
-| T303 | orgw | gusta-session-start-orgw-044db7e1 | 47377dd6 | 2026-12-02T14:04Z |
-| T304 | orgw | gusta-session-start-orgw-044db7e1 | 1993a7af | 2026-12-02T14:08Z |
-| T298 | gfxinit | gusta-session-start-gfxinit-8f96e628 | e6d2f8589540 | 2026-12-02T14:14Z |
-| T305 | orgw | gusta-session-start-orgw-044db7e1 | 9fb3fbf4 | 2026-12-02T14:19Z |
-| T308 | work | gusta-session-self-improve-aboutux-fbd12dc2 | 13ba38bfced5 | 2026-12-02T14:42Z |
-| T306 | orgw | gusta-session-start-orgw-044db7e1 | 6cf96dac | 2026-12-02T14:44Z |
-| T309 | work | gusta-session-self-improve-aboutux-fbd12dc2 | 97ca2e89e807 | 2026-12-02T14:45Z |
-| T307 | orgw | gusta-session-start-orgw-044db7e1 | e21ad755 | 2026-12-02T14:53Z |
-
 ## log
 - 261202 T307 done
 - 261202 AI r4 tasked: T222 phase 2 gains the approval release (allowlist rows, transition set kept), phase 3 is deletions only; T307 runbook order follows
