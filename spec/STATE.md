@@ -79,9 +79,6 @@
 | ---- | ---------------------------------------------------- | -------- | ------------------- | --------------------- |
 | T222 | LLM calls go through one OpenRouter adapter behind an evidence gate | AI ADMIN ERR | T221 | blocked@261103 |
 | T298 | Settle graphics initialization failures without a second rejection | ARCH | T289 | todo |
-| T299 | Ship Cosimosi share artwork | MKT | - | todo |
-| T300 | Ship Cosimosi native launcher artwork | UI | - | todo |
-| T301 | Draw the shared Cosimosi control icon family | UI | - | todo |
 
 ## work
 | id | workers | total | done | remaining | running | review | blocked | updated | history |
@@ -91,4 +88,3 @@
 
 ## next
 - gusta-implement-task T298
-- gusta-implement-task T299 T300 T301
