@@ -112,9 +112,6 @@
 ## unlanded
 | id | tag | branch | commit | at |
 |---|---|---|---|---|
-| T299 | brandgfx | gusta-session-start-brandgfx-32b37498 | 0f9800b0 | 2026-12-02T13:50Z |
-| T300 | brandgfx | gusta-session-start-brandgfx-32b37498 | 5b609375 | 2026-12-02T13:50Z |
-| T301 | brandgfx | gusta-session-start-brandgfx-32b37498 | 22961c2a | 2026-12-02T13:50Z |
 | T302 | orgw | gusta-session-start-orgw-044db7e1 | 0ca38151 | 2026-12-02T13:59Z |
 | T303 | orgw | gusta-session-start-orgw-044db7e1 | 47377dd6 | 2026-12-02T14:04Z |
 
