@@ -107,8 +107,10 @@
 | id | tag | branch | commit | at |
 |---|---|---|---|---|
 | T299 | brandgfx | gusta-session-start-brandgfx-32b37498 | 0f9800b0 | 2026-12-02T13:50Z |
+| T300 | brandgfx | gusta-session-start-brandgfx-32b37498 | 5b609375 | 2026-12-02T13:50Z |
 
 ## log
+- 261202 T300 done
 - 261202 T299 done
 - 261201 T297 integrated
 - 261201 T292 integrated
@@ -128,4 +130,3 @@
 - 261201 T282 integrated
 - 261201 T283 integrated
 - 261201 T281 integrated
-- 261201 T280 integrated
