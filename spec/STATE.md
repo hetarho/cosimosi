@@ -78,7 +78,6 @@
 | id | title | ssot | dep | st |
 | ---- | ---------------------------------------------------- | -------- | ------------------- | --------------------- |
 | T222 | LLM calls go through one OpenRouter adapter behind an evidence gate | AI ADMIN | T306 T307 | blocked@261103 |
-| T302 | The OpenRouter package splits its transport from its chat, catalog and allowlist parts | AI | - | todo |
 | T303 | Each provider registration declares its capability's model policy | AI | T302 | todo |
 | T304 | Both roots refuse an unregistered LLM selection before serving, with OpenRouter in the transition set | AI ADMIN | T303 | todo |
 | T305 | Admin applies the registry's model policy and refuses non-curated LLM saves | ADMIN ERR AI | T304 | todo |
@@ -96,6 +95,5 @@
 | skyart | 2 | 29 | 29 | 0 | 0 | 0 | 0 | 2026-12-02T12:34:26.509Z | [history](work/skyart.json) |
 
 ## next
-- gusta-implement-task T302
 - gusta-implement-task T298
 - gusta-implement-task T299 T300 T301

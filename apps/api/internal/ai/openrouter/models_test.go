@@ -29,6 +29,17 @@ func catalog(t *testing.T, status int, body string) string {
 	return server.URL
 }
 
+// listAt lists through a transport pointed at a fake catalog server.
+func listAt(t *testing.T, url string, cfg ai.ProviderConfig, allowlist []approvedModel) ([]ai.ModelInfo, error) {
+	t.Helper()
+	tr, err := newTransport(cfg)
+	if err != nil {
+		return nil, err
+	}
+	tr.baseURL = url
+	return listModels(context.Background(), tr, allowlist)
+}
+
 const fullParameters = `"supported_parameters":["max_tokens","response_format","structured_outputs"]`
 
 func TestListModelsIntersectsTheAllowlistWithCapableCatalogRows(t *testing.T) {
@@ -49,7 +60,7 @@ func TestListModelsIntersectsTheAllowlistWithCapableCatalogRows(t *testing.T) {
 	]}`
 	url := catalog(t, http.StatusOK, body)
 
-	models, err := listModels(context.Background(), url, ai.ProviderConfig{APIKey: "sk-test"}, http.DefaultClient, allowlist)
+	models, err := listAt(t, url, ai.ProviderConfig{APIKey: "sk-test"}, allowlist)
 	if err != nil {
 		t.Fatalf("listModels: %v", err)
 	}
@@ -64,13 +75,13 @@ func TestListModelsFailsClosed(t *testing.T) {
 	allowlist := []approvedModel{{ID: "anthropic/claude-opus-4.8"}}
 
 	empty := catalog(t, http.StatusOK, `{"data":[{"id":"openai/gpt-6",`+fullParameters+`}]}`)
-	models, err := listModels(context.Background(), empty, ai.ProviderConfig{APIKey: "sk-test"}, http.DefaultClient, allowlist)
+	models, err := listAt(t, empty, ai.ProviderConfig{APIKey: "sk-test"}, allowlist)
 	if err != nil || len(models) != 0 {
 		t.Fatalf("empty intersection = %+v, %v; want no selectable model and no error", models, err)
 	}
 
 	unauthorized := catalog(t, http.StatusUnauthorized, `{"error":{"message":"`+vendorSecret+`"}}`)
-	_, err = listModels(context.Background(), unauthorized, ai.ProviderConfig{APIKey: "sk-test"}, http.DefaultClient, allowlist)
+	_, err = listAt(t, unauthorized, ai.ProviderConfig{APIKey: "sk-test"}, allowlist)
 	var authFailed *ai.AuthFailedError
 	if !errors.As(err, &authFailed) || strings.Contains(err.Error(), vendorSecret) {
 		t.Fatalf("auth failure = %v, want a sanitized AuthFailedError", err)
@@ -78,23 +89,23 @@ func TestListModelsFailsClosed(t *testing.T) {
 
 	outage := catalog(t, http.StatusServiceUnavailable, "")
 	var rateLimited *ai.RateLimitedError
-	if _, err := listModels(context.Background(), outage, ai.ProviderConfig{APIKey: "sk-test"}, http.DefaultClient, allowlist); !errors.As(err, &rateLimited) {
+	if _, err := listAt(t, outage, ai.ProviderConfig{APIKey: "sk-test"}, allowlist); !errors.As(err, &rateLimited) {
 		t.Fatalf("listing outage = %v, want RateLimitedError", err)
 	}
 
 	garbage := catalog(t, http.StatusOK, "<html>")
-	if _, err := listModels(context.Background(), garbage, ai.ProviderConfig{APIKey: "sk-test"}, http.DefaultClient, allowlist); !isMalformed(err) {
+	if _, err := listAt(t, garbage, ai.ProviderConfig{APIKey: "sk-test"}, allowlist); !isMalformed(err) {
 		t.Fatalf("garbage listing = %v, want MalformedStructuredOutputError", err)
 	}
 
-	if _, err := listModels(context.Background(), empty, ai.ProviderConfig{}, http.DefaultClient, allowlist); err == nil {
+	if _, err := listAt(t, empty, ai.ProviderConfig{}, allowlist); err == nil {
 		t.Fatal("listing without a key must fail")
 	}
 }
 
 func TestShippedAllowlistAdmitsNothingFromTheLiveCatalog(t *testing.T) {
 	url := catalog(t, http.StatusOK, `{"data":[{"id":"anthropic/claude-opus-4.8",`+fullParameters+`}]}`)
-	models, err := listModels(context.Background(), url, ai.ProviderConfig{APIKey: "sk-test"}, http.DefaultClient, approvedModels)
+	models, err := listAt(t, url, ai.ProviderConfig{APIKey: "sk-test"}, approvedModels)
 	if err != nil || len(models) != len(approvedModels) {
 		t.Fatalf("models = %+v, %v", models, err)
 	}

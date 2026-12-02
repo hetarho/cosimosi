@@ -1,7 +1,3 @@
-// Package openrouter is the OpenRouter adapter for the internal/ai LLMClient capability (AI-11).
-// It owns vendor knowledge only — HTTP transport, auth, the explicit model id, native structured
-// output, privacy routing, model listing and error normalization — and holds no task prompt or
-// domain DTO.
 package openrouter
 
 import (
@@ -9,42 +5,20 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"io"
 	"net/http"
-	"strconv"
 	"strings"
-	"time"
 
 	"github.com/cosimosi/api/internal/ai"
 	"github.com/santhosh-tekuri/jsonschema/v6"
 )
 
-const providerName = "openrouter"
-
-const (
-	// Adapter-owned endpoints (AI-16): never env, DB or console configuration.
-	endpoint       = "https://openrouter.ai/api/v1/chat/completions"
-	modelsEndpoint = "https://openrouter.ai/api/v1/models"
-	// Structural transport limits bound vendor-controlled payload memory and drain enough error
-	// bytes to preserve connection reuse; they are not product tuning.
-	maxResponseBytes       = 4 << 20
-	maxErrorBodyDrainBytes = 64 << 10
-)
-
-func init() {
-	ai.RegisterLLMProvider(providerName, New)
-	ai.RegisterLLMModelLister(providerName, ListModels)
-}
-
 // Client realizes ai.LLMClient over OpenRouter's OpenAI-compatible Chat Completions API.
 type Client struct {
-	apiKey string
+	transport *transport
 	// model is the one explicit `vendor/model` every request names; accepted answers either
 	// echo it or the catalog's canonical slug for it.
 	model         string
 	canonicalSlug string
-	endpoint      string // package endpoint in production; a field so tests can use a fake server
-	http          *http.Client
 }
 
 // New builds the production adapter. There is no default LLM model: an empty or non-allowlisted
@@ -62,28 +36,20 @@ func New(cfg ai.ProviderConfig) (ai.LLMClient, error) {
 	return newClient(cfg, entry.ID, entry.CanonicalSlug)
 }
 
-// newClient builds the transport for one explicit model without consulting the allowlist. Only the
+// newClient builds the client for one explicit model without consulting the allowlist. Only the
 // production factory and the evaluation harness (through export_test.go) reach it.
 func newClient(cfg ai.ProviderConfig, model string, canonicalSlug string) (*Client, error) {
-	key := strings.TrimSpace(cfg.APIKey)
-	if key == "" {
-		return nil, fmt.Errorf("openrouter: api key is required")
+	t, err := newTransport(cfg)
+	if err != nil {
+		return nil, err
 	}
 	if strings.TrimSpace(model) == "" {
 		return nil, fmt.Errorf("openrouter: an explicit vendor/model is required")
 	}
-	httpClient := cfg.HTTPClient
-	if httpClient == nil {
-		// Direct package callers own their context deadline. Production roots always inject a
-		// client with an explicit deployment timeout.
-		httpClient = http.DefaultClient
-	}
 	return &Client{
-		apiKey:        key,
+		transport:     t,
 		model:         strings.TrimSpace(model),
 		canonicalSlug: strings.TrimSpace(canonicalSlug),
-		endpoint:      endpoint,
-		http:          httpClient,
 	}, nil
 }
 
@@ -185,45 +151,9 @@ func (c *Client) CompleteJSON(ctx context.Context, req ai.LLMRequest) (ai.LLMRes
 			Err:      fmt.Errorf("encode request: %w", err),
 		}
 	}
-	httpReq, err := http.NewRequestWithContext(ctx, http.MethodPost, c.endpoint, bytes.NewReader(payload))
+	rawResponse, err := c.transport.do(ctx, http.MethodPost, chatCompletionsPath, payload)
 	if err != nil {
-		return ai.LLMResponse{}, &ai.RateLimitedError{Provider: providerName, Err: err}
-	}
-	httpReq.Header.Set("Authorization", "Bearer "+c.apiKey)
-	httpReq.Header.Set("Content-Type", "application/json")
-
-	resp, err := c.http.Do(httpReq)
-	if err != nil {
-		if ctxErr := ctx.Err(); ctxErr != nil {
-			return ai.LLMResponse{}, ctxErr
-		}
-		return ai.LLMResponse{}, &ai.RateLimitedError{
-			Provider: providerName,
-			Err:      fmt.Errorf("openrouter transport error: %w", err),
-		}
-	}
-	defer resp.Body.Close()
-
-	if resp.StatusCode != http.StatusOK {
-		drainErrorBody(resp.Body)
-		if ctxErr := ctx.Err(); ctxErr != nil {
-			return ai.LLMResponse{}, ctxErr
-		}
-		return ai.LLMResponse{}, mapStatus(resp)
-	}
-
-	rawResponse, err := io.ReadAll(io.LimitReader(resp.Body, maxResponseBytes+1))
-	if err != nil {
-		if ctxErr := ctx.Err(); ctxErr != nil {
-			return ai.LLMResponse{}, ctxErr
-		}
-		return ai.LLMResponse{}, &ai.RateLimitedError{
-			Provider: providerName,
-			Err:      fmt.Errorf("openrouter response body read: %w", err),
-		}
-	}
-	if len(rawResponse) > maxResponseBytes {
-		return ai.LLMResponse{}, malformed(fmt.Sprintf("response exceeds %d bytes", maxResponseBytes))
+		return ai.LLMResponse{}, err
 	}
 	var decoded chatResponseBody
 	if err := json.Unmarshal(rawResponse, &decoded); err != nil {
@@ -298,46 +228,4 @@ func compileSchema(schema ai.JSONSchema) (*jsonschema.Schema, error) {
 		return nil, err
 	}
 	return compiler.Compile(schemaURI)
-}
-
-func malformed(message string) error {
-	return &ai.MalformedStructuredOutputError{
-		Provider: providerName,
-		Err:      fmt.Errorf("%s", message),
-	}
-}
-
-func drainErrorBody(body io.Reader) {
-	// The extra byte lets an exact-threshold body reach its underlying EOF while still bounding a
-	// larger vendor response. The body itself never crosses the adapter (AI-22).
-	_, _ = io.Copy(io.Discard, io.LimitReader(body, maxErrorBodyDrainBytes+1))
-}
-
-// mapStatus collapses every non-200 OpenRouter response into the shared typed set (AI-22). Only the
-// status crosses; the envelope's message, metadata and body never do.
-func mapStatus(resp *http.Response) error {
-	cause := fmt.Errorf("openrouter status %d", resp.StatusCode)
-	switch {
-	case resp.StatusCode == http.StatusTooManyRequests,
-		resp.StatusCode == http.StatusRequestTimeout,
-		resp.StatusCode >= 500:
-		return &ai.RateLimitedError{
-			Provider:   providerName,
-			RetryAfter: retryAfter(resp),
-			Err:        cause,
-		}
-	default:
-		// 401, 403 and 402 (credits exhausted) need an operator; so does any other request the
-		// provider will keep rejecting. Credit exhaustion is never the local CostLimitError.
-		return &ai.AuthFailedError{Provider: providerName, Err: cause}
-	}
-}
-
-// retryAfter accepts only a non-negative delta-seconds value; an HTTP-date or garbage reads as none.
-func retryAfter(resp *http.Response) time.Duration {
-	seconds, err := strconv.Atoi(strings.TrimSpace(resp.Header.Get("Retry-After")))
-	if err != nil || seconds < 0 {
-		return 0
-	}
-	return time.Duration(seconds) * time.Second
 }
