@@ -79,7 +79,6 @@
 | id | title | ssot | dep | st |
 | ---- | ---------------------------------------------------- | -------- | ------------------- | --------------------- |
 | T222 | LLM calls go through one OpenRouter adapter behind an evidence gate | AI ADMIN | T306 T307 | blocked@261103 |
-| T307 | Env examples and DEPLOY name the OpenRouter LLM env and the operator's gated steps | AI ADMIN | T304 | todo |
 | T298 | Settle graphics initialization failures without a second rejection | ARCH | T289 | todo |
 | T308 | Illustrate the about page's theory introduction and clarify its links | MKT UI | - | todo |
 | T309 | Keep web tooltips readable and dismissible | UI | - | todo |
@@ -91,6 +90,5 @@
 | skyart | 2 | 29 | 29 | 0 | 0 | 0 | 0 | 2026-12-02T12:34:26.509Z | [history](work/skyart.json) |
 
 ## next
-- gusta-implement-task T307
 - gusta-implement-task T298
 - gusta-implement-task T308 T309
