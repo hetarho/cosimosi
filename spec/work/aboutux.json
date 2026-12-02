@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "snapshotAt": "2026-12-02T14:45:16.172Z",
-  "sourceCommit": "13ba38bfced583146e021661ca50ad2e99917742",
+  "snapshotAt": "2026-12-02T14:45:41.856Z",
+  "sourceCommit": "97ca2e89e8072c5373e6f01b91acdabc4bc50574",
   "group": {
     "id": "aboutux",
     "branch": "gusta-session-self-improve-aboutux-fbd12dc2",
@@ -11,6 +11,25 @@
       "workers": 2,
       "reviewers": 1,
       "maxPending": 8
+    },
+    "ready": {
+      "commit": "97ca2e89e8072c5373e6f01b91acdabc4bc50574",
+      "at": "2026-12-02T14:45:40.757Z",
+      "verified": false,
+      "owner": {
+        "tag": "aboutux",
+        "branch": "gusta-session-self-improve-aboutux-fbd12dc2"
+      },
+      "checks": [
+        "VITEST_MAX_WORKERS=3 pnpm check"
+      ],
+      "agentChecks": []
+    },
+    "integration": {
+      "reason": "owning-session-working",
+      "candidate": null,
+      "verified": false,
+      "scope": null
     },
     "push": null,
     "review": "all",
@@ -115,6 +134,8 @@
       "submittedBase": "13ba38bfced583146e021661ca50ad2e99917742",
       "submissionId": "5d665925-6606-46ea-a754-bd45f8cdad24",
       "submittedAt": "2026-12-02T14:44:35.309Z",
+      "integratedCommit": "97ca2e89e8072c5373e6f01b91acdabc4bc50574",
+      "integratedAt": "2026-12-02T14:45:29.442Z",
       "risk": null,
       "review": {
         "id": "12c87ba2-2ac3-4a64-8cdf-81db03c8eac7",
@@ -148,6 +169,13 @@
           "command": "pnpm test:ui && pnpm typecheck:ui",
           "startedAt": "2026-12-02T14:44:27.863Z",
           "finishedAt": "2026-12-02T14:44:34.998Z"
+        }
+      ],
+      "integrationVerification": [
+        {
+          "command": "pnpm lint:spec",
+          "startedAt": "2026-12-02T14:45:28.280Z",
+          "finishedAt": "2026-12-02T14:45:28.834Z"
         }
       ]
     }
@@ -527,6 +555,69 @@
       "status": "integrating",
       "changes": {
         "status": "integrating"
+      }
+    },
+    {
+      "sequence": 390,
+      "at": "2026-12-02T14:45:29.075Z",
+      "type": "attempt",
+      "group": "aboutux",
+      "attemptId": "f0bc0971-2479-413d-8aae-803c4b9b844e",
+      "taskId": "T309",
+      "previousStatus": "integrating",
+      "status": "integrating",
+      "changes": {
+        "integrationVerification": [
+          {
+            "command": "pnpm lint:spec",
+            "startedAt": "2026-12-02T14:45:28.280Z",
+            "finishedAt": "2026-12-02T14:45:28.834Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 391,
+      "at": "2026-12-02T14:45:29.442Z",
+      "type": "attempt",
+      "group": "aboutux",
+      "attemptId": "f0bc0971-2479-413d-8aae-803c4b9b844e",
+      "taskId": "T309",
+      "previousStatus": "integrating",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "integratedCommit": "97ca2e89e8072c5373e6f01b91acdabc4bc50574",
+        "integratedAt": "2026-12-02T14:45:29.442Z"
+      }
+    },
+    {
+      "sequence": 392,
+      "at": "2026-12-02T14:45:40.763Z",
+      "type": "group",
+      "group": "aboutux",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "ready": {
+          "commit": "97ca2e89e8072c5373e6f01b91acdabc4bc50574",
+          "at": "2026-12-02T14:45:40.757Z",
+          "verified": false,
+          "owner": {
+            "tag": "aboutux",
+            "branch": "gusta-session-self-improve-aboutux-fbd12dc2"
+          },
+          "checks": [
+            "VITEST_MAX_WORKERS=3 pnpm check"
+          ],
+          "agentChecks": []
+        },
+        "integration": {
+          "reason": "owning-session-working",
+          "candidate": null,
+          "verified": false,
+          "scope": null
+        }
       }
     }
   ]
