@@ -6,6 +6,7 @@
 |---|---|---|---|---|---|---|---|---|
 | gfxinit | ihaelam-ui-MacBookPro | autopilot | 2026-12-02T13:39Z | 2026-12-02T14:18Z | - | gusta-session-start-gfxinit-8f96e628 | b779c49f60d2 | dc259da8317d421d3b62bbfd |
 | orgw | ihaelam-ui-MacBookPro | pair | 2026-12-02T13:53Z | 2026-12-02T14:44Z | - | gusta-session-start-orgw-044db7e1 | 6cf96dac | 842cf24a5e4d7a49b50cf1a2 |
+| aboutux | ihaelam-ui-MacBookPro | autopilot | 2026-12-02T14:46Z | 2026-12-02T14:46Z | - | gusta-session-self-improve-aboutux-fbd12dc2 | 5239b20bf9bc | 11f502ba49889c1daa9dc0dd |
 
 ## inbox
 - 261109 decided T250 T251 T252 T253 T254 T255 T256 T257 T258 T259 T260 T261 T262 T263 T264 T265 T266 T267: local13 six-hour run integrated 18 independently reviewed tasks for landing, demo and post-signup tour UX; final pnpm check passes 4a1789fd in 190s; 26 owner options parked in review/landing-tutorial-ux-261109 with a decision page linked from reports/261109-local13
