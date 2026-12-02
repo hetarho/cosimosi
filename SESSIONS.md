@@ -125,6 +125,7 @@
 | T309 | work | gusta-session-self-improve-aboutux-fbd12dc2 | 97ca2e89e807 | 2026-12-02T14:45Z |
 
 ## log
+- 261202 gusta-create-task AI start (r4: revise T222 T307)
 - 261202 AI r4: AI-41✎ the approval deploys its allowlist under the transition set before the cutover removes the direct adapters; affects T222 (blocked), T307 (todo)
 - 261202 T309 integrated
 - 261202 gusta-update-ssot AI start (AI-41 rollout order)
@@ -144,4 +145,3 @@
 - 261201 T292 integrated
 - 261201 T295 integrated
 - 261201 T296 integrated
-- 261201 T294 integrated
