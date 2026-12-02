@@ -108,7 +108,80 @@
       ]
     }
   },
-  "gate": null,
+  "gate": {
+    "token": "bd5ad18f-7270-47f2-a4a7-ab6827f4870b",
+    "owner": "gfxinit",
+    "via": "merge",
+    "executor": {
+      "host": "ihaelam-ui-MacBookPro.local",
+      "pid": 35121
+    },
+    "phase": "preparing",
+    "land": "main",
+    "base": "0f381c0e026209e9154635256c06d306b6796e37",
+    "cohort": [
+      {
+        "id": "dc259da8317d421d3b62bbfd",
+        "tag": "gfxinit",
+        "host": "ihaelam-ui-MacBookPro",
+        "device": "ihaelam-ui-MacBookPro",
+        "branch": "gusta-session-start-gfxinit-8f96e628",
+        "head": "b779c49f60d212e793a6d31ccdb55976e531e4ba",
+        "agentChecks": [],
+        "verificationCommands": [],
+        "publication": "merge"
+      },
+      {
+        "id": "842cf24a5e4d7a49b50cf1a2",
+        "tag": "orgw",
+        "host": "ihaelam-ui-MacBookPro",
+        "device": "ihaelam-ui-MacBookPro",
+        "branch": "gusta-session-start-orgw-044db7e1",
+        "head": "faad19651c55b7421442ea199af6a8cefd4bef2e",
+        "agentChecks": [],
+        "verificationCommands": [],
+        "publication": "merge"
+      },
+      {
+        "id": "11f502ba49889c1daa9dc0dd",
+        "tag": "aboutux",
+        "host": "ihaelam-ui-MacBookPro",
+        "device": "ihaelam-ui-MacBookPro",
+        "branch": "gusta-session-self-improve-aboutux-fbd12dc2",
+        "head": "44d2530cc19151a5a0e4be445c8588a73a5f1b57",
+        "agentChecks": [],
+        "verificationCommands": [
+          "VITEST_MAX_WORKERS=3 pnpm check",
+          "pnpm check"
+        ],
+        "publication": "merge"
+      }
+    ],
+    "deferred": [
+      {
+        "tag": "gfxinit",
+        "host": "ihaelam-ui-MacBookPro",
+        "branch": "gusta-session-start-gfxinit-8f96e628",
+        "id": "dc259da8317d421d3b62bbfd",
+        "at": "2026-12-02T14:18Z",
+        "reason": "no-signal"
+      },
+      {
+        "tag": "aboutux",
+        "host": "ihaelam-ui-MacBookPro",
+        "branch": "gusta-session-self-improve-aboutux-fbd12dc2",
+        "id": "11f502ba49889c1daa9dc0dd",
+        "at": "2026-12-02T14:50Z",
+        "reason": "no-signal"
+      }
+    ],
+    "at": "2026-12-02T16:20:13.669Z",
+    "deadline": "2026-12-02T17:20:01.463Z",
+    "candidate": null,
+    "checks": [],
+    "agentChecks": [],
+    "rounds": []
+  },
   "history": [
     {
       "token": "becceee0-c6d1-42e7-865c-b3a2eb7a7b53",
