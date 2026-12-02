@@ -51,7 +51,7 @@
 ## review
 | id | st |
 | ------------------------------------- | ---------------- |
-| about-design-261202 | open@261202 |
+| about-design-261202 | converted@261202 |
 | graphics-modules-261202 | converted@261202 |
 | universe-art-261202 | converted@261202 |
 | landing-tutorial-ux-261109 | converted@261109 |
@@ -79,15 +79,14 @@
 | id | title | ssot | dep | st |
 | ---- | ---------------------------------------------------- | -------- | ------------------- | --------------------- |
 | T222 | LLM calls go through one OpenRouter adapter behind an evidence gate | AI ADMIN | T306 T307 | blocked@261103 |
-| T308 | Illustrate the about page's theory introduction and clarify its links | MKT UI | - | todo |
-| T309 | Keep web tooltips readable and dismissible | UI | - | todo |
 
 ## work
 | id | workers | total | done | remaining | running | review | blocked | updated | history |
 |---|---|---|---|---|---|---|---|---|---|
 | local8h | 2 | 43 | 43 | 0 | 0 | 0 | 0 | 2026-11-08T22:06:48.859Z | [history](work/local8h.json) |
 | skyart | 2 | 29 | 29 | 0 | 0 | 0 | 0 | 2026-12-02T12:34:26.509Z | [history](work/skyart.json) |
+| aboutux | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 2026-12-02T14:45:41.856Z | [history](work/aboutux.json) |
 
 ## next
-- gusta-implement-task T308 T309
 - no runnable task: resolve blocked, parked or deps
+- inspect work board for remaining tasks
