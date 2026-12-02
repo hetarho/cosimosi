@@ -1,6 +1,6 @@
 import { Code, ConnectError } from '@connectrpc/connect'
 import { ErrorInfoSchema } from '@cosimosi/api-client'
-import { setActiveLocale } from '@cosimosi/i18n'
+import { m, setActiveLocale } from '@cosimosi/i18n'
 import { beforeEach, describe, expect, it } from 'vitest'
 
 import {
@@ -82,6 +82,33 @@ describe('toAppError', () => {
     expect(tooBroadCopy).not.toBe(presentAppError(capped).message)
     expect(tooBroadCopy).not.toContain('allowance')
     expect(tooBroadCopy).toContain('search')
+  })
+
+  it('tells the operator to pick again from the refreshed list when a model left the curated set', () => {
+    const notCurated = connectError(Code.FailedPrecondition, {
+      reason: ERROR_REASONS.adminModelNotCurated,
+      domain: 'admin',
+      requestId: 'request-not-curated',
+    })
+    const required = connectError(Code.InvalidArgument, {
+      reason: ERROR_REASONS.adminModelRequired,
+      domain: 'admin',
+      requestId: 'request-required',
+    })
+    const outage = connectError(Code.Unavailable, {
+      reason: ERROR_REASONS.adminModelListingUnavailable,
+      domain: 'admin',
+      requestId: 'request-outage',
+    })
+
+    expect(presentAppError(notCurated).message).toBe(m.error_admin_model_not_curated())
+    // ERR-15: the other two refusals keep their coarse code lines.
+    expect(presentAppError(required).message).toBe(
+      presentAppError(connectError(Code.InvalidArgument, {})).message,
+    )
+    expect(presentAppError(outage).message).toBe(
+      presentAppError(connectError(Code.Unavailable, {})).message,
+    )
   })
 
   it('leaves a registered-but-uncopied reason on its coarse code line', () => {

@@ -1,2 +1,2 @@
-export { ERROR_REASONS } from './core.ts'
+export { ERROR_REASONS, isReason } from './core.ts'
 export { presentAppError } from './presentation.ts'

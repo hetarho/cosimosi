@@ -78,7 +78,6 @@
 | id | title | ssot | dep | st |
 | ---- | ---------------------------------------------------- | -------- | ------------------- | --------------------- |
 | T222 | LLM calls go through one OpenRouter adapter behind an evidence gate | AI ADMIN | T306 T307 | blocked@261103 |
-| T306 | The console's LLM row offers only the curated list | ADMIN ERR AI | T305 | todo |
 | T307 | Env examples and DEPLOY name the OpenRouter LLM env and the operator's gated steps | AI ADMIN | T304 | todo |
 | T298 | Settle graphics initialization failures without a second rejection | ARCH | T289 | todo |
 | T299 | Ship Cosimosi share artwork | MKT | - | todo |

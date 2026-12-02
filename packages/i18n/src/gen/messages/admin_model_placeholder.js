@@ -6,17 +6,17 @@ import { getLocale, experimentalStaticLocale } from '../runtime.js';
 /** @typedef {{}} Admin_Model_PlaceholderInputs */
 
 const en_admin_model_placeholder = /** @type {(inputs: Admin_Model_PlaceholderInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`e.g. claude-opus-4-8`)
+	return /** @type {LocalizedString} */ (`Model ID from the provider's docs`)
 };
 
 const ko_admin_model_placeholder = /** @type {(inputs: Admin_Model_PlaceholderInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`예: claude-opus-4-8`)
+	return /** @type {LocalizedString} */ (`공급자 문서에 적힌 모델 ID`)
 };
 
 /**
 * | output |
 * | --- |
-* | "e.g. claude-opus-4-8" |
+* | "Model ID from the provider's docs" |
 *
 * @param {Admin_Model_PlaceholderInputs} inputs
 * @param {{ locale?: "en" | "ko" }} options
