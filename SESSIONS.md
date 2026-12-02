@@ -4,7 +4,7 @@
 ## active
 | tag | host | mode | since | at | doing | branch | commit | session |
 |---|---|---|---|---|---|---|---|---|
-| gfxinit | ihaelam-ui-MacBookPro | autopilot | 2026-12-02T13:38Z | 2026-12-02T13:38Z | T298 | gusta-session-start-gfxinit-8f96e628 | d515a9f96e24 | dc259da8317d421d3b62bbfd |
+| gfxinit | ihaelam-ui-MacBookPro | autopilot | 2026-12-02T13:38Z | 2026-12-02T13:38Z | T298 | gusta-session-start-gfxinit-8f96e628 | 6ce83e5f69d4 | dc259da8317d421d3b62bbfd |
 
 ## inbox
 - 261109 decided T250 T251 T252 T253 T254 T255 T256 T257 T258 T259 T260 T261 T262 T263 T264 T265 T266 T267: local13 six-hour run integrated 18 independently reviewed tasks for landing, demo and post-signup tour UX; final pnpm check passes 4a1789fd in 190s; 26 owner options parked in review/landing-tutorial-ux-261109 with a decision page linked from reports/261109-local13
