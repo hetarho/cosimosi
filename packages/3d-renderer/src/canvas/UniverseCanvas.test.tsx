@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 import { act, cleanup, render } from '@testing-library/react'
-import { StrictMode } from 'react'
+import { Component, StrictMode, type ReactNode } from 'react'
 import type { WebGPURenderer } from 'three/webgpu'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 
 // R3F's real <Canvas> measures its container with react-use-measure and configures nothing while
 // the box is 0×0 — which is every element in jsdom — so the `gl` factory would never run and the
@@ -45,12 +45,27 @@ vi.mock('three/webgpu', () => {
   class WebGPURenderer {
     toneMapping = 0
     toneMappingExposure = 1
-    dispose = disposeSpy
     setClearColor = vi.fn()
-    init = backend.init
     onDeviceLost = backend.loss
+    initialized = false
+    #init: Promise<void> | null = null
     constructor() {
       backend.devices.push(this)
+    }
+    // Like Three, init settles once and every later call returns that same promise.
+    init() {
+      return (this.#init ??= backend.init().then(() => {
+        this.initialized = true
+      }))
+    }
+    async setAnimationLoop() {
+      if (!this.initialized) await this.init()
+    }
+    // Like Three, dispose() also resets the animation loop. On a renderer whose init rejected that
+    // awaits the rejection again and drops the promise, so the run fails on an unhandled rejection.
+    dispose() {
+      disposeSpy.call(this)
+      void this.setAnimationLoop()
     }
   }
   return {
@@ -66,6 +81,28 @@ vi.mock('three/webgpu', () => {
 })
 
 const { UniverseCanvas } = await import('./UniverseCanvas.tsx')
+
+// Stands in for a surface's recovery boundary: it records what reached it and offers a retry.
+class Boundary extends Component<
+  { children: ReactNode; onError: (error: unknown) => void },
+  { failed: boolean }
+> {
+  override state = { failed: false }
+  static getDerivedStateFromError() {
+    return { failed: true }
+  }
+  override componentDidCatch(error: unknown) {
+    this.props.onError(error)
+  }
+  override render() {
+    if (!this.state.failed) return this.props.children
+    return (
+      <button type="button" onClick={() => this.setState({ failed: false })}>
+        retry
+      </button>
+    )
+  }
+}
 
 describe('UniverseCanvas (web) device lifecycle', () => {
   beforeEach(() => {
@@ -180,16 +217,65 @@ describe('UniverseCanvas (web) device lifecycle', () => {
     expect(disposeSpy).toHaveBeenCalledTimes(1)
   })
 
-  it('preserves the initialization error when early disposal also signals a lost device', async () => {
+  it('routes a rejected initialization to the surface boundary once and retries on a fresh renderer', async () => {
+    // React reports the boundary's caught error on the console; the boundary records it instead.
+    const reported = vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    onTestFinished(() => reported.mockRestore())
     backend.init.mockRejectedValueOnce(new Error('Adapter unavailable'))
-    render(scene)
-    const device = backend.devices.at(-1)!
-    disposeSpy.mockImplementationOnce(() => device.onDeviceLost(loss))
-    await expect(act(async () => {})).rejects.toThrow('Adapter unavailable')
-    expect(backend.loss).toHaveBeenCalledTimes(1)
+    const caught: unknown[] = []
+    const view = render(<Boundary onError={(error) => caught.push(error)}>{scene}</Boundary>)
+    await act(async () => {})
+    const failed = backend.devices.at(-1)!
+    expect(caught).toEqual([new Error('Adapter unavailable')])
+    // The host hands loss reporting back to the engine and skips the engine's own teardown, which
+    // an uninitialized renderer cannot run without rejecting again.
+    expect(failed.onDeviceLost).toBe(backend.loss)
     vi.runAllTimers()
-    expect(disposeSpy).toHaveBeenCalledTimes(1)
+    expect(disposeSpy).not.toHaveBeenCalled()
+
+    act(() => view.getByRole('button', { name: 'retry' }).click())
+    await act(async () => {})
+    const healthy = backend.devices.at(-1)!
+    expect(healthy).not.toBe(failed)
+    expect(view.getByTestId('r3f-canvas').getAttribute('data-frameloop')).toBe('always')
+    view.unmount()
+    vi.runAllTimers()
+    expect(disposeSpy.mock.contexts).toEqual([healthy])
+    expect(caught).toHaveLength(1)
   })
+
+  it.each([
+    ['rejects', false],
+    ['resolves', true],
+  ] as const)(
+    'keeps a healthy replacement when a retired owner’s initialization %s late',
+    async (_, succeeds) => {
+      let settle!: () => void
+      backend.init.mockImplementationOnce(
+        () =>
+          new Promise<undefined>((resolve, reject) => {
+            settle = () =>
+              succeeds ? resolve(undefined) : reject(new Error('Adapter unavailable'))
+          }),
+      )
+      const original = render(scene)
+      await act(async () => {})
+      const retired = backend.devices.at(-1)!
+      original.unmount()
+      const replacement = render(scene)
+      await act(async () => {
+        vi.runAllTimers()
+      })
+      const healthy = backend.devices.at(-1)!
+      await act(async () => settle())
+      expect(retired.onDeviceLost).toBe(backend.loss)
+      expect(disposeSpy.mock.contexts).toEqual(succeeds ? [retired] : [])
+      expect(replacement.getByTestId('r3f-canvas').getAttribute('data-frameloop')).toBe('always')
+      replacement.unmount()
+      vi.runAllTimers()
+      expect(disposeSpy.mock.contexts).toEqual(succeeds ? [retired, healthy] : [healthy])
+    },
+  )
 
   it('keeps a replacement alive when the retired renderer reports loss at or after disposal', async () => {
     const original = render(scene)

@@ -174,10 +174,13 @@ export function UniverseCanvas({
             setRendererError(new Error(`${info.api} device lost: ${info.message}`))
           }
         }
-        const lifetime = createAsyncResourceLifetime(() => {
+        const lifetime = createAsyncResourceLifetime((initialized) => {
           // A WebGL2 dispose can itself lose the context. Only Three owns that notification.
           renderer.onDeviceLost = onDeviceLost
-          renderer.dispose()
+          // Three tears down only an initialized renderer. On one whose init rejected, dispose()
+          // still calls setAnimationLoop(null), which awaits the same rejected init and drops the
+          // promise: a second, uncaught rejection after the boundary already holds the original.
+          if (initialized) renderer.dispose()
         })
         releaseRenderer.current = lifetime.release
         // Start the render loop only once WebGPU is ready (see the frameloop note above).
@@ -193,8 +196,7 @@ export function UniverseCanvas({
             setReady(true)
           })
           .catch((error: unknown) => {
-            lifetime.release()
-            lifetime.finish()
+            lifetime.fail()
             if (mounted.current && rendererRef.current === renderer) setRendererError(error)
           })
         return renderer
