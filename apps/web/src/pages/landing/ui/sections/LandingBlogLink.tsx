@@ -12,7 +12,7 @@ export function LandingBlogLink() {
           read as one thing. */}
       <a
         href="/blog/"
-        className="self-start rounded-sm py-1.5 text-xs text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+        className="self-start rounded-sm py-1.5 text-xs text-primary underline underline-offset-4 hover:text-text focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
       >
         {m.landing_blog_action()}
       </a>
