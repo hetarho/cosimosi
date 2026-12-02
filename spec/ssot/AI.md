@@ -1,5 +1,5 @@
 # AI AI providers & worker
-> r3 | the AI seam behind the memory-owned ports (provider clients, runtime config, metering, keyless mock) and the Postgres job queue and worker that run slow AI work
+> r4 | the AI seam behind the memory-owned ports (provider clients, runtime config, metering, keyless mock) and the Postgres job queue and worker that run slow AI work
 
 ## decisions
 - AI-1 [o] AI is consumed only through five memory-owned ports; `internal/ai` holds their concrete adapters and no domain behavior (no split, dedup, linking, synapse, gist or diary rule) →=ARCH
@@ -231,7 +231,8 @@
   - serving another capability through an already-registered provider is one more registration inside that provider package, never a consumer change; AI-11 still decides which capability a provider may serve
 - AI-41 [o] the OpenRouter-only cutover is gated on the evidence gate: until at least one model is approved, the direct adapters (`anthropic`, `deepseek`) stay registered for LLM beside `openrouter` as the transition set →!AI-19 ← an empty allowlist must not leave production without a real LLM
   - in the transition the direct adapters keep their recorded default models and declare `curated` over their own live listings; AI-17 holds for `openrouter` now and for every LLM call from the cutover
-  - the cutover is its own change after the approval: fill the allowlist from the approved `EVALUATION.md` rows and remove the direct adapters, their blank imports and the Anthropic SDK →~AI-12
+  - the approval lands with its allowlist rows and deploys while the transition set is still registered, so the LLM selection moves to `openrouter` + an approved model before any direct adapter leaves ← a build with an empty allowlist cannot select `openrouter`, and the cutover's preflight stops both roots on a remaining direct selection →~AI-23
+  - the cutover is its own later change: it removes the direct adapters, their blank imports and the Anthropic SDK →~AI-12
   - the cutover edits no admin, web, runtime-policy, prompt, schema or port code: the fixed identity (AI-14) and the legacy-selection preflight (AI-23) follow from the registry
   - the gate is never waived to reach the cutover
 
@@ -245,6 +246,7 @@
 - runtime env and secrets stay out of `spec/values.yaml` →=AI-16
 
 ## chg
+- r4 261202 AI-41✎ cutover = fill the allowlist + remove the direct adapters→the approval deploys its allowlist rows under the transition set first, the cutover only removes the direct adapters
 - r3 261202 AI-6✎ registry factory+lister→+model policy per registration · AI-40+ provider-declared model policy · AI-41+ transition set until the gate admits a model, cutover gated · AI-11✎ +transition ref · AI-14✎ fixed `openrouter`→implied by the single registered LLM provider · AI-23✎ non-`openrouter`→not registered for LLM, derived from the registry
 - r2 261102 AI-7✎ partial-native local check→every completion · AI-11✎ 6 LLM slots→openrouter · AI-12- direct LLM adapters · AI-14✎ LLM provider choice→fixed · AI-16✎ id/model/key/endpoint→+catalog/privacy/prices · AI-17✎ LLM default model→explicit allowlisted · AI-18✎ advisory list→enforced allowlist · AI-19+ gate · AI-20+ ZDR · AI-21+ same-model · AI-22+ errors · AI-23+ preflight · AI-24+ keys
 - r1 261102 initial
