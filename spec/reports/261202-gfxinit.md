@@ -1,9 +1,10 @@
 # REPORT 261202-gfxinit
-> mode:autopilot | host:ihaelam-ui-MacBookPro.local | from:2026-12-02T13:37:53.043Z | to:2026-12-02T13:38:35.182Z | push:main
+> mode:autopilot | host:ihaelam-ui-MacBookPro.local | from:2026-12-02T13:37:53.043Z | to:2026-12-02T14:20:00.000Z | push:main
 
 ## done
-- session T298: failed · claude/sonnet@high (d515a9f96e24)
-- session T298: failed · claude/sonnet@high → codex/gpt-6.1-terra@high (6ce83e5f69d4)
+- session T298: failed · claude/sonnet@high (d515a9f96e24) — unit input refused before any model call
+- session T298: failed · claude/sonnet@high → codex/gpt-6.1-terra@high (6ce83e5f69d4) — same refusal
+- T298 done in the start conversation after the loop stopped: 7ee920db fix, e6d2f858 review fix, 2862a31c close
 
 ## decided
 - 261109 decided T250 T251 T252 T253 T254 T255 T256 T257 T258 T259 T260 T261 T262 T263 T264 T265 T266 T267: local13 six-hour run integrated 18 independently reviewed tasks for landing, demo and post-signup tour UX; final pnpm check passes 4a1789fd in 190s; 26 owner options parked in review/landing-tutorial-ux-261109 with a decision page linked from reports/261109-local13
@@ -100,8 +101,18 @@
 - 261103 parked T198: both stacks' production `.env` need `DATABASE_URL=…?default_query_exec_mode=cache_describe` (session pooler 5432, DEPLOY.md §3) — an operator change on the VPS outside the repository
 
 ## checks
-- time: 1m — failed 0m/2, gate 0m, CI 0m, host 1m
+- time: 43m — loop 1m (failed 0m/2), conversation implementation and checks 42m, gate 0m, CI 0m
+- task tier: "pnpm lint && pnpm typecheck:affected && pnpm test:affected && pnpm gates:affected" pass on tree 28a217ff (e6d2f858), 91s; the first try failed on lint (unused mock parameter) and the mobile typecheck (DOM names in a file it also compiles), both fixed
+- revert controls: the unconditional dispose fails two canvas cases with two unhandled "Adapter unavailable" rejections; dropping the staged release fails the partial-acquisition case
+- independent review (codex/gpt-6.1-terra, read-only): 7ee920db P2 on what a partially initialized backend acquired → fixed in e6d2f858; re-review of f250bc68..e6d2f858 NO P1/P2
+- agent AC T298-1 no-GPU pages (stage unit, candidate null): production build in headless Chrome with --disable-gpu --disable-software-rasterizer; expected poster, main controls, zero uncaught; observed base f250bc68 one uncaught "(in promise) TypeError … getSupportedExtensions" on each of /about, /login, /demo and e6d2f858 zero, the boundary's single record of the original error kept, 14/5 controls; evidence probe JSON and screenshots in the session scratchpad (not kept); pass
+- agent AC T298-2 healthy paths (stage unit, candidate null): real WebGPU, WebGL2 no-adapter fallback and reduced-motion WebGPU on /about, /login, /demo; observed zero console errors, and a real WebGL2 context loss on /demo gave only the engine notice and the boundary's "WebGL device lost"; pass
+- agent AC T298-3 signed-in /universe retry UI with no GPU: not-run — needs an authenticated session and the API; owner: a capable host with a test account
+- batch gate: not run yet — integration waits for live session orgw (T305); both change spec/STATE.md, so --solo refused (solo-overlap)
+- CLI defect (anonymized): a loop unit whose task brief scope is whole-domain carried 886 decisions (~1.6 MB) and the adapter refused it at its 1 MiB input cap before any model call, on both providers; recurrence of the 261103 report
 
 ## next
-- loop stopped: session-failures
-- verification: 0 rounds, 0 failed; pending repair: -; code pushed: false
+- loop stopped: session-failures; recovered in the start conversation (decided ea08aae2)
+- integration: gfxinit is ready; the first `vibe integration finish` after orgw submits verifies and lands both — from this worktree `vibe integration finish --tag gfxinit`
+- verification: task tier 2 rounds, 1 failed then fixed; batch pending; code pushed: false (branch and wip/gfxinit only)
+- check: agent AC T298-3 on a signed-in host; suggest 8a1624c1 (/demo has no graphics boundary of its own)
