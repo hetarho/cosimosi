@@ -46,10 +46,10 @@
       "host": "ihaelam-ui-MacBookPro",
       "device": "ihaelam-ui-MacBookPro",
       "branch": "gusta-session-start-gfxinit-8f96e628",
-      "head": "2862a31c08a4ff4d234baab789752c38d3c8c3cb",
+      "head": "b779c49f60d212e793a6d31ccdb55976e531e4ba",
       "land": "main",
-      "status": "ready",
-      "at": "2026-12-02T14:16:35.900Z",
+      "status": "working",
+      "at": "2026-12-02T14:18:16.533Z",
       "agentChecks": [],
       "verificationCommands": [],
       "reason": "session-failures"
