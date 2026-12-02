@@ -10,6 +10,7 @@ import { Checkbox } from './checkbox.tsx'
 import { Dialog } from './dialog.tsx'
 import { Disclosure } from './disclosure.tsx'
 import { IconButton } from './icon-button.tsx'
+import { BackIcon, ICON_SIZE_LG } from './icons.tsx'
 import { Menu } from './menu.tsx'
 import { ObscuredText } from './obscured-text.tsx'
 import { SegmentedControl } from './segmented-control.tsx'
@@ -94,9 +95,12 @@ describe('Button', () => {
 })
 
 describe('IconButton', () => {
-  it('exposes its accessible name', () => {
-    render(<IconButton label="Close" icon={<svg />} />)
-    expect(screen.getByRole('button', { name: 'Close' })).toBeInTheDocument()
+  it('names the control and keeps its icon decorative', () => {
+    render(<IconButton label="Back" icon={<BackIcon size={ICON_SIZE_LG} />} />)
+    const button = screen.getByRole('button', { name: 'Back' })
+    const icon = button.querySelector('svg')
+    expect(icon).toHaveAttribute('aria-hidden', 'true')
+    expect(icon).toHaveAttribute('width', String(ICON_SIZE_LG))
   })
 })
 
