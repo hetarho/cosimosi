@@ -86,17 +86,15 @@
 | T305 | Admin applies the registry's model policy and refuses non-curated LLM saves | ADMIN ERR AI | T304 | todo |
 | T306 | The console's LLM row offers only the curated list | ADMIN ERR AI | T305 | todo |
 | T307 | Env examples and DEPLOY name the OpenRouter LLM env and the operator's gated steps | AI ADMIN | T304 | todo |
-| T309 | Keep web tooltips readable and dismissible | UI | - | todo |
 
 ## work
 | id | workers | total | done | remaining | running | review | blocked | updated | history |
 |---|---|---|---|---|---|---|---|---|---|
 | local8h | 2 | 43 | 43 | 0 | 0 | 0 | 0 | 2026-11-08T22:06:48.859Z | [history](work/local8h.json) |
 | skyart | 2 | 29 | 29 | 0 | 0 | 0 | 0 | 2026-12-02T12:34:26.509Z | [history](work/skyart.json) |
-| aboutux | 2 | 2 | 1 | 1 | 1 | 0 | 0 | 2026-12-02T14:41:33.752Z | [history](work/aboutux.json) |
+| aboutux | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 2026-12-02T14:45:16.172Z | [history](work/aboutux.json) |
 
 ## next
 - inspect work board for remaining tasks
-- gusta-implement-task T309
 - gusta-implement-task T298
 - gusta-implement-task T302

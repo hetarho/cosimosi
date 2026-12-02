@@ -910,17 +910,57 @@ describe('Tooltip', () => {
   it('describes the focusable trigger when shown', async () => {
     const user = userEvent.setup()
     render(
-      <Tooltip content="More info">
-        <button type="button">Help</button>
-      </Tooltip>,
+      <>
+        <span id="help-description">Existing description</span>
+        <Tooltip content="More info">
+          <button type="button" aria-describedby="help-description">
+            Help
+          </button>
+        </Tooltip>
+      </>,
     )
     const trigger = screen.getByRole('button', { name: 'Help' })
-    expect(trigger).not.toHaveAttribute('aria-describedby')
+    expect(trigger).toHaveAttribute('aria-describedby', 'help-description')
     await user.tab()
     expect(trigger).toHaveFocus()
     const tip = screen.getByRole('tooltip')
-    expect(trigger).toHaveAttribute('aria-describedby', tip.id)
+    expect(trigger).toHaveAttribute('aria-describedby', `help-description ${tip.id}`)
     expect(tip).toHaveTextContent('More info')
+  })
+
+  it('dismisses on Escape and waits for fresh focus inside a dialog', async () => {
+    const user = userEvent.setup()
+    const onClose = vi.fn()
+    render(
+      <Dialog open onClose={onClose} title="Star" closeLabel="Close">
+        <Tooltip content="More info" press>
+          <button type="button">Help</button>
+        </Tooltip>
+        <button type="button">Another action</button>
+      </Dialog>,
+    )
+    const trigger = screen.getByRole('button', { name: 'Help' })
+    await user.tab()
+    expect(trigger).toHaveFocus()
+    expect(screen.getByRole('tooltip')).toBeInTheDocument()
+
+    await user.keyboard('{Escape}')
+    expect(screen.queryByRole('tooltip')).not.toBeInTheDocument()
+    expect(trigger).toHaveFocus()
+    expect(onClose).not.toHaveBeenCalled()
+
+    await user.keyboard('{Enter}')
+    expect(screen.getByRole('tooltip')).toBeInTheDocument()
+    await user.keyboard('{Escape}')
+    expect(screen.queryByRole('tooltip')).not.toBeInTheDocument()
+
+    await user.tab()
+    await user.tab({ shift: true })
+    expect(trigger).toHaveFocus()
+    expect(screen.getByRole('tooltip')).toBeInTheDocument()
+
+    await user.keyboard('{Escape}{Escape}')
+    expect(onClose).toHaveBeenCalledTimes(1)
   })
 })
 

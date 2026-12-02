@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "snapshotAt": "2026-12-02T14:41:33.752Z",
-  "sourceCommit": "b6facae8686ed6eefa9a6ec0108a930373e27c25",
+  "snapshotAt": "2026-12-02T14:45:16.172Z",
+  "sourceCommit": "13ba38bfced583146e021661ca50ad2e99917742",
   "group": {
     "id": "aboutux",
     "branch": "gusta-session-self-improve-aboutux-fbd12dc2",
@@ -21,21 +21,14 @@
   },
   "summary": {
     "total": 2,
-    "completed": 1,
-    "remaining": 1,
-    "running": 1,
+    "completed": 2,
+    "remaining": 0,
+    "running": 0,
     "review": 0,
     "blocked": 0,
     "unassigned": 0
   },
-  "tasks": [
-    {
-      "id": "T309",
-      "title": "Keep web tooltips readable and dismissible",
-      "dep": [],
-      "status": "doing"
-    }
-  ],
+  "tasks": [],
   "attempts": [
     {
       "id": "988afc81-db23-4401-837c-2594315f7395",
@@ -57,6 +50,8 @@
       "submittedBase": "b6facae8686ed6eefa9a6ec0108a930373e27c25",
       "submissionId": "fbe98980-b76c-42e6-8fec-261170a291ba",
       "submittedAt": "2026-12-02T14:40:51.246Z",
+      "integratedCommit": "13ba38bfced583146e021661ca50ad2e99917742",
+      "integratedAt": "2026-12-02T14:42:10.828Z",
       "risk": null,
       "review": {
         "id": "e4752ddc-4683-4045-a844-99ce2f48d806",
@@ -91,6 +86,13 @@
           "startedAt": "2026-12-02T14:40:01.861Z",
           "finishedAt": "2026-12-02T14:40:50.778Z"
         }
+      ],
+      "integrationVerification": [
+        {
+          "command": "pnpm lint:spec",
+          "startedAt": "2026-12-02T14:42:08.692Z",
+          "finishedAt": "2026-12-02T14:42:09.802Z"
+        }
       ]
     },
     {
@@ -105,9 +107,49 @@
       "contributors": [
         "codex-a309"
       ],
-      "status": "doing",
+      "status": "integrated",
+      "reason": null,
       "createdAt": "2026-12-02T14:31:26.348Z",
-      "startCommit": "7629744dc5b6bddac78dc9a133df88fdb97610e3"
+      "startCommit": "7629744dc5b6bddac78dc9a133df88fdb97610e3",
+      "verifiedCommit": "9152474cdcdbfe7af937b22ada40745f27f071f3",
+      "submittedBase": "13ba38bfced583146e021661ca50ad2e99917742",
+      "submissionId": "5d665925-6606-46ea-a754-bd45f8cdad24",
+      "submittedAt": "2026-12-02T14:44:35.309Z",
+      "risk": null,
+      "review": {
+        "id": "12c87ba2-2ac3-4a64-8cdf-81db03c8eac7",
+        "owner": "codex-rvux",
+        "status": "approved",
+        "verdict": "approved",
+        "summary": "T309 fixed submission 9152474c. Independent Chrome review verified crossing the placed gap, hold and outside dismissal, retained focus on Escape and fresh activation including Enter within a Dialog. Touch placement fits a 390 CSS px viewport. The regression test covers keyboard/Dialog dismissal, reopening and existing descriptions. The unit stays within the web primitive and records its scope.",
+        "findings": [],
+        "commit": "9152474cdcdbfe7af937b22ada40745f27f071f3",
+        "baseCommit": "13ba38bfced583146e021661ca50ad2e99917742",
+        "submissionId": "5d665925-6606-46ea-a754-bd45f8cdad24",
+        "createdAt": "2026-12-02T14:44:41.922Z",
+        "finishedAt": "2026-12-02T14:45:14.442Z"
+      },
+      "steps": [
+        {
+          "taskId": "T309",
+          "commit": "9152474cdcdbfe7af937b22ada40745f27f071f3",
+          "at": "2026-12-02T14:44:35.284Z",
+          "verification": [
+            {
+              "command": "pnpm test:ui && pnpm typecheck:ui",
+              "startedAt": "2026-12-02T14:44:27.863Z",
+              "finishedAt": "2026-12-02T14:44:34.998Z"
+            }
+          ]
+        }
+      ],
+      "verification": [
+        {
+          "command": "pnpm test:ui && pnpm typecheck:ui",
+          "startedAt": "2026-12-02T14:44:27.863Z",
+          "finishedAt": "2026-12-02T14:44:34.998Z"
+        }
+      ]
     }
   ],
   "history": [
@@ -333,6 +375,154 @@
       "group": "aboutux",
       "attemptId": "988afc81-db23-4401-837c-2594315f7395",
       "taskId": "T308",
+      "previousStatus": "approved",
+      "status": "integrating",
+      "changes": {
+        "status": "integrating"
+      }
+    },
+    {
+      "sequence": 383,
+      "at": "2026-12-02T14:42:10.037Z",
+      "type": "attempt",
+      "group": "aboutux",
+      "attemptId": "988afc81-db23-4401-837c-2594315f7395",
+      "taskId": "T308",
+      "previousStatus": "integrating",
+      "status": "integrating",
+      "changes": {
+        "integrationVerification": [
+          {
+            "command": "pnpm lint:spec",
+            "startedAt": "2026-12-02T14:42:08.692Z",
+            "finishedAt": "2026-12-02T14:42:09.802Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 384,
+      "at": "2026-12-02T14:42:10.828Z",
+      "type": "attempt",
+      "group": "aboutux",
+      "attemptId": "988afc81-db23-4401-837c-2594315f7395",
+      "taskId": "T308",
+      "previousStatus": "integrating",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "integratedCommit": "13ba38bfced583146e021661ca50ad2e99917742",
+        "integratedAt": "2026-12-02T14:42:10.828Z"
+      }
+    },
+    {
+      "sequence": 385,
+      "at": "2026-12-02T14:44:27.573Z",
+      "type": "attempt",
+      "group": "aboutux",
+      "attemptId": "f0bc0971-2479-413d-8aae-803c4b9b844e",
+      "taskId": "T309",
+      "previousStatus": "doing",
+      "status": "verifying",
+      "changes": {
+        "status": "verifying"
+      }
+    },
+    {
+      "sequence": 386,
+      "at": "2026-12-02T14:44:35.309Z",
+      "type": "attempt",
+      "group": "aboutux",
+      "attemptId": "f0bc0971-2479-413d-8aae-803c4b9b844e",
+      "taskId": "T309",
+      "previousStatus": "verifying",
+      "status": "ready",
+      "changes": {
+        "status": "ready",
+        "reason": null,
+        "verifiedCommit": "9152474cdcdbfe7af937b22ada40745f27f071f3",
+        "submittedBase": "13ba38bfced583146e021661ca50ad2e99917742",
+        "submissionId": "5d665925-6606-46ea-a754-bd45f8cdad24",
+        "submittedAt": "2026-12-02T14:44:35.309Z",
+        "risk": null,
+        "steps": [
+          {
+            "taskId": "T309",
+            "commit": "9152474cdcdbfe7af937b22ada40745f27f071f3",
+            "at": "2026-12-02T14:44:35.284Z",
+            "verification": [
+              {
+                "command": "pnpm test:ui && pnpm typecheck:ui",
+                "startedAt": "2026-12-02T14:44:27.863Z",
+                "finishedAt": "2026-12-02T14:44:34.998Z"
+              }
+            ]
+          }
+        ],
+        "verification": [
+          {
+            "command": "pnpm test:ui && pnpm typecheck:ui",
+            "startedAt": "2026-12-02T14:44:27.863Z",
+            "finishedAt": "2026-12-02T14:44:34.998Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 387,
+      "at": "2026-12-02T14:44:41.922Z",
+      "type": "attempt",
+      "group": "aboutux",
+      "attemptId": "f0bc0971-2479-413d-8aae-803c4b9b844e",
+      "taskId": "T309",
+      "previousStatus": "ready",
+      "status": "reviewing",
+      "changes": {
+        "status": "reviewing",
+        "review": {
+          "id": "12c87ba2-2ac3-4a64-8cdf-81db03c8eac7",
+          "owner": "codex-rvux",
+          "status": "reviewing",
+          "commit": "9152474cdcdbfe7af937b22ada40745f27f071f3",
+          "baseCommit": "13ba38bfced583146e021661ca50ad2e99917742",
+          "submissionId": "5d665925-6606-46ea-a754-bd45f8cdad24",
+          "createdAt": "2026-12-02T14:44:41.922Z"
+        }
+      }
+    },
+    {
+      "sequence": 388,
+      "at": "2026-12-02T14:45:14.443Z",
+      "type": "attempt",
+      "group": "aboutux",
+      "attemptId": "f0bc0971-2479-413d-8aae-803c4b9b844e",
+      "taskId": "T309",
+      "previousStatus": "reviewing",
+      "status": "approved",
+      "changes": {
+        "status": "approved",
+        "review": {
+          "id": "12c87ba2-2ac3-4a64-8cdf-81db03c8eac7",
+          "owner": "codex-rvux",
+          "status": "approved",
+          "verdict": "approved",
+          "summary": "T309 fixed submission 9152474c. Independent Chrome review verified crossing the placed gap, hold and outside dismissal, retained focus on Escape and fresh activation including Enter within a Dialog. Touch placement fits a 390 CSS px viewport. The regression test covers keyboard/Dialog dismissal, reopening and existing descriptions. The unit stays within the web primitive and records its scope.",
+          "findings": [],
+          "commit": "9152474cdcdbfe7af937b22ada40745f27f071f3",
+          "baseCommit": "13ba38bfced583146e021661ca50ad2e99917742",
+          "submissionId": "5d665925-6606-46ea-a754-bd45f8cdad24",
+          "createdAt": "2026-12-02T14:44:41.922Z",
+          "finishedAt": "2026-12-02T14:45:14.442Z"
+        }
+      }
+    },
+    {
+      "sequence": 389,
+      "at": "2026-12-02T14:45:14.644Z",
+      "type": "attempt",
+      "group": "aboutux",
+      "attemptId": "f0bc0971-2479-413d-8aae-803c4b9b844e",
+      "taskId": "T309",
       "previousStatus": "approved",
       "status": "integrating",
       "changes": {
