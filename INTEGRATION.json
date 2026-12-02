@@ -116,7 +116,7 @@
       "host": "ihaelam-ui-MacBookPro.local",
       "pid": 35121
     },
-    "phase": "checking",
+    "phase": "verified",
     "land": "main",
     "base": "0f381c0e026209e9154635256c06d306b6796e37",
     "cohort": [
@@ -178,16 +178,169 @@
     "at": "2026-12-02T16:20:13.669Z",
     "deadline": "2026-12-02T17:20:01.463Z",
     "candidate": "9ddb48ef1b4f68923778bbc248d8f883733b6ec4",
-    "checks": [],
+    "checks": [
+      {
+        "command": "pnpm check",
+        "schemaVersion": 1,
+        "ok": true,
+        "exitCode": 0,
+        "cached": false,
+        "timedOut": false,
+        "cancelled": false,
+        "stale": false,
+        "ms": 245262,
+        "scope": {
+          "TIER": "batch",
+          "DIFF_BASE": "0f381c0e026209e9154635256c06d306b6796e37",
+          "TASK": "",
+          "TASKS": ""
+        },
+        "commit": "9ddb48ef1b4f68923778bbc248d8f883733b6ec4",
+        "tree": "103230d27b831b65261f6f4b24b06a1c85faec0d",
+        "log": "/Users/ihaelam/project/cosimosi/.git/gusta/v1/logs/check-690164c7-a20f-4288-b2db-cbb3130fd927.log",
+        "tail": [
+          "  ✓ wrote 47 token(s) + 1 theme block(s) to packages/ui/src/theme.gen.css",
+          "",
+          "▶ codegen",
+          "  · buf generate (proto → Go·TS)",
+          "  ✓ buf 완료",
+          "  · sqlc generate (apps/api/db schema+queries → Go)",
+          "  ✓ sqlc 완료",
+          "  ✓ generated outputs are fresh"
+        ],
+        "failedTests": [],
+        "cleanup": {
+          "scope": "process-group",
+          "signalled": false,
+          "escalated": false
+        }
+      },
+      {
+        "command": "VITEST_MAX_WORKERS=3 pnpm check",
+        "schemaVersion": 1,
+        "ok": true,
+        "exitCode": 0,
+        "cached": false,
+        "timedOut": false,
+        "cancelled": false,
+        "stale": false,
+        "ms": 213230,
+        "scope": {
+          "TIER": "batch",
+          "DIFF_BASE": "0f381c0e026209e9154635256c06d306b6796e37",
+          "TASK": "",
+          "TASKS": ""
+        },
+        "commit": "9ddb48ef1b4f68923778bbc248d8f883733b6ec4",
+        "tree": "103230d27b831b65261f6f4b24b06a1c85faec0d",
+        "log": "/Users/ihaelam/project/cosimosi/.git/gusta/v1/logs/check-ed72efc8-b2fd-4af4-91b7-19452d3fa2b6.log",
+        "tail": [
+          "  ✓ wrote 47 token(s) + 1 theme block(s) to packages/ui/src/theme.gen.css",
+          "",
+          "▶ codegen",
+          "  · buf generate (proto → Go·TS)",
+          "  ✓ buf 완료",
+          "  · sqlc generate (apps/api/db schema+queries → Go)",
+          "  ✓ sqlc 완료",
+          "  ✓ generated outputs are fresh"
+        ],
+        "failedTests": [],
+        "cleanup": {
+          "scope": "process-group",
+          "signalled": false,
+          "escalated": false
+        }
+      }
+    ],
     "agentChecks": [],
-    "rounds": [],
+    "rounds": [
+      {
+        "candidate": "9ddb48ef1b4f68923778bbc248d8f883733b6ec4",
+        "checks": [
+          {
+            "command": "pnpm check",
+            "schemaVersion": 1,
+            "ok": true,
+            "exitCode": 0,
+            "cached": false,
+            "timedOut": false,
+            "cancelled": false,
+            "stale": false,
+            "ms": 245262,
+            "scope": {
+              "TIER": "batch",
+              "DIFF_BASE": "0f381c0e026209e9154635256c06d306b6796e37",
+              "TASK": "",
+              "TASKS": ""
+            },
+            "commit": "9ddb48ef1b4f68923778bbc248d8f883733b6ec4",
+            "tree": "103230d27b831b65261f6f4b24b06a1c85faec0d",
+            "log": "/Users/ihaelam/project/cosimosi/.git/gusta/v1/logs/check-690164c7-a20f-4288-b2db-cbb3130fd927.log",
+            "tail": [
+              "  ✓ wrote 47 token(s) + 1 theme block(s) to packages/ui/src/theme.gen.css",
+              "",
+              "▶ codegen",
+              "  · buf generate (proto → Go·TS)",
+              "  ✓ buf 완료",
+              "  · sqlc generate (apps/api/db schema+queries → Go)",
+              "  ✓ sqlc 완료",
+              "  ✓ generated outputs are fresh"
+            ],
+            "failedTests": [],
+            "cleanup": {
+              "scope": "process-group",
+              "signalled": false,
+              "escalated": false
+            }
+          },
+          {
+            "command": "VITEST_MAX_WORKERS=3 pnpm check",
+            "schemaVersion": 1,
+            "ok": true,
+            "exitCode": 0,
+            "cached": false,
+            "timedOut": false,
+            "cancelled": false,
+            "stale": false,
+            "ms": 213230,
+            "scope": {
+              "TIER": "batch",
+              "DIFF_BASE": "0f381c0e026209e9154635256c06d306b6796e37",
+              "TASK": "",
+              "TASKS": ""
+            },
+            "commit": "9ddb48ef1b4f68923778bbc248d8f883733b6ec4",
+            "tree": "103230d27b831b65261f6f4b24b06a1c85faec0d",
+            "log": "/Users/ihaelam/project/cosimosi/.git/gusta/v1/logs/check-ed72efc8-b2fd-4af4-91b7-19452d3fa2b6.log",
+            "tail": [
+              "  ✓ wrote 47 token(s) + 1 theme block(s) to packages/ui/src/theme.gen.css",
+              "",
+              "▶ codegen",
+              "  · buf generate (proto → Go·TS)",
+              "  ✓ buf 완료",
+              "  · sqlc generate (apps/api/db schema+queries → Go)",
+              "  ✓ sqlc 완료",
+              "  ✓ generated outputs are fresh"
+            ],
+            "failedTests": [],
+            "cleanup": {
+              "scope": "process-group",
+              "signalled": false,
+              "escalated": false
+            }
+          }
+        ],
+        "at": "2026-12-02T16:28:15.401Z"
+      }
+    ],
     "path": "/Users/ihaelam/project/.gusta-worktrees/cosimosi-8f1613ce/integration-bd5ad18f-7270-47f2-a4a7-ab6827f4870b",
     "branch": "integration/bd5ad18f-7270-47f2-a4a7-ab6827f4870b",
     "version": {
       "level": "patch",
       "from": "0.2.0",
       "to": "0.2.1"
-    }
+    },
+    "ciCommands": []
   },
   "history": [
     {
