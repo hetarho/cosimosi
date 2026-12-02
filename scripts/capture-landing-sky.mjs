@@ -1,4 +1,4 @@
-// Generate the two public rasters from the live EmptySky on this checkout's /about page.
+// Generate the public hero poster from the live EmptySky on this checkout's /about page.
 // Requires the installed workspace (including Astro's Sharp image processor), a local Playwright
 // module and a WebGPU-capable Chromium. As in scripts/universe-review/check-tour.mjs, supply the
 // tool paths without adding a browser to the project's runtime dependencies.
@@ -19,10 +19,7 @@ if (!playwrightModule || !executablePath) {
   )
 }
 const output = requestedOutput ? path.resolve(requestedOutput) : path.join(webRoot, 'public')
-const shots = [
-  { name: 'landing-hero.png', width: 1600, height: 900 },
-  { name: 'landing-og.png', width: 1200, height: 630 },
-]
+const poster = { name: 'landing-hero.png', width: 1600, height: 900 }
 
 // This helper runs in the browser. The landing mounts the poster instead of its canvas in reduced
 // motion, so render the real live scene and pin its two existing clocks to that same frozen phase.
@@ -138,19 +135,15 @@ async function capture(browser, origin, { width, height }) {
 }
 
 await withRendererBrowser(playwrightModule, executablePath, async (browser, origin) => {
-  const captures = []
-  for (const shot of shots)
-    captures.push({ name: shot.name, pixels: await capture(browser, origin, shot) })
+  const { name } = poster
+  const pixels = await capture(browser, origin, poster)
 
-  // Validate both images before replacing either checked-in asset.
   await mkdir(output, { recursive: true })
   const staging = await mkdtemp(path.join(output, '.capture-sky-'))
   try {
-    for (const { name, pixels } of captures) await writeFile(path.join(staging, name), pixels)
-    for (const { name, pixels } of captures) {
-      await rename(path.join(staging, name), path.join(output, name))
-      console.log(name, pixels.length, 'bytes', createHash('sha256').update(pixels).digest('hex'))
-    }
+    await writeFile(path.join(staging, name), pixels)
+    await rename(path.join(staging, name), path.join(output, name))
+    console.log(name, pixels.length, 'bytes', createHash('sha256').update(pixels).digest('hex'))
   } finally {
     await rm(staging, { recursive: true, force: true })
   }
