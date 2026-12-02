@@ -115,6 +115,7 @@
 | T301 | brandgfx | gusta-session-start-brandgfx-32b37498 | 22961c2a | 2026-12-02T13:50Z |
 
 ## log
+- 261202 gusta-update-ssot AI r3 (AI-6✎ AI-11✎ AI-14✎ AI-23✎ AI-40+ AI-41+) ADMIN r4 (ADMIN-11✎ ADMIN-13✎ ADMIN-19✎); gusta-create-task T302-T307, T222 narrowed to gate + cutover (dep T306 T307); T222 stays blocked
 - 261202 T301 done
 - 261202 T300 done
 - 261202 T299 done
@@ -134,4 +135,3 @@
 - 261201 T286 integrated
 - 261201 T285 integrated
 - 261201 T282 integrated
-- 261201 T283 integrated
