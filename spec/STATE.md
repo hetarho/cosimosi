@@ -84,7 +84,7 @@
 | id | workers | total | done | remaining | running | review | blocked | updated | history |
 |---|---|---|---|---|---|---|---|---|---|
 | local8h | 2 | 43 | 43 | 0 | 0 | 0 | 0 | 2026-11-08T22:06:48.859Z | [history](work/local8h.json) |
-| skyart | 2 | 29 | 29 | 0 | 0 | 0 | 0 | 2026-12-01T20:03:35.020Z | [history](work/skyart.json) |
+| skyart | 2 | 29 | 29 | 0 | 0 | 0 | 0 | 2026-12-02T12:34:26.509Z | [history](work/skyart.json) |
 
 ## next
 - gusta-implement-task T298

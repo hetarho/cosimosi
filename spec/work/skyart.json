@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "snapshotAt": "2026-12-01T20:03:35.020Z",
-  "sourceCommit": "08c4ccbc517288990a6e0861b2ab3a6e7d179a6c",
+  "snapshotAt": "2026-12-02T12:34:26.509Z",
+  "sourceCommit": "d7ee87ce5365cfc3032509bd426dd7cc97e83e35",
   "group": {
     "id": "skyart",
     "branch": "gusta-session-self-improve-skyart-5e69d6a9",
@@ -11,6 +11,25 @@
       "workers": 2,
       "reviewers": 1,
       "maxPending": 8
+    },
+    "ready": {
+      "commit": "d7ee87ce5365cfc3032509bd426dd7cc97e83e35",
+      "at": "2026-12-02T12:34:25.723Z",
+      "verified": false,
+      "owner": {
+        "tag": "skyart",
+        "branch": "gusta-session-self-improve-skyart-5e69d6a9"
+      },
+      "checks": [
+        "VITEST_MAX_WORKERS=3 pnpm check"
+      ],
+      "agentChecks": []
+    },
+    "integration": {
+      "reason": "owning-session-working",
+      "candidate": null,
+      "verified": false,
+      "scope": null
     },
     "push": null,
     "review": "all",
@@ -1977,6 +1996,9 @@
       "submittedBase": "08c4ccbc517288990a6e0861b2ab3a6e7d179a6c",
       "submissionId": "f4c89020-1b8f-416d-a1c1-9ee493d5758e",
       "submittedAt": "2026-12-01T20:02:26.903Z",
+      "integratedCommit": "1ebe11a7a544364e6eb64dada1277ab30feb1704",
+      "integratedAt": "2026-12-01T20:05:10.350Z",
+      "cleanedAt": "2026-12-01T20:10:51.471Z",
       "risk": null,
       "review": {
         "id": "bf68090a-5c29-4a8c-ba1a-ec5a7a9c8ff2",
@@ -2011,7 +2033,32 @@
           "startedAt": "2026-12-01T20:01:03.919Z",
           "finishedAt": "2026-12-01T20:02:26.736Z"
         }
+      ],
+      "integrationVerification": [
+        {
+          "command": "pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected",
+          "startedAt": "2026-12-01T20:03:46.412Z",
+          "finishedAt": "2026-12-01T20:05:09.992Z"
+        }
       ]
+    },
+    {
+      "id": "616334c1-7f55-4e3e-bf1c-b523fb85a330",
+      "group": "skyart",
+      "taskId": "T298",
+      "tasks": [
+        "T298"
+      ],
+      "lane": null,
+      "owner": "objects",
+      "contributors": [
+        "objects"
+      ],
+      "status": "released",
+      "reason": "No implementation was committed before the session paused. Preserve the separately planned pre-existing no-GPU initialization issue, and publish the 29 independently reviewed units.",
+      "createdAt": "2026-12-01T20:15:06.927Z",
+      "startCommit": "d6ee1e5a44c5fea0cf9a55401d37c5fbc4704ebd",
+      "releasedAt": "2026-12-02T12:34:03.670Z"
     }
   ],
   "history": [
@@ -9304,6 +9351,233 @@
       "status": "integrating",
       "changes": {
         "status": "integrating"
+      }
+    },
+    {
+      "sequence": 360,
+      "at": "2026-12-01T20:05:10.136Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "395602e7-23ce-4278-a171-d6bc52f4ccc2",
+      "taskId": "T297",
+      "previousStatus": "integrating",
+      "status": "integrating",
+      "changes": {
+        "integrationVerification": [
+          {
+            "command": "pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected",
+            "startedAt": "2026-12-01T20:03:46.412Z",
+            "finishedAt": "2026-12-01T20:05:09.992Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 361,
+      "at": "2026-12-01T20:05:10.350Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "395602e7-23ce-4278-a171-d6bc52f4ccc2",
+      "taskId": "T297",
+      "previousStatus": "integrating",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "integratedCommit": "1ebe11a7a544364e6eb64dada1277ab30feb1704",
+        "integratedAt": "2026-12-01T20:05:10.350Z"
+      }
+    },
+    {
+      "sequence": 362,
+      "at": "2026-12-01T20:10:29.970Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "395602e7-23ce-4278-a171-d6bc52f4ccc2",
+      "taskId": "T297",
+      "previousStatus": "integrated",
+      "status": "cleaning",
+      "changes": {
+        "status": "cleaning"
+      }
+    },
+    {
+      "sequence": 363,
+      "at": "2026-12-01T20:10:51.471Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "395602e7-23ce-4278-a171-d6bc52f4ccc2",
+      "taskId": "T297",
+      "previousStatus": "cleaning",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "cleanedAt": "2026-12-01T20:10:51.471Z"
+      }
+    },
+    {
+      "sequence": 364,
+      "at": "2026-12-01T20:15:06.204Z",
+      "type": "group",
+      "group": "skyart",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "taskScope": [
+          "T268",
+          "T269",
+          "T270",
+          "T271",
+          "T272",
+          "T273",
+          "T275",
+          "T276",
+          "T277",
+          "T278",
+          "T279",
+          "T280",
+          "T281",
+          "T282",
+          "T283",
+          "T284",
+          "T285",
+          "T286",
+          "T287",
+          "T288",
+          "T289",
+          "T290",
+          "T291",
+          "T292",
+          "T293",
+          "T294",
+          "T295",
+          "T296",
+          "T297",
+          "T298"
+        ]
+      }
+    },
+    {
+      "sequence": 365,
+      "at": "2026-12-01T20:15:06.927Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "616334c1-7f55-4e3e-bf1c-b523fb85a330",
+      "taskId": "T298",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "616334c1-7f55-4e3e-bf1c-b523fb85a330",
+        "group": "skyart",
+        "taskId": "T298",
+        "tasks": [
+          "T298"
+        ],
+        "lane": null,
+        "owner": "objects",
+        "contributors": [
+          "objects"
+        ],
+        "status": "preparing",
+        "createdAt": "2026-12-01T20:15:06.927Z",
+        "startCommit": "d6ee1e5a44c5fea0cf9a55401d37c5fbc4704ebd"
+      }
+    },
+    {
+      "sequence": 366,
+      "at": "2026-12-01T20:15:18.300Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "616334c1-7f55-4e3e-bf1c-b523fb85a330",
+      "taskId": "T298",
+      "previousStatus": "preparing",
+      "status": "doing",
+      "changes": {
+        "status": "doing"
+      }
+    },
+    {
+      "sequence": 367,
+      "at": "2026-12-02T12:34:03.671Z",
+      "type": "attempt",
+      "group": "skyart",
+      "attemptId": "616334c1-7f55-4e3e-bf1c-b523fb85a330",
+      "taskId": "T298",
+      "previousStatus": "doing",
+      "status": "released",
+      "changes": {
+        "status": "released",
+        "reason": "No implementation was committed before the session paused. Preserve the separately planned pre-existing no-GPU initialization issue, and publish the 29 independently reviewed units.",
+        "releasedAt": "2026-12-02T12:34:03.670Z"
+      }
+    },
+    {
+      "sequence": 368,
+      "at": "2026-12-02T12:34:03.907Z",
+      "type": "group",
+      "group": "skyart",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "taskScope": [
+          "T268",
+          "T269",
+          "T270",
+          "T271",
+          "T272",
+          "T273",
+          "T275",
+          "T276",
+          "T277",
+          "T278",
+          "T279",
+          "T280",
+          "T281",
+          "T282",
+          "T283",
+          "T284",
+          "T285",
+          "T286",
+          "T287",
+          "T288",
+          "T289",
+          "T290",
+          "T291",
+          "T292",
+          "T293",
+          "T294",
+          "T295",
+          "T296",
+          "T297"
+        ]
+      }
+    },
+    {
+      "sequence": 369,
+      "at": "2026-12-02T12:34:25.729Z",
+      "type": "group",
+      "group": "skyart",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "ready": {
+          "commit": "d7ee87ce5365cfc3032509bd426dd7cc97e83e35",
+          "at": "2026-12-02T12:34:25.723Z",
+          "verified": false,
+          "owner": {
+            "tag": "skyart",
+            "branch": "gusta-session-self-improve-skyart-5e69d6a9"
+          },
+          "checks": [
+            "VITEST_MAX_WORKERS=3 pnpm check"
+          ],
+          "agentChecks": []
+        },
+        "integration": {
+          "reason": "owning-session-working",
+          "candidate": null,
+          "verified": false,
+          "scope": null
+        }
       }
     }
   ]
