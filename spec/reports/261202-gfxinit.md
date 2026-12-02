@@ -3,6 +3,7 @@
 
 ## done
 - session T298: failed · claude/sonnet@high (d515a9f96e24)
+- session T298: failed · claude/sonnet@high → codex/gpt-6.1-terra@high (6ce83e5f69d4)
 
 ## decided
 - 261109 decided T250 T251 T252 T253 T254 T255 T256 T257 T258 T259 T260 T261 T262 T263 T264 T265 T266 T267: local13 six-hour run integrated 18 independently reviewed tasks for landing, demo and post-signup tour UX; final pnpm check passes 4a1789fd in 190s; 26 owner options parked in review/landing-tutorial-ux-261109 with a decision page linked from reports/261109-local13
@@ -76,6 +77,7 @@
 - 261201 decided T285: Accept the scoped memory-nebula material finding from the four-memory render, preserving VIS-35 and existing sample budgets.
 - 261201 decided T286: Accept a flare-only optical falloff after observing the real first and second demo launches. VIS-34 timing, radius, pool and handoff remain the contract.
 - 261201 decided review/graphics-modules-261202: Approve T287–T293 against the fixed 81a6bd3c artwork. Repair actual buffer/input ownership, runtime renderer-loss propagation, native scene/layout synchronization and body resource release; unify sky author contracts, bound ribbon capacity and add an optional dual-backend shader smoke test. Preserve ordinary visual frames and document the empty-sky correction.
+- 261202 decided T298: T298 runs on codex/gpt-6.1-terra@high instead of claude/sonnet@high: the last unit there ended it unfinished with no commit or newly checked acceptance (alt: the same route again)
 
 ## parked
 - 261109 parked VIS-46 WRITE-3 ONB-18: on phones the first launched memories sit off-screen under the tour caption (F39, decide with F10/F29), and the revisit caption says a star keeps what you wrote instead of naming fading and recall (F40)
