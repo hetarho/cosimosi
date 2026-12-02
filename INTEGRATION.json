@@ -81,8 +81,8 @@
       "branch": "gusta-session-start-brandgfx-32b37498",
       "head": "d3a0ad01f78bbdb95ee7fab4df5723f876f19393",
       "land": "main",
-      "status": "working",
-      "at": "2026-12-02T13:52:16.945Z",
+      "status": "ready",
+      "at": "2026-12-02T13:52:27.053Z",
       "agentChecks": [],
       "verificationCommands": []
     }
