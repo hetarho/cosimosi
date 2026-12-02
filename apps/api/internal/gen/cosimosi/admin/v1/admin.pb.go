@@ -1671,7 +1671,7 @@ func (x *SetAIConfigResponse) GetSelection() *CapabilitySelection {
 }
 
 // One model id a provider currently serves. display_name is optional vendor sugar; id is what
-// SetAIConfigRequest.model takes.
+// SetAIConfigRequest.model takes — under a curated capability exactly as listed, never a custom id.
 type ProviderModel struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`

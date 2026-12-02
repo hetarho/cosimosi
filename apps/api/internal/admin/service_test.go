@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"errors"
+	"slices"
 	"strings"
 	"testing"
 
@@ -211,6 +212,12 @@ func (fakeCatalog) SupportsLLM(p string) bool {
 func (fakeCatalog) SupportsEmbedding(p string) bool    { return p == "openai" }
 func (fakeCatalog) ImplementedLLM(p string) bool       { return p == "openai" || p == "anthropic" }
 func (fakeCatalog) ImplementedEmbedding(p string) bool { return p == "openai" }
+func (fakeCatalog) ModelPolicy(c AICapability) ModelPolicy {
+	if c == CapabilityEmbedding {
+		return ModelPolicyAdvisory
+	}
+	return ModelPolicyCurated
+}
 
 // fakeModels records the port call and answers a fixed list (or the configured error).
 type fakeModels struct {
@@ -513,7 +520,8 @@ func TestSetProviderKeyHintShapeWithRealCipher(t *testing.T) {
 
 func TestSetAIConfigRequiresSupportKeyAndImplementation(t *testing.T) {
 	store := newFakeStore()
-	svc := newTestService(t, store, nil)
+	models := &fakeModels{models: []ProviderModel{{ID: "gpt"}}}
+	svc := newTestService(t, store, func(d *ServiceDeps) { d.Models = models })
 	ctx := context.Background()
 
 	// No key yet → refused.
@@ -606,5 +614,108 @@ func TestNewServiceRefusesMissingEnvConfig(t *testing.T) {
 	})
 	if !errors.Is(err, ErrEnvConfigRequired) {
 		t.Fatalf("NewService without EnvConfig err = %v, want ErrEnvConfigRequired", err)
+	}
+}
+
+// policyCatalog serves each capability from its own providers under a configurable policy, so one
+// table can run with the policies swapped and prove the rule follows the policy, never the
+// capability or a provider name.
+type policyCatalog struct {
+	llm, embedding             []string
+	llmPolicy, embeddingPolicy ModelPolicy
+}
+
+func (c policyCatalog) Slots() []string                    { return append(append([]string{}, c.llm...), c.embedding...) }
+func (c policyCatalog) SupportsLLM(p string) bool          { return slices.Contains(c.llm, p) }
+func (c policyCatalog) SupportsEmbedding(p string) bool    { return slices.Contains(c.embedding, p) }
+func (c policyCatalog) ImplementedLLM(p string) bool       { return slices.Contains(c.llm, p) }
+func (c policyCatalog) ImplementedEmbedding(p string) bool { return slices.Contains(c.embedding, p) }
+func (c policyCatalog) ModelPolicy(capability AICapability) ModelPolicy {
+	if capability == CapabilityEmbedding {
+		return c.embeddingPolicy
+	}
+	return c.llmPolicy
+}
+
+func TestSetAIConfigAppliesTheCapabilityModelPolicy(t *testing.T) {
+	listed := []ProviderModel{{ID: "vendor/approved"}, {ID: "vendor/other"}}
+	type outcome struct {
+		err       error
+		provider  string
+		listCalls int
+	}
+	cases := []struct {
+		name     string
+		curated  bool
+		provider string
+		model    string
+		listing  []ProviderModel
+		listErr  error
+		want     outcome
+	}{
+		{name: "curated: listed model saved", curated: true, provider: "p1", model: "vendor/approved", listing: listed, want: outcome{provider: "p1", listCalls: 1}},
+		{name: "curated: empty provider takes the sole provider", curated: true, model: " vendor/other ", listing: listed, want: outcome{provider: "p1", listCalls: 1}},
+		{name: "curated: empty model", curated: true, provider: "p1", listing: listed, want: outcome{err: ErrModelRequired}},
+		{name: "curated: unlisted model", curated: true, provider: "p1", model: "vendor/custom", listing: listed, want: outcome{err: ErrModelNotCurated, listCalls: 1}},
+		{name: "curated: listing differs only in case", curated: true, provider: "p1", model: "Vendor/Approved", listing: listed, want: outcome{err: ErrModelNotCurated, listCalls: 1}},
+		{name: "curated: empty listing", curated: true, provider: "p1", model: "vendor/approved", want: outcome{err: ErrModelNotCurated, listCalls: 1}},
+		{name: "curated: listing outage", curated: true, provider: "p1", model: "vendor/approved", listErr: ErrModelListingUnavailable, want: outcome{err: ErrModelListingUnavailable, listCalls: 1}},
+		{name: "advisory: any model saved unlisted", provider: "p1", model: "vendor/custom", listErr: ErrModelListingUnavailable, want: outcome{provider: "p1"}},
+		{name: "advisory: empty model saved", provider: "p1", listErr: ErrModelListingUnavailable, want: outcome{provider: "p1"}},
+		{name: "advisory: empty provider still required", model: "vendor/custom", want: outcome{err: ErrProviderRequired}},
+	}
+	for _, capability := range []AICapability{CapabilityLLM, CapabilityEmbedding} {
+		for _, tc := range cases {
+			t.Run(string(capability)+"/"+tc.name, func(t *testing.T) {
+				policy, other := ModelPolicyAdvisory, ModelPolicyCurated
+				if tc.curated {
+					policy, other = ModelPolicyCurated, ModelPolicyAdvisory
+				}
+				// The capability under test has policy; the other capability has the opposite one
+				// and its own provider, so a leak in either direction changes the outcome.
+				catalog := policyCatalog{llm: []string{"p1"}, embedding: []string{"e1"}, llmPolicy: policy, embeddingPolicy: other}
+				if capability == CapabilityEmbedding {
+					catalog = policyCatalog{llm: []string{"e1"}, embedding: []string{"p1"}, llmPolicy: other, embeddingPolicy: policy}
+				}
+				store := newFakeStore()
+				store.keys["p1"] = &StoredProviderKey{Provider: "p1"}
+				store.keys["e1"] = &StoredProviderKey{Provider: "e1"}
+				models := &fakeModels{models: tc.listing, err: tc.listErr}
+				svc := newTestService(t, store, func(d *ServiceDeps) {
+					d.Catalog = catalog
+					d.Models = models
+				})
+
+				sel, err := svc.SetAIConfig(context.Background(), "actor", capability, tc.provider, tc.model)
+				if !errors.Is(err, tc.want.err) || (tc.want.err == nil && err != nil) {
+					t.Fatalf("err = %v, want %v", err, tc.want.err)
+				}
+				if len(models.calls) != tc.want.listCalls {
+					t.Fatalf("listing calls = %v, want %d", models.calls, tc.want.listCalls)
+				}
+				if tc.want.err != nil {
+					if len(store.configs) != 0 || len(store.audits) != 0 {
+						t.Fatalf("a refusal stored %v or audited %v", store.configs, store.audits)
+					}
+					return
+				}
+				if sel.Provider != tc.want.provider || store.configs[capability] == nil || len(store.audits) != 1 {
+					t.Fatalf("selection = %+v, stored = %+v, audits = %d", sel, store.configs[capability], len(store.audits))
+				}
+			})
+		}
+	}
+}
+
+// With several selectable providers a curated capability has no implied identity: the provider
+// must be named.
+func TestSetAIConfigNeedsAProviderWhenSeveralServeACuratedCapability(t *testing.T) {
+	store := newFakeStore()
+	svc := newTestService(t, store, func(d *ServiceDeps) {
+		d.Catalog = policyCatalog{llm: []string{"p1", "p2"}, llmPolicy: ModelPolicyCurated, embeddingPolicy: ModelPolicyAdvisory}
+		d.Models = &fakeModels{models: []ProviderModel{{ID: "vendor/approved"}}}
+	})
+	if _, err := svc.SetAIConfig(context.Background(), "actor", CapabilityLLM, "", "vendor/approved"); !errors.Is(err, ErrProviderRequired) {
+		t.Fatalf("err = %v, want ErrProviderRequired", err)
 	}
 }

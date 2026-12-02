@@ -146,13 +146,21 @@ func (s *Service) envSnapshot(capability AICapability) (provider, model string, 
 // SetAIConfig selects a capability's provider + model. The provider must support the capability, be
 // implemented (a concrete adapter exists), and have a stored key — the console never selects a
 // provider the factory would then fail to build. No key here; keys are managed per provider.
-// Applied without redeploy — the factory's config source rebuilds on the next call.
+// Under the capability's curated policy the model must also be inside the provider's current
+// listing (ADMIN-19); under the advisory policy any model is saved. Applied without redeploy — the
+// factory's config source rebuilds on the next call. A refusal stores and audits nothing.
 func (s *Service) SetAIConfig(ctx context.Context, actor string, capability AICapability, provider string, model string) (CapabilitySelection, error) {
 	if !KnownCapability(capability) {
 		return CapabilitySelection{}, ErrUnknownCapability
 	}
+	curated := s.catalog.ModelPolicy(capability) != ModelPolicyAdvisory
 	provider = strings.ToLower(strings.TrimSpace(provider))
 	model = strings.TrimSpace(model)
+	if provider == "" && curated {
+		// A curated capability with one selectable provider has a fixed identity: the console
+		// shows it as text and may send it empty (ADMIN-19).
+		provider = s.soleSelectableProvider(capability)
+	}
 	if provider == "" {
 		return CapabilitySelection{}, ErrProviderRequired
 	}
@@ -172,6 +180,11 @@ func (s *Service) SetAIConfig(ctx context.Context, actor string, capability AICa
 	}
 	if key == nil {
 		return CapabilitySelection{}, ErrProviderKeyMissing
+	}
+	if curated {
+		if err := s.requireCuratedModel(ctx, capability, provider, model); err != nil {
+			return CapabilitySelection{}, err
+		}
 	}
 	cfg := StoredCapabilityConfig{
 		Capability: capability,
@@ -197,12 +210,46 @@ func (s *Service) SetAIConfig(ctx context.Context, actor string, capability AICa
 	}, nil
 }
 
+// requireCuratedModel admits a model only from the provider's current listing, by exact id (the
+// adapter already normalizes its ids, AI-18). No model, an empty listing or an absent id is refused;
+// a listing failure passes through as ErrModelListingUnavailable and blocks the save.
+func (s *Service) requireCuratedModel(ctx context.Context, capability AICapability, provider string, model string) error {
+	if model == "" {
+		return ErrModelRequired
+	}
+	listed, err := s.models.ListModels(ctx, capability, provider)
+	if err != nil {
+		return err
+	}
+	for _, candidate := range listed {
+		if candidate.ID == model {
+			return nil
+		}
+	}
+	return ErrModelNotCurated
+}
+
+// soleSelectableProvider is the one provider that supports and implements the capability, or ""
+// when there are none or several.
+func (s *Service) soleSelectableProvider(capability AICapability) string {
+	sole := ""
+	for _, provider := range s.catalog.Slots() {
+		if supports, implemented := s.capabilitySupport(capability, provider); supports && implemented {
+			if sole != "" {
+				return ""
+			}
+			sole = provider
+		}
+	}
+	return sole
+}
+
 // ListProviderModels returns the model ids a provider currently serves for one capability — the
-// advisory feed behind the console's model dropdown. The same eligibility chain as SetAIConfig
-// gates it (known slot → capability support → implemented → stored key), so the console never
-// queries a vendor it could not select; the fetch itself goes through the ModelCatalog port and
-// the stored key never enters this context. SetAIConfig stays advisory-free: nothing here
-// validates a selection against the returned list.
+// feed behind the console's model control: the selectable set under the capability's curated
+// policy, input help under the advisory one. The same eligibility chain as SetAIConfig gates it
+// (known slot → capability support → implemented → stored key), so the console never queries a
+// vendor it could not select; the fetch itself goes through the ModelCatalog port and the stored
+// key never enters this context.
 func (s *Service) ListProviderModels(ctx context.Context, capability AICapability, provider string) ([]ProviderModel, error) {
 	if !KnownCapability(capability) {
 		return nil, ErrUnknownCapability

@@ -366,6 +366,10 @@ func domainError(err error) error {
 		return apperr.Domain(connect.CodeFailedPrecondition, reasonProviderKeyMissing, err, nil)
 	case errors.Is(err, admin.ErrModelListingUnavailable):
 		return apperr.Domain(connect.CodeUnavailable, reasonModelListingUnavailable, err, nil)
+	case errors.Is(err, admin.ErrModelRequired):
+		return apperr.Domain(connect.CodeInvalidArgument, reasonModelRequired, err, nil)
+	case errors.Is(err, admin.ErrModelNotCurated):
+		return apperr.Domain(connect.CodeFailedPrecondition, reasonModelNotCurated, err, nil)
 	case errors.Is(err, admin.ErrUserSearchTooBroad):
 		return apperr.Domain(connect.CodeResourceExhausted, reasonUserSearchTooBroad, err, nil)
 	case errors.Is(err, secretbox.ErrDisabled):

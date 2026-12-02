@@ -748,7 +748,7 @@ export const SetAIConfigResponseSchema: GenMessage<SetAIConfigResponse> = /*@__P
 
 /**
  * One model id a provider currently serves. display_name is optional vendor sugar; id is what
- * SetAIConfigRequest.model takes.
+ * SetAIConfigRequest.model takes — under a curated capability exactly as listed, never a custom id.
  *
  * @generated from message cosimosi.admin.v1.ProviderModel
  */
@@ -1096,6 +1096,10 @@ export const AdminService: GenService<{
   /**
    * Select one capability's provider + model among the keyed, capability-compatible, implemented
    * providers (DB override, applied without redeploy). No key here — keys are set per provider.
+   * Each capability's model policy is declared by its providers: under "curated" the model must
+   * be non-empty and inside the provider's current ListProviderModels listing (an empty listing
+   * admits nothing, a listing failure refuses the save), and an empty provider means the
+   * capability's single selectable provider; under "advisory" any model id is saved.
    *
    * @generated from rpc cosimosi.admin.v1.AdminService.SetAIConfig
    */
@@ -1106,8 +1110,9 @@ export const AdminService: GenService<{
   },
   /**
    * The model ids a keyed provider currently serves for one capability — fetched live from the
-   * vendor (or the adapter's curated set when the vendor has no listing endpoint). Advisory input
-   * help for SetAIConfig, which stays free of model-list validation. The stored key is used
+   * vendor (or the adapter's curated set when the vendor has no listing endpoint). Under the
+   * capability's "curated" policy it is the selectable set SetAIConfig checks a save against,
+   * with no manual-entry fallback; under "advisory" it is input help. The stored key is used
    * server-side only; it never crosses this contract. Side-effect-free.
    *
    * @generated from rpc cosimosi.admin.v1.AdminService.ListProviderModels

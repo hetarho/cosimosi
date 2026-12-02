@@ -112,23 +112,29 @@ type AIEnvConfig interface {
 	EnvConfig(capability AICapability) (provider string, model string, keySet bool)
 }
 
-// ProviderCatalog is the set of provider slots + their per-capability support and adapter-
-// implementation status (bound over the AI registry at the composition root). The console offers
-// key management for every slot, filters each capability's selectable providers by support, and
-// refuses selecting an unimplemented provider — all read from here, so admin imports no registry.
+// ProviderCatalog is the set of provider slots + their per-capability support, adapter-
+// implementation status and model policy (bound over the AI registry at the composition root). The
+// console offers key management for every slot, filters each capability's selectable providers by
+// support, refuses selecting an unimplemented provider, and binds a save to the capability's
+// policy — all read from here, so admin imports no registry and names no vendor.
 type ProviderCatalog interface {
 	Slots() []string
 	SupportsLLM(provider string) bool
 	SupportsEmbedding(provider string) bool
 	ImplementedLLM(provider string) bool
 	ImplementedEmbedding(provider string) bool
+	// ModelPolicy is the policy the capability's providers declared; a capability with no
+	// registration reports curated, so an unknown answer never loosens a save.
+	ModelPolicy(capability AICapability) ModelPolicy
 }
 
-// ModelCatalog lists the model ids a keyed provider currently serves for one capability — the
-// advisory feed behind the console's model dropdown. The composition-root adapter
+// ModelCatalog lists the model ids a keyed provider currently serves for one capability — the feed
+// behind the console's model control. Under the curated policy it is the selectable set a save is
+// checked against; under the advisory policy it is input help. The composition-root adapter
 // resolves the stored key and queries the vendor (or the adapter's curated set); the raw key is
 // used strictly on that side of the port, so it never enters this context. A vendor/lookup
-// failure surfaces as ErrModelListingUnavailable — the console degrades to manual entry.
+// failure surfaces as ErrModelListingUnavailable: a curated save is blocked, an advisory one falls
+// back to manual entry.
 type ModelCatalog interface {
 	ListModels(ctx context.Context, capability AICapability, provider string) ([]ProviderModel, error)
 }

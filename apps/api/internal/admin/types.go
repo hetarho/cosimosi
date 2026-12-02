@@ -16,6 +16,19 @@ func KnownCapability(c AICapability) bool {
 	return c == CapabilityLLM || c == CapabilityEmbedding
 }
 
+// ModelPolicy is how a capability's model listing binds a save, as the AI registry declares it
+// (AI-40). Admin branches on the value only — never on a provider name.
+type ModelPolicy string
+
+const (
+	// ModelPolicyCurated: a save needs a non-empty model inside the current listing; an empty
+	// listing admits nothing and a listing failure blocks the save (ADMIN-19).
+	ModelPolicyCurated ModelPolicy = "curated"
+	// ModelPolicyAdvisory: the listing is input help and any model id is saved; the client build
+	// enforces it.
+	ModelPolicyAdvisory ModelPolicy = "advisory"
+)
+
 // PromotedAdmin is one DB-promoted admin row (admin_users). Seed admins are not stored here.
 type PromotedAdmin struct {
 	UserID    string
