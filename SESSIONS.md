@@ -97,6 +97,7 @@
 - 261201 decided T285: Accept the scoped memory-nebula material finding from the four-memory render, preserving VIS-35 and existing sample budgets.
 - 261201 decided T286: Accept a flare-only optical falloff after observing the real first and second demo launches. VIS-34 timing, radius, pool and handoff remain the contract.
 - 261201 decided review/graphics-modules-261202: Approve T287–T293 against the fixed 81a6bd3c artwork. Repair actual buffer/input ownership, runtime renderer-loss propagation, native scene/layout synchronization and body resource release; unify sky author contracts, bound ribbon capacity and add an optional dual-backend shader smoke test. Preserve ordinary visual frames and document the empty-sky correction.
+- 261202 decided T298: T298 runs on codex/gpt-6.1-terra@high instead of claude/sonnet@high: the last unit there ended it unfinished with no commit or newly checked acceptance (alt: the same route again)
 
 ## log
 - 261201 T297 integrated
