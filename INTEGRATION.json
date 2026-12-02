@@ -48,8 +48,8 @@
       "branch": "gusta-session-start-gfxinit-8f96e628",
       "head": "2862a31c08a4ff4d234baab789752c38d3c8c3cb",
       "land": "main",
-      "status": "working",
-      "at": "2026-12-02T14:15:04.579Z",
+      "status": "ready",
+      "at": "2026-12-02T14:15:10.730Z",
       "agentChecks": [],
       "verificationCommands": [],
       "reason": "session-failures"
