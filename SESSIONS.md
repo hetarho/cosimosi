@@ -102,7 +102,13 @@
 - 261202 decided T298: T298 runs on codex/gpt-6.1-terra@high instead of claude/sonnet@high: the last unit there ended it unfinished with no commit or newly checked acceptance (alt: the same route again)
 - 261202 decided MKT-24 UI-57 UI-64: How should the generated artwork reach the app? Use generated brand artwork for the social cards and native launcher, and redraw the control study as shared vectors for 16~20 px sizing and token ink. Keep the live sky capture for the public backdrop so the first rendered frame follows the same scene.
 
+## unlanded
+| id | tag | branch | commit | at |
+|---|---|---|---|---|
+| T299 | brandgfx | gusta-session-start-brandgfx-32b37498 | 0f9800b0 | 2026-12-02T13:50Z |
+
 ## log
+- 261202 T299 done
 - 261201 T297 integrated
 - 261201 T292 integrated
 - 261201 T295 integrated
@@ -122,4 +128,3 @@
 - 261201 T283 integrated
 - 261201 T281 integrated
 - 261201 T280 integrated
-- 261201 T272 integrated
