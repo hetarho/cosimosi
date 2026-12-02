@@ -1,5 +1,5 @@
 # REPORT 261202-gfxinit
-> mode:autopilot | host:ihaelam-ui-MacBookPro.local | from:2026-12-02T13:37:53.043Z | to:- | push:main
+> mode:autopilot | host:ihaelam-ui-MacBookPro.local | from:2026-12-02T13:37:53.043Z | to:2026-12-02T13:38:35.182Z | push:main
 
 ## done
 - session T298: failed · claude/sonnet@high (d515a9f96e24)
@@ -100,6 +100,8 @@
 - 261103 parked T198: both stacks' production `.env` need `DATABASE_URL=…?default_query_exec_mode=cache_describe` (session pooler 5432, DEPLOY.md §3) — an operator change on the VPS outside the repository
 
 ## checks
+- time: 1m — failed 0m/2, gate 0m, CI 0m, host 1m
 
 ## next
-- continue remaining work
+- loop stopped: session-failures
+- verification: 0 rounds, 0 failed; pending repair: -; code pushed: false
