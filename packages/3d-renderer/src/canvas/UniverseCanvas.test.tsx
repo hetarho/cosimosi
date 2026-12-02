@@ -34,10 +34,16 @@ vi.mock('@react-three/fiber', async () => {
   }
 })
 
+/** What an init can touch on the renderer: the backend it swaps on fallback, and the canvas. */
+interface InitTarget {
+  backend: Record<string, unknown>
+  readonly domElement: HTMLCanvasElement
+}
+
 const disposeSpy = vi.hoisted(() => vi.fn())
 const backend = vi.hoisted(() => ({
   devices: [] as Pick<WebGPURenderer, 'onDeviceLost'>[],
-  init: vi.fn(async () => undefined),
+  init: vi.fn<(renderer: InitTarget) => Promise<undefined>>(async () => undefined),
   loss: vi.fn<WebGPURenderer['onDeviceLost']>(),
 }))
 
@@ -48,13 +54,16 @@ vi.mock('three/webgpu', () => {
     setClearColor = vi.fn()
     onDeviceLost = backend.loss
     initialized = false
+    // A backend acquires nothing until init: Three publishes these handles as it gets them.
+    backend: Record<string, unknown> = { device: null, gl: null, _onContextLost: null }
+    domElement = document.createElement('canvas')
     #init: Promise<void> | null = null
     constructor() {
       backend.devices.push(this)
     }
     // Like Three, init settles once and every later call returns that same promise.
     init() {
-      return (this.#init ??= backend.init().then(() => {
+      return (this.#init ??= backend.init(this).then(() => {
         this.initialized = true
       }))
     }
@@ -242,6 +251,38 @@ describe('UniverseCanvas (web) device lifecycle', () => {
     vi.runAllTimers()
     expect(disposeSpy.mock.contexts).toEqual([healthy])
     expect(caught).toHaveLength(1)
+  })
+
+  it('releases what a rejected initialization acquired before it failed', async () => {
+    const device = { destroy: vi.fn() }
+    const onContextLost = vi.fn()
+    let canvas!: HTMLCanvasElement
+    // Like a browser, losing the context fires the canvas event.
+    const loseContext = vi.fn(() => canvas.dispatchEvent(new Event('webglcontextlost')))
+    backend.init.mockImplementationOnce(async (renderer) => {
+      canvas = renderer.domElement
+      // WebGPU got a device before failing. The WebGL2 fallback hooked context loss and got a
+      // context, then failed as well, leaving itself as the renderer's backend.
+      renderer.backend.device = device
+      canvas.addEventListener('webglcontextlost', onContextLost)
+      renderer.backend = {
+        device: null,
+        _onContextLost: onContextLost,
+        gl: {
+          getExtension: (name: string) => (name === 'WEBGL_lose_context' ? { loseContext } : null),
+        },
+      }
+      throw new Error('Adapter unavailable')
+    })
+    render(scene)
+    await expect(act(async () => {})).rejects.toThrow('Adapter unavailable')
+    expect(device.destroy).toHaveBeenCalledOnce()
+    expect(loseContext).toHaveBeenCalledOnce()
+    expect(onContextLost).not.toHaveBeenCalled()
+    expect(backend.loss).not.toHaveBeenCalled()
+    vi.runAllTimers()
+    expect(device.destroy).toHaveBeenCalledOnce()
+    expect(disposeSpy).not.toHaveBeenCalled()
   })
 
   it.each([
