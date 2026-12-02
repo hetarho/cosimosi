@@ -323,3 +323,13 @@ func TestListModelsFetchesVendorListAndNormalizesErrors(t *testing.T) {
 		t.Fatalf("401 err = %v, want AuthFailedError", err)
 	}
 }
+
+// The provider declares its capability's model policy at registration (AI-40).
+func TestRegistersWithCuratedModelPolicy(t *testing.T) {
+	if !ai.ImplementedLLM(providerName) {
+		t.Fatalf("%q did not register for llm", providerName)
+	}
+	if policy, ok := ai.LLMModelPolicy(); !ok || policy != ai.ModelPolicyCurated {
+		t.Fatalf("llm model policy = %q, %v; want %q", policy, ok, ai.ModelPolicyCurated)
+	}
+}

@@ -43,13 +43,19 @@ func TestFactorySelectsProvidersIndependentlyPerCapability(t *testing.T) {
 	llmStub := &fakeLLMClient{response: []byte(`{"memories":[{"name":"Market","mood":"CALM","source_text":"market","neurons":[{"name":"market","type":"semantic"}]}]}`)}
 	embStub := &fakeEmbeddingClient{}
 	var gotLLMConfig, gotEmbeddingConfig ProviderConfig
-	RegisterLLMProvider("teststub", func(cfg ProviderConfig) (LLMClient, error) {
+	useTestRegistry(t)
+	registerTestLLM(t, "teststub", func(cfg ProviderConfig) (LLMClient, error) {
 		gotLLMConfig = cfg
 		return llmStub, nil
 	})
-	RegisterEmbeddingProvider("teststub", func(cfg ProviderConfig) (EmbeddingClient, error) {
-		gotEmbeddingConfig = cfg
-		return embStub, nil
+	RegisterEmbedding(EmbeddingRegistration{
+		Name: "teststub",
+		Client: func(cfg ProviderConfig) (EmbeddingClient, error) {
+			gotEmbeddingConfig = cfg
+			return embStub, nil
+		},
+		Lister: stubLister,
+		Policy: ModelPolicyAdvisory,
 	})
 
 	t.Run("both keys absent select the mock per capability", func(t *testing.T) {
@@ -108,9 +114,10 @@ func TestFactorySelectsProvidersIndependentlyPerCapability(t *testing.T) {
 	})
 
 	t.Run("recognized but unimplemented slot is a startup error", func(t *testing.T) {
+		// LLM keeps no dormant slot (AI-40): a former one is simply unknown.
 		_, err := NewAdapters(FactoryOptions{LLM: CapabilityConfig{Provider: "openai", APIKey: "key"}})
-		if !errors.Is(err, ErrProviderNotImplemented) {
-			t.Fatalf("error = %v, want ErrProviderNotImplemented", err)
+		if !errors.Is(err, ErrUnknownProvider) {
+			t.Fatalf("error = %v, want ErrUnknownProvider", err)
 		}
 		_, err = NewAdapters(FactoryOptions{Embedding: CapabilityConfig{Provider: "gemini", APIKey: "key"}})
 		if !errors.Is(err, ErrProviderNotImplemented) {

@@ -140,3 +140,13 @@ func TestAllowlistMatchesApprovedEvaluation(t *testing.T) {
 		t.Fatalf("approved in EVALUATION.md %v, allowlisted %v", recorded, allowlisted)
 	}
 }
+
+// The provider declares its capability's model policy at registration (AI-40).
+func TestRegistersWithCuratedModelPolicy(t *testing.T) {
+	if !ai.ImplementedLLM(providerName) {
+		t.Fatalf("%q did not register for llm", providerName)
+	}
+	if policy, ok := ai.LLMModelPolicy(); !ok || policy != ai.ModelPolicyCurated {
+		t.Fatalf("llm model policy = %q, %v; want %q", policy, ok, ai.ModelPolicyCurated)
+	}
+}

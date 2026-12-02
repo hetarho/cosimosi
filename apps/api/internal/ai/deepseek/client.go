@@ -34,8 +34,12 @@ const (
 )
 
 func init() {
-	ai.RegisterLLMProvider(providerName, New)
-	ai.RegisterLLMModelLister(providerName, ListModels)
+	ai.RegisterLLM(ai.LLMRegistration{
+		Name:   providerName,
+		Client: New,
+		Lister: ListModels,
+		Policy: ai.ModelPolicyCurated,
+	})
 }
 
 // Client realizes ai.LLMClient over DeepSeek's OpenAI-compatible Chat

@@ -131,9 +131,8 @@ func TestEffectiveUnusableKeyRowIsHardError(t *testing.T) {
 // key rotation changes the fingerprint and rebuilds. "testllm" registers a stub client so
 // the keyed builds run without a vendor subpackage import.
 func TestCurrentCachesOnStableConfigAndRebuildsOnChange(t *testing.T) {
-	RegisterLLMProvider("testllm", func(ProviderConfig) (LLMClient, error) {
-		return stubLLMClient{}, nil
-	})
+	useTestRegistry(t)
+	registerTestLLM(t, "testllm", stubLLM)
 	reader := fakeConfigReader{
 		selections: map[string]fakeSelection{"llm": {provider: "testllm", model: "m1"}},
 		keys:       map[string][]byte{"testllm": []byte("key-1")},

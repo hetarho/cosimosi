@@ -13,6 +13,10 @@ import "github.com/cosimosi/api/internal/ai"
 const providerName = "openrouter"
 
 func init() {
-	ai.RegisterLLMProvider(providerName, New)
-	ai.RegisterLLMModelLister(providerName, ListModels)
+	ai.RegisterLLM(ai.LLMRegistration{
+		Name:   providerName,
+		Client: New,
+		Lister: ListModels,
+		Policy: ai.ModelPolicyCurated,
+	})
 }
