@@ -5,7 +5,7 @@
 | tag | host | mode | since | at | doing | branch | commit | session |
 |---|---|---|---|---|---|---|---|---|
 | gfxinit | ihaelam-ui-MacBookPro | autopilot | 2026-12-02T13:39Z | 2026-12-02T14:18Z | - | gusta-session-start-gfxinit-8f96e628 | b779c49f60d2 | dc259da8317d421d3b62bbfd |
-| orgw | ihaelam-ui-MacBookPro | pair | 2026-12-02T13:53Z | 2026-12-02T14:08Z | T305 | gusta-session-start-orgw-044db7e1 | 9fb3fbf4bd68 | 842cf24a5e4d7a49b50cf1a2 |
+| orgw | ihaelam-ui-MacBookPro | pair | 2026-12-02T13:53Z | 2026-12-02T14:19Z | - | gusta-session-start-orgw-044db7e1 | 9fb3fbf4 | 842cf24a5e4d7a49b50cf1a2 |
 
 ## inbox
 - 261109 decided T250 T251 T252 T253 T254 T255 T256 T257 T258 T259 T260 T261 T262 T263 T264 T265 T266 T267: local13 six-hour run integrated 18 independently reviewed tasks for landing, demo and post-signup tour UX; final pnpm check passes 4a1789fd in 190s; 26 owner options parked in review/landing-tutorial-ux-261109 with a decision page linked from reports/261109-local13
@@ -116,8 +116,10 @@
 | T303 | orgw | gusta-session-start-orgw-044db7e1 | 47377dd6 | 2026-12-02T14:04Z |
 | T304 | orgw | gusta-session-start-orgw-044db7e1 | 1993a7af | 2026-12-02T14:08Z |
 | T298 | gfxinit | gusta-session-start-gfxinit-8f96e628 | e6d2f8589540 | 2026-12-02T14:14Z |
+| T305 | orgw | gusta-session-start-orgw-044db7e1 | 9fb3fbf4 | 2026-12-02T14:19Z |
 
 ## log
+- 261202 T305 done
 - 261202 T298 done
 - 261202 T304 done
 - 261202 T303 done
@@ -137,4 +139,3 @@
 - 261201 T290 integrated
 - 261201 gusta-create-task graphics-module follow-up and ARCH log typography
 - 261201 T289 integrated
-- 261201 T288 integrated
