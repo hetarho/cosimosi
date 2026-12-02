@@ -36,6 +36,22 @@
       "agentChecks": [],
       "verificationCommands": [],
       "landed": "644c3bd06f8aa8ead4e16a73706239dd904ad417"
+    },
+    "dc259da8317d421d3b62bbfd": {
+      "id": "dc259da8317d421d3b62bbfd",
+      "owner": "4be268eb-e756-4aa7-84ea-4c0b12b8dff7",
+      "tag": "gfxinit",
+      "kind": "start",
+      "publication": "merge",
+      "host": "ihaelam-ui-MacBookPro",
+      "device": "ihaelam-ui-MacBookPro",
+      "branch": "gusta-session-start-gfxinit-8f96e628",
+      "head": "fc1a9a159d2e8b0bbd4be66018820d3fae45bd20",
+      "land": "main",
+      "status": "working",
+      "at": "2026-12-02T13:37:19.462Z",
+      "agentChecks": [],
+      "verificationCommands": []
     }
   },
   "gate": null,
