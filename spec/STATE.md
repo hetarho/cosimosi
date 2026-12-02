@@ -51,7 +51,7 @@
 ## review
 | id | st |
 | ------------------------------------- | ---------------- |
-| about-design-261202 | open@261202 |
+| about-design-261202 | converted@261202 |
 | graphics-modules-261202 | converted@261202 |
 | universe-art-261202 | converted@261202 |
 | landing-tutorial-ux-261109 | converted@261109 |
