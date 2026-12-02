@@ -1,5 +1,5 @@
 # ADMIN admin console
-> r3 | the operator console: who is an admin, what an admin may read and change (accounts, Twinkle grants, AI provider config, operational health), and how every change is audited
+> r4 | the operator console: who is an admin, what an admin may read and change (accounts, Twinkle grants, AI provider config, operational health), and how every change is audited
 
 ## decisions
 - ADMIN-1 [o] the admin console is a web-only operator surface at `/admin`; the web↔mobile parity rule is waived for it →=ARCH
@@ -50,8 +50,8 @@
 - ADMIN-11 [o] AI provider API keys are managed once per provider and are write-only across the RPC boundary: reads return `key_set` and a masked hint, never plaintext
   - `SetProviderKey` encrypts at rest with `platform/secretbox` (AES-GCM keyed by the server-only `LLM_KEY_ENCRYPTION_KEY`); `ClearProviderKey` removes the row; an unknown slot ⇒ `ADMIN_UNKNOWN_PROVIDER`
   - key env unset ⇒ the fail-closed `Disabled` cipher refuses key writes (`ADMIN_SECRETBOX_DISABLED`, FailedPrecondition) while the rest of the console runs
-  - provider slots, capability support and adapter implementation come from the AI registry through the `ProviderCatalog` port →=AI-11
-  - LLM: one `openrouter` key serves every curated model; no per-vendor LLM key and no BYOK fan-out →=AI-11
+  - provider slots, capability support, adapter implementation and each capability's model policy come from the AI registry through the `ProviderCatalog` port →=AI-11 →=AI-40
+  - LLM: one `openrouter` key serves every curated model; no per-vendor LLM key and no BYOK fan-out →=AI-11; the direct transition keys serve only until the cutover →=AI-41
   - dormant legacy provider-key rows stay until an operator removes them; nothing deletes them automatically →=AI-24
 - ADMIN-12 [o] each capability (`llm`, `embedding`) selects one provider and model via `SetAIConfig`, only among providers that support it, have an adapter and hold a stored key →!ADMIN-11
   - refusals: `ADMIN_UNKNOWN_CAPABILITY`, `ADMIN_UNKNOWN_PROVIDER`, `ADMIN_PROVIDER_CAPABILITY_MISMATCH` (InvalidArgument); `ADMIN_PROVIDER_NOT_IMPLEMENTED`, `ADMIN_PROVIDER_KEY_MISSING` (FailedPrecondition)
@@ -61,23 +61,24 @@
   - embedding: a listing failure ⇒ `ADMIN_MODEL_LISTING_UNAVAILABLE` (Unavailable) and manual entry; the control preselects the saved id, keeps an unlisted id selectable (marked unlisted) and offers manual entry
   - LLM selection is fixed-provider and curated-only →!ADMIN-19
   - a provider endpoint is adapter-owned code, never an env, DB or console setting →=AI-16
-- ADMIN-19 [o] the LLM row is fixed-provider and curated-only: the provider is always `openrouter`, and a model is saved only from the current curated intersection →=AI-18 ← an unreviewed model must never reach a production call
-  - `SetAIConfig(llm)` normalizes the provider to `openrouter`, requires its stored key and a non-empty model, fetches the current intersection and refuses a model outside it →=ERR-12
+- ADMIN-19 [o] the LLM row is curated-only, and fixed-provider when exactly one LLM provider is registered (`openrouter` after the cutover →=AI-41): a model is saved only from the current curated listing →=AI-18 ← an unreviewed model must never reach a production call
+  - `SetAIConfig(llm)` normalizes an empty provider to the single registered LLM provider (while the transition set is registered the provider is named), requires its stored key and a non-empty model, fetches the current listing and refuses a model outside it →=ERR-12
+  - the curated rule comes from the registry's declared policy, so `internal/admin` and the web console name no vendor →=AI-40
   | `SetAIConfig(llm)` refusal | reason |
   |---|---|
   | empty model | `ADMIN_MODEL_REQUIRED` |
   | model outside the current intersection, an empty intersection included | `ADMIN_MODEL_NOT_CURATED` |
   | listing or auth failure | `ADMIN_MODEL_LISTING_UNAVAILABLE` |
   - a refused new save keeps the current selection visible as current state, and it cannot be re-saved outside the intersection
-  - console: the server-reported `openrouter` identity shows as fixed text; the model control offers only the returned list, with no default, unlisted, custom-ID or listing-failure manual path, and saving stays disabled until a listed model is chosen
+  - console: with one selectable LLM provider the server-reported identity shows as fixed text, with more a choice among them; the model control offers only the returned list, with no default, unlisted, custom-ID or listing-failure manual path, and saving stays disabled until a listed model is chosen
   - no model id is copied into TS or i18n; the allowlist is adapter code →=AI-18
   - no RPC, field, table, query or migration changes; the existing rows hold `openrouter` and a `vendor/model` →~AI-24
   - LLM and embedding policies never leak into each other: embedding keeps the advisory flow →~ADMIN-12
-  - a stored non-`openrouter` LLM selection is never reinterpreted with its old key →=AI-23
+  - a stored LLM selection naming a provider not registered for LLM is never reinterpreted with its old key →=AI-23
 - ADMIN-13 [o] every process that resolves runtime AI config (`cmd/api`, `cmd/worker`) carries the same `LLM_KEY_ENCRYPTION_KEY` the console encrypts with; a missing or different value makes every keyed DB selection fail, never fall back to mock ← key drift is an ops misconfiguration to surface, not to mask
   - a console write applies without redeploy: both processes resolve the same tables per call and rebuild on a fingerprint change, a key rotation included, logging each rebuild's mode; resolution order and rebuild →=AI-14 →=AI-15
   - a selection whose key row is absent (cleared or never set) degrades to env → mock, so a clear-then-reselect order never hard-fails the pipeline; an existing but unusable key row is a hard error →=AI-14
-  - a stored non-`openrouter` LLM selection never falls through: it stops both processes before they serve work, checked before key lookup →=AI-23
+  - a stored LLM selection naming a provider not registered for LLM never falls through: it stops both processes before they serve work, checked before key lookup →=AI-23
   - the swap sits below the metering seam: caps, caching and the error taxonomy are unchanged →~AI-25
 - ADMIN-14 [o] two read-only operational boards: `GetAIUsage` and `GetJobHealth`
   - `GetAIUsage`: today's per-capability calls against `ai.daily_call_cap`, plus `ai.per_call_token_cap`, for the UTC day it names; the meter is in-process, so the response flags `process_local` and covers only the serving API process →=AI
@@ -109,6 +110,7 @@
 - DB-backed admin and Twinkle integration tests run only with a local database (`COSIMOSI_TEST_DATABASE_URL` or `DATABASE_URL`); CI has no Postgres, so a green CI never proves the admin transaction paths
 
 ## chg
+- r4 261202 ADMIN-19✎ provider always `openrouter`→fixed when one LLM provider is registered, a choice in the transition, curated rule from the registry policy, no vendor name in admin or web · ADMIN-11✎ +model policy via `ProviderCatalog`, +transition keys · ADMIN-13✎ non-`openrouter`→not registered for LLM
 - r3 261103 ADMIN-19✎ one unnamed typed refusal→empty model `ADMIN_MODEL_REQUIRED`, outside the intersection (empty included) `ADMIN_MODEL_NOT_CURATED`, listing or auth failure `ADMIN_MODEL_LISTING_UNAVAILABLE`
 - r2 261102 ADMIN-12✎ advisory model list + manual entry for both capabilities→embedding only · ADMIN-19+ LLM fixed `openrouter`, curated-only save, outage blocks a new save · ADMIN-11✎ any LLM provider key→one `openrouter` key, legacy rows kept · ADMIN-13✎ legacy LLM selection falls through→fails closed
 - r1 261102 initial
