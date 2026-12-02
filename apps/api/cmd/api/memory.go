@@ -30,6 +30,10 @@ func domainServiceOptions(ctx context.Context, logger *log.Logger) ([]platform.H
 	cfg, err := platformdb.ConfigFromEnv()
 	if errors.Is(err, platformdb.ErrDatabaseURLRequired) {
 		logger.Print("DATABASE_URL is not set; memory and twinkle services are not registered")
+		// Without a database only the env selection can be legacy; refuse it before serving.
+		if err := wiring.PreflightAI(ctx, nil); err != nil {
+			return nil, noop, err
+		}
 		return nil, noop, nil
 	}
 	if err != nil {
@@ -38,6 +42,11 @@ func domainServiceOptions(ctx context.Context, logger *log.Logger) ([]platform.H
 	cfg.MaxConns, cfg.MaxConnLifetimeJitter = apiDBMaxConns, dbConnLifetimeJitter
 	pool, err := platformdb.Open(ctx, cfg)
 	if err != nil {
+		return nil, noop, err
+	}
+	// A legacy LLM selection stops the API before it listens or starts the dev worker (AI-23).
+	if err := wiring.PreflightAI(ctx, adminpg.NewStore(pool.PgxPool())); err != nil {
+		pool.Close()
 		return nil, noop, err
 	}
 	options, err := composeDomain(logger, pool)

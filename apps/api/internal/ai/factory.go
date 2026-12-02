@@ -10,9 +10,9 @@ import (
 	"github.com/cosimosi/api/internal/memory"
 )
 
-// Per-capability runtime selection env. Provider identity is an ops choice,
-// not a tuning value — it never enters spec/values.yaml. The two capabilities are
-// selected independently (e.g. Anthropic for LLM, Voyage for embeddings).
+// Per-capability runtime selection env. Provider identity is runtime identity, not a tuning value —
+// it never enters spec/values.yaml. The two capabilities are selected independently. With exactly
+// one registered LLM provider EnvLLMProvider is not read: the identity is implied (llmEnvConfig).
 const (
 	EnvLLMProvider = "COSIMOSI_LLM_PROVIDER"
 	EnvLLMAPIKey   = "COSIMOSI_LLM_API_KEY"
@@ -79,11 +79,7 @@ func (c HTTPClients) ForEmbedding(provider string) *http.Client {
 
 func NewAdaptersFromEnv(opts FactoryOptions) (Adapters, error) {
 	if opts.LLM == (CapabilityConfig{}) {
-		opts.LLM = CapabilityConfig{
-			Provider: strings.TrimSpace(os.Getenv(EnvLLMProvider)),
-			APIKey:   strings.TrimSpace(os.Getenv(EnvLLMAPIKey)),
-			Model:    strings.TrimSpace(os.Getenv(EnvLLMModel)),
-		}
+		opts.LLM = llmEnvConfig(os.Getenv, LLMProviders())
 	}
 	if opts.Embedding == (CapabilityConfig{}) {
 		opts.Embedding = CapabilityConfig{

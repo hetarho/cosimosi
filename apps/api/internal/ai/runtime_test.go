@@ -205,3 +205,163 @@ func TestEffectiveKeyedSelectionResolvesDBConfig(t *testing.T) {
 		t.Fatalf("fingerprint = %q, want db fingerprint %q", fp, wantFP)
 	}
 }
+
+// recordingReader is a read-only ConfigReader that records every call, so a test can prove the
+// preflight read the stored selection and nothing else (no key row, no write: AI-23, AI-24).
+type recordingReader struct {
+	fakeConfigReader
+	calls []string
+}
+
+func (r *recordingReader) ReadCapabilityConfig(ctx context.Context, capability string) (string, string, bool, error) {
+	r.calls = append(r.calls, "ReadCapabilityConfig:"+capability)
+	return r.fakeConfigReader.ReadCapabilityConfig(ctx, capability)
+}
+
+func (r *recordingReader) ReadProviderKey(ctx context.Context, provider string) ([]byte, bool, error) {
+	r.calls = append(r.calls, "ReadProviderKey:"+provider)
+	return r.fakeConfigReader.ReadProviderKey(ctx, provider)
+}
+
+func envOf(values map[string]string) func(string) string {
+	return func(name string) string { return values[name] }
+}
+
+var (
+	fixedSet      = []string{"openrouter"}
+	transitionSet = []string{"anthropic", "deepseek", "openrouter"}
+)
+
+func TestPreflightRefusesSelectionsTheRegistryNoLongerServes(t *testing.T) {
+	for name, tc := range map[string]struct {
+		registered []string
+		stored     string
+		env        map[string]string
+		wantErr    bool
+		mentions   []string
+	}{
+		"fixed: nothing stored, no env":      {registered: fixedSet},
+		"fixed: stored registered provider":  {registered: fixedSet, stored: "OpenRouter"},
+		"fixed: stored legacy provider":      {registered: fixedSet, stored: "deepseek", wantErr: true, mentions: []string{`"deepseek"`, `select provider "openrouter"`, "vendor/model"}},
+		"fixed: env provider still set":      {registered: fixedSet, env: map[string]string{EnvLLMProvider: "openrouter"}, wantErr: true, mentions: []string{EnvLLMProvider, "no longer read"}},
+		"fixed: key and model only":          {registered: fixedSet, env: map[string]string{EnvLLMAPIKey: "k", EnvLLMModel: "vendor/model"}},
+		"transition: stored direct provider": {registered: transitionSet, stored: "deepseek"},
+		"transition: stored dropped slot":    {registered: transitionSet, stored: "kimi", wantErr: true, mentions: []string{`"kimi"`, "[anthropic deepseek openrouter]"}},
+		"transition: env inside the set":     {registered: transitionSet, env: map[string]string{EnvLLMProvider: " Anthropic "}},
+		"transition: env outside the set":    {registered: transitionSet, env: map[string]string{EnvLLMProvider: "openai"}, wantErr: true, mentions: []string{`"openai"`}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			reader := &recordingReader{fakeConfigReader: fakeConfigReader{
+				selections: map[string]fakeSelection{},
+				keys:       map[string][]byte{"deepseek": []byte("old-key"), "kimi": []byte("old-key")},
+			}}
+			if tc.stored != "" {
+				reader.selections["llm"] = fakeSelection{provider: tc.stored, model: "some-model"}
+			}
+			err := preflightLLM(context.Background(), reader, envOf(tc.env), tc.registered)
+			if (err != nil) != tc.wantErr {
+				t.Fatalf("err = %v, wantErr %v", err, tc.wantErr)
+			}
+			if tc.wantErr && !errors.Is(err, ErrLegacyLLMSelection) {
+				t.Fatalf("err = %v, want ErrLegacyLLMSelection", err)
+			}
+			for _, want := range tc.mentions {
+				if !strings.Contains(err.Error(), want) {
+					t.Fatalf("err = %q, want it to mention %q", err, want)
+				}
+			}
+			if len(reader.calls) != 1 || reader.calls[0] != "ReadCapabilityConfig:llm" {
+				t.Fatalf("preflight calls = %v, want only the stored LLM selection read", reader.calls)
+			}
+		})
+	}
+}
+
+func TestPreflightWithoutADatabaseChecksTheEnvOnly(t *testing.T) {
+	if err := preflightLLM(context.Background(), nil, envOf(nil), fixedSet); err != nil {
+		t.Fatalf("no reader, no env: %v", err)
+	}
+	err := preflightLLM(context.Background(), nil, envOf(map[string]string{EnvLLMProvider: "deepseek"}), fixedSet)
+	if !errors.Is(err, ErrLegacyLLMSelection) {
+		t.Fatalf("no reader, legacy env = %v, want ErrLegacyLLMSelection", err)
+	}
+}
+
+func TestPreflightSurfacesAStoredSelectionReadFailure(t *testing.T) {
+	broken := errors.New("db down")
+	err := preflightLLM(context.Background(), failingReader{err: broken}, envOf(nil), fixedSet)
+	if !errors.Is(err, broken) {
+		t.Fatalf("err = %v, want the read failure", err)
+	}
+}
+
+type failingReader struct{ err error }
+
+func (f failingReader) ReadCapabilityConfig(context.Context, string) (string, string, bool, error) {
+	return "", "", false, f.err
+}
+
+func (f failingReader) ReadProviderKey(context.Context, string) ([]byte, bool, error) {
+	return nil, false, f.err
+}
+
+// With one registered LLM provider the env names no provider: a key resolves to the implied one,
+// no key stays the keyless mock, and a stray COSIMOSI_LLM_PROVIDER is ignored (the preflight refuses
+// it). The transition set reads the env provider as before (AI-14, AI-41).
+func TestLLMEnvConfigImpliesTheSoleRegisteredProvider(t *testing.T) {
+	keyed := map[string]string{EnvLLMProvider: "deepseek", EnvLLMAPIKey: " k ", EnvLLMModel: " vendor/model "}
+	if got, want := llmEnvConfig(envOf(keyed), fixedSet), (CapabilityConfig{Provider: "openrouter", APIKey: "k", Model: "vendor/model"}); got != want {
+		t.Fatalf("fixed keyed = %+v, want %+v", got, want)
+	}
+	if got := llmEnvConfig(envOf(map[string]string{EnvLLMModel: "vendor/model"}), fixedSet); got.Provider != "" {
+		t.Fatalf("fixed keyless = %+v, want no provider so the mock serves", got)
+	}
+	if got, want := llmEnvConfig(envOf(keyed), transitionSet), (CapabilityConfig{Provider: "deepseek", APIKey: "k", Model: "vendor/model"}); got != want {
+		t.Fatalf("transition = %+v, want %+v", got, want)
+	}
+}
+
+// Through the resolving adapters, a fixed-identity env key builds the implied provider, a key
+// rotation rebuilds, and clearing the stored key degrades the DB selection to env → mock.
+func TestFixedIdentityResolvesEnvRotatesAndDegradesToMock(t *testing.T) {
+	useTestRegistry(t)
+	registerTestLLM(t, "testllm", stubLLM)
+	t.Setenv(EnvLLMProvider, "")
+	t.Setenv(EnvLLMAPIKey, "")
+	t.Setenv(EnvLLMModel, "")
+	t.Setenv(EnvEmbeddingProvider, "")
+	t.Setenv(EnvEmbeddingAPIKey, "")
+
+	reader := fakeConfigReader{
+		selections: map[string]fakeSelection{"llm": {provider: "testllm", model: "m1"}},
+		keys:       map[string][]byte{"testllm": []byte("key-1")},
+	}
+	resolving := &ResolvingAdapters{source: NewRuntimeConfigSource(reader, plainDecrypter{}), meter: NewMeter()}
+	ctx := context.Background()
+	built, err := resolving.current(ctx)
+	if err != nil || built.Mode != "llm=testllm embedding=mock" {
+		t.Fatalf("stored selection = %q, %v", built.Mode, err)
+	}
+	firstFP := resolving.fp
+
+	reader.keys["testllm"] = []byte("key-2")
+	if _, err := resolving.current(ctx); err != nil || resolving.fp == firstFP {
+		t.Fatalf("key rotation did not rebuild (err %v)", err)
+	}
+
+	delete(reader.keys, "testllm")
+	built, err = resolving.current(ctx)
+	if err != nil || built.Mode != "llm=mock embedding=mock" {
+		t.Fatalf("cleared key = %q, %v; want the keyless mock", built.Mode, err)
+	}
+
+	t.Setenv(EnvLLMAPIKey, "env-key")
+	envSource := NewRuntimeConfigSource(fakeConfigReader{}, plainDecrypter{})
+	if envSource.llmEnv.Provider != "testllm" || envSource.llmEnv.APIKey != "env-key" {
+		t.Fatalf("env snapshot = %+v, want the implied provider", envSource.llmEnv)
+	}
+	adapters, err := NewAdaptersFromEnv(FactoryOptions{})
+	if err != nil || adapters.Mode != "llm=testllm embedding=mock" {
+		t.Fatalf("NewAdaptersFromEnv = %q, %v; want the implied provider", adapters.Mode, err)
+	}
+}
