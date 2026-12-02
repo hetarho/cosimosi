@@ -62,15 +62,22 @@ export function CuratedCapabilityRow({
     enabled: provider !== '',
     retry: false,
   })
-  const listedModels = modelsQuery.data?.models ?? []
+  // Only a listing that is current right now counts: after a failed refetch the query keeps its last
+  // data, which must neither stay selectable nor keep save enabled.
+  const listedModels = modelsQuery.isSuccess ? modelsQuery.data.models : []
   const listingFailed = provider !== '' && modelsQuery.isError
   const listingEmpty = modelsQuery.isSuccess && listedModels.length === 0
   // Only a model the current listing holds can be chosen or saved.
   const chosen = listedModels.some((entry) => entry.id === model) ? model : ''
 
+  // A selection saved before the curated policy may carry no model (the adapter default); it is
+  // still the current state.
   const current =
-    selection && selection.model !== ''
-      ? m.admin_model_current({ provider: selection.provider, model: selection.model })
+    selection && selection.provider !== ''
+      ? m.admin_model_current({
+          provider: selection.provider,
+          model: selection.model !== '' ? selection.model : m.admin_model_default_option(),
+        })
       : undefined
   const note = listingFailed
     ? m.admin_model_curated_list_failed()

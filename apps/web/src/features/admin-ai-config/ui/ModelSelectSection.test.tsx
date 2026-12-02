@@ -111,6 +111,41 @@ describe('ModelSelectSection — curated LLM row', () => {
     ).toBe(true)
   })
 
+  it('disables save when a refetch fails after a model was picked', async () => {
+    let failing = false
+    const queryClient = renderSection({
+      listProviderModels: (capability) => {
+        if (capability === LLM && failing) throw new ConnectError('down', Code.Unavailable)
+        return undefined
+      },
+    })
+    const user = userEvent.setup()
+
+    const row = await llmRow()
+    const model = await within(row).findByRole('combobox', { name: m.admin_ai_model() })
+    await waitFor(() => expect(optionValues(model)).toContain('vendor/a'))
+    await user.selectOptions(model, 'vendor/a')
+    const save = within(row).getByRole('button', { name: m.admin_ai_save() })
+    expect(save.hasAttribute('disabled')).toBe(false)
+
+    failing = true
+    await queryClient.refetchQueries()
+    expect(await within(row).findByText(m.admin_model_curated_list_failed())).toBeTruthy()
+    expect(optionValues(model)).toEqual([''])
+    expect(save.hasAttribute('disabled')).toBe(true)
+  })
+
+  it('shows a selection saved without a model as the provider default', async () => {
+    renderSection({ selections: [selection(LLM, 'gateway', '')] })
+
+    const row = await llmRow()
+    expect(
+      await within(row).findByText(
+        m.admin_model_current({ provider: 'gateway', model: m.admin_model_default_option() }),
+      ),
+    ).toBeTruthy()
+  })
+
   it('refetches the listing and shows its copy when the server says the model left the curated set', async () => {
     const showError = vi.fn()
     let listings = 0
@@ -242,6 +277,7 @@ function renderSection(handlers: Handlers = {}, showError = vi.fn()) {
       </TransportProvider>
     </ErrorToastContext.Provider>,
   )
+  return queryClient
 }
 
 function providerKey(provider: string, serves: { llm?: boolean; embedding?: boolean }) {
