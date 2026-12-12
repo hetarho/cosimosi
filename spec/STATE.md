@@ -92,7 +92,6 @@
 | id | title | ssot | dep | st |
 | ---- | ---------------------------------------------------- | -------- | ------------------- | --------------------- |
 | T222 | LLM calls go through one OpenRouter adapter behind an evidence gate | AI ADMIN | T306 T307 | blocked@261103 |
-| T329 | Replay the awakening preview without retaining diagnostic claims | ARCH | T326 T319 | todo |
 | T331 | Honor reduced motion in the web nebula preview | ARCH | T326 | todo |
 | T335 | Apply the existing adaptive pixel ratio to the public demo | ARCH | - | todo |
 | T336 | Prevent orbit drags from opening a star on release | ARCH | T322 | todo |
@@ -103,7 +102,7 @@
 | local8h | 2 | 43 | 43 | 0 | 0 | 0 | 0 | 2026-11-08T22:06:48.859Z | [history](work/local8h.json) |
 | skyart | 2 | 29 | 29 | 0 | 0 | 0 | 0 | 2026-12-02T12:34:26.509Z | [history](work/skyart.json) |
 | aboutux | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 2026-12-02T14:45:41.856Z | [history](work/aboutux.json) |
-| deepgl | 2 | 26 | 23 | 3 | 2 | 0 | 0 | 2026-12-12T09:26:42.142Z | [history](work/deepgl.json) |
+| deepgl | 2 | 27 | 24 | 3 | 2 | 0 | 0 | 2026-12-12T09:38:03.936Z | [history](work/deepgl.json) |
 
 ## next
 - gusta-implement-task T336

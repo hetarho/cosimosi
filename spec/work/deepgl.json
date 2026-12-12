@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "snapshotAt": "2026-12-12T09:26:42.142Z",
-  "sourceCommit": "b120059f32d57b8680a5adebfb460d246b19bd7c",
+  "snapshotAt": "2026-12-12T09:38:03.936Z",
+  "sourceCommit": "4b7ca627630cbb83ae3ef997345d5d2a8176c540",
   "group": {
     "id": "deepgl",
     "branch": "gusta-session-self-improve-deepgl-afaf1e42",
@@ -40,12 +40,13 @@
       "T332",
       "T333",
       "T334",
-      "T335"
+      "T335",
+      "T336"
     ]
   },
   "summary": {
-    "total": 26,
-    "completed": 23,
+    "total": 27,
+    "completed": 24,
     "remaining": 3,
     "running": 2,
     "review": 0,
@@ -53,15 +54,6 @@
     "unassigned": 1
   },
   "tasks": [
-    {
-      "id": "T329",
-      "title": "Replay the awakening preview without retaining diagnostic claims",
-      "dep": [
-        "T326",
-        "T319"
-      ],
-      "status": "doing"
-    },
     {
       "id": "T331",
       "title": "Honor reduced motion in the web nebula preview",
@@ -74,6 +66,14 @@
       "id": "T335",
       "title": "Apply the existing adaptive pixel ratio to the public demo",
       "dep": [],
+      "status": "verifying"
+    },
+    {
+      "id": "T336",
+      "title": "Prevent orbit drags from opening a star on release",
+      "dep": [
+        "T322"
+      ],
       "status": "doing"
     }
   ],
@@ -1428,6 +1428,8 @@
       "submittedBase": "2c00a626e4383c16eef62653013e72443c3921c7",
       "submissionId": "ac97df17-ff7c-4de4-bf5e-b21b84cc6530",
       "submittedAt": "2026-12-12T09:25:41.793Z",
+      "integratedCommit": "2e28e4fb735c4ca5e64e2fa3662227aece88d603",
+      "integratedAt": "2026-12-12T09:26:57.571Z",
       "risk": null,
       "review": {
         "id": "28a00252-3f8e-4a4d-a499-48763a453d0f",
@@ -1461,6 +1463,13 @@
           "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
           "startedAt": "2026-12-12T09:24:09.482Z",
           "finishedAt": "2026-12-12T09:25:41.595Z"
+        }
+      ],
+      "integrationVerification": [
+        {
+          "command": "pnpm typecheck:3d-renderer",
+          "startedAt": "2026-12-12T09:26:53.792Z",
+          "finishedAt": "2026-12-12T09:26:57.094Z"
         }
       ]
     },
@@ -1606,7 +1615,7 @@
       "contributors": [
         "codex-sky1"
       ],
-      "status": "doing",
+      "status": "verifying",
       "reason": null,
       "createdAt": "2026-12-12T09:24:53.242Z",
       "startCommit": "2c00a626e4383c16eef62653013e72443c3921c7"
@@ -1623,9 +1632,65 @@
       "contributors": [
         "codex-lit1"
       ],
-      "status": "doing",
+      "status": "integrated",
+      "reason": null,
       "createdAt": "2026-12-12T09:25:53.302Z",
-      "startCommit": "2c00a626e4383c16eef62653013e72443c3921c7"
+      "startCommit": "2c00a626e4383c16eef62653013e72443c3921c7",
+      "verifiedCommit": "e9e2cdd43abebe518910b4c0f63afdb341e20cf2",
+      "submittedBase": "4b7ca627630cbb83ae3ef997345d5d2a8176c540",
+      "submissionId": "b6d43b0b-5caa-4e14-8f21-8af8867d7ec2",
+      "submittedAt": "2026-12-12T09:37:20.906Z",
+      "risk": null,
+      "review": {
+        "id": "95b5b518-947c-4c2e-8ecb-6c7d7905ecb4",
+        "owner": "codex-rvw1",
+        "status": "approved",
+        "verdict": "approved",
+        "summary": "T329 approved. The measured candidate differs from this submission only in the task result. Reviewed per-mount ownership and synchronous real-store selection/claim order, nested unrelated launch, reset and reuse, StrictMode remount, and motion propagation on both surfaces. Live design replay confirms normal first replay after return and no reduced-motion flare. This restores specimen behavior under UI-15. No P1/P2.",
+        "findings": [],
+        "commit": "e9e2cdd43abebe518910b4c0f63afdb341e20cf2",
+        "baseCommit": "4b7ca627630cbb83ae3ef997345d5d2a8176c540",
+        "submissionId": "b6d43b0b-5caa-4e14-8f21-8af8867d7ec2",
+        "createdAt": "2026-12-12T09:37:22.746Z",
+        "finishedAt": "2026-12-12T09:37:55.354Z"
+      },
+      "steps": [
+        {
+          "taskId": "T329",
+          "commit": "e9e2cdd43abebe518910b4c0f63afdb341e20cf2",
+          "at": "2026-12-12T09:37:20.888Z",
+          "verification": [
+            {
+              "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+              "startedAt": "2026-12-12T09:36:10.640Z",
+              "finishedAt": "2026-12-12T09:37:20.673Z"
+            }
+          ]
+        }
+      ],
+      "verification": [
+        {
+          "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+          "startedAt": "2026-12-12T09:36:10.640Z",
+          "finishedAt": "2026-12-12T09:37:20.673Z"
+        }
+      ]
+    },
+    {
+      "id": "8fed4113-8475-4a2e-b89b-f7bec90a18ec",
+      "group": "deepgl",
+      "taskId": "T336",
+      "tasks": [
+        "T336"
+      ],
+      "lane": null,
+      "owner": "codex-lit1",
+      "contributors": [
+        "codex-lit1"
+      ],
+      "status": "doing",
+      "createdAt": "2026-12-12T09:37:29.916Z",
+      "startCommit": "4b7ca627630cbb83ae3ef997345d5d2a8176c540"
     }
   ],
   "history": [
@@ -6698,6 +6763,245 @@
       "group": "deepgl",
       "attemptId": "7f1ff54d-23e2-421a-909d-cc6e1862a448",
       "taskId": "T334",
+      "previousStatus": "approved",
+      "status": "integrating",
+      "changes": {
+        "status": "integrating"
+      }
+    },
+    {
+      "sequence": 644,
+      "at": "2026-12-12T09:26:57.269Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "7f1ff54d-23e2-421a-909d-cc6e1862a448",
+      "taskId": "T334",
+      "previousStatus": "integrating",
+      "status": "integrating",
+      "changes": {
+        "integrationVerification": [
+          {
+            "command": "pnpm typecheck:3d-renderer",
+            "startedAt": "2026-12-12T09:26:53.792Z",
+            "finishedAt": "2026-12-12T09:26:57.094Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 645,
+      "at": "2026-12-12T09:26:57.572Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "7f1ff54d-23e2-421a-909d-cc6e1862a448",
+      "taskId": "T334",
+      "previousStatus": "integrating",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "integratedCommit": "2e28e4fb735c4ca5e64e2fa3662227aece88d603",
+        "integratedAt": "2026-12-12T09:26:57.571Z"
+      }
+    },
+    {
+      "sequence": 646,
+      "at": "2026-12-12T09:30:47.894Z",
+      "type": "group",
+      "group": "deepgl",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "taskScope": [
+          "T310",
+          "T311",
+          "T312",
+          "T313",
+          "T314",
+          "T315",
+          "T316",
+          "T317",
+          "T318",
+          "T319",
+          "T320",
+          "T321",
+          "T322",
+          "T323",
+          "T324",
+          "T325",
+          "T326",
+          "T327",
+          "T328",
+          "T329",
+          "T330",
+          "T331",
+          "T332",
+          "T333",
+          "T334",
+          "T335",
+          "T336"
+        ]
+      }
+    },
+    {
+      "sequence": 647,
+      "at": "2026-12-12T09:36:10.477Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "69b01445-5f72-44b9-8344-dcf4d36ef795",
+      "taskId": "T329",
+      "previousStatus": "doing",
+      "status": "verifying",
+      "changes": {
+        "status": "verifying"
+      }
+    },
+    {
+      "sequence": 648,
+      "at": "2026-12-12T09:36:28.926Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "6c51765c-ff69-4555-9d49-c903c209aa45",
+      "taskId": "T335",
+      "previousStatus": "doing",
+      "status": "verifying",
+      "changes": {
+        "status": "verifying"
+      }
+    },
+    {
+      "sequence": 649,
+      "at": "2026-12-12T09:37:20.906Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "69b01445-5f72-44b9-8344-dcf4d36ef795",
+      "taskId": "T329",
+      "previousStatus": "verifying",
+      "status": "ready",
+      "changes": {
+        "status": "ready",
+        "reason": null,
+        "verifiedCommit": "e9e2cdd43abebe518910b4c0f63afdb341e20cf2",
+        "submittedBase": "4b7ca627630cbb83ae3ef997345d5d2a8176c540",
+        "submissionId": "b6d43b0b-5caa-4e14-8f21-8af8867d7ec2",
+        "submittedAt": "2026-12-12T09:37:20.906Z",
+        "risk": null,
+        "steps": [
+          {
+            "taskId": "T329",
+            "commit": "e9e2cdd43abebe518910b4c0f63afdb341e20cf2",
+            "at": "2026-12-12T09:37:20.888Z",
+            "verification": [
+              {
+                "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+                "startedAt": "2026-12-12T09:36:10.640Z",
+                "finishedAt": "2026-12-12T09:37:20.673Z"
+              }
+            ]
+          }
+        ],
+        "verification": [
+          {
+            "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+            "startedAt": "2026-12-12T09:36:10.640Z",
+            "finishedAt": "2026-12-12T09:37:20.673Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 650,
+      "at": "2026-12-12T09:37:22.746Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "69b01445-5f72-44b9-8344-dcf4d36ef795",
+      "taskId": "T329",
+      "previousStatus": "ready",
+      "status": "reviewing",
+      "changes": {
+        "status": "reviewing",
+        "review": {
+          "id": "95b5b518-947c-4c2e-8ecb-6c7d7905ecb4",
+          "owner": "codex-rvw1",
+          "status": "reviewing",
+          "commit": "e9e2cdd43abebe518910b4c0f63afdb341e20cf2",
+          "baseCommit": "4b7ca627630cbb83ae3ef997345d5d2a8176c540",
+          "submissionId": "b6d43b0b-5caa-4e14-8f21-8af8867d7ec2",
+          "createdAt": "2026-12-12T09:37:22.746Z"
+        }
+      }
+    },
+    {
+      "sequence": 651,
+      "at": "2026-12-12T09:37:29.916Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "8fed4113-8475-4a2e-b89b-f7bec90a18ec",
+      "taskId": "T336",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "8fed4113-8475-4a2e-b89b-f7bec90a18ec",
+        "group": "deepgl",
+        "taskId": "T336",
+        "tasks": [
+          "T336"
+        ],
+        "lane": null,
+        "owner": "codex-lit1",
+        "contributors": [
+          "codex-lit1"
+        ],
+        "status": "preparing",
+        "createdAt": "2026-12-12T09:37:29.916Z",
+        "startCommit": "4b7ca627630cbb83ae3ef997345d5d2a8176c540"
+      }
+    },
+    {
+      "sequence": 652,
+      "at": "2026-12-12T09:37:42.790Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "8fed4113-8475-4a2e-b89b-f7bec90a18ec",
+      "taskId": "T336",
+      "previousStatus": "preparing",
+      "status": "doing",
+      "changes": {
+        "status": "doing"
+      }
+    },
+    {
+      "sequence": 653,
+      "at": "2026-12-12T09:37:55.354Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "69b01445-5f72-44b9-8344-dcf4d36ef795",
+      "taskId": "T329",
+      "previousStatus": "reviewing",
+      "status": "approved",
+      "changes": {
+        "status": "approved",
+        "review": {
+          "id": "95b5b518-947c-4c2e-8ecb-6c7d7905ecb4",
+          "owner": "codex-rvw1",
+          "status": "approved",
+          "verdict": "approved",
+          "summary": "T329 approved. The measured candidate differs from this submission only in the task result. Reviewed per-mount ownership and synchronous real-store selection/claim order, nested unrelated launch, reset and reuse, StrictMode remount, and motion propagation on both surfaces. Live design replay confirms normal first replay after return and no reduced-motion flare. This restores specimen behavior under UI-15. No P1/P2.",
+          "findings": [],
+          "commit": "e9e2cdd43abebe518910b4c0f63afdb341e20cf2",
+          "baseCommit": "4b7ca627630cbb83ae3ef997345d5d2a8176c540",
+          "submissionId": "b6d43b0b-5caa-4e14-8f21-8af8867d7ec2",
+          "createdAt": "2026-12-12T09:37:22.746Z",
+          "finishedAt": "2026-12-12T09:37:55.354Z"
+        }
+      }
+    },
+    {
+      "sequence": 654,
+      "at": "2026-12-12T09:38:02.474Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "69b01445-5f72-44b9-8344-dcf4d36ef795",
+      "taskId": "T329",
       "previousStatus": "approved",
       "status": "integrating",
       "changes": {
