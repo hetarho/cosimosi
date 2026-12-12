@@ -133,6 +133,7 @@
 - 261212 decided review/deepgl-orbit-261212: Small star instability, dark grain and doubled triangles → authorize bounded final-frame and cost studies only (alt: assume benefit | modify shared rendering policy)
 - 261212 decided review/deepgl-orbit-261212: F3 WebGL2 single-pass changes 81 and 8 final channels → retain both additive submissions (alt: accept rounding drift | remove overlapping light)
 - 261212 decided review/deepgl-orbit-261212: F2 no broad dark-grain instability across 6090 composed frames → retain texture and banding control (alt: reduce grain | retune shared finish)
+- 261212 parked VIS-43: Deeply subpixel opaque pinpricks can miss pixel centres during a pan, 48 of 54 observed at DPR 1. Widening the opaque footprint risks dark patches on bright nebulae. A different optical coverage model needs VIS-43 approval.
 
 ## unlanded
 | id | tag | branch | commit | at |
