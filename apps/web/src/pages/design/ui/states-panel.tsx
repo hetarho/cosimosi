@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 
 import { VALUES } from '@cosimosi/config'
 import {
@@ -40,7 +40,7 @@ import {
   starChannels,
   universeEmotionSlices,
 } from '@cosimosi/universe/scene'
-import { useLatentConsumedStore } from '@cosimosi/universe'
+import { useAwakenRegistryStore, useLatentConsumedStore } from '@cosimosi/universe'
 import { Button, Switch, useReducedMotion } from '@cosimosi/ui'
 
 import { ShowcaseCanvas } from './ShowcaseCanvas.tsx'
@@ -63,9 +63,6 @@ import { Specimen } from './showcase-shell.tsx'
 const STAR_MAGNIFICATION = 2.4
 const AWAKEN_DUST_SCALE = 5
 const SHAPE_KEY = 'facet'
-
-/** The flare picks its seed anywhere in the field, which is what a first neuron does. */
-const NO_ANCHORS = () => []
 
 export function StatesPanel() {
   const [animate, setAnimate] = useState(true)
@@ -221,36 +218,92 @@ function GistCanvas({ scene, animate }: { scene: GistShowcaseScene; animate: boo
   )
 }
 
+function useAwakenReplay() {
+  const owner = useId()
+  const serial = useRef(0)
+  const [newNeuronIds, setIds] = useState<readonly string[]>([])
+  const pick = useRef<{ ids: ReadonlySet<string>; before: ReadonlySet<number> | null } | null>(null)
+
+  // AwakenNeuron resolves anchors, consumes the selected motes and claims the batch synchronously.
+  // No anchors means a random first neuron. Track only this pick, even if the pool deferred it.
+  const resolveAnchors = useCallback((ids: ReadonlySet<string>) => {
+    pick.current = { ids, before: useLatentConsumedStore.getState().consumed }
+    return []
+  }, [])
+
+  useEffect(() => {
+    const points = new Set<number>()
+    const claims = new Set<string>()
+    const stopField = useLatentConsumedStore.subscribe(({ consumed }, previous) => {
+      if (!consumed.size) {
+        points.clear()
+        pick.current = null
+      } else if (pick.current?.before) {
+        // A nested launch can notify first. Its previous set ends exactly at our pick.
+        const before = pick.current.before
+        const after = previous.consumed === before ? consumed : previous.consumed
+        for (const point of after) if (!before.has(point)) points.add(point)
+        pick.current.before = null
+      }
+    })
+    const stopRegistry = useAwakenRegistryStore.subscribe(({ claimed }, previous) => {
+      if (!claimed.size) {
+        claims.clear()
+        pick.current = null
+        setIds([])
+      } else if (pick.current) {
+        for (const id of pick.current.ids) {
+          if (claimed.has(id) && !previous.claimed.has(id)) {
+            claims.add(id)
+            pick.current = null
+          }
+        }
+      }
+    })
+    return () => {
+      stopRegistry()
+      // A reset or another launch may have changed both stores while the preview was open.
+      if (claims.size) {
+        const claimed = new Set(useAwakenRegistryStore.getState().claimed)
+        for (const id of claims) claimed.delete(id)
+        useAwakenRegistryStore.setState({ claimed })
+      }
+      stopField()
+      if (points.size) {
+        const consumed = new Set(useLatentConsumedStore.getState().consumed)
+        for (const point of points) consumed.delete(point)
+        useLatentConsumedStore.setState({ consumed })
+      }
+    }
+  }, [])
+
+  function replay() {
+    const { claimed } = useAwakenRegistryStore.getState()
+    let id: string
+    do {
+      id = `showcase-awaken-${owner}-${serial.current++}`
+    } while (claimed.has(id))
+    setIds((ids) => [...ids, id])
+  }
+
+  return { replay, flare: { newNeuronIds, resolveAnchors } }
+}
+
 /**
  * The flare, replayable. Each press births a new neuron id, because the choreography is idempotent
  * per id by design — a real launch flares once and never again for that neuron.
  */
 function AwakenSpecimen({ animate }: { animate: boolean }) {
-  const [launches, setLaunches] = useState<readonly string[]>([])
+  const { replay, flare } = useAwakenReplay()
   const field = useMemo(() => awakenShowcaseField(), [])
-
-  // The specimen consumes latent motes through the real store, so it restores exactly what it found:
-  // a review surface may not leave the live universe missing dust it never awakened.
-  useEffect(() => {
-    const before = [...useLatentConsumedStore.getState().consumed]
-    return () => {
-      const store = useLatentConsumedStore.getState()
-      store.reset()
-      if (before.length > 0) store.consume(before)
-    }
-  }, [])
 
   return (
     <div className="flex flex-col gap-3">
-      <Button
-        color="neutral"
-        className="self-start"
-        onClick={() => setLaunches((ids) => [...ids, `showcase-awaken-${ids.length}`])}
-      >
+      <Button color="neutral" className="self-start" onClick={replay}>
         {T.statesAwakenReplay}
       </Button>
       <Stage>
-        <AwakenCanvas field={field} launches={launches} animate={animate} />
+        <AwakenCanvas field={field} flare={flare} animate={animate} />
       </Stage>
       <p className="text-xs text-text-subtle">{T.statesAwakenLegend}</p>
     </div>
@@ -259,11 +312,11 @@ function AwakenSpecimen({ animate }: { animate: boolean }) {
 
 function AwakenCanvas({
   field,
-  launches,
+  flare,
   animate,
 }: {
   field: ReturnType<typeof awakenShowcaseField>
-  launches: readonly string[]
+  flare: ReturnType<typeof useAwakenReplay>['flare']
   animate: boolean
 }) {
   const { skin } = useSkin()
@@ -278,7 +331,7 @@ function AwakenCanvas({
     >
       <StarField reducedMotion={!moving} />
       <LatentStarField field={field} reducedMotion={!moving} sizeScale={AWAKEN_DUST_SCALE} />
-      <AwakenNeuron field={field} newNeuronIds={launches} resolveAnchors={NO_ANCHORS} />
+      <AwakenNeuron field={field} {...flare} reducedMotion={!moving} />
       <CameraControls {...UNIVERSE_CAMERA_ENVELOPE} />
       <PostFX bloom={skin.bloom} />
     </ShowcaseCanvas>
