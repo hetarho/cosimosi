@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "snapshotAt": "2026-12-12T08:36:34.701Z",
-  "sourceCommit": "18929f4fccd76d9291a8b6ceac94411c88beb3f7",
+  "snapshotAt": "2026-12-12T08:44:09.233Z",
+  "sourceCommit": "f2f0810f0092eea5fd121ec43d2cb4cdc7573e3c",
   "group": {
     "id": "deepgl",
     "branch": "gusta-session-self-improve-deepgl-afaf1e42",
@@ -43,20 +43,14 @@
   },
   "summary": {
     "total": 24,
-    "completed": 16,
-    "remaining": 8,
-    "running": 2,
+    "completed": 17,
+    "remaining": 7,
+    "running": 1,
     "review": 0,
     "blocked": 0,
     "unassigned": 6
   },
   "tasks": [
-    {
-      "id": "T318",
-      "title": "Drain overflow births as awakening slots become available",
-      "dep": [],
-      "status": "doing"
-    },
     {
       "id": "T319",
       "title": "Skip the awakening draw when the flare pool is idle",
@@ -67,11 +61,11 @@
     },
     {
       "id": "T324",
-      "title": "Resolve a single sky emotion without an angular self-ratio",
+      "title": "Protect single-emotion sky sampling after the shader comparison",
       "dep": [
         "T310"
       ],
-      "status": "doing"
+      "status": "todo"
     },
     {
       "id": "T328",
@@ -79,7 +73,7 @@
       "dep": [
         "T323"
       ],
-      "status": "todo"
+      "status": "doing"
     },
     {
       "id": "T329",
@@ -1050,6 +1044,8 @@
       "submittedBase": "18929f4fccd76d9291a8b6ceac94411c88beb3f7",
       "submissionId": "bd74b8f0-2523-452c-b28d-4ec42f4fc3b9",
       "submittedAt": "2026-12-12T08:35:55.322Z",
+      "integratedCommit": "8a97f93ceb8720876d68822e70b0cafc19d328bd",
+      "integratedAt": "2026-12-12T08:36:46.979Z",
       "risk": null,
       "review": {
         "id": "eaf44ba1-9761-4fa2-9273-6f54bf291b06",
@@ -1083,6 +1079,13 @@
           "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
           "startedAt": "2026-12-12T08:34:41.306Z",
           "finishedAt": "2026-12-12T08:35:55.115Z"
+        }
+      ],
+      "integrationVerification": [
+        {
+          "command": "pnpm typecheck:3d-renderer",
+          "startedAt": "2026-12-12T08:36:43.358Z",
+          "finishedAt": "2026-12-12T08:36:46.473Z"
         }
       ]
     },
@@ -1163,9 +1166,49 @@
       "contributors": [
         "codex-lit1"
       ],
-      "status": "doing",
+      "status": "integrated",
+      "reason": null,
       "createdAt": "2026-12-12T08:33:22.142Z",
-      "startCommit": "cd70ae48a8447d64da3304e03f13e316e372c0f0"
+      "startCommit": "cd70ae48a8447d64da3304e03f13e316e372c0f0",
+      "verifiedCommit": "8dd1f45cbca7e9efdb3922ef0825f5400133364d",
+      "submittedBase": "2e5102b78fa9b265912eee5930bcc5d982da6ae4",
+      "submissionId": "f407b519-bff0-4fff-a5df-45872bac7223",
+      "submittedAt": "2026-12-12T08:43:19.188Z",
+      "risk": null,
+      "review": {
+        "id": "29e2a0c7-9e00-42c8-84ea-db0f0ec66cff",
+        "owner": "codex-rvw1",
+        "status": "approved",
+        "verdict": "approved",
+        "summary": "T318 approved. The pending queue deduplicates launches, checks the current consumption and claim sets on release, retains anchor exclusions and invalidates stale handoffs on reset. Candidate traces cover 33 and 65 births in a fixed pool, including idle store silence. Focused tests also exercise partial releases, exhaustion, reentrant notifications, reduced motion and remounts.",
+        "findings": [],
+        "commit": "8dd1f45cbca7e9efdb3922ef0825f5400133364d",
+        "baseCommit": "f2f0810f0092eea5fd121ec43d2cb4cdc7573e3c",
+        "submissionId": "f407b519-bff0-4fff-a5df-45872bac7223",
+        "createdAt": "2026-12-12T08:43:23.267Z",
+        "finishedAt": "2026-12-12T08:44:00.965Z"
+      },
+      "steps": [
+        {
+          "taskId": "T318",
+          "commit": "8dd1f45cbca7e9efdb3922ef0825f5400133364d",
+          "at": "2026-12-12T08:43:19.174Z",
+          "verification": [
+            {
+              "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+              "startedAt": "2026-12-12T08:42:08.130Z",
+              "finishedAt": "2026-12-12T08:43:18.996Z"
+            }
+          ]
+        }
+      ],
+      "verification": [
+        {
+          "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+          "startedAt": "2026-12-12T08:42:08.130Z",
+          "finishedAt": "2026-12-12T08:43:18.996Z"
+        }
+      ]
     },
     {
       "id": "61050935-5ca9-4b46-ba61-a0c25bf37533",
@@ -1179,9 +1222,27 @@
       "contributors": [
         "codex-sky1"
       ],
-      "status": "doing",
+      "status": "released",
+      "reason": "T324 measured shortcut rejected. 11/108 WebGPU pairs failed exactness, 104 pixels over 11 frames. Worktree clean and worker stopped, preserve evidence without adopting shortcut.",
       "createdAt": "2026-12-12T08:36:05.650Z",
-      "startCommit": "18929f4fccd76d9291a8b6ceac94411c88beb3f7"
+      "startCommit": "18929f4fccd76d9291a8b6ceac94411c88beb3f7",
+      "releasedAt": "2026-12-12T08:42:29.154Z"
+    },
+    {
+      "id": "6c61a2d6-7e4a-45a2-b713-e1aeaeb97e02",
+      "group": "deepgl",
+      "taskId": "T328",
+      "tasks": [
+        "T328"
+      ],
+      "lane": null,
+      "owner": "codex-sky1",
+      "contributors": [
+        "codex-sky1"
+      ],
+      "status": "doing",
+      "createdAt": "2026-12-12T08:42:29.775Z",
+      "startCommit": "8a97f93ceb8720876d68822e70b0cafc19d328bd"
     }
   ],
   "history": [
@@ -4723,6 +4784,222 @@
       "group": "deepgl",
       "attemptId": "5625e5a9-3fa8-4c20-b1f7-360484d2e055",
       "taskId": "T323",
+      "previousStatus": "approved",
+      "status": "integrating",
+      "changes": {
+        "status": "integrating"
+      }
+    },
+    {
+      "sequence": 569,
+      "at": "2026-12-12T08:36:46.708Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "5625e5a9-3fa8-4c20-b1f7-360484d2e055",
+      "taskId": "T323",
+      "previousStatus": "integrating",
+      "status": "integrating",
+      "changes": {
+        "integrationVerification": [
+          {
+            "command": "pnpm typecheck:3d-renderer",
+            "startedAt": "2026-12-12T08:36:43.358Z",
+            "finishedAt": "2026-12-12T08:36:46.473Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 570,
+      "at": "2026-12-12T08:36:46.979Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "5625e5a9-3fa8-4c20-b1f7-360484d2e055",
+      "taskId": "T323",
+      "previousStatus": "integrating",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "integratedCommit": "8a97f93ceb8720876d68822e70b0cafc19d328bd",
+        "integratedAt": "2026-12-12T08:36:46.979Z"
+      }
+    },
+    {
+      "sequence": 571,
+      "at": "2026-12-12T08:41:01.576Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "61050935-5ca9-4b46-ba61-a0c25bf37533",
+      "taskId": "T324",
+      "previousStatus": "doing",
+      "status": "blocked",
+      "changes": {
+        "status": "blocked",
+        "reason": "Rejected measured hypothesis: WebGPU f32 self-ratio is not exactly one. Preserve existing shared math."
+      }
+    },
+    {
+      "sequence": 572,
+      "at": "2026-12-12T08:42:07.966Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "6aff820c-3721-44ca-831c-fcf19bca43a2",
+      "taskId": "T318",
+      "previousStatus": "doing",
+      "status": "verifying",
+      "changes": {
+        "status": "verifying"
+      }
+    },
+    {
+      "sequence": 573,
+      "at": "2026-12-12T08:42:29.154Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "61050935-5ca9-4b46-ba61-a0c25bf37533",
+      "taskId": "T324",
+      "previousStatus": "blocked",
+      "status": "released",
+      "changes": {
+        "status": "released",
+        "reason": "T324 measured shortcut rejected. 11/108 WebGPU pairs failed exactness, 104 pixels over 11 frames. Worktree clean and worker stopped, preserve evidence without adopting shortcut.",
+        "releasedAt": "2026-12-12T08:42:29.154Z"
+      }
+    },
+    {
+      "sequence": 574,
+      "at": "2026-12-12T08:42:29.776Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "6c61a2d6-7e4a-45a2-b713-e1aeaeb97e02",
+      "taskId": "T328",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "6c61a2d6-7e4a-45a2-b713-e1aeaeb97e02",
+        "group": "deepgl",
+        "taskId": "T328",
+        "tasks": [
+          "T328"
+        ],
+        "lane": null,
+        "owner": "codex-sky1",
+        "contributors": [
+          "codex-sky1"
+        ],
+        "status": "preparing",
+        "createdAt": "2026-12-12T08:42:29.775Z",
+        "startCommit": "8a97f93ceb8720876d68822e70b0cafc19d328bd"
+      }
+    },
+    {
+      "sequence": 575,
+      "at": "2026-12-12T08:42:38.872Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "6c61a2d6-7e4a-45a2-b713-e1aeaeb97e02",
+      "taskId": "T328",
+      "previousStatus": "preparing",
+      "status": "doing",
+      "changes": {
+        "status": "doing"
+      }
+    },
+    {
+      "sequence": 576,
+      "at": "2026-12-12T08:43:19.188Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "6aff820c-3721-44ca-831c-fcf19bca43a2",
+      "taskId": "T318",
+      "previousStatus": "verifying",
+      "status": "ready",
+      "changes": {
+        "status": "ready",
+        "reason": null,
+        "verifiedCommit": "8dd1f45cbca7e9efdb3922ef0825f5400133364d",
+        "submittedBase": "2e5102b78fa9b265912eee5930bcc5d982da6ae4",
+        "submissionId": "f407b519-bff0-4fff-a5df-45872bac7223",
+        "submittedAt": "2026-12-12T08:43:19.188Z",
+        "risk": null,
+        "steps": [
+          {
+            "taskId": "T318",
+            "commit": "8dd1f45cbca7e9efdb3922ef0825f5400133364d",
+            "at": "2026-12-12T08:43:19.174Z",
+            "verification": [
+              {
+                "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+                "startedAt": "2026-12-12T08:42:08.130Z",
+                "finishedAt": "2026-12-12T08:43:18.996Z"
+              }
+            ]
+          }
+        ],
+        "verification": [
+          {
+            "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+            "startedAt": "2026-12-12T08:42:08.130Z",
+            "finishedAt": "2026-12-12T08:43:18.996Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 577,
+      "at": "2026-12-12T08:43:23.267Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "6aff820c-3721-44ca-831c-fcf19bca43a2",
+      "taskId": "T318",
+      "previousStatus": "ready",
+      "status": "reviewing",
+      "changes": {
+        "status": "reviewing",
+        "review": {
+          "id": "29e2a0c7-9e00-42c8-84ea-db0f0ec66cff",
+          "owner": "codex-rvw1",
+          "status": "reviewing",
+          "commit": "8dd1f45cbca7e9efdb3922ef0825f5400133364d",
+          "baseCommit": "f2f0810f0092eea5fd121ec43d2cb4cdc7573e3c",
+          "submissionId": "f407b519-bff0-4fff-a5df-45872bac7223",
+          "createdAt": "2026-12-12T08:43:23.267Z"
+        }
+      }
+    },
+    {
+      "sequence": 578,
+      "at": "2026-12-12T08:44:00.965Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "6aff820c-3721-44ca-831c-fcf19bca43a2",
+      "taskId": "T318",
+      "previousStatus": "reviewing",
+      "status": "approved",
+      "changes": {
+        "status": "approved",
+        "review": {
+          "id": "29e2a0c7-9e00-42c8-84ea-db0f0ec66cff",
+          "owner": "codex-rvw1",
+          "status": "approved",
+          "verdict": "approved",
+          "summary": "T318 approved. The pending queue deduplicates launches, checks the current consumption and claim sets on release, retains anchor exclusions and invalidates stale handoffs on reset. Candidate traces cover 33 and 65 births in a fixed pool, including idle store silence. Focused tests also exercise partial releases, exhaustion, reentrant notifications, reduced motion and remounts.",
+          "findings": [],
+          "commit": "8dd1f45cbca7e9efdb3922ef0825f5400133364d",
+          "baseCommit": "f2f0810f0092eea5fd121ec43d2cb4cdc7573e3c",
+          "submissionId": "f407b519-bff0-4fff-a5df-45872bac7223",
+          "createdAt": "2026-12-12T08:43:23.267Z",
+          "finishedAt": "2026-12-12T08:44:00.965Z"
+        }
+      }
+    },
+    {
+      "sequence": 579,
+      "at": "2026-12-12T08:44:08.102Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "6aff820c-3721-44ca-831c-fcf19bca43a2",
+      "taskId": "T318",
       "previousStatus": "approved",
       "status": "integrating",
       "changes": {

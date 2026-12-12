@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef } from 'react'
+import { useCallback, useLayoutEffect, useMemo, useRef } from 'react'
 
 import {
   FrameTick,
@@ -9,8 +9,7 @@ import {
 } from '@cosimosi/3d-renderer'
 import { VALUES } from '@cosimosi/config'
 
-import { pickAwakenSeeds, type AwakenAnchor, type LatentField } from '@cosimosi/universe/scene'
-import { useAwakenRegistryStore, useLatentConsumedStore } from '@cosimosi/universe'
+import type { AwakenAnchor, LatentField } from '@cosimosi/universe/scene'
 
 import {
   advanceAwakenFlares,
@@ -19,6 +18,7 @@ import {
   igniteAwakenFlare,
   moveAwakenFlares,
 } from './awaken-flare-pool.ts'
+import { createAwakenPending } from './awaken-pending.ts'
 
 // A fixed pool of concurrent flares (one launch rarely births more than a few new neurons); each
 // hands a latent seed to its live cell-star as the light fades. The pool ceiling is the one tunable
@@ -42,8 +42,8 @@ export interface AwakenNeuronProps {
 // features/awaken-neuron ui: the activation choreography. On each genuinely-new neuron it picks a
 // distinct gray latent star (near a recently-active neuron, else random — the [E7a] entry
 // choreography), marks it consumed, and carries the light toward its live neuron. Per-frame work
-// stays in refs/arrays (no React state, no store reads); the destination follows the force sim,
-// never a stored coordinate [I5][A6].
+// stays in refs and arrays. Only launches and slot releases can start a batch. The destination
+// follows the force sim, never a stored coordinate [I5][A6].
 export function AwakenNeuron({
   field,
   newNeuronIds,
@@ -59,7 +59,7 @@ export function AwakenNeuron({
       ),
     [],
   )
-  const consume = useLatentConsumedStore((state) => state.consume)
+  const pending = useMemo(() => createAwakenPending(), [])
 
   const pool = useMemo(() => createAwakenFlarePool(AWAKEN_CAPACITY), [])
   const channels = useMemo(() => ({ scales: pool.scales }), [pool])
@@ -75,39 +75,31 @@ export function AwakenNeuron({
   const origins = useMemo(() => new Float32Array(AWAKEN_CAPACITY * 3), [])
   const destinations = useMemo(() => new Int32Array(AWAKEN_CAPACITY).fill(-1), [])
 
-  useEffect(() => {
-    // Idempotency comes from the module-level registry (survives remounts), never a component ref.
-    const registry = useAwakenRegistryStore.getState()
-    const fresh = newNeuronIds.filter((id) => !registry.claimed.has(id))
-    if (fresh.length === 0) return
-    // Only take what the pool can attempt this pass. Births outside this batch stay eligible for a
-    // later effect run; the attempted batch follows the exhausted-field stop documented below.
-    const freeSlots = pool.active.length - pool.activeCount
-    if (freeSlots === 0) return
-    const batch = fresh.slice(0, freeSlots)
+  const stopFlares = useCallback(() => {
+    if (pool.activeCount === 0) return
+    pool.active.fill(false)
+    pool.activeCount = 0
+    pool.scales.fill(0)
+    animationRevision.current++
+  }, [pool])
 
-    const anchors = resolveAnchors(new Set(newNeuronIds))
-    // Read consumed without subscribing — this runs on new births, not per frame.
-    const consumed = useLatentConsumedStore.getState().consumed
-    const picks = pickAwakenSeeds({
-      positions: field.positions,
-      count: field.count,
-      consumed,
-      anchors,
-      births: batch.length,
-      random: Math.random,
-    })
-    // The attempted batch is claimed even when the latent field cannot represent every birth.
-    // Retrying an exhausted field on each dependency change cannot create a distinct flare; ids
-    // beyond the pool-sized batch remain unclaimed rather than being stopped without an attempt.
-    if (picks.length === 0) {
-      registry.claim(batch)
-      return
-    }
-    consume(picks)
+  useLayoutEffect(() => pending.watchReset(stopFlares), [pending, stopFlares])
+
+  // Only an announcement adds work. A new anchor resolver or index after a reset must
+  // not resurrect the ids still held by a previous render.
+  useLayoutEffect(() => {
+    pending.enqueue(newNeuronIds)
+  }, [pending, newNeuronIds])
+
+  const fill = useCallback(() => {
+    // Reduced motion consumes the marks immediately without reserving any visual slots.
+    const available = reducedMotion ? Infinity : pool.active.length - pool.activeCount
+    const next = pending.take(available, field, resolveAnchors)
+    if (!next || reducedMotion) return
+    const { batch, picks } = next
     for (const [pickIndex, index] of picks.entries()) {
       const slot = freeAwakenSlot(pool)
-      if (!reducedMotion) igniteAwakenFlare(pool, slot)
+      igniteAwakenFlare(pool, slot)
       positions.current[slot * 3] = field.positions[index * 3] ?? 0
       positions.current[slot * 3 + 1] = field.positions[index * 3 + 1] ?? 0
       positions.current[slot * 3 + 2] = field.positions[index * 3 + 2] ?? 0
@@ -115,12 +107,10 @@ export function AwakenNeuron({
       destinations[slot] = neuronIndexById?.[batch[pickIndex]!] ?? -1
     }
     positions.version++
-    registry.claim(batch)
   }, [
-    newNeuronIds,
+    pending,
     field,
     resolveAnchors,
-    consume,
     pool,
     positions,
     destinations,
@@ -129,25 +119,32 @@ export function AwakenNeuron({
     reducedMotion,
   ])
 
+  useLayoutEffect(() => pending.requestFill(fill), [pending, fill, newNeuronIds])
+
   const onFrame = useCallback(
     (dt: number) => {
-      if (reducedMotion) {
-        if (pool.activeCount === 0) return
-        pool.active.fill(false)
-        pool.activeCount = 0
-        pool.scales.fill(0)
-        animationRevision.current++
-        return
-      }
+      if (reducedMotion) return stopFlares()
+      const before = pool.activeCount
       if (advanceAwakenFlares(pool, dt)) {
         if (livePositions?.current) {
           moveAwakenFlares(pool, origins, destinations, livePositions.current, positions.current)
           positions.version++
         }
         animationRevision.current++
+        if (pool.activeCount < before) pending.requestFill(fill)
       }
     },
-    [pool, livePositions, origins, destinations, positions, reducedMotion],
+    [
+      pool,
+      livePositions,
+      origins,
+      destinations,
+      positions,
+      reducedMotion,
+      stopFlares,
+      pending,
+      fill,
+    ],
   )
 
   return (
