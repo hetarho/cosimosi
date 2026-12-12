@@ -51,6 +51,7 @@
 ## review
 | id | st |
 | ------------------------------------- | ---------------- |
+| deepgl-cost-261212 | open@261212 |
 | deepgl-guide-261212 | converted@261212 |
 | deepgl-falloff-261212 | converted@261212 |
 | deepgl-motion-pref-261212 | converted@261212 |
