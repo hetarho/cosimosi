@@ -131,6 +131,7 @@
 | T327 | work | gusta-session-self-improve-deepgl-afaf1e42 | 6069e59d508e | 2026-12-12T07:39Z |
 
 ## log
+- 261212 T325 55bc029f reviewed /root/throughput edd8ee5a. T327 combined browser pause and resume passed.
 - 261212 T322 blocked on measured near flare regression. T330 prerequisite assigned /root/starlight codex-lit1 b9169f53. T325 resumed at 6069e59d.
 - 261212 T322 candidate held on foreground flare trace. gusta-create-task review/deepgl-flare-261212 start.
 - 261212 T327 integrated
@@ -150,4 +151,3 @@
 - 261212 T311 integrated
 - 261212 gusta-create-task review/deepgl-depth-261212 start
 - 261212 gusta-create-task review/deepgl-motion-261212 start
-- 261212 Approved measurement only /root/throughput on 7f7197a3. VIS-29 depth order, opaque body with additive gas and latent points. 20 min cap, fixed camera and lossless RGB on WebGL2, compare disabled controls. No repository changes.
