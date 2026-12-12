@@ -150,8 +150,10 @@
 | T318 | work | gusta-session-self-improve-deepgl-afaf1e42 | 2344ea8f84ed | 2026-12-12T08:44Z |
 | T319 | work | gusta-session-self-improve-deepgl-afaf1e42 | f874f7ab39f9 | 2026-12-12T08:52Z |
 | T332 | work | gusta-session-self-improve-deepgl-afaf1e42 | b3b73bb405d1 | 2026-12-12T09:05Z |
+| T328 | work | gusta-session-self-improve-deepgl-afaf1e42 | d64f69d7aa46 | 2026-12-12T09:07Z |
 
 ## log
+- 261212 T328 integrated
 - 261212 T332 integrated b3b73bb4, T334 → starlight 7f1ff54d. T328 review e667e1cf. T324 new assignment for retained precision only.
 - 261212 T332 integrated
 - 261212 gusta-create-task review/deepgl-sampling-261212 start. F1 raw 17-step movement verified at 2770ce3e. Preserve widths, integrated light and clean-frame uploads.
@@ -171,4 +173,3 @@
 - 261212 T321 integrated
 - 261212 T320 integrated
 - 261212 T320 reviewed by /root/throughput bf06f010. T316 /root/starlight 4db33ab9 assigned. /root/cosmic read-only /demo narrow guidance check.
-- 261212 gusta-create-task review/deepgl-falloff-261212 start
