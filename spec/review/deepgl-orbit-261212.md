@@ -1,0 +1,17 @@
+# REVIEW deepgl-orbit-261212
+> st:open@261212 | scope:packages/3d-renderer | at:cde9e9b6 | base:ARCH@8
+
+## summary
+Measure three potential improvements to the real sky during camera movement. Keep VIS-21/24/25/29/35–44, DEMO-30 and the current visual and performance budgets.
+
+## findings
+- F1 [?] P2 `layers/StarField.tsx:68–107,216–229`, `assets/backdrop/backdrop-scatter.ts:339–340`: Pinprick light vanishes during an isolated slow camera pan. In /tmp/deepgl-T328/final-{gl,gpu}/pan-{0…7}.png with 2,600 Even motes the blue peaks in a 7×7 window centred on (588,69) are 232,10,231,231,230,229,10,228. At (944,112) six intermediate frames have only the background. Check final composition and the depth-writing constraint.
+- F2 [?] P3 `assets/sky/prismatic-burst-sky.ts:86–97`, `sky-finish.ts:81–85`, `sky-node.ts:85–90`: In the isolated 60×20 patch at (655,321) of /tmp/deepgl-T324/base/{gl,gpu}/prismatic-burst-1-view1.png the mean red value is about 5, but adjacent pixels differ by 2.7 on average and up to 8. Determine whether the direction grain is objectionable after bloom, exposure and motion.
+- F3 [?] P3 `layers/StarField.tsx:185–193`, `assets/backdrop/backdrop-motes.ts:134–153`: At 2,600 instances in /tmp/deepgl-T328/final-{gl,gpu}/review.json:1457–1528, diffraction and bokeh submit 31,201 and 280,801 triangles including the output triangle. The double-sided transparent shapes have only 6 and 54 triangles each. Check whether both sides can be submitted at once without changing accumulation.
+
+## notes
+- Direct gusta-self-improve delegation for immersive WebGL, optimization and related issues through 23:00 KST. /root/cosmic proposed these probes. The coordinator verified the above evidence against cde9e9b61eb92453f9ad2010abb2adf914e50427. Paths relative to packages/3d-renderer/src/. Authorize diagnostics only outside the repo, no production edits, changes to semantics, shared configuration, precision, checks or visual contracts. Require new approval for a task.
+- F1, 20 minutes. Use /tmp/deepgl-orbit and real /demo free play plus matched composed renders on WebGL2 and WebGPU at DPR 1, 1.5 and 2, 72 consecutive pan frames and a 16-step movement over one pixel. Record resolved controls, a field-free control, seed, matrices, active sky, pixel evidence, disappearances, integrated brightness and flicker. Assess compatibility with an opaque icosahedron. Do not adopt transparency, an impostor or additional passes.
+- F2, 20 minutes. Use /tmp/deepgl-grain for final composited captures. Measure dark patches, lit rays and the empty sky at rest, in motion and during time progression with the same device scale controls. Distinguish visible temporal chroma noise from deliberate texture. Stop without a clear issue on real frames.
+- F3, 25 minutes. Use /tmp/deepgl-sided, temporary browser overlay only. For each shape separately check all RGBA values and depth, calls and triangles at 1,000, 2,600 and 6,240 instances. Include front, side, orbit, overlaps, dark and bright, with and without bloom on both backends. Warm up five or more frames then measure at least nine paired alternations in both orders with completion readback. Require a repeatable gain beyond run-to-run variation, fewer submissions and bit-identical output. Reject each failed shape immediately.
+- Time limit 15 minutes per command. Record raw inputs, dates, hashes, environment, device and revisions. Keep cold costs and warm medians and spread separate. Reuse existing evidence when input hashes match. Avoid timing comparisons while other GPU jobs run.
