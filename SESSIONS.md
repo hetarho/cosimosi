@@ -125,6 +125,7 @@
 - 261212 decided T323: 배경별 인덱싱은 WebGPU에 최대 2/255 차이가 있고 속도 이점 불확실 → 픽셀 일치와 측정 이점이 있는 WebGL2에만 적용하며 공유 셰이더와 WebGPU 형상은 유지한다 (alt: 양쪽 모두 적용 | 최적화 취소).
 - 261212 decided review/deepgl-depth-261212: T324 WebGPU 11 pairs changed → keep original precision and cover single-stop sampling only (alt: force unit share | change precision requirement)
 - 261212 decided review/deepgl-cost-261212: Invisible gas rim → authorize isolated measurement with exact pixels only (alt: change shader immediately | drop based on geometry alone)
+- 261212 decided review/deepgl-cost-261212: Gas rim, 72 exact RGBA16F pairs but WebGL2 only 1/12 above spread → reject conditional shader change (alt: shader branch | alter precision)
 
 ## unlanded
 | id | tag | branch | commit | at |
