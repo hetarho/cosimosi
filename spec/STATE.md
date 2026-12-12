@@ -51,6 +51,7 @@
 ## review
 | id | st |
 | ------------------------------------- | ---------------- |
+| deepgl-flare-261212 | converted@261212 |
 | deepgl-light-261212 | converted@261212 |
 | deepgl-pause-261212 | converted@261212 |
 | deepgl-showcase-261212 | converted@261212 |
@@ -98,6 +99,7 @@
 | T326 | Pause the remaining six invisible design canvases independently | ARCH | T325 | todo |
 | T328 | Soften the polygonal outline of resolved background stars | ARCH | T323 | todo |
 | T329 | Replay the awakening preview without retaining diagnostic claims | ARCH | T326 T319 | todo |
+| T330 | Composite additive awakening light after the solid bodies | ARCH | - | todo |
 
 ## work
 | id | workers | total | done | remaining | running | review | blocked | updated | history |
@@ -108,5 +110,5 @@
 | deepgl | 2 | 20 | 7 | 13 | 2 | 0 | 0 | 2026-12-12T07:39:01.612Z | [history](work/deepgl.json) |
 
 ## next
-- gusta-implement-task T328
+- gusta-implement-task T330
 - inspect work board for remaining tasks
