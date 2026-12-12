@@ -171,6 +171,7 @@
 | T337 | work | gusta-session-self-improve-deepgl-afaf1e42 | fab87daf822b | 2026-12-12T10:32Z |
 
 ## log
+- 261212 T337 approved fda8d988 and integrated fab87daf. Scope reinspection, F1/F2 held for explicit package API decision. New comparison and same-canvas scouts at fab87daf.
 - 261212 T337 integrated
 - 261212 Throughput reviewing T337 under native review owner, cosmic F1/F2 empirical phase probes. 27 integrated attempts and released hypothesis cleanup done after clean/ancestry checks. T337 repeat route evidence under /tmp/deepgl-T337.
 - 261212 gusta-create-task review/deepgl-lifetime-261212 start. Shared QuadGeometry holds one stale output renderer per empty sky. Prioritize teardown-only release of the owned intermediate colour texture.
@@ -190,4 +191,3 @@
 - 261212 T328 integrated
 - 261212 T332 integrated b3b73bb4, T334 → starlight 7f1ff54d. T328 review e667e1cf. T324 new assignment for retained precision only.
 - 261212 T332 integrated
-- 261212 gusta-create-task review/deepgl-sampling-261212 start. F1 raw 17-step movement verified at 2770ce3e. Preserve widths, integrated light and clean-frame uploads.
