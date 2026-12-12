@@ -95,6 +95,7 @@
 | T329 | Replay the awakening preview without retaining diagnostic claims | ARCH | T326 T319 | todo |
 | T331 | Honor reduced motion in the web nebula preview | ARCH | T326 | todo |
 | T335 | Apply the existing adaptive pixel ratio to the public demo | ARCH | - | todo |
+| T336 | Prevent orbit drags from opening a star on release | ARCH | T322 | todo |
 
 ## work
 | id | workers | total | done | remaining | running | review | blocked | updated | history |
@@ -105,5 +106,5 @@
 | deepgl | 2 | 26 | 23 | 3 | 2 | 0 | 0 | 2026-12-12T09:26:42.142Z | [history](work/deepgl.json) |
 
 ## next
-- gusta-implement-task T335
+- gusta-implement-task T336
 - inspect work board for remaining tasks
