@@ -103,7 +103,7 @@
 | T321 | Give the synapse a luminous fibre and soft outer glow | ARCH | T311 | todo |
 | T322 | Keep gas and latent dust behind solid stars | ARCH | T314 T315 | todo |
 | T323 | Reuse identical positions for unlit grain instances | ARCH | T320 | todo |
-| T324 | Resolve a single sky emotion without an angular self-ratio | ARCH | T310 | todo |
+| T324 | Protect single-emotion sky sampling after the shader comparison | ARCH | T310 | todo |
 | T325 | Pause hidden sky and material previews on the design page | ARCH | - | todo |
 | T326 | Pause the remaining six invisible design canvases independently | ARCH | T325 | todo |
 | T327 | Prevent a pending browser frame from advancing a parked canvas | ARCH | - | todo |
