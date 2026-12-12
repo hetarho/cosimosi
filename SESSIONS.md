@@ -111,6 +111,7 @@
 - 261202 decided T306 ADMIN-19: Curated LLM row copy beyond the one error string? → added four UI strings (model select placeholder "모델 선택", empty listing "검토를 마친 모델이 아직 없어요.", outage "모델 목록을 가져오지 못해서 지금은 바꿀 수 없어요. 현재 설정은 그대로 쓰여요.", current "현재 설정: {provider} · {model}") and replaced the manual-entry placeholder's example model id with "공급자 문서에 적힌 모델 ID" (alt: reuse the advisory strings | show no note on outage/empty)
 - 261202 parked review/about-design-261202: 웹 메뉴 Tab 이탈(F3), 공용 고대비 포커스(F5), 라벨 없는 체크박스(F4), 체험 설명 알림(F6), 언어 컨트롤(F7)의 근거와 재현 순서를 wip/aboutux 인계 보고서에 기록. 공용 컴포넌트 계약과 실물 검증이 필요한 후속 검토.
 - 261202 suggest T307 AI-24 ADMIN-11: after the OpenRouter cutover the console cannot list or clear the legacy anthropic/deepseek key rows (no longer registered slots), so DEPLOY.md §8 removes them with a direct DELETE on ai_provider_keys that the admin audit log misses; an audited console path for unregistered key rows could replace it if that matters
+- 261212 decided review/deepgl-261212: 직접 위임한 WebGL 몰입도·최적화 범위 → 검증한 F1–F5를 T310–T314로 채택 (alt: 샘플 추가 | 후처리 확장). 기존 표본 재사용, 회전·원근 보정, 중복 드로우와 전송 제거로 한정하고 동작 계약을 보존한다.
 
 ## log
 - 261212 gusta-create-task review/deepgl-261212 start
