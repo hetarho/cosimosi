@@ -142,6 +142,7 @@
 - 261212 decided review/deepgl-session-261212: Twenty same-form switches retain twenty stale matrices → bound the backdrop lifetime on the existing device (alt: clear backend caches | recreate canvas)
 - 261212 decided review/deepgl-dust-261212: Grey resolved hexagons in /demo → verify isolated latent dust then correct the viewing response (alt: increase geometry cost | change the public palette)
 - 261212 decided review/deepgl-session-261212: F3–5는 사용자 위임에 따라 1ad8a5a6 통합본에서 임시 로컬 재현만 승인했다. 같은 구도 비교와 자연 속도 측정을 분리하고, 앱의 WebGL2 오류 복구와 설치된 별도 브라우저를 확인한다. 지원 범위와 코드는 유지한다.
+- 261212 decided review/deepgl-ramp-261212: VIS-38의 작은 감정도 고유한 색을 보존해야 한다. 256칸 색상표의 끝 두 감정이 겹칠 수 있어 이번 위임에서 두 렌더러의 실제 출력 대조만 진행하고 결과에 따라 판단한다.
 
 ## unlanded
 | id | tag | branch | commit | at |
