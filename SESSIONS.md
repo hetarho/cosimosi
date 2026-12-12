@@ -183,8 +183,10 @@
 | T339 | work | gusta-session-self-improve-deepgl-afaf1e42 | bc93053633af | 2026-12-12T11:11Z |
 | T338 | work | gusta-session-self-improve-deepgl-afaf1e42 | 1ad8a5a67eba | 2026-12-12T11:17Z |
 | T340 | work | gusta-session-self-improve-deepgl-afaf1e42 | c2d0bea8f4e6 | 2026-12-12T12:00Z |
+| T341 | work | gusta-session-self-improve-deepgl-afaf1e42 | 58eb6d7c2147 | 2026-12-12T13:17Z |
 
 ## log
+- 261212 T341 integrated
 - 261212 Fixed 72 visits plus 8 independent timing controls at c2d0bea8. F6 program increase now corrected in T341 worker 1fb678ade. F7 240/240 matched camera frames at c2d0bea8. Account control reproduced concurrent fake-only failures, no backend modified.
 - 261212 gusta-create-task review/deepgl-session-261212 F8 -> T341. Same-shader program retention control only.
 - 261212 gusta-create-task review/deepgl-session-261212 F8 start. Confirmed lost program reuse after T338 on matching WebGL2 density changes. Keep existing visual and memory guarantees.
@@ -204,4 +206,3 @@
 - 261212 T337 approved fda8d988 and integrated fab87daf. Scope reinspection, F1/F2 held for explicit package API decision. New comparison and same-canvas scouts at fab87daf.
 - 261212 T337 integrated
 - 261212 Throughput reviewing T337 under native review owner, cosmic F1/F2 empirical phase probes. 27 integrated attempts and released hypothesis cleanup done after clean/ancestry checks. T337 repeat route evidence under /tmp/deepgl-T337.
-- 261212 gusta-create-task review/deepgl-lifetime-261212 start. Shared QuadGeometry holds one stale output renderer per empty sky. Prioritize teardown-only release of the owned intermediate colour texture.
