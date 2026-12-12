@@ -132,11 +132,14 @@ export function StarField({
     [activeField.scatter, moteCount, radius],
   )
 
-  // R3F attaches each new mesh hidden. Publish it during layout, after reconstruction and before
-  // the first draw. Replaying the ref merely points to the same mesh and cannot hide it again.
-  // A form or material swap also reconstructs the mesh, even when the scatter stays the same.
+  // R3F replaces the mesh even on a tone change. The angle belongs to the resolved field,
+  // so restore it along with the seeded positions before making a replacement visible.
+  const drift = useRef({ field: activeField.key, yaw: 0 })
   useLayoutEffect(() => {
     const mesh = ref.current
+    if (!mesh || drift.current.field !== activeField.key) {
+      drift.current = { field: activeField.key, yaw: 0 }
+    }
     if (!mesh) return
     const dummy = new THREE.Object3D()
     for (let i = 0; i < moteCount; i++) {
@@ -151,8 +154,9 @@ export function StarField({
     }
     mesh.count = moteCount
     mesh.instanceMatrix.needsUpdate = true
+    mesh.rotation.y = drift.current.yaw
     mesh.visible = true
-  }, [placed, moteCount, form, material])
+  }, [activeField.key, placed, moteCount, form, material])
 
   // One resource per effect: two motes can share a form and differ only in tone, and a material
   // rebuilt for that new tone must not dispose the geometry the next mesh is still drawn from.
@@ -169,7 +173,10 @@ export function StarField({
       return
     }
     frozen.current = false
-    if (ref.current) ref.current.rotation.y += delta * activeField.spin
+    if (ref.current) {
+      drift.current.yaw += delta * activeField.spin
+      ref.current.rotation.y = drift.current.yaw
+    }
     time.value += delta
   })
 

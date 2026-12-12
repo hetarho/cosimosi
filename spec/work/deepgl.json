@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "snapshotAt": "2026-12-12T07:23:31.185Z",
-  "sourceCommit": "d13283332872dc0c7a19bee30d3baa18ff3ad159",
+  "snapshotAt": "2026-12-12T07:26:16.076Z",
+  "sourceCommit": "c071953b60865a77c36777f706aedf5506ded8cf",
   "group": {
     "id": "deepgl",
     "branch": "gusta-session-self-improve-deepgl-afaf1e42",
@@ -36,20 +36,14 @@
   },
   "summary": {
     "total": 17,
-    "completed": 4,
-    "remaining": 13,
+    "completed": 5,
+    "remaining": 12,
     "running": 2,
     "review": 0,
     "blocked": 0,
-    "unassigned": 11
+    "unassigned": 10
   },
   "tasks": [
-    {
-      "id": "T312",
-      "title": "Keep the rotating background in place across mote previews",
-      "dep": [],
-      "status": "doing"
-    },
     {
       "id": "T315",
       "title": "Hide latent dust when its coordinate buffer empties",
@@ -127,7 +121,7 @@
       "id": "T325",
       "title": "Pause hidden sky and material previews on the design page",
       "dep": [],
-      "status": "todo"
+      "status": "doing"
     },
     {
       "id": "T326",
@@ -354,6 +348,8 @@
       "submittedBase": "d13283332872dc0c7a19bee30d3baa18ff3ad159",
       "submissionId": "27e660aa-6376-4a4c-81a6-4b8961ad64ce",
       "submittedAt": "2026-12-12T07:23:01.388Z",
+      "integratedCommit": "c071953b60865a77c36777f706aedf5506ded8cf",
+      "integratedAt": "2026-12-12T07:23:44.686Z",
       "risk": null,
       "review": {
         "id": "8c5b5c5d-d271-4563-93dc-f02d35d6ffbd",
@@ -388,6 +384,13 @@
           "startedAt": "2026-12-12T07:21:33.475Z",
           "finishedAt": "2026-12-12T07:23:01.172Z"
         }
+      ],
+      "integrationVerification": [
+        {
+          "command": "pnpm typecheck:3d-renderer",
+          "startedAt": "2026-12-12T07:23:40.814Z",
+          "finishedAt": "2026-12-12T07:23:44.249Z"
+        }
       ]
     },
     {
@@ -402,10 +405,49 @@
       "contributors": [
         "codex-sky1"
       ],
-      "status": "doing",
+      "status": "integrated",
       "reason": null,
       "createdAt": "2026-12-12T07:17:45.994Z",
-      "startCommit": "77dae1bff2944de8872368aa3b7d52c0df063646"
+      "startCommit": "77dae1bff2944de8872368aa3b7d52c0df063646",
+      "verifiedCommit": "88e313892eaa1c2b8dea57356e7e61cafdcb76dd",
+      "submittedBase": "c071953b60865a77c36777f706aedf5506ded8cf",
+      "submissionId": "2ec28cba-956a-45c0-b71f-1edda6355a4e",
+      "submittedAt": "2026-12-12T07:25:51.573Z",
+      "risk": null,
+      "review": {
+        "id": "9d463540-b582-472f-a5e8-a453f03ebea7",
+        "owner": "codex-rvw1",
+        "status": "approved",
+        "verdict": "approved",
+        "summary": "T312 restores the resolved field yaw before a replacement mesh becomes visible, resets on actual field changes and leaves the seeded instance transforms independent. Verified the candidate hash on Chrome and focused test coverage for reduced motion, retired keys, disposal and Empty recovery.",
+        "findings": [],
+        "commit": "88e313892eaa1c2b8dea57356e7e61cafdcb76dd",
+        "baseCommit": "c071953b60865a77c36777f706aedf5506ded8cf",
+        "submissionId": "2ec28cba-956a-45c0-b71f-1edda6355a4e",
+        "createdAt": "2026-12-12T07:25:53.908Z",
+        "finishedAt": "2026-12-12T07:26:08.164Z"
+      },
+      "steps": [
+        {
+          "taskId": "T312",
+          "commit": "88e313892eaa1c2b8dea57356e7e61cafdcb76dd",
+          "at": "2026-12-12T07:25:51.554Z",
+          "verification": [
+            {
+              "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+              "startedAt": "2026-12-12T07:24:16.232Z",
+              "finishedAt": "2026-12-12T07:25:51.345Z"
+            }
+          ]
+        }
+      ],
+      "verification": [
+        {
+          "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+          "startedAt": "2026-12-12T07:24:16.232Z",
+          "finishedAt": "2026-12-12T07:25:51.345Z"
+        }
+      ]
     },
     {
       "id": "c8807097-3233-4920-b067-2b02ac4de915",
@@ -422,6 +464,22 @@
       "status": "doing",
       "createdAt": "2026-12-12T07:23:12.407Z",
       "startCommit": "d13283332872dc0c7a19bee30d3baa18ff3ad159"
+    },
+    {
+      "id": "25ddeaf0-515a-424e-9715-2a150cc23607",
+      "group": "deepgl",
+      "taskId": "T325",
+      "tasks": [
+        "T325"
+      ],
+      "lane": null,
+      "owner": "codex-sky1",
+      "contributors": [
+        "codex-sky1"
+      ],
+      "status": "doing",
+      "createdAt": "2026-12-12T07:26:00.076Z",
+      "startCommit": "c071953b60865a77c36777f706aedf5506ded8cf"
     }
   ],
   "history": [
@@ -1391,6 +1449,192 @@
       "group": "deepgl",
       "attemptId": "508c7ddd-6dbd-4cbb-b710-930dac6f5f2f",
       "taskId": "T314",
+      "previousStatus": "approved",
+      "status": "integrating",
+      "changes": {
+        "status": "integrating"
+      }
+    },
+    {
+      "sequence": 445,
+      "at": "2026-12-12T07:23:44.422Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "508c7ddd-6dbd-4cbb-b710-930dac6f5f2f",
+      "taskId": "T314",
+      "previousStatus": "integrating",
+      "status": "integrating",
+      "changes": {
+        "integrationVerification": [
+          {
+            "command": "pnpm typecheck:3d-renderer",
+            "startedAt": "2026-12-12T07:23:40.814Z",
+            "finishedAt": "2026-12-12T07:23:44.249Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 446,
+      "at": "2026-12-12T07:23:44.686Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "508c7ddd-6dbd-4cbb-b710-930dac6f5f2f",
+      "taskId": "T314",
+      "previousStatus": "integrating",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "integratedCommit": "c071953b60865a77c36777f706aedf5506ded8cf",
+        "integratedAt": "2026-12-12T07:23:44.686Z"
+      }
+    },
+    {
+      "sequence": 447,
+      "at": "2026-12-12T07:24:16.075Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "f7f3dd6e-e7c4-4f31-b978-2272e0774381",
+      "taskId": "T312",
+      "previousStatus": "doing",
+      "status": "verifying",
+      "changes": {
+        "status": "verifying"
+      }
+    },
+    {
+      "sequence": 448,
+      "at": "2026-12-12T07:25:51.573Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "f7f3dd6e-e7c4-4f31-b978-2272e0774381",
+      "taskId": "T312",
+      "previousStatus": "verifying",
+      "status": "ready",
+      "changes": {
+        "status": "ready",
+        "verifiedCommit": "88e313892eaa1c2b8dea57356e7e61cafdcb76dd",
+        "submittedBase": "c071953b60865a77c36777f706aedf5506ded8cf",
+        "submissionId": "2ec28cba-956a-45c0-b71f-1edda6355a4e",
+        "submittedAt": "2026-12-12T07:25:51.573Z",
+        "risk": null,
+        "steps": [
+          {
+            "taskId": "T312",
+            "commit": "88e313892eaa1c2b8dea57356e7e61cafdcb76dd",
+            "at": "2026-12-12T07:25:51.554Z",
+            "verification": [
+              {
+                "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+                "startedAt": "2026-12-12T07:24:16.232Z",
+                "finishedAt": "2026-12-12T07:25:51.345Z"
+              }
+            ]
+          }
+        ],
+        "verification": [
+          {
+            "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+            "startedAt": "2026-12-12T07:24:16.232Z",
+            "finishedAt": "2026-12-12T07:25:51.345Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 449,
+      "at": "2026-12-12T07:25:53.908Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "f7f3dd6e-e7c4-4f31-b978-2272e0774381",
+      "taskId": "T312",
+      "previousStatus": "ready",
+      "status": "reviewing",
+      "changes": {
+        "status": "reviewing",
+        "review": {
+          "id": "9d463540-b582-472f-a5e8-a453f03ebea7",
+          "owner": "codex-rvw1",
+          "status": "reviewing",
+          "commit": "88e313892eaa1c2b8dea57356e7e61cafdcb76dd",
+          "baseCommit": "c071953b60865a77c36777f706aedf5506ded8cf",
+          "submissionId": "2ec28cba-956a-45c0-b71f-1edda6355a4e",
+          "createdAt": "2026-12-12T07:25:53.908Z"
+        }
+      }
+    },
+    {
+      "sequence": 450,
+      "at": "2026-12-12T07:26:00.076Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "25ddeaf0-515a-424e-9715-2a150cc23607",
+      "taskId": "T325",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "25ddeaf0-515a-424e-9715-2a150cc23607",
+        "group": "deepgl",
+        "taskId": "T325",
+        "tasks": [
+          "T325"
+        ],
+        "lane": null,
+        "owner": "codex-sky1",
+        "contributors": [
+          "codex-sky1"
+        ],
+        "status": "preparing",
+        "createdAt": "2026-12-12T07:26:00.076Z",
+        "startCommit": "c071953b60865a77c36777f706aedf5506ded8cf"
+      }
+    },
+    {
+      "sequence": 451,
+      "at": "2026-12-12T07:26:08.165Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "f7f3dd6e-e7c4-4f31-b978-2272e0774381",
+      "taskId": "T312",
+      "previousStatus": "reviewing",
+      "status": "approved",
+      "changes": {
+        "status": "approved",
+        "review": {
+          "id": "9d463540-b582-472f-a5e8-a453f03ebea7",
+          "owner": "codex-rvw1",
+          "status": "approved",
+          "verdict": "approved",
+          "summary": "T312 restores the resolved field yaw before a replacement mesh becomes visible, resets on actual field changes and leaves the seeded instance transforms independent. Verified the candidate hash on Chrome and focused test coverage for reduced motion, retired keys, disposal and Empty recovery.",
+          "findings": [],
+          "commit": "88e313892eaa1c2b8dea57356e7e61cafdcb76dd",
+          "baseCommit": "c071953b60865a77c36777f706aedf5506ded8cf",
+          "submissionId": "2ec28cba-956a-45c0-b71f-1edda6355a4e",
+          "createdAt": "2026-12-12T07:25:53.908Z",
+          "finishedAt": "2026-12-12T07:26:08.164Z"
+        }
+      }
+    },
+    {
+      "sequence": 452,
+      "at": "2026-12-12T07:26:12.362Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "25ddeaf0-515a-424e-9715-2a150cc23607",
+      "taskId": "T325",
+      "previousStatus": "preparing",
+      "status": "doing",
+      "changes": {
+        "status": "doing"
+      }
+    },
+    {
+      "sequence": 453,
+      "at": "2026-12-12T07:26:14.814Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "f7f3dd6e-e7c4-4f31-b978-2272e0774381",
+      "taskId": "T312",
       "previousStatus": "approved",
       "status": "integrating",
       "changes": {
