@@ -113,6 +113,7 @@
 - 261202 suggest T307 AI-24 ADMIN-11: after the OpenRouter cutover the console cannot list or clear the legacy anthropic/deepseek key rows (no longer registered slots), so DEPLOY.md §8 removes them with a direct DELETE on ai_provider_keys that the admin audit log misses; an audited console path for unregistered key rows could replace it if that matters
 - 261212 decided review/deepgl-261212: 직접 위임한 WebGL 몰입도·최적화 범위 → 검증한 F1–F5를 T310–T314로 채택 (alt: 샘플 추가 | 후처리 확장). 기존 표본 재사용, 회전·원근 보정, 중복 드로우와 전송 제거로 한정하고 동작 계약을 보존한다.
 - 261212 decided review/deepgl-motion-261212: 후속 범위 → F1–F7를 T315–T321로 채택 (alt: 전체 후처리 개편 | 동작 변경). 기존 VIS 계약이 요구하는 빈 레이어·카메라·백엔드·각성 처리와 회절광·빛줄기의 국소 개선으로 제한한다.
+- 261212 decided review/deepgl-depth-261212: 실제 WebGL2에서 별 위로 덮인 먼지와 반복 계산 → F1–F3를 T322–T324로 한정 채택 (alt: 전체 합성 교체 | 정점 정밀도 변경). 별 표면 색과 기존 채널 보존, 기본 형상과 단일 감정 경로는 실측 전후가 맞을 때만 유지한다.
 
 ## log
 - 261212 gusta-create-task review/deepgl-depth-261212 start
