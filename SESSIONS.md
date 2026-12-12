@@ -126,6 +126,7 @@
 | T312 | work | gusta-session-self-improve-deepgl-afaf1e42 | 35e2c8afe13b | 2026-12-12T07:26Z |
 
 ## log
+- 261212 T312 approved 9d463540. T325 /root/cosmic 25ddeaf0 observed a stale frame on pause. gusta-create-task review/deepgl-pause-261212 start.
 - 261212 T312 integrated
 - 261212 T314 2f108d17 approved /root/throughput 8c5b5c5d. T315 /root/starlight c8807097 assigned. T325–326 limited to /design after measured offscreen cost.
 - 261212 T314 integrated
@@ -145,4 +146,3 @@
 - 261202 AI r4 tasked: T222 phase 2 gains the approval release (allowlist rows, transition set kept), phase 3 is deletions only; T307 runbook order follows
 - 261202 gusta-create-task AI start (r4: revise T222 T307)
 - 261202 AI r4: AI-41✎ the approval deploys its allowlist under the transition set before the cutover removes the direct adapters; affects T222 (blocked), T307 (todo)
-- 261202 T309 integrated
