@@ -15,7 +15,6 @@ import {
   SkinProvider,
   SkySphere,
   StarField,
-  UniverseCanvas,
   createGistShapeBodySource,
   createStarShapeBodySource,
   resolveActiveSkin,
@@ -44,6 +43,7 @@ import {
 import { useLatentConsumedStore } from '@cosimosi/universe'
 import { Button, Switch, useReducedMotion } from '@cosimosi/ui'
 
+import { ShowcaseCanvas } from './ShowcaseCanvas.tsx'
 import { T } from '../lib/showcase-copy.ts'
 import { Specimen } from './showcase-shell.tsx'
 
@@ -152,7 +152,7 @@ function ForgettingCanvas({
   const moving = animate && !reducedMotion
 
   return (
-    <UniverseCanvas
+    <ShowcaseCanvas
       dpr={[1, VALUES.rendering.maxPixelRatio]}
       fov={skin.camera.fov}
       clearColor={skin.sky.night}
@@ -162,7 +162,7 @@ function ForgettingCanvas({
       <EpisodicLayer memories={scene.memories} positions={positions} animate={moving} />
       <CameraControls {...UNIVERSE_CAMERA_ENVELOPE} />
       <PostFX bloom={skin.bloom} />
-    </UniverseCanvas>
+    </ShowcaseCanvas>
   )
 }
 
@@ -199,7 +199,7 @@ function GistCanvas({ scene, animate }: { scene: GistShowcaseScene; animate: boo
   )
 
   return (
-    <UniverseCanvas
+    <ShowcaseCanvas
       dpr={[1, VALUES.rendering.maxPixelRatio]}
       fov={skin.camera.fov}
       clearColor={skin.sky.night}
@@ -217,7 +217,7 @@ function GistCanvas({ scene, animate }: { scene: GistShowcaseScene; animate: boo
       />
       <CameraControls {...UNIVERSE_CAMERA_ENVELOPE} />
       <PostFX bloom={skin.bloom} />
-    </UniverseCanvas>
+    </ShowcaseCanvas>
   )
 }
 
@@ -271,7 +271,7 @@ function AwakenCanvas({
   const moving = animate && !reducedMotion
 
   return (
-    <UniverseCanvas
+    <ShowcaseCanvas
       dpr={[1, VALUES.rendering.maxPixelRatio]}
       fov={skin.camera.fov}
       clearColor={skin.sky.night}
@@ -281,7 +281,7 @@ function AwakenCanvas({
       <AwakenNeuron field={field} newNeuronIds={launches} resolveAnchors={NO_ANCHORS} />
       <CameraControls {...UNIVERSE_CAMERA_ENVELOPE} />
       <PostFX bloom={skin.bloom} />
-    </UniverseCanvas>
+    </ShowcaseCanvas>
   )
 }
 

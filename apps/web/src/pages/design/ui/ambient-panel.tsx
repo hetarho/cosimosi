@@ -9,7 +9,6 @@ import {
   SkinProvider,
   SkySphere,
   StarField,
-  UniverseCanvas,
   createCellStarBodySource,
   createFilamentBodySource,
   resolveActiveSkin,
@@ -22,6 +21,7 @@ import { UNIVERSE_CAMERA_ENVELOPE, cellStarChannels } from '@cosimosi/universe/s
 import { ambientShowcaseScene, type AmbientShowcaseScene } from '@cosimosi/universe/showcase'
 import { Switch, useReducedMotion } from '@cosimosi/ui'
 
+import { ShowcaseCanvas } from './ShowcaseCanvas.tsx'
 import { T } from '../lib/showcase-copy.ts'
 import { Specimen } from './showcase-shell.tsx'
 
@@ -91,7 +91,7 @@ function AmbientCanvas({ scene, animate }: { scene: AmbientShowcaseScene; animat
   )
 
   return (
-    <UniverseCanvas
+    <ShowcaseCanvas
       dpr={[1, VALUES.rendering.maxPixelRatio]}
       fov={skin.camera.fov}
       clearColor={skin.sky.night}
@@ -124,6 +124,6 @@ function AmbientCanvas({ scene, animate }: { scene: AmbientShowcaseScene; animat
       />
       <CameraControls {...UNIVERSE_CAMERA_ENVELOPE} />
       <PostFX bloom={skin.bloom} />
-    </UniverseCanvas>
+    </ShowcaseCanvas>
   )
 }

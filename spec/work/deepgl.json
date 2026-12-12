@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "snapshotAt": "2026-12-12T07:52:50.137Z",
-  "sourceCommit": "5c76636199d348715281523d69ac6c907327e4da",
+  "snapshotAt": "2026-12-12T08:01:34.958Z",
+  "sourceCommit": "e3cd9a155cb83f3adc23578c2da5238245e66c5d",
   "group": {
     "id": "deepgl",
     "branch": "gusta-session-self-improve-deepgl-afaf1e42",
@@ -40,12 +40,12 @@
   },
   "summary": {
     "total": 21,
-    "completed": 9,
-    "remaining": 12,
-    "running": 1,
+    "completed": 10,
+    "remaining": 11,
+    "running": 2,
     "review": 0,
-    "blocked": 1,
-    "unassigned": 10
+    "blocked": 0,
+    "unassigned": 9
   },
   "tasks": [
     {
@@ -80,7 +80,7 @@
       "dep": [
         "T312"
       ],
-      "status": "todo"
+      "status": "doing"
     },
     {
       "id": "T321",
@@ -97,7 +97,7 @@
         "T314",
         "T315"
       ],
-      "status": "blocked"
+      "status": "doing"
     },
     {
       "id": "T323",
@@ -114,14 +114,6 @@
         "T310"
       ],
       "status": "todo"
-    },
-    {
-      "id": "T326",
-      "title": "Pause the remaining six invisible design canvases independently",
-      "dep": [
-        "T325"
-      ],
-      "status": "doing"
     },
     {
       "id": "T328",
@@ -674,8 +666,8 @@
       "contributors": [
         "codex-lit1"
       ],
-      "status": "blocked",
-      "reason": "Requires T330 foreground flare queue fix before T322 resume",
+      "status": "doing",
+      "reason": null,
       "createdAt": "2026-12-12T07:38:43.640Z",
       "startCommit": "c10baa2ef32512eda78afcc87bc3d148f5fcf9d7"
     },
@@ -699,6 +691,8 @@
       "submittedBase": "5c76636199d348715281523d69ac6c907327e4da",
       "submissionId": "725be8af-e293-4e20-8a59-cbb8734dc293",
       "submittedAt": "2026-12-12T07:52:22.661Z",
+      "integratedCommit": "e3cd9a155cb83f3adc23578c2da5238245e66c5d",
+      "integratedAt": "2026-12-12T07:53:03.071Z",
       "risk": null,
       "review": {
         "id": "0a92d2ae-028e-42b9-b9ef-504bf3c35e01",
@@ -733,6 +727,13 @@
           "startedAt": "2026-12-12T07:51:09.333Z",
           "finishedAt": "2026-12-12T07:52:22.461Z"
         }
+      ],
+      "integrationVerification": [
+        {
+          "command": "pnpm typecheck:3d-renderer",
+          "startedAt": "2026-12-12T07:52:59.346Z",
+          "finishedAt": "2026-12-12T07:53:02.673Z"
+        }
       ]
     },
     {
@@ -747,9 +748,71 @@
       "contributors": [
         "codex-sky1"
       ],
-      "status": "doing",
+      "status": "integrated",
+      "reason": null,
       "createdAt": "2026-12-12T07:49:25.236Z",
-      "startCommit": "5c76636199d348715281523d69ac6c907327e4da"
+      "startCommit": "5c76636199d348715281523d69ac6c907327e4da",
+      "verifiedCommit": "e3c96fa9ffbd4d5e1ef5ec293c4ef2d83bcd6b8d",
+      "submittedBase": "e3cd9a155cb83f3adc23578c2da5238245e66c5d",
+      "submissionId": "8c582a5d-8a46-48a8-8753-9a084ed1f824",
+      "submittedAt": "2026-12-12T08:01:06.362Z",
+      "risk": null,
+      "review": {
+        "id": "b06fcc65-6b46-4e1a-824d-3927e5dbbfe9",
+        "owner": "codex-rvw1",
+        "status": "approved",
+        "verdict": "approved",
+        "summary": "T326 keeps the six preview keys, props and mounted scenes. Source hashes and browser traces cover all nine roots, warm hidden draw suppression and return. The documented cold WebGL2 first-visit delay is worth a separate measurement.",
+        "findings": [
+          {
+            "priority": "P3",
+            "where": "T326 /design first scroll, verified/timing.json",
+            "message": "The largest single initial WebGL2 frame reached 1,984.5 ms with two newly visible previews. Profile repeated cold transitions separately to distinguish deferred compilation from scheduling cost before considering a change."
+          }
+        ],
+        "commit": "e3c96fa9ffbd4d5e1ef5ec293c4ef2d83bcd6b8d",
+        "baseCommit": "e3cd9a155cb83f3adc23578c2da5238245e66c5d",
+        "submissionId": "8c582a5d-8a46-48a8-8753-9a084ed1f824",
+        "createdAt": "2026-12-12T08:01:07.121Z",
+        "finishedAt": "2026-12-12T08:01:26.775Z"
+      },
+      "steps": [
+        {
+          "taskId": "T326",
+          "commit": "e3c96fa9ffbd4d5e1ef5ec293c4ef2d83bcd6b8d",
+          "at": "2026-12-12T08:01:06.345Z",
+          "verification": [
+            {
+              "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+              "startedAt": "2026-12-12T07:59:45.962Z",
+              "finishedAt": "2026-12-12T08:01:06.153Z"
+            }
+          ]
+        }
+      ],
+      "verification": [
+        {
+          "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+          "startedAt": "2026-12-12T07:59:45.962Z",
+          "finishedAt": "2026-12-12T08:01:06.153Z"
+        }
+      ]
+    },
+    {
+      "id": "98f29cff-16ff-487c-b3b2-45be7a499da0",
+      "group": "deepgl",
+      "taskId": "T320",
+      "tasks": [
+        "T320"
+      ],
+      "lane": null,
+      "owner": "codex-sky1",
+      "contributors": [
+        "codex-sky1"
+      ],
+      "status": "doing",
+      "createdAt": "2026-12-12T08:01:22.584Z",
+      "startCommit": "e3cd9a155cb83f3adc23578c2da5238245e66c5d"
     }
   ],
   "history": [
@@ -2814,6 +2877,225 @@
       "status": "integrating",
       "changes": {
         "status": "integrating"
+      }
+    },
+    {
+      "sequence": 498,
+      "at": "2026-12-12T07:53:02.808Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "b9169f53-e614-42fb-9410-8877a94b7bd5",
+      "taskId": "T330",
+      "previousStatus": "integrating",
+      "status": "integrating",
+      "changes": {
+        "integrationVerification": [
+          {
+            "command": "pnpm typecheck:3d-renderer",
+            "startedAt": "2026-12-12T07:52:59.346Z",
+            "finishedAt": "2026-12-12T07:53:02.673Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 499,
+      "at": "2026-12-12T07:53:03.071Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "b9169f53-e614-42fb-9410-8877a94b7bd5",
+      "taskId": "T330",
+      "previousStatus": "integrating",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "integratedCommit": "e3cd9a155cb83f3adc23578c2da5238245e66c5d",
+        "integratedAt": "2026-12-12T07:53:03.071Z"
+      }
+    },
+    {
+      "sequence": 500,
+      "at": "2026-12-12T07:53:10.435Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "9a19258a-eebc-4981-ab64-80eb84505cf1",
+      "taskId": "T322",
+      "previousStatus": "blocked",
+      "status": "doing",
+      "changes": {
+        "status": "doing",
+        "reason": null
+      }
+    },
+    {
+      "sequence": 501,
+      "at": "2026-12-12T07:55:21.450Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "b2ef04ff-da99-445e-9bee-b6e52258f619",
+      "taskId": "T326",
+      "previousStatus": "doing",
+      "status": "doing",
+      "changes": {
+        "reason": null
+      }
+    },
+    {
+      "sequence": 502,
+      "at": "2026-12-12T07:59:45.706Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "b2ef04ff-da99-445e-9bee-b6e52258f619",
+      "taskId": "T326",
+      "previousStatus": "doing",
+      "status": "verifying",
+      "changes": {
+        "status": "verifying"
+      }
+    },
+    {
+      "sequence": 503,
+      "at": "2026-12-12T08:01:06.362Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "b2ef04ff-da99-445e-9bee-b6e52258f619",
+      "taskId": "T326",
+      "previousStatus": "verifying",
+      "status": "ready",
+      "changes": {
+        "status": "ready",
+        "verifiedCommit": "e3c96fa9ffbd4d5e1ef5ec293c4ef2d83bcd6b8d",
+        "submittedBase": "e3cd9a155cb83f3adc23578c2da5238245e66c5d",
+        "submissionId": "8c582a5d-8a46-48a8-8753-9a084ed1f824",
+        "submittedAt": "2026-12-12T08:01:06.362Z",
+        "risk": null,
+        "steps": [
+          {
+            "taskId": "T326",
+            "commit": "e3c96fa9ffbd4d5e1ef5ec293c4ef2d83bcd6b8d",
+            "at": "2026-12-12T08:01:06.345Z",
+            "verification": [
+              {
+                "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+                "startedAt": "2026-12-12T07:59:45.962Z",
+                "finishedAt": "2026-12-12T08:01:06.153Z"
+              }
+            ]
+          }
+        ],
+        "verification": [
+          {
+            "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+            "startedAt": "2026-12-12T07:59:45.962Z",
+            "finishedAt": "2026-12-12T08:01:06.153Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 504,
+      "at": "2026-12-12T08:01:07.121Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "b2ef04ff-da99-445e-9bee-b6e52258f619",
+      "taskId": "T326",
+      "previousStatus": "ready",
+      "status": "reviewing",
+      "changes": {
+        "status": "reviewing",
+        "review": {
+          "id": "b06fcc65-6b46-4e1a-824d-3927e5dbbfe9",
+          "owner": "codex-rvw1",
+          "status": "reviewing",
+          "commit": "e3c96fa9ffbd4d5e1ef5ec293c4ef2d83bcd6b8d",
+          "baseCommit": "e3cd9a155cb83f3adc23578c2da5238245e66c5d",
+          "submissionId": "8c582a5d-8a46-48a8-8753-9a084ed1f824",
+          "createdAt": "2026-12-12T08:01:07.121Z"
+        }
+      }
+    },
+    {
+      "sequence": 505,
+      "at": "2026-12-12T08:01:22.584Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "98f29cff-16ff-487c-b3b2-45be7a499da0",
+      "taskId": "T320",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "98f29cff-16ff-487c-b3b2-45be7a499da0",
+        "group": "deepgl",
+        "taskId": "T320",
+        "tasks": [
+          "T320"
+        ],
+        "lane": null,
+        "owner": "codex-sky1",
+        "contributors": [
+          "codex-sky1"
+        ],
+        "status": "preparing",
+        "createdAt": "2026-12-12T08:01:22.584Z",
+        "startCommit": "e3cd9a155cb83f3adc23578c2da5238245e66c5d"
+      }
+    },
+    {
+      "sequence": 506,
+      "at": "2026-12-12T08:01:26.775Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "b2ef04ff-da99-445e-9bee-b6e52258f619",
+      "taskId": "T326",
+      "previousStatus": "reviewing",
+      "status": "approved",
+      "changes": {
+        "status": "approved",
+        "review": {
+          "id": "b06fcc65-6b46-4e1a-824d-3927e5dbbfe9",
+          "owner": "codex-rvw1",
+          "status": "approved",
+          "verdict": "approved",
+          "summary": "T326 keeps the six preview keys, props and mounted scenes. Source hashes and browser traces cover all nine roots, warm hidden draw suppression and return. The documented cold WebGL2 first-visit delay is worth a separate measurement.",
+          "findings": [
+            {
+              "priority": "P3",
+              "where": "T326 /design first scroll, verified/timing.json",
+              "message": "The largest single initial WebGL2 frame reached 1,984.5 ms with two newly visible previews. Profile repeated cold transitions separately to distinguish deferred compilation from scheduling cost before considering a change."
+            }
+          ],
+          "commit": "e3c96fa9ffbd4d5e1ef5ec293c4ef2d83bcd6b8d",
+          "baseCommit": "e3cd9a155cb83f3adc23578c2da5238245e66c5d",
+          "submissionId": "8c582a5d-8a46-48a8-8753-9a084ed1f824",
+          "createdAt": "2026-12-12T08:01:07.121Z",
+          "finishedAt": "2026-12-12T08:01:26.775Z"
+        }
+      }
+    },
+    {
+      "sequence": 507,
+      "at": "2026-12-12T08:01:32.964Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "b2ef04ff-da99-445e-9bee-b6e52258f619",
+      "taskId": "T326",
+      "previousStatus": "approved",
+      "status": "integrating",
+      "changes": {
+        "status": "integrating"
+      }
+    },
+    {
+      "sequence": 508,
+      "at": "2026-12-12T08:01:34.771Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "98f29cff-16ff-487c-b3b2-45be7a499da0",
+      "taskId": "T320",
+      "previousStatus": "preparing",
+      "status": "doing",
+      "changes": {
+        "status": "doing"
       }
     }
   ]

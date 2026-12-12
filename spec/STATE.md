@@ -95,7 +95,6 @@
 | T322 | Keep gas and latent dust behind solid stars | ARCH | T314 T315 | todo |
 | T323 | Reuse identical positions for unlit grain instances | ARCH | T320 | todo |
 | T324 | Resolve a single sky emotion without an angular self-ratio | ARCH | T310 | todo |
-| T326 | Pause the remaining six invisible design canvases independently | ARCH | T325 | todo |
 | T328 | Soften the polygonal outline of resolved background stars | ARCH | T323 | todo |
 | T329 | Replay the awakening preview without retaining diagnostic claims | ARCH | T326 T319 | todo |
 
@@ -105,7 +104,7 @@
 | local8h | 2 | 43 | 43 | 0 | 0 | 0 | 0 | 2026-11-08T22:06:48.859Z | [history](work/local8h.json) |
 | skyart | 2 | 29 | 29 | 0 | 0 | 0 | 0 | 2026-12-02T12:34:26.509Z | [history](work/skyart.json) |
 | aboutux | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 2026-12-02T14:45:41.856Z | [history](work/aboutux.json) |
-| deepgl | 2 | 21 | 9 | 12 | 1 | 0 | 1 | 2026-12-12T07:52:50.137Z | [history](work/deepgl.json) |
+| deepgl | 2 | 21 | 10 | 11 | 2 | 0 | 0 | 2026-12-12T08:01:34.958Z | [history](work/deepgl.json) |
 
 ## next
 - inspect work board for remaining tasks

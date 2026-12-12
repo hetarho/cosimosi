@@ -1,7 +1,8 @@
 import { createElement } from 'react'
 import { renderToString } from 'react-dom/server'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
+import * as renderer from '@cosimosi/3d-renderer'
 import { defaultThemeKey, themes } from '@cosimosi/ui'
 
 import { SHOWCASE_SECTION_IDS } from '../lib/showcase-sections.ts'
@@ -18,6 +19,20 @@ describe('design showcase', () => {
   it('renders every section its sidebar links to', () => {
     const missing = SHOWCASE_SECTION_IDS.filter((id) => !html.includes(`id="${id}"`))
     expect(missing).toEqual([])
+  })
+
+  it('mounts all nine previews parked until their own boxes report visibility', () => {
+    // Server rendering runs no effects, so a supported observer has yet to report a single box.
+    vi.stubGlobal('IntersectionObserver', class {})
+    const canvas = vi.spyOn(renderer, 'UniverseCanvas')
+    try {
+      renderToString(createElement(DesignShowcasePage))
+      expect(canvas.mock.calls).toHaveLength(9)
+      for (const [props] of canvas.mock.calls) expect(props.active).toBe(false)
+    } finally {
+      canvas.mockRestore()
+      vi.unstubAllGlobals()
+    }
   })
 
   it('names the active theme from the registry rather than a literal', () => {
