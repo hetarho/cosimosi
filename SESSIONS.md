@@ -174,8 +174,10 @@
 | T336 | work | gusta-session-self-improve-deepgl-afaf1e42 | 56000fa5aa70 | 2026-12-12T09:53Z |
 | T337 | work | gusta-session-self-improve-deepgl-afaf1e42 | fab87daf822b | 2026-12-12T10:32Z |
 | T339 | work | gusta-session-self-improve-deepgl-afaf1e42 | bc93053633af | 2026-12-12T11:11Z |
+| T338 | work | gusta-session-self-improve-deepgl-afaf1e42 | 1ad8a5a67eba | 2026-12-12T11:17Z |
 
 ## log
+- 261212 T338 integrated
 - 261212 T339 integrated
 - 261212 At ba154a51, 28 unique approved integrations verified against review and submission hashes. T338 isolates same-array uploads in lower count profiles, T339 isolated grey particle 898. Full comparison pending both.
 - 261212 T338 starlight 15521ecc, T339 cosmic f0563377, independent reviewer throughput. Expanded local viewer to six matched demo comparisons including fallback WebGL2.
@@ -195,4 +197,3 @@
 - 261212 gusta-create-task review/deepgl-demo-261212 F3 resumed. Observed trusted release after 9 and 34 px drags, /tmp/deepgl-drag/test.json, d64f69d7.
 - 261212 T334 integrated
 - 261212 T333 approved 051c4f59. T335 → cosmic 6c51765c. T329 → starlight 69b01445. Review T334 plus F3 evidence via throughput.
-- 261212 T333 integrated
