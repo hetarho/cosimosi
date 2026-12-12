@@ -4,11 +4,13 @@ import {
   dot,
   mix,
   modelViewMatrix,
+  normalGeometry,
   positionGeometry,
   positionLocal,
   positionViewDirection,
   uniform,
   varying,
+  vec2,
   vec4,
 } from 'three/tsl'
 import * as THREE from 'three/webgpu'
@@ -23,6 +25,8 @@ import {
 import { backdropBrightness, backdropTint } from '../assets/backdrop/backdrop-life.ts'
 import {
   DEFAULT_BACKDROP_MOTE,
+  JACK_HALF_LENGTH,
+  JACK_HALF_WIDTH,
   MOTE_RADIUS,
   createBackdropMoteForm,
   resolveBackdropMote,
@@ -75,6 +79,43 @@ function pinprickProfile() {
   return mix(profile, 1, pixelSpanSquared.smoothstep(0.08, 0.62))
 }
 
+function diffractionProfile() {
+  // On the XY, YZ and ZX planes the long axis is X, Y and Z respectively. Project before
+  // instancing so all four sizes share the same signed coordinates, from -1 to 1 on each axis.
+  const normal = normalGeometry.abs()
+  const arm = varying(
+    vec2(
+      dot(positionGeometry, normal.zxy).div(JACK_HALF_LENGTH),
+      dot(positionGeometry, normal.yzx).div(JACK_HALF_WIDTH),
+    ),
+  )
+
+  // Divide the pixel footprint's area by its width to measure length along the ray itself.
+  // Otherwise the shear of a nearly edge-on quad can make a long ray look subpixel.
+  const dx = arm.dFdx()
+  const dy = arm.dFdy()
+  const area = dx.x.mul(dy.y).sub(dx.y.mul(dy.x)).abs()
+  const widthSquared = dx.y.mul(dx.y).add(dy.y.mul(dy.y))
+  const aspect = area.div(widthSquared.max(1e-8))
+  const lengthSquared = area.mul(aspect)
+
+  // The narrow core broadens over a pixel. The longer ray narrows as it approaches its tip.
+  const along = arm.x.mul(arm.x)
+  const across = arm.y.mul(arm.y)
+  const end = along.oneMinus().clamp(0, 1)
+  const edge = across.oneMinus().clamp(0, 1)
+  const core = along.mul(70).add(lengthSquared.mul(8)).add(1).reciprocal()
+  const ray = along.mul(4.5).add(1).reciprocal().mul(1.6)
+  const light = core.mul(core).mul(6).add(ray).mul(end).mul(end)
+  const side = edge.mul(edge).div(across.mul(along.mul(34).add(4)).add(1))
+
+  // When the sides cannot be resolved, scale by projected width relative to a face-on ray.
+  // Once the length also falls below a pixel, keep the full original twinkle at every sample.
+  const coverage = aspect.mul(JACK_HALF_LENGTH / JACK_HALF_WIDTH).min(1)
+  const profile = light.mul(mix(side, coverage, widthSquared.smoothstep(0.09, 1.6)))
+  return mix(profile, 1, lengthSquared.smoothstep(0.055, 0.42))
+}
+
 // Shared R3F layer: the decorative field behind everything — the universe backdrop every emotion sky
 // wears. It carries no domain data at all, so what it looks like is free: a mote (form · colour) is
 // poured into a field (place · density · twinkle) at a chosen size, and the whole thing is rebuilt
@@ -106,7 +147,9 @@ export function StarField({
         depth: activeField.twinkleDepth,
       }),
     )
-    mat.colorNode = activeMote.key === 'pinprick' ? light.mul(pinprickProfile()) : light
+    mat.colorNode = light
+    if (activeMote.key === 'pinprick') mat.colorNode = light.mul(pinprickProfile())
+    if (activeMote.key === 'diffraction') mat.colorNode = light.mul(diffractionProfile())
     if (form.doubleSided) mat.side = THREE.DoubleSide
     if (form.additive) {
       // A hollow or flat mote only reads as LIGHT if the ones behind it show through, and at this

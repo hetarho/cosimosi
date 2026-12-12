@@ -9,7 +9,7 @@ import type { BackdropToneKey } from './backdrop-life.ts'
 // A mote is ONE decorative particle: what it is drawn as, and what colour it is. Those two travel
 // together because they are the same question — a ring and a speck are two looks, not one look with
 // two settings — while HOW BIG it is drawn is not part of a row at all: a field wears the four size
-// steps at once, in equal numbers, and the scatter hands them out (`backdrop-scatter.ts`).
+// steps at once, in fixed shares, and the scatter hands them out (`backdrop-scatter.ts`).
 //
 // Where the motes sit, how many of them there are and how they twinkle belong to the field: a mote
 // knows nothing about the space it is scattered through, which is why either catalogue can grow
@@ -39,6 +39,10 @@ const ELONGATION = 2.6
 /** The thin cross-section a directional form keeps, so its width never competes with its length. */
 const FILAMENT_WIDTH = 0.32
 
+// Shared by the three crossed quads and the light profile measured along and across each one.
+export const JACK_HALF_LENGTH = (MOTE_RADIUS * ELONGATION) / 2
+export const JACK_HALF_WIDTH = (MOTE_RADIUS * FILAMENT_WIDTH) / 2
+
 export interface BackdropMoteForm {
   /** A fresh geometry — the caller owns disposal. */
   readonly geometry: THREE.BufferGeometry
@@ -53,8 +57,8 @@ export interface BackdropMoteForm {
  *  Built by hand because it is the intersection of three planes, which no primitive builds. */
 function jackGeometry(): THREE.BufferGeometry {
   // Half-extents, so an arm reaches as far as the box forms' long axis rather than twice as far.
-  const long = (MOTE_RADIUS * ELONGATION) / 2
-  const short = (MOTE_RADIUS * FILAMENT_WIDTH) / 2
+  const long = JACK_HALF_LENGTH
+  const short = JACK_HALF_WIDTH
   const positions: number[] = []
   const push = (a: THREE.Vector3, b: THREE.Vector3, c: THREE.Vector3, d: THREE.Vector3) => {
     positions.push(a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z)

@@ -105,6 +105,17 @@ describe('backdrop mote forms', () => {
     expect(backdropMoteFormTriangles('orb')).toBe(backdropMoteFormTriangles('grain') * 4)
   })
 
+  it('keeps the six diffraction triangles and their starlight tone within budget', () => {
+    const mote = resolveBackdropMote('diffraction')
+    expect(mote).toMatchObject({ form: 'jack', tone: 'starlight' })
+    expect(backdropMoteTriangles(mote)).toBe(6)
+    for (const field of BACKDROP_FIELDS) {
+      expect(backdropTriangleCost(mote, field, WEB_COUNT)).toBeLessThanOrEqual(
+        BACKDROP_TRIANGLE_CEILING,
+      )
+    }
+  })
+
   it('draws both faces of every form that has no interior', () => {
     for (const key of ['jack', 'plate', 'bokeh'] as const) {
       const form = createBackdropMoteForm(key)
