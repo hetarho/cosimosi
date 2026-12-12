@@ -1,5 +1,6 @@
 import { LIFE_FLOOR } from './star-body.ts'
 import { describe, expect, it } from 'vitest'
+import { positionViewDirection } from 'three/tsl'
 import * as THREE from 'three/webgpu'
 
 import { VALUES } from '@cosimosi/config'
@@ -15,6 +16,22 @@ import {
 // only shows up as a blank canvas otherwise), carry a unit-radius mesh so the layer's per-instance
 // scale IS the star size, and keep its key unique — the key is the body id the layer requests.
 describe('star shape catalogue', () => {
+  it.each(['bubble', 'haze'])('follows the eye ray in both %s light and opacity', (key) => {
+    const source = createStarShapeBodySource(key, { animate: false })
+    const mesh = source.resolve({ kind: 'shader', id: key }) as THREE.Mesh
+    const material = mesh.material as THREE.MeshBasicNodeMaterial
+    if (key === 'bubble') expect(material.side).toBe(THREE.DoubleSide)
+    for (const graph of [material.colorNode, material.opacityNode]) {
+      let readsEyeRay = false
+      graph?.traverse((node) => {
+        if (node === positionViewDirection) readsEyeRay = true
+      })
+      expect(readsEyeRay).toBe(true)
+    }
+    mesh.geometry.dispose()
+    material.dispose()
+  })
+
   it('keeps every shape key unique', () => {
     const keys = STAR_SHAPES.map((shape) => shape.key)
     expect(new Set(keys).size).toBe(keys.length)

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { positionViewDirection } from 'three/tsl'
 import * as THREE from 'three/webgpu'
 
 import { createCellStarBodySource } from './cell-star-body.ts'
@@ -13,12 +14,16 @@ import {
 // blending its glow depends on, and the ribbon frame has to match the corner order the layer writes —
 // a swapped corner would move the cord's bright centre line onto a rim.
 describe('cell-star body', () => {
-  it('builds a unit-radius mesh carrying a colour graph', () => {
+  it('lights the rim of a unit sphere relative to the eye ray', () => {
     const object = createCellStarBodySource().resolve({ kind: 'primitive', id: 'cell-star' })
     expect(object).toBeInstanceOf(THREE.Mesh)
     const mesh = object as THREE.Mesh
     const material = mesh.material as THREE.MeshBasicNodeMaterial
-    expect(material.colorNode).toBeDefined()
+    let readsEyeRay = false
+    material.colorNode?.traverse((node) => {
+      if (node === positionViewDirection) readsEyeRay = true
+    })
+    expect(readsEyeRay).toBe(true)
     mesh.geometry.computeBoundingSphere()
     expect(mesh.geometry.boundingSphere?.radius).toBeCloseTo(1, 2)
     mesh.geometry.dispose()

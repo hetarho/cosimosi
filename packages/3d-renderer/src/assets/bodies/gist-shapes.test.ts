@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { positionViewDirection } from 'three/tsl'
 import * as THREE from 'three/webgpu'
 
 import {
@@ -21,6 +22,19 @@ const dispose = (mesh: THREE.Mesh) => {
 // only shows up as a blank canvas otherwise), carry a unit-radius mesh so the layer's per-instance
 // scale IS the gist size, and keep its key unique — the key is the body id the layer requests.
 describe('gist shape catalogue', () => {
+  it.each(['bead', 'corona'])('centres %s light and opacity on the eye ray', (key) => {
+    const mesh = resolve(key)
+    const material = mesh.material as THREE.MeshBasicNodeMaterial
+    for (const graph of [material.colorNode, material.opacityNode]) {
+      let readsEyeRay = false
+      graph?.traverse((node) => {
+        if (node === positionViewDirection) readsEyeRay = true
+      })
+      expect(readsEyeRay).toBe(true)
+    }
+    dispose(mesh)
+  })
+
   it('keeps every shape key unique', () => {
     const keys = GIST_SHAPES.map((shape) => shape.key)
     expect(new Set(keys).size).toBe(keys.length)
