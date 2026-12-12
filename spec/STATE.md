@@ -51,6 +51,7 @@
 ## review
 | id | st |
 | ------------------------------------- | ---------------- |
+| deepgl-dust-261212 | converted@261212 |
 | deepgl-session-261212 | converted@261212 |
 | deepgl-phase-261212 | converted@261212 |
 | deepgl-lifetime-261212 | converted@261212 |
@@ -125,6 +126,7 @@
 | T336 | Prevent orbit drags from opening a star on release | ARCH | T322 | todo |
 | T337 | Release the owned web output transform on renderer teardown | ARCH | T317 | todo |
 | T338 | Bound backdrop instance buffers during repeated decoration changes | ARCH | T312 T323 T328 | todo |
+| T339 | Soften resolved dust at oblique viewing angles | ARCH | T314 T315 T322 | todo |
 
 ## work
 | id | workers | total | done | remaining | running | review | blocked | updated | history |
@@ -138,4 +140,4 @@
 - inspect work board for remaining tasks
 - gusta-implement-task T336
 - gusta-implement-task T337
-- gusta-implement-task T338
+- gusta-implement-task T339
