@@ -186,6 +186,7 @@
 | T341 | work | gusta-session-self-improve-deepgl-afaf1e42 | 58eb6d7c2147 | 2026-12-12T13:17Z |
 
 ## log
+- 261212 32 of 32 integrated at 58eb6d7c. T341 79dab560 reviewed by codex-rvw1 80b01b5b. Verify cumulative stills and camera sequence hashes after the lifecycle-only correction. Timings remain scoped to c2d0bea8 and separate density controls.
 - 261212 T341 integrated
 - 261212 Fixed 72 visits plus 8 independent timing controls at c2d0bea8. F6 program increase now corrected in T341 worker 1fb678ade. F7 240/240 matched camera frames at c2d0bea8. Account control reproduced concurrent fake-only failures, no backend modified.
 - 261212 gusta-create-task review/deepgl-session-261212 F8 -> T341. Same-shader program retention control only.
@@ -205,4 +206,3 @@
 - 261212 28 reviewed units at fab87daf. F1 starlight minimal CDP, F2 throughput switched assets, F3 cosmic cumulative stills with timing deferred until idle.
 - 261212 T337 approved fda8d988 and integrated fab87daf. Scope reinspection, F1/F2 held for explicit package API decision. New comparison and same-canvas scouts at fab87daf.
 - 261212 T337 integrated
-- 261212 Throughput reviewing T337 under native review owner, cosmic F1/F2 empirical phase probes. 27 integrated attempts and released hypothesis cleanup done after clean/ancestry checks. T337 repeat route evidence under /tmp/deepgl-T337.
