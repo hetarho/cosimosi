@@ -123,8 +123,10 @@
 | T313 | work | gusta-session-self-improve-deepgl-afaf1e42 | 77dae1bff294 | 2026-12-12T07:12Z |
 | T310 | work | gusta-session-self-improve-deepgl-afaf1e42 | d571bab8106c | 2026-12-12T07:18Z |
 | T314 | work | gusta-session-self-improve-deepgl-afaf1e42 | c071953b6086 | 2026-12-12T07:23Z |
+| T312 | work | gusta-session-self-improve-deepgl-afaf1e42 | 35e2c8afe13b | 2026-12-12T07:26Z |
 
 ## log
+- 261212 T312 integrated
 - 261212 T314 2f108d17 approved /root/throughput 8c5b5c5d. T315 /root/starlight c8807097 assigned. T325–326 limited to /design after measured offscreen cost.
 - 261212 T314 integrated
 - 261212 T310 9a11b40a approved /root/throughput 8f7ee4bf, integrated d571bab8. T312 /root/cosmic f7f3dd6e assigned. gusta-create-task review/deepgl-showcase-261212 start.
@@ -144,4 +146,3 @@
 - 261202 gusta-create-task AI start (r4: revise T222 T307)
 - 261202 AI r4: AI-41✎ the approval deploys its allowlist under the transition set before the cutover removes the direct adapters; affects T222 (blocked), T307 (todo)
 - 261202 T309 integrated
-- 261202 gusta-update-ssot AI start (AI-41 rollout order)
