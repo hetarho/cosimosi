@@ -175,6 +175,7 @@
 | T337 | work | gusta-session-self-improve-deepgl-afaf1e42 | fab87daf822b | 2026-12-12T10:32Z |
 
 ## log
+- 261212 At ba154a51, 28 unique approved integrations verified against review and submission hashes. T338 isolates same-array uploads in lower count profiles, T339 isolated grey particle 898. Full comparison pending both.
 - 261212 T338 starlight 15521ecc, T339 cosmic f0563377, independent reviewer throughput. Expanded local viewer to six matched demo comparisons including fallback WebGL2.
 - 261212 gusta-create-task review/deepgl-dust-261212 start. F3 matched composition reveals fixed grey hexagons. Verify additive dust isolation and local facing term before polishing.
 - 261212 gusta-create-task review/deepgl-session-261212 F2 start. 20 stale 166400-byte field matrices during repeated public demo tone changes confirmed in raw browser data.
@@ -194,4 +195,3 @@
 - 261212 T333 approved 051c4f59. T335 → cosmic 6c51765c. T329 → starlight 69b01445. Review T334 plus F3 evidence via throughput.
 - 261212 T333 integrated
 - 261212 gusta-create-task review/deepgl-demo-261212 start. Match DEMO-30/VIS-24 only. Bound route and drag diagnostic prior to acceptance. Park UI-10 / VIS-46 exception.
-- 261212 T328 integrated d64f69d7, T324 recheck b491bc47 approved dc1fb3aa tests only. T333 → cosmic 0b2890c2. Throughput read-only route scout at d64f69d7.
