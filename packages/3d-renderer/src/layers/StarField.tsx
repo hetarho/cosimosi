@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
-import { useFrame } from '@react-three/fiber'
+import { useFrame, useThree } from '@react-three/fiber'
 import {
   dot,
   mix,
@@ -28,10 +28,10 @@ import {
   JACK_HALF_LENGTH,
   JACK_HALF_WIDTH,
   MOTE_RADIUS,
-  createBackdropMoteForm,
   resolveBackdropMote,
 } from '../assets/backdrop/backdrop-motes.ts'
 import { scatterBackdrop } from '../assets/backdrop/backdrop-scatter.ts'
+import { createFieldMoteForm } from './field-geometry.ts'
 import { REDUCED_MOTION_FROZEN_TIME } from './reduced-motion.ts'
 
 export interface StarFieldProps {
@@ -134,7 +134,11 @@ export function StarField({
   const activeMote = resolveBackdropMote(mote)
   const activeField = resolveBackdropField(field)
   const moteCount = backdropMoteCount(activeField, count)
-  const form = useMemo(() => createBackdropMoteForm(activeMote.form), [activeMote.form])
+  const coordinateSystem = useThree(({ gl }) => gl.coordinateSystem)
+  const form = useMemo(
+    () => createFieldMoteForm(activeMote.form, coordinateSystem),
+    [activeMote.form, coordinateSystem],
+  )
   const time = useMemo(() => uniform(0), [])
   const material = useMemo(() => {
     const mat = new THREE.MeshBasicNodeMaterial()

@@ -7,6 +7,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { VALUES } from '@cosimosi/config'
 
 import { resolveBackdropField } from '../assets/backdrop/backdrop-fields.ts'
+import { BACKDROP_MOTES, createBackdropMoteForm } from '../assets/backdrop/backdrop-motes.ts'
 import { STAR_FIELD_PROFILE, StarField } from './StarField.tsx'
 
 // The backdrop is the scene's largest FIXED cost — count × mote, paid on every surface that mounts a
@@ -33,13 +34,16 @@ describe('star field platform profiles', () => {
 
 const FPS = 60
 
-async function createFieldScene() {
+async function createFieldScene(
+  coordinateSystem: THREE.CoordinateSystem = THREE.WebGLCoordinateSystem,
+) {
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
   extend({ InstancedMesh: THREE.InstancedMesh })
   const canvas = { width: 80, height: 60, style: {} } as HTMLCanvasElement
   const scene = new THREE.Scene()
   const root = createRoot(canvas)
   const renderer = {
+    coordinateSystem,
     domElement: canvas,
     render: vi.fn(),
     setSize: vi.fn(),
@@ -91,6 +95,50 @@ async function createFieldScene() {
 }
 
 describe('star field selection', () => {
+  it('reuses the exact WebGL grain corners across tones without changing triangle order', async () => {
+    const scene = await createFieldScene()
+    const source = createBackdropMoteForm('grain').geometry
+    try {
+      const grain = (await scene.select('even', 'pinprick'))!.geometry
+      expect(source.getIndex()).toBeNull()
+      expect(grain.getAttribute('position').count).toBe(12)
+      expect(grain.getIndex()?.count).toBe(20 * 3)
+      expect(Object.keys(grain.attributes)).toEqual(['position'])
+      const expanded = grain.toNonIndexed()
+      expect(new Uint8Array(expanded.getAttribute('position').array.buffer)).toEqual(
+        new Uint8Array(source.getAttribute('position').array.buffer),
+      )
+      expanded.dispose()
+
+      const dispose = vi.spyOn(grain, 'dispose')
+      for (const mote of BACKDROP_MOTES.filter((row) => row.form === 'grain')) {
+        const mesh = await scene.select('even', mote.key)
+        expect(mesh?.geometry, mote.key).toBe(grain)
+      }
+      expect(dispose).not.toHaveBeenCalled()
+      const orb = await scene.select('even', 'orb')
+      expect(dispose).toHaveBeenCalledOnce()
+      expect(orb?.geometry.getIndex()).toBeNull()
+      expect(orb?.geometry.hasAttribute('normal')).toBe(true)
+    } finally {
+      source.dispose()
+      await scene.dispose()
+    }
+  })
+
+  it('keeps the original non-indexed grain on WebGPU', async () => {
+    const scene = await createFieldScene(THREE.WebGPUCoordinateSystem)
+    try {
+      const grain = (await scene.select('even', 'pinprick'))!.geometry
+      expect(grain).toBeInstanceOf(THREE.IcosahedronGeometry)
+      expect(grain.getIndex()).toBeNull()
+      expect(grain.getAttribute('position').count).toBe(60)
+      expect((await scene.select('even', 'ember-dust'))?.geometry).toBe(grain)
+    } finally {
+      await scene.dispose()
+    }
+  })
+
   it('keeps the accumulated spin through tone, form and retired-key previews', async () => {
     const scene = await createFieldScene()
     try {
