@@ -138,6 +138,7 @@
 - 261212 decided review/deepgl-phase-261212: Animated Facet instantaneous speed may affect past pose → authorize motion and spotlight probe on real frames (alt: assume formula proves jump | change visual channel ownership)
 - 261212 parked review/deepgl-phase-261212: Facet reverses during age sweeps and can jump on spotlight. Fix requires opt-in GPU brightness history and a cross-package factory exposed on both platforms. Review API and memory tradeoffs before adopting. Recommend a local display brightness / source brightness / phase tuple, preserving existing scalar callers.
 - 261212 decided review/deepgl-session-261212: WebGPU observer-only handles → separate browser evidence from app retention with one CDP session (alt: alter device callbacks | count every marker as a leak)
+- 261212 decided review/deepgl-session-261212: Same-canvas matrix replacement and combined visual impact → authorize bounded asset-switch diagnostics and matched real scenes (alt: infer improvement from draw counts | modify resource ownership without timing)
 
 ## unlanded
 | id | tag | branch | commit | at |
