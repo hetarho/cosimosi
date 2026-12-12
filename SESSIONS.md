@@ -123,6 +123,7 @@
 - 261212 parked review/deepgl-falloff-261212: WebGL2 진단 화면 첫 노출에서 bloom 링크가 간헐적으로 멈춤. 공용 후처리 변경이나 보이지 않는 초기 렌더는 설계 판단이 필요함. 우선 현재 비가시 루프 절감과 효과 품질을 유지한다.
 - 261212 decided review/deepgl-guide-261212: 꾸미기 단계에서 가려진 버튼의 링이 하늘에 남음 → T333에서 현재 보이는 선택지만 강조 (alt: 목록 고정 | 전역 측정 변경). 다른 장식 선택과 순서 계약은 유지한다.
 - 261212 decided T323: 배경별 인덱싱은 WebGPU에 최대 2/255 차이가 있고 속도 이점 불확실 → 픽셀 일치와 측정 이점이 있는 WebGL2에만 적용하며 공유 셰이더와 WebGPU 형상은 유지한다 (alt: 양쪽 모두 적용 | 최적화 취소).
+- 261212 decided review/deepgl-depth-261212: T324 WebGPU 11 pairs changed → keep original precision and cover single-stop sampling only (alt: force unit share | change precision requirement)
 
 ## unlanded
 | id | tag | branch | commit | at |
