@@ -8,6 +8,7 @@ import {
   createFilamentBodySource,
   FILAMENT_VERTEX_EDGE,
 } from './filament-body.ts'
+import { solidStarRenderOrder } from './solid-star.ts'
 
 // The contracts behind the neuron point and the synapse strand, not their looks: each TSL graph must
 // actually build (a graph that throws only shows up as a blank canvas), the filament has to keep the
@@ -19,6 +20,12 @@ describe('cell-star body', () => {
     expect(object).toBeInstanceOf(THREE.Mesh)
     const mesh = object as THREE.Mesh
     const material = mesh.material as THREE.MeshBasicNodeMaterial
+    expect(material.transparent).toBe(true)
+    expect(material.blending).toBe(THREE.NoBlending)
+    expect(material.depthTest).toBe(true)
+    expect(material.depthWrite).toBe(true)
+    expect(solidStarRenderOrder(material)).toBeGreaterThan(-1)
+    expect(solidStarRenderOrder(material)).toBeLessThan(0)
     let readsEyeRay = false
     material.colorNode?.traverse((node) => {
       if (node === positionViewDirection) readsEyeRay = true
@@ -28,6 +35,15 @@ describe('cell-star body', () => {
     expect(mesh.geometry.boundingSphere?.radius).toBeCloseTo(1, 2)
     mesh.geometry.dispose()
     material.dispose()
+  })
+
+  it('leaves the default order on unrelated materials with matching flags and on arrays', () => {
+    const external = new THREE.MeshBasicNodeMaterial()
+    external.transparent = true
+    external.blending = THREE.NoBlending
+    expect(solidStarRenderOrder(external)).toBe(0)
+    expect(solidStarRenderOrder([external])).toBe(0)
+    external.dispose()
   })
 })
 
@@ -49,6 +65,7 @@ describe('filament body', () => {
       expect(material.blending).toBe(THREE.AdditiveBlending)
       expect(material.side).toBe(THREE.DoubleSide)
       expect(material.forceSinglePass).toBe(true)
+      expect(solidStarRenderOrder(material)).toBe(0)
       mesh.geometry.dispose()
       material.dispose()
     },

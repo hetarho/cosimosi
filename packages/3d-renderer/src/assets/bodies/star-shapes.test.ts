@@ -5,6 +5,7 @@ import * as THREE from 'three/webgpu'
 
 import { VALUES } from '@cosimosi/config'
 
+import { solidStarRenderOrder } from './solid-star.ts'
 import {
   DEFAULT_STAR_SHAPE,
   STAR_SHAPES,
@@ -16,6 +17,24 @@ import {
 // only shows up as a blank canvas otherwise), carry a unit-radius mesh so the layer's per-instance
 // scale IS the star size, and keep its key unique — the key is the body id the layer requests.
 describe('star shape catalogue', () => {
+  it.each(STAR_SHAPES)('keeps the depth and blending contract of $key', ({ key }) => {
+    const mesh = createStarShapeBodySource(key).resolve({ kind: 'shader', id: key }) as THREE.Mesh
+    const material = mesh.material as THREE.Material
+    const additive = key === 'bubble' || key === 'haze'
+    expect(material.transparent).toBe(true)
+    expect(material.depthTest).toBe(true)
+    expect(material.depthWrite).toBe(!additive)
+    expect(material.blending).toBe(additive ? THREE.AdditiveBlending : THREE.NoBlending)
+    const order = solidStarRenderOrder(material)
+    if (additive) expect(order).toBe(0)
+    else {
+      expect(order).toBeGreaterThan(-1)
+      expect(order).toBeLessThan(0)
+    }
+    mesh.geometry.dispose()
+    material.dispose()
+  })
+
   it.each(['bubble', 'haze'])('follows the eye ray in both %s light and opacity', (key) => {
     const source = createStarShapeBodySource(key, { animate: false })
     const mesh = source.resolve({ kind: 'shader', id: key }) as THREE.Mesh

@@ -23,6 +23,7 @@ import { VALUES } from '@cosimosi/config'
 import type { VisualBodySource } from '../../asset-source.ts'
 import { fbm, gnoise } from '../../shader-art/noise.ts'
 import { asFloatNode, attributeFloatNode, attributeVec3Node } from '../../tsl.ts'
+import { createSolidStarMaterial } from './solid-star.ts'
 
 /** Per-instance emotion color (vec3, linear 0..1) — filled by the star layer's channels. */
 export const STAR_INSTANCE_TINT = 'aStarTint'
@@ -77,7 +78,7 @@ export interface StarBodyOptions {
 }
 
 function createStarMaterial(animate: boolean): THREE.MeshBasicNodeMaterial {
-  const material = new THREE.MeshBasicNodeMaterial()
+  const material = createSolidStarMaterial()
   const seed = attributeFloatNode(STAR_INSTANCE_SEED)
   const tint = attributeVec3Node(STAR_INSTANCE_TINT)
   const brightness = attributeFloatNode(STAR_INSTANCE_BRIGHTNESS)

@@ -92,7 +92,6 @@
 | T319 | Skip the awakening draw when the flare pool is idle | ARCH | T318 | todo |
 | T320 | Concentrate diffraction light at a stellar core and taper its rays | ARCH | T312 | todo |
 | T321 | Give the synapse a luminous fibre and soft outer glow | ARCH | T311 | todo |
-| T322 | Keep gas and latent dust behind solid stars | ARCH | T314 T315 | todo |
 | T323 | Reuse identical positions for unlit grain instances | ARCH | T320 | todo |
 | T324 | Resolve a single sky emotion without an angular self-ratio | ARCH | T310 | todo |
 | T328 | Soften the polygonal outline of resolved background stars | ARCH | T323 | todo |
@@ -104,7 +103,7 @@
 | local8h | 2 | 43 | 43 | 0 | 0 | 0 | 0 | 2026-11-08T22:06:48.859Z | [history](work/local8h.json) |
 | skyart | 2 | 29 | 29 | 0 | 0 | 0 | 0 | 2026-12-02T12:34:26.509Z | [history](work/skyart.json) |
 | aboutux | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 2026-12-02T14:45:41.856Z | [history](work/aboutux.json) |
-| deepgl | 2 | 21 | 10 | 11 | 2 | 0 | 0 | 2026-12-12T08:01:34.958Z | [history](work/deepgl.json) |
+| deepgl | 2 | 21 | 11 | 10 | 1 | 0 | 0 | 2026-12-12T08:04:27.093Z | [history](work/deepgl.json) |
 
 ## next
 - inspect work board for remaining tasks

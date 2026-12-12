@@ -3,6 +3,7 @@ import { useFrame, type ThreeEvent } from '@react-three/fiber'
 import * as THREE from 'three/webgpu'
 
 import type { VisualBodyKind, VisualBodySource } from '../asset-source.ts'
+import { solidStarRenderOrder } from '../assets/bodies/solid-star.ts'
 import { disposeBodyResources, useOwnedBodyResource } from './body-resources.ts'
 import { uploadInstanceAttribute } from './instance-attributes.ts'
 import {
@@ -331,6 +332,7 @@ export function InstancedNodeLayer({
       key={instanceCount}
       ref={attachMesh}
       args={[body.geometry, body.material, instanceCount]}
+      renderOrder={solidStarRenderOrder(body.material)}
       frustumCulled={false}
       onClick={
         onNodeClick
