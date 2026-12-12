@@ -140,6 +140,7 @@
 - 261212 decided review/deepgl-session-261212: WebGPU observer-only handles → separate browser evidence from app retention with one CDP session (alt: alter device callbacks | count every marker as a leak)
 - 261212 decided review/deepgl-session-261212: Same-canvas matrix replacement and combined visual impact → authorize bounded asset-switch diagnostics and matched real scenes (alt: infer improvement from draw counts | modify resource ownership without timing)
 - 261212 decided review/deepgl-session-261212: Twenty same-form switches retain twenty stale matrices → bound the backdrop lifetime on the existing device (alt: clear backend caches | recreate canvas)
+- 261212 decided review/deepgl-dust-261212: Grey resolved hexagons in /demo → verify isolated latent dust then correct the viewing response (alt: increase geometry cost | change the public palette)
 
 ## unlanded
 | id | tag | branch | commit | at |
