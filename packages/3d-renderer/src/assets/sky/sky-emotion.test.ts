@@ -124,11 +124,45 @@ describe('emotion field graph', () => {
     texture.dispose()
   })
 
-  it('clamps an out-of-range emotion index instead of yielding nothing', () => {
-    const texture = buildEmotionGradientTexture(stops([1]))
-    const field = emotionField({ gradient: texture, count: 1, weights: [1] })
-    expect(field.colorOf(-5)).toBeDefined()
-    expect(field.shareOf(99)).toBeDefined()
-    texture.dispose()
+  it('samples the supplied ramp and takes its presence from the sole emotion', () => {
+    const gradient = buildEmotionGradientTexture(stops([7]))
+    const field = emotionField({ gradient, count: 1, weights: [7] })
+    expect(field.weights).toEqual([1])
+    expect(field.radii).toEqual([Math.PI])
+    expect(field.presence).toBe(field.shareOf(0))
+
+    // Both the sky and features must follow a repaint of this same texture.
+    for (const color of [field.color, field.colorOf(0)]) {
+      const textures = new Set<THREE.Texture>()
+      color.traverse((node) => {
+        if (node instanceof THREE.TextureNode) textures.add(node.value)
+      })
+      expect(textures.size).toBe(1)
+      expect(textures.has(gradient)).toBe(true)
+    }
+    gradient.dispose()
   })
+
+  it.each([
+    { weights: [], shares: [1] },
+    { weights: [1], shares: [1] },
+    { weights: [3, 1], shares: [0.75, 0.25] },
+  ])(
+    'clamps colour, share and angle queries to the end bands for $weights',
+    ({ weights, shares }) => {
+      const gradient = buildEmotionGradientTexture(stops(weights))
+      const field = emotionField({ gradient, count: weights.length, weights })
+      expect(field.weights).toEqual(shares)
+      for (const query of [field.colorOf, field.shareOf, field.angleTo]) {
+        const first = query(0)
+        const last = query(shares.length - 1)
+        expect(first.isNode).toBe(true)
+        expect(last.isNode).toBe(true)
+        if (shares.length > 1) expect(last).not.toBe(first)
+        expect(query(-1)).toBe(first)
+        expect(query(99)).toBe(last)
+      }
+      gradient.dispose()
+    },
+  )
 })
