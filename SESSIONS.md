@@ -129,8 +129,10 @@
 | T312 | work | gusta-session-self-improve-deepgl-afaf1e42 | 35e2c8afe13b | 2026-12-12T07:26Z |
 | T315 | work | gusta-session-self-improve-deepgl-afaf1e42 | b5d8fb661b90 | 2026-12-12T07:31Z |
 | T327 | work | gusta-session-self-improve-deepgl-afaf1e42 | 6069e59d508e | 2026-12-12T07:39Z |
+| T325 | work | gusta-session-self-improve-deepgl-afaf1e42 | 5c76636199d3 | 2026-12-12T07:49Z |
 
 ## log
+- 261212 T325 integrated
 - 261212 T325 55bc029f reviewed /root/throughput edd8ee5a. T327 combined browser pause and resume passed.
 - 261212 T322 blocked on measured near flare regression. T330 prerequisite assigned /root/starlight codex-lit1 b9169f53. T325 resumed at 6069e59d.
 - 261212 T322 candidate held on foreground flare trace. gusta-create-task review/deepgl-flare-261212 start.
@@ -150,4 +152,3 @@
 - 261212 T311 22b3e560 approved /root/throughput codex-rvw1 17c0cb05, integrated aa3b0aee. T313 assigned /root/starlight codex-lit1 4d9428f9.
 - 261212 T311 integrated
 - 261212 gusta-create-task review/deepgl-depth-261212 start
-- 261212 gusta-create-task review/deepgl-motion-261212 start
