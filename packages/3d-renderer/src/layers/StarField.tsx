@@ -31,7 +31,7 @@ import {
   resolveBackdropMote,
 } from '../assets/backdrop/backdrop-motes.ts'
 import { scatterBackdrop } from '../assets/backdrop/backdrop-scatter.ts'
-import { createFieldMoteForm } from './field-geometry.ts'
+import { createFieldMoteForm, FieldMaterial, FieldMatrices } from './field-geometry.ts'
 import { REDUCED_MOTION_FROZEN_TIME } from './reduced-motion.ts'
 
 export interface StarFieldProps {
@@ -163,13 +163,19 @@ export function StarField({
   const activeField = resolveBackdropField(field)
   const moteCount = backdropMoteCount(activeField, count)
   const coordinateSystem = useThree(({ gl }) => gl.coordinateSystem)
+  // Three releases instanced attributes with the geometry that first rendered them.
+  // Retire both together when a different capacity or an empty field replaces the mesh.
   const form = useMemo(
-    () => createFieldMoteForm(activeMote.form, coordinateSystem),
-    [activeMote.form, coordinateSystem],
+    () => ({
+      ...createFieldMoteForm(activeMote.form, coordinateSystem),
+      count: moteCount,
+      matrices: new FieldMatrices(),
+    }),
+    [activeMote.form, coordinateSystem, moteCount],
   )
   const time = useMemo(() => uniform(0), [])
   const material = useMemo(() => {
-    const mat = new THREE.MeshBasicNodeMaterial()
+    const mat = new FieldMaterial(form.matrices)
     // `positionLocal` carries the instance transform, so this IS the mote's world position; over the
     // shell radius it lands inside the unit ball, which is the space both graphs read place in.
     const inputs = { time, place: positionLocal.div(radius) }
@@ -207,8 +213,7 @@ export function StarField({
     [activeField.scatter, moteCount, radius],
   )
 
-  // R3F replaces the mesh even on a tone change. The angle belongs to the resolved field,
-  // so restore it along with the seeded positions before making a replacement visible.
+  // Rotation belongs to the resolved field. A replacement form inherits the same angle.
   const drift = useRef({ field: activeField.key, yaw: 0 })
   useLayoutEffect(() => {
     const mesh = ref.current
@@ -229,12 +234,12 @@ export function StarField({
     }
     mesh.count = moteCount
     mesh.instanceMatrix.needsUpdate = true
+    form.matrices.changed()
     mesh.rotation.y = drift.current.yaw
     mesh.visible = true
-  }, [activeField.key, placed, moteCount, form, material])
+  }, [activeField.key, placed, moteCount, form])
 
-  // One resource per effect: two motes can share a form and differ only in tone, and a material
-  // rebuilt for that new tone must not dispose the geometry the next mesh is still drawn from.
+  // A new tone replaces only the material, leaving the geometry and its matrices intact.
   useEffect(() => () => form.geometry.dispose(), [form])
   useEffect(() => () => material.dispose(), [material])
 
@@ -262,7 +267,8 @@ export function StarField({
   return (
     <instancedMesh
       ref={ref}
-      args={[form.geometry, material, moteCount]}
+      args={[form.geometry, undefined, form.count]}
+      material={material}
       visible={false}
       frustumCulled={false}
     />
