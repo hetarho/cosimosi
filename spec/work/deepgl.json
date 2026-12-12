@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "snapshotAt": "2026-12-12T07:26:16.076Z",
-  "sourceCommit": "c071953b60865a77c36777f706aedf5506ded8cf",
+  "snapshotAt": "2026-12-12T07:31:04.071Z",
+  "sourceCommit": "04b30044b64be5640117f2310ddb5dc026b5928c",
   "group": {
     "id": "deepgl",
     "branch": "gusta-session-self-improve-deepgl-afaf1e42",
@@ -31,12 +31,13 @@
       "T323",
       "T324",
       "T325",
-      "T326"
+      "T326",
+      "T327"
     ]
   },
   "summary": {
-    "total": 17,
-    "completed": 5,
+    "total": 18,
+    "completed": 6,
     "remaining": 12,
     "running": 2,
     "review": 0,
@@ -44,12 +45,6 @@
     "unassigned": 10
   },
   "tasks": [
-    {
-      "id": "T315",
-      "title": "Hide latent dust when its coordinate buffer empties",
-      "dep": [],
-      "status": "doing"
-    },
     {
       "id": "T316",
       "title": "Release controls after repeated travel to the same star",
@@ -130,6 +125,12 @@
         "T325"
       ],
       "status": "todo"
+    },
+    {
+      "id": "T327",
+      "title": "Prevent a pending browser frame from advancing a parked canvas",
+      "dep": [],
+      "status": "doing"
     }
   ],
   "attempts": [
@@ -413,6 +414,8 @@
       "submittedBase": "c071953b60865a77c36777f706aedf5506ded8cf",
       "submissionId": "2ec28cba-956a-45c0-b71f-1edda6355a4e",
       "submittedAt": "2026-12-12T07:25:51.573Z",
+      "integratedCommit": "35e2c8afe13bd3ddba3c203db3bdc7a8ca154a6f",
+      "integratedAt": "2026-12-12T07:26:28.867Z",
       "risk": null,
       "review": {
         "id": "9d463540-b582-472f-a5e8-a453f03ebea7",
@@ -447,6 +450,13 @@
           "startedAt": "2026-12-12T07:24:16.232Z",
           "finishedAt": "2026-12-12T07:25:51.345Z"
         }
+      ],
+      "integrationVerification": [
+        {
+          "command": "pnpm typecheck:3d-renderer",
+          "startedAt": "2026-12-12T07:26:25.216Z",
+          "finishedAt": "2026-12-12T07:26:28.465Z"
+        }
       ]
     },
     {
@@ -461,9 +471,49 @@
       "contributors": [
         "codex-lit1"
       ],
-      "status": "doing",
+      "status": "integrated",
+      "reason": null,
       "createdAt": "2026-12-12T07:23:12.407Z",
-      "startCommit": "d13283332872dc0c7a19bee30d3baa18ff3ad159"
+      "startCommit": "d13283332872dc0c7a19bee30d3baa18ff3ad159",
+      "verifiedCommit": "66bacb01c0864adc1d36be911e28b433522661c4",
+      "submittedBase": "35e2c8afe13bd3ddba3c203db3bdc7a8ca154a6f",
+      "submissionId": "326d7304-59b1-4588-895f-de77aaa893b6",
+      "submittedAt": "2026-12-12T07:30:33.653Z",
+      "risk": null,
+      "review": {
+        "id": "0e48b8bd-61aa-41dc-b701-914004c93290",
+        "owner": "codex-rvw1",
+        "status": "approved",
+        "verdict": "approved",
+        "summary": "T315 withholds missing, empty and incomplete payloads at layout time and restores only complete transforms. Reviewed the submitted comparison and reconciler tests for commit-time state, consumed slots, geometry and material lifetime. No regression found.",
+        "findings": [],
+        "commit": "66bacb01c0864adc1d36be911e28b433522661c4",
+        "baseCommit": "35e2c8afe13bd3ddba3c203db3bdc7a8ca154a6f",
+        "submissionId": "326d7304-59b1-4588-895f-de77aaa893b6",
+        "createdAt": "2026-12-12T07:30:36.830Z",
+        "finishedAt": "2026-12-12T07:30:56.898Z"
+      },
+      "steps": [
+        {
+          "taskId": "T315",
+          "commit": "66bacb01c0864adc1d36be911e28b433522661c4",
+          "at": "2026-12-12T07:30:33.638Z",
+          "verification": [
+            {
+              "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+              "startedAt": "2026-12-12T07:29:11.599Z",
+              "finishedAt": "2026-12-12T07:30:33.461Z"
+            }
+          ]
+        }
+      ],
+      "verification": [
+        {
+          "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+          "startedAt": "2026-12-12T07:29:11.599Z",
+          "finishedAt": "2026-12-12T07:30:33.461Z"
+        }
+      ]
     },
     {
       "id": "25ddeaf0-515a-424e-9715-2a150cc23607",
@@ -480,6 +530,22 @@
       "status": "doing",
       "createdAt": "2026-12-12T07:26:00.076Z",
       "startCommit": "c071953b60865a77c36777f706aedf5506ded8cf"
+    },
+    {
+      "id": "4e3591c4-f2ce-491c-a935-554e64f07729",
+      "group": "deepgl",
+      "taskId": "T327",
+      "tasks": [
+        "T327"
+      ],
+      "lane": null,
+      "owner": "codex-lit1",
+      "contributors": [
+        "codex-lit1"
+      ],
+      "status": "doing",
+      "createdAt": "2026-12-12T07:30:53.445Z",
+      "startCommit": "04b30044b64be5640117f2310ddb5dc026b5928c"
     }
   ],
   "history": [
@@ -1639,6 +1705,235 @@
       "status": "integrating",
       "changes": {
         "status": "integrating"
+      }
+    },
+    {
+      "sequence": 454,
+      "at": "2026-12-12T07:26:28.599Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "f7f3dd6e-e7c4-4f31-b978-2272e0774381",
+      "taskId": "T312",
+      "previousStatus": "integrating",
+      "status": "integrating",
+      "changes": {
+        "integrationVerification": [
+          {
+            "command": "pnpm typecheck:3d-renderer",
+            "startedAt": "2026-12-12T07:26:25.216Z",
+            "finishedAt": "2026-12-12T07:26:28.465Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 455,
+      "at": "2026-12-12T07:26:28.867Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "f7f3dd6e-e7c4-4f31-b978-2272e0774381",
+      "taskId": "T312",
+      "previousStatus": "integrating",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "integratedCommit": "35e2c8afe13bd3ddba3c203db3bdc7a8ca154a6f",
+        "integratedAt": "2026-12-12T07:26:28.867Z"
+      }
+    },
+    {
+      "sequence": 456,
+      "at": "2026-12-12T07:26:53.921Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "c8807097-3233-4920-b067-2b02ac4de915",
+      "taskId": "T315",
+      "previousStatus": "doing",
+      "status": "doing",
+      "changes": {
+        "reason": null
+      }
+    },
+    {
+      "sequence": 457,
+      "at": "2026-12-12T07:29:11.398Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "c8807097-3233-4920-b067-2b02ac4de915",
+      "taskId": "T315",
+      "previousStatus": "doing",
+      "status": "verifying",
+      "changes": {
+        "status": "verifying"
+      }
+    },
+    {
+      "sequence": 458,
+      "at": "2026-12-12T07:30:33.653Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "c8807097-3233-4920-b067-2b02ac4de915",
+      "taskId": "T315",
+      "previousStatus": "verifying",
+      "status": "ready",
+      "changes": {
+        "status": "ready",
+        "verifiedCommit": "66bacb01c0864adc1d36be911e28b433522661c4",
+        "submittedBase": "35e2c8afe13bd3ddba3c203db3bdc7a8ca154a6f",
+        "submissionId": "326d7304-59b1-4588-895f-de77aaa893b6",
+        "submittedAt": "2026-12-12T07:30:33.653Z",
+        "risk": null,
+        "steps": [
+          {
+            "taskId": "T315",
+            "commit": "66bacb01c0864adc1d36be911e28b433522661c4",
+            "at": "2026-12-12T07:30:33.638Z",
+            "verification": [
+              {
+                "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+                "startedAt": "2026-12-12T07:29:11.599Z",
+                "finishedAt": "2026-12-12T07:30:33.461Z"
+              }
+            ]
+          }
+        ],
+        "verification": [
+          {
+            "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+            "startedAt": "2026-12-12T07:29:11.599Z",
+            "finishedAt": "2026-12-12T07:30:33.461Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 459,
+      "at": "2026-12-12T07:30:36.830Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "c8807097-3233-4920-b067-2b02ac4de915",
+      "taskId": "T315",
+      "previousStatus": "ready",
+      "status": "reviewing",
+      "changes": {
+        "status": "reviewing",
+        "review": {
+          "id": "0e48b8bd-61aa-41dc-b701-914004c93290",
+          "owner": "codex-rvw1",
+          "status": "reviewing",
+          "commit": "66bacb01c0864adc1d36be911e28b433522661c4",
+          "baseCommit": "35e2c8afe13bd3ddba3c203db3bdc7a8ca154a6f",
+          "submissionId": "326d7304-59b1-4588-895f-de77aaa893b6",
+          "createdAt": "2026-12-12T07:30:36.830Z"
+        }
+      }
+    },
+    {
+      "sequence": 460,
+      "at": "2026-12-12T07:30:49.360Z",
+      "type": "group",
+      "group": "deepgl",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "taskScope": [
+          "T310",
+          "T311",
+          "T312",
+          "T313",
+          "T314",
+          "T315",
+          "T316",
+          "T317",
+          "T318",
+          "T319",
+          "T320",
+          "T321",
+          "T322",
+          "T323",
+          "T324",
+          "T325",
+          "T326",
+          "T327"
+        ]
+      }
+    },
+    {
+      "sequence": 461,
+      "at": "2026-12-12T07:30:53.445Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "4e3591c4-f2ce-491c-a935-554e64f07729",
+      "taskId": "T327",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "4e3591c4-f2ce-491c-a935-554e64f07729",
+        "group": "deepgl",
+        "taskId": "T327",
+        "tasks": [
+          "T327"
+        ],
+        "lane": null,
+        "owner": "codex-lit1",
+        "contributors": [
+          "codex-lit1"
+        ],
+        "status": "preparing",
+        "createdAt": "2026-12-12T07:30:53.445Z",
+        "startCommit": "04b30044b64be5640117f2310ddb5dc026b5928c"
+      }
+    },
+    {
+      "sequence": 462,
+      "at": "2026-12-12T07:30:56.898Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "c8807097-3233-4920-b067-2b02ac4de915",
+      "taskId": "T315",
+      "previousStatus": "reviewing",
+      "status": "approved",
+      "changes": {
+        "status": "approved",
+        "review": {
+          "id": "0e48b8bd-61aa-41dc-b701-914004c93290",
+          "owner": "codex-rvw1",
+          "status": "approved",
+          "verdict": "approved",
+          "summary": "T315 withholds missing, empty and incomplete payloads at layout time and restores only complete transforms. Reviewed the submitted comparison and reconciler tests for commit-time state, consumed slots, geometry and material lifetime. No regression found.",
+          "findings": [],
+          "commit": "66bacb01c0864adc1d36be911e28b433522661c4",
+          "baseCommit": "35e2c8afe13bd3ddba3c203db3bdc7a8ca154a6f",
+          "submissionId": "326d7304-59b1-4588-895f-de77aaa893b6",
+          "createdAt": "2026-12-12T07:30:36.830Z",
+          "finishedAt": "2026-12-12T07:30:56.898Z"
+        }
+      }
+    },
+    {
+      "sequence": 463,
+      "at": "2026-12-12T07:31:02.774Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "c8807097-3233-4920-b067-2b02ac4de915",
+      "taskId": "T315",
+      "previousStatus": "approved",
+      "status": "integrating",
+      "changes": {
+        "status": "integrating"
+      }
+    },
+    {
+      "sequence": 464,
+      "at": "2026-12-12T07:31:03.041Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "4e3591c4-f2ce-491c-a935-554e64f07729",
+      "taskId": "T327",
+      "previousStatus": "preparing",
+      "status": "doing",
+      "changes": {
+        "status": "doing"
       }
     }
   ]
