@@ -107,8 +107,8 @@ cosimosi/
 [GUSTA](https://github.com/hetarho/gusta) 스킬로 진행한다. 브랜치·push·배포·버전 동작은
 [spec/SETTINGS.md](spec/SETTINGS.md)가 정한다(`/gusta-preference`로 보고 바꾼다).
 
-1. **기획** — `/gusta-plan`(말로 정하기), `/gusta-sketch`(시안을 보고 고르기), `/gusta-showcase`(코드로 만들어 비교).
-   SSOT 개정(rev+1, `## chg`)과 태스크(`spec/tasks/T###`)까지 만든다.
+1. **기획** — `/gusta-sketch` 하나로 한다: 말로 정하기 → 와이어프레임 보고 고르기 → 코드로 만들어 비교 → 문서화.
+   필요 없는 단계는 건너뛴다. SSOT 개정(rev+1, `## chg`)과 태스크(`spec/tasks/T###`)까지 만든다.
 2. **구현** — `/gusta-start`가 남은 태스크를 전용 worktree·하위 브랜치에서 구현·검증하고 공동 통합으로 land에 반영한다.
    화면을 보면서 바로 고치는 일은 `/gusta-design-mode`.
 3. **커밋** — 규칙은 ARCH-38(제목 `type(scope): English title`), 코드·주석 언어는 ARCH-36이 정한다.
