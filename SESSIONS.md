@@ -135,6 +135,7 @@
 - 261212 decided review/deepgl-orbit-261212: F2 no broad dark-grain instability across 6090 composed frames → retain texture and banding control (alt: reduce grain | retune shared finish)
 - 261212 parked VIS-43: Deeply subpixel opaque pinpricks can miss pixel centres during a pan, 48 of 54 observed at DPR 1. Widening the opaque footprint risks dark patches on bright nebulae. A different optical coverage model needs VIS-43 approval.
 - 261212 decided review/deepgl-lifetime-261212: Repeated public navigation retains disposed renderers → release only the current canvas output on initialized teardown with identity guards and a normal fallback (alt: wrap every render | modify shared geometry)
+- 261212 decided review/deepgl-phase-261212: Animated Facet instantaneous speed may affect past pose → authorize motion and spotlight probe on real frames (alt: assume formula proves jump | change visual channel ownership)
 
 ## unlanded
 | id | tag | branch | commit | at |
