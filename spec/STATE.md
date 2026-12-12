@@ -130,6 +130,7 @@
 | T338 | Bound backdrop instance buffers during repeated decoration changes | ARCH | T312 T323 T328 | todo |
 | T339 | Soften resolved dust at oblique viewing angles | ARCH | T314 T315 T322 | todo |
 | T340 | Keep distinct sky colours for narrow emotion bands | ARCH | T310 T324 | todo |
+| T341 | Reuse the WebGL2 program across same-shader density changes | ARCH | T338 | todo |
 
 ## work
 | id | workers | total | done | remaining | running | review | blocked | updated | history |
@@ -145,3 +146,4 @@
 - gusta-implement-task T337
 - gusta-implement-task T339
 - gusta-implement-task T340
+- gusta-implement-task T341
