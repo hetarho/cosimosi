@@ -122,6 +122,7 @@
 | T313 | work | gusta-session-self-improve-deepgl-afaf1e42 | 77dae1bff294 | 2026-12-12T07:12Z |
 
 ## log
+- 261212 T313 2ad19ce3 approved /root/throughput codex-rvw1 b12713cb and integrated by queue at 77dae1bf. T314 /root/starlight 508c7ddd assigned. T310 web offscreen benchmark isolated for review.
 - 261212 T313 integrated
 - 261212 T311 22b3e560 approved /root/throughput codex-rvw1 17c0cb05, integrated aa3b0aee. T313 assigned /root/starlight codex-lit1 4d9428f9.
 - 261212 T311 integrated
@@ -141,4 +142,3 @@
 - 261202 T308 integrated
 - 261202 T305 done
 - 261202 T298 done
-- 261202 T304 done
