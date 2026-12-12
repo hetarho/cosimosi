@@ -51,6 +51,7 @@
 ## review
 | id | st |
 | ------------------------------------- | ---------------- |
+| deepgl-guide-261212 | converted@261212 |
 | deepgl-falloff-261212 | converted@261212 |
 | deepgl-motion-pref-261212 | converted@261212 |
 | deepgl-flare-261212 | converted@261212 |
@@ -111,6 +112,7 @@
 | T330 | Composite additive awakening light after the solid bodies | ARCH | - | todo |
 | T331 | Honor reduced motion in the web nebula preview | ARCH | T326 | todo |
 | T332 | Soften exposed filament ends where wide connections meet a star | ARCH | T321 | todo |
+| T333 | Show the demo guide only around visible decoration choices | ARCH | - | todo |
 
 ## work
 | id | workers | total | done | remaining | running | review | blocked | updated | history |
@@ -122,4 +124,4 @@
 ## next
 - gusta-implement-task T330
 - inspect work board for remaining tasks
-- gusta-implement-task T332
+- gusta-implement-task T333
