@@ -47,7 +47,81 @@ describe('cell-star body', () => {
   })
 })
 
+// Sample the actual frozen colour graph at unit tint and zero phase. Supply
+// the two local pixel footprints that a rasterizer would measure on the quad.
+function strandLight(graph: THREE.Node, sideStep: number, alongStep: number) {
+  return (side: number, along: number) => {
+    function read(node: unknown): number {
+      if (node instanceof THREE.VarNode) return read(node.node)
+      if (node instanceof THREE.ConstNode) return Number(node.value)
+      if (node instanceof THREE.AttributeNode) return 1
+      if (node instanceof THREE.SplitNode)
+        return node.components === 'x' ? side : node.components === 'y' ? along : 0
+      if (node instanceof THREE.OperatorNode) {
+        const a = read(node.aNode)
+        const b = read(node.bNode)
+        if (node.op === '*') return a * b
+        if (node.op === '+') return a + b
+        if (node.op === '-') return a - b
+        if (node.op === '/') return a / b
+      }
+      if (node instanceof THREE.MathNode) {
+        const a = read(node.aNode)
+        const b = node.bNode && read(node.bNode)
+        const c = node.cNode && read(node.cNode)
+        if (node.method === 'fwidth' && node.aNode instanceof THREE.SplitNode)
+          return node.aNode.components === 'x' ? sideStep : alongStep
+        if (node.method === 'abs') return Math.abs(a)
+        if (node.method === 'sin') return Math.sin(a)
+        if (node.method === 'exp2') return 2 ** a
+        if (node.method === 'oneMinus') return 1 - a
+        if (node.method === 'pow' && b !== null) return a ** b
+        if (node.method === 'max' && b !== null) return Math.max(a, b)
+        if (b !== null && c !== null) {
+          // Equal edges are undefined on the GPU, even if the CPU returns zero.
+          if (node.method === 'smoothstep' && a < b) return THREE.MathUtils.smoothstep(c, a, b)
+          if (node.method === 'clamp') return THREE.MathUtils.clamp(a, b, c)
+          if (node.method === 'mix') return THREE.MathUtils.lerp(a, b, c)
+        }
+      }
+      throw new Error('Unsupported filament expression')
+    }
+    return read(graph)
+  }
+}
+
 describe('filament body', () => {
+  it('rounds both exposed shoulders while keeping the axis connected at every projection', () => {
+    const mesh = createFilamentBodySource({ animate: false }).resolve({
+      kind: 'shader',
+      id: 'filament',
+    }) as THREE.Mesh
+    const material = mesh.material as THREE.MeshBasicNodeMaterial
+    const graph = material.colorNode!
+    // A 20 px radius, 400 px long. Reversing endpoints also flips the side.
+    const wide = strandLight(graph, 1 / 20, 1 / 400)
+    const wing = (t: number) => wide(0.8, t) / wide(0, t)
+    expect(wing(0)).toBe(0)
+    // First pixel beyond a cell of radius 0.26 on a strand of half-width 0.35.
+    expect(wide(0.26 / 0.35, 0.5 / 400)).toBe(0)
+    expect(wing(0.025)).toBeGreaterThan(0)
+    expect(wing(0.025)).toBeLessThan(wing(0.05))
+    expect(wing(0.05)).toBeCloseTo(wing(0.5))
+    const thin = strandLight(graph, 1, 1 / 400)
+    expect(thin(0.8, 0)).toBeCloseTo((1 - 0.8 ** 2) ** 1.6)
+    const coincident = strandLight(graph, 0, 0)
+    const endOn = strandLight(graph, 1 / 20, 1000)
+    for (const light of [wide, thin, coincident, endOn]) {
+      for (const t of [0, 0.025, 0.05, 0.25, 0.5]) {
+        expect(light(0, t)).toBeCloseTo(1 + 0.18 * Math.sin(14 * t))
+        expect(light(0.8, t)).toBeCloseTo(light(-0.8, 1 - t))
+      }
+      expect(light(0.8, 0.25)).toBeGreaterThan(0)
+    }
+    mesh.geometry.dispose()
+    material.dispose()
+  })
+
   it.each([true, false])('filters the fibre at pixel scale with animate=%s', (animate) => {
     const mesh = createFilamentBodySource({ animate }).resolve({
       kind: 'shader',

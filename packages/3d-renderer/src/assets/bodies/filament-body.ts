@@ -85,7 +85,8 @@ export function createFilamentBodySource({
       const corona = radius2.mul(CORONA_GAIN).add(1 - FIBRE_SHARE)
       // Fade the fine detail as its width approaches one pixel. The full
       // envelope remains on thin ribbons, including during a camera move.
-      const unresolved = side.fwidth().smoothstep(0.1, 0.4)
+      const sideStep = side.fwidth()
+      const unresolved = sideStep.smoothstep(0.1, 0.4)
       const profile = envelope.mul(mix(fibre.add(corona), float(1), unresolved))
 
       // Distance from the nearer endpoint, so one wave leaves A and B together and meets in the
@@ -97,7 +98,21 @@ export function createFilamentBodySource({
         .add(float(0.5))
       const shimmer = mix(float(1 - SHIMMER_DEPTH), float(1 + SHIMMER_DEPTH), wave)
 
-      material.colorNode = attributeVec3Node(FILAMENT_VERTEX_COLOR).mul(profile).mul(shimmer)
+      // The projected half-width in along units. Keep a nonempty ramp and
+      // leave the middle clear even when the strand points toward the eye.
+      const capLength = along.fwidth().div(sideStep.max(1e-5)).clamp(1e-5, 0.25)
+      const ramp = inward.smoothstep(capLength.mul(0.2), capLength)
+      // Only a resolved shoulder can protrude past the cell. Keep the fibre
+      // lit all the way to both endpoints and leave thin threads intact.
+      const shoulder = radius2
+        .smoothstep(0.2, 0.48)
+        .mul(sideStep.smoothstep(0.375, 0.45).oneMinus())
+      const endGlow = mix(float(1), ramp, shoulder)
+
+      material.colorNode = attributeVec3Node(FILAMENT_VERTEX_COLOR)
+        .mul(profile)
+        .mul(shimmer)
+        .mul(endGlow)
       material.transparent = true
       material.depthWrite = false
       material.blending = THREE.AdditiveBlending
