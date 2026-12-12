@@ -121,6 +121,7 @@
 | T311 | work | gusta-session-self-improve-deepgl-afaf1e42 | aa3b0aee68a4 | 2026-12-12T07:06Z |
 
 ## log
+- 261212 T311 22b3e560 approved /root/throughput codex-rvw1 17c0cb05, integrated aa3b0aee. T313 assigned /root/starlight codex-lit1 4d9428f9.
 - 261212 T311 integrated
 - 261212 gusta-create-task review/deepgl-depth-261212 start
 - 261212 gusta-create-task review/deepgl-motion-261212 start
@@ -140,4 +141,3 @@
 - 261202 T298 done
 - 261202 T304 done
 - 261202 T303 done
-- 261202 T302 done
