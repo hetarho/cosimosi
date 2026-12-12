@@ -49,12 +49,13 @@ describe('cell-star body', () => {
 
 // Sample the actual frozen colour graph at unit tint and zero phase. Supply
 // the two local pixel footprints that a rasterizer would measure on the quad.
-function strandLight(graph: THREE.Node, sideStep: number, alongStep: number) {
+function strandLight(graph: THREE.Node, sideStep: number, alongStep: number, dx = 0) {
   return (side: number, along: number) => {
     function read(node: unknown): number {
       if (node instanceof THREE.VarNode) return read(node.node)
       if (node instanceof THREE.ConstNode) return Number(node.value)
       if (node instanceof THREE.AttributeNode) return 1
+      if (node instanceof THREE.VaryingNode) return side
       if (node instanceof THREE.SplitNode)
         return node.components === 'x' ? side : node.components === 'y' ? along : 0
       if (node instanceof THREE.OperatorNode) {
@@ -69,14 +70,19 @@ function strandLight(graph: THREE.Node, sideStep: number, alongStep: number) {
         const a = read(node.aNode)
         const b = node.bNode && read(node.bNode)
         const c = node.cNode && read(node.cNode)
-        if (node.method === 'fwidth' && node.aNode instanceof THREE.SplitNode)
-          return node.aNode.components === 'x' ? sideStep : alongStep
+        if (node.method === 'fwidth')
+          return node.aNode instanceof THREE.SplitNode && node.aNode.components === 'y'
+            ? alongStep
+            : sideStep + Math.abs(dx)
+        if (node.method === 'dFdx') return dx
+        if (node.method === 'dFdy') return sideStep
         if (node.method === 'abs') return Math.abs(a)
         if (node.method === 'sin') return Math.sin(a)
         if (node.method === 'exp2') return 2 ** a
         if (node.method === 'oneMinus') return 1 - a
         if (node.method === 'pow' && b !== null) return a ** b
         if (node.method === 'max' && b !== null) return Math.max(a, b)
+        if (node.method === 'min' && b !== null) return Math.min(a, b)
         if (b !== null && c !== null) {
           // Equal edges are undefined on the GPU, even if the CPU returns zero.
           if (node.method === 'smoothstep' && a < b) return THREE.MathUtils.smoothstep(c, a, b)
@@ -91,6 +97,47 @@ function strandLight(graph: THREE.Node, sideStep: number, alongStep: number) {
 }
 
 describe('filament body', () => {
+  it('keeps the integrated light of a subpixel strand through a one pixel pan', () => {
+    const mesh = createFilamentBodySource({ animate: false }).resolve({
+      kind: 'shader',
+      id: 'filament',
+    }) as THREE.Mesh
+    const material = mesh.material as THREE.MeshBasicNodeMaterial
+    // Independent quadrature of the unresolved envelope at unit tint and zero phase.
+    let integral = 0
+    for (let i = 0; i < 1024; i++) {
+      const s = (i + 0.5) / 512 - 1
+      integral += (1 - s * s) ** 1.6 / 512
+    }
+    for (const [radius, angle] of [
+      [0.307, 0],
+      [0.615, 0],
+      [0.7, 0],
+      [0.615, Math.PI / 4],
+    ]) {
+      const columnRadius = radius / Math.cos(angle)
+      const light = strandLight(
+        material.colorNode!,
+        1 / columnRadius,
+        1 / 38,
+        Math.sin(angle) / radius,
+      )
+      for (let i = 0; i <= 16; i++) {
+        let sum = 0
+        for (let y = -2; y <= 2; y++) {
+          const side = (y + 0.5 - i / 16) / columnRadius
+          const value = light(side, 0)
+          expect(value).toBeGreaterThanOrEqual(0)
+          expect(value).toBeCloseTo(light(-side, 1), 5)
+          sum += value
+        }
+        expect(sum).toBeCloseTo(columnRadius * integral, 4)
+      }
+    }
+    mesh.geometry.dispose()
+    material.dispose()
+  })
+
   it('rounds both exposed shoulders while keeping the axis connected at every projection', () => {
     const mesh = createFilamentBodySource({ animate: false }).resolve({
       kind: 'shader',
