@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "snapshotAt": "2026-12-12T13:17:04.185Z",
-  "sourceCommit": "ba8979ca44217a78865da9d2b8991e8015d15e1f",
+  "snapshotAt": "2026-12-12T13:23:55.606Z",
+  "sourceCommit": "9e51799b102ab0e6b48e0aa81fd51e72660a980b",
   "group": {
     "id": "deepgl",
     "branch": "gusta-session-self-improve-deepgl-afaf1e42",
@@ -11,6 +11,25 @@
       "workers": 2,
       "reviewers": 1,
       "maxPending": 8
+    },
+    "ready": {
+      "commit": "9e51799b102ab0e6b48e0aa81fd51e72660a980b",
+      "at": "2026-12-12T13:23:54.874Z",
+      "verified": false,
+      "owner": {
+        "tag": "deepgl",
+        "branch": "gusta-session-self-improve-deepgl-afaf1e42"
+      },
+      "checks": [
+        "pnpm check"
+      ],
+      "agentChecks": []
+    },
+    "integration": {
+      "reason": "owning-session-working",
+      "candidate": null,
+      "verified": false,
+      "scope": null
     },
     "push": null,
     "review": "all",
@@ -2157,6 +2176,9 @@
       "submittedBase": "ba8979ca44217a78865da9d2b8991e8015d15e1f",
       "submissionId": "f637603c-884e-4191-b0ce-35ae0ace79b8",
       "submittedAt": "2026-12-12T13:14:51.004Z",
+      "integratedCommit": "58eb6d7c21475b0cb292132d35fa1af4d3d565f1",
+      "integratedAt": "2026-12-12T13:17:16.681Z",
+      "cleanedAt": "2026-12-12T13:18:03.521Z",
       "risk": null,
       "review": {
         "id": "80b01b5b-fb0a-4a8e-b568-e1e7529cfe0d",
@@ -2190,6 +2212,13 @@
           "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
           "startedAt": "2026-12-12T13:13:09.418Z",
           "finishedAt": "2026-12-12T13:14:50.794Z"
+        }
+      ],
+      "integrationVerification": [
+        {
+          "command": "pnpm typecheck:3d-renderer",
+          "startedAt": "2026-12-12T13:17:13.035Z",
+          "finishedAt": "2026-12-12T13:17:16.282Z"
         }
       ]
     }
@@ -10045,6 +10074,96 @@
       "status": "integrating",
       "changes": {
         "status": "integrating"
+      }
+    },
+    {
+      "sequence": 796,
+      "at": "2026-12-12T13:17:16.420Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "27661c83-089e-4711-a972-0900bd52ee74",
+      "taskId": "T341",
+      "previousStatus": "integrating",
+      "status": "integrating",
+      "changes": {
+        "integrationVerification": [
+          {
+            "command": "pnpm typecheck:3d-renderer",
+            "startedAt": "2026-12-12T13:17:13.035Z",
+            "finishedAt": "2026-12-12T13:17:16.282Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 797,
+      "at": "2026-12-12T13:17:16.681Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "27661c83-089e-4711-a972-0900bd52ee74",
+      "taskId": "T341",
+      "previousStatus": "integrating",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "integratedCommit": "58eb6d7c21475b0cb292132d35fa1af4d3d565f1",
+        "integratedAt": "2026-12-12T13:17:16.681Z"
+      }
+    },
+    {
+      "sequence": 798,
+      "at": "2026-12-12T13:17:42.643Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "27661c83-089e-4711-a972-0900bd52ee74",
+      "taskId": "T341",
+      "previousStatus": "integrated",
+      "status": "cleaning",
+      "changes": {
+        "status": "cleaning"
+      }
+    },
+    {
+      "sequence": 799,
+      "at": "2026-12-12T13:18:03.521Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "27661c83-089e-4711-a972-0900bd52ee74",
+      "taskId": "T341",
+      "previousStatus": "cleaning",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "cleanedAt": "2026-12-12T13:18:03.521Z"
+      }
+    },
+    {
+      "sequence": 800,
+      "at": "2026-12-12T13:23:54.883Z",
+      "type": "group",
+      "group": "deepgl",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "ready": {
+          "commit": "9e51799b102ab0e6b48e0aa81fd51e72660a980b",
+          "at": "2026-12-12T13:23:54.874Z",
+          "verified": false,
+          "owner": {
+            "tag": "deepgl",
+            "branch": "gusta-session-self-improve-deepgl-afaf1e42"
+          },
+          "checks": [
+            "pnpm check"
+          ],
+          "agentChecks": []
+        },
+        "integration": {
+          "reason": "owning-session-working",
+          "candidate": null,
+          "verified": false,
+          "scope": null
+        }
       }
     }
   ]
