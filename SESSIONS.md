@@ -137,8 +137,10 @@
 | T326 | work | gusta-session-self-improve-deepgl-afaf1e42 | 9867690e7538 | 2026-12-12T08:01Z |
 | T322 | work | gusta-session-self-improve-deepgl-afaf1e42 | ea85560034a7 | 2026-12-12T08:04Z |
 | T320 | work | gusta-session-self-improve-deepgl-afaf1e42 | 893f2aa44f63 | 2026-12-12T08:21Z |
+| T321 | work | gusta-session-self-improve-deepgl-afaf1e42 | 75f7a0da5139 | 2026-12-12T08:21Z |
 
 ## log
+- 261212 T321 integrated
 - 261212 T320 integrated
 - 261212 T320 reviewed by /root/throughput bf06f010. T316 /root/starlight 4db33ab9 assigned. /root/cosmic read-only /demo narrow guidance check.
 - 261212 gusta-create-task review/deepgl-falloff-261212 start
@@ -158,4 +160,3 @@
 - 261212 gusta-create-task review/deepgl-light-261212 start
 - 261212 T315 approved 0e48b8bd by /root/throughput. T327 /root/starlight 4e3591c4 assigned. T325 held pending T327. /root/cosmic pinprick optical evidence scout.
 - 261212 T315 integrated
-- 261212 T312 approved 9d463540. T325 /root/cosmic 25ddeaf0 observed a stale frame on pause. gusta-create-task review/deepgl-pause-261212 start.
