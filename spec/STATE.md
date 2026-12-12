@@ -51,6 +51,7 @@
 ## review
 | id | st |
 | ------------------------------------- | ---------------- |
+| deepgl-motion-pref-261212 | converted@261212 |
 | deepgl-flare-261212 | converted@261212 |
 | deepgl-light-261212 | converted@261212 |
 | deepgl-pause-261212 | converted@261212 |
@@ -107,6 +108,7 @@
 | T328 | Soften the polygonal outline of resolved background stars | ARCH | T323 | todo |
 | T329 | Replay the awakening preview without retaining diagnostic claims | ARCH | T326 T319 | todo |
 | T330 | Composite additive awakening light after the solid bodies | ARCH | - | todo |
+| T331 | Honor reduced motion in the web nebula preview | ARCH | T326 | todo |
 
 ## work
 | id | workers | total | done | remaining | running | review | blocked | updated | history |
@@ -118,3 +120,4 @@
 ## next
 - gusta-implement-task T330
 - inspect work board for remaining tasks
+- gusta-implement-task T331
