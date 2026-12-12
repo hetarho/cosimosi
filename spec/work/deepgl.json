@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "snapshotAt": "2026-12-12T08:33:50.143Z",
-  "sourceCommit": "cd70ae48a8447d64da3304e03f13e316e372c0f0",
+  "snapshotAt": "2026-12-12T08:36:34.701Z",
+  "sourceCommit": "18929f4fccd76d9291a8b6ceac94411c88beb3f7",
   "group": {
     "id": "deepgl",
     "branch": "gusta-session-self-improve-deepgl-afaf1e42",
@@ -43,12 +43,12 @@
   },
   "summary": {
     "total": 24,
-    "completed": 15,
-    "remaining": 9,
+    "completed": 16,
+    "remaining": 8,
     "running": 2,
     "review": 0,
     "blocked": 0,
-    "unassigned": 7
+    "unassigned": 6
   },
   "tasks": [
     {
@@ -66,20 +66,12 @@
       "status": "todo"
     },
     {
-      "id": "T323",
-      "title": "Reuse identical positions for unlit grain instances",
-      "dep": [
-        "T320"
-      ],
-      "status": "doing"
-    },
-    {
       "id": "T324",
       "title": "Resolve a single sky emotion without an angular self-ratio",
       "dep": [
         "T310"
       ],
-      "status": "todo"
+      "status": "doing"
     },
     {
       "id": "T328",
@@ -1050,10 +1042,49 @@
       "contributors": [
         "codex-sky1"
       ],
-      "status": "doing",
+      "status": "integrated",
       "reason": null,
       "createdAt": "2026-12-12T08:21:03.017Z",
-      "startCommit": "893f2aa44f63c1e87a6a37896281a541a1382596"
+      "startCommit": "893f2aa44f63c1e87a6a37896281a541a1382596",
+      "verifiedCommit": "308eb79b506db28fa906ab497d4c5a6fe505e5e7",
+      "submittedBase": "18929f4fccd76d9291a8b6ceac94411c88beb3f7",
+      "submissionId": "bd74b8f0-2523-452c-b28d-4ec42f4fc3b9",
+      "submittedAt": "2026-12-12T08:35:55.322Z",
+      "risk": null,
+      "review": {
+        "id": "eaf44ba1-9761-4fa2-9273-6f54bf291b06",
+        "owner": "codex-rvw1",
+        "status": "approved",
+        "verdict": "approved",
+        "summary": "T323 approved. Exact bit keys preserve the original grain positions and face order while restricting indexing to the WebGL2 unlit grain. Keeping the authored WebGPU geometry is justified by the discarded variant’s pixel deltas. Confirmed candidate hashes, paired images and depth checks, disposal tests, and timing controls that separate query overhead from elapsed render time.",
+        "findings": [],
+        "commit": "308eb79b506db28fa906ab497d4c5a6fe505e5e7",
+        "baseCommit": "18929f4fccd76d9291a8b6ceac94411c88beb3f7",
+        "submissionId": "bd74b8f0-2523-452c-b28d-4ec42f4fc3b9",
+        "createdAt": "2026-12-12T08:35:57.014Z",
+        "finishedAt": "2026-12-12T08:36:27.305Z"
+      },
+      "steps": [
+        {
+          "taskId": "T323",
+          "commit": "308eb79b506db28fa906ab497d4c5a6fe505e5e7",
+          "at": "2026-12-12T08:35:55.305Z",
+          "verification": [
+            {
+              "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+              "startedAt": "2026-12-12T08:34:41.306Z",
+              "finishedAt": "2026-12-12T08:35:55.115Z"
+            }
+          ]
+        }
+      ],
+      "verification": [
+        {
+          "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+          "startedAt": "2026-12-12T08:34:41.306Z",
+          "finishedAt": "2026-12-12T08:35:55.115Z"
+        }
+      ]
     },
     {
       "id": "0f1826e3-b6ef-4983-87fc-92128e24a47e",
@@ -1075,6 +1106,8 @@
       "submittedBase": "cd70ae48a8447d64da3304e03f13e316e372c0f0",
       "submissionId": "7fdaa7d6-3866-49fa-afed-03271a71fcc0",
       "submittedAt": "2026-12-12T08:33:14.789Z",
+      "integratedCommit": "18929f4fccd76d9291a8b6ceac94411c88beb3f7",
+      "integratedAt": "2026-12-12T08:34:02.471Z",
       "risk": null,
       "review": {
         "id": "9f4f650f-e195-48a3-9855-7e72714067ba",
@@ -1109,6 +1142,13 @@
           "startedAt": "2026-12-12T08:31:37.539Z",
           "finishedAt": "2026-12-12T08:33:14.509Z"
         }
+      ],
+      "integrationVerification": [
+        {
+          "command": "pnpm typecheck:3d-renderer",
+          "startedAt": "2026-12-12T08:33:58.861Z",
+          "finishedAt": "2026-12-12T08:34:02.073Z"
+        }
       ]
     },
     {
@@ -1126,6 +1166,22 @@
       "status": "doing",
       "createdAt": "2026-12-12T08:33:22.142Z",
       "startCommit": "cd70ae48a8447d64da3304e03f13e316e372c0f0"
+    },
+    {
+      "id": "61050935-5ca9-4b46-ba61-a0c25bf37533",
+      "group": "deepgl",
+      "taskId": "T324",
+      "tasks": [
+        "T324"
+      ],
+      "lane": null,
+      "owner": "codex-sky1",
+      "contributors": [
+        "codex-sky1"
+      ],
+      "status": "doing",
+      "createdAt": "2026-12-12T08:36:05.650Z",
+      "startCommit": "18929f4fccd76d9291a8b6ceac94411c88beb3f7"
     }
   ],
   "history": [
@@ -4481,6 +4537,192 @@
       "group": "deepgl",
       "attemptId": "0f1826e3-b6ef-4983-87fc-92128e24a47e",
       "taskId": "T317",
+      "previousStatus": "approved",
+      "status": "integrating",
+      "changes": {
+        "status": "integrating"
+      }
+    },
+    {
+      "sequence": 560,
+      "at": "2026-12-12T08:34:02.205Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "0f1826e3-b6ef-4983-87fc-92128e24a47e",
+      "taskId": "T317",
+      "previousStatus": "integrating",
+      "status": "integrating",
+      "changes": {
+        "integrationVerification": [
+          {
+            "command": "pnpm typecheck:3d-renderer",
+            "startedAt": "2026-12-12T08:33:58.861Z",
+            "finishedAt": "2026-12-12T08:34:02.073Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 561,
+      "at": "2026-12-12T08:34:02.471Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "0f1826e3-b6ef-4983-87fc-92128e24a47e",
+      "taskId": "T317",
+      "previousStatus": "integrating",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "integratedCommit": "18929f4fccd76d9291a8b6ceac94411c88beb3f7",
+        "integratedAt": "2026-12-12T08:34:02.471Z"
+      }
+    },
+    {
+      "sequence": 562,
+      "at": "2026-12-12T08:34:41.130Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "5625e5a9-3fa8-4c20-b1f7-360484d2e055",
+      "taskId": "T323",
+      "previousStatus": "doing",
+      "status": "verifying",
+      "changes": {
+        "status": "verifying"
+      }
+    },
+    {
+      "sequence": 563,
+      "at": "2026-12-12T08:35:55.322Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "5625e5a9-3fa8-4c20-b1f7-360484d2e055",
+      "taskId": "T323",
+      "previousStatus": "verifying",
+      "status": "ready",
+      "changes": {
+        "status": "ready",
+        "verifiedCommit": "308eb79b506db28fa906ab497d4c5a6fe505e5e7",
+        "submittedBase": "18929f4fccd76d9291a8b6ceac94411c88beb3f7",
+        "submissionId": "bd74b8f0-2523-452c-b28d-4ec42f4fc3b9",
+        "submittedAt": "2026-12-12T08:35:55.322Z",
+        "risk": null,
+        "steps": [
+          {
+            "taskId": "T323",
+            "commit": "308eb79b506db28fa906ab497d4c5a6fe505e5e7",
+            "at": "2026-12-12T08:35:55.305Z",
+            "verification": [
+              {
+                "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+                "startedAt": "2026-12-12T08:34:41.306Z",
+                "finishedAt": "2026-12-12T08:35:55.115Z"
+              }
+            ]
+          }
+        ],
+        "verification": [
+          {
+            "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+            "startedAt": "2026-12-12T08:34:41.306Z",
+            "finishedAt": "2026-12-12T08:35:55.115Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 564,
+      "at": "2026-12-12T08:35:57.014Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "5625e5a9-3fa8-4c20-b1f7-360484d2e055",
+      "taskId": "T323",
+      "previousStatus": "ready",
+      "status": "reviewing",
+      "changes": {
+        "status": "reviewing",
+        "review": {
+          "id": "eaf44ba1-9761-4fa2-9273-6f54bf291b06",
+          "owner": "codex-rvw1",
+          "status": "reviewing",
+          "commit": "308eb79b506db28fa906ab497d4c5a6fe505e5e7",
+          "baseCommit": "18929f4fccd76d9291a8b6ceac94411c88beb3f7",
+          "submissionId": "bd74b8f0-2523-452c-b28d-4ec42f4fc3b9",
+          "createdAt": "2026-12-12T08:35:57.014Z"
+        }
+      }
+    },
+    {
+      "sequence": 565,
+      "at": "2026-12-12T08:36:05.650Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "61050935-5ca9-4b46-ba61-a0c25bf37533",
+      "taskId": "T324",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "61050935-5ca9-4b46-ba61-a0c25bf37533",
+        "group": "deepgl",
+        "taskId": "T324",
+        "tasks": [
+          "T324"
+        ],
+        "lane": null,
+        "owner": "codex-sky1",
+        "contributors": [
+          "codex-sky1"
+        ],
+        "status": "preparing",
+        "createdAt": "2026-12-12T08:36:05.650Z",
+        "startCommit": "18929f4fccd76d9291a8b6ceac94411c88beb3f7"
+      }
+    },
+    {
+      "sequence": 566,
+      "at": "2026-12-12T08:36:15.281Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "61050935-5ca9-4b46-ba61-a0c25bf37533",
+      "taskId": "T324",
+      "previousStatus": "preparing",
+      "status": "doing",
+      "changes": {
+        "status": "doing"
+      }
+    },
+    {
+      "sequence": 567,
+      "at": "2026-12-12T08:36:27.305Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "5625e5a9-3fa8-4c20-b1f7-360484d2e055",
+      "taskId": "T323",
+      "previousStatus": "reviewing",
+      "status": "approved",
+      "changes": {
+        "status": "approved",
+        "review": {
+          "id": "eaf44ba1-9761-4fa2-9273-6f54bf291b06",
+          "owner": "codex-rvw1",
+          "status": "approved",
+          "verdict": "approved",
+          "summary": "T323 approved. Exact bit keys preserve the original grain positions and face order while restricting indexing to the WebGL2 unlit grain. Keeping the authored WebGPU geometry is justified by the discarded variant’s pixel deltas. Confirmed candidate hashes, paired images and depth checks, disposal tests, and timing controls that separate query overhead from elapsed render time.",
+          "findings": [],
+          "commit": "308eb79b506db28fa906ab497d4c5a6fe505e5e7",
+          "baseCommit": "18929f4fccd76d9291a8b6ceac94411c88beb3f7",
+          "submissionId": "bd74b8f0-2523-452c-b28d-4ec42f4fc3b9",
+          "createdAt": "2026-12-12T08:35:57.014Z",
+          "finishedAt": "2026-12-12T08:36:27.305Z"
+        }
+      }
+    },
+    {
+      "sequence": 568,
+      "at": "2026-12-12T08:36:33.572Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "5625e5a9-3fa8-4c20-b1f7-360484d2e055",
+      "taskId": "T323",
       "previousStatus": "approved",
       "status": "integrating",
       "changes": {
