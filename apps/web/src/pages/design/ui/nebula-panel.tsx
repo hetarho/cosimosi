@@ -10,7 +10,7 @@ import {
   resolveActiveSkin,
   useSkin,
 } from '@cosimosi/3d-renderer'
-import { Button } from '@cosimosi/ui'
+import { Button, useReducedMotion } from '@cosimosi/ui'
 
 import { UNIVERSE_CAMERA_ENVELOPE } from '@cosimosi/universe/scene'
 import { moodRingShowcaseScene } from '@cosimosi/universe/showcase'
@@ -19,6 +19,7 @@ import { m } from '../../../shared/i18n/index.ts'
 
 function NebulaDemoScene({ forceWebGL }: { forceWebGL: boolean }) {
   const { skin } = useSkin()
+  const reducedMotion = useReducedMotion()
   const scene = useMemo(() => moodRingShowcaseScene(), [])
   const positions = useMemo(() => ({ current: scene.positions }), [scene])
   return (
@@ -28,7 +29,7 @@ function NebulaDemoScene({ forceWebGL }: { forceWebGL: boolean }) {
       clearColor={skin.sky.night}
       forceWebGL={forceWebGL}
     >
-      <StarField />
+      <StarField reducedMotion={reducedMotion} />
       <ColorField
         positions={positions}
         count={scene.contributors.count}
