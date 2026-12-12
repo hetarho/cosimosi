@@ -91,9 +91,9 @@ export function createFilamentBodySource({
       material.transparent = true
       material.depthWrite = false
       material.blending = THREE.AdditiveBlending
-      // The ribbon is a camera-billboarded quad with fixed index winding, so its facing flips
-      // with endpoint order and camera angle — draw both sides or ~half the filaments cull away.
+      // Accept either winding. Flat additive ribbons need no separate back-to-front pass.
       material.side = THREE.DoubleSide
+      material.forceSinglePass = true
       return new THREE.Mesh(new THREE.BufferGeometry(), material)
     },
   }

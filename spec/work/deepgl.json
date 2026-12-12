@@ -1,0 +1,582 @@
+{
+  "schemaVersion": 1,
+  "snapshotAt": "2026-12-12T07:05:59.028Z",
+  "sourceCommit": "6f40182bef269c0f9287dbb017fba3f71ac6af33",
+  "group": {
+    "id": "deepgl",
+    "branch": "gusta-session-self-improve-deepgl-afaf1e42",
+    "status": "active",
+    "createdAt": "2026-12-12T06:56:19.124Z",
+    "limits": {
+      "workers": 2,
+      "reviewers": 1,
+      "maxPending": 8
+    },
+    "push": null,
+    "review": "all",
+    "taskScope": [
+      "T310",
+      "T311",
+      "T312",
+      "T313",
+      "T314",
+      "T315",
+      "T316",
+      "T317",
+      "T318",
+      "T319",
+      "T320",
+      "T321",
+      "T322",
+      "T323",
+      "T324"
+    ]
+  },
+  "summary": {
+    "total": 15,
+    "completed": 1,
+    "remaining": 14,
+    "running": 2,
+    "review": 0,
+    "blocked": 0,
+    "unassigned": 12
+  },
+  "tasks": [
+    {
+      "id": "T310",
+      "title": "Light the far bank through a distinct foreground dust layer",
+      "dep": [],
+      "status": "doing"
+    },
+    {
+      "id": "T312",
+      "title": "Keep the rotating background in place across mote previews",
+      "dep": [],
+      "status": "todo"
+    },
+    {
+      "id": "T313",
+      "title": "Transfer just the active ribbon positions on dirty frames",
+      "dep": [],
+      "status": "doing"
+    },
+    {
+      "id": "T314",
+      "title": "Keep stellar rims on the visible limb across a perspective view",
+      "dep": [],
+      "status": "todo"
+    },
+    {
+      "id": "T315",
+      "title": "Hide latent dust when its coordinate buffer empties",
+      "dep": [],
+      "status": "todo"
+    },
+    {
+      "id": "T316",
+      "title": "Release controls after repeated travel to the same star",
+      "dep": [],
+      "status": "todo"
+    },
+    {
+      "id": "T317",
+      "title": "Apply live clear settings and honor web graphics backend switches",
+      "dep": [],
+      "status": "todo"
+    },
+    {
+      "id": "T318",
+      "title": "Drain overflow births as awakening slots become available",
+      "dep": [],
+      "status": "todo"
+    },
+    {
+      "id": "T319",
+      "title": "Skip the awakening draw when the flare pool is idle",
+      "dep": [
+        "T318"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "T320",
+      "title": "Concentrate diffraction light at a stellar core and taper its rays",
+      "dep": [
+        "T312"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "T321",
+      "title": "Give the synapse a luminous fibre and soft outer glow",
+      "dep": [
+        "T311"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "T322",
+      "title": "Keep gas and latent dust behind solid stars",
+      "dep": [
+        "T314",
+        "T315"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "T323",
+      "title": "Reuse identical positions for unlit grain instances",
+      "dep": [
+        "T320"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "T324",
+      "title": "Resolve a single sky emotion without an angular self-ratio",
+      "dep": [
+        "T310"
+      ],
+      "status": "todo"
+    }
+  ],
+  "attempts": [
+    {
+      "id": "403b7b5a-c02c-4804-9a82-f38676ce398b",
+      "group": "deepgl",
+      "taskId": "T310",
+      "tasks": [
+        "T310"
+      ],
+      "lane": null,
+      "owner": "codex-sky1",
+      "contributors": [
+        "codex-sky1"
+      ],
+      "status": "doing",
+      "reason": null,
+      "createdAt": "2026-12-12T06:56:23.305Z",
+      "startCommit": "7f7197a392d4a10340c0c20e9998716fa91ffb6c"
+    },
+    {
+      "id": "316542da-e04b-4230-8881-f1425009e5e9",
+      "group": "deepgl",
+      "taskId": "T311",
+      "tasks": [
+        "T311"
+      ],
+      "lane": null,
+      "owner": "codex-lit1",
+      "contributors": [
+        "codex-lit1"
+      ],
+      "status": "integrated",
+      "reason": null,
+      "createdAt": "2026-12-12T06:56:48.775Z",
+      "startCommit": "7f7197a392d4a10340c0c20e9998716fa91ffb6c",
+      "verifiedCommit": "22b3e56004f021a8fbda1a16b48d1f8cc70233f9",
+      "submittedBase": "6f40182bef269c0f9287dbb017fba3f71ac6af33",
+      "submissionId": "e9460c1b-1985-47d3-8746-7f62d4cae3f5",
+      "submittedAt": "2026-12-12T07:05:06.338Z",
+      "risk": null,
+      "review": {
+        "id": "17c0cb05-c326-4b1f-b408-93d5ec7dcc7b",
+        "owner": "codex-rvw1",
+        "status": "approved",
+        "verdict": "approved",
+        "summary": "T311 keeps both windings, additive blending, depth and animation, while eliminating the duplicate face pass. The submitted material blob matches 18 WebGL2 and WebGPU trace comparisons with identical pixels and one draw. The task checks cover the submitted source and tests.",
+        "findings": [],
+        "commit": "22b3e56004f021a8fbda1a16b48d1f8cc70233f9",
+        "baseCommit": "6f40182bef269c0f9287dbb017fba3f71ac6af33",
+        "submissionId": "e9460c1b-1985-47d3-8746-7f62d4cae3f5",
+        "createdAt": "2026-12-12T07:05:09.835Z",
+        "finishedAt": "2026-12-12T07:05:48.047Z"
+      },
+      "steps": [
+        {
+          "taskId": "T311",
+          "commit": "22b3e56004f021a8fbda1a16b48d1f8cc70233f9",
+          "at": "2026-12-12T07:05:06.304Z",
+          "verification": [
+            {
+              "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+              "startedAt": "2026-12-12T07:03:00.677Z",
+              "finishedAt": "2026-12-12T07:05:06.042Z"
+            }
+          ]
+        }
+      ],
+      "verification": [
+        {
+          "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+          "startedAt": "2026-12-12T07:03:00.677Z",
+          "finishedAt": "2026-12-12T07:05:06.042Z"
+        }
+      ]
+    },
+    {
+      "id": "4d9428f9-12c2-4059-8a4d-5db56607560a",
+      "group": "deepgl",
+      "taskId": "T313",
+      "tasks": [
+        "T313"
+      ],
+      "lane": null,
+      "owner": "codex-lit1",
+      "contributors": [
+        "codex-lit1"
+      ],
+      "status": "doing",
+      "createdAt": "2026-12-12T07:05:14.407Z",
+      "startCommit": "6f40182bef269c0f9287dbb017fba3f71ac6af33"
+    }
+  ],
+  "history": [
+    {
+      "sequence": 397,
+      "at": "2026-12-12T06:56:19.182Z",
+      "type": "group",
+      "group": "deepgl",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "deepgl",
+        "branch": "gusta-session-self-improve-deepgl-afaf1e42",
+        "status": "preparing",
+        "createdAt": "2026-12-12T06:56:19.124Z",
+        "limits": {
+          "workers": 2,
+          "reviewers": 1,
+          "maxPending": 8
+        },
+        "push": null,
+        "review": "all",
+        "taskScope": [
+          "T310",
+          "T311",
+          "T312",
+          "T313",
+          "T314"
+        ]
+      }
+    },
+    {
+      "sequence": 398,
+      "at": "2026-12-12T06:56:19.255Z",
+      "type": "group",
+      "group": "deepgl",
+      "previousStatus": "preparing",
+      "status": "active",
+      "changes": {
+        "status": "active"
+      }
+    },
+    {
+      "sequence": 399,
+      "at": "2026-12-12T06:56:23.305Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "403b7b5a-c02c-4804-9a82-f38676ce398b",
+      "taskId": "T310",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "403b7b5a-c02c-4804-9a82-f38676ce398b",
+        "group": "deepgl",
+        "taskId": "T310",
+        "tasks": [
+          "T310"
+        ],
+        "lane": null,
+        "owner": "codex-sky1",
+        "contributors": [
+          "codex-sky1"
+        ],
+        "status": "preparing",
+        "createdAt": "2026-12-12T06:56:23.305Z",
+        "startCommit": "7f7197a392d4a10340c0c20e9998716fa91ffb6c"
+      }
+    },
+    {
+      "sequence": 400,
+      "at": "2026-12-12T06:56:38.589Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "403b7b5a-c02c-4804-9a82-f38676ce398b",
+      "taskId": "T310",
+      "previousStatus": "preparing",
+      "status": "doing",
+      "changes": {
+        "status": "doing"
+      }
+    },
+    {
+      "sequence": 401,
+      "at": "2026-12-12T06:56:48.775Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "316542da-e04b-4230-8881-f1425009e5e9",
+      "taskId": "T311",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "316542da-e04b-4230-8881-f1425009e5e9",
+        "group": "deepgl",
+        "taskId": "T311",
+        "tasks": [
+          "T311"
+        ],
+        "lane": null,
+        "owner": "codex-lit1",
+        "contributors": [
+          "codex-lit1"
+        ],
+        "status": "preparing",
+        "createdAt": "2026-12-12T06:56:48.775Z",
+        "startCommit": "7f7197a392d4a10340c0c20e9998716fa91ffb6c"
+      }
+    },
+    {
+      "sequence": 402,
+      "at": "2026-12-12T06:57:04.237Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "316542da-e04b-4230-8881-f1425009e5e9",
+      "taskId": "T311",
+      "previousStatus": "preparing",
+      "status": "doing",
+      "changes": {
+        "status": "doing"
+      }
+    },
+    {
+      "sequence": 403,
+      "at": "2026-12-12T06:59:04.234Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "316542da-e04b-4230-8881-f1425009e5e9",
+      "taskId": "T311",
+      "previousStatus": "doing",
+      "status": "doing",
+      "changes": {
+        "reason": null
+      }
+    },
+    {
+      "sequence": 404,
+      "at": "2026-12-12T06:59:12.851Z",
+      "type": "group",
+      "group": "deepgl",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "taskScope": [
+          "T310",
+          "T311",
+          "T312",
+          "T313",
+          "T314",
+          "T315",
+          "T316",
+          "T317",
+          "T318",
+          "T319",
+          "T320",
+          "T321"
+        ]
+      }
+    },
+    {
+      "sequence": 405,
+      "at": "2026-12-12T07:00:53.507Z",
+      "type": "group",
+      "group": "deepgl",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "taskScope": [
+          "T310",
+          "T311",
+          "T312",
+          "T313",
+          "T314",
+          "T315",
+          "T316",
+          "T317",
+          "T318",
+          "T319",
+          "T320",
+          "T321",
+          "T322",
+          "T323",
+          "T324"
+        ]
+      }
+    },
+    {
+      "sequence": 406,
+      "at": "2026-12-12T07:02:50.856Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "403b7b5a-c02c-4804-9a82-f38676ce398b",
+      "taskId": "T310",
+      "previousStatus": "doing",
+      "status": "doing",
+      "changes": {
+        "reason": null
+      }
+    },
+    {
+      "sequence": 407,
+      "at": "2026-12-12T07:03:00.437Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "316542da-e04b-4230-8881-f1425009e5e9",
+      "taskId": "T311",
+      "previousStatus": "doing",
+      "status": "verifying",
+      "changes": {
+        "status": "verifying"
+      }
+    },
+    {
+      "sequence": 408,
+      "at": "2026-12-12T07:05:06.338Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "316542da-e04b-4230-8881-f1425009e5e9",
+      "taskId": "T311",
+      "previousStatus": "verifying",
+      "status": "ready",
+      "changes": {
+        "status": "ready",
+        "verifiedCommit": "22b3e56004f021a8fbda1a16b48d1f8cc70233f9",
+        "submittedBase": "6f40182bef269c0f9287dbb017fba3f71ac6af33",
+        "submissionId": "e9460c1b-1985-47d3-8746-7f62d4cae3f5",
+        "submittedAt": "2026-12-12T07:05:06.338Z",
+        "risk": null,
+        "steps": [
+          {
+            "taskId": "T311",
+            "commit": "22b3e56004f021a8fbda1a16b48d1f8cc70233f9",
+            "at": "2026-12-12T07:05:06.304Z",
+            "verification": [
+              {
+                "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+                "startedAt": "2026-12-12T07:03:00.677Z",
+                "finishedAt": "2026-12-12T07:05:06.042Z"
+              }
+            ]
+          }
+        ],
+        "verification": [
+          {
+            "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+            "startedAt": "2026-12-12T07:03:00.677Z",
+            "finishedAt": "2026-12-12T07:05:06.042Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 409,
+      "at": "2026-12-12T07:05:09.835Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "316542da-e04b-4230-8881-f1425009e5e9",
+      "taskId": "T311",
+      "previousStatus": "ready",
+      "status": "reviewing",
+      "changes": {
+        "status": "reviewing",
+        "review": {
+          "id": "17c0cb05-c326-4b1f-b408-93d5ec7dcc7b",
+          "owner": "codex-rvw1",
+          "status": "reviewing",
+          "commit": "22b3e56004f021a8fbda1a16b48d1f8cc70233f9",
+          "baseCommit": "6f40182bef269c0f9287dbb017fba3f71ac6af33",
+          "submissionId": "e9460c1b-1985-47d3-8746-7f62d4cae3f5",
+          "createdAt": "2026-12-12T07:05:09.835Z"
+        }
+      }
+    },
+    {
+      "sequence": 410,
+      "at": "2026-12-12T07:05:14.407Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "4d9428f9-12c2-4059-8a4d-5db56607560a",
+      "taskId": "T313",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "4d9428f9-12c2-4059-8a4d-5db56607560a",
+        "group": "deepgl",
+        "taskId": "T313",
+        "tasks": [
+          "T313"
+        ],
+        "lane": null,
+        "owner": "codex-lit1",
+        "contributors": [
+          "codex-lit1"
+        ],
+        "status": "preparing",
+        "createdAt": "2026-12-12T07:05:14.407Z",
+        "startCommit": "6f40182bef269c0f9287dbb017fba3f71ac6af33"
+      }
+    },
+    {
+      "sequence": 411,
+      "at": "2026-12-12T07:05:30.554Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "4d9428f9-12c2-4059-8a4d-5db56607560a",
+      "taskId": "T313",
+      "previousStatus": "preparing",
+      "status": "doing",
+      "changes": {
+        "status": "doing"
+      }
+    },
+    {
+      "sequence": 412,
+      "at": "2026-12-12T07:05:48.048Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "316542da-e04b-4230-8881-f1425009e5e9",
+      "taskId": "T311",
+      "previousStatus": "reviewing",
+      "status": "approved",
+      "changes": {
+        "status": "approved",
+        "review": {
+          "id": "17c0cb05-c326-4b1f-b408-93d5ec7dcc7b",
+          "owner": "codex-rvw1",
+          "status": "approved",
+          "verdict": "approved",
+          "summary": "T311 keeps both windings, additive blending, depth and animation, while eliminating the duplicate face pass. The submitted material blob matches 18 WebGL2 and WebGPU trace comparisons with identical pixels and one draw. The task checks cover the submitted source and tests.",
+          "findings": [],
+          "commit": "22b3e56004f021a8fbda1a16b48d1f8cc70233f9",
+          "baseCommit": "6f40182bef269c0f9287dbb017fba3f71ac6af33",
+          "submissionId": "e9460c1b-1985-47d3-8746-7f62d4cae3f5",
+          "createdAt": "2026-12-12T07:05:09.835Z",
+          "finishedAt": "2026-12-12T07:05:48.047Z"
+        }
+      }
+    },
+    {
+      "sequence": 413,
+      "at": "2026-12-12T07:05:56.554Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "316542da-e04b-4230-8881-f1425009e5e9",
+      "taskId": "T311",
+      "previousStatus": "approved",
+      "status": "integrating",
+      "changes": {
+        "status": "integrating"
+      }
+    }
+  ]
+}
