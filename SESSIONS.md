@@ -122,8 +122,10 @@
 | T311 | work | gusta-session-self-improve-deepgl-afaf1e42 | aa3b0aee68a4 | 2026-12-12T07:06Z |
 | T313 | work | gusta-session-self-improve-deepgl-afaf1e42 | 77dae1bff294 | 2026-12-12T07:12Z |
 | T310 | work | gusta-session-self-improve-deepgl-afaf1e42 | d571bab8106c | 2026-12-12T07:18Z |
+| T314 | work | gusta-session-self-improve-deepgl-afaf1e42 | c071953b6086 | 2026-12-12T07:23Z |
 
 ## log
+- 261212 T314 integrated
 - 261212 T310 9a11b40a approved /root/throughput 8f7ee4bf, integrated d571bab8. T312 /root/cosmic f7f3dd6e assigned. gusta-create-task review/deepgl-showcase-261212 start.
 - 261212 T310 integrated
 - 261212 T313 2ad19ce3 approved /root/throughput codex-rvw1 b12713cb and integrated by queue at 77dae1bf. T314 /root/starlight 508c7ddd assigned. T310 web offscreen benchmark isolated for review.
@@ -143,4 +145,3 @@
 - 261202 T309 integrated
 - 261202 gusta-update-ssot AI start (AI-41 rollout order)
 - 261202 T306 done
-- 261202 T308 integrated
