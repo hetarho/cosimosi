@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "snapshotAt": "2026-12-12T11:59:54.684Z",
-  "sourceCommit": "9129ea1f65e575ad497f169a0b313235c0f6c534",
+  "snapshotAt": "2026-12-12T13:17:04.185Z",
+  "sourceCommit": "ba8979ca44217a78865da9d2b8991e8015d15e1f",
   "group": {
     "id": "deepgl",
     "branch": "gusta-session-self-improve-deepgl-afaf1e42",
@@ -45,12 +45,13 @@
       "T337",
       "T338",
       "T339",
-      "T340"
+      "T340",
+      "T341"
     ]
   },
   "summary": {
-    "total": 31,
-    "completed": 31,
+    "total": 32,
+    "completed": 32,
     "remaining": 0,
     "running": 0,
     "review": 0,
@@ -2090,6 +2091,9 @@
       "submittedBase": "9129ea1f65e575ad497f169a0b313235c0f6c534",
       "submissionId": "f9ea66c2-8cc8-4a02-85a4-f25228fb4f52",
       "submittedAt": "2026-12-12T11:57:45.739Z",
+      "integratedCommit": "c2d0bea8f4e6640c93076c87d7b0ccb8ec57ba08",
+      "integratedAt": "2026-12-12T12:00:07.757Z",
+      "cleanedAt": "2026-12-12T12:01:03.189Z",
       "risk": null,
       "review": {
         "id": "2e367385-f293-48de-b29c-54c095c747b5",
@@ -2123,6 +2127,69 @@
           "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
           "startedAt": "2026-12-12T11:56:29.131Z",
           "finishedAt": "2026-12-12T11:57:45.555Z"
+        }
+      ],
+      "integrationVerification": [
+        {
+          "command": "pnpm typecheck:3d-renderer",
+          "startedAt": "2026-12-12T12:00:03.839Z",
+          "finishedAt": "2026-12-12T12:00:07.205Z"
+        }
+      ]
+    },
+    {
+      "id": "27661c83-089e-4711-a972-0900bd52ee74",
+      "group": "deepgl",
+      "taskId": "T341",
+      "tasks": [
+        "T341"
+      ],
+      "lane": null,
+      "owner": "codex-lit1",
+      "contributors": [
+        "codex-lit1"
+      ],
+      "status": "integrated",
+      "reason": null,
+      "createdAt": "2026-12-12T12:52:54.090Z",
+      "startCommit": "ba8979ca44217a78865da9d2b8991e8015d15e1f",
+      "verifiedCommit": "79dab5602cc8ab0b9de46c6074e7785fe89810fd",
+      "submittedBase": "ba8979ca44217a78865da9d2b8991e8015d15e1f",
+      "submissionId": "f637603c-884e-4191-b0ce-35ae0ace79b8",
+      "submittedAt": "2026-12-12T13:14:51.004Z",
+      "risk": null,
+      "review": {
+        "id": "80b01b5b-fb0a-4a8e-b568-e1e7529cfe0d",
+        "owner": "codex-rvw1",
+        "status": "approved",
+        "verdict": "approved",
+        "summary": "T341 고정 제출 79dab5602cc8ab0b9de46c6074e7785fe89810fd 승인. 실제 /demo의 40회 왕복 81상태에서 부모의 유효 프로그램 20→100과 달리 제출본은 20개, 대상 프로그램 한 개를 유지했다. 활성 행렬 버퍼 하나, Empty에서 0개, 탭 복귀·라우트 해제·새 컨텍스트를 원본 로그로 확인했다. T338 수동 및 활성 경로별 WebGL2·WebGPU 90상태 첫 화면과 안정 화면 해시, 행렬, 스핀, 드로우가 일치하고 89상태 장기 대조도 통과했다. 재교체·숨김·정지·분리·언마운트의 해제 경로, 146개 런타임 자산 동일성, ARCH-47과 1,033개 영향 테스트 기록을 확인했다. 링크 추가 0회는 실제 그려진 연속 선택에 대한 관찰이다. 첫 그리기 전 재교체는 해제 검증 범위다. 양쪽 모두 VAO 9→89, Empty 복귀 한 번의 링크와 다음 rAF 지연 한계가 남는다. P1/P2 없음.",
+        "findings": [],
+        "commit": "79dab5602cc8ab0b9de46c6074e7785fe89810fd",
+        "baseCommit": "ba8979ca44217a78865da9d2b8991e8015d15e1f",
+        "submissionId": "f637603c-884e-4191-b0ce-35ae0ace79b8",
+        "createdAt": "2026-12-12T13:14:51.109Z",
+        "finishedAt": "2026-12-12T13:16:53.265Z"
+      },
+      "steps": [
+        {
+          "taskId": "T341",
+          "commit": "79dab5602cc8ab0b9de46c6074e7785fe89810fd",
+          "at": "2026-12-12T13:14:50.982Z",
+          "verification": [
+            {
+              "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+              "startedAt": "2026-12-12T13:13:09.418Z",
+              "finishedAt": "2026-12-12T13:14:50.794Z"
+            }
+          ]
+        }
+      ],
+      "verification": [
+        {
+          "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+          "startedAt": "2026-12-12T13:13:09.418Z",
+          "finishedAt": "2026-12-12T13:14:50.794Z"
         }
       ]
     }
@@ -9704,6 +9771,276 @@
       "group": "deepgl",
       "attemptId": "703335f0-741f-4b25-92d9-fd0034425133",
       "taskId": "T340",
+      "previousStatus": "approved",
+      "status": "integrating",
+      "changes": {
+        "status": "integrating"
+      }
+    },
+    {
+      "sequence": 783,
+      "at": "2026-12-12T12:00:07.481Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "703335f0-741f-4b25-92d9-fd0034425133",
+      "taskId": "T340",
+      "previousStatus": "integrating",
+      "status": "integrating",
+      "changes": {
+        "integrationVerification": [
+          {
+            "command": "pnpm typecheck:3d-renderer",
+            "startedAt": "2026-12-12T12:00:03.839Z",
+            "finishedAt": "2026-12-12T12:00:07.205Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 784,
+      "at": "2026-12-12T12:00:07.757Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "703335f0-741f-4b25-92d9-fd0034425133",
+      "taskId": "T340",
+      "previousStatus": "integrating",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "integratedCommit": "c2d0bea8f4e6640c93076c87d7b0ccb8ec57ba08",
+        "integratedAt": "2026-12-12T12:00:07.757Z"
+      }
+    },
+    {
+      "sequence": 785,
+      "at": "2026-12-12T12:00:45.454Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "703335f0-741f-4b25-92d9-fd0034425133",
+      "taskId": "T340",
+      "previousStatus": "integrated",
+      "status": "cleaning",
+      "changes": {
+        "status": "cleaning"
+      }
+    },
+    {
+      "sequence": 786,
+      "at": "2026-12-12T12:01:03.189Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "703335f0-741f-4b25-92d9-fd0034425133",
+      "taskId": "T340",
+      "previousStatus": "cleaning",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "cleanedAt": "2026-12-12T12:01:03.189Z"
+      }
+    },
+    {
+      "sequence": 787,
+      "at": "2026-12-12T12:52:53.817Z",
+      "type": "group",
+      "group": "deepgl",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "taskScope": [
+          "T310",
+          "T311",
+          "T312",
+          "T313",
+          "T314",
+          "T315",
+          "T316",
+          "T317",
+          "T318",
+          "T319",
+          "T320",
+          "T321",
+          "T322",
+          "T323",
+          "T324",
+          "T325",
+          "T326",
+          "T327",
+          "T328",
+          "T329",
+          "T330",
+          "T331",
+          "T332",
+          "T333",
+          "T334",
+          "T335",
+          "T336",
+          "T337",
+          "T338",
+          "T339",
+          "T340",
+          "T341"
+        ]
+      }
+    },
+    {
+      "sequence": 788,
+      "at": "2026-12-12T12:52:54.090Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "27661c83-089e-4711-a972-0900bd52ee74",
+      "taskId": "T341",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "27661c83-089e-4711-a972-0900bd52ee74",
+        "group": "deepgl",
+        "taskId": "T341",
+        "tasks": [
+          "T341"
+        ],
+        "lane": null,
+        "owner": "codex-lit1",
+        "contributors": [
+          "codex-lit1"
+        ],
+        "status": "preparing",
+        "createdAt": "2026-12-12T12:52:54.090Z",
+        "startCommit": "ba8979ca44217a78865da9d2b8991e8015d15e1f"
+      }
+    },
+    {
+      "sequence": 789,
+      "at": "2026-12-12T12:53:06.811Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "27661c83-089e-4711-a972-0900bd52ee74",
+      "taskId": "T341",
+      "previousStatus": "preparing",
+      "status": "doing",
+      "changes": {
+        "status": "doing"
+      }
+    },
+    {
+      "sequence": 790,
+      "at": "2026-12-12T13:01:48.825Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "27661c83-089e-4711-a972-0900bd52ee74",
+      "taskId": "T341",
+      "previousStatus": "doing",
+      "status": "doing",
+      "changes": {
+        "reason": null
+      }
+    },
+    {
+      "sequence": 791,
+      "at": "2026-12-12T13:13:09.051Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "27661c83-089e-4711-a972-0900bd52ee74",
+      "taskId": "T341",
+      "previousStatus": "doing",
+      "status": "verifying",
+      "changes": {
+        "status": "verifying"
+      }
+    },
+    {
+      "sequence": 792,
+      "at": "2026-12-12T13:14:51.004Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "27661c83-089e-4711-a972-0900bd52ee74",
+      "taskId": "T341",
+      "previousStatus": "verifying",
+      "status": "ready",
+      "changes": {
+        "status": "ready",
+        "verifiedCommit": "79dab5602cc8ab0b9de46c6074e7785fe89810fd",
+        "submittedBase": "ba8979ca44217a78865da9d2b8991e8015d15e1f",
+        "submissionId": "f637603c-884e-4191-b0ce-35ae0ace79b8",
+        "submittedAt": "2026-12-12T13:14:51.004Z",
+        "risk": null,
+        "steps": [
+          {
+            "taskId": "T341",
+            "commit": "79dab5602cc8ab0b9de46c6074e7785fe89810fd",
+            "at": "2026-12-12T13:14:50.982Z",
+            "verification": [
+              {
+                "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+                "startedAt": "2026-12-12T13:13:09.418Z",
+                "finishedAt": "2026-12-12T13:14:50.794Z"
+              }
+            ]
+          }
+        ],
+        "verification": [
+          {
+            "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+            "startedAt": "2026-12-12T13:13:09.418Z",
+            "finishedAt": "2026-12-12T13:14:50.794Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 793,
+      "at": "2026-12-12T13:14:51.109Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "27661c83-089e-4711-a972-0900bd52ee74",
+      "taskId": "T341",
+      "previousStatus": "ready",
+      "status": "reviewing",
+      "changes": {
+        "status": "reviewing",
+        "review": {
+          "id": "80b01b5b-fb0a-4a8e-b568-e1e7529cfe0d",
+          "owner": "codex-rvw1",
+          "status": "reviewing",
+          "commit": "79dab5602cc8ab0b9de46c6074e7785fe89810fd",
+          "baseCommit": "ba8979ca44217a78865da9d2b8991e8015d15e1f",
+          "submissionId": "f637603c-884e-4191-b0ce-35ae0ace79b8",
+          "createdAt": "2026-12-12T13:14:51.109Z"
+        }
+      }
+    },
+    {
+      "sequence": 794,
+      "at": "2026-12-12T13:16:53.265Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "27661c83-089e-4711-a972-0900bd52ee74",
+      "taskId": "T341",
+      "previousStatus": "reviewing",
+      "status": "approved",
+      "changes": {
+        "status": "approved",
+        "review": {
+          "id": "80b01b5b-fb0a-4a8e-b568-e1e7529cfe0d",
+          "owner": "codex-rvw1",
+          "status": "approved",
+          "verdict": "approved",
+          "summary": "T341 고정 제출 79dab5602cc8ab0b9de46c6074e7785fe89810fd 승인. 실제 /demo의 40회 왕복 81상태에서 부모의 유효 프로그램 20→100과 달리 제출본은 20개, 대상 프로그램 한 개를 유지했다. 활성 행렬 버퍼 하나, Empty에서 0개, 탭 복귀·라우트 해제·새 컨텍스트를 원본 로그로 확인했다. T338 수동 및 활성 경로별 WebGL2·WebGPU 90상태 첫 화면과 안정 화면 해시, 행렬, 스핀, 드로우가 일치하고 89상태 장기 대조도 통과했다. 재교체·숨김·정지·분리·언마운트의 해제 경로, 146개 런타임 자산 동일성, ARCH-47과 1,033개 영향 테스트 기록을 확인했다. 링크 추가 0회는 실제 그려진 연속 선택에 대한 관찰이다. 첫 그리기 전 재교체는 해제 검증 범위다. 양쪽 모두 VAO 9→89, Empty 복귀 한 번의 링크와 다음 rAF 지연 한계가 남는다. P1/P2 없음.",
+          "findings": [],
+          "commit": "79dab5602cc8ab0b9de46c6074e7785fe89810fd",
+          "baseCommit": "ba8979ca44217a78865da9d2b8991e8015d15e1f",
+          "submissionId": "f637603c-884e-4191-b0ce-35ae0ace79b8",
+          "createdAt": "2026-12-12T13:14:51.109Z",
+          "finishedAt": "2026-12-12T13:16:53.265Z"
+        }
+      }
+    },
+    {
+      "sequence": 795,
+      "at": "2026-12-12T13:17:03.309Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "27661c83-089e-4711-a972-0900bd52ee74",
+      "taskId": "T341",
       "previousStatus": "approved",
       "status": "integrating",
       "changes": {

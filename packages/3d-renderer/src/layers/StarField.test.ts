@@ -40,7 +40,11 @@ async function createFieldScene(
 ) {
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
   extend({ InstancedMesh: THREE.InstancedMesh })
-  const canvas = { width: 80, height: 60, style: {} } as HTMLCanvasElement
+  const ownerDocument = Object.assign(new EventTarget(), { hidden: false })
+  const canvas = Object.assign({ width: 80, height: 60, style: {} } as HTMLCanvasElement, {
+    ownerDocument,
+    isConnected: true,
+  })
   const scene = new THREE.Scene()
   const root = createRoot(canvas)
   const renderer = {
@@ -61,6 +65,13 @@ async function createFieldScene(
   })
   let store: RootStore
   let frame = 0
+  // Keep R3F's live loop parked in the fixture. The fake renderer never completes
+  // a draw until a test fires the captured Object3D callback.
+  let queuedFrame: FrameRequestCallback | undefined
+  const requestFrame = vi.fn((next: FrameRequestCallback) => {
+    queuedFrame = next
+    return 1
+  })
   const advance = async (frames = 1) => {
     await act(async () => {
       for (let i = 0; i < frames; i++) store.getState().advance(++frame / FPS)
@@ -69,6 +80,25 @@ async function createFieldScene(
   return {
     advance,
     render: renderer.render,
+    canvas,
+    requestFrame,
+    setActive(active: boolean) {
+      vi.stubGlobal('requestAnimationFrame', requestFrame)
+      vi.stubGlobal('cancelAnimationFrame', vi.fn())
+      store.getState().setFrameloop(active ? 'always' : 'never')
+    },
+    afterRender(mesh: THREE.InstancedMesh<THREE.BufferGeometry, THREE.MeshBasicNodeMaterial>) {
+      const { gl, camera } = store.getState()
+      return mesh.onAfterRender.bind(
+        mesh,
+        gl,
+        scene,
+        camera,
+        mesh.geometry,
+        mesh.material,
+        new THREE.Group(),
+      )
+    },
     async select(field: string, mote?: string, reducedMotion = false, count = 10, radius?: number) {
       await act(async () => {
         store = root.render(
@@ -87,6 +117,7 @@ async function createFieldScene(
       vi.useFakeTimers()
       try {
         await act(async () => root.unmount())
+        queuedFrame?.(0)
         await vi.runOnlyPendingTimersAsync()
       } finally {
         vi.useRealTimers()
@@ -154,6 +185,103 @@ describe('star field selection', () => {
       }
     },
   )
+
+  it('keeps the matching WebGL program alive through the first replacement draw only', async () => {
+    const scene = await createFieldScene()
+    try {
+      const even = (await scene.select('even', 'ice-spark'))!
+      scene.setActive(true)
+      const retire = vi.spyOn(even.material, 'dispose')
+      const geometry = vi.spyOn(even.geometry, 'dispose')
+      const remove = vi.spyOn(scene.canvas.ownerDocument, 'removeEventListener')
+      const scheduled = scene.requestFrame.mock.calls.length
+      const packed = (await scene.select('packed', 'ice-spark'))!
+      expect(geometry).toHaveBeenCalledOnce()
+      expect(retire).not.toHaveBeenCalled()
+      const callback = packed.onAfterRender
+      const draw = scene.afterRender(packed)
+      draw()
+      expect(retire).toHaveBeenCalledOnce()
+      expect(remove).toHaveBeenCalledWith('visibilitychange', callback)
+      expect(scene.requestFrame).toHaveBeenCalledTimes(scheduled)
+      expect(packed.onAfterRender).toBe(THREE.Object3D.prototype.onAfterRender)
+      draw()
+      expect(retire).toHaveBeenCalledOnce()
+
+      const tone = vi.spyOn(packed.material, 'dispose')
+      await scene.select('even', 'ember-dust')
+      expect(tone).toHaveBeenCalledOnce()
+    } finally {
+      await scene.dispose()
+    }
+  })
+
+  it('releases pending materials on another change, empty field and unmount', async () => {
+    const scene = await createFieldScene()
+    const last = vi.fn()
+    try {
+      const even = (await scene.select('even', 'ice-spark'))!
+      scene.setActive(true)
+      const retire = vi.spyOn(even.material, 'dispose')
+      const packed = (await scene.select('packed', 'ice-spark'))!
+      const release = vi.spyOn(packed.material, 'dispose')
+      const stale = scene.afterRender(packed)
+      const next = (await scene.select('even', 'ice-spark'))!
+      expect(retire).toHaveBeenCalledOnce()
+      expect(packed.onAfterRender).toBe(THREE.Object3D.prototype.onAfterRender)
+      stale()
+      expect(retire).toHaveBeenCalledOnce()
+      expect(release).not.toHaveBeenCalled()
+      await scene.select('empty', 'ice-spark')
+      expect(release).toHaveBeenCalledOnce()
+      expect(next.onAfterRender).toBe(THREE.Object3D.prototype.onAfterRender)
+      const restored = (await scene.select('even', 'ice-spark'))!
+      restored.material.addEventListener('dispose', last)
+      await scene.select('packed', 'ice-spark')
+      expect(last).not.toHaveBeenCalled()
+    } finally {
+      await scene.dispose()
+    }
+    expect(last).toHaveBeenCalledOnce()
+  })
+
+  it.each(['hide', 'detach', 'park'])('retires before a missing draw on %s', async (reason) => {
+    const scene = await createFieldScene()
+    try {
+      const even = (await scene.select('even', 'ice-spark'))!
+      scene.setActive(true)
+      const retire = vi.spyOn(even.material, 'dispose')
+      const packed = (await scene.select('packed', 'ice-spark'))!
+      expect(retire).not.toHaveBeenCalled()
+      if (reason === 'hide') {
+        scene.canvas.ownerDocument.hidden = true
+        scene.canvas.ownerDocument.dispatchEvent(new Event('visibilitychange'))
+      } else if (reason === 'detach') {
+        packed.removeFromParent()
+        scene.canvas.isConnected = false
+      } else scene.setActive(false)
+      expect(retire).toHaveBeenCalledOnce()
+      expect(packed.onAfterRender).toBe(THREE.Object3D.prototype.onAfterRender)
+      const release = vi.spyOn(packed.material, 'dispose')
+      await scene.select('even', 'ice-spark')
+      expect(release).toHaveBeenCalledOnce()
+    } finally {
+      await scene.dispose()
+    }
+  })
+
+  it('retires immediately on WebGPU even if the next field uses the same shader', async () => {
+    const scene = await createFieldScene(THREE.WebGPUCoordinateSystem)
+    try {
+      const even = (await scene.select('even', 'ice-spark'))!
+      scene.setActive(true)
+      const retire = vi.spyOn(even.material, 'dispose')
+      await scene.select('packed', 'ice-spark')
+      expect(retire).toHaveBeenCalledOnce()
+    } finally {
+      await scene.dispose()
+    }
+  })
 
   it('marks a same-count scatter change before the first draw of the new field', async () => {
     const scene = await createFieldScene()
