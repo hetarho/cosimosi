@@ -51,7 +51,7 @@
 ## review
 | id | st |
 | ------------------------------------- | ---------------- |
-| deepgl-ramp-261212 | open@261212 |
+| deepgl-ramp-261212 | converted@261212 |
 | deepgl-dust-261212 | converted@261212 |
 | deepgl-session-261212 | converted@261212 |
 | deepgl-phase-261212 | converted@261212 |
@@ -98,6 +98,7 @@
 | id | title | ssot | dep | st |
 | ---- | ---------------------------------------------------- | -------- | ------------------- | --------------------- |
 | T222 | LLM calls go through one OpenRouter adapter behind an evidence gate | AI ADMIN | T306 T307 | blocked@261103 |
+| T340 | Keep distinct sky colours for narrow emotion bands | ARCH | T310 T324 | todo |
 
 ## work
 | id | workers | total | done | remaining | running | review | blocked | updated | history |
@@ -108,4 +109,5 @@
 | deepgl | 2 | 30 | 30 | 0 | 0 | 0 | 0 | 2026-12-12T11:16:53.146Z | [history](work/deepgl.json) |
 
 ## next
+- gusta-implement-task T340
 - inspect work board for remaining tasks
