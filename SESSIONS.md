@@ -113,6 +113,7 @@
 - 261202 suggest T307 AI-24 ADMIN-11: after the OpenRouter cutover the console cannot list or clear the legacy anthropic/deepseek key rows (no longer registered slots), so DEPLOY.md §8 removes them with a direct DELETE on ai_provider_keys that the admin audit log misses; an audited console path for unregistered key rows could replace it if that matters
 
 ## log
+- 261212 gusta-create-task review/deepgl-261212 start
 - 261212 gusta-self-improve deepgl 4fe23a38 scouts /root/cosmic sky, /root/starlight focal effects, /root/throughput frame costs. WebGL through 23:00 KST.
 - 261202 T307 done
 - 261202 AI r4 tasked: T222 phase 2 gains the approval release (allowlist rows, transition set kept), phase 3 is deletions only; T307 runbook order follows
@@ -132,4 +133,3 @@
 - 261202 T301 done
 - 261202 T300 done
 - 261202 T299 done
-- 261201 T297 integrated
