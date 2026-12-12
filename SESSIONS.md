@@ -130,8 +130,10 @@
 | T315 | work | gusta-session-self-improve-deepgl-afaf1e42 | b5d8fb661b90 | 2026-12-12T07:31Z |
 | T327 | work | gusta-session-self-improve-deepgl-afaf1e42 | 6069e59d508e | 2026-12-12T07:39Z |
 | T325 | work | gusta-session-self-improve-deepgl-afaf1e42 | 5c76636199d3 | 2026-12-12T07:49Z |
+| T330 | work | gusta-session-self-improve-deepgl-afaf1e42 | e3cd9a155cb8 | 2026-12-12T07:53Z |
 
 ## log
+- 261212 T330 integrated
 - 261212 T326 /root/cosmic b2ef04ff assigned. T330 2a3398f1 approved /root/throughput 0a92d2ae. T322 resuming on integration with near/far controls.
 - 261212 T325 integrated
 - 261212 T325 55bc029f reviewed /root/throughput edd8ee5a. T327 combined browser pause and resume passed.
@@ -151,4 +153,3 @@
 - 261212 T313 2ad19ce3 approved /root/throughput codex-rvw1 b12713cb and integrated by queue at 77dae1bf. T314 /root/starlight 508c7ddd assigned. T310 web offscreen benchmark isolated for review.
 - 261212 T313 integrated
 - 261212 T311 22b3e560 approved /root/throughput codex-rvw1 17c0cb05, integrated aa3b0aee. T313 assigned /root/starlight codex-lit1 4d9428f9.
-- 261212 T311 integrated
