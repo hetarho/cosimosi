@@ -129,6 +129,7 @@
 - 261212 decided review/deepgl-sampling-261212: Eight missing steps out of 17 → limit antialiasing to subpixel filament coverage while preserving linear energy and bandwidth (alt: raise minimum physical width | accept intermittent disappearance)
 - 261212 parked VIS-46: UI-10 asks to stop camera travel with reduced motion, VIS-46 requires a pinned return that never snaps. Clarify the camera exception before changing glide or orientation. Recommend instant target framing under reduced motion with the stored elevation unchanged.
 - 261212 decided review/deepgl-demo-261212: Public demo missing VIS-24 → restore shared sampler in demo only, authorize pointer and route probes. Hold camera rule for policy review (alt: new dynamic-quality algorithm | change all hosts)
+- 261212 decided review/deepgl-demo-261212: Trusted orbit drags open entries → reject drag releases on the affected node layer, preserve taps and true double-clicks (alt: disable camera while over stars | suppress ordinary clicks)
 
 ## unlanded
 | id | tag | branch | commit | at |
