@@ -51,6 +51,7 @@
 ## review
 | id | st |
 | ------------------------------------- | ---------------- |
+| deepgl-depth-261212 | converted@261212 |
 | deepgl-motion-261212 | converted@261212 |
 | deepgl-261212 | converted@261212 |
 | about-design-261202 | converted@261202 |
@@ -93,6 +94,9 @@
 | T319 | Skip the awakening draw when the flare pool is idle | ARCH | T318 | todo |
 | T320 | Concentrate diffraction light at a stellar core and taper its rays | ARCH | T312 | todo |
 | T321 | Give the synapse a luminous fibre and soft outer glow | ARCH | T311 | todo |
+| T322 | Keep gas and latent dust behind solid stars | ARCH | T314 T315 | todo |
+| T323 | Reuse identical positions for unlit grain instances | ARCH | T320 | todo |
+| T324 | Resolve a single sky emotion without an angular self-ratio | ARCH | T310 | todo |
 
 ## work
 | id | workers | total | done | remaining | running | review | blocked | updated | history |
@@ -102,5 +106,5 @@
 | aboutux | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 2026-12-02T14:45:41.856Z | [history](work/aboutux.json) |
 
 ## next
-- gusta-implement-task T315
+- gusta-implement-task T322
 - inspect work board for remaining tasks
