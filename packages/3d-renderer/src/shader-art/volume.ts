@@ -15,16 +15,22 @@ export function cloudVolumeDensity(place: unknown) {
   return billow.mul(0.72).add(filament.mul(0.28))
 }
 
-/** Five bounded depth samples, shared by sky and local gas. The samples integrate occlusion and
- * directional scattering, rather than turning a flat glow's opacity down. No colour is authored here. */
-export function volumeScattering(origin: unknown, direction: unknown, extent: unknown) {
+const DUST_SAMPLES = 2
+const DEPTH_SAMPLES = 5
+
+/** March five samples front to back. The first two can carry finer dust than the distant
+ * clouds. Record the split on the same ray so the background already accounts for extinction. */
+export function volumeLayers(origin: unknown, direction: unknown, extent: unknown, dustScale = 1) {
   const start = asVec3Node(origin)
   const ray = asVec3Node(direction)
   const span = asFloatNode(extent)
   let radiance = asFloatNode(0).add(0)
   let transmission = asFloatNode(1).add(0)
-  for (let step = 0; step < 5; step++) {
-    const place = start.add(ray.mul(span.mul((step + 0.5) / 5)))
+  let nearTransmission = transmission
+  let nearRadiance = radiance
+  for (let step = 0; step < DEPTH_SAMPLES; step++) {
+    const point = start.add(ray.mul(span.mul((step + 0.5) / DEPTH_SAMPLES)))
+    const place = step < DUST_SAMPLES && dustScale !== 1 ? point.mul(dustScale) : point
     const density = cloudVolumeDensity(place)
     const facingLight = gnoise(place.add(vec3(-0.65, 0.4, 0.8)))
       .mul(0.5)
@@ -33,6 +39,19 @@ export function volumeScattering(origin: unknown, direction: unknown, extent: un
     const extinction = density.mul(0.24)
     radiance = radiance.add(transmission.mul(extinction).mul(light))
     transmission = transmission.mul(float(1).sub(extinction))
+    if (step + 1 === DUST_SAMPLES) {
+      nearTransmission = transmission
+      nearRadiance = radiance
+    }
   }
-  return radiance.mul(2.4)
+  return {
+    transmission: nearTransmission,
+    distant: radiance.sub(nearRadiance).mul(2.4),
+    total: radiance.mul(2.4),
+  }
+}
+
+/** The local nebula lights one continuous volume at a single scale. */
+export function volumeScattering(origin: unknown, direction: unknown, extent: unknown) {
+  return volumeLayers(origin, direction, extent).total
 }

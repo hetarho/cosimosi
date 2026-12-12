@@ -82,7 +82,6 @@
 | id | title | ssot | dep | st |
 | ---- | ---------------------------------------------------- | -------- | ------------------- | --------------------- |
 | T222 | LLM calls go through one OpenRouter adapter behind an evidence gate | AI ADMIN | T306 T307 | blocked@261103 |
-| T310 | Light the far bank through a distinct foreground dust layer | ARCH | - | todo |
 | T312 | Keep the rotating background in place across mote previews | ARCH | - | todo |
 | T314 | Keep stellar rims on the visible limb across a perspective view | ARCH | - | todo |
 | T315 | Hide latent dust when its coordinate buffer empties | ARCH | - | todo |
@@ -102,7 +101,7 @@
 | local8h | 2 | 43 | 43 | 0 | 0 | 0 | 0 | 2026-11-08T22:06:48.859Z | [history](work/local8h.json) |
 | skyart | 2 | 29 | 29 | 0 | 0 | 0 | 0 | 2026-12-02T12:34:26.509Z | [history](work/skyart.json) |
 | aboutux | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 2026-12-02T14:45:41.856Z | [history](work/aboutux.json) |
-| deepgl | 2 | 15 | 2 | 13 | 2 | 0 | 0 | 2026-12-12T07:12:22.437Z | [history](work/deepgl.json) |
+| deepgl | 2 | 15 | 3 | 12 | 2 | 0 | 0 | 2026-12-12T07:18:15.946Z | [history](work/deepgl.json) |
 
 ## next
 - gusta-implement-task T322

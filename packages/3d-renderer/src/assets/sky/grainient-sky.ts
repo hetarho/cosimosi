@@ -1,7 +1,7 @@
 import { float, normalize, sin, vec3 } from 'three/tsl'
 
 import { gnoise } from '../../shader-art/noise.ts'
-import { volumeScattering } from '../../shader-art/volume.ts'
+import { volumeLayers } from '../../shader-art/volume.ts'
 import { skyBand, skyDir, skySpin, type SkyFrameSpin } from './sky-domain.ts'
 import { emotionField } from './sky-emotion.ts'
 import { skyChromaHeadroom } from './sky-finish.ts'
@@ -30,8 +30,7 @@ function grainientFrame(time: SkyNodeArgs['time']) {
   return { direction: normalize(warped), gasDirection: normalize(p.mul(1.5).add(warped)), swirl }
 }
 
-/** A folded arm seen through foreground dust. The same five depth samples shape both the
- * emitting gas and the edge of the absorbing lane, so the two meet along a broken shoreline. */
+/** A rotating galactic arm, with a fine dust screen silhouetted against the far clouds. */
 export function grainientSkyNode({ gradient, time, count, weights, headroom }: SkyNodeArgs) {
   const { direction, gasDirection, swirl } = grainientFrame(time)
   const emotion = emotionField({ gradient, count, weights, dir: direction, sharpness: 2.05 })
@@ -39,29 +38,41 @@ export function grainientSkyNode({ gradient, time, count, weights, headroom }: S
   // samples into fibres along the bank, with broad folds still carried by the rotating marble.
   const pole = [0.63, 0.71, 0.31] as const
   const latitude = skyBand(direction, pole)
-  const gas = gasDirection.mul(8.6).add(vec3(...pole).mul(skyBand(gasDirection, pole).mul(12)))
-  const volume = volumeScattering(gas.add(vec3(1.4, -0.8, 2.1)), gasDirection, 3.2)
-  const density = volume.smoothstep(0.44, 1.8)
+  const gas = gasDirection.mul(6.6).add(vec3(...pole).mul(skyBand(gasDirection, pole).mul(10.2)))
+  // Share the origin across all five samples. The foreground carries finer detail.
+  const origin = gas.add(vec3(1.4, -0.8, 2.1)).toVar()
+  const { transmission, distant, total } = volumeLayers(origin, gasDirection, 3.2, 3.4)
+  const dust = transmission.oneMinus()
+  const fold = latitude.add(0.18)
+  const arm = float(1).sub(fold.abs().smoothstep(0.045, 0.46))
+  const bank = float(1).sub(fold.add(0.19).abs().smoothstep(0.03, 0.19))
 
-  const fold = latitude.add(0.18).add(volume.sub(1).mul(0.12))
-  const arm = float(1).sub(fold.abs().smoothstep(0.07, 0.57))
-  const lane = fold.abs().smoothstep(0.021, 0.12)
-  const brightEdge = float(1).sub(fold.sub(0.1).abs().smoothstep(0.015, 0.15))
-  const farBank = float(1).sub(fold.add(0.2).abs().smoothstep(0.025, 0.22))
-
-  // Only some banks face the light. Knots swell on the bright side, while the outer skirts fall
-  // away gradually enough to leave open sky between the wisps, even under a single emotion.
+  // Irregular pockets of bright gas behind the dust. Keep their soft outskirts visible as
+  // the light tapers off the arm, including when one mood supplies the whole sky.
   const facing = skyBand(gasDirection, [-0.67, 0.22, -0.71]).add(swirl.mul(0.53))
-  const knots = facing.smoothstep(0.22, 0.94).mul(density.smoothstep(0.4, 0.9))
-  const banks = arm.mul(0.68).add(farBank.mul(0.7))
-  const front = brightEdge.mul(knots.mul(5.3).add(0.52))
-  const wisps = density.pow(2.3)
-  const scatter = wisps.mul(1.45).add(density.mul(0.18))
-  const starlight = banks.mul(scatter).add(front.mul(wisps.mul(1.8)))
-  const illumination = starlight
-    .mul(lane)
-    .add(arm.mul(density).mul(0.023))
-    .add(wisps.mul(0.095))
+  const sunward = facing.smoothstep(0.22, 0.94)
+  const ridge = float(1).sub(fold.sub(0.09).abs().smoothstep(0.022, 0.155))
+  const knots = distant.mul(distant).mul(distant)
+  const emission = knots
+    .mul(sunward.mul(ridge).mul(14).add(0.78))
+    .add(distant.mul(0.28))
+    .mul(arm.add(bank.mul(0.55)))
+  const diffuse = total.mul(total).mul(0.026)
+
+  // Fine dust in front of the galaxy breaks the ridge into pockets. Widen the transition
+  // at subpixel edges so the lane stays soft as the camera pans.
+  const dustDepth = dust.add(fold.abs().smoothstep(0.01, 0.115).oneMinus().mul(0.13))
+  const feather = dustDepth.fwidth().mul(0.5).add(0.145)
+  const visibility = dustDepth.sub(0.266).div(feather).smoothstep(-1, 1).oneMinus()
+  const rim = visibility.mul(float(1).sub(visibility)).mul(4)
+  const backlight = rim.mul(distant).mul(sunward).mul(ridge).mul(1.3)
+  const illumination = emission
+    .mul(visibility)
+    .add(backlight)
+    .add(diffuse.mul(visibility.mul(0.65).add(0.35)))
     .add(0.005)
-  return skyChromaHeadroom(emotion.color.mul(illumination.mul(filmGrain(0.09).add(1))), headroom)
+  // Finish the scalar lighting before sampling the palette so only one light value needs
+  // to stay live across the per-emotion texture reads.
+  const light = illumination.mul(filmGrain(0.09).add(1)).toVar()
+  return skyChromaHeadroom(light.mul(emotion.color), headroom)
 }

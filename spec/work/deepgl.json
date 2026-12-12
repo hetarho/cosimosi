@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "snapshotAt": "2026-12-12T07:12:22.437Z",
-  "sourceCommit": "aa3b0aee68a4249bf7adad5d565d39207a66a244",
+  "snapshotAt": "2026-12-12T07:18:15.946Z",
+  "sourceCommit": "77dae1bff2944de8872368aa3b7d52c0df063646",
   "group": {
     "id": "deepgl",
     "branch": "gusta-session-self-improve-deepgl-afaf1e42",
@@ -34,25 +34,19 @@
   },
   "summary": {
     "total": 15,
-    "completed": 2,
-    "remaining": 13,
+    "completed": 3,
+    "remaining": 12,
     "running": 2,
     "review": 0,
     "blocked": 0,
-    "unassigned": 11
+    "unassigned": 10
   },
   "tasks": [
-    {
-      "id": "T310",
-      "title": "Light the far bank through a distinct foreground dust layer",
-      "dep": [],
-      "status": "doing"
-    },
     {
       "id": "T312",
       "title": "Keep the rotating background in place across mote previews",
       "dep": [],
-      "status": "todo"
+      "status": "doing"
     },
     {
       "id": "T314",
@@ -147,10 +141,49 @@
       "contributors": [
         "codex-sky1"
       ],
-      "status": "doing",
+      "status": "integrated",
       "reason": null,
       "createdAt": "2026-12-12T06:56:23.305Z",
-      "startCommit": "7f7197a392d4a10340c0c20e9998716fa91ffb6c"
+      "startCommit": "7f7197a392d4a10340c0c20e9998716fa91ffb6c",
+      "verifiedCommit": "9a11b40ab21fec0423d74699cbd451d99b6e5150",
+      "submittedBase": "77dae1bff2944de8872368aa3b7d52c0df063646",
+      "submissionId": "90c0b7d0-0b40-43b0-bd2f-c8574a158cac",
+      "submittedAt": "2026-12-12T07:17:37.786Z",
+      "risk": null,
+      "review": {
+        "id": "8f7ee4bf-b69c-4923-8aa8-e0b3d32b982d",
+        "owner": "codex-rvw1",
+        "status": "approved",
+        "verdict": "approved",
+        "summary": "T310 preserves the five-sample local ray while the sky reads separate foreground transmission and distant radiance. Source hashes match the live review and the two poster captures match. Inspected both backend comparisons and seven dimension sign-off with explicit deferrals. Higher web cost at five feelings was measured and disclosed.",
+        "findings": [],
+        "commit": "9a11b40ab21fec0423d74699cbd451d99b6e5150",
+        "baseCommit": "77dae1bff2944de8872368aa3b7d52c0df063646",
+        "submissionId": "90c0b7d0-0b40-43b0-bd2f-c8574a158cac",
+        "createdAt": "2026-12-12T07:17:41.171Z",
+        "finishedAt": "2026-12-12T07:18:08.020Z"
+      },
+      "steps": [
+        {
+          "taskId": "T310",
+          "commit": "9a11b40ab21fec0423d74699cbd451d99b6e5150",
+          "at": "2026-12-12T07:17:37.753Z",
+          "verification": [
+            {
+              "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+              "startedAt": "2026-12-12T07:14:52.479Z",
+              "finishedAt": "2026-12-12T07:17:37.435Z"
+            }
+          ]
+        }
+      ],
+      "verification": [
+        {
+          "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+          "startedAt": "2026-12-12T07:14:52.479Z",
+          "finishedAt": "2026-12-12T07:17:37.435Z"
+        }
+      ]
     },
     {
       "id": "316542da-e04b-4230-8881-f1425009e5e9",
@@ -237,6 +270,8 @@
       "submittedBase": "aa3b0aee68a4249bf7adad5d565d39207a66a244",
       "submissionId": "e8b96efb-f354-4aee-8016-d3a0f79ead03",
       "submittedAt": "2026-12-12T07:11:57.903Z",
+      "integratedCommit": "77dae1bff2944de8872368aa3b7d52c0df063646",
+      "integratedAt": "2026-12-12T07:12:36.085Z",
       "risk": null,
       "review": {
         "id": "b12713cb-6bb3-4789-8fb8-a44cd486805a",
@@ -271,6 +306,13 @@
           "startedAt": "2026-12-12T07:10:22.956Z",
           "finishedAt": "2026-12-12T07:11:57.681Z"
         }
+      ],
+      "integrationVerification": [
+        {
+          "command": "pnpm typecheck:3d-renderer",
+          "startedAt": "2026-12-12T07:12:32.449Z",
+          "finishedAt": "2026-12-12T07:12:35.659Z"
+        }
       ]
     },
     {
@@ -288,6 +330,22 @@
       "status": "doing",
       "createdAt": "2026-12-12T07:12:05.630Z",
       "startCommit": "aa3b0aee68a4249bf7adad5d565d39207a66a244"
+    },
+    {
+      "id": "f7f3dd6e-e7c4-4f31-b978-2272e0774381",
+      "group": "deepgl",
+      "taskId": "T312",
+      "tasks": [
+        "T312"
+      ],
+      "lane": null,
+      "owner": "codex-sky1",
+      "contributors": [
+        "codex-sky1"
+      ],
+      "status": "doing",
+      "createdAt": "2026-12-12T07:17:45.994Z",
+      "startCommit": "77dae1bff2944de8872368aa3b7d52c0df063646"
     }
   ],
   "history": [
@@ -830,6 +888,192 @@
       "group": "deepgl",
       "attemptId": "4d9428f9-12c2-4059-8a4d-5db56607560a",
       "taskId": "T313",
+      "previousStatus": "approved",
+      "status": "integrating",
+      "changes": {
+        "status": "integrating"
+      }
+    },
+    {
+      "sequence": 424,
+      "at": "2026-12-12T07:12:35.817Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "4d9428f9-12c2-4059-8a4d-5db56607560a",
+      "taskId": "T313",
+      "previousStatus": "integrating",
+      "status": "integrating",
+      "changes": {
+        "integrationVerification": [
+          {
+            "command": "pnpm typecheck:3d-renderer",
+            "startedAt": "2026-12-12T07:12:32.449Z",
+            "finishedAt": "2026-12-12T07:12:35.659Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 425,
+      "at": "2026-12-12T07:12:36.085Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "4d9428f9-12c2-4059-8a4d-5db56607560a",
+      "taskId": "T313",
+      "previousStatus": "integrating",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "integratedCommit": "77dae1bff2944de8872368aa3b7d52c0df063646",
+        "integratedAt": "2026-12-12T07:12:36.085Z"
+      }
+    },
+    {
+      "sequence": 426,
+      "at": "2026-12-12T07:14:52.308Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "403b7b5a-c02c-4804-9a82-f38676ce398b",
+      "taskId": "T310",
+      "previousStatus": "doing",
+      "status": "verifying",
+      "changes": {
+        "status": "verifying"
+      }
+    },
+    {
+      "sequence": 427,
+      "at": "2026-12-12T07:17:37.786Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "403b7b5a-c02c-4804-9a82-f38676ce398b",
+      "taskId": "T310",
+      "previousStatus": "verifying",
+      "status": "ready",
+      "changes": {
+        "status": "ready",
+        "verifiedCommit": "9a11b40ab21fec0423d74699cbd451d99b6e5150",
+        "submittedBase": "77dae1bff2944de8872368aa3b7d52c0df063646",
+        "submissionId": "90c0b7d0-0b40-43b0-bd2f-c8574a158cac",
+        "submittedAt": "2026-12-12T07:17:37.786Z",
+        "risk": null,
+        "steps": [
+          {
+            "taskId": "T310",
+            "commit": "9a11b40ab21fec0423d74699cbd451d99b6e5150",
+            "at": "2026-12-12T07:17:37.753Z",
+            "verification": [
+              {
+                "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+                "startedAt": "2026-12-12T07:14:52.479Z",
+                "finishedAt": "2026-12-12T07:17:37.435Z"
+              }
+            ]
+          }
+        ],
+        "verification": [
+          {
+            "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+            "startedAt": "2026-12-12T07:14:52.479Z",
+            "finishedAt": "2026-12-12T07:17:37.435Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 428,
+      "at": "2026-12-12T07:17:41.171Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "403b7b5a-c02c-4804-9a82-f38676ce398b",
+      "taskId": "T310",
+      "previousStatus": "ready",
+      "status": "reviewing",
+      "changes": {
+        "status": "reviewing",
+        "review": {
+          "id": "8f7ee4bf-b69c-4923-8aa8-e0b3d32b982d",
+          "owner": "codex-rvw1",
+          "status": "reviewing",
+          "commit": "9a11b40ab21fec0423d74699cbd451d99b6e5150",
+          "baseCommit": "77dae1bff2944de8872368aa3b7d52c0df063646",
+          "submissionId": "90c0b7d0-0b40-43b0-bd2f-c8574a158cac",
+          "createdAt": "2026-12-12T07:17:41.171Z"
+        }
+      }
+    },
+    {
+      "sequence": 429,
+      "at": "2026-12-12T07:17:45.994Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "f7f3dd6e-e7c4-4f31-b978-2272e0774381",
+      "taskId": "T312",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "f7f3dd6e-e7c4-4f31-b978-2272e0774381",
+        "group": "deepgl",
+        "taskId": "T312",
+        "tasks": [
+          "T312"
+        ],
+        "lane": null,
+        "owner": "codex-sky1",
+        "contributors": [
+          "codex-sky1"
+        ],
+        "status": "preparing",
+        "createdAt": "2026-12-12T07:17:45.994Z",
+        "startCommit": "77dae1bff2944de8872368aa3b7d52c0df063646"
+      }
+    },
+    {
+      "sequence": 430,
+      "at": "2026-12-12T07:17:59.470Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "f7f3dd6e-e7c4-4f31-b978-2272e0774381",
+      "taskId": "T312",
+      "previousStatus": "preparing",
+      "status": "doing",
+      "changes": {
+        "status": "doing"
+      }
+    },
+    {
+      "sequence": 431,
+      "at": "2026-12-12T07:18:08.020Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "403b7b5a-c02c-4804-9a82-f38676ce398b",
+      "taskId": "T310",
+      "previousStatus": "reviewing",
+      "status": "approved",
+      "changes": {
+        "status": "approved",
+        "review": {
+          "id": "8f7ee4bf-b69c-4923-8aa8-e0b3d32b982d",
+          "owner": "codex-rvw1",
+          "status": "approved",
+          "verdict": "approved",
+          "summary": "T310 preserves the five-sample local ray while the sky reads separate foreground transmission and distant radiance. Source hashes match the live review and the two poster captures match. Inspected both backend comparisons and seven dimension sign-off with explicit deferrals. Higher web cost at five feelings was measured and disclosed.",
+          "findings": [],
+          "commit": "9a11b40ab21fec0423d74699cbd451d99b6e5150",
+          "baseCommit": "77dae1bff2944de8872368aa3b7d52c0df063646",
+          "submissionId": "90c0b7d0-0b40-43b0-bd2f-c8574a158cac",
+          "createdAt": "2026-12-12T07:17:41.171Z",
+          "finishedAt": "2026-12-12T07:18:08.020Z"
+        }
+      }
+    },
+    {
+      "sequence": 432,
+      "at": "2026-12-12T07:18:14.665Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "403b7b5a-c02c-4804-9a82-f38676ce398b",
+      "taskId": "T310",
       "previousStatus": "approved",
       "status": "integrating",
       "changes": {
