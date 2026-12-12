@@ -1,5 +1,5 @@
-import { Canvas, extend } from '@react-three/fiber'
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { Canvas, extend, type RootState } from '@react-three/fiber'
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import * as THREE from 'three/webgpu'
 
 import { VALUES } from '@cosimosi/config'
@@ -135,9 +135,22 @@ export function UniverseCanvas({
   const mounted = useRef(true)
   const [ready, setReady] = useState(false)
   const frameloop = ready && active ? 'always' : 'never'
+  const readRoot = useRef<RootState['get'] | null>(null)
   const rendererRef = useRef<THREE.WebGPURenderer | null>(null)
   const releaseRenderer = useRef<(() => void) | null>(null)
   const pendingDispose = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  // Canvas configures size before frameloop, so a resize can queue one last automatic frame.
+  // R3F 9 still runs it in 'never' mode and reads the browser's millisecond timestamp as
+  // manual seconds. Clear only this root's pending work after Canvas layout and before paint.
+  useLayoutEffect(() => {
+    if (active) return
+    const state = readRoot.current?.()
+    if (!state) return
+    // Canvas skips configuration altogether when its container has collapsed.
+    if (state.frameloop !== 'never') state.setFrameloop('never')
+    state.internal.frames = 0
+  }, [active])
 
   // Applied here rather than only in the `gl` factory (which R3F runs once) so the curve can change
   // without tearing down the WebGPU device. three's RenderPipeline diffs `renderer.toneMapping`
@@ -182,7 +195,10 @@ export function UniverseCanvas({
       dpr={dpr}
       camera={{ fov, far, position: cameraPosition as [number, number, number] }}
       style={transparent ? { background: 'transparent' } : undefined}
-      onCreated={(state) => state.setSize(state.size.width, state.size.height)}
+      onCreated={(state) => {
+        readRoot.current = state.get
+        state.setSize(state.size.width, state.size.height)
+      }}
       gl={(props) => {
         const renderer = new THREE.WebGPURenderer({
           // eslint-disable-next-line @typescript-eslint/no-explicit-any

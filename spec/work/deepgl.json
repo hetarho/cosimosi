@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "snapshotAt": "2026-12-12T07:31:04.071Z",
-  "sourceCommit": "04b30044b64be5640117f2310ddb5dc026b5928c",
+  "snapshotAt": "2026-12-12T07:39:01.612Z",
+  "sourceCommit": "c10baa2ef32512eda78afcc87bc3d148f5fcf9d7",
   "group": {
     "id": "deepgl",
     "branch": "gusta-session-self-improve-deepgl-afaf1e42",
@@ -32,17 +32,19 @@
       "T324",
       "T325",
       "T326",
-      "T327"
+      "T327",
+      "T328",
+      "T329"
     ]
   },
   "summary": {
-    "total": 18,
-    "completed": 6,
-    "remaining": 12,
+    "total": 20,
+    "completed": 7,
+    "remaining": 13,
     "running": 2,
     "review": 0,
     "blocked": 0,
-    "unassigned": 10
+    "unassigned": 11
   },
   "tasks": [
     {
@@ -94,7 +96,7 @@
         "T314",
         "T315"
       ],
-      "status": "todo"
+      "status": "doing"
     },
     {
       "id": "T323",
@@ -127,10 +129,21 @@
       "status": "todo"
     },
     {
-      "id": "T327",
-      "title": "Prevent a pending browser frame from advancing a parked canvas",
-      "dep": [],
-      "status": "doing"
+      "id": "T328",
+      "title": "Soften the polygonal outline of resolved background stars",
+      "dep": [
+        "T323"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "T329",
+      "title": "Replay the awakening preview without retaining diagnostic claims",
+      "dep": [
+        "T326",
+        "T319"
+      ],
+      "status": "todo"
     }
   ],
   "attempts": [
@@ -479,6 +492,8 @@
       "submittedBase": "35e2c8afe13bd3ddba3c203db3bdc7a8ca154a6f",
       "submissionId": "326d7304-59b1-4588-895f-de77aaa893b6",
       "submittedAt": "2026-12-12T07:30:33.653Z",
+      "integratedCommit": "b5d8fb661b904f5c5025baea154ee35b1a70a143",
+      "integratedAt": "2026-12-12T07:31:16.051Z",
       "risk": null,
       "review": {
         "id": "0e48b8bd-61aa-41dc-b701-914004c93290",
@@ -513,6 +528,13 @@
           "startedAt": "2026-12-12T07:29:11.599Z",
           "finishedAt": "2026-12-12T07:30:33.461Z"
         }
+      ],
+      "integrationVerification": [
+        {
+          "command": "pnpm typecheck:3d-renderer",
+          "startedAt": "2026-12-12T07:31:12.345Z",
+          "finishedAt": "2026-12-12T07:31:15.688Z"
+        }
       ]
     },
     {
@@ -543,9 +565,65 @@
       "contributors": [
         "codex-lit1"
       ],
-      "status": "doing",
+      "status": "integrated",
+      "reason": null,
       "createdAt": "2026-12-12T07:30:53.445Z",
-      "startCommit": "04b30044b64be5640117f2310ddb5dc026b5928c"
+      "startCommit": "04b30044b64be5640117f2310ddb5dc026b5928c",
+      "verifiedCommit": "31febbea55796ffdad203674df607235dba7762f",
+      "submittedBase": "c10baa2ef32512eda78afcc87bc3d148f5fcf9d7",
+      "submissionId": "a1e7667c-4fde-4ffa-9c82-a35329eebcaf",
+      "submittedAt": "2026-12-12T07:38:33.575Z",
+      "risk": null,
+      "review": {
+        "id": "dbef3cdb-7a93-45d0-ab5f-a324991a3996",
+        "owner": "codex-rvw1",
+        "status": "approved",
+        "verdict": "approved",
+        "summary": "T327 scopes the queue reset to the parked web root and preserves manual advance. Verified the submitted blob and real-loop coverage for StrictMode, repeat resize and pause, collapsed containers, second root, five-second recovery and teardown. The R3F 9 internal counter dependency is disclosed.",
+        "findings": [],
+        "commit": "31febbea55796ffdad203674df607235dba7762f",
+        "baseCommit": "c10baa2ef32512eda78afcc87bc3d148f5fcf9d7",
+        "submissionId": "a1e7667c-4fde-4ffa-9c82-a35329eebcaf",
+        "createdAt": "2026-12-12T07:38:38.576Z",
+        "finishedAt": "2026-12-12T07:38:53.970Z"
+      },
+      "steps": [
+        {
+          "taskId": "T327",
+          "commit": "31febbea55796ffdad203674df607235dba7762f",
+          "at": "2026-12-12T07:38:33.558Z",
+          "verification": [
+            {
+              "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+              "startedAt": "2026-12-12T07:37:11.028Z",
+              "finishedAt": "2026-12-12T07:38:33.348Z"
+            }
+          ]
+        }
+      ],
+      "verification": [
+        {
+          "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+          "startedAt": "2026-12-12T07:37:11.028Z",
+          "finishedAt": "2026-12-12T07:38:33.348Z"
+        }
+      ]
+    },
+    {
+      "id": "9a19258a-eebc-4981-ab64-80eb84505cf1",
+      "group": "deepgl",
+      "taskId": "T322",
+      "tasks": [
+        "T322"
+      ],
+      "lane": null,
+      "owner": "codex-lit1",
+      "contributors": [
+        "codex-lit1"
+      ],
+      "status": "doing",
+      "createdAt": "2026-12-12T07:38:43.640Z",
+      "startCommit": "c10baa2ef32512eda78afcc87bc3d148f5fcf9d7"
     }
   ],
   "history": [
@@ -1934,6 +2012,237 @@
       "status": "doing",
       "changes": {
         "status": "doing"
+      }
+    },
+    {
+      "sequence": 465,
+      "at": "2026-12-12T07:31:15.811Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "c8807097-3233-4920-b067-2b02ac4de915",
+      "taskId": "T315",
+      "previousStatus": "integrating",
+      "status": "integrating",
+      "changes": {
+        "integrationVerification": [
+          {
+            "command": "pnpm typecheck:3d-renderer",
+            "startedAt": "2026-12-12T07:31:12.345Z",
+            "finishedAt": "2026-12-12T07:31:15.688Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 466,
+      "at": "2026-12-12T07:31:16.051Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "c8807097-3233-4920-b067-2b02ac4de915",
+      "taskId": "T315",
+      "previousStatus": "integrating",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "integratedCommit": "b5d8fb661b904f5c5025baea154ee35b1a70a143",
+        "integratedAt": "2026-12-12T07:31:16.051Z"
+      }
+    },
+    {
+      "sequence": 467,
+      "at": "2026-12-12T07:34:36.849Z",
+      "type": "group",
+      "group": "deepgl",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "taskScope": [
+          "T310",
+          "T311",
+          "T312",
+          "T313",
+          "T314",
+          "T315",
+          "T316",
+          "T317",
+          "T318",
+          "T319",
+          "T320",
+          "T321",
+          "T322",
+          "T323",
+          "T324",
+          "T325",
+          "T326",
+          "T327",
+          "T328",
+          "T329"
+        ]
+      }
+    },
+    {
+      "sequence": 468,
+      "at": "2026-12-12T07:35:13.647Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "4e3591c4-f2ce-491c-a935-554e64f07729",
+      "taskId": "T327",
+      "previousStatus": "doing",
+      "status": "doing",
+      "changes": {
+        "reason": null
+      }
+    },
+    {
+      "sequence": 469,
+      "at": "2026-12-12T07:37:10.865Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "4e3591c4-f2ce-491c-a935-554e64f07729",
+      "taskId": "T327",
+      "previousStatus": "doing",
+      "status": "verifying",
+      "changes": {
+        "status": "verifying"
+      }
+    },
+    {
+      "sequence": 470,
+      "at": "2026-12-12T07:38:33.575Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "4e3591c4-f2ce-491c-a935-554e64f07729",
+      "taskId": "T327",
+      "previousStatus": "verifying",
+      "status": "ready",
+      "changes": {
+        "status": "ready",
+        "verifiedCommit": "31febbea55796ffdad203674df607235dba7762f",
+        "submittedBase": "c10baa2ef32512eda78afcc87bc3d148f5fcf9d7",
+        "submissionId": "a1e7667c-4fde-4ffa-9c82-a35329eebcaf",
+        "submittedAt": "2026-12-12T07:38:33.575Z",
+        "risk": null,
+        "steps": [
+          {
+            "taskId": "T327",
+            "commit": "31febbea55796ffdad203674df607235dba7762f",
+            "at": "2026-12-12T07:38:33.558Z",
+            "verification": [
+              {
+                "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+                "startedAt": "2026-12-12T07:37:11.028Z",
+                "finishedAt": "2026-12-12T07:38:33.348Z"
+              }
+            ]
+          }
+        ],
+        "verification": [
+          {
+            "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+            "startedAt": "2026-12-12T07:37:11.028Z",
+            "finishedAt": "2026-12-12T07:38:33.348Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 471,
+      "at": "2026-12-12T07:38:38.576Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "4e3591c4-f2ce-491c-a935-554e64f07729",
+      "taskId": "T327",
+      "previousStatus": "ready",
+      "status": "reviewing",
+      "changes": {
+        "status": "reviewing",
+        "review": {
+          "id": "dbef3cdb-7a93-45d0-ab5f-a324991a3996",
+          "owner": "codex-rvw1",
+          "status": "reviewing",
+          "commit": "31febbea55796ffdad203674df607235dba7762f",
+          "baseCommit": "c10baa2ef32512eda78afcc87bc3d148f5fcf9d7",
+          "submissionId": "a1e7667c-4fde-4ffa-9c82-a35329eebcaf",
+          "createdAt": "2026-12-12T07:38:38.576Z"
+        }
+      }
+    },
+    {
+      "sequence": 472,
+      "at": "2026-12-12T07:38:43.640Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "9a19258a-eebc-4981-ab64-80eb84505cf1",
+      "taskId": "T322",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "9a19258a-eebc-4981-ab64-80eb84505cf1",
+        "group": "deepgl",
+        "taskId": "T322",
+        "tasks": [
+          "T322"
+        ],
+        "lane": null,
+        "owner": "codex-lit1",
+        "contributors": [
+          "codex-lit1"
+        ],
+        "status": "preparing",
+        "createdAt": "2026-12-12T07:38:43.640Z",
+        "startCommit": "c10baa2ef32512eda78afcc87bc3d148f5fcf9d7"
+      }
+    },
+    {
+      "sequence": 473,
+      "at": "2026-12-12T07:38:53.574Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "9a19258a-eebc-4981-ab64-80eb84505cf1",
+      "taskId": "T322",
+      "previousStatus": "preparing",
+      "status": "doing",
+      "changes": {
+        "status": "doing"
+      }
+    },
+    {
+      "sequence": 474,
+      "at": "2026-12-12T07:38:53.970Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "4e3591c4-f2ce-491c-a935-554e64f07729",
+      "taskId": "T327",
+      "previousStatus": "reviewing",
+      "status": "approved",
+      "changes": {
+        "status": "approved",
+        "review": {
+          "id": "dbef3cdb-7a93-45d0-ab5f-a324991a3996",
+          "owner": "codex-rvw1",
+          "status": "approved",
+          "verdict": "approved",
+          "summary": "T327 scopes the queue reset to the parked web root and preserves manual advance. Verified the submitted blob and real-loop coverage for StrictMode, repeat resize and pause, collapsed containers, second root, five-second recovery and teardown. The R3F 9 internal counter dependency is disclosed.",
+          "findings": [],
+          "commit": "31febbea55796ffdad203674df607235dba7762f",
+          "baseCommit": "c10baa2ef32512eda78afcc87bc3d148f5fcf9d7",
+          "submissionId": "a1e7667c-4fde-4ffa-9c82-a35329eebcaf",
+          "createdAt": "2026-12-12T07:38:38.576Z",
+          "finishedAt": "2026-12-12T07:38:53.970Z"
+        }
+      }
+    },
+    {
+      "sequence": 475,
+      "at": "2026-12-12T07:39:00.407Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "4e3591c4-f2ce-491c-a935-554e64f07729",
+      "taskId": "T327",
+      "previousStatus": "approved",
+      "status": "integrating",
+      "changes": {
+        "status": "integrating"
       }
     }
   ]
