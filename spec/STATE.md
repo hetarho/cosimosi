@@ -51,6 +51,7 @@
 ## review
 | id | st |
 | ------------------------------------- | ---------------- |
+| deepgl-demo-261212 | converted@261212 |
 | deepgl-sampling-261212 | converted@261212 |
 | deepgl-cost-261212 | converted@261212 |
 | deepgl-guide-261212 | converted@261212 |
@@ -116,6 +117,7 @@
 | T332 | Soften exposed filament ends where wide connections meet a star | ARCH | T321 | todo |
 | T333 | Show the demo guide only around visible decoration choices | ARCH | - | todo |
 | T334 | Keep distant subpixel filaments steady during a slow pan | ARCH | T332 | todo |
+| T335 | Apply the existing adaptive pixel ratio to the public demo | ARCH | - | todo |
 
 ## work
 | id | workers | total | done | remaining | running | review | blocked | updated | history |
@@ -127,4 +129,4 @@
 ## next
 - gusta-implement-task T330
 - inspect work board for remaining tasks
-- gusta-implement-task T334
+- gusta-implement-task T335
