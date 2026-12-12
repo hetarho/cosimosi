@@ -51,7 +51,8 @@
 ## review
 | id | st |
 | ------------------------------------- | ---------------- |
-| deepgl-cost-261212 | open@261212 |
+| deepgl-sampling-261212 | converted@261212 |
+| deepgl-cost-261212 | converted@261212 |
 | deepgl-guide-261212 | converted@261212 |
 | deepgl-falloff-261212 | converted@261212 |
 | deepgl-motion-pref-261212 | converted@261212 |
@@ -96,6 +97,7 @@
 | T331 | Honor reduced motion in the web nebula preview | ARCH | T326 | todo |
 | T332 | Soften exposed filament ends where wide connections meet a star | ARCH | T321 | todo |
 | T333 | Show the demo guide only around visible decoration choices | ARCH | - | todo |
+| T334 | Keep distant subpixel filaments steady during a slow pan | ARCH | T332 | todo |
 
 ## work
 | id | workers | total | done | remaining | running | review | blocked | updated | history |
@@ -106,5 +108,5 @@
 | deepgl | 2 | 24 | 18 | 6 | 2 | 0 | 0 | 2026-12-12T08:52:30.151Z | [history](work/deepgl.json) |
 
 ## next
-- gusta-implement-task T333
+- gusta-implement-task T334
 - inspect work board for remaining tasks
