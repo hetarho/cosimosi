@@ -40,9 +40,15 @@ interface InitTarget {
   readonly domElement: HTMLCanvasElement
 }
 
+interface TestDevice extends Pick<WebGPURenderer, 'onDeviceLost' | 'setClearColor'> {
+  readonly options: { forceWebGL: boolean; antialias: boolean }
+  toneMapping: number
+  toneMappingExposure: number
+}
+
 const disposeSpy = vi.hoisted(() => vi.fn())
 const backend = vi.hoisted(() => ({
-  devices: [] as Pick<WebGPURenderer, 'onDeviceLost'>[],
+  devices: [] as TestDevice[],
   init: vi.fn<(renderer: InitTarget) => Promise<undefined>>(async () => undefined),
   loss: vi.fn<WebGPURenderer['onDeviceLost']>(),
 }))
@@ -58,7 +64,9 @@ vi.mock('three/webgpu', () => {
     backend: Record<string, unknown> = { device: null, gl: null, _onContextLost: null }
     domElement = document.createElement('canvas')
     #init: Promise<void> | null = null
-    constructor() {
+    readonly options: TestDevice['options']
+    constructor(options: TestDevice['options']) {
+      this.options = options
       backend.devices.push(this)
     }
     // Like Three, init settles once and every later call returns that same promise.
@@ -185,17 +193,103 @@ describe('UniverseCanvas (web) device lifecycle', () => {
     expect(disposeSpy).toHaveBeenCalledTimes(1)
   })
 
-  const scene = (
-    <UniverseCanvas>
-      <group />
-    </UniverseCanvas>
-  )
+  const child = <group />
+  const scene = <UniverseCanvas>{child}</UniverseCanvas>
   const loss = {
     api: 'WebGPU',
     message: 'Adapter reset',
     reason: 'unknown',
     originalEvent: {},
   } as const
+
+  it('updates the live clear RGB and alpha without disturbing a scene dim or replacing the device', async () => {
+    const view = render(<UniverseCanvas clearColor={0x102030}>{child}</UniverseCanvas>)
+    await act(async () => {})
+    const device = backend.devices[0]!
+    expect(device.setClearColor).toHaveBeenLastCalledWith(0x102030, 1)
+
+    const settings = {
+      forceWebGL: false,
+      dpr: 1.25,
+      fov: 44,
+      far: 2400,
+      toneMapping: 'linear',
+      exposure: 0.8,
+    } as const
+    view.rerender(
+      <UniverseCanvas {...settings} clearColor={0x203040}>
+        {child}
+      </UniverseCanvas>,
+    )
+    expect(device.setClearColor).toHaveBeenLastCalledWith(0x203040, 1)
+    expect(device.toneMapping).toBe(1)
+    expect(device.toneMappingExposure).toBe(0.8)
+
+    // SceneExposure writes only when its scale changes. A clear update must leave that dim intact.
+    device.toneMappingExposure = 0.4
+    view.rerender(
+      <UniverseCanvas {...settings} transparent clearColor={0x203040}>
+        {child}
+      </UniverseCanvas>,
+    )
+    expect(device.setClearColor).toHaveBeenLastCalledWith(0, 0)
+    view.rerender(
+      <UniverseCanvas {...settings} transparent clearColor={0x304050}>
+        {child}
+      </UniverseCanvas>,
+    )
+    expect(device.setClearColor).toHaveBeenLastCalledWith(0, 0)
+    view.rerender(
+      <UniverseCanvas {...settings} clearColor={0x304050}>
+        {child}
+      </UniverseCanvas>,
+    )
+    expect(device.setClearColor).toHaveBeenLastCalledWith(0x304050, 1)
+    expect(device.toneMappingExposure).toBe(0.4)
+    vi.runAllTimers()
+    expect(backend.devices).toHaveLength(1)
+    expect(disposeSpy).not.toHaveBeenCalled()
+  })
+
+  it('starts one fresh owner per backend switch, even in StrictMode with the same children', async () => {
+    const host = (forceWebGL: boolean, active = true) => (
+      <StrictMode>
+        <UniverseCanvas forceWebGL={forceWebGL} active={active} clearColor={0x103060}>
+          {child}
+        </UniverseCanvas>
+      </StrictMode>
+    )
+    const view = render(host(false))
+    const loop = () => view.getByTestId('r3f-canvas').getAttribute('data-frameloop')
+    await act(async () => {})
+    const first = backend.devices[0]!
+    expect(loop()).toBe('always')
+    view.rerender(host(true))
+    expect(loop()).toBe('never')
+    expect(disposeSpy).not.toHaveBeenCalled()
+    await act(async () => first.onDeviceLost(loss))
+    vi.runAllTimers()
+    const forced = backend.devices[1]!
+    expect(loop()).toBe('always')
+    expect(disposeSpy.mock.contexts).toEqual([first])
+    expect(forced.setClearColor).toHaveBeenLastCalledWith(0x103060, 1)
+
+    view.rerender(host(false, false))
+    await act(async () => {})
+    vi.runAllTimers()
+    expect(loop()).toBe('never')
+    expect(disposeSpy.mock.contexts).toEqual([first, forced])
+    view.rerender(host(false))
+    expect(loop()).toBe('always')
+    expect(backend.devices.map((device) => device.options)).toEqual([
+      { forceWebGL: false, antialias: false },
+      { forceWebGL: true, antialias: false },
+      { forceWebGL: false, antialias: false },
+    ])
+    view.unmount()
+    vi.runAllTimers()
+    expect(disposeSpy.mock.contexts).toEqual(backend.devices)
+  })
 
   it('surfaces a live device loss after StrictMode remount and retains the engine notification', async () => {
     render(<StrictMode>{scene}</StrictMode>)
@@ -286,28 +380,37 @@ describe('UniverseCanvas (web) device lifecycle', () => {
   })
 
   it.each([
-    ['rejects', false],
-    ['resolves', true],
+    ['rejects after remount', false, false],
+    ['resolves after remount', true, false],
+    ['rejects after backend switch', false, true],
+    ['resolves after backend switch', true, true],
   ] as const)(
-    'keeps a healthy replacement when a retired owner’s initialization %s late',
-    async (_, succeeds) => {
+    'keeps a healthy replacement when a retired owner’s initialization %s',
+    async (_, succeeds, switchBackend) => {
       let settle!: () => void
-      backend.init.mockImplementationOnce(
-        () =>
-          new Promise<undefined>((resolve, reject) => {
-            settle = () =>
-              succeeds ? resolve(undefined) : reject(new Error('Adapter unavailable'))
-          }),
-      )
+      const destroy = vi.fn()
+      backend.init.mockImplementationOnce((renderer) => {
+        renderer.backend.device = { destroy }
+        return new Promise<undefined>((resolve, reject) => {
+          settle = () => (succeeds ? resolve(undefined) : reject(new Error('Adapter unavailable')))
+        })
+      })
       const original = render(scene)
       await act(async () => {})
       const retired = backend.devices.at(-1)!
-      original.unmount()
-      const replacement = render(scene)
+      let replacement = original
+      if (switchBackend) {
+        original.rerender(<UniverseCanvas forceWebGL>{child}</UniverseCanvas>)
+      } else {
+        original.unmount()
+        replacement = render(scene)
+      }
       await act(async () => {
         vi.runAllTimers()
       })
       const healthy = backend.devices.at(-1)!
+      expect(healthy).not.toBe(retired)
+      await act(async () => retired.onDeviceLost(loss))
       await act(async () => settle())
       expect(retired.onDeviceLost).toBe(backend.loss)
       expect(disposeSpy.mock.contexts).toEqual(succeeds ? [retired] : [])
@@ -315,6 +418,7 @@ describe('UniverseCanvas (web) device lifecycle', () => {
       replacement.unmount()
       vi.runAllTimers()
       expect(disposeSpy.mock.contexts).toEqual(succeeds ? [retired, healthy] : [healthy])
+      expect(destroy).toHaveBeenCalledTimes(succeeds ? 0 : 1)
     },
   )
 

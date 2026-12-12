@@ -118,7 +118,13 @@ export interface UniverseCanvasProps {
  * and the canvas goes black. `onCreated` applies the measured size up front, and antialiasing is
  * done in the post chain (PostFX) rather than as a swapchain MSAA buffer that fights the pipeline.
  */
-export function UniverseCanvas({
+export function UniverseCanvas(props: UniverseCanvasProps) {
+  // R3F creates the renderer once per root. A backend change needs a fresh canvas and
+  // its own readiness, error and disposal state, even if the old device is still starting.
+  return <CanvasDevice key={props.forceWebGL ? 'webgl2' : 'auto'} {...props} />
+}
+
+function CanvasDevice({
   children,
   dpr = DEFAULT_CANVAS_DPR,
   fov = DEFAULT_CANVAS_FOV,
@@ -139,6 +145,8 @@ export function UniverseCanvas({
   const rendererRef = useRef<THREE.WebGPURenderer | null>(null)
   const releaseRenderer = useRef<(() => void) | null>(null)
   const pendingDispose = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const clearRGB = transparent ? 0x000000 : clearColor
+  const clearAlpha = transparent ? 0 : 1
 
   // Canvas configures size before frameloop, so a resize can queue one last automatic frame.
   // R3F 9 still runs it in 'never' mode and reads the browser's millisecond timestamp as
@@ -151,6 +159,12 @@ export function UniverseCanvas({
     if (state.frameloop !== 'never') state.setFrameloop('never')
     state.internal.frames = 0
   }, [active])
+
+  // Update the live device before its next frame. A clear change must not overwrite
+  // the exposure currently applied by SceneExposure.
+  useLayoutEffect(() => {
+    rendererRef.current?.setClearColor(clearRGB, clearAlpha)
+  }, [clearRGB, clearAlpha])
 
   // Applied here rather than only in the `gl` factory (which R3F runs once) so the curve can change
   // without tearing down the WebGPU device. three's RenderPipeline diffs `renderer.toneMapping`
@@ -211,7 +225,7 @@ export function UniverseCanvas({
         // R3F already requests an alpha context (default `alpha: true` → premultiplied swapchain),
         // so transparency needs only a zero-alpha clear: the DOM background behind the canvas then
         // shows through the scene's empty space, and the bloom pipeline preserves the per-pixel alpha.
-        renderer.setClearColor(transparent ? 0x000000 : clearColor, transparent ? 0 : 1)
+        renderer.setClearColor(clearRGB, clearAlpha)
         renderer.toneMapping = resolveToneMapping(toneMapping)
         renderer.toneMappingExposure = exposure
         rendererRef.current = renderer
