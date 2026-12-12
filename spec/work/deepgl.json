@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "snapshotAt": "2026-12-12T09:07:00.094Z",
-  "sourceCommit": "b3b73bb405d1d3541b90be5bee00b25e9c77a938",
+  "snapshotAt": "2026-12-12T09:14:20.313Z",
+  "sourceCommit": "d64f69d7aa46aca259f42daca778fc58d7f56f93",
   "group": {
     "id": "deepgl",
     "branch": "gusta-session-self-improve-deepgl-afaf1e42",
@@ -44,22 +44,14 @@
   },
   "summary": {
     "total": 25,
-    "completed": 20,
-    "remaining": 5,
+    "completed": 21,
+    "remaining": 4,
     "running": 2,
     "review": 0,
     "blocked": 0,
-    "unassigned": 3
+    "unassigned": 2
   },
   "tasks": [
-    {
-      "id": "T324",
-      "title": "Protect single-emotion sky sampling after the shader comparison",
-      "dep": [
-        "T310"
-      ],
-      "status": "doing"
-    },
     {
       "id": "T329",
       "title": "Replay the awakening preview without retaining diagnostic claims",
@@ -81,7 +73,7 @@
       "id": "T333",
       "title": "Show the demo guide only around visible decoration choices",
       "dep": [],
-      "status": "todo"
+      "status": "doing"
     },
     {
       "id": "T334",
@@ -1242,6 +1234,8 @@
       "submittedBase": "b3b73bb405d1d3541b90be5bee00b25e9c77a938",
       "submissionId": "e458798f-935a-43b8-8503-931d381c35c0",
       "submittedAt": "2026-12-12T09:06:09.985Z",
+      "integratedCommit": "d64f69d7aa46aca259f42daca778fc58d7f56f93",
+      "integratedAt": "2026-12-12T09:07:11.753Z",
       "risk": null,
       "review": {
         "id": "2933107e-0eab-4138-8366-d3117bfc4f1a",
@@ -1281,6 +1275,13 @@
           "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
           "startedAt": "2026-12-12T09:04:38.976Z",
           "finishedAt": "2026-12-12T09:06:09.789Z"
+        }
+      ],
+      "integrationVerification": [
+        {
+          "command": "pnpm typecheck:3d-renderer",
+          "startedAt": "2026-12-12T09:07:08.272Z",
+          "finishedAt": "2026-12-12T09:07:11.341Z"
         }
       ]
     },
@@ -1442,10 +1443,65 @@
       "contributors": [
         "codex-sky1"
       ],
-      "status": "doing",
+      "status": "integrated",
       "reason": null,
       "createdAt": "2026-12-12T09:06:22.398Z",
-      "startCommit": "b3b73bb405d1d3541b90be5bee00b25e9c77a938"
+      "startCommit": "b3b73bb405d1d3541b90be5bee00b25e9c77a938",
+      "verifiedCommit": "dc1fb3aaa59704539709ff753842427afabad4db",
+      "submittedBase": "d64f69d7aa46aca259f42daca778fc58d7f56f93",
+      "submissionId": "a26fabc9-78ce-4f68-acb8-6f850db7cdd8",
+      "submittedAt": "2026-12-12T09:13:47.588Z",
+      "risk": null,
+      "review": {
+        "id": "8942107f-127c-4a1d-af5e-a2714be145a9",
+        "owner": "codex-rvw1",
+        "status": "approved",
+        "verdict": "approved",
+        "summary": "T324 approved. Only the public sampling tests and task record changed. The archived shader shortcut failed WebGPU pixel parity and the submitted production source hash remains the original. Both renderer checks and direct empty, single, repaint and unequal-weight probes support the preserved contract.",
+        "findings": [],
+        "commit": "dc1fb3aaa59704539709ff753842427afabad4db",
+        "baseCommit": "d64f69d7aa46aca259f42daca778fc58d7f56f93",
+        "submissionId": "a26fabc9-78ce-4f68-acb8-6f850db7cdd8",
+        "createdAt": "2026-12-12T09:13:49.006Z",
+        "finishedAt": "2026-12-12T09:14:07.505Z"
+      },
+      "steps": [
+        {
+          "taskId": "T324",
+          "commit": "dc1fb3aaa59704539709ff753842427afabad4db",
+          "at": "2026-12-12T09:13:47.571Z",
+          "verification": [
+            {
+              "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+              "startedAt": "2026-12-12T09:12:25.468Z",
+              "finishedAt": "2026-12-12T09:13:47.374Z"
+            }
+          ]
+        }
+      ],
+      "verification": [
+        {
+          "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+          "startedAt": "2026-12-12T09:12:25.468Z",
+          "finishedAt": "2026-12-12T09:13:47.374Z"
+        }
+      ]
+    },
+    {
+      "id": "0b2890c2-1672-4f72-a0d4-cb36b99db980",
+      "group": "deepgl",
+      "taskId": "T333",
+      "tasks": [
+        "T333"
+      ],
+      "lane": null,
+      "owner": "codex-sky1",
+      "contributors": [
+        "codex-sky1"
+      ],
+      "status": "doing",
+      "createdAt": "2026-12-12T09:13:57.145Z",
+      "startCommit": "d64f69d7aa46aca259f42daca778fc58d7f56f93"
     }
   ],
   "history": [
@@ -5887,6 +5943,192 @@
       "status": "doing",
       "changes": {
         "reason": null
+      }
+    },
+    {
+      "sequence": 613,
+      "at": "2026-12-12T09:07:11.486Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "6c61a2d6-7e4a-45a2-b713-e1aeaeb97e02",
+      "taskId": "T328",
+      "previousStatus": "integrating",
+      "status": "integrating",
+      "changes": {
+        "integrationVerification": [
+          {
+            "command": "pnpm typecheck:3d-renderer",
+            "startedAt": "2026-12-12T09:07:08.272Z",
+            "finishedAt": "2026-12-12T09:07:11.341Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 614,
+      "at": "2026-12-12T09:07:11.753Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "6c61a2d6-7e4a-45a2-b713-e1aeaeb97e02",
+      "taskId": "T328",
+      "previousStatus": "integrating",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "integratedCommit": "d64f69d7aa46aca259f42daca778fc58d7f56f93",
+        "integratedAt": "2026-12-12T09:07:11.753Z"
+      }
+    },
+    {
+      "sequence": 615,
+      "at": "2026-12-12T09:12:25.305Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "b491bc47-da71-46f7-9ef1-23492108c18a",
+      "taskId": "T324",
+      "previousStatus": "doing",
+      "status": "verifying",
+      "changes": {
+        "status": "verifying"
+      }
+    },
+    {
+      "sequence": 616,
+      "at": "2026-12-12T09:13:47.588Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "b491bc47-da71-46f7-9ef1-23492108c18a",
+      "taskId": "T324",
+      "previousStatus": "verifying",
+      "status": "ready",
+      "changes": {
+        "status": "ready",
+        "verifiedCommit": "dc1fb3aaa59704539709ff753842427afabad4db",
+        "submittedBase": "d64f69d7aa46aca259f42daca778fc58d7f56f93",
+        "submissionId": "a26fabc9-78ce-4f68-acb8-6f850db7cdd8",
+        "submittedAt": "2026-12-12T09:13:47.588Z",
+        "risk": null,
+        "steps": [
+          {
+            "taskId": "T324",
+            "commit": "dc1fb3aaa59704539709ff753842427afabad4db",
+            "at": "2026-12-12T09:13:47.571Z",
+            "verification": [
+              {
+                "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+                "startedAt": "2026-12-12T09:12:25.468Z",
+                "finishedAt": "2026-12-12T09:13:47.374Z"
+              }
+            ]
+          }
+        ],
+        "verification": [
+          {
+            "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+            "startedAt": "2026-12-12T09:12:25.468Z",
+            "finishedAt": "2026-12-12T09:13:47.374Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 617,
+      "at": "2026-12-12T09:13:49.006Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "b491bc47-da71-46f7-9ef1-23492108c18a",
+      "taskId": "T324",
+      "previousStatus": "ready",
+      "status": "reviewing",
+      "changes": {
+        "status": "reviewing",
+        "review": {
+          "id": "8942107f-127c-4a1d-af5e-a2714be145a9",
+          "owner": "codex-rvw1",
+          "status": "reviewing",
+          "commit": "dc1fb3aaa59704539709ff753842427afabad4db",
+          "baseCommit": "d64f69d7aa46aca259f42daca778fc58d7f56f93",
+          "submissionId": "a26fabc9-78ce-4f68-acb8-6f850db7cdd8",
+          "createdAt": "2026-12-12T09:13:49.006Z"
+        }
+      }
+    },
+    {
+      "sequence": 618,
+      "at": "2026-12-12T09:13:57.145Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "0b2890c2-1672-4f72-a0d4-cb36b99db980",
+      "taskId": "T333",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "0b2890c2-1672-4f72-a0d4-cb36b99db980",
+        "group": "deepgl",
+        "taskId": "T333",
+        "tasks": [
+          "T333"
+        ],
+        "lane": null,
+        "owner": "codex-sky1",
+        "contributors": [
+          "codex-sky1"
+        ],
+        "status": "preparing",
+        "createdAt": "2026-12-12T09:13:57.145Z",
+        "startCommit": "d64f69d7aa46aca259f42daca778fc58d7f56f93"
+      }
+    },
+    {
+      "sequence": 619,
+      "at": "2026-12-12T09:14:07.505Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "b491bc47-da71-46f7-9ef1-23492108c18a",
+      "taskId": "T324",
+      "previousStatus": "reviewing",
+      "status": "approved",
+      "changes": {
+        "status": "approved",
+        "review": {
+          "id": "8942107f-127c-4a1d-af5e-a2714be145a9",
+          "owner": "codex-rvw1",
+          "status": "approved",
+          "verdict": "approved",
+          "summary": "T324 approved. Only the public sampling tests and task record changed. The archived shader shortcut failed WebGPU pixel parity and the submitted production source hash remains the original. Both renderer checks and direct empty, single, repaint and unequal-weight probes support the preserved contract.",
+          "findings": [],
+          "commit": "dc1fb3aaa59704539709ff753842427afabad4db",
+          "baseCommit": "d64f69d7aa46aca259f42daca778fc58d7f56f93",
+          "submissionId": "a26fabc9-78ce-4f68-acb8-6f850db7cdd8",
+          "createdAt": "2026-12-12T09:13:49.006Z",
+          "finishedAt": "2026-12-12T09:14:07.505Z"
+        }
+      }
+    },
+    {
+      "sequence": 620,
+      "at": "2026-12-12T09:14:07.688Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "0b2890c2-1672-4f72-a0d4-cb36b99db980",
+      "taskId": "T333",
+      "previousStatus": "preparing",
+      "status": "doing",
+      "changes": {
+        "status": "doing"
+      }
+    },
+    {
+      "sequence": 621,
+      "at": "2026-12-12T09:14:19.203Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "b491bc47-da71-46f7-9ef1-23492108c18a",
+      "taskId": "T324",
+      "previousStatus": "approved",
+      "status": "integrating",
+      "changes": {
+        "status": "integrating"
       }
     }
   ]
