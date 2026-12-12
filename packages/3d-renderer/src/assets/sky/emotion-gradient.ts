@@ -10,8 +10,8 @@ import { VALUES } from '@cosimosi/config'
 // exposure ceiling keeps the enclosing full-frame body below bloom-heavy white; it applies equally to
 // every emotion and does not tighten as the count grows.
 //
-// The band layout lives HERE (CPU), where it is exact, and `emotionRampCenters` publishes it so a
-// recipe placing per-emotion features can sample each feeling's own colour rather than guessing.
+// The logical bands keep their exact widths. Only colour storage and lookup need to account for the
+// finite number of texels in the ramp.
 
 export interface GradientStop {
   /** Emotion color — `#rrggbb`, `#rgb`, or 0xRRGGBB. */
@@ -35,19 +35,49 @@ function normalizedShares(stops: readonly GradientStop[]): number[] {
   )
 }
 
-/**
- * Where each emotion's band sits along the ramp, in [0, 1] — the running midpoint of its share. A
- * recipe that draws one feature per emotion samples the ramp at `centers[i]` to get that feeling's
- * own colour instead of whatever hue the field value happened to land on.
- */
+/** Logical midpoints of the weight-sized bands, in [0, 1]. */
 export function emotionRampCenters(stops: readonly GradientStop[]): number[] {
+  return bandCenters(normalizedShares(stops))
+}
+
+export function bandCenters(shares: readonly number[]): number[] {
   const centers: number[] = []
   let acc = 0
-  for (const share of normalizedShares(stops)) {
+  for (const share of shares) {
     centers.push(acc + share / 2)
     acc += share
   }
   return centers
+}
+
+/**
+ * The descending emotion distribution can put several midpoints beyond the last texel centre.
+ * Work backwards, reserving a texel only while a midpoint lies past the last free centre. Once
+ * one fits, the remaining bands are wider and their linear lookups cannot reach a reserved texel.
+ * Authored ramps in other orders keep their original layout.
+ */
+export function rampPins(weights: readonly number[]) {
+  const count = weights.length
+  const pins: { index: number; texel: number; center: number }[] = []
+  if (count < 2 || count > GRADIENT_WIDTH) return pins
+
+  // Match SkySphere's six-place material key on repaint, before the field renormalizes its weights.
+  // Keep slots for rounded zeros too. The same material can receive a tiny positive share there.
+  const keyed = weights.map((w) => Number(w.toFixed(6)))
+  if (keyed.some((w, i) => w < 0 || (i > 0 && w > keyed[i - 1]))) return pins
+  const sum = keyed.reduce((a, b) => a + b, 0)
+  if (sum <= 0) return pins
+
+  let tail = 0
+  for (let index = count - 1; index >= 0; index--) {
+    const share = keyed[index] / sum
+    const texel = GRADIENT_WIDTH - count + index
+    const center = (texel + 0.5) / GRADIENT_WIDTH
+    if (1 - tail - share / 2 <= center) break
+    pins.push({ index, texel, center })
+    tail += share
+  }
+  return pins
 }
 
 /** Parse a hex color (string or number) to sRGB bytes [0..255]. */
@@ -82,7 +112,8 @@ export function updateEmotionGradientTexture(
     ] as [number, number, number]
   })
 
-  const centers = emotionRampCenters(stops)
+  const shares = normalizedShares(stops)
+  const centers = bandCenters(shares)
 
   for (let x = 0; x < GRADIENT_WIDTH; x++) {
     const t = (x + 0.5) / GRADIENT_WIDTH
@@ -112,6 +143,12 @@ export function updateEmotionGradientTexture(
     data[o + 1] = Math.round(g)
     data[o + 2] = Math.round(b)
     data[o + 3] = 255
+  }
+  // Paint the edge last. True zeros must still read its original value even when a later tiny
+  // positive share rounds to the same key and needs its own colour at the edge.
+  for (const { index, texel } of rampPins(shares).reverse()) {
+    if (shares[index] === 0) data.copyWithin(texel * 4, -4)
+    else data.set(rgb[index].map(Math.round), texel * 4)
   }
   texture.needsUpdate = true
 }

@@ -2,6 +2,7 @@ import { float, vec3 } from 'three/tsl'
 import type { Texture } from 'three/webgpu'
 
 import { asFloatNode, asVec3Node } from '../../tsl.ts'
+import { bandCenters, rampPins } from './emotion-gradient.ts'
 import { skyAngleTo, skyDir, type SkyAnchor } from './sky-domain.ts'
 import { sampleRamp } from './sky-node.ts'
 
@@ -68,7 +69,7 @@ export interface EmotionField {
   readonly radii: readonly number[]
   /** Normalized shares as handed in. */
   readonly weights: readonly number[]
-  /** Emotion `i`'s own colour, read from the centre of its ramp band. Full chroma, any weight. */
+  /** Emotion `i`'s own colour. Full chroma, any weight. */
   colorOf(index: number): ColorNode
   /** Emotion `i`'s share of this point, in [0, 1]; the shares over all emotions sum to 1. */
   shareOf(index: number): ScalarNode
@@ -128,9 +129,11 @@ export function emotionField({
   const point = dir === undefined ? skyDir() : asVec3Node(dir)
 
   const angles = anchors.map((anchor) => asFloatNode(skyAngleTo(point, anchor)).add(0))
-  const colors = shares.map((_, i) =>
-    asVec3Node(sampleRamp(gradient, float(rampCenter(shares, i)))).add(0),
-  )
+  const centers = bandCenters(shares)
+  for (const { index, center } of rampPins(weights.length === total ? weights : shares)) {
+    centers[index] = center
+  }
+  const colors = centers.map((t) => asVec3Node(sampleRamp(gradient, float(t))).add(0))
 
   // Influence: a feeling's own weight, divided by how far this point is outside its territory. The
   // radius normalizes the distance, so a wide territory reaches wide and a narrow one stays home —
@@ -167,14 +170,6 @@ export function emotionField({
 
 function clampIndex(index: number, total: number): number {
   return Math.max(0, Math.min(total - 1, Math.trunc(index)))
-}
-
-/** The ramp coordinate at the centre of emotion `i`'s band — the same running-midpoint layout the
- *  ramp texture is baked with, so a feature's colour is the colour of its own band. */
-function rampCenter(shares: readonly number[], index: number): number {
-  let acc = 0
-  for (let i = 0; i < index; i++) acc += shares[i] ?? 0
-  return acc + (shares[index] ?? 0) / 2
 }
 
 function normalize(weights: readonly number[], count: number): number[] {
