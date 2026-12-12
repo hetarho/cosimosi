@@ -51,7 +51,8 @@
 ## review
 | id | st |
 | ------------------------------------- | ---------------- |
-| deepgl-orbit-261212 | open@261212 |
+| deepgl-lifetime-261212 | converted@261212 |
+| deepgl-orbit-261212 | converted@261212 |
 | deepgl-demo-261212 | converted@261212 |
 | deepgl-sampling-261212 | converted@261212 |
 | deepgl-cost-261212 | converted@261212 |
@@ -93,6 +94,7 @@
 | id | title | ssot | dep | st |
 | ---- | ---------------------------------------------------- | -------- | ------------------- | --------------------- |
 | T222 | LLM calls go through one OpenRouter adapter behind an evidence gate | AI ADMIN | T306 T307 | blocked@261103 |
+| T337 | Release the owned web output transform on renderer teardown | ARCH | T317 | todo |
 
 ## work
 | id | workers | total | done | remaining | running | review | blocked | updated | history |
@@ -103,4 +105,5 @@
 | deepgl | 2 | 27 | 27 | 0 | 0 | 0 | 0 | 2026-12-12T09:53:04.953Z | [history](work/deepgl.json) |
 
 ## next
+- gusta-implement-task T337
 - inspect work board for remaining tasks
