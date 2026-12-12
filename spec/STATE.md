@@ -91,7 +91,7 @@
 | T222 | LLM calls go through one OpenRouter adapter behind an evidence gate | AI ADMIN | T306 T307 | blocked@261103 |
 | T318 | Drain overflow births as awakening slots become available | ARCH | - | todo |
 | T319 | Skip the awakening draw when the flare pool is idle | ARCH | T318 | todo |
-| T324 | Resolve a single sky emotion without an angular self-ratio | ARCH | T310 | todo |
+| T324 | Protect single-emotion sky sampling after the shader comparison | ARCH | T310 | todo |
 | T328 | Soften the polygonal outline of resolved background stars | ARCH | T323 | todo |
 | T329 | Replay the awakening preview without retaining diagnostic claims | ARCH | T326 T319 | todo |
 | T331 | Honor reduced motion in the web nebula preview | ARCH | T326 | todo |
