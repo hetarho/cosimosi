@@ -51,6 +51,7 @@
 ## review
 | id | st |
 | ------------------------------------- | ---------------- |
+| deepgl-falloff-261212 | converted@261212 |
 | deepgl-motion-pref-261212 | converted@261212 |
 | deepgl-flare-261212 | converted@261212 |
 | deepgl-light-261212 | converted@261212 |
@@ -98,6 +99,7 @@
 | T328 | Soften the polygonal outline of resolved background stars | ARCH | T323 | todo |
 | T329 | Replay the awakening preview without retaining diagnostic claims | ARCH | T326 T319 | todo |
 | T331 | Honor reduced motion in the web nebula preview | ARCH | T326 | todo |
+| T332 | Soften exposed filament ends where wide connections meet a star | ARCH | T321 | todo |
 
 ## work
 | id | workers | total | done | remaining | running | review | blocked | updated | history |
@@ -108,5 +110,5 @@
 | deepgl | 2 | 21 | 11 | 10 | 1 | 0 | 0 | 2026-12-12T08:04:27.093Z | [history](work/deepgl.json) |
 
 ## next
-- gusta-implement-task T331
+- gusta-implement-task T332
 - inspect work board for remaining tasks
