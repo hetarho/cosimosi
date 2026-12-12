@@ -167,6 +167,7 @@
 | T336 | work | gusta-session-self-improve-deepgl-afaf1e42 | 56000fa5aa70 | 2026-12-12T09:53Z |
 
 ## log
+- 261212 gusta-create-task review/deepgl-lifetime-261212 start. Shared QuadGeometry holds one stale output renderer per empty sky. Prioritize teardown-only release of the owned intermediate colour texture.
 - 261212 T331 be7d1288 T336 56000fa5 integrated, all 27 accepted. Fixed source diagnostics, /root/throughput routes, /root/starlight F2, /root/cosmic F1. F3 rejected on first frame for both shapes.
 - 261212 T336 integrated
 - 261212 T331 integrated
@@ -186,4 +187,3 @@
 - 261212 gusta-create-task review/deepgl-sampling-261212 start. F1 raw 17-step movement verified at 2770ce3e. Preserve widths, integrated light and clean-frame uploads.
 - 261212 T319 integrated f874f7ab. T332 → starlight 3bce8621. Reject cost study F1 on inconsistent timing, /tmp/deepgl-field-cost/report.json.
 - 261212 T319 integrated
-- 261212 T318 integrated 2344ea8f. T319 → starlight 1ff52142. Bounded proposal for cost evidence only, /root/throughput and sky workers on ColorField.tsx:97–122, facing <= 0.32 has zero final alpha. No code approved. Verify shader and occupancy before any proposal.
