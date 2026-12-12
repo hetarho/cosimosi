@@ -146,8 +146,10 @@
 | T317 | work | gusta-session-self-improve-deepgl-afaf1e42 | 18929f4fccd7 | 2026-12-12T08:34Z |
 | T323 | work | gusta-session-self-improve-deepgl-afaf1e42 | 8a97f93ceb87 | 2026-12-12T08:36Z |
 | T318 | work | gusta-session-self-improve-deepgl-afaf1e42 | 2344ea8f84ed | 2026-12-12T08:44Z |
+| T319 | work | gusta-session-self-improve-deepgl-afaf1e42 | f874f7ab39f9 | 2026-12-12T08:52Z |
 
 ## log
+- 261212 T319 integrated
 - 261212 T318 integrated 2344ea8f. T319 → starlight 1ff52142. Bounded proposal for cost evidence only, /root/throughput and sky workers on ColorField.tsx:97–122, facing <= 0.32 has zero final alpha. No code approved. Verify shader and occupancy before any proposal.
 - 261212 T318 integrated
 - 261212 T324 todo scoped to behavioral regression and audit F3 on 0fce9d10. T328 → cosmic 6c61a2d6. T318 review at 8dd1f45c.
@@ -167,4 +169,3 @@
 - 261212 T322 approved 39ebfcbf integrated ea855600 with T330 depth controls. T321 /root/starlight e7eba97c assigned. /root/throughput cold WebGL2 measurement underway.
 - 261212 T322 integrated
 - 261212 T326 integrated
-- 261212 T326 e3c96fa9 approved b06fcc65. T320 98f29cff assigned /root/cosmic. Follow-up measurement approved: cold WebGL2 two overlapping material previews, repeat against T325/T326 parent, isolate program linking on a fresh host. Probe only, 20 min.
