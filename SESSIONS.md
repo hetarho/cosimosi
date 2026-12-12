@@ -128,6 +128,7 @@
 | T315 | work | gusta-session-self-improve-deepgl-afaf1e42 | b5d8fb661b90 | 2026-12-12T07:31Z |
 
 ## log
+- 261212 T315 approved 0e48b8bd by /root/throughput. T327 /root/starlight 4e3591c4 assigned. T325 held pending T327. /root/cosmic pinprick optical evidence scout.
 - 261212 T315 integrated
 - 261212 T312 approved 9d463540. T325 /root/cosmic 25ddeaf0 observed a stale frame on pause. gusta-create-task review/deepgl-pause-261212 start.
 - 261212 T312 integrated
@@ -147,4 +148,3 @@
 - 261212 gusta-self-improve deepgl 4fe23a38 scouts /root/cosmic sky, /root/starlight focal effects, /root/throughput frame costs. WebGL through 23:00 KST.
 - 261202 T307 done
 - 261202 AI r4 tasked: T222 phase 2 gains the approval release (allowlist rows, transition set kept), phase 3 is deletions only; T307 runbook order follows
-- 261202 gusta-create-task AI start (r4: revise T222 T307)
