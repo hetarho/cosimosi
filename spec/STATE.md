@@ -98,7 +98,6 @@
 | id | title | ssot | dep | st |
 | ---- | ---------------------------------------------------- | -------- | ------------------- | --------------------- |
 | T222 | LLM calls go through one OpenRouter adapter behind an evidence gate | AI ADMIN | T306 T307 | blocked@261103 |
-| T340 | Keep distinct sky colours for narrow emotion bands | ARCH | T310 T324 | todo |
 
 ## work
 | id | workers | total | done | remaining | running | review | blocked | updated | history |
@@ -106,8 +105,7 @@
 | local8h | 2 | 43 | 43 | 0 | 0 | 0 | 0 | 2026-11-08T22:06:48.859Z | [history](work/local8h.json) |
 | skyart | 2 | 29 | 29 | 0 | 0 | 0 | 0 | 2026-12-02T12:34:26.509Z | [history](work/skyart.json) |
 | aboutux | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 2026-12-02T14:45:41.856Z | [history](work/aboutux.json) |
-| deepgl | 2 | 30 | 30 | 0 | 0 | 0 | 0 | 2026-12-12T11:16:53.146Z | [history](work/deepgl.json) |
+| deepgl | 2 | 31 | 31 | 0 | 0 | 0 | 0 | 2026-12-12T11:59:54.684Z | [history](work/deepgl.json) |
 
 ## next
-- gusta-implement-task T340
 - inspect work board for remaining tasks
