@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "snapshotAt": "2026-12-12T08:44:09.233Z",
-  "sourceCommit": "f2f0810f0092eea5fd121ec43d2cb4cdc7573e3c",
+  "snapshotAt": "2026-12-12T08:52:30.151Z",
+  "sourceCommit": "2770ce3eef00b32ea659c5a9275231b71e466fac",
   "group": {
     "id": "deepgl",
     "branch": "gusta-session-self-improve-deepgl-afaf1e42",
@@ -43,22 +43,14 @@
   },
   "summary": {
     "total": 24,
-    "completed": 17,
-    "remaining": 7,
-    "running": 1,
+    "completed": 18,
+    "remaining": 6,
+    "running": 2,
     "review": 0,
     "blocked": 0,
-    "unassigned": 6
+    "unassigned": 4
   },
   "tasks": [
-    {
-      "id": "T319",
-      "title": "Skip the awakening draw when the flare pool is idle",
-      "dep": [
-        "T318"
-      ],
-      "status": "todo"
-    },
     {
       "id": "T324",
       "title": "Protect single-emotion sky sampling after the shader comparison",
@@ -98,7 +90,7 @@
       "dep": [
         "T321"
       ],
-      "status": "todo"
+      "status": "doing"
     },
     {
       "id": "T333",
@@ -1174,6 +1166,8 @@
       "submittedBase": "2e5102b78fa9b265912eee5930bcc5d982da6ae4",
       "submissionId": "f407b519-bff0-4fff-a5df-45872bac7223",
       "submittedAt": "2026-12-12T08:43:19.188Z",
+      "integratedCommit": "2344ea8f84edaa0060b5c12263f56e8bf79eb921",
+      "integratedAt": "2026-12-12T08:44:20.678Z",
       "risk": null,
       "review": {
         "id": "29e2a0c7-9e00-42c8-84ea-db0f0ec66cff",
@@ -1208,6 +1202,13 @@
           "startedAt": "2026-12-12T08:42:08.130Z",
           "finishedAt": "2026-12-12T08:43:18.996Z"
         }
+      ],
+      "integrationVerification": [
+        {
+          "command": "pnpm typecheck:3d-renderer",
+          "startedAt": "2026-12-12T08:44:17.299Z",
+          "finishedAt": "2026-12-12T08:44:20.274Z"
+        }
       ]
     },
     {
@@ -1241,8 +1242,81 @@
         "codex-sky1"
       ],
       "status": "doing",
+      "reason": null,
       "createdAt": "2026-12-12T08:42:29.775Z",
       "startCommit": "8a97f93ceb8720876d68822e70b0cafc19d328bd"
+    },
+    {
+      "id": "1ff52142-1d81-4e96-8742-f2ea34a85a2c",
+      "group": "deepgl",
+      "taskId": "T319",
+      "tasks": [
+        "T319"
+      ],
+      "lane": null,
+      "owner": "codex-lit1",
+      "contributors": [
+        "codex-lit1"
+      ],
+      "status": "integrated",
+      "reason": null,
+      "createdAt": "2026-12-12T08:44:22.315Z",
+      "startCommit": "2344ea8f84edaa0060b5c12263f56e8bf79eb921",
+      "verifiedCommit": "6c55af948a58e0d4337b003052f866a3a99b4210",
+      "submittedBase": "2770ce3eef00b32ea659c5a9275231b71e466fac",
+      "submissionId": "670d8556-8946-48bc-a0e8-787fb8658507",
+      "submittedAt": "2026-12-12T08:51:25.394Z",
+      "risk": null,
+      "review": {
+        "id": "a322d0fc-9def-45b4-8924-d5a75a6431e2",
+        "owner": "codex-rvw1",
+        "status": "approved",
+        "verdict": "approved",
+        "summary": "T319 approved. The retained slot array publishes null exactly when the flare pool is idle, using the existing hide and invalidation path. The measured candidate blob matches and all four backend and bloom settings remove 66 idle submissions apiece. Active transforms, two handoffs and 72 paired screenshots match the parent.",
+        "findings": [],
+        "commit": "6c55af948a58e0d4337b003052f866a3a99b4210",
+        "baseCommit": "2770ce3eef00b32ea659c5a9275231b71e466fac",
+        "submissionId": "670d8556-8946-48bc-a0e8-787fb8658507",
+        "createdAt": "2026-12-12T08:51:29.369Z",
+        "finishedAt": "2026-12-12T08:51:47.016Z"
+      },
+      "steps": [
+        {
+          "taskId": "T319",
+          "commit": "6c55af948a58e0d4337b003052f866a3a99b4210",
+          "at": "2026-12-12T08:51:25.376Z",
+          "verification": [
+            {
+              "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+              "startedAt": "2026-12-12T08:50:06.066Z",
+              "finishedAt": "2026-12-12T08:51:25.178Z"
+            }
+          ]
+        }
+      ],
+      "verification": [
+        {
+          "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+          "startedAt": "2026-12-12T08:50:06.066Z",
+          "finishedAt": "2026-12-12T08:51:25.178Z"
+        }
+      ]
+    },
+    {
+      "id": "3bce8621-98d6-4250-8393-53bfb8508274",
+      "group": "deepgl",
+      "taskId": "T332",
+      "tasks": [
+        "T332"
+      ],
+      "lane": null,
+      "owner": "codex-lit1",
+      "contributors": [
+        "codex-lit1"
+      ],
+      "status": "doing",
+      "createdAt": "2026-12-12T08:51:33.649Z",
+      "startCommit": "2770ce3eef00b32ea659c5a9275231b71e466fac"
     }
   ],
   "history": [
@@ -5000,6 +5074,245 @@
       "group": "deepgl",
       "attemptId": "6aff820c-3721-44ca-831c-fcf19bca43a2",
       "taskId": "T318",
+      "previousStatus": "approved",
+      "status": "integrating",
+      "changes": {
+        "status": "integrating"
+      }
+    },
+    {
+      "sequence": 580,
+      "at": "2026-12-12T08:44:20.400Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "6aff820c-3721-44ca-831c-fcf19bca43a2",
+      "taskId": "T318",
+      "previousStatus": "integrating",
+      "status": "integrating",
+      "changes": {
+        "integrationVerification": [
+          {
+            "command": "pnpm typecheck:3d-renderer",
+            "startedAt": "2026-12-12T08:44:17.299Z",
+            "finishedAt": "2026-12-12T08:44:20.274Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 581,
+      "at": "2026-12-12T08:44:20.678Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "6aff820c-3721-44ca-831c-fcf19bca43a2",
+      "taskId": "T318",
+      "previousStatus": "integrating",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "integratedCommit": "2344ea8f84edaa0060b5c12263f56e8bf79eb921",
+        "integratedAt": "2026-12-12T08:44:20.678Z"
+      }
+    },
+    {
+      "sequence": 582,
+      "at": "2026-12-12T08:44:22.316Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "1ff52142-1d81-4e96-8742-f2ea34a85a2c",
+      "taskId": "T319",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "1ff52142-1d81-4e96-8742-f2ea34a85a2c",
+        "group": "deepgl",
+        "taskId": "T319",
+        "tasks": [
+          "T319"
+        ],
+        "lane": null,
+        "owner": "codex-lit1",
+        "contributors": [
+          "codex-lit1"
+        ],
+        "status": "preparing",
+        "createdAt": "2026-12-12T08:44:22.315Z",
+        "startCommit": "2344ea8f84edaa0060b5c12263f56e8bf79eb921"
+      }
+    },
+    {
+      "sequence": 583,
+      "at": "2026-12-12T08:44:31.163Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "1ff52142-1d81-4e96-8742-f2ea34a85a2c",
+      "taskId": "T319",
+      "previousStatus": "preparing",
+      "status": "doing",
+      "changes": {
+        "status": "doing"
+      }
+    },
+    {
+      "sequence": 584,
+      "at": "2026-12-12T08:50:05.905Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "1ff52142-1d81-4e96-8742-f2ea34a85a2c",
+      "taskId": "T319",
+      "previousStatus": "doing",
+      "status": "verifying",
+      "changes": {
+        "status": "verifying"
+      }
+    },
+    {
+      "sequence": 585,
+      "at": "2026-12-12T08:51:25.394Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "1ff52142-1d81-4e96-8742-f2ea34a85a2c",
+      "taskId": "T319",
+      "previousStatus": "verifying",
+      "status": "ready",
+      "changes": {
+        "status": "ready",
+        "reason": null,
+        "verifiedCommit": "6c55af948a58e0d4337b003052f866a3a99b4210",
+        "submittedBase": "2770ce3eef00b32ea659c5a9275231b71e466fac",
+        "submissionId": "670d8556-8946-48bc-a0e8-787fb8658507",
+        "submittedAt": "2026-12-12T08:51:25.394Z",
+        "risk": null,
+        "steps": [
+          {
+            "taskId": "T319",
+            "commit": "6c55af948a58e0d4337b003052f866a3a99b4210",
+            "at": "2026-12-12T08:51:25.376Z",
+            "verification": [
+              {
+                "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+                "startedAt": "2026-12-12T08:50:06.066Z",
+                "finishedAt": "2026-12-12T08:51:25.178Z"
+              }
+            ]
+          }
+        ],
+        "verification": [
+          {
+            "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+            "startedAt": "2026-12-12T08:50:06.066Z",
+            "finishedAt": "2026-12-12T08:51:25.178Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 586,
+      "at": "2026-12-12T08:51:29.369Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "1ff52142-1d81-4e96-8742-f2ea34a85a2c",
+      "taskId": "T319",
+      "previousStatus": "ready",
+      "status": "reviewing",
+      "changes": {
+        "status": "reviewing",
+        "review": {
+          "id": "a322d0fc-9def-45b4-8924-d5a75a6431e2",
+          "owner": "codex-rvw1",
+          "status": "reviewing",
+          "commit": "6c55af948a58e0d4337b003052f866a3a99b4210",
+          "baseCommit": "2770ce3eef00b32ea659c5a9275231b71e466fac",
+          "submissionId": "670d8556-8946-48bc-a0e8-787fb8658507",
+          "createdAt": "2026-12-12T08:51:29.369Z"
+        }
+      }
+    },
+    {
+      "sequence": 587,
+      "at": "2026-12-12T08:51:33.649Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "3bce8621-98d6-4250-8393-53bfb8508274",
+      "taskId": "T332",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "3bce8621-98d6-4250-8393-53bfb8508274",
+        "group": "deepgl",
+        "taskId": "T332",
+        "tasks": [
+          "T332"
+        ],
+        "lane": null,
+        "owner": "codex-lit1",
+        "contributors": [
+          "codex-lit1"
+        ],
+        "status": "preparing",
+        "createdAt": "2026-12-12T08:51:33.649Z",
+        "startCommit": "2770ce3eef00b32ea659c5a9275231b71e466fac"
+      }
+    },
+    {
+      "sequence": 588,
+      "at": "2026-12-12T08:51:41.786Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "6c61a2d6-7e4a-45a2-b713-e1aeaeb97e02",
+      "taskId": "T328",
+      "previousStatus": "doing",
+      "status": "doing",
+      "changes": {
+        "reason": null
+      }
+    },
+    {
+      "sequence": 589,
+      "at": "2026-12-12T08:51:46.319Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "3bce8621-98d6-4250-8393-53bfb8508274",
+      "taskId": "T332",
+      "previousStatus": "preparing",
+      "status": "doing",
+      "changes": {
+        "status": "doing"
+      }
+    },
+    {
+      "sequence": 590,
+      "at": "2026-12-12T08:51:47.016Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "1ff52142-1d81-4e96-8742-f2ea34a85a2c",
+      "taskId": "T319",
+      "previousStatus": "reviewing",
+      "status": "approved",
+      "changes": {
+        "status": "approved",
+        "review": {
+          "id": "a322d0fc-9def-45b4-8924-d5a75a6431e2",
+          "owner": "codex-rvw1",
+          "status": "approved",
+          "verdict": "approved",
+          "summary": "T319 approved. The retained slot array publishes null exactly when the flare pool is idle, using the existing hide and invalidation path. The measured candidate blob matches and all four backend and bloom settings remove 66 idle submissions apiece. Active transforms, two handoffs and 72 paired screenshots match the parent.",
+          "findings": [],
+          "commit": "6c55af948a58e0d4337b003052f866a3a99b4210",
+          "baseCommit": "2770ce3eef00b32ea659c5a9275231b71e466fac",
+          "submissionId": "670d8556-8946-48bc-a0e8-787fb8658507",
+          "createdAt": "2026-12-12T08:51:29.369Z",
+          "finishedAt": "2026-12-12T08:51:47.016Z"
+        }
+      }
+    },
+    {
+      "sequence": 591,
+      "at": "2026-12-12T08:52:28.843Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "1ff52142-1d81-4e96-8742-f2ea34a85a2c",
+      "taskId": "T319",
       "previousStatus": "approved",
       "status": "integrating",
       "changes": {

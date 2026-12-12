@@ -58,6 +58,43 @@ describe('AwakenNeuron claim lifecycle', () => {
     vi.restoreAllMocks()
   })
 
+  it('publishes coordinates only while lit and reuses the buffer with fresh slot transforms', () => {
+    const props = {
+      field: field(4, 1),
+      resolveAnchors: anchor,
+      positions: { current: new Float32Array([10, 1, 2, 20, 3, 4, 30, 5, 6]) },
+      neuronIndexById: { n0: 1, n1: 0, n2: 2 },
+    }
+    const host = (births: string[]) => <AwakenNeuron {...props} newNeuronIds={births} />
+    const view = render(host([]))
+    const published = layer.positions
+    expect(published.current).toBeNull()
+    step(10)
+    expect(published.current).toBeNull()
+
+    view.rerender(host(['n0', 'n1']))
+    const buffer = published.current
+    expect(buffer?.slice(0, 6)).toEqual(new Float32Array([1, 0, 0, 2, 0, 0]))
+    const landed = Math.ceil(lifetime * 0.8)
+    step(landed)
+    expect(lit()).toBe(2)
+    expect(buffer?.slice(0, 6)).toEqual(new Float32Array([20, 3, 4, 10, 1, 2]))
+    step(lifetime - landed)
+    expect(published.current).toBeNull()
+    expect(lit()).toBe(0)
+
+    view.rerender(host(['n2']))
+    expect(layer.positions).toBe(published)
+    expect(published.current).toBe(buffer)
+    expect(buffer?.slice(0, 3)).toEqual(new Float32Array([3, 0, 0]))
+    step(landed)
+    expect(buffer?.slice(0, 3)).toEqual(new Float32Array([30, 5, 6]))
+    expect(lit()).toBe(1)
+    expect(layer.channels.scales[1]).toBe(0)
+    reset()
+    expect(published.current).toBeNull()
+  })
+
   it.each([33, 65])('drains %i births in slot order without another render', (count) => {
     const births = ids(count)
     const resolve = vi.fn(anchor)
@@ -66,14 +103,18 @@ describe('AwakenNeuron claim lifecycle', () => {
         <AwakenNeuron field={field(count)} newNeuronIds={births} resolveAnchors={resolve} />
       </StrictMode>,
     )
+    const buffer = layer.positions.current
+    expect(buffer).not.toBeNull()
     for (let start = 0; start < count; start += capacity) {
       step(1)
       expect(layer.count).toBe(capacity)
+      expect(layer.positions.current).toBe(buffer)
       expect(lit()).toBe(Math.min(capacity, count - start))
       expect(claimed()).toEqual(births.slice(0, start + capacity))
       step(lifetime - 1)
     }
     expect(lit()).toBe(0)
+    expect(layer.positions.current).toBeNull()
     expect(consumed()).toEqual(Array.from({ length: count }, (_, i) => i))
     expect(resolve).toHaveBeenCalledTimes(Math.ceil(count / capacity))
     for (const args of resolve.mock.calls) expect(args[0]).toEqual(new Set(births))
@@ -160,9 +201,11 @@ describe('AwakenNeuron claim lifecycle', () => {
       expect(claimed()).toEqual(ids(65))
       expect(consumed()).toHaveLength(65)
       expect(lit()).toBe(0)
+      expect(layer.positions.current).toBeNull()
       view.rerender(<AwakenNeuron {...props} />)
       step(1)
       expect(lit()).toBe(0)
+      expect(layer.positions.current).toBeNull()
     },
   )
 
