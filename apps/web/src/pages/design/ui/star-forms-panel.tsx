@@ -14,7 +14,6 @@ import {
   SkinProvider,
   SkySphere,
   StarField,
-  UniverseCanvas,
   createStarShapeBodySource,
   resolveActiveSkin,
   resolveStarShape,
@@ -33,6 +32,7 @@ import {
 } from '@cosimosi/universe/scene'
 import { Switch, cx, useReducedMotion } from '@cosimosi/ui'
 
+import { ShowcaseCanvas } from './ShowcaseCanvas.tsx'
 import { m, moodLabel } from '../../../shared/i18n/index.ts'
 
 /**
@@ -239,7 +239,7 @@ function StarShapeCanvas({
   )
 
   return (
-    <UniverseCanvas
+    <ShowcaseCanvas
       dpr={[1, VALUES.rendering.maxPixelRatio]}
       fov={skin.camera.fov}
       clearColor={skin.sky.night}
@@ -267,7 +267,7 @@ function StarShapeCanvas({
       />
       <CameraControls {...UNIVERSE_CAMERA_ENVELOPE} />
       <PostFX bloom={skin.bloom} />
-    </UniverseCanvas>
+    </ShowcaseCanvas>
   )
 }
 

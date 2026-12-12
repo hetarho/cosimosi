@@ -7,7 +7,6 @@ import {
   SkinProvider,
   SkySphere,
   StarField,
-  UniverseCanvas,
   resolveActiveSkin,
   resolveSkyEffect,
   useSkin,
@@ -20,6 +19,7 @@ import { AmbientPanel } from './ambient-panel.tsx'
 import { BackdropPanel } from './backdrop-panel.tsx'
 import { GistShapePanel } from './gist-forms-panel.tsx'
 import { NebulaDemoPanel } from './nebula-panel.tsx'
+import { ShowcaseCanvas } from './ShowcaseCanvas.tsx'
 import { StatesPanel } from './states-panel.tsx'
 import { Section } from './showcase-shell.tsx'
 import { StarShapePanel } from './star-forms-panel.tsx'
@@ -98,7 +98,7 @@ function SkyStage() {
   return (
     <div className="flex flex-col gap-4">
       <div className="h-96 overflow-hidden rounded-2xl border border-border">
-        <UniverseCanvas
+        <ShowcaseCanvas
           dpr={[1, VALUES.rendering.maxPixelRatio]}
           fov={skin.camera.fov}
           clearColor={skin.sky.night}
@@ -106,7 +106,7 @@ function SkyStage() {
           <SkySphere stops={emotions} effect={effectKey} reducedMotion={reducedMotion} />
           <StarField reducedMotion={reducedMotion} />
           <PostFX bloom={skin.bloom} />
-        </UniverseCanvas>
+        </ShowcaseCanvas>
       </div>
 
       <div className="flex flex-wrap gap-2">
