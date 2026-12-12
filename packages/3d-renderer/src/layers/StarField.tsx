@@ -1,5 +1,5 @@
-import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
-import { useFrame, useThree } from '@react-three/fiber'
+import { useEffect, useLayoutEffect, useMemo, useRef, type RefObject } from 'react'
+import { useFrame, useStore, useThree, type RootStore } from '@react-three/fiber'
 import {
   dot,
   mix,
@@ -144,6 +144,60 @@ function diffractionProfile() {
   return mix(profile, 1, lengthSquared.smoothstep(0.055, 0.42))
 }
 
+// The cleanup lives as long as the shader. Capture just its slot, so the first
+// render's material and instance array can be collected when capacity changes.
+function releaseCurrent(slot: RefObject<FieldMaterial | null>) {
+  return () => {
+    slot.current?.dispose()
+    slot.current = null
+  }
+}
+
+// Three drops a pipeline when its final material goes away. Let the matching replacement
+// claim it first. Any interruption must also retire the predecessor without waiting for a frame.
+function retireAfterDraw(
+  mesh: THREE.InstancedMesh | null,
+  material: FieldMaterial,
+  store: RootStore,
+) {
+  const { gl, frameloop } = store.getState()
+  // The native canvas shim has no DOM declarations.
+  const canvas: { isConnected?: boolean; ownerDocument?: EventTarget & { hidden: boolean } } =
+    gl.domElement
+  const page = canvas.ownerDocument
+  if (
+    !mesh?.visible ||
+    !mesh.parent?.visible ||
+    frameloop !== 'always' ||
+    !canvas.isConnected ||
+    !page ||
+    page.hidden
+  ) {
+    material.dispose()
+    return
+  }
+
+  let pending: FieldMaterial | null = material
+  const original = mesh.onAfterRender
+  const unsubscribe = store.subscribe((state) => {
+    if (state.frameloop !== 'always') release()
+  })
+  const release = () => {
+    if (!pending) return
+    const old = pending
+    pending = null
+    mesh.onAfterRender = original
+    mesh.removeEventListener('removed', release)
+    page.removeEventListener('visibilitychange', release)
+    unsubscribe()
+    old.dispose()
+  }
+  mesh.onAfterRender = release
+  mesh.addEventListener('removed', release)
+  page.addEventListener('visibilitychange', release)
+  return release
+}
+
 // Shared R3F layer: the decorative field behind everything — the universe backdrop every emotion sky
 // wears. It carries no domain data at all, so what it looks like is free: a mote (form · colour) is
 // poured into a field (place · density · twinkle) at a chosen size, and the whole thing is rebuilt
@@ -174,20 +228,30 @@ export function StarField({
     [activeMote.form, coordinateSystem, moteCount],
   )
   const time = useMemo(() => uniform(0), [])
+  const shader = useMemo(
+    () => ({
+      mote: activeMote,
+      life: activeField.life,
+      rate: activeField.twinkleRate,
+      depth: activeField.twinkleDepth,
+      radius,
+    }),
+    [activeField.life, activeField.twinkleDepth, activeField.twinkleRate, activeMote, radius],
+  )
   const material = useMemo(() => {
     const mat = new FieldMaterial(form.matrices)
     // `positionLocal` carries the instance transform, so this IS the mote's world position; over the
     // shell radius it lands inside the unit ball, which is the space both graphs read place in.
-    const inputs = { time, place: positionLocal.div(radius) }
-    const light = backdropTint(activeMote.tone, inputs).mul(
-      backdropBrightness(activeField.life, inputs, {
-        rate: activeField.twinkleRate,
-        depth: activeField.twinkleDepth,
+    const inputs = { time, place: positionLocal.div(shader.radius) }
+    const light = backdropTint(shader.mote.tone, inputs).mul(
+      backdropBrightness(shader.life, inputs, {
+        rate: shader.rate,
+        depth: shader.depth,
       }),
     )
     mat.colorNode = light
-    if (activeMote.key === 'pinprick') mat.colorNode = light.mul(pinprickProfile())
-    if (activeMote.key === 'diffraction') mat.colorNode = light.mul(diffractionProfile())
+    if (shader.mote.key === 'pinprick') mat.colorNode = light.mul(pinprickProfile())
+    if (shader.mote.key === 'diffraction') mat.colorNode = light.mul(diffractionProfile())
     if (form.doubleSided) mat.side = THREE.DoubleSide
     if (form.additive) {
       // A hollow or flat mote only reads as LIGHT if the ones behind it show through, and at this
@@ -198,15 +262,7 @@ export function StarField({
       mat.depthWrite = false
     }
     return mat
-  }, [
-    activeField.life,
-    activeField.twinkleDepth,
-    activeField.twinkleRate,
-    activeMote,
-    form,
-    radius,
-    time,
-  ])
+  }, [form, shader, time])
 
   const placed = useMemo(
     () => scatterBackdrop(activeField.scatter, { count: moteCount, radius }),
@@ -241,7 +297,18 @@ export function StarField({
 
   // A new tone replaces only the material, leaving the geometry and its matrices intact.
   useEffect(() => () => form.geometry.dispose(), [form])
-  useEffect(() => () => material.dispose(), [material])
+
+  // A new shader or unmount ends the lifetime immediately. Only a new capacity
+  // under the same shader can carry a live program across the geometry change.
+  const store = useStore()
+  const current = useRef<FieldMaterial | null>(null)
+  useEffect(() => releaseCurrent(current), [shader, coordinateSystem])
+  useEffect(() => {
+    if (coordinateSystem !== THREE.WebGLCoordinateSystem) return () => material.dispose()
+    const previous = current.current
+    current.current = material
+    if (previous) return retireAfterDraw(ref.current, previous, store)
+  }, [material, store, coordinateSystem])
 
   const frozen = useRef(false)
   useFrame((_, delta) => {
