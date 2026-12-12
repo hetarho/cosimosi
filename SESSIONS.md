@@ -139,8 +139,10 @@
 | T322 | work | gusta-session-self-improve-deepgl-afaf1e42 | ea85560034a7 | 2026-12-12T08:04Z |
 | T320 | work | gusta-session-self-improve-deepgl-afaf1e42 | 893f2aa44f63 | 2026-12-12T08:21Z |
 | T321 | work | gusta-session-self-improve-deepgl-afaf1e42 | 75f7a0da5139 | 2026-12-12T08:21Z |
+| T316 | work | gusta-session-self-improve-deepgl-afaf1e42 | cd70ae48a844 | 2026-12-12T08:26Z |
 
 ## log
+- 261212 T316 integrated
 - 261212 T321 reviewed 2b4e7805 and integrated 75f7a0da. T323 /root/cosmic 5625e5a9 assigned. gusta-create-task review/deepgl-guide-261212 start.
 - 261212 T321 integrated
 - 261212 T320 integrated
@@ -160,4 +162,3 @@
 - 261212 T327 integrated
 - 261212 T327 approved dbef3cdb /root/throughput. T322 /root/starlight 9a19258a assigned. T325 may resume once T327 is in the group.
 - 261212 gusta-create-task review/deepgl-light-261212 start
-- 261212 T315 approved 0e48b8bd by /root/throughput. T327 /root/starlight 4e3591c4 assigned. T325 held pending T327. /root/cosmic pinprick optical evidence scout.
