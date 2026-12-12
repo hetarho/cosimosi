@@ -63,12 +63,18 @@ export function AwakenNeuron({
 
   const pool = useMemo(() => createAwakenFlarePool(AWAKEN_CAPACITY), [])
   const channels = useMemo(() => ({ scales: pool.scales }), [pool])
-  // A slot's seed position. It carries its own version because the layer's clean-frame skip reads
-  // one off the buffer seam, and this pool is not the sim's buffer.
-  const positions = useMemo(
-    () => ({ current: new Float32Array(AWAKEN_CAPACITY * 3), version: 0 }),
-    [],
-  )
+  // Keep the slot buffer across launches. Publishing null while idle hides the whole mesh
+  // and invalidates its matrix cache, so the next flare starts from its own seed.
+  const positions = useMemo(() => {
+    const buffer = new Float32Array(AWAKEN_CAPACITY * 3)
+    return {
+      buffer,
+      version: 0,
+      get current() {
+        return pool.activeCount === 0 ? null : buffer
+      },
+    }
+  }, [pool])
   // Bumped only by a frame that actually moved a scale, so an idle pool leaves the layer's matrices
   // exactly as composed instead of re-uploading its full capacity in zeroes.
   const animationRevision = useRef(0)
@@ -97,13 +103,14 @@ export function AwakenNeuron({
     const next = pending.take(available, field, resolveAnchors)
     if (!next || reducedMotion) return
     const { batch, picks } = next
+    const { buffer } = positions
     for (const [pickIndex, index] of picks.entries()) {
       const slot = freeAwakenSlot(pool)
       igniteAwakenFlare(pool, slot)
-      positions.current[slot * 3] = field.positions[index * 3] ?? 0
-      positions.current[slot * 3 + 1] = field.positions[index * 3 + 1] ?? 0
-      positions.current[slot * 3 + 2] = field.positions[index * 3 + 2] ?? 0
-      origins.set(positions.current.subarray(slot * 3, slot * 3 + 3), slot * 3)
+      buffer[slot * 3] = field.positions[index * 3] ?? 0
+      buffer[slot * 3 + 1] = field.positions[index * 3 + 1] ?? 0
+      buffer[slot * 3 + 2] = field.positions[index * 3 + 2] ?? 0
+      origins.set(buffer.subarray(slot * 3, slot * 3 + 3), slot * 3)
       destinations[slot] = neuronIndexById?.[batch[pickIndex]!] ?? -1
     }
     positions.version++
@@ -126,8 +133,9 @@ export function AwakenNeuron({
       if (reducedMotion) return stopFlares()
       const before = pool.activeCount
       if (advanceAwakenFlares(pool, dt)) {
-        if (livePositions?.current) {
-          moveAwakenFlares(pool, origins, destinations, livePositions.current, positions.current)
+        const buffer = positions.current
+        if (buffer && livePositions?.current) {
+          moveAwakenFlares(pool, origins, destinations, livePositions.current, buffer)
           positions.version++
         }
         animationRevision.current++
