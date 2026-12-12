@@ -67,8 +67,9 @@ export function useDemoGuide({
   // blackout with nothing lit would say "wait", and no beat here means that.
   const [hole, setHole] = useState<{
     readonly key: string
+    readonly handle: typeof targetHandle
     readonly rect: SequenceRect | null
-  }>({ key: '', rect: null })
+  } | null>(null)
   const maskKey = `${beat}:${surfaceKey}:${targetKey}`
   useEffect(() => {
     const anchors =
@@ -84,7 +85,12 @@ export function useDemoGuide({
     void Promise.all(anchors.map((anchor) => measureAnchor(anchor))).then((rects) => {
       if (!live) return
       const boxes = rects.filter((rect): rect is SequenceRect => rect !== null)
-      setHole({ key: maskKey, rect: boxes.length > 0 ? unionSequenceRects(boxes) : null })
+      const bounds = boxes.length > 0 ? unionSequenceRects(boxes) : null
+      const rect =
+        bounds && (targetKey === 'ornament-row-action' || targetKey === 'ornament-shape-action')
+          ? visibleDecorationRow(targetKey, bounds)
+          : bounds
+      setHole({ key: maskKey, handle: targetHandle, rect })
     })
     return () => {
       live = false
@@ -100,36 +106,27 @@ export function useDemoGuide({
     targetHandle,
     maskKey,
   ])
-  // A hole measured for another beat is no hole for this one.
-  const maskHole = hole.key === maskKey && beat !== 'freePlay' ? hole.rect : null
-
-  // A page-side view override of the engine's anchor, for the beats whose work walks across a surface
-  // (`demoRingTarget`). The engine's own anchor stays what the script says.
-  const [measured, setMeasured] = useState<{
-    readonly key: string
-    readonly rect: SequenceRect | null
-  }>({ key: 'engine', rect: null })
-  useEffect(() => {
-    if (targetKey === 'engine' || targetKey === 'none') return
-    let live = true
-    void measureAnchor(targetKey).then((rect) => {
-      if (live) setMeasured({ key: targetKey, rect })
-    })
-    return () => {
-      live = false
-    }
-  }, [engineRect, layoutToken, targetKey, targetHandle])
-
-  // An unregistered target has no rect, whatever an earlier handle measured.
-  const guideAnchorRect =
-    targetKey === 'engine'
-      ? engineRect
-      : targetKey === 'none' || targetHandle === undefined
-        ? null
-        : measured.key === targetKey
-          ? measured.rect
-          : null
+  // A replacement row can reuse the same anchor id. Never paint its predecessor's measurement.
+  const maskHole =
+    beat !== 'freePlay' && hole?.key === maskKey && hole.handle === targetHandle ? hole.rect : null
+  // A walk points to one control. Share its measurement so the ring and opening move together.
+  // The engine can ring just one button within a larger lit region, as on the opening diary.
+  const guideAnchorRect = targetKey === 'engine' ? engineRect : maskHole
   return { maskHole, guideAnchorRect, remeasure: remeasureGuide }
+}
+
+// The catalogue is the direct child of the Sheet's scrolling body. A row keeps its full box
+// even while it is behind the header, the footer or entirely outside the panel.
+function visibleDecorationRow(anchor: string, row: SequenceRect): SequenceRect | null {
+  const target = document.querySelector(`[data-sequence-anchor="${anchor}"]`)
+  const body = target?.closest('[data-demo-decoration-stage]')?.parentElement
+  if (!body) return null
+  const bounds = body.getBoundingClientRect()
+  const x = Math.max(0, row.x, bounds.left)
+  const y = Math.max(0, row.y, bounds.top)
+  const right = Math.min(window.innerWidth, row.x + row.width, bounds.right)
+  const bottom = Math.min(window.innerHeight, row.y + row.height, bounds.bottom)
+  return right > x && bottom > y ? { x, y, width: right - x, height: bottom - y } : null
 }
 
 // One string per distinct open surface, so effects can key on it without an object dependency.

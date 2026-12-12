@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "snapshotAt": "2026-12-12T09:14:20.313Z",
-  "sourceCommit": "d64f69d7aa46aca259f42daca778fc58d7f56f93",
+  "snapshotAt": "2026-12-12T09:26:09.668Z",
+  "sourceCommit": "2c00a626e4383c16eef62653013e72443c3921c7",
   "group": {
     "id": "deepgl",
     "branch": "gusta-session-self-improve-deepgl-afaf1e42",
@@ -39,17 +39,18 @@
       "T331",
       "T332",
       "T333",
-      "T334"
+      "T334",
+      "T335"
     ]
   },
   "summary": {
-    "total": 25,
-    "completed": 21,
+    "total": 26,
+    "completed": 22,
     "remaining": 4,
     "running": 2,
-    "review": 0,
+    "review": 1,
     "blocked": 0,
-    "unassigned": 2
+    "unassigned": 1
   },
   "tasks": [
     {
@@ -59,7 +60,7 @@
         "T326",
         "T319"
       ],
-      "status": "todo"
+      "status": "doing"
     },
     {
       "id": "T331",
@@ -70,17 +71,17 @@
       "status": "todo"
     },
     {
-      "id": "T333",
-      "title": "Show the demo guide only around visible decoration choices",
-      "dep": [],
-      "status": "doing"
-    },
-    {
       "id": "T334",
       "title": "Keep distant subpixel filaments steady during a slow pan",
       "dep": [
         "T332"
       ],
+      "status": "reviewing"
+    },
+    {
+      "id": "T335",
+      "title": "Apply the existing adaptive pixel ratio to the public demo",
+      "dep": [],
       "status": "doing"
     }
   ],
@@ -1427,9 +1428,45 @@
       "contributors": [
         "codex-lit1"
       ],
-      "status": "doing",
+      "status": "reviewing",
+      "reason": null,
       "createdAt": "2026-12-12T09:05:17.176Z",
-      "startCommit": "b3b73bb405d1d3541b90be5bee00b25e9c77a938"
+      "startCommit": "b3b73bb405d1d3541b90be5bee00b25e9c77a938",
+      "verifiedCommit": "18cc22d34a8c9e38be8b32caba12980e6847001d",
+      "submittedBase": "2c00a626e4383c16eef62653013e72443c3921c7",
+      "submissionId": "ac97df17-ff7c-4de4-bf5e-b21b84cc6530",
+      "submittedAt": "2026-12-12T09:25:41.793Z",
+      "risk": null,
+      "review": {
+        "id": "28a00252-3f8e-4a4d-a499-48763a453d0f",
+        "owner": "codex-rvw1",
+        "status": "reviewing",
+        "commit": "18cc22d34a8c9e38be8b32caba12980e6847001d",
+        "baseCommit": "2c00a626e4383c16eef62653013e72443c3921c7",
+        "submissionId": "ac97df17-ff7c-4de4-bf5e-b21b84cc6530",
+        "createdAt": "2026-12-12T09:26:07.999Z"
+      },
+      "steps": [
+        {
+          "taskId": "T334",
+          "commit": "18cc22d34a8c9e38be8b32caba12980e6847001d",
+          "at": "2026-12-12T09:25:41.777Z",
+          "verification": [
+            {
+              "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+              "startedAt": "2026-12-12T09:24:09.482Z",
+              "finishedAt": "2026-12-12T09:25:41.595Z"
+            }
+          ]
+        }
+      ],
+      "verification": [
+        {
+          "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+          "startedAt": "2026-12-12T09:24:09.482Z",
+          "finishedAt": "2026-12-12T09:25:41.595Z"
+        }
+      ]
     },
     {
       "id": "b491bc47-da71-46f7-9ef1-23492108c18a",
@@ -1451,6 +1488,8 @@
       "submittedBase": "d64f69d7aa46aca259f42daca778fc58d7f56f93",
       "submissionId": "a26fabc9-78ce-4f68-acb8-6f850db7cdd8",
       "submittedAt": "2026-12-12T09:13:47.588Z",
+      "integratedCommit": "4a8267c2bc4ecc423355b4ff8102fb6a2325fb37",
+      "integratedAt": "2026-12-12T09:14:33.958Z",
       "risk": null,
       "review": {
         "id": "8942107f-127c-4a1d-af5e-a2714be145a9",
@@ -1485,6 +1524,13 @@
           "startedAt": "2026-12-12T09:12:25.468Z",
           "finishedAt": "2026-12-12T09:13:47.374Z"
         }
+      ],
+      "integrationVerification": [
+        {
+          "command": "pnpm typecheck:3d-renderer",
+          "startedAt": "2026-12-12T09:14:30.076Z",
+          "finishedAt": "2026-12-12T09:14:33.521Z"
+        }
       ]
     },
     {
@@ -1499,9 +1545,82 @@
       "contributors": [
         "codex-sky1"
       ],
-      "status": "doing",
+      "status": "integrated",
+      "reason": null,
       "createdAt": "2026-12-12T09:13:57.145Z",
-      "startCommit": "d64f69d7aa46aca259f42daca778fc58d7f56f93"
+      "startCommit": "d64f69d7aa46aca259f42daca778fc58d7f56f93",
+      "verifiedCommit": "051c4f59f1122413c8bb3e56567e35de64c6a4d3",
+      "submittedBase": "2c00a626e4383c16eef62653013e72443c3921c7",
+      "submissionId": "ece3e55e-81fe-4ce9-8984-af03de386687",
+      "submittedAt": "2026-12-12T09:24:43.137Z",
+      "risk": null,
+      "review": {
+        "id": "f1165343-814f-4ec2-a40a-829bc7419222",
+        "owner": "codex-rvw1",
+        "status": "approved",
+        "verdict": "approved",
+        "summary": "T333 approved. The mask and ring share a visible intersection only for the two guided decoration targets. The key, handle and canceled measurement checks cover replacements and stale scroll results while engine targets retain independent ring placement. Verified submission hook hash and normal/reduced Chrome geometry and real-click evidence, including clipped, hidden, restored and return states. No P1/P2.",
+        "findings": [],
+        "commit": "051c4f59f1122413c8bb3e56567e35de64c6a4d3",
+        "baseCommit": "2c00a626e4383c16eef62653013e72443c3921c7",
+        "submissionId": "ece3e55e-81fe-4ce9-8984-af03de386687",
+        "createdAt": "2026-12-12T09:24:44.478Z",
+        "finishedAt": "2026-12-12T09:26:02.901Z"
+      },
+      "steps": [
+        {
+          "taskId": "T333",
+          "commit": "051c4f59f1122413c8bb3e56567e35de64c6a4d3",
+          "at": "2026-12-12T09:24:43.120Z",
+          "verification": [
+            {
+              "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+              "startedAt": "2026-12-12T09:23:37.003Z",
+              "finishedAt": "2026-12-12T09:24:42.856Z"
+            }
+          ]
+        }
+      ],
+      "verification": [
+        {
+          "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+          "startedAt": "2026-12-12T09:23:37.003Z",
+          "finishedAt": "2026-12-12T09:24:42.856Z"
+        }
+      ]
+    },
+    {
+      "id": "6c51765c-ff69-4555-9d49-c903c209aa45",
+      "group": "deepgl",
+      "taskId": "T335",
+      "tasks": [
+        "T335"
+      ],
+      "lane": null,
+      "owner": "codex-sky1",
+      "contributors": [
+        "codex-sky1"
+      ],
+      "status": "doing",
+      "reason": null,
+      "createdAt": "2026-12-12T09:24:53.242Z",
+      "startCommit": "2c00a626e4383c16eef62653013e72443c3921c7"
+    },
+    {
+      "id": "69b01445-5f72-44b9-8344-dcf4d36ef795",
+      "group": "deepgl",
+      "taskId": "T329",
+      "tasks": [
+        "T329"
+      ],
+      "lane": null,
+      "owner": "codex-lit1",
+      "contributors": [
+        "codex-lit1"
+      ],
+      "status": "doing",
+      "createdAt": "2026-12-12T09:25:53.302Z",
+      "startCommit": "2c00a626e4383c16eef62653013e72443c3921c7"
     }
   ],
   "history": [
@@ -6125,6 +6244,382 @@
       "group": "deepgl",
       "attemptId": "b491bc47-da71-46f7-9ef1-23492108c18a",
       "taskId": "T324",
+      "previousStatus": "approved",
+      "status": "integrating",
+      "changes": {
+        "status": "integrating"
+      }
+    },
+    {
+      "sequence": 622,
+      "at": "2026-12-12T09:14:26.642Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "0b2890c2-1672-4f72-a0d4-cb36b99db980",
+      "taskId": "T333",
+      "previousStatus": "doing",
+      "status": "doing",
+      "changes": {
+        "reason": null
+      }
+    },
+    {
+      "sequence": 623,
+      "at": "2026-12-12T09:14:33.680Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "b491bc47-da71-46f7-9ef1-23492108c18a",
+      "taskId": "T324",
+      "previousStatus": "integrating",
+      "status": "integrating",
+      "changes": {
+        "integrationVerification": [
+          {
+            "command": "pnpm typecheck:3d-renderer",
+            "startedAt": "2026-12-12T09:14:30.076Z",
+            "finishedAt": "2026-12-12T09:14:33.521Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 624,
+      "at": "2026-12-12T09:14:33.958Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "b491bc47-da71-46f7-9ef1-23492108c18a",
+      "taskId": "T324",
+      "previousStatus": "integrating",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "integratedCommit": "4a8267c2bc4ecc423355b4ff8102fb6a2325fb37",
+        "integratedAt": "2026-12-12T09:14:33.958Z"
+      }
+    },
+    {
+      "sequence": 625,
+      "at": "2026-12-12T09:16:37.725Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "7f1ff54d-23e2-421a-909d-cc6e1862a448",
+      "taskId": "T334",
+      "previousStatus": "doing",
+      "status": "doing",
+      "changes": {
+        "reason": null
+      }
+    },
+    {
+      "sequence": 626,
+      "at": "2026-12-12T09:17:50.041Z",
+      "type": "group",
+      "group": "deepgl",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "taskScope": [
+          "T310",
+          "T311",
+          "T312",
+          "T313",
+          "T314",
+          "T315",
+          "T316",
+          "T317",
+          "T318",
+          "T319",
+          "T320",
+          "T321",
+          "T322",
+          "T323",
+          "T324",
+          "T325",
+          "T326",
+          "T327",
+          "T328",
+          "T329",
+          "T330",
+          "T331",
+          "T332",
+          "T333",
+          "T334",
+          "T335"
+        ]
+      }
+    },
+    {
+      "sequence": 627,
+      "at": "2026-12-12T09:23:36.848Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "0b2890c2-1672-4f72-a0d4-cb36b99db980",
+      "taskId": "T333",
+      "previousStatus": "doing",
+      "status": "verifying",
+      "changes": {
+        "status": "verifying"
+      }
+    },
+    {
+      "sequence": 628,
+      "at": "2026-12-12T09:24:09.279Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "7f1ff54d-23e2-421a-909d-cc6e1862a448",
+      "taskId": "T334",
+      "previousStatus": "doing",
+      "status": "verifying",
+      "changes": {
+        "status": "verifying"
+      }
+    },
+    {
+      "sequence": 629,
+      "at": "2026-12-12T09:24:43.137Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "0b2890c2-1672-4f72-a0d4-cb36b99db980",
+      "taskId": "T333",
+      "previousStatus": "verifying",
+      "status": "ready",
+      "changes": {
+        "status": "ready",
+        "verifiedCommit": "051c4f59f1122413c8bb3e56567e35de64c6a4d3",
+        "submittedBase": "2c00a626e4383c16eef62653013e72443c3921c7",
+        "submissionId": "ece3e55e-81fe-4ce9-8984-af03de386687",
+        "submittedAt": "2026-12-12T09:24:43.137Z",
+        "risk": null,
+        "steps": [
+          {
+            "taskId": "T333",
+            "commit": "051c4f59f1122413c8bb3e56567e35de64c6a4d3",
+            "at": "2026-12-12T09:24:43.120Z",
+            "verification": [
+              {
+                "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+                "startedAt": "2026-12-12T09:23:37.003Z",
+                "finishedAt": "2026-12-12T09:24:42.856Z"
+              }
+            ]
+          }
+        ],
+        "verification": [
+          {
+            "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+            "startedAt": "2026-12-12T09:23:37.003Z",
+            "finishedAt": "2026-12-12T09:24:42.856Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 630,
+      "at": "2026-12-12T09:24:44.478Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "0b2890c2-1672-4f72-a0d4-cb36b99db980",
+      "taskId": "T333",
+      "previousStatus": "ready",
+      "status": "reviewing",
+      "changes": {
+        "status": "reviewing",
+        "review": {
+          "id": "f1165343-814f-4ec2-a40a-829bc7419222",
+          "owner": "codex-rvw1",
+          "status": "reviewing",
+          "commit": "051c4f59f1122413c8bb3e56567e35de64c6a4d3",
+          "baseCommit": "2c00a626e4383c16eef62653013e72443c3921c7",
+          "submissionId": "ece3e55e-81fe-4ce9-8984-af03de386687",
+          "createdAt": "2026-12-12T09:24:44.478Z"
+        }
+      }
+    },
+    {
+      "sequence": 631,
+      "at": "2026-12-12T09:24:53.242Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "6c51765c-ff69-4555-9d49-c903c209aa45",
+      "taskId": "T335",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "6c51765c-ff69-4555-9d49-c903c209aa45",
+        "group": "deepgl",
+        "taskId": "T335",
+        "tasks": [
+          "T335"
+        ],
+        "lane": null,
+        "owner": "codex-sky1",
+        "contributors": [
+          "codex-sky1"
+        ],
+        "status": "preparing",
+        "createdAt": "2026-12-12T09:24:53.242Z",
+        "startCommit": "2c00a626e4383c16eef62653013e72443c3921c7"
+      }
+    },
+    {
+      "sequence": 632,
+      "at": "2026-12-12T09:25:05.384Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "6c51765c-ff69-4555-9d49-c903c209aa45",
+      "taskId": "T335",
+      "previousStatus": "preparing",
+      "status": "doing",
+      "changes": {
+        "status": "doing"
+      }
+    },
+    {
+      "sequence": 633,
+      "at": "2026-12-12T09:25:27.929Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "6c51765c-ff69-4555-9d49-c903c209aa45",
+      "taskId": "T335",
+      "previousStatus": "doing",
+      "status": "doing",
+      "changes": {
+        "reason": null
+      }
+    },
+    {
+      "sequence": 634,
+      "at": "2026-12-12T09:25:41.794Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "7f1ff54d-23e2-421a-909d-cc6e1862a448",
+      "taskId": "T334",
+      "previousStatus": "verifying",
+      "status": "ready",
+      "changes": {
+        "status": "ready",
+        "verifiedCommit": "18cc22d34a8c9e38be8b32caba12980e6847001d",
+        "submittedBase": "2c00a626e4383c16eef62653013e72443c3921c7",
+        "submissionId": "ac97df17-ff7c-4de4-bf5e-b21b84cc6530",
+        "submittedAt": "2026-12-12T09:25:41.793Z",
+        "risk": null,
+        "steps": [
+          {
+            "taskId": "T334",
+            "commit": "18cc22d34a8c9e38be8b32caba12980e6847001d",
+            "at": "2026-12-12T09:25:41.777Z",
+            "verification": [
+              {
+                "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+                "startedAt": "2026-12-12T09:24:09.482Z",
+                "finishedAt": "2026-12-12T09:25:41.595Z"
+              }
+            ]
+          }
+        ],
+        "verification": [
+          {
+            "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+            "startedAt": "2026-12-12T09:24:09.482Z",
+            "finishedAt": "2026-12-12T09:25:41.595Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 635,
+      "at": "2026-12-12T09:25:53.302Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "69b01445-5f72-44b9-8344-dcf4d36ef795",
+      "taskId": "T329",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "69b01445-5f72-44b9-8344-dcf4d36ef795",
+        "group": "deepgl",
+        "taskId": "T329",
+        "tasks": [
+          "T329"
+        ],
+        "lane": null,
+        "owner": "codex-lit1",
+        "contributors": [
+          "codex-lit1"
+        ],
+        "status": "preparing",
+        "createdAt": "2026-12-12T09:25:53.302Z",
+        "startCommit": "2c00a626e4383c16eef62653013e72443c3921c7"
+      }
+    },
+    {
+      "sequence": 636,
+      "at": "2026-12-12T09:26:02.172Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "69b01445-5f72-44b9-8344-dcf4d36ef795",
+      "taskId": "T329",
+      "previousStatus": "preparing",
+      "status": "doing",
+      "changes": {
+        "status": "doing"
+      }
+    },
+    {
+      "sequence": 637,
+      "at": "2026-12-12T09:26:02.901Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "0b2890c2-1672-4f72-a0d4-cb36b99db980",
+      "taskId": "T333",
+      "previousStatus": "reviewing",
+      "status": "approved",
+      "changes": {
+        "status": "approved",
+        "review": {
+          "id": "f1165343-814f-4ec2-a40a-829bc7419222",
+          "owner": "codex-rvw1",
+          "status": "approved",
+          "verdict": "approved",
+          "summary": "T333 approved. The mask and ring share a visible intersection only for the two guided decoration targets. The key, handle and canceled measurement checks cover replacements and stale scroll results while engine targets retain independent ring placement. Verified submission hook hash and normal/reduced Chrome geometry and real-click evidence, including clipped, hidden, restored and return states. No P1/P2.",
+          "findings": [],
+          "commit": "051c4f59f1122413c8bb3e56567e35de64c6a4d3",
+          "baseCommit": "2c00a626e4383c16eef62653013e72443c3921c7",
+          "submissionId": "ece3e55e-81fe-4ce9-8984-af03de386687",
+          "createdAt": "2026-12-12T09:24:44.478Z",
+          "finishedAt": "2026-12-12T09:26:02.901Z"
+        }
+      }
+    },
+    {
+      "sequence": 638,
+      "at": "2026-12-12T09:26:07.999Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "7f1ff54d-23e2-421a-909d-cc6e1862a448",
+      "taskId": "T334",
+      "previousStatus": "ready",
+      "status": "reviewing",
+      "changes": {
+        "status": "reviewing",
+        "review": {
+          "id": "28a00252-3f8e-4a4d-a499-48763a453d0f",
+          "owner": "codex-rvw1",
+          "status": "reviewing",
+          "commit": "18cc22d34a8c9e38be8b32caba12980e6847001d",
+          "baseCommit": "2c00a626e4383c16eef62653013e72443c3921c7",
+          "submissionId": "ac97df17-ff7c-4de4-bf5e-b21b84cc6530",
+          "createdAt": "2026-12-12T09:26:07.999Z"
+        }
+      }
+    },
+    {
+      "sequence": 639,
+      "at": "2026-12-12T09:26:08.077Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "0b2890c2-1672-4f72-a0d4-cb36b99db980",
+      "taskId": "T333",
       "previousStatus": "approved",
       "status": "integrating",
       "changes": {
