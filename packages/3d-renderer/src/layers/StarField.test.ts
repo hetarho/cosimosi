@@ -1,6 +1,6 @@
 import { createElement, StrictMode } from 'react'
 import { act, createRoot, extend, type RootState, type RootStore } from '@react-three/fiber'
-import { positionGeometry } from 'three/tsl'
+import { normalGeometry, positionGeometry } from 'three/tsl'
 import * as THREE from 'three/webgpu'
 import { describe, expect, it, vi } from 'vitest'
 
@@ -161,7 +161,7 @@ describe('star field selection', () => {
     }
   })
 
-  it('shapes light across only the pinprick, including when a retired key falls back to it', async () => {
+  it('keeps the pinprick profile on the default and retired keys among solid motes', async () => {
     const scene = await createFieldScene()
     try {
       // Ice Spark shares its icosahedron; Orb shares its tone. Neither shares its optical profile.
@@ -176,6 +176,34 @@ describe('star field selection', () => {
         })
         expect(readsBodyPosition, mote).toBe(mote === 'pinprick' || mote === 'retired')
       }
+    } finally {
+      await scene.dispose()
+    }
+  })
+
+  it('filters diffraction in local coordinates without changing its additive depth or spin', async () => {
+    const scene = await createFieldScene()
+    try {
+      const mesh = (await scene.select('even', 'diffraction'))!
+      expect(mesh.material).toMatchObject({
+        side: THREE.DoubleSide,
+        transparent: true,
+        blending: THREE.AdditiveBlending,
+        depthTest: true,
+        depthWrite: false,
+      })
+      const nodes = new Set<THREE.Node>()
+      mesh.material.colorNode?.traverse((node) => nodes.add(node))
+      expect(nodes.has(positionGeometry)).toBe(true)
+      expect(nodes.has(normalGeometry)).toBe(true)
+      const methods = [...nodes].map((node) => ('method' in node ? node.method : undefined))
+      expect(methods).toEqual(expect.arrayContaining(['dFdx', 'dFdy']))
+
+      await scene.advance(FPS - 1)
+      const paused = await scene.select('even', 'diffraction', true)
+      expect(paused).toBe(mesh)
+      expect(mesh.rotation.y).toBeCloseTo(resolveBackdropField('even').spin, 10)
+      expect(mesh.count).toBe(10)
     } finally {
       await scene.dispose()
     }
