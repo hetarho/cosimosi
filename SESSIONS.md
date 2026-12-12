@@ -142,8 +142,10 @@
 | T321 | work | gusta-session-self-improve-deepgl-afaf1e42 | 75f7a0da5139 | 2026-12-12T08:21Z |
 | T316 | work | gusta-session-self-improve-deepgl-afaf1e42 | cd70ae48a844 | 2026-12-12T08:26Z |
 | T317 | work | gusta-session-self-improve-deepgl-afaf1e42 | 18929f4fccd7 | 2026-12-12T08:34Z |
+| T323 | work | gusta-session-self-improve-deepgl-afaf1e42 | 8a97f93ceb87 | 2026-12-12T08:36Z |
 
 ## log
+- 261212 T323 integrated
 - 261212 T317 approved 9f4f650f /root/throughput, integrated 18929f4f. T318 /root/starlight 6aff820c assigned. T324 /root/cosmic 61050935 assigned.
 - 261212 T317 integrated
 - 261212 T316 approved /root/throughput d32085e1. T317 /root/starlight 0f1826e3 assigned. T323 remains an experiment, WebGPU pixel discrepancy under analysis.
@@ -163,4 +165,3 @@
 - 261212 T325 integrated
 - 261212 T325 55bc029f reviewed /root/throughput edd8ee5a. T327 combined browser pause and resume passed.
 - 261212 T322 blocked on measured near flare regression. T330 prerequisite assigned /root/starlight codex-lit1 b9169f53. T325 resumed at 6069e59d.
-- 261212 T322 candidate held on foreground flare trace. gusta-create-task review/deepgl-flare-261212 start.
