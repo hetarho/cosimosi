@@ -138,6 +138,7 @@
 | T322 | work | gusta-session-self-improve-deepgl-afaf1e42 | ea85560034a7 | 2026-12-12T08:04Z |
 
 ## log
+- 261212 T320 reviewed by /root/throughput bf06f010. T316 /root/starlight 4db33ab9 assigned. /root/cosmic read-only /demo narrow guidance check.
 - 261212 gusta-create-task review/deepgl-falloff-261212 start
 - 261212 gusta-create-task review/deepgl-motion-pref-261212 start
 - 261212 T322 approved 39ebfcbf integrated ea855600 with T330 depth controls. T321 /root/starlight e7eba97c assigned. /root/throughput cold WebGL2 measurement underway.
@@ -157,4 +158,3 @@
 - 261212 T315 integrated
 - 261212 T312 approved 9d463540. T325 /root/cosmic 25ddeaf0 observed a stale frame on pause. gusta-create-task review/deepgl-pause-261212 start.
 - 261212 T312 integrated
-- 261212 T314 2f108d17 approved /root/throughput 8c5b5c5d. T315 /root/starlight c8807097 assigned. T325–326 limited to /design after measured offscreen cost.
