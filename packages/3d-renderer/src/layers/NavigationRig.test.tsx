@@ -9,6 +9,7 @@ import { NavigationRig, type NavigationPose, type PinnedView } from './Navigatio
 // own half — the pinned envelope and the return — so both families are plain records here, and the
 // camera is a real one so the geometry is real.
 const orbits = vi.hoisted<Record<string, unknown>[]>(() => [])
+const trackballs = vi.hoisted<{ enabled: boolean; update(): void }[]>(() => [])
 
 vi.mock('three/addons/controls/OrbitControls.js', () => ({
   OrbitControls: class {
@@ -44,6 +45,9 @@ vi.mock('three/addons/controls/TrackballControls.js', () => ({
     handleResize = vi.fn()
     update = vi.fn()
     dispose = vi.fn()
+    constructor() {
+      trackballs.push(this)
+    }
   },
 }))
 
@@ -97,8 +101,55 @@ function offsetFrom(center: readonly [number, number, number]) {
 
 beforeEach(() => {
   orbits.length = 0
+  trackballs.length = 0
   frame = null
   camera = new PerspectiveCamera()
+})
+
+describe('NavigationRig — arrival', () => {
+  const freeRig = {
+    ...RIG,
+    pinned: false,
+    getPinnedView: (): PinnedView => ({ center: [0, 0, 0], held: false }),
+  }
+
+  it.each(['focusing', 'flying'] as const)(
+    'releases controls after another %s command to the same star between frames',
+    (mode) => {
+      camera.position.set(0, 0, RIG.framingDistance + RIG.arriveEpsilon / 2)
+      const command: NavigationPose = { mode, targetId: 'star', target: [0, 0, 0] }
+      let pose = command
+      const arrived = vi.fn(() => {
+        pose = IDLE
+      })
+      render(<NavigationRig getPose={() => pose} onArrived={arrived} {...freeRig} />)
+
+      frame?.(null, 1 / 60)
+      expect(arrived).toHaveBeenCalledOnce()
+      expect(pose).toBe(IDLE)
+      expect(trackballs[0]?.enabled).toBe(false)
+
+      // The actor passed through idle, but no idle frame ran before the next command.
+      pose = command
+      frame?.(null, 1 / 60)
+      expect(arrived).toHaveBeenCalledTimes(2)
+      expect(pose).toBe(IDLE)
+      frame?.(null, 1 / 60)
+      expect(trackballs[0]?.enabled).toBe(true)
+      expect(trackballs[0]?.update).toHaveBeenCalledOnce()
+    },
+  )
+
+  it('sends arrival only once while the actor stays in the same settled glide', () => {
+    camera.position.set(0, 0, RIG.framingDistance)
+    const pose: NavigationPose = { mode: 'focusing', targetId: 'star', target: [0, 0, 0] }
+    const arrived = vi.fn()
+    render(<NavigationRig getPose={() => pose} onArrived={arrived} {...freeRig} />)
+
+    run(RIG.arriveTimeoutSeconds + 1)
+    expect(arrived).toHaveBeenCalledOnce()
+    expect(trackballs[0]?.enabled).toBe(false)
+  })
 })
 
 describe('NavigationRig — pinned', () => {
