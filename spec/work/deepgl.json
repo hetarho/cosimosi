@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "snapshotAt": "2026-12-12T07:49:11.225Z",
-  "sourceCommit": "eeb4b331e90f1ad19d5c524ccda0de985f6aa993",
+  "snapshotAt": "2026-12-12T07:52:50.137Z",
+  "sourceCommit": "5c76636199d348715281523d69ac6c907327e4da",
   "group": {
     "id": "deepgl",
     "branch": "gusta-session-self-improve-deepgl-afaf1e42",
@@ -40,12 +40,12 @@
   },
   "summary": {
     "total": 21,
-    "completed": 8,
-    "remaining": 13,
+    "completed": 9,
+    "remaining": 12,
     "running": 1,
     "review": 0,
     "blocked": 1,
-    "unassigned": 11
+    "unassigned": 10
   },
   "tasks": [
     {
@@ -121,7 +121,7 @@
       "dep": [
         "T325"
       ],
-      "status": "todo"
+      "status": "doing"
     },
     {
       "id": "T328",
@@ -139,12 +139,6 @@
         "T319"
       ],
       "status": "todo"
-    },
-    {
-      "id": "T330",
-      "title": "Composite additive awakening light after the solid bodies",
-      "dep": [],
-      "status": "doing"
     }
   ],
   "attempts": [
@@ -558,6 +552,8 @@
       "submittedBase": "eeb4b331e90f1ad19d5c524ccda0de985f6aa993",
       "submissionId": "1ab0db67-3932-42c1-a828-5dd9e2f7ac50",
       "submittedAt": "2026-12-12T07:48:44.415Z",
+      "integratedCommit": "5c76636199d348715281523d69ac6c907327e4da",
+      "integratedAt": "2026-12-12T07:49:22.958Z",
       "risk": null,
       "review": {
         "id": "edd8ee5a-5770-493e-9f76-46badf3c4a8a",
@@ -591,6 +587,13 @@
           "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
           "startedAt": "2026-12-12T07:47:30.151Z",
           "finishedAt": "2026-12-12T07:48:44.224Z"
+        }
+      ],
+      "integrationVerification": [
+        {
+          "command": "pnpm typecheck:3d-renderer",
+          "startedAt": "2026-12-12T07:49:19.437Z",
+          "finishedAt": "2026-12-12T07:49:22.495Z"
         }
       ]
     },
@@ -688,10 +691,65 @@
       "contributors": [
         "codex-lit1"
       ],
-      "status": "doing",
+      "status": "integrated",
       "reason": null,
       "createdAt": "2026-12-12T07:45:25.707Z",
-      "startCommit": "eeb4b331e90f1ad19d5c524ccda0de985f6aa993"
+      "startCommit": "eeb4b331e90f1ad19d5c524ccda0de985f6aa993",
+      "verifiedCommit": "2a3398f17589c56026dabaa0c8d08de936e122b1",
+      "submittedBase": "5c76636199d348715281523d69ac6c907327e4da",
+      "submissionId": "725be8af-e293-4e20-8a59-cbb8734dc293",
+      "submittedAt": "2026-12-12T07:52:22.661Z",
+      "risk": null,
+      "review": {
+        "id": "0a92d2ae-028e-42b9-b9ef-504bf3c35e01",
+        "owner": "codex-rvw1",
+        "status": "approved",
+        "verdict": "approved",
+        "summary": "T330 corrects queue membership only for the wrapped awakening primitive. The reviewed candidate blob matches the measured fixture. Both backends cover near and far light and off-body placement with unchanged draws. The live seven-dimension review records its limits. Recheck relative order alongside solids in T322.",
+        "findings": [],
+        "commit": "2a3398f17589c56026dabaa0c8d08de936e122b1",
+        "baseCommit": "5c76636199d348715281523d69ac6c907327e4da",
+        "submissionId": "725be8af-e293-4e20-8a59-cbb8734dc293",
+        "createdAt": "2026-12-12T07:52:22.757Z",
+        "finishedAt": "2026-12-12T07:52:42.571Z"
+      },
+      "steps": [
+        {
+          "taskId": "T330",
+          "commit": "2a3398f17589c56026dabaa0c8d08de936e122b1",
+          "at": "2026-12-12T07:52:22.647Z",
+          "verification": [
+            {
+              "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+              "startedAt": "2026-12-12T07:51:09.333Z",
+              "finishedAt": "2026-12-12T07:52:22.461Z"
+            }
+          ]
+        }
+      ],
+      "verification": [
+        {
+          "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+          "startedAt": "2026-12-12T07:51:09.333Z",
+          "finishedAt": "2026-12-12T07:52:22.461Z"
+        }
+      ]
+    },
+    {
+      "id": "b2ef04ff-da99-445e-9bee-b6e52258f619",
+      "group": "deepgl",
+      "taskId": "T326",
+      "tasks": [
+        "T326"
+      ],
+      "lane": null,
+      "owner": "codex-sky1",
+      "contributors": [
+        "codex-sky1"
+      ],
+      "status": "doing",
+      "createdAt": "2026-12-12T07:49:25.236Z",
+      "startCommit": "5c76636199d348715281523d69ac6c907327e4da"
     }
   ],
   "history": [
@@ -2566,6 +2624,192 @@
       "group": "deepgl",
       "attemptId": "25ddeaf0-515a-424e-9715-2a150cc23607",
       "taskId": "T325",
+      "previousStatus": "approved",
+      "status": "integrating",
+      "changes": {
+        "status": "integrating"
+      }
+    },
+    {
+      "sequence": 489,
+      "at": "2026-12-12T07:49:22.630Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "25ddeaf0-515a-424e-9715-2a150cc23607",
+      "taskId": "T325",
+      "previousStatus": "integrating",
+      "status": "integrating",
+      "changes": {
+        "integrationVerification": [
+          {
+            "command": "pnpm typecheck:3d-renderer",
+            "startedAt": "2026-12-12T07:49:19.437Z",
+            "finishedAt": "2026-12-12T07:49:22.495Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 490,
+      "at": "2026-12-12T07:49:22.958Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "25ddeaf0-515a-424e-9715-2a150cc23607",
+      "taskId": "T325",
+      "previousStatus": "integrating",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "integratedCommit": "5c76636199d348715281523d69ac6c907327e4da",
+        "integratedAt": "2026-12-12T07:49:22.958Z"
+      }
+    },
+    {
+      "sequence": 491,
+      "at": "2026-12-12T07:49:25.236Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "b2ef04ff-da99-445e-9bee-b6e52258f619",
+      "taskId": "T326",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "b2ef04ff-da99-445e-9bee-b6e52258f619",
+        "group": "deepgl",
+        "taskId": "T326",
+        "tasks": [
+          "T326"
+        ],
+        "lane": null,
+        "owner": "codex-sky1",
+        "contributors": [
+          "codex-sky1"
+        ],
+        "status": "preparing",
+        "createdAt": "2026-12-12T07:49:25.236Z",
+        "startCommit": "5c76636199d348715281523d69ac6c907327e4da"
+      }
+    },
+    {
+      "sequence": 492,
+      "at": "2026-12-12T07:49:33.911Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "b2ef04ff-da99-445e-9bee-b6e52258f619",
+      "taskId": "T326",
+      "previousStatus": "preparing",
+      "status": "doing",
+      "changes": {
+        "status": "doing"
+      }
+    },
+    {
+      "sequence": 493,
+      "at": "2026-12-12T07:51:09.174Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "b9169f53-e614-42fb-9410-8877a94b7bd5",
+      "taskId": "T330",
+      "previousStatus": "doing",
+      "status": "verifying",
+      "changes": {
+        "status": "verifying"
+      }
+    },
+    {
+      "sequence": 494,
+      "at": "2026-12-12T07:52:22.661Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "b9169f53-e614-42fb-9410-8877a94b7bd5",
+      "taskId": "T330",
+      "previousStatus": "verifying",
+      "status": "ready",
+      "changes": {
+        "status": "ready",
+        "verifiedCommit": "2a3398f17589c56026dabaa0c8d08de936e122b1",
+        "submittedBase": "5c76636199d348715281523d69ac6c907327e4da",
+        "submissionId": "725be8af-e293-4e20-8a59-cbb8734dc293",
+        "submittedAt": "2026-12-12T07:52:22.661Z",
+        "risk": null,
+        "steps": [
+          {
+            "taskId": "T330",
+            "commit": "2a3398f17589c56026dabaa0c8d08de936e122b1",
+            "at": "2026-12-12T07:52:22.647Z",
+            "verification": [
+              {
+                "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+                "startedAt": "2026-12-12T07:51:09.333Z",
+                "finishedAt": "2026-12-12T07:52:22.461Z"
+              }
+            ]
+          }
+        ],
+        "verification": [
+          {
+            "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+            "startedAt": "2026-12-12T07:51:09.333Z",
+            "finishedAt": "2026-12-12T07:52:22.461Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 495,
+      "at": "2026-12-12T07:52:22.757Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "b9169f53-e614-42fb-9410-8877a94b7bd5",
+      "taskId": "T330",
+      "previousStatus": "ready",
+      "status": "reviewing",
+      "changes": {
+        "status": "reviewing",
+        "review": {
+          "id": "0a92d2ae-028e-42b9-b9ef-504bf3c35e01",
+          "owner": "codex-rvw1",
+          "status": "reviewing",
+          "commit": "2a3398f17589c56026dabaa0c8d08de936e122b1",
+          "baseCommit": "5c76636199d348715281523d69ac6c907327e4da",
+          "submissionId": "725be8af-e293-4e20-8a59-cbb8734dc293",
+          "createdAt": "2026-12-12T07:52:22.757Z"
+        }
+      }
+    },
+    {
+      "sequence": 496,
+      "at": "2026-12-12T07:52:42.571Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "b9169f53-e614-42fb-9410-8877a94b7bd5",
+      "taskId": "T330",
+      "previousStatus": "reviewing",
+      "status": "approved",
+      "changes": {
+        "status": "approved",
+        "review": {
+          "id": "0a92d2ae-028e-42b9-b9ef-504bf3c35e01",
+          "owner": "codex-rvw1",
+          "status": "approved",
+          "verdict": "approved",
+          "summary": "T330 corrects queue membership only for the wrapped awakening primitive. The reviewed candidate blob matches the measured fixture. Both backends cover near and far light and off-body placement with unchanged draws. The live seven-dimension review records its limits. Recheck relative order alongside solids in T322.",
+          "findings": [],
+          "commit": "2a3398f17589c56026dabaa0c8d08de936e122b1",
+          "baseCommit": "5c76636199d348715281523d69ac6c907327e4da",
+          "submissionId": "725be8af-e293-4e20-8a59-cbb8734dc293",
+          "createdAt": "2026-12-12T07:52:22.757Z",
+          "finishedAt": "2026-12-12T07:52:42.571Z"
+        }
+      }
+    },
+    {
+      "sequence": 497,
+      "at": "2026-12-12T07:52:48.860Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "b9169f53-e614-42fb-9410-8877a94b7bd5",
+      "taskId": "T330",
       "previousStatus": "approved",
       "status": "integrating",
       "changes": {
