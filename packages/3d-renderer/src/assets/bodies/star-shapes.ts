@@ -45,6 +45,7 @@ import { seededTurn } from '../../shader-art/motion.ts'
 import { fbm01, ridged, worley } from '../../shader-art/noise.ts'
 import { cellEdge, contourSteps, isoLine } from '../../shader-art/pattern.ts'
 import { asFloatNode, asVec3Node, attributeFloatNode, attributeVec3Node } from '../../tsl.ts'
+import { createSolidStarMaterial } from './solid-star.ts'
 import {
   STAR_INSTANCE_BRIGHTNESS,
   STAR_EMISSIVE_GAIN,
@@ -265,7 +266,7 @@ function cutFace(sides: 3 | 5, seed: InstanceInputs['seed'], animate: boolean, l
 function buildFacetBody(animate: boolean): THREE.Mesh {
   const { seed, tint, brightness, scale } = instanceInputs()
   const life = starLife(brightness)
-  const material = new THREE.MeshBasicNodeMaterial()
+  const material = createSolidStarMaterial()
   material.positionNode = turnedInto(seed, scale, animate, life)
   const { point, radius, light, polish, edgeLight, edgePolish } = cutFace(3, seed, animate, life)
   const cut = radius.add(point.x.mul(0.14)).sub(point.y.mul(0.09))
@@ -300,7 +301,7 @@ function buildFacetBody(animate: boolean): THREE.Mesh {
 function buildPrismBody(animate: boolean): THREE.Mesh {
   const { seed, tint, brightness, scale } = instanceInputs()
   const life = starLife(brightness)
-  const material = new THREE.MeshBasicNodeMaterial()
+  const material = createSolidStarMaterial()
   material.positionNode = turnedInto(seed, scale, animate, life)
   const { point, radius, light, polish } = cutFace(5, seed, animate, life)
   const along = point.x.mul(0.88).add(point.y.mul(0.48))
@@ -329,7 +330,7 @@ function buildPrismBody(animate: boolean): THREE.Mesh {
 function buildGeodeBody(animate: boolean): THREE.Mesh {
   const { seed, tint, brightness, scale } = instanceInputs()
   const life = starLife(brightness)
-  const material = new THREE.MeshBasicNodeMaterial()
+  const material = createSolidStarMaterial()
   const phase = flowPhase(animate, 0.64, life)
   const drift = surfaceDrift(seed, animate, 0.24, life)
   const field = domainWarp(positionGeometry.mul(float(2.2)).add(seedOffset(seed)).add(drift), {
@@ -460,7 +461,7 @@ function buildEightPointSpireGeometry(): THREE.BufferGeometry {
 function buildSpireBody(animate: boolean): THREE.Mesh {
   const { seed, tint, brightness, scale } = instanceInputs()
   const life = starLife(brightness)
-  const material = new THREE.MeshBasicNodeMaterial()
+  const material = createSolidStarMaterial()
   material.positionNode = turnedInto(seed, scale, animate, life)
   const shade = keyShade(
     seededTurn(normalGeometry, seed, animate, asFloatNode(life).mul(RIGID_TURN_SPEED)),
@@ -484,7 +485,7 @@ function buildSpireBody(animate: boolean): THREE.Mesh {
 function buildUrchinBody(animate: boolean): THREE.Mesh {
   const { seed, tint, brightness, scale } = instanceInputs()
   const life = starLife(brightness)
-  const material = new THREE.MeshBasicNodeMaterial()
+  const material = createSolidStarMaterial()
   const field = positionGeometry.mul(float(3.6)).add(seedOffset(seed))
   const { f1 } = worley(field, 1)
   const phase = flowPhase(animate, 0.92, life)
@@ -529,7 +530,7 @@ function buildUrchinBody(animate: boolean): THREE.Mesh {
 function buildPlasmaBody(animate: boolean): THREE.Mesh {
   const { seed, tint, brightness, scale } = instanceInputs()
   const life = starLife(brightness)
-  const material = new THREE.MeshBasicNodeMaterial()
+  const material = createSolidStarMaterial()
   const phase = flowPhase(animate, 0.32, life)
   const drift = vec3(
     sin(phase.mul(float(0.7)).add(seed.mul(TAU))).mul(float(0.28)),
@@ -564,7 +565,7 @@ function buildPlasmaBody(animate: boolean): THREE.Mesh {
 function buildContourBody(animate: boolean): THREE.Mesh {
   const { seed, tint, brightness, scale } = instanceInputs()
   const life = starLife(brightness)
-  const material = new THREE.MeshBasicNodeMaterial()
+  const material = createSolidStarMaterial()
   const phase = flowPhase(animate, 0.3, life)
   const field = positionGeometry
     .mul(float(0.85))

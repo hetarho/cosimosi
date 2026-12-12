@@ -12,6 +12,7 @@ import * as THREE from 'three/webgpu'
 
 import type { VisualBodySource } from '../../asset-source.ts'
 import { uniformColorNode } from '../../tsl.ts'
+import { createSolidStarMaterial } from './solid-star.ts'
 import { viewFacing } from './view-facing.ts'
 
 // Dim, cool dust color — content (a fixed look), not config tuning; kept off values.yaml the
@@ -30,7 +31,7 @@ const RIM_GAIN = 1.3
 export function createCellStarBodySource(): VisualBodySource {
   return {
     resolve(): THREE.Mesh {
-      const material = new THREE.MeshBasicNodeMaterial()
+      const material = createSolidStarMaterial()
       const rim = viewFacing().oneMinus().pow(float(RIM_SHARPNESS))
       material.colorNode = uniformColorNode(CELL_STAR_COLOR).mul(
         mix(float(CORE_DIM), float(RIM_GAIN), rim),
