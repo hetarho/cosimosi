@@ -161,6 +161,7 @@
 | T335 | work | gusta-session-self-improve-deepgl-afaf1e42 | cde9e9b61eb9 | 2026-12-12T09:38Z |
 
 ## log
+- 261212 T329 bf1346fb and T335 approved 08e58c16. T336 → starlight 8fed4113, T331 → cosmic a97334f9. T334 2e28e4fb, /tmp/deepgl-evidence-261212/compare.html includes measured pan graph.
 - 261212 T335 integrated
 - 261212 T329 integrated
 - 261212 gusta-create-task review/deepgl-demo-261212 F3 resumed. Observed trusted release after 9 and 34 px drags, /tmp/deepgl-drag/test.json, d64f69d7.
@@ -180,4 +181,3 @@
 - 261212 T318 integrated
 - 261212 T324 todo scoped to behavioral regression and audit F3 on 0fce9d10. T328 → cosmic 6c61a2d6. T318 review at 8dd1f45c.
 - 261212 gusta-create-task T324 todo update start, first attempt released after exactness failure. Retain the math and complete one-stop behavioral coverage.
-- 261212 T324 first experiment rejected. No submission or product code. /tmp/deepgl-T324 at 18929f4f, WebGL2 108/108 exact, WebGPU 97/108 exact. Keep sky math and preserve original threshold.
