@@ -1,7 +1,9 @@
-import { useCallback, useEffect, useMemo, useRef } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import { VALUES } from '@cosimosi/config'
 import {
+  ADAPTIVE_DPR_FLOOR,
+  AdaptiveDprLayer,
   BandFog,
   CameraControls,
   FrameTick,
@@ -91,6 +93,11 @@ function DemoCanvasHost({
 }) {
   const { skin } = useSkin()
   const reducedMotion = useReducedMotion()
+  // The canvas reapplies this range on host renders. Keep the last sustained step through clock
+  // and taste changes while the layer collects individual frame samples outside React state.
+  const [pixelRatioCap, setPixelRatioCap] = useState<number>(VALUES.rendering.maxPixelRatio)
+  const dpr = useMemo<[number, number]>(() => [ADAPTIVE_DPR_FLOOR, pixelRatioCap], [pixelRatioCap])
+
   const focusId = recallFocusId ?? decorationFocusId
   const targetRef = useRef<[number, number, number]>([0, 0, 0])
   const getInitialTarget = useCallback(() => targetRef.current, [])
@@ -157,7 +164,7 @@ function DemoCanvasHost({
 
   return (
     <UniverseCanvas
-      dpr={[1, VALUES.rendering.maxPixelRatio]}
+      dpr={dpr}
       fov={skin.camera.fov}
       clearColor={skin.sky.night}
       cameraPosition={UNIVERSE_ARRIVAL_CAMERA_POSITION}
@@ -250,6 +257,7 @@ function DemoCanvasHost({
         <CameraControls {...UNIVERSE_CAMERA_ENVELOPE} getInitialTarget={getInitialTarget} />
       )}
       <FrameTick onFrame={pump} />
+      <AdaptiveDprLayer onPixelRatio={setPixelRatioCap} />
       <PostFX bloom={skin.bloom} />
     </UniverseCanvas>
   )
