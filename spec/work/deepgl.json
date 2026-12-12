@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "snapshotAt": "2026-12-12T09:45:14.160Z",
-  "sourceCommit": "cde9e9b61eb92453f9ad2010abb2adf914e50427",
+  "snapshotAt": "2026-12-12T09:53:04.953Z",
+  "sourceCommit": "7a861e00e72cc88f69d1835a0a789dff84f94701",
   "group": {
     "id": "deepgl",
     "branch": "gusta-session-self-improve-deepgl-afaf1e42",
@@ -46,23 +46,14 @@
   },
   "summary": {
     "total": 27,
-    "completed": 26,
-    "remaining": 1,
-    "running": 1,
+    "completed": 27,
+    "remaining": 0,
+    "running": 0,
     "review": 0,
     "blocked": 0,
     "unassigned": 0
   },
-  "tasks": [
-    {
-      "id": "T336",
-      "title": "Prevent orbit drags from opening a star on release",
-      "dep": [
-        "T322"
-      ],
-      "status": "doing"
-    }
-  ],
+  "tasks": [],
   "attempts": [
     {
       "id": "403b7b5a-c02c-4804-9a82-f38676ce398b",
@@ -1731,9 +1722,49 @@
       "contributors": [
         "codex-lit1"
       ],
-      "status": "doing",
+      "status": "integrated",
+      "reason": null,
       "createdAt": "2026-12-12T09:37:29.916Z",
-      "startCommit": "4b7ca627630cbb83ae3ef997345d5d2a8176c540"
+      "startCommit": "4b7ca627630cbb83ae3ef997345d5d2a8176c540",
+      "verifiedCommit": "b1501f271cae8a3c39e447327cc2c13b26d2269d",
+      "submittedBase": "7a861e00e72cc88f69d1835a0a789dff84f94701",
+      "submissionId": "0f9ce19c-b073-45a3-b71d-145cd23f4cd7",
+      "submittedAt": "2026-12-12T09:51:21.151Z",
+      "risk": null,
+      "review": {
+        "id": "8883c376-f673-4c8a-8b24-eb6f74fe9cad",
+        "owner": "codex-rvw1",
+        "status": "approved",
+        "verdict": "approved",
+        "summary": "T336 approved. Reviewed DOM press lifetime, CSS threshold, maximum excursion and callback order, including capture loss, teardown, overlapping hits, cancellation, pinch and the following intentional press. The measured and checked trees match the submitted implementation. The original fixture hashes match. All 46 unwanted picks in 132 paired controls are corrected, with unchanged raycast counts and no retained listeners in the extra controls. No P1/P2.",
+        "findings": [],
+        "commit": "b1501f271cae8a3c39e447327cc2c13b26d2269d",
+        "baseCommit": "7a861e00e72cc88f69d1835a0a789dff84f94701",
+        "submissionId": "0f9ce19c-b073-45a3-b71d-145cd23f4cd7",
+        "createdAt": "2026-12-12T09:51:22.707Z",
+        "finishedAt": "2026-12-12T09:51:45.496Z"
+      },
+      "steps": [
+        {
+          "taskId": "T336",
+          "commit": "b1501f271cae8a3c39e447327cc2c13b26d2269d",
+          "at": "2026-12-12T09:51:21.133Z",
+          "verification": [
+            {
+              "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+              "startedAt": "2026-12-12T09:50:08.427Z",
+              "finishedAt": "2026-12-12T09:51:20.959Z"
+            }
+          ]
+        }
+      ],
+      "verification": [
+        {
+          "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+          "startedAt": "2026-12-12T09:50:08.427Z",
+          "finishedAt": "2026-12-12T09:51:20.959Z"
+        }
+      ]
     },
     {
       "id": "a97334f9-a9b4-47a4-bdef-1a61c0a6632f",
@@ -1755,6 +1786,8 @@
       "submittedBase": "cde9e9b61eb92453f9ad2010abb2adf914e50427",
       "submissionId": "67e22c06-a125-44bd-9aab-977d2b346ebf",
       "submittedAt": "2026-12-12T09:44:47.941Z",
+      "integratedCommit": "be7d1288f24f1bb9e8d6c804fbc51ca8a7639e85",
+      "integratedAt": "2026-12-12T09:45:26.032Z",
       "risk": null,
       "review": {
         "id": "787f78f9-6d00-49ef-b798-5dc7d949d8d6",
@@ -1788,6 +1821,13 @@
           "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
           "startedAt": "2026-12-12T09:43:38.774Z",
           "finishedAt": "2026-12-12T09:44:47.693Z"
+        }
+      ],
+      "integrationVerification": [
+        {
+          "command": "pnpm typecheck:3d-renderer",
+          "startedAt": "2026-12-12T09:45:22.115Z",
+          "finishedAt": "2026-12-12T09:45:25.525Z"
         }
       ]
     }
@@ -7434,6 +7474,154 @@
       "group": "deepgl",
       "attemptId": "a97334f9-a9b4-47a4-bdef-1a61c0a6632f",
       "taskId": "T331",
+      "previousStatus": "approved",
+      "status": "integrating",
+      "changes": {
+        "status": "integrating"
+      }
+    },
+    {
+      "sequence": 671,
+      "at": "2026-12-12T09:45:25.655Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "a97334f9-a9b4-47a4-bdef-1a61c0a6632f",
+      "taskId": "T331",
+      "previousStatus": "integrating",
+      "status": "integrating",
+      "changes": {
+        "integrationVerification": [
+          {
+            "command": "pnpm typecheck:3d-renderer",
+            "startedAt": "2026-12-12T09:45:22.115Z",
+            "finishedAt": "2026-12-12T09:45:25.525Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 672,
+      "at": "2026-12-12T09:45:26.032Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "a97334f9-a9b4-47a4-bdef-1a61c0a6632f",
+      "taskId": "T331",
+      "previousStatus": "integrating",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "integratedCommit": "be7d1288f24f1bb9e8d6c804fbc51ca8a7639e85",
+        "integratedAt": "2026-12-12T09:45:26.032Z"
+      }
+    },
+    {
+      "sequence": 673,
+      "at": "2026-12-12T09:50:08.264Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "8fed4113-8475-4a2e-b89b-f7bec90a18ec",
+      "taskId": "T336",
+      "previousStatus": "doing",
+      "status": "verifying",
+      "changes": {
+        "status": "verifying"
+      }
+    },
+    {
+      "sequence": 674,
+      "at": "2026-12-12T09:51:21.151Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "8fed4113-8475-4a2e-b89b-f7bec90a18ec",
+      "taskId": "T336",
+      "previousStatus": "verifying",
+      "status": "ready",
+      "changes": {
+        "status": "ready",
+        "reason": null,
+        "verifiedCommit": "b1501f271cae8a3c39e447327cc2c13b26d2269d",
+        "submittedBase": "7a861e00e72cc88f69d1835a0a789dff84f94701",
+        "submissionId": "0f9ce19c-b073-45a3-b71d-145cd23f4cd7",
+        "submittedAt": "2026-12-12T09:51:21.151Z",
+        "risk": null,
+        "steps": [
+          {
+            "taskId": "T336",
+            "commit": "b1501f271cae8a3c39e447327cc2c13b26d2269d",
+            "at": "2026-12-12T09:51:21.133Z",
+            "verification": [
+              {
+                "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+                "startedAt": "2026-12-12T09:50:08.427Z",
+                "finishedAt": "2026-12-12T09:51:20.959Z"
+              }
+            ]
+          }
+        ],
+        "verification": [
+          {
+            "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+            "startedAt": "2026-12-12T09:50:08.427Z",
+            "finishedAt": "2026-12-12T09:51:20.959Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 675,
+      "at": "2026-12-12T09:51:22.707Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "8fed4113-8475-4a2e-b89b-f7bec90a18ec",
+      "taskId": "T336",
+      "previousStatus": "ready",
+      "status": "reviewing",
+      "changes": {
+        "status": "reviewing",
+        "review": {
+          "id": "8883c376-f673-4c8a-8b24-eb6f74fe9cad",
+          "owner": "codex-rvw1",
+          "status": "reviewing",
+          "commit": "b1501f271cae8a3c39e447327cc2c13b26d2269d",
+          "baseCommit": "7a861e00e72cc88f69d1835a0a789dff84f94701",
+          "submissionId": "0f9ce19c-b073-45a3-b71d-145cd23f4cd7",
+          "createdAt": "2026-12-12T09:51:22.707Z"
+        }
+      }
+    },
+    {
+      "sequence": 676,
+      "at": "2026-12-12T09:51:45.496Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "8fed4113-8475-4a2e-b89b-f7bec90a18ec",
+      "taskId": "T336",
+      "previousStatus": "reviewing",
+      "status": "approved",
+      "changes": {
+        "status": "approved",
+        "review": {
+          "id": "8883c376-f673-4c8a-8b24-eb6f74fe9cad",
+          "owner": "codex-rvw1",
+          "status": "approved",
+          "verdict": "approved",
+          "summary": "T336 approved. Reviewed DOM press lifetime, CSS threshold, maximum excursion and callback order, including capture loss, teardown, overlapping hits, cancellation, pinch and the following intentional press. The measured and checked trees match the submitted implementation. The original fixture hashes match. All 46 unwanted picks in 132 paired controls are corrected, with unchanged raycast counts and no retained listeners in the extra controls. No P1/P2.",
+          "findings": [],
+          "commit": "b1501f271cae8a3c39e447327cc2c13b26d2269d",
+          "baseCommit": "7a861e00e72cc88f69d1835a0a789dff84f94701",
+          "submissionId": "0f9ce19c-b073-45a3-b71d-145cd23f4cd7",
+          "createdAt": "2026-12-12T09:51:22.707Z",
+          "finishedAt": "2026-12-12T09:51:45.496Z"
+        }
+      }
+    },
+    {
+      "sequence": 677,
+      "at": "2026-12-12T09:53:03.912Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "8fed4113-8475-4a2e-b89b-f7bec90a18ec",
+      "taskId": "T336",
       "previousStatus": "approved",
       "status": "integrating",
       "changes": {

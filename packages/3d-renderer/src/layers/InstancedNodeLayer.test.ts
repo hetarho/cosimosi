@@ -1,5 +1,13 @@
 import * as React from 'react'
-import { act, createRoot, extend, type RootState, type RootStore } from '@react-three/fiber'
+import {
+  act,
+  applyProps,
+  createRoot,
+  events,
+  extend,
+  type RootState,
+  type RootStore,
+} from '@react-three/fiber'
 import * as THREE from 'three/webgpu'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -125,14 +133,16 @@ interface MapperCase {
   repeats?: number
 }
 
-async function createMapperHarness(fixture: MapperCase) {
-  const canvas = {
+async function createMapperHarness(
+  fixture: MapperCase,
+  picks?: Pick<InstancedNodeLayerProps, 'onNodeClick' | 'onNodeDoubleClick' | 'onNodeHover'>,
+) {
+  const canvas = Object.assign(new EventTarget(), {
     width: 800,
     height: 600,
     style: {},
-    addEventListener() {},
-    removeEventListener() {},
-  } as unknown as HTMLCanvasElement
+    ownerDocument: {},
+  }) as unknown as HTMLCanvasElement
   // React/R3F and the Three resources are real; only the backend requiring a GPU is stubbed.
   const renderer = {
     render: vi.fn(),
@@ -177,6 +187,7 @@ async function createMapperHarness(fixture: MapperCase) {
   }
   const scales = new Float32Array([1, 1])
   const props: InstancedNodeLayerProps = {
+    ...picks,
     source,
     bodyId: 'mapper-test',
     kind: 'primitive',
@@ -197,6 +208,7 @@ async function createMapperHarness(fixture: MapperCase) {
   try {
     root = createRoot(canvas)
     await root.configure({
+      events: picks ? events : undefined,
       gl: renderer as unknown as RootState['gl'],
       camera,
       frameloop: 'never',
@@ -239,6 +251,7 @@ async function createMapperHarness(fixture: MapperCase) {
     }
   }
   return {
+    canvas,
     source,
     scales,
     geometryDisposed,
@@ -296,6 +309,108 @@ async function createMapperHarness(fixture: MapperCase) {
     },
   }
 }
+
+describe('instance picks through the R3F event manager', () => {
+  beforeEach(() => vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true))
+  afterEach(() => vi.unstubAllGlobals())
+
+  async function mount(hover?: (index: number | null) => void) {
+    const focus = vi.fn()
+    const fly = vi.fn()
+    const layer = await createMapperHarness(
+      { name: 'picking', initial: 'A', next: 'same' },
+      { onNodeClick: focus, onNodeDoubleClick: fly, onNodeHover: hover },
+    )
+    const { mesh } = await layer.frame()
+    // Two instances along one ray. R3F still owns sorting, hit bubbling and click dispatch.
+    const indices = [1, 0]
+    const raycast = vi.spyOn(mesh, 'raycast').mockImplementation((_, hits) => {
+      for (const [distance, instanceId] of indices.entries()) {
+        hits.push({ distance, instanceId, object: mesh, point: new THREE.Vector3() })
+      }
+    })
+    function send(type: string, x = 0) {
+      layer.canvas.dispatchEvent(
+        Object.assign(new Event(type), { offsetX: x, offsetY: 0, pointerId: 1, detail: 1 }),
+      )
+    }
+    return { layer, indices, raycast, focus, fly, send }
+  }
+
+  it('uses the front hit once and ignores a drag back to either hit without move raycasts', async () => {
+    const { layer, indices, raycast, focus, fly, send } = await mount()
+    try {
+      send('pointermove')
+      expect(raycast).not.toHaveBeenCalled()
+      send('pointerdown')
+      send('pointerup', 2)
+      send('click', 2)
+      expect(focus.mock.calls).toEqual([[1]])
+      send('pointerdown')
+      raycast.mockClear()
+      send('pointermove', 30)
+      send('pointermove', 0)
+      expect(raycast).not.toHaveBeenCalled()
+      indices.reverse()
+      send('pointerup')
+      send('click')
+      send('dblclick')
+      expect(focus.mock.calls).toEqual([[1]])
+      expect(fly).not.toHaveBeenCalled()
+      send('pointerdown')
+      send('pointerup')
+      send('click')
+      expect(focus.mock.calls).toEqual([[1], [0]])
+      expect((await layer.frame()).writes).toBe(0)
+    } finally {
+      await layer.dispose()
+    }
+  })
+
+  it('preserves hover and detaches a pending observation when the layer unmounts', async () => {
+    const hover = vi.fn()
+    const { layer, indices, send } = await mount(hover)
+    const added = vi.spyOn(layer.canvas, 'addEventListener')
+    const removed = vi.spyOn(layer.canvas, 'removeEventListener')
+    try {
+      send('pointermove')
+      send('pointerdown')
+      indices.length = 0
+      send('pointermove', 1)
+      expect(hover.mock.calls).toEqual([[1], [null]])
+      expect(added.mock.calls.filter(([type]) => type === 'pointermove')).toHaveLength(1)
+    } finally {
+      await layer.dispose()
+    }
+    for (const call of added.mock.calls) expect(removed.mock.calls).toContainEqual(call)
+  })
+
+  it('lets a nested press bubble but stops clicks at the mesh, including invalid indices', async () => {
+    const { layer, indices, focus, fly, send } = await mount()
+    const press = vi.fn()
+    const activate = vi.fn()
+    try {
+      applyProps(layer.snapshot().mesh.parent!, {
+        onPointerDown: press,
+        onClick: activate,
+        onDoubleClick: activate,
+      })
+      for (const [step, index] of [1, 1, 2].entries()) {
+        indices.splice(0, indices.length, index)
+        send('pointerdown')
+        send('pointerup')
+        send('click')
+        if (step > 0) send('dblclick')
+      }
+      expect(press).toHaveBeenCalledTimes(3)
+      expect(focus.mock.calls).toEqual([[1], [1]])
+      expect(fly.mock.calls).toEqual([[1]])
+      expect(activate).not.toHaveBeenCalled()
+    } finally {
+      await layer.dispose()
+    }
+  })
+})
 
 describe('committed instance mapper changes', () => {
   beforeEach(() => vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true))

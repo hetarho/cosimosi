@@ -17,6 +17,7 @@ import {
   resetInstanceFrame,
   stepInstanceFrame,
 } from './instance-frame-gate.ts'
+import { createNodePickGesture } from './node-pick-gesture.ts'
 
 export { COORDINATE_STRIDE, type InstancePositionMapper } from './instance-compose.ts'
 
@@ -173,6 +174,9 @@ export function InstancedNodeLayer({
   // InstancedMesh needs a fixed instance capacity at construction; size it to the active
   // count (min 1) and recreate via `key` when the count changes — graphs refetch rarely.
   const instanceCount = Math.max(1, count)
+  const selectable = Boolean(onNodeClick || onNodeDoubleClick)
+  const gesture = useMemo(() => (selectable ? createNodePickGesture() : null), [selectable])
+  useLayoutEffect(() => gesture?.cancel, [gesture, body, instanceCount])
 
   // A STABLE ref callback, not an inline arrow: React re-attaches an inline function ref on every
   // render (old ref with null, new ref with the instance), which would drop both caches below —
@@ -334,12 +338,13 @@ export function InstancedNodeLayer({
       args={[body.geometry, body.material, instanceCount]}
       renderOrder={solidStarRenderOrder(body.material)}
       frustumCulled={false}
+      onPointerDown={gesture?.onPointerDown}
       onClick={
         onNodeClick
           ? (event: ThreeEvent<MouseEvent>) => {
               event.stopPropagation()
               const index = pick(event.instanceId)
-              if (index !== null) onNodeClick(index)
+              if (index !== null && gesture?.allows(event)) onNodeClick(index)
             }
           : undefined
       }
@@ -348,7 +353,7 @@ export function InstancedNodeLayer({
           ? (event: ThreeEvent<MouseEvent>) => {
               event.stopPropagation()
               const index = pick(event.instanceId)
-              if (index !== null) onNodeDoubleClick(index)
+              if (index !== null && gesture?.allows(event)) onNodeDoubleClick(index)
             }
           : undefined
       }
