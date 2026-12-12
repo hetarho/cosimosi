@@ -127,6 +127,7 @@
 - 261212 decided review/deepgl-cost-261212: Invisible gas rim → authorize isolated measurement with exact pixels only (alt: change shader immediately | drop based on geometry alone)
 - 261212 decided review/deepgl-cost-261212: Gas rim, 72 exact RGBA16F pairs but WebGL2 only 1/12 above spread → reject conditional shader change (alt: shader branch | alter precision)
 - 261212 decided review/deepgl-sampling-261212: Eight missing steps out of 17 → limit antialiasing to subpixel filament coverage while preserving linear energy and bandwidth (alt: raise minimum physical width | accept intermittent disappearance)
+- 261212 parked VIS-46: UI-10 asks to stop camera travel with reduced motion, VIS-46 requires a pinned return that never snaps. Clarify the camera exception before changing glide or orientation. Recommend instant target framing under reduced motion with the stored elevation unchanged.
 
 ## unlanded
 | id | tag | branch | commit | at |
