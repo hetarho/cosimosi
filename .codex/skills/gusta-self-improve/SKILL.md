@@ -9,14 +9,14 @@ description: >-
 **역할: 실행한 세션이 오케스트레이터.** 탐색 세션의 근거 있는 제안을 범위·비용·위험으로 승인하고, 구현·독립 리뷰를 배정해 전용 세션 브랜치에 모아 공동 통합에 제출한다. PR은 만들지 않는다. 워커의 코드를 대신 쓰거나 자기 구현을 승인하지 않는다.
 
 ## 공통 규칙 (모든 spec 스킬)
-1. 먼저 `vibe status --json`(실행기 안에서는 brief)으로 필요한 요약만 본다. spec/이 없으면 /gusta-plan을 안내하고 멈춘다. `settings.unset`이 있으면 gusta-init으로 정한다(맡김에서는 묻지 않고 미정인 채 진행한다).
+1. 먼저 `vibe status --json`(실행기 안에서는 brief)으로 필요한 요약만 본다. spec/이 없으면 /gusta-sketch를 안내하고 멈춘다. `settings.unset`이 있으면 gusta-init으로 정한다(맡김에서는 묻지 않고 미정인 채 진행한다).
 2. **문서 먼저**: 쓰기·구현 전에 문서 상태는 STATE에, 세션 기록은 `vibe beat|claim|inbox|log`로만 남긴다(SESSIONS.md를 직접 고치지 않는다). 구현은 land·deploy·plan 브랜치가 아닌 하위 브랜치의 배정된 작업 공간에서 한다. `vibe status`에 `design`이 있으면 커밋·push 전에 디자인이 끝났는지 묻고, 끝났으면 gusta-design-mode 마감부터 한다.
 3. 산출 문서는 FORMAT 표기만 쓴다 — `vibe format --section <절>`로 필요한 절만 본다.
 4. 질문·보고는 cfg.lang·cfg.level대로, 산출 문서 언어는 FORMAT 언어 규칙대로. 선택지형 질문 도구가 있으면 쓴다. 맡김(gusta-start·loop 단위)에서는 묻지 않는다 — 추천안으로 진행해 `vibe inbox add`로 남기고, 되돌리기 어렵거나 프로젝트 밖에 영향을 주는 일과 권한 창이 뜰 만한 명령은 주차한다. 사용자가 직접 부른 스킬은 묻는다.
 5. **읽기**: `vibe brief <ID> --summary`로 범위를 찾고 필요한 블록만 원문째 읽는다 — 출력의 complete·`next`가 덜 읽은 곳을 알려 준다. STATE·FORMAT·ARCH·큰 코드·tasks/done/을 통째로 읽지 않는다. 긴 출력은 요약·tail만 보고 전체는 파일로 남긴다.
 
 ## 1. 호출과 실행 준비
-SETTINGS `usage-measurement`가 true인 시작 대화는 [사용량 절차](../gusta-start/references/usage.md)로 작업 전 기준선을 시작한다. 최상위 대화는 마감(할 일 없음·실패·주차 포함)에 Markdown 파일을 저장하고 최종 **채팅**에 summary·reportFile 링크를 전달한다(JSON artifact만으로 끝내지 않음, false면 실행하지 않음).
+SETTINGS `usage-measurement`가 true인 시작 대화는 [사용량 절차](../gusta-start/references/usage.md)로 작업 전 기준선을 시작한다. 최상위 대화는 마감(할 일 없음·실패·주차 포함)에 Markdown 파일을 저장하고 최종 **채팅**에 summary·reportFile 링크를 전달한다(JSON artifact만으로 끝내지 않음).
 
 호출은 이번 범위의 동작 보존 개선을 채택해 로컬에 통합하라는 위임이다 — 후보마다 사람에게 묻지 않는다. 지속 정책이 있으면 범위·예산을 이어받고, 없으면 이번 범위·예산·권한을 review notes와 보고서에 기록한다. 호출만으로 상시 스케줄·큰 변화·원격 발행 권한이 생기지 않는다. 예산(시간)이 다 되면 새 채택을 멈추고 완료·남은 일·남은 일의 ETA를 한 메시지로 먼저 보고한다 — 기본은 이미 제출된 레인만 마치고, 그 이상은 사용자가 정한다.
 
