@@ -157,8 +157,10 @@
 | T324 | work | gusta-session-self-improve-deepgl-afaf1e42 | 4a8267c2bc4e | 2026-12-12T09:14Z |
 | T333 | work | gusta-session-self-improve-deepgl-afaf1e42 | b120059f32d5 | 2026-12-12T09:26Z |
 | T334 | work | gusta-session-self-improve-deepgl-afaf1e42 | 2e28e4fb735c | 2026-12-12T09:26Z |
+| T329 | work | gusta-session-self-improve-deepgl-afaf1e42 | bf1346fb3a13 | 2026-12-12T09:38Z |
 
 ## log
+- 261212 T329 integrated
 - 261212 gusta-create-task review/deepgl-demo-261212 F3 resumed. Observed trusted release after 9 and 34 px drags, /tmp/deepgl-drag/test.json, d64f69d7.
 - 261212 T334 integrated
 - 261212 T333 approved 051c4f59. T335 → cosmic 6c51765c. T329 → starlight 69b01445. Review T334 plus F3 evidence via throughput.
@@ -178,4 +180,3 @@
 - 261212 gusta-create-task T324 todo update start, first attempt released after exactness failure. Retain the math and complete one-stop behavioral coverage.
 - 261212 T324 first experiment rejected. No submission or product code. /tmp/deepgl-T324 at 18929f4f, WebGL2 108/108 exact, WebGPU 97/108 exact. Keep sky math and preserve original threshold.
 - 261212 T323 integrated
-- 261212 T317 approved 9f4f650f /root/throughput, integrated 18929f4f. T318 /root/starlight 6aff820c assigned. T324 /root/cosmic 61050935 assigned.
