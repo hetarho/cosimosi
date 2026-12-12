@@ -169,6 +169,7 @@
 | T336 | work | gusta-session-self-improve-deepgl-afaf1e42 | 56000fa5aa70 | 2026-12-12T09:53Z |
 
 ## log
+- 261212 Throughput reviewing T337 under native review owner, cosmic F1/F2 empirical phase probes. 27 integrated attempts and released hypothesis cleanup done after clean/ancestry checks. T337 repeat route evidence under /tmp/deepgl-T337.
 - 261212 gusta-create-task review/deepgl-lifetime-261212 start. Shared QuadGeometry holds one stale output renderer per empty sky. Prioritize teardown-only release of the owned intermediate colour texture.
 - 261212 T331 be7d1288 T336 56000fa5 integrated, all 27 accepted. Fixed source diagnostics, /root/throughput routes, /root/starlight F2, /root/cosmic F1. F3 rejected on first frame for both shapes.
 - 261212 T336 integrated
@@ -188,4 +189,3 @@
 - 261212 T332 integrated
 - 261212 gusta-create-task review/deepgl-sampling-261212 start. F1 raw 17-step movement verified at 2770ce3e. Preserve widths, integrated light and clean-frame uploads.
 - 261212 T319 integrated f874f7ab. T332 → starlight 3bce8621. Reject cost study F1 on inconsistent timing, /tmp/deepgl-field-cost/report.json.
-- 261212 T319 integrated
