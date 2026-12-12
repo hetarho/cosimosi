@@ -150,6 +150,7 @@
 | T319 | work | gusta-session-self-improve-deepgl-afaf1e42 | f874f7ab39f9 | 2026-12-12T08:52Z |
 
 ## log
+- 261212 gusta-create-task review/deepgl-sampling-261212 start. F1 raw 17-step movement verified at 2770ce3e. Preserve widths, integrated light and clean-frame uploads.
 - 261212 T319 integrated f874f7ab. T332 → starlight 3bce8621. Reject cost study F1 on inconsistent timing, /tmp/deepgl-field-cost/report.json.
 - 261212 T319 integrated
 - 261212 T318 integrated 2344ea8f. T319 → starlight 1ff52142. Bounded proposal for cost evidence only, /root/throughput and sky workers on ColorField.tsx:97–122, facing <= 0.32 has zero final alpha. No code approved. Verify shader and occupancy before any proposal.
@@ -169,4 +170,3 @@
 - 261212 gusta-create-task review/deepgl-falloff-261212 start
 - 261212 gusta-create-task review/deepgl-motion-pref-261212 start
 - 261212 T322 approved 39ebfcbf integrated ea855600 with T330 depth controls. T321 /root/starlight e7eba97c assigned. /root/throughput cold WebGL2 measurement underway.
-- 261212 T322 integrated
