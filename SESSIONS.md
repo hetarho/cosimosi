@@ -139,6 +139,7 @@
 - 261212 parked review/deepgl-phase-261212: Facet reverses during age sweeps and can jump on spotlight. Fix requires opt-in GPU brightness history and a cross-package factory exposed on both platforms. Review API and memory tradeoffs before adopting. Recommend a local display brightness / source brightness / phase tuple, preserving existing scalar callers.
 - 261212 decided review/deepgl-session-261212: WebGPU observer-only handles → separate browser evidence from app retention with one CDP session (alt: alter device callbacks | count every marker as a leak)
 - 261212 decided review/deepgl-session-261212: Same-canvas matrix replacement and combined visual impact → authorize bounded asset-switch diagnostics and matched real scenes (alt: infer improvement from draw counts | modify resource ownership without timing)
+- 261212 decided review/deepgl-session-261212: Twenty same-form switches retain twenty stale matrices → bound the backdrop lifetime on the existing device (alt: clear backend caches | recreate canvas)
 
 ## unlanded
 | id | tag | branch | commit | at |
