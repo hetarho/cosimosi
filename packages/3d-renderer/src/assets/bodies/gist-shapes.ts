@@ -43,6 +43,7 @@ import {
   createGistStarBodySource,
   gistRadialDistanceSquared,
 } from './gist-star-body.ts'
+import { viewFacing } from './view-facing.ts'
 
 export interface GistShape {
   /** Stable id (kebab-case), also the body id the layer requests. */
@@ -74,12 +75,6 @@ function gistInputs(): GistInputs {
   return { tint: attributeVec3Node(GIST_INSTANCE_TINT), soft: gistSoftness() }
 }
 
-/** How much of the silhouette faces the viewer: 1 at its centre, 0 at the limb. Every radial form is
- *  built on this, because on a body with no surface it is the only shape there is. */
-function facing() {
-  return normalView.z.abs().clamp(0, 1)
-}
-
 /** Ease an exponent from sharp toward soft as the gist deepens, so one number carries "more
  *  gistified" in whatever the form happens to draw with it. */
 function softened(value: GistInputs['soft'], sharp: number, hazy: number) {
@@ -107,7 +102,7 @@ function meshSource(build: () => THREE.Mesh): VisualBodySource {
 function buildBeadBody(): THREE.Mesh {
   const { tint, soft } = gistInputs()
   const material = haze(new THREE.MeshBasicNodeMaterial())
-  const falloff = facing().pow(softened(soft, 7, 2.4))
+  const falloff = viewFacing().pow(softened(soft, 7, 2.4))
   material.colorNode = tint.mul(falloff).mul(float(2.4))
   material.opacityNode = falloff.mul(float(0.9)).add(float(0.08))
   return new THREE.Mesh(sphere(), material)
@@ -133,7 +128,7 @@ function buildRingBody(): THREE.Mesh {
 function buildCoronaBody(): THREE.Mesh {
   const { tint, soft } = gistInputs()
   const material = haze(new THREE.MeshBasicNodeMaterial())
-  const rim = facing()
+  const rim = viewFacing()
     .oneMinus()
     .pow(softened(soft, 3.2, 1.2))
   material.colorNode = tint.mul(rim).mul(float(2.6))

@@ -7,11 +7,12 @@
 // so a neuron reads as a small cell holding something rather than a plastic dot. And it does not
 // move — the memory star breathes, the neuron holds still. That contrast is the design: what a
 // universe feels is alive; what it knows is stable. TSL only (one source → WGSL + GLSL, §3.3).
-import { abs, float, mix, normalView, pow } from 'three/tsl'
+import { float, mix } from 'three/tsl'
 import * as THREE from 'three/webgpu'
 
 import type { VisualBodySource } from '../../asset-source.ts'
 import { uniformColorNode } from '../../tsl.ts'
+import { viewFacing } from './view-facing.ts'
 
 // Dim, cool dust color — content (a fixed look), not config tuning; kept off values.yaml the
 // way the skin palettes are. Emotion never sets a cell-star color [I3].
@@ -30,10 +31,7 @@ export function createCellStarBodySource(): VisualBodySource {
   return {
     resolve(): THREE.Mesh {
       const material = new THREE.MeshBasicNodeMaterial()
-      // View-space grazing: the normal turns side-on at the silhouette, so this rises to 1 exactly
-      // at the outline and stays 0 across the face — a rim that holds from any camera angle without
-      // a light in the scene (there are none; this body IS its own light).
-      const rim = pow(float(1).sub(abs(normalView.z)), float(RIM_SHARPNESS))
+      const rim = viewFacing().oneMinus().pow(float(RIM_SHARPNESS))
       material.colorNode = uniformColorNode(CELL_STAR_COLOR).mul(
         mix(float(CORE_DIM), float(RIM_GAIN), rim),
       )

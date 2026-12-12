@@ -26,7 +26,6 @@ import {
   float,
   mix,
   normalGeometry,
-  normalView,
   normalize,
   positionGeometry,
   positionLocal,
@@ -55,6 +54,7 @@ import {
   createStarBodySource,
   starLife,
 } from './star-body.ts'
+import { viewFacing } from './view-facing.ts'
 
 const TAU = Math.PI * 2
 const RIGID_TURN_SPEED = 2.25
@@ -403,8 +403,7 @@ function buildBubbleBody(animate: boolean): THREE.Mesh {
     .mul(float(0.36))
     .add(softWave.mul(float(0.055)))
   material.positionNode = displaced(swell, scale)
-  const facing = asFloatNode(normalView.z).abs().clamp(0, 1)
-  const rim = facing.oneMinus().pow(float(2.4))
+  const rim = viewFacing().oneMinus().pow(float(2.4))
   const film = iridescent(rim.mul(float(5.5)).add(seed.mul(TAU)), {
     baseHue: 0.52,
     range: 0.4,
@@ -601,8 +600,7 @@ function buildHazeBody(animate: boolean): THREE.Mesh {
   const { seed, tint, brightness } = instanceInputs()
   const life = starLife(brightness)
   const material = new THREE.MeshBasicNodeMaterial()
-  const facing = asFloatNode(normalView.z).abs().clamp(0, 1)
-  const falloff = facing.pow(float(1.5))
+  const falloff = viewFacing().pow(float(1.5))
   const phase = flowPhase(animate, 0.78, life)
   const puff = asFloatNode(
     fbm01(
