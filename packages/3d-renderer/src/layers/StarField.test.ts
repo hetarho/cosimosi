@@ -6,6 +6,7 @@ import { describe, expect, it, vi } from 'vitest'
 
 import { VALUES } from '@cosimosi/config'
 
+import { resolveBackdropField } from '../assets/backdrop/backdrop-fields.ts'
 import { STAR_FIELD_PROFILE, StarField } from './StarField.tsx'
 
 // The backdrop is the scene's largest FIXED cost — count × mote, paid on every surface that mounts a
@@ -30,6 +31,8 @@ describe('star field platform profiles', () => {
   })
 })
 
+const FPS = 60
+
 async function createFieldScene() {
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
   extend({ InstancedMesh: THREE.InstancedMesh })
@@ -52,15 +55,25 @@ async function createFieldScene() {
     size: { width: 80, height: 60, top: 0, left: 0 },
   })
   let store: RootStore
-  let time = 0
+  let frame = 0
+  const advance = async (frames = 1) => {
+    await act(async () => {
+      for (let i = 0; i < frames; i++) store.getState().advance(++frame / FPS)
+    })
+  }
   return {
-    async select(field: string, mote?: string) {
+    advance,
+    async select(field: string, mote?: string, reducedMotion = false) {
       await act(async () => {
         store = root.render(
-          createElement(StrictMode, null, createElement(StarField, { field, mote, count: 10 })),
+          createElement(
+            StrictMode,
+            null,
+            createElement(StarField, { field, mote, count: 10, reducedMotion }),
+          ),
         )
       })
-      await act(async () => store.getState().advance((time += 1 / 60)))
+      await advance()
       return scene.children[0] as
         THREE.InstancedMesh<THREE.BufferGeometry, THREE.MeshBasicNodeMaterial> | undefined
     },
@@ -78,16 +91,66 @@ async function createFieldScene() {
 }
 
 describe('star field selection', () => {
+  it('keeps the accumulated spin through tone, form and retired-key previews', async () => {
+    const scene = await createFieldScene()
+    try {
+      const start = (await scene.select('even', 'pinprick'))!
+      const original = start.instanceMatrix.array.slice()
+      const disposeMaterial = vi.spyOn(start.material, 'dispose')
+      const disposeGrain = vi.spyOn(start.geometry, 'dispose')
+      const spin = resolveBackdropField('even').spin
+      await scene.advance(30 * FPS - 1)
+      expect(start.rotation.y).toBeCloseTo(30 * spin, 10)
+
+      const preview = async (field: string, mote: string, frames: number) => {
+        const mesh = await scene.select(field, mote)
+        expect(mesh?.rotation.y).toBeCloseTo((30 + frames / FPS) * spin, 10)
+        expect(mesh?.visible).toBe(true)
+        expect(mesh?.count).toBe(10)
+        expect(mesh?.instanceMatrix.array).toEqual(original)
+      }
+      await preview('even', 'ice-spark', 1)
+      expect(disposeMaterial).toHaveBeenCalledTimes(1)
+      expect(disposeGrain).not.toHaveBeenCalled()
+      await preview('even', 'orb', 2)
+      expect(disposeGrain).toHaveBeenCalledTimes(1)
+      await preview('retired-field', 'retired-mote', 3)
+    } finally {
+      await scene.dispose()
+    }
+  })
+
+  it('holds the current angle during reduced-motion previews and resumes from it', async () => {
+    const scene = await createFieldScene()
+    try {
+      await scene.select('even')
+      await scene.advance(30 * FPS - 1)
+      const spin = resolveBackdropField('even').spin
+      const paused = await scene.select('even', 'ice-spark', true)
+      await scene.advance(FPS)
+      expect(paused?.rotation.y).toBeCloseTo(30 * spin, 10)
+      const swapped = await scene.select('even', 'orb', true)
+      expect(swapped?.rotation.y).toBeCloseTo(30 * spin, 10)
+      const resumed = await scene.select('even', 'orb')
+      expect(resumed?.rotation.y).toBeCloseTo((30 + 1 / FPS) * spin, 10)
+    } finally {
+      await scene.dispose()
+    }
+  })
+
   it('restores the same populated Milky Way after an empty field and another populated field', async () => {
     const scene = await createFieldScene()
     try {
       await scene.select('even')
       const direct = await scene.select('milky-way')
+      const firstStep = resolveBackdropField('milky-way').spin / FPS
+      expect(direct?.rotation.y).toBeCloseTo(firstStep, 10)
       expect(direct?.visible).toBe(true)
       expect(direct?.count).toBe(24)
       const original = direct?.instanceMatrix.array.slice()
       expect(await scene.select('empty')).toBeUndefined()
       const restored = await scene.select('milky-way')
+      expect(restored?.rotation.y).toBeCloseTo(firstStep, 10)
       expect(restored?.visible).toBe(true)
       expect(restored?.count).toBe(24)
       expect(restored?.instanceMatrix.array).toEqual(original)
