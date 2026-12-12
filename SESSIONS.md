@@ -185,6 +185,7 @@
 | T340 | work | gusta-session-self-improve-deepgl-afaf1e42 | c2d0bea8f4e6 | 2026-12-12T12:00Z |
 
 ## log
+- 261212 gusta-create-task review/deepgl-session-261212 F8 -> T341. Same-shader program retention control only.
 - 261212 gusta-create-task review/deepgl-session-261212 F8 start. Confirmed lost program reuse after T338 on matching WebGL2 density changes. Keep existing visual and memory guarantees.
 - 261212 T340 submitted 7079ab1f by codex-lit1, reviewed by codex-rvw1 2e367385, integrated c2d0bea8. All 31 verified, zero open units, cumulative 48 shader checks and prior lighting controls passed. F3 isolated motion measurement started.
 - 261212 T340 integrated
@@ -204,4 +205,3 @@
 - 261212 Throughput reviewing T337 under native review owner, cosmic F1/F2 empirical phase probes. 27 integrated attempts and released hypothesis cleanup done after clean/ancestry checks. T337 repeat route evidence under /tmp/deepgl-T337.
 - 261212 gusta-create-task review/deepgl-lifetime-261212 start. Shared QuadGeometry holds one stale output renderer per empty sky. Prioritize teardown-only release of the owned intermediate colour texture.
 - 261212 T331 be7d1288 T336 56000fa5 integrated, all 27 accepted. Fixed source diagnostics, /root/throughput routes, /root/starlight F2, /root/cosmic F1. F3 rejected on first frame for both shapes.
-- 261212 T336 integrated
