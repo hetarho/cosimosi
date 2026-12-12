@@ -127,7 +127,39 @@
       "verificationCommands": []
     }
   },
-  "gate": null,
+  "gate": {
+    "token": "988f367d-dd7a-4082-a11f-903e616b29dd",
+    "owner": "gupdate",
+    "ownerId": "acac42978a98f2c3b7cb566c",
+    "agentExpiry": "exclude",
+    "via": "merge",
+    "executor": {
+      "host": "ihaelam-ui-MacBookPro.local",
+      "pid": 19274
+    },
+    "phase": "preparing",
+    "land": "main",
+    "base": "9ddb48ef1b4f68923778bbc248d8f883733b6ec4",
+    "cohort": [
+      {
+        "id": "acac42978a98f2c3b7cb566c",
+        "tag": "gupdate",
+        "host": "ihaelam-ui-MacBookPro",
+        "device": "ihaelam-ui-MacBookPro",
+        "branch": "chore/gusta-0.20.0",
+        "head": "6a33cd613fd122d9ba82f1592d6b194d88d05841",
+        "agentChecks": [],
+        "verificationCommands": [],
+        "publication": "merge"
+      }
+    ],
+    "at": "2026-12-12T06:46:27.273Z",
+    "deadline": "2026-12-12T07:46:14.327Z",
+    "candidate": null,
+    "checks": [],
+    "agentChecks": [],
+    "rounds": []
+  },
   "history": [
     {
       "token": "bd5ad18f-7270-47f2-a4a7-ab6827f4870b",
