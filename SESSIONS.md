@@ -182,6 +182,7 @@
 | T340 | work | gusta-session-self-improve-deepgl-afaf1e42 | c2d0bea8f4e6 | 2026-12-12T12:00Z |
 
 ## log
+- 261212 T340 submitted 7079ab1f by codex-lit1, reviewed by codex-rvw1 2e367385, integrated c2d0bea8. All 31 verified, zero open units, cumulative 48 shader checks and prior lighting controls passed. F3 isolated motion measurement started.
 - 261212 T340 integrated
 - 261212 T340 implementation codex-lit1 (703335f0), independent review codex-rvw1. /tmp/deepgl-ramp/measured shows loss on 3, 12 and 13-emotion skies, both APIs. F4/F5 passed on 1ad8a5a6. F3 timing waits for correction and isolated runs.
 - 261212 gusta-create-task review/deepgl-ramp-261212 F1 -> T340. Preserve logical coverage and the fixed texture while keeping distinct supported mood colours.
@@ -201,4 +202,3 @@
 - 261212 T331 be7d1288 T336 56000fa5 integrated, all 27 accepted. Fixed source diagnostics, /root/throughput routes, /root/starlight F2, /root/cosmic F1. F3 rejected on first frame for both shapes.
 - 261212 T336 integrated
 - 261212 T331 integrated
-- 261212 T329 bf1346fb and T335 approved 08e58c16. T336 → starlight 8fed4113, T331 → cosmic a97334f9. T334 2e28e4fb, /tmp/deepgl-evidence-261212/compare.html includes measured pan graph.
