@@ -71,11 +71,39 @@ export type StarFieldProfile = (typeof STAR_FIELD_PROFILE)[keyof typeof STAR_FIE
 function pinprickProfile() {
   const offset = varying(modelViewMatrix.mul(vec4(positionGeometry.div(MOTE_RADIUS), 0)).xyz)
   const projected = offset.sub(positionViewDirection.mul(dot(offset, positionViewDirection)))
-  const falloff = dot(projected, projected).oneMinus().clamp(0, 1)
-  const profile = falloff.pow(17).mul(1.82).add(falloff.pow(3).mul(0.72)).add(0.38)
   const dx = projected.dFdx()
   const dy = projected.dFdy()
-  const pixelSpanSquared = dot(dx, dx).max(dot(dy, dy))
+
+  // At the screen corners, perspective stretches the same offset along one axis. The two
+  // derivatives span a pixel in the projected plane. The smaller eigenvalue of their Gram
+  // matrix lets us measure a round screen-space radius inside the shorter side of the image.
+  const xx = dot(dx, dx)
+  const yy = dot(dy, dy)
+  const xy = dot(dx, dy)
+  const trace = xx.add(yy)
+  const difference = xx.sub(yy)
+  const spread = difference.mul(difference).add(xy.mul(xy).mul(4)).sqrt()
+  const minor = trace.sub(spread).mul(0.5).max(1e-8)
+  const x = dot(projected, dx)
+  const y = dot(projected, dy)
+  const distanceSquared = dot(projected, projected)
+  const radiusSquared = distanceSquared
+    .mul(trace)
+    .sub(x.mul(x).add(y.mul(y)))
+    .div(minor)
+    .max(0)
+
+  // Convolve the Gaussian core with a pixel's variance (1/12). For exp2(-15 r²) the
+  // broadening coefficient is about 2 × 15 × ln(2) / 12. Lower the peak in proportion.
+  const pixelSpanSquared = xx.max(yy)
+  const filter = pixelSpanSquared.mul(1.75).add(1).reciprocal()
+  const resolved = radiusSquared.mul(filter).mul(-15).exp2().mul(filter).mul(5.75)
+
+  // Below about five pixels across, keep the original core. Retain the shoulder and
+  // minimum light at every size so the opaque boundary stays legible against bright gas.
+  const shoulder = distanceSquared.oneMinus().clamp(0, 1)
+  const core = mix(resolved, shoulder.pow(17).mul(1.82), pixelSpanSquared.smoothstep(0.04, 0.19))
+  const profile = core.add(shoulder.pow(3).mul(0.72)).add(0.38)
   return mix(profile, 1, pixelSpanSquared.smoothstep(0.08, 0.62))
 }
 

@@ -1,6 +1,6 @@
 import { createElement, StrictMode } from 'react'
 import { act, createRoot, extend, type RootState, type RootStore } from '@react-three/fiber'
-import { normalGeometry, positionGeometry } from 'three/tsl'
+import { normalGeometry, positionGeometry, positionViewDirection } from 'three/tsl'
 import * as THREE from 'three/webgpu'
 import { describe, expect, it, vi } from 'vitest'
 
@@ -216,13 +216,21 @@ describe('star field selection', () => {
       for (const mote of ['pinprick', 'ice-spark', 'orb', 'retired']) {
         const mesh = await scene.select('even', mote)
         expect(mesh?.count).toBe(10)
-        expect(mesh?.material.transparent).toBe(false)
-        expect(mesh?.material.depthWrite).toBe(true)
-        let readsBodyPosition = false
-        mesh?.material.colorNode?.traverse((node) => {
-          if (node === positionGeometry) readsBodyPosition = true
+        expect(mesh?.material).toMatchObject({
+          transparent: false,
+          depthTest: true,
+          depthWrite: true,
         })
-        expect(readsBodyPosition, mote).toBe(mote === 'pinprick' || mote === 'retired')
+        const nodes = new Set<THREE.Node>()
+        mesh?.material.colorNode?.traverse((node) => nodes.add(node))
+        const pinprick = mote === 'pinprick' || mote === 'retired'
+        expect(nodes.has(positionGeometry), mote).toBe(pinprick)
+        expect(nodes.has(positionViewDirection), mote).toBe(pinprick)
+        expect(nodes.has(normalGeometry), mote).toBe(false)
+        const methods = [...nodes].map((node) => ('method' in node ? node.method : undefined))
+        for (const method of ['dFdx', 'dFdy', 'sqrt']) {
+          expect(methods.includes(method), mote).toBe(pinprick)
+        }
       }
     } finally {
       await scene.dispose()

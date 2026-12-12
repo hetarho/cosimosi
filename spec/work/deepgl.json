@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "snapshotAt": "2026-12-12T09:05:01.293Z",
-  "sourceCommit": "328683cecf150e97a90af488b4f64736b1059888",
+  "snapshotAt": "2026-12-12T09:07:00.094Z",
+  "sourceCommit": "b3b73bb405d1d3541b90be5bee00b25e9c77a938",
   "group": {
     "id": "deepgl",
     "branch": "gusta-session-self-improve-deepgl-afaf1e42",
@@ -44,12 +44,12 @@
   },
   "summary": {
     "total": 25,
-    "completed": 19,
-    "remaining": 6,
-    "running": 1,
+    "completed": 20,
+    "remaining": 5,
+    "running": 2,
     "review": 0,
     "blocked": 0,
-    "unassigned": 5
+    "unassigned": 3
   },
   "tasks": [
     {
@@ -58,15 +58,7 @@
       "dep": [
         "T310"
       ],
-      "status": "todo"
-    },
-    {
-      "id": "T328",
-      "title": "Soften the polygonal outline of resolved background stars",
-      "dep": [
-        "T323"
-      ],
-      "status": "verifying"
+      "status": "doing"
     },
     {
       "id": "T329",
@@ -97,7 +89,7 @@
       "dep": [
         "T332"
       ],
-      "status": "todo"
+      "status": "doing"
     }
   ],
   "attempts": [
@@ -1242,10 +1234,55 @@
       "contributors": [
         "codex-sky1"
       ],
-      "status": "verifying",
+      "status": "integrated",
       "reason": null,
       "createdAt": "2026-12-12T08:42:29.775Z",
-      "startCommit": "8a97f93ceb8720876d68822e70b0cafc19d328bd"
+      "startCommit": "8a97f93ceb8720876d68822e70b0cafc19d328bd",
+      "verifiedCommit": "e667e1cf93c3ccdeeb562889cf6aeaa263cfd46d",
+      "submittedBase": "b3b73bb405d1d3541b90be5bee00b25e9c77a938",
+      "submissionId": "e458798f-935a-43b8-8503-931d381c35c0",
+      "submittedAt": "2026-12-12T09:06:09.985Z",
+      "risk": null,
+      "review": {
+        "id": "2933107e-0eab-4138-8366-d3117bfc4f1a",
+        "owner": "codex-rvw1",
+        "status": "approved",
+        "verdict": "approved",
+        "summary": "T328 approved. Both 183-pair comparisons and the second live UI review match the submitted StarField source. The resolved core is rounder, average composited edge contrast is lower, and the other motes and unresolved samples remain identical. The prior opacity limitation remains visible in the magnified bright-gas case.",
+        "findings": [
+          {
+            "priority": "P3",
+            "where": "T328 packages/3d-renderer/src/layers/StarField.tsx:98–104",
+            "message": "The largest lower-right star over bright gas still shows the original opaque polygon in both matched glow-cloud.png frames. The treatment improves its edge measurements without introducing a new halo. Retain this limitation in the handoff and avoid claiming complete silhouette removal."
+          }
+        ],
+        "commit": "e667e1cf93c3ccdeeb562889cf6aeaa263cfd46d",
+        "baseCommit": "b3b73bb405d1d3541b90be5bee00b25e9c77a938",
+        "submissionId": "e458798f-935a-43b8-8503-931d381c35c0",
+        "createdAt": "2026-12-12T09:06:12.515Z",
+        "finishedAt": "2026-12-12T09:06:51.427Z"
+      },
+      "steps": [
+        {
+          "taskId": "T328",
+          "commit": "e667e1cf93c3ccdeeb562889cf6aeaa263cfd46d",
+          "at": "2026-12-12T09:06:09.970Z",
+          "verification": [
+            {
+              "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+              "startedAt": "2026-12-12T09:04:38.976Z",
+              "finishedAt": "2026-12-12T09:06:09.789Z"
+            }
+          ]
+        }
+      ],
+      "verification": [
+        {
+          "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+          "startedAt": "2026-12-12T09:04:38.976Z",
+          "finishedAt": "2026-12-12T09:06:09.789Z"
+        }
+      ]
     },
     {
       "id": "1ff52142-1d81-4e96-8742-f2ea34a85a2c",
@@ -1332,6 +1369,8 @@
       "submittedBase": "328683cecf150e97a90af488b4f64736b1059888",
       "submissionId": "491af271-0c46-409a-a4c1-9b334a01e5c1",
       "submittedAt": "2026-12-12T09:04:24.381Z",
+      "integratedCommit": "b3b73bb405d1d3541b90be5bee00b25e9c77a938",
+      "integratedAt": "2026-12-12T09:05:15.388Z",
       "risk": null,
       "review": {
         "id": "a127a94b-de82-4cb5-aa73-ef6a767f34b4",
@@ -1366,7 +1405,47 @@
           "startedAt": "2026-12-12T09:03:07.663Z",
           "finishedAt": "2026-12-12T09:04:24.180Z"
         }
+      ],
+      "integrationVerification": [
+        {
+          "command": "pnpm typecheck:3d-renderer",
+          "startedAt": "2026-12-12T09:05:11.484Z",
+          "finishedAt": "2026-12-12T09:05:14.823Z"
+        }
       ]
+    },
+    {
+      "id": "7f1ff54d-23e2-421a-909d-cc6e1862a448",
+      "group": "deepgl",
+      "taskId": "T334",
+      "tasks": [
+        "T334"
+      ],
+      "lane": null,
+      "owner": "codex-lit1",
+      "contributors": [
+        "codex-lit1"
+      ],
+      "status": "doing",
+      "createdAt": "2026-12-12T09:05:17.176Z",
+      "startCommit": "b3b73bb405d1d3541b90be5bee00b25e9c77a938"
+    },
+    {
+      "id": "b491bc47-da71-46f7-9ef1-23492108c18a",
+      "group": "deepgl",
+      "taskId": "T324",
+      "tasks": [
+        "T324"
+      ],
+      "lane": null,
+      "owner": "codex-sky1",
+      "contributors": [
+        "codex-sky1"
+      ],
+      "status": "doing",
+      "reason": null,
+      "createdAt": "2026-12-12T09:06:22.398Z",
+      "startCommit": "b3b73bb405d1d3541b90be5bee00b25e9c77a938"
     }
   ],
   "history": [
@@ -5577,6 +5656,237 @@
       "status": "integrating",
       "changes": {
         "status": "integrating"
+      }
+    },
+    {
+      "sequence": 602,
+      "at": "2026-12-12T09:05:15.008Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "3bce8621-98d6-4250-8393-53bfb8508274",
+      "taskId": "T332",
+      "previousStatus": "integrating",
+      "status": "integrating",
+      "changes": {
+        "integrationVerification": [
+          {
+            "command": "pnpm typecheck:3d-renderer",
+            "startedAt": "2026-12-12T09:05:11.484Z",
+            "finishedAt": "2026-12-12T09:05:14.823Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 603,
+      "at": "2026-12-12T09:05:15.388Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "3bce8621-98d6-4250-8393-53bfb8508274",
+      "taskId": "T332",
+      "previousStatus": "integrating",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "integratedCommit": "b3b73bb405d1d3541b90be5bee00b25e9c77a938",
+        "integratedAt": "2026-12-12T09:05:15.388Z"
+      }
+    },
+    {
+      "sequence": 604,
+      "at": "2026-12-12T09:05:17.176Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "7f1ff54d-23e2-421a-909d-cc6e1862a448",
+      "taskId": "T334",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "7f1ff54d-23e2-421a-909d-cc6e1862a448",
+        "group": "deepgl",
+        "taskId": "T334",
+        "tasks": [
+          "T334"
+        ],
+        "lane": null,
+        "owner": "codex-lit1",
+        "contributors": [
+          "codex-lit1"
+        ],
+        "status": "preparing",
+        "createdAt": "2026-12-12T09:05:17.176Z",
+        "startCommit": "b3b73bb405d1d3541b90be5bee00b25e9c77a938"
+      }
+    },
+    {
+      "sequence": 605,
+      "at": "2026-12-12T09:05:28.337Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "7f1ff54d-23e2-421a-909d-cc6e1862a448",
+      "taskId": "T334",
+      "previousStatus": "preparing",
+      "status": "doing",
+      "changes": {
+        "status": "doing"
+      }
+    },
+    {
+      "sequence": 606,
+      "at": "2026-12-12T09:06:09.985Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "6c61a2d6-7e4a-45a2-b713-e1aeaeb97e02",
+      "taskId": "T328",
+      "previousStatus": "verifying",
+      "status": "ready",
+      "changes": {
+        "status": "ready",
+        "verifiedCommit": "e667e1cf93c3ccdeeb562889cf6aeaa263cfd46d",
+        "submittedBase": "b3b73bb405d1d3541b90be5bee00b25e9c77a938",
+        "submissionId": "e458798f-935a-43b8-8503-931d381c35c0",
+        "submittedAt": "2026-12-12T09:06:09.985Z",
+        "risk": null,
+        "steps": [
+          {
+            "taskId": "T328",
+            "commit": "e667e1cf93c3ccdeeb562889cf6aeaa263cfd46d",
+            "at": "2026-12-12T09:06:09.970Z",
+            "verification": [
+              {
+                "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+                "startedAt": "2026-12-12T09:04:38.976Z",
+                "finishedAt": "2026-12-12T09:06:09.789Z"
+              }
+            ]
+          }
+        ],
+        "verification": [
+          {
+            "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+            "startedAt": "2026-12-12T09:04:38.976Z",
+            "finishedAt": "2026-12-12T09:06:09.789Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 607,
+      "at": "2026-12-12T09:06:12.515Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "6c61a2d6-7e4a-45a2-b713-e1aeaeb97e02",
+      "taskId": "T328",
+      "previousStatus": "ready",
+      "status": "reviewing",
+      "changes": {
+        "status": "reviewing",
+        "review": {
+          "id": "2933107e-0eab-4138-8366-d3117bfc4f1a",
+          "owner": "codex-rvw1",
+          "status": "reviewing",
+          "commit": "e667e1cf93c3ccdeeb562889cf6aeaa263cfd46d",
+          "baseCommit": "b3b73bb405d1d3541b90be5bee00b25e9c77a938",
+          "submissionId": "e458798f-935a-43b8-8503-931d381c35c0",
+          "createdAt": "2026-12-12T09:06:12.515Z"
+        }
+      }
+    },
+    {
+      "sequence": 608,
+      "at": "2026-12-12T09:06:22.398Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "b491bc47-da71-46f7-9ef1-23492108c18a",
+      "taskId": "T324",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "b491bc47-da71-46f7-9ef1-23492108c18a",
+        "group": "deepgl",
+        "taskId": "T324",
+        "tasks": [
+          "T324"
+        ],
+        "lane": null,
+        "owner": "codex-sky1",
+        "contributors": [
+          "codex-sky1"
+        ],
+        "status": "preparing",
+        "createdAt": "2026-12-12T09:06:22.398Z",
+        "startCommit": "b3b73bb405d1d3541b90be5bee00b25e9c77a938"
+      }
+    },
+    {
+      "sequence": 609,
+      "at": "2026-12-12T09:06:31.617Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "b491bc47-da71-46f7-9ef1-23492108c18a",
+      "taskId": "T324",
+      "previousStatus": "preparing",
+      "status": "doing",
+      "changes": {
+        "status": "doing"
+      }
+    },
+    {
+      "sequence": 610,
+      "at": "2026-12-12T09:06:51.427Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "6c61a2d6-7e4a-45a2-b713-e1aeaeb97e02",
+      "taskId": "T328",
+      "previousStatus": "reviewing",
+      "status": "approved",
+      "changes": {
+        "status": "approved",
+        "review": {
+          "id": "2933107e-0eab-4138-8366-d3117bfc4f1a",
+          "owner": "codex-rvw1",
+          "status": "approved",
+          "verdict": "approved",
+          "summary": "T328 approved. Both 183-pair comparisons and the second live UI review match the submitted StarField source. The resolved core is rounder, average composited edge contrast is lower, and the other motes and unresolved samples remain identical. The prior opacity limitation remains visible in the magnified bright-gas case.",
+          "findings": [
+            {
+              "priority": "P3",
+              "where": "T328 packages/3d-renderer/src/layers/StarField.tsx:98–104",
+              "message": "The largest lower-right star over bright gas still shows the original opaque polygon in both matched glow-cloud.png frames. The treatment improves its edge measurements without introducing a new halo. Retain this limitation in the handoff and avoid claiming complete silhouette removal."
+            }
+          ],
+          "commit": "e667e1cf93c3ccdeeb562889cf6aeaa263cfd46d",
+          "baseCommit": "b3b73bb405d1d3541b90be5bee00b25e9c77a938",
+          "submissionId": "e458798f-935a-43b8-8503-931d381c35c0",
+          "createdAt": "2026-12-12T09:06:12.515Z",
+          "finishedAt": "2026-12-12T09:06:51.427Z"
+        }
+      }
+    },
+    {
+      "sequence": 611,
+      "at": "2026-12-12T09:06:59.018Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "6c61a2d6-7e4a-45a2-b713-e1aeaeb97e02",
+      "taskId": "T328",
+      "previousStatus": "approved",
+      "status": "integrating",
+      "changes": {
+        "status": "integrating"
+      }
+    },
+    {
+      "sequence": 612,
+      "at": "2026-12-12T09:06:59.651Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "b491bc47-da71-46f7-9ef1-23492108c18a",
+      "taskId": "T324",
+      "previousStatus": "doing",
+      "status": "doing",
+      "changes": {
+        "reason": null
       }
     }
   ]
