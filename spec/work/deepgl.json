@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "snapshotAt": "2026-12-12T08:26:30.264Z",
-  "sourceCommit": "ba0e77bf0bfcaf3c9507e63b4f3ffd890d3ff06d",
+  "snapshotAt": "2026-12-12T08:33:50.143Z",
+  "sourceCommit": "cd70ae48a8447d64da3304e03f13e316e372c0f0",
   "group": {
     "id": "deepgl",
     "branch": "gusta-session-self-improve-deepgl-afaf1e42",
@@ -43,25 +43,19 @@
   },
   "summary": {
     "total": 24,
-    "completed": 14,
-    "remaining": 10,
+    "completed": 15,
+    "remaining": 9,
     "running": 2,
     "review": 0,
     "blocked": 0,
-    "unassigned": 8
+    "unassigned": 7
   },
   "tasks": [
-    {
-      "id": "T317",
-      "title": "Apply live clear settings and honor web graphics backend switches",
-      "dep": [],
-      "status": "doing"
-    },
     {
       "id": "T318",
       "title": "Drain overflow births as awakening slots become available",
       "dep": [],
-      "status": "todo"
+      "status": "doing"
     },
     {
       "id": "T319",
@@ -999,6 +993,8 @@
       "submittedBase": "ba0e77bf0bfcaf3c9507e63b4f3ffd890d3ff06d",
       "submissionId": "bbc2a0ff-bf30-4759-8cc1-c3fc146456c7",
       "submittedAt": "2026-12-12T08:25:56.092Z",
+      "integratedCommit": "cd70ae48a8447d64da3304e03f13e316e372c0f0",
+      "integratedAt": "2026-12-12T08:26:43.087Z",
       "risk": null,
       "review": {
         "id": "d32085e1-d4b1-4650-bb76-620829319531",
@@ -1033,6 +1029,13 @@
           "startedAt": "2026-12-12T08:24:19.684Z",
           "finishedAt": "2026-12-12T08:25:55.760Z"
         }
+      ],
+      "integrationVerification": [
+        {
+          "command": "pnpm typecheck:3d-renderer",
+          "startedAt": "2026-12-12T08:26:39.390Z",
+          "finishedAt": "2026-12-12T08:26:42.695Z"
+        }
       ]
     },
     {
@@ -1048,6 +1051,7 @@
         "codex-sky1"
       ],
       "status": "doing",
+      "reason": null,
       "createdAt": "2026-12-12T08:21:03.017Z",
       "startCommit": "893f2aa44f63c1e87a6a37896281a541a1382596"
     },
@@ -1063,9 +1067,65 @@
       "contributors": [
         "codex-lit1"
       ],
-      "status": "doing",
+      "status": "integrated",
+      "reason": null,
       "createdAt": "2026-12-12T08:26:04.116Z",
-      "startCommit": "ba0e77bf0bfcaf3c9507e63b4f3ffd890d3ff06d"
+      "startCommit": "ba0e77bf0bfcaf3c9507e63b4f3ffd890d3ff06d",
+      "verifiedCommit": "29d3eeae274c74d2e675ecd7550339661c4ccfb5",
+      "submittedBase": "cd70ae48a8447d64da3304e03f13e316e372c0f0",
+      "submissionId": "7fdaa7d6-3866-49fa-afed-03271a71fcc0",
+      "submittedAt": "2026-12-12T08:33:14.789Z",
+      "risk": null,
+      "review": {
+        "id": "9f4f650f-e195-48a3-9855-7e72714067ba",
+        "owner": "codex-rvw1",
+        "status": "approved",
+        "verdict": "approved",
+        "summary": "T317 approved. Only a backend switch replaces the nested owner. Clear updates are isolated from the active scene dim, and the retired owner cannot write to the replacement. Red and green tests and candidate browser traces cover 13 active pixels, paused frames, loss and retry, fallback, and exactly-once disposal.",
+        "findings": [],
+        "commit": "29d3eeae274c74d2e675ecd7550339661c4ccfb5",
+        "baseCommit": "cd70ae48a8447d64da3304e03f13e316e372c0f0",
+        "submissionId": "7fdaa7d6-3866-49fa-afed-03271a71fcc0",
+        "createdAt": "2026-12-12T08:33:15.029Z",
+        "finishedAt": "2026-12-12T08:33:42.924Z"
+      },
+      "steps": [
+        {
+          "taskId": "T317",
+          "commit": "29d3eeae274c74d2e675ecd7550339661c4ccfb5",
+          "at": "2026-12-12T08:33:14.759Z",
+          "verification": [
+            {
+              "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+              "startedAt": "2026-12-12T08:31:37.539Z",
+              "finishedAt": "2026-12-12T08:33:14.509Z"
+            }
+          ]
+        }
+      ],
+      "verification": [
+        {
+          "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+          "startedAt": "2026-12-12T08:31:37.539Z",
+          "finishedAt": "2026-12-12T08:33:14.509Z"
+        }
+      ]
+    },
+    {
+      "id": "6aff820c-3721-44ca-831c-fcf19bca43a2",
+      "group": "deepgl",
+      "taskId": "T318",
+      "tasks": [
+        "T318"
+      ],
+      "lane": null,
+      "owner": "codex-lit1",
+      "contributors": [
+        "codex-lit1"
+      ],
+      "status": "doing",
+      "createdAt": "2026-12-12T08:33:22.142Z",
+      "startCommit": "cd70ae48a8447d64da3304e03f13e316e372c0f0"
     }
   ],
   "history": [
@@ -4221,6 +4281,206 @@
       "group": "deepgl",
       "attemptId": "4db33ab9-df87-4beb-801e-e8770a1de336",
       "taskId": "T316",
+      "previousStatus": "approved",
+      "status": "integrating",
+      "changes": {
+        "status": "integrating"
+      }
+    },
+    {
+      "sequence": 550,
+      "at": "2026-12-12T08:26:42.824Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "4db33ab9-df87-4beb-801e-e8770a1de336",
+      "taskId": "T316",
+      "previousStatus": "integrating",
+      "status": "integrating",
+      "changes": {
+        "integrationVerification": [
+          {
+            "command": "pnpm typecheck:3d-renderer",
+            "startedAt": "2026-12-12T08:26:39.390Z",
+            "finishedAt": "2026-12-12T08:26:42.695Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 551,
+      "at": "2026-12-12T08:26:43.087Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "4db33ab9-df87-4beb-801e-e8770a1de336",
+      "taskId": "T316",
+      "previousStatus": "integrating",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "integratedCommit": "cd70ae48a8447d64da3304e03f13e316e372c0f0",
+        "integratedAt": "2026-12-12T08:26:43.087Z"
+      }
+    },
+    {
+      "sequence": 552,
+      "at": "2026-12-12T08:31:09.581Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "5625e5a9-3fa8-4c20-b1f7-360484d2e055",
+      "taskId": "T323",
+      "previousStatus": "doing",
+      "status": "doing",
+      "changes": {
+        "reason": null
+      }
+    },
+    {
+      "sequence": 553,
+      "at": "2026-12-12T08:31:37.366Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "0f1826e3-b6ef-4983-87fc-92128e24a47e",
+      "taskId": "T317",
+      "previousStatus": "doing",
+      "status": "verifying",
+      "changes": {
+        "status": "verifying"
+      }
+    },
+    {
+      "sequence": 554,
+      "at": "2026-12-12T08:33:14.789Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "0f1826e3-b6ef-4983-87fc-92128e24a47e",
+      "taskId": "T317",
+      "previousStatus": "verifying",
+      "status": "ready",
+      "changes": {
+        "status": "ready",
+        "reason": null,
+        "verifiedCommit": "29d3eeae274c74d2e675ecd7550339661c4ccfb5",
+        "submittedBase": "cd70ae48a8447d64da3304e03f13e316e372c0f0",
+        "submissionId": "7fdaa7d6-3866-49fa-afed-03271a71fcc0",
+        "submittedAt": "2026-12-12T08:33:14.789Z",
+        "risk": null,
+        "steps": [
+          {
+            "taskId": "T317",
+            "commit": "29d3eeae274c74d2e675ecd7550339661c4ccfb5",
+            "at": "2026-12-12T08:33:14.759Z",
+            "verification": [
+              {
+                "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+                "startedAt": "2026-12-12T08:31:37.539Z",
+                "finishedAt": "2026-12-12T08:33:14.509Z"
+              }
+            ]
+          }
+        ],
+        "verification": [
+          {
+            "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+            "startedAt": "2026-12-12T08:31:37.539Z",
+            "finishedAt": "2026-12-12T08:33:14.509Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 555,
+      "at": "2026-12-12T08:33:15.029Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "0f1826e3-b6ef-4983-87fc-92128e24a47e",
+      "taskId": "T317",
+      "previousStatus": "ready",
+      "status": "reviewing",
+      "changes": {
+        "status": "reviewing",
+        "review": {
+          "id": "9f4f650f-e195-48a3-9855-7e72714067ba",
+          "owner": "codex-rvw1",
+          "status": "reviewing",
+          "commit": "29d3eeae274c74d2e675ecd7550339661c4ccfb5",
+          "baseCommit": "cd70ae48a8447d64da3304e03f13e316e372c0f0",
+          "submissionId": "7fdaa7d6-3866-49fa-afed-03271a71fcc0",
+          "createdAt": "2026-12-12T08:33:15.029Z"
+        }
+      }
+    },
+    {
+      "sequence": 556,
+      "at": "2026-12-12T08:33:22.142Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "6aff820c-3721-44ca-831c-fcf19bca43a2",
+      "taskId": "T318",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "6aff820c-3721-44ca-831c-fcf19bca43a2",
+        "group": "deepgl",
+        "taskId": "T318",
+        "tasks": [
+          "T318"
+        ],
+        "lane": null,
+        "owner": "codex-lit1",
+        "contributors": [
+          "codex-lit1"
+        ],
+        "status": "preparing",
+        "createdAt": "2026-12-12T08:33:22.142Z",
+        "startCommit": "cd70ae48a8447d64da3304e03f13e316e372c0f0"
+      }
+    },
+    {
+      "sequence": 557,
+      "at": "2026-12-12T08:33:32.843Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "6aff820c-3721-44ca-831c-fcf19bca43a2",
+      "taskId": "T318",
+      "previousStatus": "preparing",
+      "status": "doing",
+      "changes": {
+        "status": "doing"
+      }
+    },
+    {
+      "sequence": 558,
+      "at": "2026-12-12T08:33:42.924Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "0f1826e3-b6ef-4983-87fc-92128e24a47e",
+      "taskId": "T317",
+      "previousStatus": "reviewing",
+      "status": "approved",
+      "changes": {
+        "status": "approved",
+        "review": {
+          "id": "9f4f650f-e195-48a3-9855-7e72714067ba",
+          "owner": "codex-rvw1",
+          "status": "approved",
+          "verdict": "approved",
+          "summary": "T317 approved. Only a backend switch replaces the nested owner. Clear updates are isolated from the active scene dim, and the retired owner cannot write to the replacement. Red and green tests and candidate browser traces cover 13 active pixels, paused frames, loss and retry, fallback, and exactly-once disposal.",
+          "findings": [],
+          "commit": "29d3eeae274c74d2e675ecd7550339661c4ccfb5",
+          "baseCommit": "cd70ae48a8447d64da3304e03f13e316e372c0f0",
+          "submissionId": "7fdaa7d6-3866-49fa-afed-03271a71fcc0",
+          "createdAt": "2026-12-12T08:33:15.029Z",
+          "finishedAt": "2026-12-12T08:33:42.924Z"
+        }
+      }
+    },
+    {
+      "sequence": 559,
+      "at": "2026-12-12T08:33:49.103Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "0f1826e3-b6ef-4983-87fc-92128e24a47e",
+      "taskId": "T317",
       "previousStatus": "approved",
       "status": "integrating",
       "changes": {
