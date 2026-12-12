@@ -1,3 +1,4 @@
+import { instancedBufferAttribute, positionLocal } from 'three/tsl'
 import * as THREE from 'three/webgpu'
 
 import {
@@ -5,6 +6,41 @@ import {
   type BackdropMoteForm,
   type BackdropMoteFormKey,
 } from '../assets/backdrop/backdrop-motes.ts'
+
+// One interleaved view over the mesh's existing array. Three releases the attributes from
+// the first render of a geometry, so the four columns must survive every material change.
+export class FieldMatrices {
+  private data?: THREE.InstancedInterleavedBuffer
+  private matrix?: THREE.Node<'mat4'>
+
+  bind(attribute: THREE.InstancedBufferAttribute) {
+    if (!this.matrix || this.data?.array !== attribute.array) {
+      this.data = new THREE.InstancedInterleavedBuffer(attribute.array, attribute.itemSize)
+      this.matrix = instancedBufferAttribute<'mat4'>(this.data, 'mat4')
+    }
+    return this.matrix
+  }
+
+  changed() {
+    if (this.data) this.data.needsUpdate = true
+  }
+}
+
+export class FieldMaterial extends THREE.MeshBasicNodeMaterial {
+  constructor(private readonly matrices: FieldMatrices) {
+    super()
+  }
+
+  override setupPosition(builder: THREE.NodeBuilder) {
+    const mesh = builder.object
+    if (!(mesh instanceof THREE.InstancedMesh)) return super.setupPosition(builder)
+    // These unlit motes use only translation and uniform scale. Apply their static matrix
+    // once, without a per-material set of columns or a per-frame uniform for small fields.
+    const matrix = this.matrices.bind(mesh.instanceMatrix)
+    positionLocal.assign(matrix.mul(positionLocal).xyz)
+    return positionLocal
+  }
+}
 
 // Only StarField's unlit grain can ignore the catalogue's flat normals and UV seams.
 // Keep the authored face order and index identical Float32 triples by their bits.
