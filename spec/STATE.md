@@ -99,6 +99,7 @@
 | id | title | ssot | dep | st |
 | ---- | ---------------------------------------------------- | -------- | ------------------- | --------------------- |
 | T222 | LLM calls go through one OpenRouter adapter behind an evidence gate | AI ADMIN | T306 T307 | blocked@261103 |
+| T341 | Reuse the WebGL2 program across same-shader density changes | ARCH | T338 | todo |
 
 ## work
 | id | workers | total | done | remaining | running | review | blocked | updated | history |
@@ -109,4 +110,5 @@
 | deepgl | 2 | 31 | 31 | 0 | 0 | 0 | 0 | 2026-12-12T11:59:54.684Z | [history](work/deepgl.json) |
 
 ## next
+- gusta-implement-task T341
 - inspect work board for remaining tasks
