@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "snapshotAt": "2026-12-12T09:38:03.936Z",
-  "sourceCommit": "4b7ca627630cbb83ae3ef997345d5d2a8176c540",
+  "snapshotAt": "2026-12-12T09:38:37.335Z",
+  "sourceCommit": "bf1346fb3a13223b26f001cf4564fcf4a7ad0cf7",
   "group": {
     "id": "deepgl",
     "branch": "gusta-session-self-improve-deepgl-afaf1e42",
@@ -46,12 +46,12 @@
   },
   "summary": {
     "total": 27,
-    "completed": 24,
-    "remaining": 3,
+    "completed": 25,
+    "remaining": 2,
     "running": 2,
     "review": 0,
     "blocked": 0,
-    "unassigned": 1
+    "unassigned": 0
   },
   "tasks": [
     {
@@ -60,13 +60,7 @@
       "dep": [
         "T326"
       ],
-      "status": "todo"
-    },
-    {
-      "id": "T335",
-      "title": "Apply the existing adaptive pixel ratio to the public demo",
-      "dep": [],
-      "status": "verifying"
+      "status": "doing"
     },
     {
       "id": "T336",
@@ -1615,10 +1609,49 @@
       "contributors": [
         "codex-sky1"
       ],
-      "status": "verifying",
+      "status": "integrated",
       "reason": null,
       "createdAt": "2026-12-12T09:24:53.242Z",
-      "startCommit": "2c00a626e4383c16eef62653013e72443c3921c7"
+      "startCommit": "2c00a626e4383c16eef62653013e72443c3921c7",
+      "verifiedCommit": "08e58c160bee44d05729264ac7a5177581b3f1d8",
+      "submittedBase": "4b7ca627630cbb83ae3ef997345d5d2a8176c540",
+      "submissionId": "0c442aab-7dde-4929-9097-8085a579a28a",
+      "submittedAt": "2026-12-12T09:38:04.342Z",
+      "risk": null,
+      "review": {
+        "id": "05a59ef2-830a-4db7-9dcf-5baf745dd9b5",
+        "owner": "codex-rvw1",
+        "status": "approved",
+        "verdict": "approved",
+        "summary": "T335 approved. The host now mirrors the production stable range and sustained-window callback, with unchanged frame pump, camera and final post pass. Verified source hash and both backends at DPR 1, 1.5 and 2, including normal timing, short stutter, step-down, recovery and settling, and checked the unchanged demo controls. Forced windows measure policy, not performance gains. No P1/P2.",
+        "findings": [],
+        "commit": "08e58c160bee44d05729264ac7a5177581b3f1d8",
+        "baseCommit": "4b7ca627630cbb83ae3ef997345d5d2a8176c540",
+        "submissionId": "0c442aab-7dde-4929-9097-8085a579a28a",
+        "createdAt": "2026-12-12T09:38:07.614Z",
+        "finishedAt": "2026-12-12T09:38:28.475Z"
+      },
+      "steps": [
+        {
+          "taskId": "T335",
+          "commit": "08e58c160bee44d05729264ac7a5177581b3f1d8",
+          "at": "2026-12-12T09:38:04.314Z",
+          "verification": [
+            {
+              "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+              "startedAt": "2026-12-12T09:36:29.131Z",
+              "finishedAt": "2026-12-12T09:38:03.999Z"
+            }
+          ]
+        }
+      ],
+      "verification": [
+        {
+          "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+          "startedAt": "2026-12-12T09:36:29.131Z",
+          "finishedAt": "2026-12-12T09:38:03.999Z"
+        }
+      ]
     },
     {
       "id": "69b01445-5f72-44b9-8344-dcf4d36ef795",
@@ -1640,6 +1673,8 @@
       "submittedBase": "4b7ca627630cbb83ae3ef997345d5d2a8176c540",
       "submissionId": "b6d43b0b-5caa-4e14-8f21-8af8867d7ec2",
       "submittedAt": "2026-12-12T09:37:20.906Z",
+      "integratedCommit": "bf1346fb3a13223b26f001cf4564fcf4a7ad0cf7",
+      "integratedAt": "2026-12-12T09:38:19.961Z",
       "risk": null,
       "review": {
         "id": "95b5b518-947c-4c2e-8ecb-6c7d7905ecb4",
@@ -1674,6 +1709,13 @@
           "startedAt": "2026-12-12T09:36:10.640Z",
           "finishedAt": "2026-12-12T09:37:20.673Z"
         }
+      ],
+      "integrationVerification": [
+        {
+          "command": "pnpm typecheck:3d-renderer",
+          "startedAt": "2026-12-12T09:38:15.508Z",
+          "finishedAt": "2026-12-12T09:38:19.499Z"
+        }
       ]
     },
     {
@@ -1691,6 +1733,22 @@
       "status": "doing",
       "createdAt": "2026-12-12T09:37:29.916Z",
       "startCommit": "4b7ca627630cbb83ae3ef997345d5d2a8176c540"
+    },
+    {
+      "id": "a97334f9-a9b4-47a4-bdef-1a61c0a6632f",
+      "group": "deepgl",
+      "taskId": "T331",
+      "tasks": [
+        "T331"
+      ],
+      "lane": null,
+      "owner": "codex-sky1",
+      "contributors": [
+        "codex-sky1"
+      ],
+      "status": "doing",
+      "createdAt": "2026-12-12T09:38:22.671Z",
+      "startCommit": "bf1346fb3a13223b26f001cf4564fcf4a7ad0cf7"
     }
   ],
   "history": [
@@ -7002,6 +7060,179 @@
       "group": "deepgl",
       "attemptId": "69b01445-5f72-44b9-8344-dcf4d36ef795",
       "taskId": "T329",
+      "previousStatus": "approved",
+      "status": "integrating",
+      "changes": {
+        "status": "integrating"
+      }
+    },
+    {
+      "sequence": 655,
+      "at": "2026-12-12T09:38:04.342Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "6c51765c-ff69-4555-9d49-c903c209aa45",
+      "taskId": "T335",
+      "previousStatus": "verifying",
+      "status": "ready",
+      "changes": {
+        "status": "ready",
+        "verifiedCommit": "08e58c160bee44d05729264ac7a5177581b3f1d8",
+        "submittedBase": "4b7ca627630cbb83ae3ef997345d5d2a8176c540",
+        "submissionId": "0c442aab-7dde-4929-9097-8085a579a28a",
+        "submittedAt": "2026-12-12T09:38:04.342Z",
+        "risk": null,
+        "steps": [
+          {
+            "taskId": "T335",
+            "commit": "08e58c160bee44d05729264ac7a5177581b3f1d8",
+            "at": "2026-12-12T09:38:04.314Z",
+            "verification": [
+              {
+                "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+                "startedAt": "2026-12-12T09:36:29.131Z",
+                "finishedAt": "2026-12-12T09:38:03.999Z"
+              }
+            ]
+          }
+        ],
+        "verification": [
+          {
+            "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+            "startedAt": "2026-12-12T09:36:29.131Z",
+            "finishedAt": "2026-12-12T09:38:03.999Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 656,
+      "at": "2026-12-12T09:38:07.614Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "6c51765c-ff69-4555-9d49-c903c209aa45",
+      "taskId": "T335",
+      "previousStatus": "ready",
+      "status": "reviewing",
+      "changes": {
+        "status": "reviewing",
+        "review": {
+          "id": "05a59ef2-830a-4db7-9dcf-5baf745dd9b5",
+          "owner": "codex-rvw1",
+          "status": "reviewing",
+          "commit": "08e58c160bee44d05729264ac7a5177581b3f1d8",
+          "baseCommit": "4b7ca627630cbb83ae3ef997345d5d2a8176c540",
+          "submissionId": "0c442aab-7dde-4929-9097-8085a579a28a",
+          "createdAt": "2026-12-12T09:38:07.614Z"
+        }
+      }
+    },
+    {
+      "sequence": 657,
+      "at": "2026-12-12T09:38:19.644Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "69b01445-5f72-44b9-8344-dcf4d36ef795",
+      "taskId": "T329",
+      "previousStatus": "integrating",
+      "status": "integrating",
+      "changes": {
+        "integrationVerification": [
+          {
+            "command": "pnpm typecheck:3d-renderer",
+            "startedAt": "2026-12-12T09:38:15.508Z",
+            "finishedAt": "2026-12-12T09:38:19.499Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 658,
+      "at": "2026-12-12T09:38:19.961Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "69b01445-5f72-44b9-8344-dcf4d36ef795",
+      "taskId": "T329",
+      "previousStatus": "integrating",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "integratedCommit": "bf1346fb3a13223b26f001cf4564fcf4a7ad0cf7",
+        "integratedAt": "2026-12-12T09:38:19.961Z"
+      }
+    },
+    {
+      "sequence": 659,
+      "at": "2026-12-12T09:38:22.671Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "a97334f9-a9b4-47a4-bdef-1a61c0a6632f",
+      "taskId": "T331",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "a97334f9-a9b4-47a4-bdef-1a61c0a6632f",
+        "group": "deepgl",
+        "taskId": "T331",
+        "tasks": [
+          "T331"
+        ],
+        "lane": null,
+        "owner": "codex-sky1",
+        "contributors": [
+          "codex-sky1"
+        ],
+        "status": "preparing",
+        "createdAt": "2026-12-12T09:38:22.671Z",
+        "startCommit": "bf1346fb3a13223b26f001cf4564fcf4a7ad0cf7"
+      }
+    },
+    {
+      "sequence": 660,
+      "at": "2026-12-12T09:38:28.476Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "6c51765c-ff69-4555-9d49-c903c209aa45",
+      "taskId": "T335",
+      "previousStatus": "reviewing",
+      "status": "approved",
+      "changes": {
+        "status": "approved",
+        "review": {
+          "id": "05a59ef2-830a-4db7-9dcf-5baf745dd9b5",
+          "owner": "codex-rvw1",
+          "status": "approved",
+          "verdict": "approved",
+          "summary": "T335 approved. The host now mirrors the production stable range and sustained-window callback, with unchanged frame pump, camera and final post pass. Verified source hash and both backends at DPR 1, 1.5 and 2, including normal timing, short stutter, step-down, recovery and settling, and checked the unchanged demo controls. Forced windows measure policy, not performance gains. No P1/P2.",
+          "findings": [],
+          "commit": "08e58c160bee44d05729264ac7a5177581b3f1d8",
+          "baseCommit": "4b7ca627630cbb83ae3ef997345d5d2a8176c540",
+          "submissionId": "0c442aab-7dde-4929-9097-8085a579a28a",
+          "createdAt": "2026-12-12T09:38:07.614Z",
+          "finishedAt": "2026-12-12T09:38:28.475Z"
+        }
+      }
+    },
+    {
+      "sequence": 661,
+      "at": "2026-12-12T09:38:32.451Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "a97334f9-a9b4-47a4-bdef-1a61c0a6632f",
+      "taskId": "T331",
+      "previousStatus": "preparing",
+      "status": "doing",
+      "changes": {
+        "status": "doing"
+      }
+    },
+    {
+      "sequence": 662,
+      "at": "2026-12-12T09:38:36.260Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "6c51765c-ff69-4555-9d49-c903c209aa45",
+      "taskId": "T335",
       "previousStatus": "approved",
       "status": "integrating",
       "changes": {
