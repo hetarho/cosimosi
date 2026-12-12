@@ -157,6 +157,7 @@
 | T333 | work | gusta-session-self-improve-deepgl-afaf1e42 | b120059f32d5 | 2026-12-12T09:26Z |
 
 ## log
+- 261212 T333 approved 051c4f59. T335 → cosmic 6c51765c. T329 → starlight 69b01445. Review T334 plus F3 evidence via throughput.
 - 261212 T333 integrated
 - 261212 gusta-create-task review/deepgl-demo-261212 start. Match DEMO-30/VIS-24 only. Bound route and drag diagnostic prior to acceptance. Park UI-10 / VIS-46 exception.
 - 261212 T328 integrated d64f69d7, T324 recheck b491bc47 approved dc1fb3aa tests only. T333 → cosmic 0b2890c2. Throughput read-only route scout at d64f69d7.
@@ -176,4 +177,3 @@
 - 261212 T317 approved 9f4f650f /root/throughput, integrated 18929f4f. T318 /root/starlight 6aff820c assigned. T324 /root/cosmic 61050935 assigned.
 - 261212 T317 integrated
 - 261212 T316 approved /root/throughput d32085e1. T317 /root/starlight 0f1826e3 assigned. T323 remains an experiment, WebGPU pixel discrepancy under analysis.
-- 261212 T316 integrated
