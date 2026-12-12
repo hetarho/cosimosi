@@ -151,6 +151,7 @@
 - 261212 parked review/deepgl-session-261212: WebGL2의 유효 정점 배열 캐시는 40회 밀도 왕복 때 9개에서 89개로 늘고 장면을 떠나면 해제된다. T341에서 프로그램 재연결은 없앴고 Three 내부 캐시 자체는 변경하지 않았다.
 
 ## log
+- 261212 T310–T341 독립 검토 32건 완료. 우주 깊이·빛·WebGL2 비용·조작 결함 개선. main 3ff63c97 v0.2.3 반영, pnpm check와 GitHub CI 48979983857 통과. 최종 WebGL2 38,265·WebGPU 20,083프레임 누락·중복 0. spec/reports/261212-deepgl.md 및 로컬 마감 보고서.
 - 261212 32 of 32 integrated at 58eb6d7c. T341 79dab560 reviewed by codex-rvw1 80b01b5b. Verify cumulative stills and camera sequence hashes after the lifecycle-only correction. Timings remain scoped to c2d0bea8 and separate density controls.
 - 261212 T341 integrated
 - 261212 Fixed 72 visits plus 8 independent timing controls at c2d0bea8. F6 program increase now corrected in T341 worker 1fb678ade. F7 240/240 matched camera frames at c2d0bea8. Account control reproduced concurrent fake-only failures, no backend modified.
@@ -170,4 +171,3 @@
 - 261212 gusta-create-task review/deepgl-session-261212 F2 start. 20 stale 166400-byte field matrices during repeated public demo tone changes confirmed in raw browser data.
 - 261212 28 reviewed units at fab87daf. F1 starlight minimal CDP, F2 throughput switched assets, F3 cosmic cumulative stills with timing deferred until idle.
 - 261212 T337 approved fda8d988 and integrated fab87daf. Scope reinspection, F1/F2 held for explicit package API decision. New comparison and same-canvas scouts at fab87daf.
-- 261212 T337 integrated
