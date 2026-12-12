@@ -51,7 +51,7 @@
 ## review
 | id | st |
 | ------------------------------------- | ---------------- |
-| deepgl-session-261212 | open@261212 |
+| deepgl-session-261212 | converted@261212 |
 | deepgl-phase-261212 | converted@261212 |
 | deepgl-lifetime-261212 | converted@261212 |
 | deepgl-orbit-261212 | converted@261212 |
@@ -96,6 +96,7 @@
 | id | title | ssot | dep | st |
 | ---- | ---------------------------------------------------- | -------- | ------------------- | --------------------- |
 | T222 | LLM calls go through one OpenRouter adapter behind an evidence gate | AI ADMIN | T306 T307 | blocked@261103 |
+| T338 | Bound backdrop instance buffers during repeated decoration changes | ARCH | T312 T323 T328 | todo |
 
 ## work
 | id | workers | total | done | remaining | running | review | blocked | updated | history |
@@ -106,4 +107,5 @@
 | deepgl | 2 | 28 | 28 | 0 | 0 | 0 | 0 | 2026-12-12T10:31:59.915Z | [history](work/deepgl.json) |
 
 ## next
+- gusta-implement-task T338
 - inspect work board for remaining tasks
