@@ -8,7 +8,7 @@ import {
 } from '@react-three/fiber'
 import { createElement, useLayoutEffect } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { uniform } from 'three/tsl'
+import { positionGeometry, positionViewDirection, uniform } from 'three/tsl'
 import * as THREE from 'three/webgpu'
 
 import {
@@ -44,7 +44,7 @@ function kindsIn(node: unknown): ReadonlySet<string> {
   return kinds
 }
 
-const OPTIONS = { color: '#6b768f', drift: 1.5, time: uniform(0) }
+const OPTIONS = { color: '#6b768f', drift: 1.5, time: uniform(0), edgeSquared: uniform(0.75) }
 
 describe('latent field material', () => {
   it('builds a graph for both the twinkle and the wander', () => {
@@ -52,6 +52,23 @@ describe('latent field material', () => {
     expect(material).toBeInstanceOf(THREE.MeshBasicNodeMaterial)
     expect(material.opacityNode).toBeTruthy()
     expect(material.positionNode).toBeTruthy()
+    material.dispose()
+  })
+
+  it('fades around the eye ray inside the mote shell without writing or testing depth', () => {
+    const material = createLatentMaterial(OPTIONS)
+    const nodes = new Set<THREE.Node>()
+    material.opacityNode?.traverse((node) => nodes.add(node))
+    expect(nodes.has(positionViewDirection)).toBe(true)
+    expect(nodes.has(positionGeometry)).toBe(true)
+    expect(nodes.has(OPTIONS.edgeSquared)).toBe(true)
+    expect(nodes.has(OPTIONS.time)).toBe(true)
+    const methods = [...nodes].map((node) => ('method' in node ? node.method : undefined))
+    expect(methods).toEqual(expect.arrayContaining(['dFdx', 'dFdy']))
+    expect(material.transparent).toBe(true)
+    expect(material.blending).toBe(THREE.AdditiveBlending)
+    expect(material.depthWrite).toBe(false)
+    expect(material.depthTest).toBe(false)
     material.dispose()
   })
 
@@ -238,6 +255,50 @@ describe('latent field reconciler lifecycle', () => {
       expect(matrix).toEqual(new THREE.Matrix4().makeScale(2, 2, 2).setPosition(7, 8, 9))
       recovered.mesh.getMatrixAt(1, matrix)
       expect(matrix).toEqual(new THREE.Matrix4().makeScale(0, 0, 0).setPosition(10, 11, 12))
+    } finally {
+      await disposeFieldRoot(root)
+    }
+  })
+
+  it('keeps the fade matched to each live shell through consumption and reactivation', async () => {
+    const root = await createFieldRoot()
+    const positions = new Float32Array([1, 2, 3])
+    const props = { positions, count: 1, size: 0.12, reducedMotion: true }
+    let timestamp = 0
+    async function render(segments: number, consumed: ReadonlySet<number> | null) {
+      let store: RootStore
+      await act(async () => {
+        store = root.render(createElement(LatentField, { ...props, segments, consumed }))
+      })
+      await act(async () => store.getState().advance((timestamp += 1 / 60)))
+      const mesh = store!.getState().scene.children[0] as THREE.InstancedMesh<
+        THREE.SphereGeometry,
+        THREE.MeshBasicNodeMaterial
+      >
+      const points = mesh.geometry.getAttribute('position')
+      // Measure an actual longitude gap on the first ring below the pole.
+      const direction = (i: number) => new THREE.Vector2(points.getX(i), points.getZ(i)).normalize()
+      const middle = direction(segments + 1).lerp(direction(segments + 2), 0.5)
+      const uniforms = new Set<number>()
+      mesh.material.opacityNode?.traverse((node) => {
+        if (node instanceof THREE.UniformNode && typeof node.value === 'number') {
+          uniforms.add(node.value)
+        }
+      })
+      expect(Array.from(uniforms)).toContainEqual(expect.closeTo(middle.lengthSq()))
+      const matrix = new THREE.Matrix4()
+      mesh.getMatrixAt(0, matrix)
+      expect(matrix.elements[0]).toBeCloseTo(consumed ? 0 : props.size)
+      expect(matrix.elements.slice(12, 15)).toEqual([1, 2, 3])
+      expect(mesh.visible).toBe(true)
+      expect(mesh.renderOrder).toBe(-1)
+      return mesh.material
+    }
+    try {
+      const material = await render(LATENT_FIELD_SEGMENTS.web, null)
+      expect(await render(LATENT_FIELD_SEGMENTS.mobile, new Set([0]))).toBe(material)
+      expect(await render(LATENT_FIELD_SEGMENTS.mobile, null)).toBe(material)
+      expect(await render(LATENT_FIELD_SEGMENTS.web, null)).toBe(material)
     } finally {
       await disposeFieldRoot(root)
     }

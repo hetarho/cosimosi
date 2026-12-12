@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "snapshotAt": "2026-12-12T10:31:59.915Z",
-  "sourceCommit": "534475e8cbb00c258ff6de0e7b34309d36459a35",
+  "snapshotAt": "2026-12-12T11:11:43.569Z",
+  "sourceCommit": "ba154a51f68d4b3c212adb68eaa52d2a4b41f408",
   "group": {
     "id": "deepgl",
     "branch": "gusta-session-self-improve-deepgl-afaf1e42",
@@ -42,19 +42,32 @@
       "T334",
       "T335",
       "T336",
-      "T337"
+      "T337",
+      "T338",
+      "T339"
     ]
   },
   "summary": {
-    "total": 28,
-    "completed": 28,
-    "remaining": 0,
-    "running": 0,
+    "total": 30,
+    "completed": 29,
+    "remaining": 1,
+    "running": 1,
     "review": 0,
     "blocked": 0,
     "unassigned": 0
   },
-  "tasks": [],
+  "tasks": [
+    {
+      "id": "T338",
+      "title": "Bound backdrop instance buffers during repeated decoration changes",
+      "dep": [
+        "T312",
+        "T323",
+        "T328"
+      ],
+      "status": "doing"
+    }
+  ],
   "attempts": [
     {
       "id": "403b7b5a-c02c-4804-9a82-f38676ce398b",
@@ -1889,6 +1902,9 @@
       "submittedBase": "534475e8cbb00c258ff6de0e7b34309d36459a35",
       "submissionId": "7cf85680-98ef-4db6-b913-82f1b8eff033",
       "submittedAt": "2026-12-12T10:31:10.459Z",
+      "integratedCommit": "fab87daf822b9b58e29e04858501c81c5688d895",
+      "integratedAt": "2026-12-12T10:32:12.678Z",
+      "cleanedAt": "2026-12-12T10:53:26.676Z",
       "risk": null,
       "review": {
         "id": "eb59a53a-a914-417b-ab49-92fa5864c51a",
@@ -1922,6 +1938,86 @@
           "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
           "startedAt": "2026-12-12T10:29:20.612Z",
           "finishedAt": "2026-12-12T10:31:10.229Z"
+        }
+      ],
+      "integrationVerification": [
+        {
+          "command": "pnpm typecheck:3d-renderer",
+          "startedAt": "2026-12-12T10:32:09.053Z",
+          "finishedAt": "2026-12-12T10:32:12.281Z"
+        }
+      ]
+    },
+    {
+      "id": "15521ecc-3cbf-4ad9-8f10-05f435eded1d",
+      "group": "deepgl",
+      "taskId": "T338",
+      "tasks": [
+        "T338"
+      ],
+      "lane": null,
+      "owner": "codex-lit1",
+      "contributors": [
+        "codex-lit1"
+      ],
+      "status": "doing",
+      "reason": null,
+      "createdAt": "2026-12-12T10:45:23.238Z",
+      "startCommit": "36ca1617c2bad48eb858c062a8a591643899472d"
+    },
+    {
+      "id": "f0563377-ac7e-4b6f-a5ff-130a46b605dc",
+      "group": "deepgl",
+      "taskId": "T339",
+      "tasks": [
+        "T339"
+      ],
+      "lane": null,
+      "owner": "codex-sky1",
+      "contributors": [
+        "codex-sky1"
+      ],
+      "status": "integrated",
+      "reason": null,
+      "createdAt": "2026-12-12T10:46:43.747Z",
+      "startCommit": "ba154a51f68d4b3c212adb68eaa52d2a4b41f408",
+      "verifiedCommit": "6c6a9dac3ab6c03ed10fadbe1dfbc77e8f1489b9",
+      "submittedBase": "ba154a51f68d4b3c212adb68eaa52d2a4b41f408",
+      "submissionId": "e099ec45-f4bf-4fcf-ad36-484093c12dd0",
+      "submittedAt": "2026-12-12T11:10:30.030Z",
+      "risk": null,
+      "review": {
+        "id": "169e9ff1-6770-4263-a658-456d719fcc6c",
+        "owner": "codex-rvw1",
+        "status": "approved",
+        "verdict": "approved",
+        "summary": "T339 고정 제출본의 먼지 경계 처리와 수명 테스트를 검토했습니다. 실제 데모 12쌍, 노드·깊이·소비·복원 대조군, 두 API의 비용 기록, 1600×900 포스터 두 원본과 제출 파일 해시, 저동작·초기화 실패 대체 화면 및 실시간 Universe 7개 평가 항목을 확인했습니다. 실기기와 UI-63 보류 항목은 명시됐습니다. 제출 동작에서 P1/P2 문제를 찾지 못했습니다.",
+        "findings": [],
+        "commit": "6c6a9dac3ab6c03ed10fadbe1dfbc77e8f1489b9",
+        "baseCommit": "ba154a51f68d4b3c212adb68eaa52d2a4b41f408",
+        "submissionId": "e099ec45-f4bf-4fcf-ad36-484093c12dd0",
+        "createdAt": "2026-12-12T11:10:32.633Z",
+        "finishedAt": "2026-12-12T11:11:34.229Z"
+      },
+      "steps": [
+        {
+          "taskId": "T339",
+          "commit": "6c6a9dac3ab6c03ed10fadbe1dfbc77e8f1489b9",
+          "at": "2026-12-12T11:10:30.010Z",
+          "verification": [
+            {
+              "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+              "startedAt": "2026-12-12T11:09:06.414Z",
+              "finishedAt": "2026-12-12T11:10:29.833Z"
+            }
+          ]
+        }
+      ],
+      "verification": [
+        {
+          "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+          "startedAt": "2026-12-12T11:09:06.414Z",
+          "finishedAt": "2026-12-12T11:10:29.833Z"
         }
       ]
     }
@@ -8711,6 +8807,355 @@
       "group": "deepgl",
       "attemptId": "c4448854-5e5c-468b-92d5-6eae40c86dc0",
       "taskId": "T337",
+      "previousStatus": "approved",
+      "status": "integrating",
+      "changes": {
+        "status": "integrating"
+      }
+    },
+    {
+      "sequence": 745,
+      "at": "2026-12-12T10:32:12.427Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "c4448854-5e5c-468b-92d5-6eae40c86dc0",
+      "taskId": "T337",
+      "previousStatus": "integrating",
+      "status": "integrating",
+      "changes": {
+        "integrationVerification": [
+          {
+            "command": "pnpm typecheck:3d-renderer",
+            "startedAt": "2026-12-12T10:32:09.053Z",
+            "finishedAt": "2026-12-12T10:32:12.281Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 746,
+      "at": "2026-12-12T10:32:12.679Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "c4448854-5e5c-468b-92d5-6eae40c86dc0",
+      "taskId": "T337",
+      "previousStatus": "integrating",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "integratedCommit": "fab87daf822b9b58e29e04858501c81c5688d895",
+        "integratedAt": "2026-12-12T10:32:12.678Z"
+      }
+    },
+    {
+      "sequence": 747,
+      "at": "2026-12-12T10:42:34.309Z",
+      "type": "group",
+      "group": "deepgl",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "taskScope": [
+          "T310",
+          "T311",
+          "T312",
+          "T313",
+          "T314",
+          "T315",
+          "T316",
+          "T317",
+          "T318",
+          "T319",
+          "T320",
+          "T321",
+          "T322",
+          "T323",
+          "T324",
+          "T325",
+          "T326",
+          "T327",
+          "T328",
+          "T329",
+          "T330",
+          "T331",
+          "T332",
+          "T333",
+          "T334",
+          "T335",
+          "T336",
+          "T337",
+          "T338"
+        ]
+      }
+    },
+    {
+      "sequence": 748,
+      "at": "2026-12-12T10:45:23.238Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "15521ecc-3cbf-4ad9-8f10-05f435eded1d",
+      "taskId": "T338",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "15521ecc-3cbf-4ad9-8f10-05f435eded1d",
+        "group": "deepgl",
+        "taskId": "T338",
+        "tasks": [
+          "T338"
+        ],
+        "lane": null,
+        "owner": "codex-lit1",
+        "contributors": [
+          "codex-lit1"
+        ],
+        "status": "preparing",
+        "createdAt": "2026-12-12T10:45:23.238Z",
+        "startCommit": "36ca1617c2bad48eb858c062a8a591643899472d"
+      }
+    },
+    {
+      "sequence": 749,
+      "at": "2026-12-12T10:45:32.502Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "15521ecc-3cbf-4ad9-8f10-05f435eded1d",
+      "taskId": "T338",
+      "previousStatus": "preparing",
+      "status": "doing",
+      "changes": {
+        "status": "doing"
+      }
+    },
+    {
+      "sequence": 750,
+      "at": "2026-12-12T10:46:43.372Z",
+      "type": "group",
+      "group": "deepgl",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "taskScope": [
+          "T310",
+          "T311",
+          "T312",
+          "T313",
+          "T314",
+          "T315",
+          "T316",
+          "T317",
+          "T318",
+          "T319",
+          "T320",
+          "T321",
+          "T322",
+          "T323",
+          "T324",
+          "T325",
+          "T326",
+          "T327",
+          "T328",
+          "T329",
+          "T330",
+          "T331",
+          "T332",
+          "T333",
+          "T334",
+          "T335",
+          "T336",
+          "T337",
+          "T338",
+          "T339"
+        ]
+      }
+    },
+    {
+      "sequence": 751,
+      "at": "2026-12-12T10:46:43.747Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "f0563377-ac7e-4b6f-a5ff-130a46b605dc",
+      "taskId": "T339",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "f0563377-ac7e-4b6f-a5ff-130a46b605dc",
+        "group": "deepgl",
+        "taskId": "T339",
+        "tasks": [
+          "T339"
+        ],
+        "lane": null,
+        "owner": "codex-sky1",
+        "contributors": [
+          "codex-sky1"
+        ],
+        "status": "preparing",
+        "createdAt": "2026-12-12T10:46:43.747Z",
+        "startCommit": "ba154a51f68d4b3c212adb68eaa52d2a4b41f408"
+      }
+    },
+    {
+      "sequence": 752,
+      "at": "2026-12-12T10:46:53.296Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "f0563377-ac7e-4b6f-a5ff-130a46b605dc",
+      "taskId": "T339",
+      "previousStatus": "preparing",
+      "status": "doing",
+      "changes": {
+        "status": "doing"
+      }
+    },
+    {
+      "sequence": 753,
+      "at": "2026-12-12T10:51:31.761Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "15521ecc-3cbf-4ad9-8f10-05f435eded1d",
+      "taskId": "T338",
+      "previousStatus": "doing",
+      "status": "doing",
+      "changes": {
+        "reason": null
+      }
+    },
+    {
+      "sequence": 754,
+      "at": "2026-12-12T10:53:06.453Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "c4448854-5e5c-468b-92d5-6eae40c86dc0",
+      "taskId": "T337",
+      "previousStatus": "integrated",
+      "status": "cleaning",
+      "changes": {
+        "status": "cleaning"
+      }
+    },
+    {
+      "sequence": 755,
+      "at": "2026-12-12T10:53:26.676Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "c4448854-5e5c-468b-92d5-6eae40c86dc0",
+      "taskId": "T337",
+      "previousStatus": "cleaning",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "cleanedAt": "2026-12-12T10:53:26.676Z"
+      }
+    },
+    {
+      "sequence": 756,
+      "at": "2026-12-12T11:09:06.257Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "f0563377-ac7e-4b6f-a5ff-130a46b605dc",
+      "taskId": "T339",
+      "previousStatus": "doing",
+      "status": "verifying",
+      "changes": {
+        "status": "verifying"
+      }
+    },
+    {
+      "sequence": 757,
+      "at": "2026-12-12T11:10:30.030Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "f0563377-ac7e-4b6f-a5ff-130a46b605dc",
+      "taskId": "T339",
+      "previousStatus": "verifying",
+      "status": "ready",
+      "changes": {
+        "status": "ready",
+        "reason": null,
+        "verifiedCommit": "6c6a9dac3ab6c03ed10fadbe1dfbc77e8f1489b9",
+        "submittedBase": "ba154a51f68d4b3c212adb68eaa52d2a4b41f408",
+        "submissionId": "e099ec45-f4bf-4fcf-ad36-484093c12dd0",
+        "submittedAt": "2026-12-12T11:10:30.030Z",
+        "risk": null,
+        "steps": [
+          {
+            "taskId": "T339",
+            "commit": "6c6a9dac3ab6c03ed10fadbe1dfbc77e8f1489b9",
+            "at": "2026-12-12T11:10:30.010Z",
+            "verification": [
+              {
+                "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+                "startedAt": "2026-12-12T11:09:06.414Z",
+                "finishedAt": "2026-12-12T11:10:29.833Z"
+              }
+            ]
+          }
+        ],
+        "verification": [
+          {
+            "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+            "startedAt": "2026-12-12T11:09:06.414Z",
+            "finishedAt": "2026-12-12T11:10:29.833Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 758,
+      "at": "2026-12-12T11:10:32.633Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "f0563377-ac7e-4b6f-a5ff-130a46b605dc",
+      "taskId": "T339",
+      "previousStatus": "ready",
+      "status": "reviewing",
+      "changes": {
+        "status": "reviewing",
+        "review": {
+          "id": "169e9ff1-6770-4263-a658-456d719fcc6c",
+          "owner": "codex-rvw1",
+          "status": "reviewing",
+          "commit": "6c6a9dac3ab6c03ed10fadbe1dfbc77e8f1489b9",
+          "baseCommit": "ba154a51f68d4b3c212adb68eaa52d2a4b41f408",
+          "submissionId": "e099ec45-f4bf-4fcf-ad36-484093c12dd0",
+          "createdAt": "2026-12-12T11:10:32.633Z"
+        }
+      }
+    },
+    {
+      "sequence": 759,
+      "at": "2026-12-12T11:11:34.229Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "f0563377-ac7e-4b6f-a5ff-130a46b605dc",
+      "taskId": "T339",
+      "previousStatus": "reviewing",
+      "status": "approved",
+      "changes": {
+        "status": "approved",
+        "review": {
+          "id": "169e9ff1-6770-4263-a658-456d719fcc6c",
+          "owner": "codex-rvw1",
+          "status": "approved",
+          "verdict": "approved",
+          "summary": "T339 고정 제출본의 먼지 경계 처리와 수명 테스트를 검토했습니다. 실제 데모 12쌍, 노드·깊이·소비·복원 대조군, 두 API의 비용 기록, 1600×900 포스터 두 원본과 제출 파일 해시, 저동작·초기화 실패 대체 화면 및 실시간 Universe 7개 평가 항목을 확인했습니다. 실기기와 UI-63 보류 항목은 명시됐습니다. 제출 동작에서 P1/P2 문제를 찾지 못했습니다.",
+          "findings": [],
+          "commit": "6c6a9dac3ab6c03ed10fadbe1dfbc77e8f1489b9",
+          "baseCommit": "ba154a51f68d4b3c212adb68eaa52d2a4b41f408",
+          "submissionId": "e099ec45-f4bf-4fcf-ad36-484093c12dd0",
+          "createdAt": "2026-12-12T11:10:32.633Z",
+          "finishedAt": "2026-12-12T11:11:34.229Z"
+        }
+      }
+    },
+    {
+      "sequence": 760,
+      "at": "2026-12-12T11:11:42.442Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "f0563377-ac7e-4b6f-a5ff-130a46b605dc",
+      "taskId": "T339",
       "previousStatus": "approved",
       "status": "integrating",
       "changes": {
