@@ -115,6 +115,7 @@
 - 261212 decided review/deepgl-motion-261212: 후속 범위 → F1–F7를 T315–T321로 채택 (alt: 전체 후처리 개편 | 동작 변경). 기존 VIS 계약이 요구하는 빈 레이어·카메라·백엔드·각성 처리와 회절광·빛줄기의 국소 개선으로 제한한다.
 
 ## log
+- 261212 gusta-create-task review/deepgl-depth-261212 start
 - 261212 gusta-create-task review/deepgl-motion-261212 start
 - 261212 Approved measurement only /root/throughput on 7f7197a3. VIS-29 depth order, opaque body with additive gas and latent points. 20 min cap, fixed camera and lossless RGB on WebGL2, compare disabled controls. No repository changes.
 - 261212 T310 /root/cosmic codex-sky1 403b7b5a and T311 /root/starlight codex-lit1 316542da assigned at 7f7197a3
@@ -134,4 +135,3 @@
 - 261202 T303 done
 - 261202 T302 done
 - 261202 T299–T301: generated social and launcher assets, shared vector controls; affected checks and local visual acceptance passed
-- 261202 gusta-update-ssot AI r3 (AI-6✎ AI-11✎ AI-14✎ AI-23✎ AI-40+ AI-41+) ADMIN r4 (ADMIN-11✎ ADMIN-13✎ ADMIN-19✎); gusta-create-task T302-T307, T222 narrowed to gate + cutover (dep T306 T307); T222 stays blocked
