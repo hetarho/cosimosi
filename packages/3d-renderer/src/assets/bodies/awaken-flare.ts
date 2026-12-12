@@ -17,8 +17,9 @@ export function withAwakenFlareLight(primitive: VisualBodySource): VisualBodySou
         const veil = exp2(radius2.mul(-4.1)).mul(0.54)
         const limb = facing.smoothstep(0.08, 0.6)
         material.colorNode = uniformColorNode(material.color).mul(core.add(veil).mul(limb))
-        // Keep the primitive in the same render list. Its faint outer light adds
-        // to the cell-star and filaments without hiding their surfaces.
+        // Join the transparent queue so the sky and fields draw first.
+        // Solid bodies still occlude light behind them through the depth test.
+        material.transparent = true
         material.blending = THREE.AdditiveBlending
         material.depthWrite = false
       }
