@@ -126,6 +126,7 @@
 - 261212 decided review/deepgl-depth-261212: T324 WebGPU 11 pairs changed → keep original precision and cover single-stop sampling only (alt: force unit share | change precision requirement)
 - 261212 decided review/deepgl-cost-261212: Invisible gas rim → authorize isolated measurement with exact pixels only (alt: change shader immediately | drop based on geometry alone)
 - 261212 decided review/deepgl-cost-261212: Gas rim, 72 exact RGBA16F pairs but WebGL2 only 1/12 above spread → reject conditional shader change (alt: shader branch | alter precision)
+- 261212 decided review/deepgl-sampling-261212: Eight missing steps out of 17 → limit antialiasing to subpixel filament coverage while preserving linear energy and bandwidth (alt: raise minimum physical width | accept intermittent disappearance)
 
 ## unlanded
 | id | tag | branch | commit | at |
