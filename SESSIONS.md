@@ -164,6 +164,7 @@
 | T336 | work | gusta-session-self-improve-deepgl-afaf1e42 | 56000fa5aa70 | 2026-12-12T09:53Z |
 
 ## log
+- 261212 T331 be7d1288 T336 56000fa5 integrated, all 27 accepted. Fixed source diagnostics, /root/throughput routes, /root/starlight F2, /root/cosmic F1. F3 rejected on first frame for both shapes.
 - 261212 T336 integrated
 - 261212 T331 integrated
 - 261212 T329 bf1346fb and T335 approved 08e58c16. T336 → starlight 8fed4113, T331 → cosmic a97334f9. T334 2e28e4fb, /tmp/deepgl-evidence-261212/compare.html includes measured pan graph.
@@ -183,4 +184,3 @@
 - 261212 T319 integrated f874f7ab. T332 → starlight 3bce8621. Reject cost study F1 on inconsistent timing, /tmp/deepgl-field-cost/report.json.
 - 261212 T319 integrated
 - 261212 T318 integrated 2344ea8f. T319 → starlight 1ff52142. Bounded proposal for cost evidence only, /root/throughput and sky workers on ColorField.tsx:97–122, facing <= 0.32 has zero final alpha. No code approved. Verify shader and occupancy before any proposal.
-- 261212 T318 integrated
