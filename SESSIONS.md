@@ -131,6 +131,7 @@
 - 261212 decided review/deepgl-demo-261212: Public demo missing VIS-24 → restore shared sampler in demo only, authorize pointer and route probes. Hold camera rule for policy review (alt: new dynamic-quality algorithm | change all hosts)
 - 261212 decided review/deepgl-demo-261212: Trusted orbit drags open entries → reject drag releases on the affected node layer, preserve taps and true double-clicks (alt: disable camera while over stars | suppress ordinary clicks)
 - 261212 decided review/deepgl-orbit-261212: Small star instability, dark grain and doubled triangles → authorize bounded final-frame and cost studies only (alt: assume benefit | modify shared rendering policy)
+- 261212 decided review/deepgl-orbit-261212: F3 WebGL2 single-pass changes 81 and 8 final channels → retain both additive submissions (alt: accept rounding drift | remove overlapping light)
 
 ## unlanded
 | id | tag | branch | commit | at |
