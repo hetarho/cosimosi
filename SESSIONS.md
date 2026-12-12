@@ -120,6 +120,7 @@
 - 261212 decided review/deepgl-flare-261212: T322 후보에서 앞쪽 점등이 가려짐 → T330으로 기존 가산 광원만 투명 대기열에 포함하고 T322 재검증 (alt: 전체 레이어 순서 변경 | 깊이 검사 해제).
 - 261212 decided review/deepgl-motion-pref-261212: 성운 예시만 동작 줄이기 상태에서 34프레임에 0.0055rad 회전 → T331에서 기존 모션 설정 연결 (alt: 장면 정지 | 전역 속도 변경).
 - 261212 decided review/deepgl-falloff-261212: 실제 최소 거리에서 연결선 끝이 셀 바깥으로 8픽셀 노출됨 → T332로 양쪽 끝의 빛만 부드럽게 한다 (alt: 폭 축소 | 기하 추가).
+- 261212 parked review/deepgl-falloff-261212: WebGL2 진단 화면 첫 노출에서 bloom 링크가 간헐적으로 멈춤. 공용 후처리 변경이나 보이지 않는 초기 렌더는 설계 판단이 필요함. 우선 현재 비가시 루프 절감과 효과 품질을 유지한다.
 
 ## unlanded
 | id | tag | branch | commit | at |
