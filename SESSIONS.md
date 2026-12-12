@@ -114,6 +114,7 @@
 - 261212 decided review/deepgl-261212: 직접 위임한 WebGL 몰입도·최적화 범위 → 검증한 F1–F5를 T310–T314로 채택 (alt: 샘플 추가 | 후처리 확장). 기존 표본 재사용, 회전·원근 보정, 중복 드로우와 전송 제거로 한정하고 동작 계약을 보존한다.
 
 ## log
+- 261212 gusta-create-task review/deepgl-motion-261212 start
 - 261212 Approved measurement only /root/throughput on 7f7197a3. VIS-29 depth order, opaque body with additive gas and latent points. 20 min cap, fixed camera and lossless RGB on WebGL2, compare disabled controls. No repository changes.
 - 261212 T310 /root/cosmic codex-sky1 403b7b5a and T311 /root/starlight codex-lit1 316542da assigned at 7f7197a3
 - 261212 gusta-create-task review/deepgl-261212 start
@@ -133,4 +134,3 @@
 - 261202 T302 done
 - 261202 T299–T301: generated social and launcher assets, shared vector controls; affected checks and local visual acceptance passed
 - 261202 gusta-update-ssot AI r3 (AI-6✎ AI-11✎ AI-14✎ AI-23✎ AI-40+ AI-41+) ADMIN r4 (ADMIN-11✎ ADMIN-13✎ ADMIN-19✎); gusta-create-task T302-T307, T222 narrowed to gate + cutover (dep T306 T307); T222 stays blocked
-- 261202 T301 done
