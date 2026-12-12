@@ -95,7 +95,6 @@
 | T328 | Soften the polygonal outline of resolved background stars | ARCH | T323 | todo |
 | T329 | Replay the awakening preview without retaining diagnostic claims | ARCH | T326 T319 | todo |
 | T331 | Honor reduced motion in the web nebula preview | ARCH | T326 | todo |
-| T332 | Soften exposed filament ends where wide connections meet a star | ARCH | T321 | todo |
 | T333 | Show the demo guide only around visible decoration choices | ARCH | - | todo |
 | T334 | Keep distant subpixel filaments steady during a slow pan | ARCH | T332 | todo |
 
@@ -105,7 +104,7 @@
 | local8h | 2 | 43 | 43 | 0 | 0 | 0 | 0 | 2026-11-08T22:06:48.859Z | [history](work/local8h.json) |
 | skyart | 2 | 29 | 29 | 0 | 0 | 0 | 0 | 2026-12-02T12:34:26.509Z | [history](work/skyart.json) |
 | aboutux | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 2026-12-02T14:45:41.856Z | [history](work/aboutux.json) |
-| deepgl | 2 | 24 | 18 | 6 | 2 | 0 | 0 | 2026-12-12T08:52:30.151Z | [history](work/deepgl.json) |
+| deepgl | 2 | 25 | 19 | 6 | 1 | 0 | 0 | 2026-12-12T09:05:01.293Z | [history](work/deepgl.json) |
 
 ## next
 - gusta-implement-task T334

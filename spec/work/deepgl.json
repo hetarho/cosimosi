@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "snapshotAt": "2026-12-12T08:52:30.151Z",
-  "sourceCommit": "2770ce3eef00b32ea659c5a9275231b71e466fac",
+  "snapshotAt": "2026-12-12T09:05:01.293Z",
+  "sourceCommit": "328683cecf150e97a90af488b4f64736b1059888",
   "group": {
     "id": "deepgl",
     "branch": "gusta-session-self-improve-deepgl-afaf1e42",
@@ -38,17 +38,18 @@
       "T330",
       "T331",
       "T332",
-      "T333"
+      "T333",
+      "T334"
     ]
   },
   "summary": {
-    "total": 24,
-    "completed": 18,
+    "total": 25,
+    "completed": 19,
     "remaining": 6,
-    "running": 2,
+    "running": 1,
     "review": 0,
     "blocked": 0,
-    "unassigned": 4
+    "unassigned": 5
   },
   "tasks": [
     {
@@ -65,7 +66,7 @@
       "dep": [
         "T323"
       ],
-      "status": "doing"
+      "status": "verifying"
     },
     {
       "id": "T329",
@@ -85,17 +86,17 @@
       "status": "todo"
     },
     {
-      "id": "T332",
-      "title": "Soften exposed filament ends where wide connections meet a star",
-      "dep": [
-        "T321"
-      ],
-      "status": "doing"
-    },
-    {
       "id": "T333",
       "title": "Show the demo guide only around visible decoration choices",
       "dep": [],
+      "status": "todo"
+    },
+    {
+      "id": "T334",
+      "title": "Keep distant subpixel filaments steady during a slow pan",
+      "dep": [
+        "T332"
+      ],
       "status": "todo"
     }
   ],
@@ -1241,7 +1242,7 @@
       "contributors": [
         "codex-sky1"
       ],
-      "status": "doing",
+      "status": "verifying",
       "reason": null,
       "createdAt": "2026-12-12T08:42:29.775Z",
       "startCommit": "8a97f93ceb8720876d68822e70b0cafc19d328bd"
@@ -1266,6 +1267,8 @@
       "submittedBase": "2770ce3eef00b32ea659c5a9275231b71e466fac",
       "submissionId": "670d8556-8946-48bc-a0e8-787fb8658507",
       "submittedAt": "2026-12-12T08:51:25.394Z",
+      "integratedCommit": "f874f7ab39f9b63c4bb7d3339797f3524e087b85",
+      "integratedAt": "2026-12-12T08:52:43.850Z",
       "risk": null,
       "review": {
         "id": "a322d0fc-9def-45b4-8924-d5a75a6431e2",
@@ -1300,6 +1303,13 @@
           "startedAt": "2026-12-12T08:50:06.066Z",
           "finishedAt": "2026-12-12T08:51:25.178Z"
         }
+      ],
+      "integrationVerification": [
+        {
+          "command": "pnpm typecheck:3d-renderer",
+          "startedAt": "2026-12-12T08:52:39.653Z",
+          "finishedAt": "2026-12-12T08:52:43.399Z"
+        }
       ]
     },
     {
@@ -1314,9 +1324,49 @@
       "contributors": [
         "codex-lit1"
       ],
-      "status": "doing",
+      "status": "integrated",
+      "reason": null,
       "createdAt": "2026-12-12T08:51:33.649Z",
-      "startCommit": "2770ce3eef00b32ea659c5a9275231b71e466fac"
+      "startCommit": "2770ce3eef00b32ea659c5a9275231b71e466fac",
+      "verifiedCommit": "ed24d631a04a764c30b6e0162e2b45b7b8cb1c95",
+      "submittedBase": "328683cecf150e97a90af488b4f64736b1059888",
+      "submissionId": "491af271-0c46-409a-a4c1-9b334a01e5c1",
+      "submittedAt": "2026-12-12T09:04:24.381Z",
+      "risk": null,
+      "review": {
+        "id": "a127a94b-de82-4cb5-aa73-ef6a767f34b4",
+        "owner": "codex-rvw1",
+        "status": "approved",
+        "verdict": "approved",
+        "summary": "T332 approved. The bounded symmetric ramp acts only on resolved shoulders, preserving the axis, thin profile, shimmer and batched ribbon. Verified the submitted source hash against 440 matched pairs, the live design review and the original camera offset controls. The eight missing weak-strand positions at distance 90 and DPR 1 occur on both revisions and are tracked separately.",
+        "findings": [],
+        "commit": "ed24d631a04a764c30b6e0162e2b45b7b8cb1c95",
+        "baseCommit": "328683cecf150e97a90af488b4f64736b1059888",
+        "submissionId": "491af271-0c46-409a-a4c1-9b334a01e5c1",
+        "createdAt": "2026-12-12T09:04:26.481Z",
+        "finishedAt": "2026-12-12T09:04:53.155Z"
+      },
+      "steps": [
+        {
+          "taskId": "T332",
+          "commit": "ed24d631a04a764c30b6e0162e2b45b7b8cb1c95",
+          "at": "2026-12-12T09:04:24.365Z",
+          "verification": [
+            {
+              "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+              "startedAt": "2026-12-12T09:03:07.663Z",
+              "finishedAt": "2026-12-12T09:04:24.180Z"
+            }
+          ]
+        }
+      ],
+      "verification": [
+        {
+          "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+          "startedAt": "2026-12-12T09:03:07.663Z",
+          "finishedAt": "2026-12-12T09:04:24.180Z"
+        }
+      ]
     }
   ],
   "history": [
@@ -5313,6 +5363,216 @@
       "group": "deepgl",
       "attemptId": "1ff52142-1d81-4e96-8742-f2ea34a85a2c",
       "taskId": "T319",
+      "previousStatus": "approved",
+      "status": "integrating",
+      "changes": {
+        "status": "integrating"
+      }
+    },
+    {
+      "sequence": 592,
+      "at": "2026-12-12T08:52:43.546Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "1ff52142-1d81-4e96-8742-f2ea34a85a2c",
+      "taskId": "T319",
+      "previousStatus": "integrating",
+      "status": "integrating",
+      "changes": {
+        "integrationVerification": [
+          {
+            "command": "pnpm typecheck:3d-renderer",
+            "startedAt": "2026-12-12T08:52:39.653Z",
+            "finishedAt": "2026-12-12T08:52:43.399Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 593,
+      "at": "2026-12-12T08:52:43.850Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "1ff52142-1d81-4e96-8742-f2ea34a85a2c",
+      "taskId": "T319",
+      "previousStatus": "integrating",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "integratedCommit": "f874f7ab39f9b63c4bb7d3339797f3524e087b85",
+        "integratedAt": "2026-12-12T08:52:43.850Z"
+      }
+    },
+    {
+      "sequence": 594,
+      "at": "2026-12-12T09:01:18.675Z",
+      "type": "group",
+      "group": "deepgl",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "taskScope": [
+          "T310",
+          "T311",
+          "T312",
+          "T313",
+          "T314",
+          "T315",
+          "T316",
+          "T317",
+          "T318",
+          "T319",
+          "T320",
+          "T321",
+          "T322",
+          "T323",
+          "T324",
+          "T325",
+          "T326",
+          "T327",
+          "T328",
+          "T329",
+          "T330",
+          "T331",
+          "T332",
+          "T333",
+          "T334"
+        ]
+      }
+    },
+    {
+      "sequence": 595,
+      "at": "2026-12-12T09:01:24.190Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "3bce8621-98d6-4250-8393-53bfb8508274",
+      "taskId": "T332",
+      "previousStatus": "doing",
+      "status": "doing",
+      "changes": {
+        "reason": null
+      }
+    },
+    {
+      "sequence": 596,
+      "at": "2026-12-12T09:03:07.507Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "3bce8621-98d6-4250-8393-53bfb8508274",
+      "taskId": "T332",
+      "previousStatus": "doing",
+      "status": "verifying",
+      "changes": {
+        "status": "verifying"
+      }
+    },
+    {
+      "sequence": 597,
+      "at": "2026-12-12T09:04:24.381Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "3bce8621-98d6-4250-8393-53bfb8508274",
+      "taskId": "T332",
+      "previousStatus": "verifying",
+      "status": "ready",
+      "changes": {
+        "status": "ready",
+        "verifiedCommit": "ed24d631a04a764c30b6e0162e2b45b7b8cb1c95",
+        "submittedBase": "328683cecf150e97a90af488b4f64736b1059888",
+        "submissionId": "491af271-0c46-409a-a4c1-9b334a01e5c1",
+        "submittedAt": "2026-12-12T09:04:24.381Z",
+        "risk": null,
+        "steps": [
+          {
+            "taskId": "T332",
+            "commit": "ed24d631a04a764c30b6e0162e2b45b7b8cb1c95",
+            "at": "2026-12-12T09:04:24.365Z",
+            "verification": [
+              {
+                "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+                "startedAt": "2026-12-12T09:03:07.663Z",
+                "finishedAt": "2026-12-12T09:04:24.180Z"
+              }
+            ]
+          }
+        ],
+        "verification": [
+          {
+            "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+            "startedAt": "2026-12-12T09:03:07.663Z",
+            "finishedAt": "2026-12-12T09:04:24.180Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 598,
+      "at": "2026-12-12T09:04:26.481Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "3bce8621-98d6-4250-8393-53bfb8508274",
+      "taskId": "T332",
+      "previousStatus": "ready",
+      "status": "reviewing",
+      "changes": {
+        "status": "reviewing",
+        "review": {
+          "id": "a127a94b-de82-4cb5-aa73-ef6a767f34b4",
+          "owner": "codex-rvw1",
+          "status": "reviewing",
+          "commit": "ed24d631a04a764c30b6e0162e2b45b7b8cb1c95",
+          "baseCommit": "328683cecf150e97a90af488b4f64736b1059888",
+          "submissionId": "491af271-0c46-409a-a4c1-9b334a01e5c1",
+          "createdAt": "2026-12-12T09:04:26.481Z"
+        }
+      }
+    },
+    {
+      "sequence": 599,
+      "at": "2026-12-12T09:04:38.791Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "6c61a2d6-7e4a-45a2-b713-e1aeaeb97e02",
+      "taskId": "T328",
+      "previousStatus": "doing",
+      "status": "verifying",
+      "changes": {
+        "status": "verifying"
+      }
+    },
+    {
+      "sequence": 600,
+      "at": "2026-12-12T09:04:53.155Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "3bce8621-98d6-4250-8393-53bfb8508274",
+      "taskId": "T332",
+      "previousStatus": "reviewing",
+      "status": "approved",
+      "changes": {
+        "status": "approved",
+        "review": {
+          "id": "a127a94b-de82-4cb5-aa73-ef6a767f34b4",
+          "owner": "codex-rvw1",
+          "status": "approved",
+          "verdict": "approved",
+          "summary": "T332 approved. The bounded symmetric ramp acts only on resolved shoulders, preserving the axis, thin profile, shimmer and batched ribbon. Verified the submitted source hash against 440 matched pairs, the live design review and the original camera offset controls. The eight missing weak-strand positions at distance 90 and DPR 1 occur on both revisions and are tracked separately.",
+          "findings": [],
+          "commit": "ed24d631a04a764c30b6e0162e2b45b7b8cb1c95",
+          "baseCommit": "328683cecf150e97a90af488b4f64736b1059888",
+          "submissionId": "491af271-0c46-409a-a4c1-9b334a01e5c1",
+          "createdAt": "2026-12-12T09:04:26.481Z",
+          "finishedAt": "2026-12-12T09:04:53.155Z"
+        }
+      }
+    },
+    {
+      "sequence": 601,
+      "at": "2026-12-12T09:05:00.278Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "3bce8621-98d6-4250-8393-53bfb8508274",
+      "taskId": "T332",
       "previousStatus": "approved",
       "status": "integrating",
       "changes": {
