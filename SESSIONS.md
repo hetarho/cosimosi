@@ -127,8 +127,10 @@
 | T314 | work | gusta-session-self-improve-deepgl-afaf1e42 | c071953b6086 | 2026-12-12T07:23Z |
 | T312 | work | gusta-session-self-improve-deepgl-afaf1e42 | 35e2c8afe13b | 2026-12-12T07:26Z |
 | T315 | work | gusta-session-self-improve-deepgl-afaf1e42 | b5d8fb661b90 | 2026-12-12T07:31Z |
+| T327 | work | gusta-session-self-improve-deepgl-afaf1e42 | 6069e59d508e | 2026-12-12T07:39Z |
 
 ## log
+- 261212 T327 integrated
 - 261212 T327 approved dbef3cdb /root/throughput. T322 /root/starlight 9a19258a assigned. T325 may resume once T327 is in the group.
 - 261212 gusta-create-task review/deepgl-light-261212 start
 - 261212 T315 approved 0e48b8bd by /root/throughput. T327 /root/starlight 4e3591c4 assigned. T325 held pending T327. /root/cosmic pinprick optical evidence scout.
@@ -148,4 +150,3 @@
 - 261212 Approved measurement only /root/throughput on 7f7197a3. VIS-29 depth order, opaque body with additive gas and latent points. 20 min cap, fixed camera and lossless RGB on WebGL2, compare disabled controls. No repository changes.
 - 261212 T310 /root/cosmic codex-sky1 403b7b5a and T311 /root/starlight codex-lit1 316542da assigned at 7f7197a3
 - 261212 gusta-create-task review/deepgl-261212 start
-- 261212 gusta-self-improve deepgl 4fe23a38 scouts /root/cosmic sky, /root/starlight focal effects, /root/throughput frame costs. WebGL through 23:00 KST.
