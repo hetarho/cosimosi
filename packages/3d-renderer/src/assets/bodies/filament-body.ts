@@ -11,11 +11,11 @@
 // Over it runs a slow shimmer that travels INWARD FROM BOTH ENDS — a synapse joins neuron A and
 // neuron B, not a from and a to, so nothing may flow one way along it and reads as a direction the
 // domain never stored. TSL only (one source → WGSL + GLSL, §3.3).
-import { abs, float, mix, sin, time } from 'three/tsl'
+import { abs, float, mix, positionView, sin, time, uniform, varying } from 'three/tsl'
 import * as THREE from 'three/webgpu'
 
 import type { VisualBodySource } from '../../asset-source.ts'
-import { asFloatNode, attributeVec3Node } from '../../tsl.ts'
+import { asFloatNode, attributeFloatNode, attributeVec3Node } from '../../tsl.ts'
 
 /** Per-vertex ribbon color (vec3) = emotion-neutral filament tint × brightness; filled by the layer. */
 export const FILAMENT_VERTEX_COLOR = 'aFilamentColor'
@@ -25,6 +25,23 @@ export const FILAMENT_VERTEX_COLOR = 'aFilamentColor'
  * written once by the FatLineLayer, so the strand costs no per-frame work beyond its endpoints.
  */
 export const FILAMENT_VERTEX_EDGE = 'aFilamentEdge'
+
+/** The physical half-width, independent of any padding needed to reach the next pixel. */
+export const FILAMENT_VERTEX_WIDTH = 'aFilamentWidth'
+
+// Only the built-in material compensates for a padded ribbon. A custom
+// material still sees its exact geometry even when it shares the body id.
+const pixelScales = new WeakMap<THREE.Material, { value: number }>()
+
+export function filamentPixelScale(material: THREE.Material) {
+  return pixelScales.get(material)
+}
+
+// A pixel can receive light from up to half a pixel beyond the rim. Retire
+// this margin continuously as the physical radius approaches one pixel.
+export function filamentRasterRadius(width: number, pixel: number): number {
+  return width > 0 ? width + Math.min(pixel * 0.5, Math.max(0, 2 * (pixel - width))) : 0
+}
 
 /**
  * Build the static ribbon frame for `capacity` edges — 4 vertices each, in the FatLineLayer's fixed
@@ -59,6 +76,22 @@ const SHIMMER_SPEED = 1.1
 const SHIMMER_DEPTH = 0.18
 const TAU = Math.PI * 2
 
+// Half the integral of (1 - s²)^1.6 across [-1, 1]. The odd quintic
+// approximates its integral from zero with the same total light, unit
+// slope on the axis and zero slope at each rim.
+const HALF_AREA = 0.576519879
+function integral(side: THREE.Node<'float'>) {
+  const x = side.clamp(-1, 1)
+  const x2 = x.mul(x)
+  return x.mul(
+    x2
+      .mul(1 - 1.5 * HALF_AREA)
+      .add(2.5 * HALF_AREA - 2)
+      .mul(x2)
+      .add(1),
+  )
+}
+
 export interface FilamentBodyOptions {
   /** Let the shimmer run; false holds every strand at its own static phase. */
   readonly animate?: boolean
@@ -73,13 +106,20 @@ export function createFilamentBodySource({
     resolve(): THREE.Mesh {
       const material = new THREE.MeshBasicNodeMaterial()
       const frame = attributeVec3Node(FILAMENT_VERTEX_EDGE)
-      const side = frame.x
+      const pixelScale = uniform(0)
+      pixelScales.set(material, pixelScale)
+      const width = attributeFloatNode(FILAMENT_VERTEX_WIDTH)
+      const pixel = positionView.length().mul(pixelScale)
+      // Match filamentRasterRadius in the vertex stage. Interpolate signed
+      // distance in original radii so a varying depth cannot bend the axis.
+      const margin = pixel.sub(width).mul(2).clamp(0, pixel.mul(0.5))
+      const side = varying(frame.x.mul(margin.div(width.max(1e-6)).add(1)))
       const along = frame.y
       const phase = frame.z.mul(float(TAU))
 
       // The fibre and corona share one unit peak. The corona recovers that
       // share at half height, preserving the perceived width of the strand.
-      const radius2 = side.mul(side)
+      const radius2 = side.mul(side).min(1)
       const envelope = float(1).sub(radius2).pow(float(CORE_FALLOFF))
       const fibre = radius2.mul(-64).exp2().mul(FIBRE_SHARE)
       const corona = radius2.mul(CORONA_GAIN).add(1 - FIBRE_SHARE)
@@ -88,6 +128,20 @@ export function createFilamentBodySource({
       const sideStep = side.fwidth()
       const unresolved = sideStep.smoothstep(0.1, 0.4)
       const profile = envelope.mul(mix(fibre.add(corona), float(1), unresolved))
+
+      // Integrate along the pixel axis closest to the normal. Consecutive
+      // samples share a boundary, so the sum is stable through a slow pan.
+      const dx = side.dFdx()
+      const dy = side.dFdy()
+      const step = abs(dx).max(abs(dy)).max(1e-5)
+      const half = step.mul(0.5)
+      const coverage = integral(side.add(half))
+        .sub(integral(side.sub(half)))
+        .div(step)
+      const subpixel = dx
+        .mul(dx)
+        .add(dy.mul(dy))
+        .smoothstep(1, 1 / 0.75 ** 2)
 
       // Distance from the nearer endpoint, so one wave leaves A and B together and meets in the
       // middle: the strand pulses without either end becoming a source.
@@ -110,7 +164,7 @@ export function createFilamentBodySource({
       const endGlow = mix(float(1), ramp, shoulder)
 
       material.colorNode = attributeVec3Node(FILAMENT_VERTEX_COLOR)
-        .mul(profile)
+        .mul(mix(profile, coverage, subpixel))
         .mul(shimmer)
         .mul(endGlow)
       material.transparent = true

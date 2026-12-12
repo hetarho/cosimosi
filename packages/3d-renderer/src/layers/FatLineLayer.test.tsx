@@ -11,7 +11,7 @@ import * as THREE from 'three/webgpu'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
 import type { VisualBodySource } from '../asset-source.ts'
-import { FILAMENT_VERTEX_COLOR } from '../assets/bodies/filament-body.ts'
+import { createFilamentBodySource, FILAMENT_VERTEX_COLOR } from '../assets/bodies/filament-body.ts'
 import { FatLineLayer } from './FatLineLayer.tsx'
 import { InstancedNodeLayer } from './InstancedNodeLayer.tsx'
 
@@ -85,6 +85,10 @@ async function ribbonHarness() {
     },
     camera() {
       return store.getState().camera
+    },
+    resize(height: number, dpr: number) {
+      store.getState().setSize(1080, height)
+      store.getState().setDpr(dpr)
     },
     mesh() {
       return store.getState().scene.children.find((child) => child instanceof THREE.Mesh)
@@ -334,6 +338,76 @@ async function ribbonCounts() {
     },
   }
 }
+
+it('pads only unresolved built-in strands and refreshes their support when the projection changes', async () => {
+  const view = await ribbonHarness()
+  const source = createFilamentBodySource()
+  const positions = { current: new Float32Array([-2, 0, 0, 2, 0, 0]), version: 1 }
+  const widths = [0.04, 0.35, 0]
+  const props = {
+    bodyId: 'filament',
+    positions,
+    endpointPairs: [0, 1, 0, 1, 0, 1],
+    count: 3,
+    widths,
+    colors: new Float32Array(9).fill(1),
+  }
+  try {
+    await view.renderChild(<FatLineLayer source={source} {...props} />)
+    const camera = view.camera() as THREE.PerspectiveCamera
+    camera.position.set(0, 0, 90)
+    view.resize(720, 1)
+    camera.fov = 55
+    camera.updateProjectionMatrix()
+    await view.frame()
+    const geometry = view.mesh()!.geometry
+    const position = geometry.getAttribute('position') as THREE.BufferAttribute
+    const width = geometry.getAttribute('aFilamentWidth') as THREE.BufferAttribute
+    const radius = (index: number) => Math.abs(position.getY(index))
+    const initial = radius(0)
+    expect(initial).toBeGreaterThan(0.09)
+    expect(radius(4)).toBeCloseTo(0.35)
+    expect(radius(8)).toBe(0)
+    expect(position.getY(0)).toBe(-position.getY(1))
+    expect(position.getX(0)).toBe(-2)
+    expect(position.getX(2)).toBe(2)
+    expect(width.getX(0)).toBeCloseTo(0.04)
+    const originalVersion = width.version
+    const version = position.version
+    await view.frame()
+    expect(position.version).toBe(version)
+    view.resize(720, 2)
+    await view.frame()
+    expect(radius(0)).toBeLessThan(initial)
+    expect(radius(0)).toBeGreaterThan(0.04)
+    view.resize(1440, 2)
+    await view.frame()
+    expect(radius(0)).toBeCloseTo(0.04)
+    camera.fov = 110
+    camera.updateProjectionMatrix()
+    await view.frame()
+    expect(radius(0)).toBeGreaterThan(0.04)
+    camera.position.z = 8
+    await view.frame()
+    expect(radius(0)).toBeCloseTo(0.04)
+    expect(width.version).toBe(originalVersion)
+
+    camera.position.z = 90
+    await view.renderChild(<FatLineLayer source={source} {...props} widths={[0.3, 0.2, 0]} />)
+    await view.frame()
+    expect(width.getX(0)).toBeCloseTo(0.3)
+    expect(radius(0)).toBeCloseTo(0.3)
+    await view.renderChild(
+      <FatLineLayer source={{ resolve: () => sourceTree().body }} {...props} />,
+    )
+    await view.frame()
+    const custom = view.mesh()!.geometry
+    expect(Math.abs(custom.getAttribute('position').getY(0))).toBeCloseTo(0.04)
+    expect(custom.hasAttribute('aFilamentWidth')).toBe(false)
+  } finally {
+    await view.dispose()
+  }
+})
 
 it('keeps just the latest live position prefix until the renderer consumes it', async () => {
   const view = await ribbonCounts()

@@ -6,7 +6,10 @@ import type { VisualBodyKind, VisualBodySource } from '../asset-source.ts'
 import {
   FILAMENT_VERTEX_COLOR,
   FILAMENT_VERTEX_EDGE,
+  FILAMENT_VERTEX_WIDTH,
   buildFilamentFrame,
+  filamentPixelScale,
+  filamentRasterRadius,
 } from '../assets/bodies/filament-body.ts'
 import { disposeBodyResources, useOwnedBodyResource } from './body-resources.ts'
 import { instanceAttributeCapacity } from './instance-attributes.ts'
@@ -63,6 +66,8 @@ export function FatLineLayer({
   colors,
 }: FatLineLayerProps) {
   const [material, replaceMaterial] = useOwnedBodyResource(disposeMaterial)
+  const pixelScale = material && filamentPixelScale(material)
+  const filtered = Boolean(pixelScale)
   // Grow and shrink in the same powers of two as the node channels. Only the active prefix draws.
   const capacity = instanceAttributeCapacity(count)
 
@@ -92,10 +97,16 @@ export function FatLineLayer({
       index[slot + 5] = base + 3
     }
     ribbon.setAttribute(FILAMENT_VERTEX_EDGE, new THREE.BufferAttribute(frame, 3))
+    if (filtered) {
+      ribbon.setAttribute(
+        FILAMENT_VERTEX_WIDTH,
+        new THREE.BufferAttribute(new Float32Array(capacity * 4), 1),
+      )
+    }
     ribbon.setIndex(new THREE.BufferAttribute(index, 1))
     ribbon.setDrawRange(0, 0)
     return ribbon
-  }, [capacity])
+  }, [capacity, filtered])
 
   const [sourceError, setSourceError] = useState<unknown>(null)
   useEffect(() => {
@@ -150,6 +161,15 @@ export function FatLineLayer({
     attribute.needsUpdate = true
   }, [geometry, colors, capacity])
 
+  useLayoutEffect(() => {
+    const attribute = geometry.getAttribute(FILAMENT_VERTEX_WIDTH) as THREE.BufferAttribute
+    if (!attribute) return
+    for (let edge = 0; edge < capacity; edge++) {
+      attribute.array.fill(widths[edge] ?? 0, edge * 4, edge * 4 + 4)
+    }
+    attribute.needsUpdate = true
+  }, [geometry, widths, capacity])
+
   const mesh = useMemo(() => {
     if (!material) return null
     const ribbon = new THREE.Mesh(geometry, material)
@@ -200,7 +220,12 @@ export function FatLineLayer({
     nextFrame.channels = frameChannels
     nextFrame.count = edges
     nextFrame.firstNodeIndex = 0
-    nextFrame.scale = 1
+    // World units per physical pixel at unit distance. A resize or camera
+    // zoom changes the footprint even while the camera position is fixed.
+    const height = state.size.height * state.viewport.dpr
+    const scale =
+      pixelScale && height > 0 ? 2 / (height * state.camera.projectionMatrix.elements[5]) : 0
+    nextFrame.scale = scale
     nextFrame.animationRevision = updateCameraRevision(
       cameraFrame,
       scratch.cam.x,
@@ -208,6 +233,7 @@ export function FatLineLayer({
       scratch.cam.z,
     )
     if (sameInstanceFrame(lastFrame, nextFrame)) return
+    if (pixelScale) pixelScale.value = scale
     for (let edge = 0; edge < edges; edge++) {
       const aOffset = (endpointPairs[edge * 2] ?? 0) * 3
       const bOffset = (endpointPairs[edge * 2 + 1] ?? 0) * 3
@@ -221,17 +247,30 @@ export function FatLineLayer({
       // keeps its width instead of shimmering. A truly coincident edge (a == b) stays invisible.
       scratch.view.copy(scratch.cam).sub(scratch.a).addScaledVector(scratch.dir, -0.5)
       scratch.perp.crossVectors(scratch.dir, scratch.view)
-      const denom = scratch.dir.length() * scratch.view.length()
+      const span = scratch.dir.length()
+      const distance = scratch.view.length()
+      const denom = span * distance
       if (denom < 1e-9 || scratch.perp.length() / denom < 1e-2) {
         scratch.perp.crossVectors(scratch.dir, WORLD_UP)
         if (scratch.perp.length() < 1e-6) scratch.perp.crossVectors(scratch.dir, WORLD_RIGHT)
       }
       const length = scratch.perp.length()
-      if (length > 1e-6) scratch.perp.multiplyScalar((widths[edge] ?? 0) / length)
+      const width = widths[edge] ?? 0
+      // Midpoint distance plus half the span bounds both endpoint distances.
+      // A resolved ribbon needs no further distance calculations.
+      const pad = scale > 0 && width < scale * (distance + 0.5 * span)
+      const aRadius = pad
+        ? filamentRasterRadius(width, scale * scratch.a.distanceTo(scratch.cam))
+        : width
+      if (length > 1e-6) scratch.perp.multiplyScalar(aRadius / length)
       else scratch.perp.set(0, 0, 0)
       const base = edge * POSITION_COMPONENTS_PER_EDGE
       writeVertex(target, base, scratch.a, scratch.perp, -1)
       writeVertex(target, base + 3, scratch.a, scratch.perp, 1)
+      if (pad && aRadius > 0) {
+        const bRadius = filamentRasterRadius(width, scale * scratch.b.distanceTo(scratch.cam))
+        if (bRadius !== aRadius) scratch.perp.multiplyScalar(bRadius / aRadius)
+      }
       writeVertex(target, base + 6, scratch.b, scratch.perp, -1)
       writeVertex(target, base + 9, scratch.b, scratch.perp, 1)
     }
