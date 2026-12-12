@@ -25,6 +25,7 @@ const disposeMaterial = (material: THREE.Material) => material.dispose()
 // Fallback axes for the billboard perpendicular when the edge is seen end-on (view ∥ edge).
 const WORLD_UP = new THREE.Vector3(0, 1, 0)
 const WORLD_RIGHT = new THREE.Vector3(1, 0, 0)
+const POSITION_COMPONENTS_PER_EDGE = 4 * 3
 
 export interface FatLineLayerProps {
   /** Body port (§3.4): the ribbon adopts one material from the source Mesh and builds its own geometry. */
@@ -69,7 +70,7 @@ export function FatLineLayer({
     const ribbon = new THREE.BufferGeometry()
     ribbon.setAttribute(
       'position',
-      new THREE.BufferAttribute(new Float32Array(capacity * 4 * 3), 3),
+      new THREE.BufferAttribute(new Float32Array(capacity * POSITION_COMPONENTS_PER_EDGE), 3),
     )
     ribbon.setAttribute(
       FILAMENT_VERTEX_COLOR,
@@ -181,14 +182,17 @@ export function FatLineLayer({
     if (!mesh) return
     const buffer = positions.current
     const edges = buffer ? Math.min(count, capacity) : 0
+    const attribute = geometry.getAttribute('position') as THREE.BufferAttribute
     if (edges <= 0) {
       // Hide rather than draw a 0-vertex range — a 0-count geometry trips the WebGPU backend.
-      if (geometry.drawRange.count !== 0) geometry.setDrawRange(0, 0)
+      if (geometry.drawRange.count !== 0) {
+        attribute.clearUpdateRanges()
+        geometry.setDrawRange(0, 0)
+      }
       mesh.visible = false
       resetInstanceFrame(lastFrame)
       return
     }
-    const attribute = geometry.getAttribute('position') as THREE.BufferAttribute
     const target = attribute.array as Float32Array
     state.camera.getWorldPosition(scratch.cam)
     nextFrame.buffer = buffer
@@ -225,12 +229,16 @@ export function FatLineLayer({
       const length = scratch.perp.length()
       if (length > 1e-6) scratch.perp.multiplyScalar((widths[edge] ?? 0) / length)
       else scratch.perp.set(0, 0, 0)
-      const base = edge * 12
+      const base = edge * POSITION_COMPONENTS_PER_EDGE
       writeVertex(target, base, scratch.a, scratch.perp, -1)
       writeVertex(target, base + 3, scratch.a, scratch.perp, 1)
       writeVertex(target, base + 6, scratch.b, scratch.perp, -1)
       writeVertex(target, base + 9, scratch.b, scratch.perp, 1)
     }
+    // Every dirty frame replaces the entire live prefix, including any unconsumed update.
+    // With no spare capacity, Three's default full-buffer upload already covers exactly that.
+    attribute.clearUpdateRanges()
+    if (edges < capacity) attribute.addUpdateRange(0, edges * POSITION_COMPONENTS_PER_EDGE)
     attribute.needsUpdate = true
     geometry.setDrawRange(0, edges * 6)
     mesh.visible = true
