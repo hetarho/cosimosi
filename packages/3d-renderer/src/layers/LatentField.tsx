@@ -2,21 +2,29 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import {
   abs,
+  dot,
   float,
   fract,
   instanceIndex,
   min,
+  mix,
+  modelViewMatrix,
   normalView,
+  positionGeometry,
   positionLocal,
+  positionViewDirection,
   pow,
   sin,
   uniform,
+  varying,
   vec3,
+  vec4,
 } from 'three/tsl'
 import * as THREE from 'three/webgpu'
 
 import { VALUES } from '@cosimosi/config'
 
+import { viewFacing } from '../assets/bodies/view-facing.ts'
 import { asFloatNode, attributeFloatNode } from '../tsl.ts'
 import { REDUCED_MOTION_FROZEN_TIME } from './reduced-motion.ts'
 
@@ -102,6 +110,8 @@ export interface LatentMaterialOptions {
   readonly drift: number
   /** The field clock uniform the host advances each frame. */
   readonly time: unknown
+  /** Squared distance to the midpoint of an equatorial edge on the unit sphere. */
+  readonly edgeSquared: unknown
 }
 
 // One mote's worth of geometry, plus the per-instance seed its wander is drawn from. The seed rides
@@ -120,10 +130,31 @@ export function createLatentGeometry(count: number, segments: number) {
   return geometry
 }
 
+// A low-poly shell can end while its interpolated normal still faces the eye. Project the
+// unit sphere offset onto the plane normal to this fragment's ray, keeping the centre at
+// the drifting instance origin even in the corners of a perspective view.
+function moteProfile(edgeSquared: unknown) {
+  const offset = varying(modelViewMatrix.mul(vec4(positionGeometry, 0)).xyz)
+  const projected = offset.sub(positionViewDirection.mul(dot(offset, positionViewDirection)))
+  const radiusSquared = dot(projected, projected)
+  // Taper the outer shoulder near the shell's inscribed circle. Keep a broad, gently
+  // curved core so the peak and apparent diameter survive the softer silhouette.
+  const edge = radiusSquared.smoothstep(0.2, asFloatNode(edgeSquared).add(0.05)).oneMinus()
+  const resolved = edge.mul(mix(viewFacing(), 1, 0.4))
+
+  // A pixel spans about 1/r of a projected unit radius r. Blend from the old sample
+  // below four pixels across to the full profile at ten, in physical pixels.
+  const dx = projected.dFdx()
+  const dy = projected.dFdy()
+  const pixelSpanSquared = dot(dx, dx).max(dot(dy, dy))
+  const sample = pow(abs(normalView.z), float(MOTE_SOFTNESS))
+  return mix(sample, resolved, pixelSpanSquared.smoothstep(0.04, 0.25).oneMinus())
+}
+
 // Package-internal construction seam: the material IS the look, and it is the part of this layer a
 // test can hold. A graph that reaches for the wrong stage builds without complaint here and then draws
 // the whole field as nothing, so `LatentField.test.ts` walks what comes out of this function.
-export function createLatentMaterial({ color, drift, time }: LatentMaterialOptions) {
+export function createLatentMaterial({ color, drift, time, edgeSquared }: LatentMaterialOptions) {
   const mat = new THREE.MeshBasicNodeMaterial()
   mat.color.set(color)
   mat.depthWrite = false
@@ -150,9 +181,7 @@ export function createLatentMaterial({ color, drift, time }: LatentMaterialOptio
     pow(breath, sharpness).mul(depth).add(float(1).sub(depth)).mul(dim).mul(float(BREATH_GAIN)),
     float(1),
   )
-  // Fade each mote toward its own silhouette (the normal turns side-on there), so a point reads as
-  // a smudge of dust instead of a hard little sphere.
-  mat.opacityNode = pow(abs(normalView.z), float(MOTE_SOFTNESS)).mul(glow)
+  mat.opacityNode = moteProfile(edgeSquared).mul(glow)
   if (drift > 0) {
     // Each mote wanders along its OWN heading, on its own clock. A heading shared across the field
     // would slide all of it one way at once, and motion that coherent reads as the sky sliding rather
@@ -205,6 +234,7 @@ export function LatentField({
 }: LatentFieldProps) {
   const ref = useRef<THREE.InstancedMesh>(null)
   const uTime = useMemo(() => uniform(0), [])
+  const uEdgeSquared = useMemo(() => uniform(0), [])
   const instanceCount = Math.max(1, count)
   // Hide a freshly-mounted mesh until the matrix effect replaces its initial identity transforms.
   // A stable callback ref (never re-run per render) so an unrelated re-render can't reset count.
@@ -220,9 +250,14 @@ export function LatentField({
     [instanceCount, segments],
   )
   const material = useMemo(
-    () => createLatentMaterial({ color, drift, time: uTime }),
-    [color, drift, uTime],
+    () => createLatentMaterial({ color, drift, time: uTime, edgeSquared: uEdgeSquared }),
+    [color, drift, uTime, uEdgeSquared],
   )
+
+  // A tessellation change replaces only the geometry. Match SphereGeometry's segment floor.
+  useLayoutEffect(() => {
+    uEdgeSquared.value = Math.cos(Math.PI / Math.max(3, Math.floor(segments))) ** 2
+  }, [segments, uEdgeSquared])
 
   // Write the static field matrices when their inputs change or the mesh is rebuilt. A consumed
   // point collapses to scale 0 so it stops being drawn.
