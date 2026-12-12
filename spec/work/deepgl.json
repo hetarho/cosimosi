@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "snapshotAt": "2026-12-12T09:38:37.335Z",
-  "sourceCommit": "bf1346fb3a13223b26f001cf4564fcf4a7ad0cf7",
+  "snapshotAt": "2026-12-12T09:45:14.160Z",
+  "sourceCommit": "cde9e9b61eb92453f9ad2010abb2adf914e50427",
   "group": {
     "id": "deepgl",
     "branch": "gusta-session-self-improve-deepgl-afaf1e42",
@@ -46,22 +46,14 @@
   },
   "summary": {
     "total": 27,
-    "completed": 25,
-    "remaining": 2,
-    "running": 2,
+    "completed": 26,
+    "remaining": 1,
+    "running": 1,
     "review": 0,
     "blocked": 0,
     "unassigned": 0
   },
   "tasks": [
-    {
-      "id": "T331",
-      "title": "Honor reduced motion in the web nebula preview",
-      "dep": [
-        "T326"
-      ],
-      "status": "doing"
-    },
     {
       "id": "T336",
       "title": "Prevent orbit drags from opening a star on release",
@@ -1617,6 +1609,8 @@
       "submittedBase": "4b7ca627630cbb83ae3ef997345d5d2a8176c540",
       "submissionId": "0c442aab-7dde-4929-9097-8085a579a28a",
       "submittedAt": "2026-12-12T09:38:04.342Z",
+      "integratedCommit": "cde9e9b61eb92453f9ad2010abb2adf914e50427",
+      "integratedAt": "2026-12-12T09:38:50.470Z",
       "risk": null,
       "review": {
         "id": "05a59ef2-830a-4db7-9dcf-5baf745dd9b5",
@@ -1650,6 +1644,13 @@
           "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
           "startedAt": "2026-12-12T09:36:29.131Z",
           "finishedAt": "2026-12-12T09:38:03.999Z"
+        }
+      ],
+      "integrationVerification": [
+        {
+          "command": "pnpm typecheck:3d-renderer",
+          "startedAt": "2026-12-12T09:38:46.284Z",
+          "finishedAt": "2026-12-12T09:38:49.877Z"
         }
       ]
     },
@@ -1746,9 +1747,49 @@
       "contributors": [
         "codex-sky1"
       ],
-      "status": "doing",
+      "status": "integrated",
+      "reason": null,
       "createdAt": "2026-12-12T09:38:22.671Z",
-      "startCommit": "bf1346fb3a13223b26f001cf4564fcf4a7ad0cf7"
+      "startCommit": "bf1346fb3a13223b26f001cf4564fcf4a7ad0cf7",
+      "verifiedCommit": "967beb68215cea25290a748911d14ab9c7209fdd",
+      "submittedBase": "cde9e9b61eb92453f9ad2010abb2adf914e50427",
+      "submissionId": "67e22c06-a125-44bd-9aab-977d2b346ebf",
+      "submittedAt": "2026-12-12T09:44:47.941Z",
+      "risk": null,
+      "review": {
+        "id": "787f78f9-6d00-49ef-b798-5dc7d949d8d6",
+        "owner": "codex-rvw1",
+        "status": "approved",
+        "verdict": "approved",
+        "summary": "T331 approved. The fixture and visibility wrapper are intact. A live motion preference flows through the existing StarField on both renderer selections. Source hashes, media-change coverage and 42-frame Chrome captures show frozen yaw, twinkle and pixels, zero offscreen draws, and resumed motion when allowed. No P1/P2.",
+        "findings": [],
+        "commit": "967beb68215cea25290a748911d14ab9c7209fdd",
+        "baseCommit": "cde9e9b61eb92453f9ad2010abb2adf914e50427",
+        "submissionId": "67e22c06-a125-44bd-9aab-977d2b346ebf",
+        "createdAt": "2026-12-12T09:44:50.971Z",
+        "finishedAt": "2026-12-12T09:45:07.212Z"
+      },
+      "steps": [
+        {
+          "taskId": "T331",
+          "commit": "967beb68215cea25290a748911d14ab9c7209fdd",
+          "at": "2026-12-12T09:44:47.921Z",
+          "verification": [
+            {
+              "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+              "startedAt": "2026-12-12T09:43:38.774Z",
+              "finishedAt": "2026-12-12T09:44:47.693Z"
+            }
+          ]
+        }
+      ],
+      "verification": [
+        {
+          "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+          "startedAt": "2026-12-12T09:43:38.774Z",
+          "finishedAt": "2026-12-12T09:44:47.693Z"
+        }
+      ]
     }
   ],
   "history": [
@@ -7233,6 +7274,166 @@
       "group": "deepgl",
       "attemptId": "6c51765c-ff69-4555-9d49-c903c209aa45",
       "taskId": "T335",
+      "previousStatus": "approved",
+      "status": "integrating",
+      "changes": {
+        "status": "integrating"
+      }
+    },
+    {
+      "sequence": 663,
+      "at": "2026-12-12T09:38:48.815Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "a97334f9-a9b4-47a4-bdef-1a61c0a6632f",
+      "taskId": "T331",
+      "previousStatus": "doing",
+      "status": "doing",
+      "changes": {
+        "reason": null
+      }
+    },
+    {
+      "sequence": 664,
+      "at": "2026-12-12T09:38:50.096Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "6c51765c-ff69-4555-9d49-c903c209aa45",
+      "taskId": "T335",
+      "previousStatus": "integrating",
+      "status": "integrating",
+      "changes": {
+        "integrationVerification": [
+          {
+            "command": "pnpm typecheck:3d-renderer",
+            "startedAt": "2026-12-12T09:38:46.284Z",
+            "finishedAt": "2026-12-12T09:38:49.877Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 665,
+      "at": "2026-12-12T09:38:50.470Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "6c51765c-ff69-4555-9d49-c903c209aa45",
+      "taskId": "T335",
+      "previousStatus": "integrating",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "integratedCommit": "cde9e9b61eb92453f9ad2010abb2adf914e50427",
+        "integratedAt": "2026-12-12T09:38:50.470Z"
+      }
+    },
+    {
+      "sequence": 666,
+      "at": "2026-12-12T09:43:38.594Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "a97334f9-a9b4-47a4-bdef-1a61c0a6632f",
+      "taskId": "T331",
+      "previousStatus": "doing",
+      "status": "verifying",
+      "changes": {
+        "status": "verifying"
+      }
+    },
+    {
+      "sequence": 667,
+      "at": "2026-12-12T09:44:47.941Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "a97334f9-a9b4-47a4-bdef-1a61c0a6632f",
+      "taskId": "T331",
+      "previousStatus": "verifying",
+      "status": "ready",
+      "changes": {
+        "status": "ready",
+        "verifiedCommit": "967beb68215cea25290a748911d14ab9c7209fdd",
+        "submittedBase": "cde9e9b61eb92453f9ad2010abb2adf914e50427",
+        "submissionId": "67e22c06-a125-44bd-9aab-977d2b346ebf",
+        "submittedAt": "2026-12-12T09:44:47.941Z",
+        "risk": null,
+        "steps": [
+          {
+            "taskId": "T331",
+            "commit": "967beb68215cea25290a748911d14ab9c7209fdd",
+            "at": "2026-12-12T09:44:47.921Z",
+            "verification": [
+              {
+                "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+                "startedAt": "2026-12-12T09:43:38.774Z",
+                "finishedAt": "2026-12-12T09:44:47.693Z"
+              }
+            ]
+          }
+        ],
+        "verification": [
+          {
+            "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+            "startedAt": "2026-12-12T09:43:38.774Z",
+            "finishedAt": "2026-12-12T09:44:47.693Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 668,
+      "at": "2026-12-12T09:44:50.971Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "a97334f9-a9b4-47a4-bdef-1a61c0a6632f",
+      "taskId": "T331",
+      "previousStatus": "ready",
+      "status": "reviewing",
+      "changes": {
+        "status": "reviewing",
+        "review": {
+          "id": "787f78f9-6d00-49ef-b798-5dc7d949d8d6",
+          "owner": "codex-rvw1",
+          "status": "reviewing",
+          "commit": "967beb68215cea25290a748911d14ab9c7209fdd",
+          "baseCommit": "cde9e9b61eb92453f9ad2010abb2adf914e50427",
+          "submissionId": "67e22c06-a125-44bd-9aab-977d2b346ebf",
+          "createdAt": "2026-12-12T09:44:50.971Z"
+        }
+      }
+    },
+    {
+      "sequence": 669,
+      "at": "2026-12-12T09:45:07.212Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "a97334f9-a9b4-47a4-bdef-1a61c0a6632f",
+      "taskId": "T331",
+      "previousStatus": "reviewing",
+      "status": "approved",
+      "changes": {
+        "status": "approved",
+        "review": {
+          "id": "787f78f9-6d00-49ef-b798-5dc7d949d8d6",
+          "owner": "codex-rvw1",
+          "status": "approved",
+          "verdict": "approved",
+          "summary": "T331 approved. The fixture and visibility wrapper are intact. A live motion preference flows through the existing StarField on both renderer selections. Source hashes, media-change coverage and 42-frame Chrome captures show frozen yaw, twinkle and pixels, zero offscreen draws, and resumed motion when allowed. No P1/P2.",
+          "findings": [],
+          "commit": "967beb68215cea25290a748911d14ab9c7209fdd",
+          "baseCommit": "cde9e9b61eb92453f9ad2010abb2adf914e50427",
+          "submissionId": "67e22c06-a125-44bd-9aab-977d2b346ebf",
+          "createdAt": "2026-12-12T09:44:50.971Z",
+          "finishedAt": "2026-12-12T09:45:07.212Z"
+        }
+      }
+    },
+    {
+      "sequence": 670,
+      "at": "2026-12-12T09:45:13.074Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "a97334f9-a9b4-47a4-bdef-1a61c0a6632f",
+      "taskId": "T331",
       "previousStatus": "approved",
       "status": "integrating",
       "changes": {
