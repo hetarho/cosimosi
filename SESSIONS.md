@@ -178,6 +178,7 @@
 | T338 | work | gusta-session-self-improve-deepgl-afaf1e42 | 1ad8a5a67eba | 2026-12-12T11:17Z |
 
 ## log
+- 261212 All 30 integrations reviewed and verified at 1ad8a5a6. /tmp/deepgl-composed-final/matched/verified.json verifies 18 scene pairs, 36 stable captures, and 12 fallbacks. WebGL2 overview draws 23 to 21. Keep normal motion and recovery evidence separate.
 - 261212 T338 integrated
 - 261212 T339 integrated
 - 261212 At ba154a51, 28 unique approved integrations verified against review and submission hashes. T338 isolates same-array uploads in lower count profiles, T339 isolated grey particle 898. Full comparison pending both.
@@ -197,4 +198,3 @@
 - 261212 T329 integrated
 - 261212 gusta-create-task review/deepgl-demo-261212 F3 resumed. Observed trusted release after 9 and 34 px drags, /tmp/deepgl-drag/test.json, d64f69d7.
 - 261212 T334 integrated
-- 261212 T333 approved 051c4f59. T335 → cosmic 6c51765c. T329 → starlight 69b01445. Review T334 plus F3 evidence via throughput.
