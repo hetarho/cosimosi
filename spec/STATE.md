@@ -51,6 +51,7 @@
 ## review
 | id | st |
 | ------------------------------------- | ---------------- |
+| deepgl-light-261212 | converted@261212 |
 | deepgl-pause-261212 | converted@261212 |
 | deepgl-showcase-261212 | converted@261212 |
 | deepgl-depth-261212 | converted@261212 |
@@ -96,6 +97,8 @@
 | T325 | Pause hidden sky and material previews on the design page | ARCH | - | todo |
 | T326 | Pause the remaining six invisible design canvases independently | ARCH | T325 | todo |
 | T327 | Prevent a pending browser frame from advancing a parked canvas | ARCH | - | todo |
+| T328 | Soften the polygonal outline of resolved background stars | ARCH | T323 | todo |
+| T329 | Replay the awakening preview without retaining diagnostic claims | ARCH | T326 T319 | todo |
 
 ## work
 | id | workers | total | done | remaining | running | review | blocked | updated | history |
@@ -106,5 +109,5 @@
 | deepgl | 2 | 18 | 6 | 12 | 2 | 0 | 0 | 2026-12-12T07:31:04.071Z | [history](work/deepgl.json) |
 
 ## next
-- gusta-implement-task T327
+- gusta-implement-task T328
 - inspect work board for remaining tasks
