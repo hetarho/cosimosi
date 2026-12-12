@@ -51,7 +51,8 @@
 ## review
 | id | st |
 | ------------------------------------- | ---------------- |
-| deepgl-phase-261212 | open@261212 |
+| deepgl-session-261212 | open@261212 |
+| deepgl-phase-261212 | converted@261212 |
 | deepgl-lifetime-261212 | converted@261212 |
 | deepgl-orbit-261212 | converted@261212 |
 | deepgl-demo-261212 | converted@261212 |
