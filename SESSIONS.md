@@ -154,6 +154,7 @@
 | T324 | work | gusta-session-self-improve-deepgl-afaf1e42 | 4a8267c2bc4e | 2026-12-12T09:14Z |
 
 ## log
+- 261212 T328 integrated d64f69d7, T324 recheck b491bc47 approved dc1fb3aa tests only. T333 → cosmic 0b2890c2. Throughput read-only route scout at d64f69d7.
 - 261212 T324 integrated
 - 261212 T328 integrated
 - 261212 T332 integrated b3b73bb4, T334 → starlight 7f1ff54d. T328 review e667e1cf. T324 new assignment for retained precision only.
@@ -173,4 +174,3 @@
 - 261212 T316 integrated
 - 261212 T321 reviewed 2b4e7805 and integrated 75f7a0da. T323 /root/cosmic 5625e5a9 assigned. gusta-create-task review/deepgl-guide-261212 start.
 - 261212 T321 integrated
-- 261212 T320 integrated
