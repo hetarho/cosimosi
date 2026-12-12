@@ -1,5 +1,12 @@
-import { act, createRoot, extend, type RootState, type RootStore } from '@react-three/fiber'
-import { createElement } from 'react'
+import {
+  act,
+  createRoot,
+  extend,
+  useThree,
+  type RootState,
+  type RootStore,
+} from '@react-three/fiber'
+import { createElement, useLayoutEffect } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { uniform } from 'three/tsl'
 import * as THREE from 'three/webgpu'
@@ -8,6 +15,7 @@ import {
   LATENT_FIELD_SEGMENTS,
   LATENT_INSTANCE_SEED,
   LatentField,
+  type LatentFieldProps,
   createLatentGeometry,
   createLatentMaterial,
 } from './LatentField.tsx'
@@ -112,9 +120,128 @@ describe('latent mote tessellation', () => {
 
 extend({ InstancedMesh: THREE.InstancedMesh })
 
+async function createFieldRoot() {
+  const canvas = {
+    width: 800,
+    height: 600,
+    style: {},
+    addEventListener() {},
+    removeEventListener() {},
+  } as unknown as HTMLCanvasElement
+  // React, R3F and Three resources are real; only the backend that needs a GPU is a stub.
+  const renderer = {
+    render: vi.fn(),
+    setSize: vi.fn(),
+    setPixelRatio: vi.fn(),
+    domElement: canvas,
+    xr: { isPresenting: false, addEventListener: vi.fn(), removeEventListener: vi.fn() },
+    renderLists: { dispose: vi.fn() },
+    forceContextLoss: vi.fn(),
+  }
+  const camera = new THREE.PerspectiveCamera(60, 800 / 600, 0.1, 1000)
+  camera.position.set(0, 0, 10)
+  camera.updateMatrixWorld()
+  let root: ReturnType<typeof createRoot>
+  const warning = vi.spyOn(console, 'warn').mockImplementation(() => {})
+  try {
+    root = createRoot(canvas)
+    await root.configure({
+      gl: renderer as unknown as RootState['gl'],
+      camera,
+      frameloop: 'never',
+      dpr: 1,
+      size: { width: 800, height: 600, top: 0, left: 0 },
+    })
+    expect(warning.mock.calls).toEqual([
+      ['THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.'],
+    ])
+  } finally {
+    warning.mockRestore()
+  }
+  return root
+}
+
+async function disposeFieldRoot(root: ReturnType<typeof createRoot>) {
+  await act(async () => {
+    root.render(null)
+  })
+  vi.useFakeTimers()
+  try {
+    await act(async () => root.unmount())
+    await vi.runOnlyPendingTimersAsync()
+  } finally {
+    vi.useRealTimers()
+  }
+}
+
+// A frame can run after layout and before passive effects. Snapshot the committed values
+// here because checking only the mesh after act() would miss a stale frame.
+function ObservedField({
+  props,
+  observe,
+}: {
+  props: LatentFieldProps
+  observe: (visible: boolean, count: number) => void
+}) {
+  const scene = useThree((state) => state.scene)
+  useLayoutEffect(() => {
+    const mesh = scene.children[0] as THREE.InstancedMesh
+    observe(mesh.visible, mesh.count)
+  }, [scene, observe])
+  return createElement(LatentField, props)
+}
+
 describe('latent field reconciler lifecycle', () => {
   beforeEach(() => vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true))
   afterEach(() => vi.unstubAllGlobals())
+
+  it.each([
+    { name: 'missing buffer', positions: null, count: 2 },
+    { name: 'zero count', positions: new Float32Array(), count: 0 },
+    { name: 'missing point', positions: new Float32Array([1, 2, 3]), count: 2 },
+    { name: 'partial point', positions: new Float32Array([1, 2, 3, 4, 5]), count: 2 },
+  ])('withholds the field through a $name and recovers complete slots', async (gap) => {
+    const root = await createFieldRoot()
+    let store: RootStore
+    let timestamp = 0
+    async function render(props: LatentFieldProps) {
+      const observe = vi.fn()
+      await act(async () => {
+        store = root.render(createElement(ObservedField, { props, observe }))
+      })
+      await act(async () => store.getState().advance((timestamp += 1 / 60)))
+      const mesh = store!.getState().scene.children[0] as THREE.InstancedMesh
+      return { mesh, observe }
+    }
+    const live = { positions: new Float32Array([1, 2, 3, 4, 5, 6]), count: 2, size: 2 }
+    try {
+      const initial = await render({ ...live, positions: null })
+      expect(initial.mesh).toMatchObject({ visible: false, count: 0 })
+      const populated = await render(live)
+      expect(populated.mesh).toMatchObject({ visible: true, count: 2 })
+      const version = populated.mesh.instanceMatrix.version
+
+      const empty = await render({ ...live, positions: gap.positions, count: gap.count })
+      expect(empty.mesh).toMatchObject({ visible: false, count: 0 })
+      expect(empty.observe).toHaveBeenCalledWith(false, 0)
+      if (gap.count === live.count) expect(empty.mesh.instanceMatrix.version).toBe(version)
+
+      const recovered = await render({
+        ...live,
+        positions: new Float32Array([7, 8, 9, 10, 11, 12]),
+        consumed: new Set([1]),
+      })
+      expect(recovered.observe).toHaveBeenCalledWith(true, 2)
+      expect(recovered.mesh).toMatchObject({ visible: true, count: 2 })
+      const matrix = new THREE.Matrix4()
+      recovered.mesh.getMatrixAt(0, matrix)
+      expect(matrix).toEqual(new THREE.Matrix4().makeScale(2, 2, 2).setPosition(7, 8, 9))
+      recovered.mesh.getMatrixAt(1, matrix)
+      expect(matrix).toEqual(new THREE.Matrix4().makeScale(0, 0, 0).setPosition(10, 11, 12))
+    } finally {
+      await disposeFieldRoot(root)
+    }
+  })
 
   it.each([
     { name: 'unchanged inputs', change: {}, geometryChanges: false, materialChanges: false },
@@ -148,26 +275,6 @@ describe('latent field reconciler lifecycle', () => {
   ])(
     'keeps exact populated transforms and resource ownership for $name',
     async ({ name, change, geometryChanges, materialChanges }) => {
-      const canvas = {
-        width: 800,
-        height: 600,
-        style: {},
-        addEventListener() {},
-        removeEventListener() {},
-      } as unknown as HTMLCanvasElement
-      // React, R3F and Three resources are real; only the backend that needs a GPU is a stub.
-      const renderer = {
-        render: vi.fn(),
-        setSize: vi.fn(),
-        setPixelRatio: vi.fn(),
-        domElement: canvas,
-        xr: { isPresenting: false, addEventListener: vi.fn(), removeEventListener: vi.fn() },
-        renderLists: { dispose: vi.fn() },
-        forceContextLoss: vi.fn(),
-      }
-      const camera = new THREE.PerspectiveCamera(60, 800 / 600, 0.1, 1000)
-      camera.position.set(0, 0, 10)
-      camera.updateMatrixWorld()
       const props = {
         positions: new Float32Array([1, 2, 3, 4, 5, 6]),
         count: 2,
@@ -178,23 +285,7 @@ describe('latent field reconciler lifecycle', () => {
         reducedMotion: false,
         segments: 8,
       }
-      let root: ReturnType<typeof createRoot>
-      const warning = vi.spyOn(console, 'warn').mockImplementation(() => {})
-      try {
-        root = createRoot(canvas)
-        await root.configure({
-          gl: renderer as unknown as RootState['gl'],
-          camera,
-          frameloop: 'never',
-          dpr: 1,
-          size: { width: 800, height: 600, top: 0, left: 0 },
-        })
-        expect(warning.mock.calls).toEqual([
-          ['THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.'],
-        ])
-      } finally {
-        warning.mockRestore()
-      }
+      const root = await createFieldRoot()
       let store: RootStore
       let timestamp = 0
       const initialGeometryDisposed = vi.fn()
@@ -275,16 +366,7 @@ describe('latent field reconciler lifecycle', () => {
         expect(currentGeometryDisposed).not.toHaveBeenCalled()
         expect(currentMaterialDisposed).not.toHaveBeenCalled()
       } finally {
-        await act(async () => {
-          root.render(null)
-        })
-        vi.useFakeTimers()
-        try {
-          await act(async () => root.unmount())
-          await vi.runOnlyPendingTimersAsync()
-        } finally {
-          vi.useRealTimers()
-        }
+        await disposeFieldRoot(root)
       }
       expect(initialGeometryDisposed).toHaveBeenCalledOnce()
       expect(initialMaterialDisposed).toHaveBeenCalledOnce()

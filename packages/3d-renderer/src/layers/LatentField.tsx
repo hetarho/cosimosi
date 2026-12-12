@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import {
   abs,
@@ -206,8 +206,7 @@ export function LatentField({
   const ref = useRef<THREE.InstancedMesh>(null)
   const uTime = useMemo(() => uniform(0), [])
   const instanceCount = Math.max(1, count)
-  // Hide a freshly-mounted mesh until the matrix effect writes it: a new InstancedMesh starts at
-  // full count with zero matrices (a keyed remount would otherwise draw one degenerate frame).
+  // Hide a freshly-mounted mesh until the matrix effect replaces its initial identity transforms.
   // A stable callback ref (never re-run per render) so an unrelated re-render can't reset count.
   const attach = useCallback((mesh: THREE.InstancedMesh | null) => {
     ref.current = mesh
@@ -229,17 +228,19 @@ export function LatentField({
   // point collapses to scale 0 so it stops being drawn.
   // Geometry or material replacement rebuilds the mesh through `args`; the attach ref hides it at
   // count 0 until this effect fills it, even when the field, size and consumed set are unchanged.
-  useEffect(() => {
+  // R3F can draw before passive effects. Withhold the whole field at commit if any xyz is missing.
+  useLayoutEffect(() => {
     const mesh = ref.current
-    if (!mesh || !positions) return
+    if (!mesh) return
+    if (!positions || count <= 0 || positions.length < count * 3) {
+      mesh.visible = false
+      mesh.count = 0
+      return
+    }
     const dummy = new THREE.Object3D()
     for (let i = 0; i < count; i++) {
       const hidden = consumed?.has(i) ?? false
-      dummy.position.set(
-        positions[i * 3] ?? 0,
-        positions[i * 3 + 1] ?? 0,
-        positions[i * 3 + 2] ?? 0,
-      )
+      dummy.position.fromArray(positions, i * 3)
       dummy.scale.setScalar(hidden ? 0 : size)
       dummy.updateMatrix()
       mesh.setMatrixAt(i, dummy.matrix)
