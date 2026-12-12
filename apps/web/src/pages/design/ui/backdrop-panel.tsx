@@ -18,7 +18,6 @@ import {
   SkinProvider,
   SkySphere,
   StarField,
-  UniverseCanvas,
   backdropTriangleCost,
   createStarShapeBodySource,
   resolveActiveSkin,
@@ -39,6 +38,7 @@ import {
 } from '@cosimosi/universe/scene'
 import { Switch, cx, useReducedMotion } from '@cosimosi/ui'
 
+import { ShowcaseCanvas } from './ShowcaseCanvas.tsx'
 import { T } from '../lib/showcase-copy.ts'
 
 /**
@@ -205,7 +205,7 @@ function BackdropStage({
   const skyStops = useMemo(() => universeEmotionSlices(scene.memories), [scene.memories])
 
   return (
-    <UniverseCanvas
+    <ShowcaseCanvas
       dpr={[1, VALUES.rendering.maxPixelRatio]}
       fov={skin.camera.fov}
       clearColor={skin.sky.night}
@@ -215,7 +215,7 @@ function BackdropStage({
       <ReferenceStars memories={scene.memories} positions={positions} animate={moving} />
       <CameraControls {...UNIVERSE_CAMERA_ENVELOPE} />
       <PostFX bloom={skin.bloom} />
-    </UniverseCanvas>
+    </ShowcaseCanvas>
   )
 }
 

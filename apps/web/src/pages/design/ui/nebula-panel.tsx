@@ -7,7 +7,6 @@ import {
   PostFX,
   SkinProvider,
   StarField,
-  UniverseCanvas,
   resolveActiveSkin,
   useSkin,
 } from '@cosimosi/3d-renderer'
@@ -15,6 +14,7 @@ import { Button } from '@cosimosi/ui'
 
 import { UNIVERSE_CAMERA_ENVELOPE } from '@cosimosi/universe/scene'
 import { moodRingShowcaseScene } from '@cosimosi/universe/showcase'
+import { ShowcaseCanvas } from './ShowcaseCanvas.tsx'
 import { m } from '../../../shared/i18n/index.ts'
 
 function NebulaDemoScene({ forceWebGL }: { forceWebGL: boolean }) {
@@ -22,7 +22,7 @@ function NebulaDemoScene({ forceWebGL }: { forceWebGL: boolean }) {
   const scene = useMemo(() => moodRingShowcaseScene(), [])
   const positions = useMemo(() => ({ current: scene.positions }), [scene])
   return (
-    <UniverseCanvas
+    <ShowcaseCanvas
       dpr={[1, VALUES.rendering.maxPixelRatio]}
       fov={skin.camera.fov}
       clearColor={skin.sky.night}
@@ -41,7 +41,7 @@ function NebulaDemoScene({ forceWebGL }: { forceWebGL: boolean }) {
       />
       <CameraControls {...UNIVERSE_CAMERA_ENVELOPE} />
       <PostFX bloom={skin.bloom} />
-    </UniverseCanvas>
+    </ShowcaseCanvas>
   )
 }
 
