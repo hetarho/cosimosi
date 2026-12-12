@@ -132,6 +132,7 @@
 - 261212 decided review/deepgl-demo-261212: Trusted orbit drags open entries → reject drag releases on the affected node layer, preserve taps and true double-clicks (alt: disable camera while over stars | suppress ordinary clicks)
 - 261212 decided review/deepgl-orbit-261212: Small star instability, dark grain and doubled triangles → authorize bounded final-frame and cost studies only (alt: assume benefit | modify shared rendering policy)
 - 261212 decided review/deepgl-orbit-261212: F3 WebGL2 single-pass changes 81 and 8 final channels → retain both additive submissions (alt: accept rounding drift | remove overlapping light)
+- 261212 decided review/deepgl-orbit-261212: F2 no broad dark-grain instability across 6090 composed frames → retain texture and banding control (alt: reduce grain | retune shared finish)
 
 ## unlanded
 | id | tag | branch | commit | at |
