@@ -51,6 +51,7 @@
 ## review
 | id | st |
 | ------------------------------------- | ---------------- |
+| deepgl-showcase-261212 | converted@261212 |
 | deepgl-depth-261212 | converted@261212 |
 | deepgl-motion-261212 | converted@261212 |
 | deepgl-261212 | converted@261212 |
@@ -94,6 +95,8 @@
 | T322 | Keep gas and latent dust behind solid stars | ARCH | T314 T315 | todo |
 | T323 | Reuse identical positions for unlit grain instances | ARCH | T320 | todo |
 | T324 | Resolve a single sky emotion without an angular self-ratio | ARCH | T310 | todo |
+| T325 | Pause hidden sky and material previews on the design page | ARCH | - | todo |
+| T326 | Pause the remaining six invisible design canvases independently | ARCH | T325 | todo |
 
 ## work
 | id | workers | total | done | remaining | running | review | blocked | updated | history |
@@ -104,5 +107,5 @@
 | deepgl | 2 | 15 | 3 | 12 | 2 | 0 | 0 | 2026-12-12T07:18:15.946Z | [history](work/deepgl.json) |
 
 ## next
-- gusta-implement-task T322
+- gusta-implement-task T325
 - inspect work board for remaining tasks
