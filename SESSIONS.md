@@ -149,8 +149,10 @@
 | T323 | work | gusta-session-self-improve-deepgl-afaf1e42 | 8a97f93ceb87 | 2026-12-12T08:36Z |
 | T318 | work | gusta-session-self-improve-deepgl-afaf1e42 | 2344ea8f84ed | 2026-12-12T08:44Z |
 | T319 | work | gusta-session-self-improve-deepgl-afaf1e42 | f874f7ab39f9 | 2026-12-12T08:52Z |
+| T332 | work | gusta-session-self-improve-deepgl-afaf1e42 | b3b73bb405d1 | 2026-12-12T09:05Z |
 
 ## log
+- 261212 T332 integrated
 - 261212 gusta-create-task review/deepgl-sampling-261212 start. F1 raw 17-step movement verified at 2770ce3e. Preserve widths, integrated light and clean-frame uploads.
 - 261212 T319 integrated f874f7ab. T332 → starlight 3bce8621. Reject cost study F1 on inconsistent timing, /tmp/deepgl-field-cost/report.json.
 - 261212 T319 integrated
@@ -170,4 +172,3 @@
 - 261212 T320 reviewed by /root/throughput bf06f010. T316 /root/starlight 4db33ab9 assigned. /root/cosmic read-only /demo narrow guidance check.
 - 261212 gusta-create-task review/deepgl-falloff-261212 start
 - 261212 gusta-create-task review/deepgl-motion-pref-261212 start
-- 261212 T322 approved 39ebfcbf integrated ea855600 with T330 depth controls. T321 /root/starlight e7eba97c assigned. /root/throughput cold WebGL2 measurement underway.
