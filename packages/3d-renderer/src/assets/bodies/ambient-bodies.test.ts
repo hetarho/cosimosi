@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { positionViewDirection } from 'three/tsl'
+import { positionViewDirection, time } from 'three/tsl'
 import * as THREE from 'three/webgpu'
 
 import { createCellStarBodySource } from './cell-star-body.ts'
@@ -48,6 +48,28 @@ describe('cell-star body', () => {
 })
 
 describe('filament body', () => {
+  it.each([true, false])('filters the fibre at pixel scale with animate=%s', (animate) => {
+    const mesh = createFilamentBodySource({ animate }).resolve({
+      kind: 'shader',
+      id: 'filament',
+    }) as THREE.Mesh
+    const material = mesh.material as THREE.MeshBasicNodeMaterial
+    const methods = new Set<string>()
+    let readsClock = false
+    material.colorNode?.traverse((node) => {
+      if (node === time) readsClock = true
+      if ('method' in node && typeof node.method === 'string') methods.add(node.method)
+    })
+    // A frozen strand keeps its inward wave at a fixed phase and still filters
+    // the axial highlight when the camera moves.
+    expect(readsClock).toBe(animate)
+    expect(methods.has('sin')).toBe(true)
+    expect(methods.has('fwidth')).toBe(true)
+    expect(methods.has('exp2')).toBe(true)
+    mesh.geometry.dispose()
+    material.dispose()
+  })
+
   it.each([undefined, { animate: true }, { animate: false }])(
     'draws both sides of the additive ribbon in one pass with %j',
     (options) => {

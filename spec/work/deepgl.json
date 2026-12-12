@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "snapshotAt": "2026-12-12T08:20:48.287Z",
-  "sourceCommit": "157cb09cede854d436f5df896cc94c59a2e7d476",
+  "snapshotAt": "2026-12-12T08:21:23.837Z",
+  "sourceCommit": "893f2aa44f63c1e87a6a37896281a541a1382596",
   "group": {
     "id": "deepgl",
     "branch": "gusta-session-self-improve-deepgl-afaf1e42",
@@ -42,12 +42,12 @@
   },
   "summary": {
     "total": 23,
-    "completed": 12,
-    "remaining": 11,
-    "running": 1,
-    "review": 1,
+    "completed": 13,
+    "remaining": 10,
+    "running": 2,
+    "review": 0,
     "blocked": 0,
-    "unassigned": 9
+    "unassigned": 8
   },
   "tasks": [
     {
@@ -77,20 +77,12 @@
       "status": "todo"
     },
     {
-      "id": "T321",
-      "title": "Give the synapse a luminous fibre and soft outer glow",
-      "dep": [
-        "T311"
-      ],
-      "status": "reviewing"
-    },
-    {
       "id": "T323",
       "title": "Reuse identical positions for unlit grain instances",
       "dep": [
         "T320"
       ],
-      "status": "todo"
+      "status": "doing"
     },
     {
       "id": "T324",
@@ -876,6 +868,8 @@
       "submittedBase": "157cb09cede854d436f5df896cc94c59a2e7d476",
       "submissionId": "291f2b40-1e08-4780-a03a-23e5f4c4ac1b",
       "submittedAt": "2026-12-12T08:19:50.577Z",
+      "integratedCommit": "893f2aa44f63c1e87a6a37896281a541a1382596",
+      "integratedAt": "2026-12-12T08:21:00.448Z",
       "risk": null,
       "review": {
         "id": "bf06f010-5f4a-4bfb-a3d0-c9d4b4121c44",
@@ -910,6 +904,13 @@
           "startedAt": "2026-12-12T08:18:01.911Z",
           "finishedAt": "2026-12-12T08:19:50.360Z"
         }
+      ],
+      "integrationVerification": [
+        {
+          "command": "pnpm typecheck:3d-renderer",
+          "startedAt": "2026-12-12T08:20:56.782Z",
+          "finishedAt": "2026-12-12T08:21:00.068Z"
+        }
       ]
     },
     {
@@ -924,7 +925,7 @@
       "contributors": [
         "codex-lit1"
       ],
-      "status": "reviewing",
+      "status": "integrated",
       "reason": null,
       "createdAt": "2026-12-12T08:04:49.658Z",
       "startCommit": "ea85560034a739122701083e33815655426d7438",
@@ -936,11 +937,15 @@
       "review": {
         "id": "2b4e7805-15ae-47cc-94d6-a2c132e65067",
         "owner": "codex-rvw1",
-        "status": "reviewing",
+        "status": "approved",
+        "verdict": "approved",
+        "summary": "T321 approved. The cross-section preserves unit peak and half-height, the existing strength channels, bilateral shimmer and single draw. The candidate blob matches the paired 304-frame backend comparisons and the live UI review. The pre-existing exposed endpoint is separately tracked by T332.",
+        "findings": [],
         "commit": "01faf71e6237426a0bcd45fc5bc8cf452816b9b8",
         "baseCommit": "157cb09cede854d436f5df896cc94c59a2e7d476",
         "submissionId": "f6e50686-73ec-4455-8bf8-30f94a6e8a22",
-        "createdAt": "2026-12-12T08:20:46.967Z"
+        "createdAt": "2026-12-12T08:20:46.967Z",
+        "finishedAt": "2026-12-12T08:21:13.315Z"
       },
       "steps": [
         {
@@ -979,6 +984,22 @@
       "status": "doing",
       "createdAt": "2026-12-12T08:20:09.353Z",
       "startCommit": "157cb09cede854d436f5df896cc94c59a2e7d476"
+    },
+    {
+      "id": "5625e5a9-3fa8-4c20-b1f7-360484d2e055",
+      "group": "deepgl",
+      "taskId": "T323",
+      "tasks": [
+        "T323"
+      ],
+      "lane": null,
+      "owner": "codex-sky1",
+      "contributors": [
+        "codex-sky1"
+      ],
+      "status": "doing",
+      "createdAt": "2026-12-12T08:21:03.017Z",
+      "startCommit": "893f2aa44f63c1e87a6a37896281a541a1382596"
     }
   ],
   "history": [
@@ -3799,6 +3820,118 @@
       "group": "deepgl",
       "attemptId": "98f29cff-16ff-487c-b3b2-45be7a499da0",
       "taskId": "T320",
+      "previousStatus": "approved",
+      "status": "integrating",
+      "changes": {
+        "status": "integrating"
+      }
+    },
+    {
+      "sequence": 534,
+      "at": "2026-12-12T08:21:00.191Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "98f29cff-16ff-487c-b3b2-45be7a499da0",
+      "taskId": "T320",
+      "previousStatus": "integrating",
+      "status": "integrating",
+      "changes": {
+        "integrationVerification": [
+          {
+            "command": "pnpm typecheck:3d-renderer",
+            "startedAt": "2026-12-12T08:20:56.782Z",
+            "finishedAt": "2026-12-12T08:21:00.068Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 535,
+      "at": "2026-12-12T08:21:00.448Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "98f29cff-16ff-487c-b3b2-45be7a499da0",
+      "taskId": "T320",
+      "previousStatus": "integrating",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "integratedCommit": "893f2aa44f63c1e87a6a37896281a541a1382596",
+        "integratedAt": "2026-12-12T08:21:00.448Z"
+      }
+    },
+    {
+      "sequence": 536,
+      "at": "2026-12-12T08:21:03.017Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "5625e5a9-3fa8-4c20-b1f7-360484d2e055",
+      "taskId": "T323",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "5625e5a9-3fa8-4c20-b1f7-360484d2e055",
+        "group": "deepgl",
+        "taskId": "T323",
+        "tasks": [
+          "T323"
+        ],
+        "lane": null,
+        "owner": "codex-sky1",
+        "contributors": [
+          "codex-sky1"
+        ],
+        "status": "preparing",
+        "createdAt": "2026-12-12T08:21:03.017Z",
+        "startCommit": "893f2aa44f63c1e87a6a37896281a541a1382596"
+      }
+    },
+    {
+      "sequence": 537,
+      "at": "2026-12-12T08:21:11.534Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "5625e5a9-3fa8-4c20-b1f7-360484d2e055",
+      "taskId": "T323",
+      "previousStatus": "preparing",
+      "status": "doing",
+      "changes": {
+        "status": "doing"
+      }
+    },
+    {
+      "sequence": 538,
+      "at": "2026-12-12T08:21:13.315Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "e7eba97c-36ff-4120-9e66-fb50b54d8a39",
+      "taskId": "T321",
+      "previousStatus": "reviewing",
+      "status": "approved",
+      "changes": {
+        "status": "approved",
+        "review": {
+          "id": "2b4e7805-15ae-47cc-94d6-a2c132e65067",
+          "owner": "codex-rvw1",
+          "status": "approved",
+          "verdict": "approved",
+          "summary": "T321 approved. The cross-section preserves unit peak and half-height, the existing strength channels, bilateral shimmer and single draw. The candidate blob matches the paired 304-frame backend comparisons and the live UI review. The pre-existing exposed endpoint is separately tracked by T332.",
+          "findings": [],
+          "commit": "01faf71e6237426a0bcd45fc5bc8cf452816b9b8",
+          "baseCommit": "157cb09cede854d436f5df896cc94c59a2e7d476",
+          "submissionId": "f6e50686-73ec-4455-8bf8-30f94a6e8a22",
+          "createdAt": "2026-12-12T08:20:46.967Z",
+          "finishedAt": "2026-12-12T08:21:13.315Z"
+        }
+      }
+    },
+    {
+      "sequence": 539,
+      "at": "2026-12-12T08:21:22.715Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "e7eba97c-36ff-4120-9e66-fb50b54d8a39",
+      "taskId": "T321",
       "previousStatus": "approved",
       "status": "integrating",
       "changes": {

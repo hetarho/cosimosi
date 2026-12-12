@@ -51,6 +51,9 @@ export function buildFilamentFrame(capacity: number): Float32Array {
 // The strand's visual grammar (code, not values.yaml tuning, like the star's seed-form graph):
 // how fast the cross-section falls to its rims, and the shimmer's wavelength, speed and depth.
 const CORE_FALLOFF = 1.6
+const FIBRE_SHARE = 0.32
+const HALF_HEIGHT_RADIUS_SQUARED = 1 - Math.pow(0.5, 1 / CORE_FALLOFF)
+const CORONA_GAIN = FIBRE_SHARE / HALF_HEIGHT_RADIUS_SQUARED
 const SHIMMER_WAVELENGTH = 14
 const SHIMMER_SPEED = 1.1
 const SHIMMER_DEPTH = 0.18
@@ -74,9 +77,16 @@ export function createFilamentBodySource({
       const along = frame.y
       const phase = frame.z.mul(float(TAU))
 
-      // 1 on the centre line, 0 at both rims — the cord's cross-section. Additive blending turns
-      // that profile straight into glow, so the strand has no hard edge to catch the eye.
-      const core = float(1).sub(side.mul(side)).pow(float(CORE_FALLOFF))
+      // The fibre and corona share one unit peak. The corona recovers that
+      // share at half height, preserving the perceived width of the strand.
+      const radius2 = side.mul(side)
+      const envelope = float(1).sub(radius2).pow(float(CORE_FALLOFF))
+      const fibre = radius2.mul(-64).exp2().mul(FIBRE_SHARE)
+      const corona = radius2.mul(CORONA_GAIN).add(1 - FIBRE_SHARE)
+      // Fade the fine detail as its width approaches one pixel. The full
+      // envelope remains on thin ribbons, including during a camera move.
+      const unresolved = side.fwidth().smoothstep(0.1, 0.4)
+      const profile = envelope.mul(mix(fibre.add(corona), float(1), unresolved))
 
       // Distance from the nearer endpoint, so one wave leaves A and B together and meets in the
       // middle: the strand pulses without either end becoming a source.
@@ -87,7 +97,7 @@ export function createFilamentBodySource({
         .add(float(0.5))
       const shimmer = mix(float(1 - SHIMMER_DEPTH), float(1 + SHIMMER_DEPTH), wave)
 
-      material.colorNode = attributeVec3Node(FILAMENT_VERTEX_COLOR).mul(core).mul(shimmer)
+      material.colorNode = attributeVec3Node(FILAMENT_VERTEX_COLOR).mul(profile).mul(shimmer)
       material.transparent = true
       material.depthWrite = false
       material.blending = THREE.AdditiveBlending
