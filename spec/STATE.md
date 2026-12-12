@@ -51,6 +51,7 @@
 ## review
 | id | st |
 | ------------------------------------- | ---------------- |
+| deepgl-motion-261212 | converted@261212 |
 | deepgl-261212 | converted@261212 |
 | about-design-261202 | converted@261202 |
 | graphics-modules-261202 | converted@261202 |
@@ -85,6 +86,13 @@
 | T312 | Keep the rotating background in place across mote previews | ARCH | - | todo |
 | T313 | Transfer just the active ribbon positions on dirty frames | ARCH | - | todo |
 | T314 | Keep stellar rims on the visible limb across a perspective view | ARCH | - | todo |
+| T315 | Hide latent dust when its coordinate buffer empties | ARCH | - | todo |
+| T316 | Release controls after repeated travel to the same star | ARCH | - | todo |
+| T317 | Apply live clear settings and honor web graphics backend switches | ARCH | - | todo |
+| T318 | Drain overflow births as awakening slots become available | ARCH | - | todo |
+| T319 | Skip the awakening draw when the flare pool is idle | ARCH | T318 | todo |
+| T320 | Concentrate diffraction light at a stellar core and taper its rays | ARCH | T312 | todo |
+| T321 | Give the synapse a luminous fibre and soft outer glow | ARCH | T311 | todo |
 
 ## work
 | id | workers | total | done | remaining | running | review | blocked | updated | history |
@@ -94,5 +102,5 @@
 | aboutux | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 2026-12-02T14:45:41.856Z | [history](work/aboutux.json) |
 
 ## next
-- gusta-implement-task T310
+- gusta-implement-task T315
 - inspect work board for remaining tasks
