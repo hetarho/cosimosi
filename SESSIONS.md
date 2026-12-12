@@ -136,6 +136,7 @@
 - 261212 parked VIS-43: Deeply subpixel opaque pinpricks can miss pixel centres during a pan, 48 of 54 observed at DPR 1. Widening the opaque footprint risks dark patches on bright nebulae. A different optical coverage model needs VIS-43 approval.
 - 261212 decided review/deepgl-lifetime-261212: Repeated public navigation retains disposed renderers → release only the current canvas output on initialized teardown with identity guards and a normal fallback (alt: wrap every render | modify shared geometry)
 - 261212 decided review/deepgl-phase-261212: Animated Facet instantaneous speed may affect past pose → authorize motion and spotlight probe on real frames (alt: assume formula proves jump | change visual channel ownership)
+- 261212 parked review/deepgl-phase-261212: Facet reverses during age sweeps and can jump on spotlight. Fix requires opt-in GPU brightness history and a cross-package factory exposed on both platforms. Review API and memory tradeoffs before adopting. Recommend a local display brightness / source brightness / phase tuple, preserving existing scalar callers.
 
 ## unlanded
 | id | tag | branch | commit | at |
