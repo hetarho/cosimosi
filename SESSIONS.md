@@ -145,6 +145,7 @@
 | T323 | work | gusta-session-self-improve-deepgl-afaf1e42 | 8a97f93ceb87 | 2026-12-12T08:36Z |
 
 ## log
+- 261212 T324 first experiment rejected. No submission or product code. /tmp/deepgl-T324 at 18929f4f, WebGL2 108/108 exact, WebGPU 97/108 exact. Keep sky math and preserve original threshold.
 - 261212 T323 integrated
 - 261212 T317 approved 9f4f650f /root/throughput, integrated 18929f4f. T318 /root/starlight 6aff820c assigned. T324 /root/cosmic 61050935 assigned.
 - 261212 T317 integrated
@@ -164,4 +165,3 @@
 - 261212 T326 /root/cosmic b2ef04ff assigned. T330 2a3398f1 approved /root/throughput 0a92d2ae. T322 resuming on integration with near/far controls.
 - 261212 T325 integrated
 - 261212 T325 55bc029f reviewed /root/throughput edd8ee5a. T327 combined browser pause and resume passed.
-- 261212 T322 blocked on measured near flare regression. T330 prerequisite assigned /root/starlight codex-lit1 b9169f53. T325 resumed at 6069e59d.
