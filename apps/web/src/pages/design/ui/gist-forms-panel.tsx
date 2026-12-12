@@ -16,7 +16,6 @@ import {
   SkinProvider,
   SkySphere,
   StarField,
-  UniverseCanvas,
   createGistShapeBodySource,
   createStarShapeBodySource,
   resolveActiveSkin,
@@ -40,6 +39,7 @@ import {
 } from '@cosimosi/universe/scene'
 import { Switch, cx, useReducedMotion } from '@cosimosi/ui'
 
+import { ShowcaseCanvas } from './ShowcaseCanvas.tsx'
 import { T } from '../lib/showcase-copy.ts'
 
 /**
@@ -132,7 +132,7 @@ function GistShapeStage({
   const skyStops = useMemo(() => universeEmotionSlices(scene.memories), [scene.memories])
 
   return (
-    <UniverseCanvas
+    <ShowcaseCanvas
       dpr={[1, VALUES.rendering.maxPixelRatio]}
       fov={skin.camera.fov}
       clearColor={skin.sky.night}
@@ -145,7 +145,7 @@ function GistShapeStage({
       <GistShapeLayer shape={shape} scene={scene} />
       <CameraControls {...UNIVERSE_CAMERA_ENVELOPE} />
       <PostFX bloom={skin.bloom} />
-    </UniverseCanvas>
+    </ShowcaseCanvas>
   )
 }
 

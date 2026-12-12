@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "snapshotAt": "2026-12-12T07:39:01.612Z",
-  "sourceCommit": "c10baa2ef32512eda78afcc87bc3d148f5fcf9d7",
+  "snapshotAt": "2026-12-12T07:49:11.225Z",
+  "sourceCommit": "eeb4b331e90f1ad19d5c524ccda0de985f6aa993",
   "group": {
     "id": "deepgl",
     "branch": "gusta-session-self-improve-deepgl-afaf1e42",
@@ -34,16 +34,17 @@
       "T326",
       "T327",
       "T328",
-      "T329"
+      "T329",
+      "T330"
     ]
   },
   "summary": {
-    "total": 20,
-    "completed": 7,
+    "total": 21,
+    "completed": 8,
     "remaining": 13,
-    "running": 2,
+    "running": 1,
     "review": 0,
-    "blocked": 0,
+    "blocked": 1,
     "unassigned": 11
   },
   "tasks": [
@@ -96,7 +97,7 @@
         "T314",
         "T315"
       ],
-      "status": "doing"
+      "status": "blocked"
     },
     {
       "id": "T323",
@@ -113,12 +114,6 @@
         "T310"
       ],
       "status": "todo"
-    },
-    {
-      "id": "T325",
-      "title": "Pause hidden sky and material previews on the design page",
-      "dep": [],
-      "status": "doing"
     },
     {
       "id": "T326",
@@ -144,6 +139,12 @@
         "T319"
       ],
       "status": "todo"
+    },
+    {
+      "id": "T330",
+      "title": "Composite additive awakening light after the solid bodies",
+      "dep": [],
+      "status": "doing"
     }
   ],
   "attempts": [
@@ -549,9 +550,49 @@
       "contributors": [
         "codex-sky1"
       ],
-      "status": "doing",
+      "status": "integrated",
+      "reason": null,
       "createdAt": "2026-12-12T07:26:00.076Z",
-      "startCommit": "c071953b60865a77c36777f706aedf5506ded8cf"
+      "startCommit": "c071953b60865a77c36777f706aedf5506ded8cf",
+      "verifiedCommit": "55bc029f2fe3c204672af2d7be516d8a3cea8a8c",
+      "submittedBase": "eeb4b331e90f1ad19d5c524ccda0de985f6aa993",
+      "submissionId": "1ab0db67-3932-42c1-a828-5dd9e2f7ac50",
+      "submittedAt": "2026-12-12T07:48:44.415Z",
+      "risk": null,
+      "review": {
+        "id": "edd8ee5a-5770-493e-9f76-46badf3c4a8a",
+        "owner": "codex-rvw1",
+        "status": "approved",
+        "verdict": "approved",
+        "summary": "T325 observes each preview box independently, including edge crossings and stale StrictMode callbacks. Verified T327 in the parent, matching source hashes, repeated visible and parked states, post-resume behavior on both backends and the disclosed parent-only stall.",
+        "findings": [],
+        "commit": "55bc029f2fe3c204672af2d7be516d8a3cea8a8c",
+        "baseCommit": "eeb4b331e90f1ad19d5c524ccda0de985f6aa993",
+        "submissionId": "1ab0db67-3932-42c1-a828-5dd9e2f7ac50",
+        "createdAt": "2026-12-12T07:48:47.189Z",
+        "finishedAt": "2026-12-12T07:49:03.428Z"
+      },
+      "steps": [
+        {
+          "taskId": "T325",
+          "commit": "55bc029f2fe3c204672af2d7be516d8a3cea8a8c",
+          "at": "2026-12-12T07:48:44.400Z",
+          "verification": [
+            {
+              "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+              "startedAt": "2026-12-12T07:47:30.151Z",
+              "finishedAt": "2026-12-12T07:48:44.224Z"
+            }
+          ]
+        }
+      ],
+      "verification": [
+        {
+          "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+          "startedAt": "2026-12-12T07:47:30.151Z",
+          "finishedAt": "2026-12-12T07:48:44.224Z"
+        }
+      ]
     },
     {
       "id": "4e3591c4-f2ce-491c-a935-554e64f07729",
@@ -573,6 +614,8 @@
       "submittedBase": "c10baa2ef32512eda78afcc87bc3d148f5fcf9d7",
       "submissionId": "a1e7667c-4fde-4ffa-9c82-a35329eebcaf",
       "submittedAt": "2026-12-12T07:38:33.575Z",
+      "integratedCommit": "6069e59d508e0e6c69beb675ff7271610eb49ffc",
+      "integratedAt": "2026-12-12T07:39:15.145Z",
       "risk": null,
       "review": {
         "id": "dbef3cdb-7a93-45d0-ab5f-a324991a3996",
@@ -607,6 +650,13 @@
           "startedAt": "2026-12-12T07:37:11.028Z",
           "finishedAt": "2026-12-12T07:38:33.348Z"
         }
+      ],
+      "integrationVerification": [
+        {
+          "command": "pnpm typecheck:3d-renderer",
+          "startedAt": "2026-12-12T07:39:11.231Z",
+          "finishedAt": "2026-12-12T07:39:14.645Z"
+        }
       ]
     },
     {
@@ -621,9 +671,27 @@
       "contributors": [
         "codex-lit1"
       ],
-      "status": "doing",
+      "status": "blocked",
+      "reason": "Requires T330 foreground flare queue fix before T322 resume",
       "createdAt": "2026-12-12T07:38:43.640Z",
       "startCommit": "c10baa2ef32512eda78afcc87bc3d148f5fcf9d7"
+    },
+    {
+      "id": "b9169f53-e614-42fb-9410-8877a94b7bd5",
+      "group": "deepgl",
+      "taskId": "T330",
+      "tasks": [
+        "T330"
+      ],
+      "lane": null,
+      "owner": "codex-lit1",
+      "contributors": [
+        "codex-lit1"
+      ],
+      "status": "doing",
+      "reason": null,
+      "createdAt": "2026-12-12T07:45:25.707Z",
+      "startCommit": "eeb4b331e90f1ad19d5c524ccda0de985f6aa993"
     }
   ],
   "history": [
@@ -2239,6 +2307,265 @@
       "group": "deepgl",
       "attemptId": "4e3591c4-f2ce-491c-a935-554e64f07729",
       "taskId": "T327",
+      "previousStatus": "approved",
+      "status": "integrating",
+      "changes": {
+        "status": "integrating"
+      }
+    },
+    {
+      "sequence": 476,
+      "at": "2026-12-12T07:39:14.856Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "4e3591c4-f2ce-491c-a935-554e64f07729",
+      "taskId": "T327",
+      "previousStatus": "integrating",
+      "status": "integrating",
+      "changes": {
+        "integrationVerification": [
+          {
+            "command": "pnpm typecheck:3d-renderer",
+            "startedAt": "2026-12-12T07:39:11.231Z",
+            "finishedAt": "2026-12-12T07:39:14.645Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 477,
+      "at": "2026-12-12T07:39:15.145Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "4e3591c4-f2ce-491c-a935-554e64f07729",
+      "taskId": "T327",
+      "previousStatus": "integrating",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "integratedCommit": "6069e59d508e0e6c69beb675ff7271610eb49ffc",
+        "integratedAt": "2026-12-12T07:39:15.145Z"
+      }
+    },
+    {
+      "sequence": 478,
+      "at": "2026-12-12T07:39:35.184Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "25ddeaf0-515a-424e-9715-2a150cc23607",
+      "taskId": "T325",
+      "previousStatus": "doing",
+      "status": "doing",
+      "changes": {
+        "reason": null
+      }
+    },
+    {
+      "sequence": 479,
+      "at": "2026-12-12T07:45:04.182Z",
+      "type": "group",
+      "group": "deepgl",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "taskScope": [
+          "T310",
+          "T311",
+          "T312",
+          "T313",
+          "T314",
+          "T315",
+          "T316",
+          "T317",
+          "T318",
+          "T319",
+          "T320",
+          "T321",
+          "T322",
+          "T323",
+          "T324",
+          "T325",
+          "T326",
+          "T327",
+          "T328",
+          "T329",
+          "T330"
+        ]
+      }
+    },
+    {
+      "sequence": 480,
+      "at": "2026-12-12T07:45:17.285Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "9a19258a-eebc-4981-ab64-80eb84505cf1",
+      "taskId": "T322",
+      "previousStatus": "doing",
+      "status": "blocked",
+      "changes": {
+        "status": "blocked",
+        "reason": "Requires T330 foreground flare queue fix before T322 resume"
+      }
+    },
+    {
+      "sequence": 481,
+      "at": "2026-12-12T07:45:25.707Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "b9169f53-e614-42fb-9410-8877a94b7bd5",
+      "taskId": "T330",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "b9169f53-e614-42fb-9410-8877a94b7bd5",
+        "group": "deepgl",
+        "taskId": "T330",
+        "tasks": [
+          "T330"
+        ],
+        "lane": null,
+        "owner": "codex-lit1",
+        "contributors": [
+          "codex-lit1"
+        ],
+        "status": "preparing",
+        "createdAt": "2026-12-12T07:45:25.707Z",
+        "startCommit": "eeb4b331e90f1ad19d5c524ccda0de985f6aa993"
+      }
+    },
+    {
+      "sequence": 482,
+      "at": "2026-12-12T07:45:36.749Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "b9169f53-e614-42fb-9410-8877a94b7bd5",
+      "taskId": "T330",
+      "previousStatus": "preparing",
+      "status": "doing",
+      "changes": {
+        "status": "doing"
+      }
+    },
+    {
+      "sequence": 483,
+      "at": "2026-12-12T07:47:29.954Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "25ddeaf0-515a-424e-9715-2a150cc23607",
+      "taskId": "T325",
+      "previousStatus": "doing",
+      "status": "verifying",
+      "changes": {
+        "status": "verifying"
+      }
+    },
+    {
+      "sequence": 484,
+      "at": "2026-12-12T07:48:27.415Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "b9169f53-e614-42fb-9410-8877a94b7bd5",
+      "taskId": "T330",
+      "previousStatus": "doing",
+      "status": "doing",
+      "changes": {
+        "reason": null
+      }
+    },
+    {
+      "sequence": 485,
+      "at": "2026-12-12T07:48:44.415Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "25ddeaf0-515a-424e-9715-2a150cc23607",
+      "taskId": "T325",
+      "previousStatus": "verifying",
+      "status": "ready",
+      "changes": {
+        "status": "ready",
+        "verifiedCommit": "55bc029f2fe3c204672af2d7be516d8a3cea8a8c",
+        "submittedBase": "eeb4b331e90f1ad19d5c524ccda0de985f6aa993",
+        "submissionId": "1ab0db67-3932-42c1-a828-5dd9e2f7ac50",
+        "submittedAt": "2026-12-12T07:48:44.415Z",
+        "risk": null,
+        "steps": [
+          {
+            "taskId": "T325",
+            "commit": "55bc029f2fe3c204672af2d7be516d8a3cea8a8c",
+            "at": "2026-12-12T07:48:44.400Z",
+            "verification": [
+              {
+                "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+                "startedAt": "2026-12-12T07:47:30.151Z",
+                "finishedAt": "2026-12-12T07:48:44.224Z"
+              }
+            ]
+          }
+        ],
+        "verification": [
+          {
+            "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+            "startedAt": "2026-12-12T07:47:30.151Z",
+            "finishedAt": "2026-12-12T07:48:44.224Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 486,
+      "at": "2026-12-12T07:48:47.189Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "25ddeaf0-515a-424e-9715-2a150cc23607",
+      "taskId": "T325",
+      "previousStatus": "ready",
+      "status": "reviewing",
+      "changes": {
+        "status": "reviewing",
+        "review": {
+          "id": "edd8ee5a-5770-493e-9f76-46badf3c4a8a",
+          "owner": "codex-rvw1",
+          "status": "reviewing",
+          "commit": "55bc029f2fe3c204672af2d7be516d8a3cea8a8c",
+          "baseCommit": "eeb4b331e90f1ad19d5c524ccda0de985f6aa993",
+          "submissionId": "1ab0db67-3932-42c1-a828-5dd9e2f7ac50",
+          "createdAt": "2026-12-12T07:48:47.189Z"
+        }
+      }
+    },
+    {
+      "sequence": 487,
+      "at": "2026-12-12T07:49:03.428Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "25ddeaf0-515a-424e-9715-2a150cc23607",
+      "taskId": "T325",
+      "previousStatus": "reviewing",
+      "status": "approved",
+      "changes": {
+        "status": "approved",
+        "review": {
+          "id": "edd8ee5a-5770-493e-9f76-46badf3c4a8a",
+          "owner": "codex-rvw1",
+          "status": "approved",
+          "verdict": "approved",
+          "summary": "T325 observes each preview box independently, including edge crossings and stale StrictMode callbacks. Verified T327 in the parent, matching source hashes, repeated visible and parked states, post-resume behavior on both backends and the disclosed parent-only stall.",
+          "findings": [],
+          "commit": "55bc029f2fe3c204672af2d7be516d8a3cea8a8c",
+          "baseCommit": "eeb4b331e90f1ad19d5c524ccda0de985f6aa993",
+          "submissionId": "1ab0db67-3932-42c1-a828-5dd9e2f7ac50",
+          "createdAt": "2026-12-12T07:48:47.189Z",
+          "finishedAt": "2026-12-12T07:49:03.428Z"
+        }
+      }
+    },
+    {
+      "sequence": 488,
+      "at": "2026-12-12T07:49:09.866Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "25ddeaf0-515a-424e-9715-2a150cc23607",
+      "taskId": "T325",
       "previousStatus": "approved",
       "status": "integrating",
       "changes": {
