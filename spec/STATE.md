@@ -89,7 +89,6 @@
 | id | title | ssot | dep | st |
 | ---- | ---------------------------------------------------- | -------- | ------------------- | --------------------- |
 | T222 | LLM calls go through one OpenRouter adapter behind an evidence gate | AI ADMIN | T306 T307 | blocked@261103 |
-| T316 | Release controls after repeated travel to the same star | ARCH | - | todo |
 | T317 | Apply live clear settings and honor web graphics backend switches | ARCH | - | todo |
 | T318 | Drain overflow births as awakening slots become available | ARCH | - | todo |
 | T319 | Skip the awakening draw when the flare pool is idle | ARCH | T318 | todo |
@@ -107,7 +106,7 @@
 | local8h | 2 | 43 | 43 | 0 | 0 | 0 | 0 | 2026-11-08T22:06:48.859Z | [history](work/local8h.json) |
 | skyart | 2 | 29 | 29 | 0 | 0 | 0 | 0 | 2026-12-02T12:34:26.509Z | [history](work/skyart.json) |
 | aboutux | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 2026-12-02T14:45:41.856Z | [history](work/aboutux.json) |
-| deepgl | 2 | 23 | 13 | 10 | 2 | 0 | 0 | 2026-12-12T08:21:23.837Z | [history](work/deepgl.json) |
+| deepgl | 2 | 24 | 14 | 10 | 2 | 0 | 0 | 2026-12-12T08:26:30.264Z | [history](work/deepgl.json) |
 
 ## next
 - gusta-implement-task T333

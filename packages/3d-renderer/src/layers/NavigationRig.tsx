@@ -42,7 +42,7 @@ export interface PinnedView {
 }
 
 export interface NavigationRigProps {
-  /** Polled once per frame (the getSnapshot pattern) — never React state (§3.2). */
+  /** Polled each frame and immediately after onArrived to observe synchronous completion (§3.2). */
   readonly getPose: () => NavigationPose
   /** Fired once per glide when the camera lands on the target framing. */
   readonly onArrived?: () => void
@@ -267,6 +267,14 @@ export function NavigationRig({
     pinnedTiltUp,
   ])
 
+  function recordIdle(targetId: string | null) {
+    latchFrame.mode = 'idle'
+    latchFrame.targetId = targetId
+    latchFrame.withinEpsilon = false
+    latchFrame.delta = 0
+    stepArrivalLatch(latch.current, latchFrame)
+  }
+
   useFrame((_, delta) => {
     const pose = getPose()
     const controls = controlsRef.current
@@ -276,11 +284,7 @@ export function NavigationRig({
     pinnedMemory.firstFrame = false
 
     if (pose.mode === 'idle' || !pose.target) {
-      latchFrame.mode = 'idle'
-      latchFrame.targetId = pose.targetId
-      latchFrame.withinEpsilon = false
-      latchFrame.delta = delta
-      stepArrivalLatch(latch.current, latchFrame)
+      recordIdle(pose.targetId)
       if (pinned) {
         pinnedStep.controls = controls
         pinnedStep.delta = delta
@@ -327,8 +331,12 @@ export function NavigationRig({
       camera.position.distanceTo(cameraGoal) < arriveEpsilon &&
       lookTarget.distanceTo(targetVec) < arriveEpsilon
     latchFrame.delta = delta
-    if (stepArrivalLatch(latch.current, latchFrame)) {
-      onArrived?.()
+    if (stepArrivalLatch(latch.current, latchFrame) && onArrived) {
+      onArrived()
+      // The same command can arrive again before an idle frame. Only an observed idle
+      // completes the glide, so an unacknowledged arrival stays latched.
+      const next = getPose()
+      if (next.mode === 'idle') recordIdle(next.targetId)
     }
   })
 

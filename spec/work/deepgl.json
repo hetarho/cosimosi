@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "snapshotAt": "2026-12-12T08:21:23.837Z",
-  "sourceCommit": "893f2aa44f63c1e87a6a37896281a541a1382596",
+  "snapshotAt": "2026-12-12T08:26:30.264Z",
+  "sourceCommit": "ba0e77bf0bfcaf3c9507e63b4f3ffd890d3ff06d",
   "group": {
     "id": "deepgl",
     "branch": "gusta-session-self-improve-deepgl-afaf1e42",
@@ -37,12 +37,13 @@
       "T329",
       "T330",
       "T331",
-      "T332"
+      "T332",
+      "T333"
     ]
   },
   "summary": {
-    "total": 23,
-    "completed": 13,
+    "total": 24,
+    "completed": 14,
     "remaining": 10,
     "running": 2,
     "review": 0,
@@ -51,16 +52,10 @@
   },
   "tasks": [
     {
-      "id": "T316",
-      "title": "Release controls after repeated travel to the same star",
-      "dep": [],
-      "status": "doing"
-    },
-    {
       "id": "T317",
       "title": "Apply live clear settings and honor web graphics backend switches",
       "dep": [],
-      "status": "todo"
+      "status": "doing"
     },
     {
       "id": "T318",
@@ -123,6 +118,12 @@
       "dep": [
         "T321"
       ],
+      "status": "todo"
+    },
+    {
+      "id": "T333",
+      "title": "Show the demo guide only around visible decoration choices",
+      "dep": [],
       "status": "todo"
     }
   ],
@@ -933,6 +934,8 @@
       "submittedBase": "157cb09cede854d436f5df896cc94c59a2e7d476",
       "submissionId": "f6e50686-73ec-4455-8bf8-30f94a6e8a22",
       "submittedAt": "2026-12-12T08:19:59.133Z",
+      "integratedCommit": "75f7a0da51392d9d523f39f2f3e462b785520f6f",
+      "integratedAt": "2026-12-12T08:21:35.411Z",
       "risk": null,
       "review": {
         "id": "2b4e7805-15ae-47cc-94d6-a2c132e65067",
@@ -967,6 +970,13 @@
           "startedAt": "2026-12-12T08:18:13.469Z",
           "finishedAt": "2026-12-12T08:19:58.866Z"
         }
+      ],
+      "integrationVerification": [
+        {
+          "command": "pnpm typecheck:3d-renderer",
+          "startedAt": "2026-12-12T08:21:31.946Z",
+          "finishedAt": "2026-12-12T08:21:35.029Z"
+        }
       ]
     },
     {
@@ -981,9 +991,49 @@
       "contributors": [
         "codex-lit1"
       ],
-      "status": "doing",
+      "status": "integrated",
+      "reason": null,
       "createdAt": "2026-12-12T08:20:09.353Z",
-      "startCommit": "157cb09cede854d436f5df896cc94c59a2e7d476"
+      "startCommit": "157cb09cede854d436f5df896cc94c59a2e7d476",
+      "verifiedCommit": "1d8c84bd9f03a446c7c01c28315c14796d043278",
+      "submittedBase": "ba0e77bf0bfcaf3c9507e63b4f3ffd890d3ff06d",
+      "submissionId": "bbc2a0ff-bf30-4759-8cc1-c3fc146456c7",
+      "submittedAt": "2026-12-12T08:25:56.092Z",
+      "risk": null,
+      "review": {
+        "id": "d32085e1-d4b1-4650-bb76-620829319531",
+        "owner": "codex-rvw1",
+        "status": "approved",
+        "verdict": "approved",
+        "summary": "T316 approved. Arrival observes a synchronous idle after dispatch through the existing latch. The original movement and timeout paths remain in place. Matching rig blobs reproduce the lock and show recovery with both travel modes and both control families, with one dispatch on unacknowledged stationary glides.",
+        "findings": [],
+        "commit": "1d8c84bd9f03a446c7c01c28315c14796d043278",
+        "baseCommit": "ba0e77bf0bfcaf3c9507e63b4f3ffd890d3ff06d",
+        "submissionId": "bbc2a0ff-bf30-4759-8cc1-c3fc146456c7",
+        "createdAt": "2026-12-12T08:25:59.756Z",
+        "finishedAt": "2026-12-12T08:26:22.931Z"
+      },
+      "steps": [
+        {
+          "taskId": "T316",
+          "commit": "1d8c84bd9f03a446c7c01c28315c14796d043278",
+          "at": "2026-12-12T08:25:56.072Z",
+          "verification": [
+            {
+              "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+              "startedAt": "2026-12-12T08:24:19.684Z",
+              "finishedAt": "2026-12-12T08:25:55.760Z"
+            }
+          ]
+        }
+      ],
+      "verification": [
+        {
+          "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+          "startedAt": "2026-12-12T08:24:19.684Z",
+          "finishedAt": "2026-12-12T08:25:55.760Z"
+        }
+      ]
     },
     {
       "id": "5625e5a9-3fa8-4c20-b1f7-360484d2e055",
@@ -1000,6 +1050,22 @@
       "status": "doing",
       "createdAt": "2026-12-12T08:21:03.017Z",
       "startCommit": "893f2aa44f63c1e87a6a37896281a541a1382596"
+    },
+    {
+      "id": "0f1826e3-b6ef-4983-87fc-92128e24a47e",
+      "group": "deepgl",
+      "taskId": "T317",
+      "tasks": [
+        "T317"
+      ],
+      "lane": null,
+      "owner": "codex-lit1",
+      "contributors": [
+        "codex-lit1"
+      ],
+      "status": "doing",
+      "createdAt": "2026-12-12T08:26:04.116Z",
+      "startCommit": "ba0e77bf0bfcaf3c9507e63b4f3ffd890d3ff06d"
     }
   ],
   "history": [
@@ -3932,6 +3998,229 @@
       "group": "deepgl",
       "attemptId": "e7eba97c-36ff-4120-9e66-fb50b54d8a39",
       "taskId": "T321",
+      "previousStatus": "approved",
+      "status": "integrating",
+      "changes": {
+        "status": "integrating"
+      }
+    },
+    {
+      "sequence": 540,
+      "at": "2026-12-12T08:21:35.165Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "e7eba97c-36ff-4120-9e66-fb50b54d8a39",
+      "taskId": "T321",
+      "previousStatus": "integrating",
+      "status": "integrating",
+      "changes": {
+        "integrationVerification": [
+          {
+            "command": "pnpm typecheck:3d-renderer",
+            "startedAt": "2026-12-12T08:21:31.946Z",
+            "finishedAt": "2026-12-12T08:21:35.029Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 541,
+      "at": "2026-12-12T08:21:35.411Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "e7eba97c-36ff-4120-9e66-fb50b54d8a39",
+      "taskId": "T321",
+      "previousStatus": "integrating",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "integratedCommit": "75f7a0da51392d9d523f39f2f3e462b785520f6f",
+        "integratedAt": "2026-12-12T08:21:35.411Z"
+      }
+    },
+    {
+      "sequence": 542,
+      "at": "2026-12-12T08:22:51.465Z",
+      "type": "group",
+      "group": "deepgl",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "taskScope": [
+          "T310",
+          "T311",
+          "T312",
+          "T313",
+          "T314",
+          "T315",
+          "T316",
+          "T317",
+          "T318",
+          "T319",
+          "T320",
+          "T321",
+          "T322",
+          "T323",
+          "T324",
+          "T325",
+          "T326",
+          "T327",
+          "T328",
+          "T329",
+          "T330",
+          "T331",
+          "T332",
+          "T333"
+        ]
+      }
+    },
+    {
+      "sequence": 543,
+      "at": "2026-12-12T08:24:19.521Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "4db33ab9-df87-4beb-801e-e8770a1de336",
+      "taskId": "T316",
+      "previousStatus": "doing",
+      "status": "verifying",
+      "changes": {
+        "status": "verifying"
+      }
+    },
+    {
+      "sequence": 544,
+      "at": "2026-12-12T08:25:56.092Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "4db33ab9-df87-4beb-801e-e8770a1de336",
+      "taskId": "T316",
+      "previousStatus": "verifying",
+      "status": "ready",
+      "changes": {
+        "status": "ready",
+        "reason": null,
+        "verifiedCommit": "1d8c84bd9f03a446c7c01c28315c14796d043278",
+        "submittedBase": "ba0e77bf0bfcaf3c9507e63b4f3ffd890d3ff06d",
+        "submissionId": "bbc2a0ff-bf30-4759-8cc1-c3fc146456c7",
+        "submittedAt": "2026-12-12T08:25:56.092Z",
+        "risk": null,
+        "steps": [
+          {
+            "taskId": "T316",
+            "commit": "1d8c84bd9f03a446c7c01c28315c14796d043278",
+            "at": "2026-12-12T08:25:56.072Z",
+            "verification": [
+              {
+                "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+                "startedAt": "2026-12-12T08:24:19.684Z",
+                "finishedAt": "2026-12-12T08:25:55.760Z"
+              }
+            ]
+          }
+        ],
+        "verification": [
+          {
+            "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+            "startedAt": "2026-12-12T08:24:19.684Z",
+            "finishedAt": "2026-12-12T08:25:55.760Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 545,
+      "at": "2026-12-12T08:25:59.756Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "4db33ab9-df87-4beb-801e-e8770a1de336",
+      "taskId": "T316",
+      "previousStatus": "ready",
+      "status": "reviewing",
+      "changes": {
+        "status": "reviewing",
+        "review": {
+          "id": "d32085e1-d4b1-4650-bb76-620829319531",
+          "owner": "codex-rvw1",
+          "status": "reviewing",
+          "commit": "1d8c84bd9f03a446c7c01c28315c14796d043278",
+          "baseCommit": "ba0e77bf0bfcaf3c9507e63b4f3ffd890d3ff06d",
+          "submissionId": "bbc2a0ff-bf30-4759-8cc1-c3fc146456c7",
+          "createdAt": "2026-12-12T08:25:59.756Z"
+        }
+      }
+    },
+    {
+      "sequence": 546,
+      "at": "2026-12-12T08:26:04.116Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "0f1826e3-b6ef-4983-87fc-92128e24a47e",
+      "taskId": "T317",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "0f1826e3-b6ef-4983-87fc-92128e24a47e",
+        "group": "deepgl",
+        "taskId": "T317",
+        "tasks": [
+          "T317"
+        ],
+        "lane": null,
+        "owner": "codex-lit1",
+        "contributors": [
+          "codex-lit1"
+        ],
+        "status": "preparing",
+        "createdAt": "2026-12-12T08:26:04.116Z",
+        "startCommit": "ba0e77bf0bfcaf3c9507e63b4f3ffd890d3ff06d"
+      }
+    },
+    {
+      "sequence": 547,
+      "at": "2026-12-12T08:26:15.709Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "0f1826e3-b6ef-4983-87fc-92128e24a47e",
+      "taskId": "T317",
+      "previousStatus": "preparing",
+      "status": "doing",
+      "changes": {
+        "status": "doing"
+      }
+    },
+    {
+      "sequence": 548,
+      "at": "2026-12-12T08:26:22.931Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "4db33ab9-df87-4beb-801e-e8770a1de336",
+      "taskId": "T316",
+      "previousStatus": "reviewing",
+      "status": "approved",
+      "changes": {
+        "status": "approved",
+        "review": {
+          "id": "d32085e1-d4b1-4650-bb76-620829319531",
+          "owner": "codex-rvw1",
+          "status": "approved",
+          "verdict": "approved",
+          "summary": "T316 approved. Arrival observes a synchronous idle after dispatch through the existing latch. The original movement and timeout paths remain in place. Matching rig blobs reproduce the lock and show recovery with both travel modes and both control families, with one dispatch on unacknowledged stationary glides.",
+          "findings": [],
+          "commit": "1d8c84bd9f03a446c7c01c28315c14796d043278",
+          "baseCommit": "ba0e77bf0bfcaf3c9507e63b4f3ffd890d3ff06d",
+          "submissionId": "bbc2a0ff-bf30-4759-8cc1-c3fc146456c7",
+          "createdAt": "2026-12-12T08:25:59.756Z",
+          "finishedAt": "2026-12-12T08:26:22.931Z"
+        }
+      }
+    },
+    {
+      "sequence": 549,
+      "at": "2026-12-12T08:26:29.118Z",
+      "type": "attempt",
+      "group": "deepgl",
+      "attemptId": "4db33ab9-df87-4beb-801e-e8770a1de336",
+      "taskId": "T316",
       "previousStatus": "approved",
       "status": "integrating",
       "changes": {
