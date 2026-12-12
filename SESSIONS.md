@@ -115,7 +115,13 @@
 - 261212 decided review/deepgl-motion-261212: 후속 범위 → F1–F7를 T315–T321로 채택 (alt: 전체 후처리 개편 | 동작 변경). 기존 VIS 계약이 요구하는 빈 레이어·카메라·백엔드·각성 처리와 회절광·빛줄기의 국소 개선으로 제한한다.
 - 261212 decided review/deepgl-depth-261212: 실제 WebGL2에서 별 위로 덮인 먼지와 반복 계산 → F1–F3를 T322–T324로 한정 채택 (alt: 전체 합성 교체 | 정점 정밀도 변경). 별 표면 색과 기존 채널 보존, 기본 형상과 단일 감정 경로는 실측 전후가 맞을 때만 유지한다.
 
+## unlanded
+| id | tag | branch | commit | at |
+|---|---|---|---|---|
+| T311 | work | gusta-session-self-improve-deepgl-afaf1e42 | aa3b0aee68a4 | 2026-12-12T07:06Z |
+
 ## log
+- 261212 T311 integrated
 - 261212 gusta-create-task review/deepgl-depth-261212 start
 - 261212 gusta-create-task review/deepgl-motion-261212 start
 - 261212 Approved measurement only /root/throughput on 7f7197a3. VIS-29 depth order, opaque body with additive gas and latent points. 20 min cap, fixed camera and lossless RGB on WebGL2, compare disabled controls. No repository changes.
@@ -135,4 +141,3 @@
 - 261202 T304 done
 - 261202 T303 done
 - 261202 T302 done
-- 261202 T299–T301: generated social and launcher assets, shared vector controls; affected checks and local visual acceptance passed
