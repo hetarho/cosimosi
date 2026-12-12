@@ -51,7 +51,8 @@
 ## review
 | id | st |
 | ------------------------------------- | ---------------- |
-| deepgl-orbit-261212 | open@261212 |
+| deepgl-lifetime-261212 | converted@261212 |
+| deepgl-orbit-261212 | converted@261212 |
 | deepgl-demo-261212 | converted@261212 |
 | deepgl-sampling-261212 | converted@261212 |
 | deepgl-cost-261212 | converted@261212 |
@@ -120,6 +121,7 @@
 | T334 | Keep distant subpixel filaments steady during a slow pan | ARCH | T332 | todo |
 | T335 | Apply the existing adaptive pixel ratio to the public demo | ARCH | - | todo |
 | T336 | Prevent orbit drags from opening a star on release | ARCH | T322 | todo |
+| T337 | Release the owned web output transform on renderer teardown | ARCH | T317 | todo |
 
 ## work
 | id | workers | total | done | remaining | running | review | blocked | updated | history |
@@ -132,3 +134,4 @@
 - gusta-implement-task T330
 - inspect work board for remaining tasks
 - gusta-implement-task T336
+- gusta-implement-task T337
