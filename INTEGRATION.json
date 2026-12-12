@@ -121,134 +121,136 @@
       "branch": "chore/gusta-0.20.0",
       "head": "6a33cd613fd122d9ba82f1592d6b194d88d05841",
       "land": "main",
-      "status": "ready",
+      "status": "landed",
       "at": "2026-12-12T06:46:21.737Z",
       "agentChecks": [],
-      "verificationCommands": []
+      "verificationCommands": [],
+      "landed": "4fe23a388a9eefb79f13bcf5358d81dfcb9a60e6"
     }
   },
-  "gate": {
-    "token": "988f367d-dd7a-4082-a11f-903e616b29dd",
-    "owner": "gupdate",
-    "ownerId": "acac42978a98f2c3b7cb566c",
-    "agentExpiry": "exclude",
-    "via": "merge",
-    "executor": {
-      "host": "ihaelam-ui-MacBookPro.local",
-      "pid": 19274
-    },
-    "phase": "verified",
-    "land": "main",
-    "base": "9ddb48ef1b4f68923778bbc248d8f883733b6ec4",
-    "cohort": [
-      {
-        "id": "acac42978a98f2c3b7cb566c",
-        "tag": "gupdate",
-        "host": "ihaelam-ui-MacBookPro",
-        "device": "ihaelam-ui-MacBookPro",
-        "branch": "chore/gusta-0.20.0",
-        "head": "6a33cd613fd122d9ba82f1592d6b194d88d05841",
-        "agentChecks": [],
-        "verificationCommands": [],
-        "publication": "merge"
-      }
-    ],
-    "at": "2026-12-12T06:46:27.273Z",
-    "deadline": "2026-12-12T07:46:14.327Z",
-    "candidate": "4fe23a388a9eefb79f13bcf5358d81dfcb9a60e6",
-    "checks": [
-      {
-        "command": "pnpm check",
-        "schemaVersion": 1,
-        "ok": true,
-        "exitCode": 0,
-        "cached": false,
-        "timedOut": false,
-        "cancelled": false,
-        "stale": false,
-        "ms": 276101,
-        "scope": {
-          "TIER": "batch",
-          "DIFF_BASE": "9ddb48ef1b4f68923778bbc248d8f883733b6ec4",
-          "TASK": "",
-          "TASKS": ""
-        },
-        "commit": "4fe23a388a9eefb79f13bcf5358d81dfcb9a60e6",
-        "tree": "6a5d64d56f43f58bf0f7c2b6ff565c4483fc0649",
-        "log": "/Users/ihaelam/project/cosimosi/.git/gusta/v1/logs/check-e54b2389-d28f-4557-abb5-f981bb07e253.log",
-        "tail": [
-          "  ✓ wrote 47 token(s) + 1 theme block(s) to packages/ui/src/theme.gen.css",
-          "",
-          "▶ codegen",
-          "  · buf generate (proto → Go·TS)",
-          "  ✓ buf 완료",
-          "  · sqlc generate (apps/api/db schema+queries → Go)",
-          "  ✓ sqlc 완료",
-          "  ✓ generated outputs are fresh"
-        ],
-        "failedTests": [],
-        "cleanup": {
-          "scope": "process-group",
-          "signalled": false,
-          "escalated": false
-        }
-      }
-    ],
-    "agentChecks": [],
-    "rounds": [
-      {
-        "candidate": "4fe23a388a9eefb79f13bcf5358d81dfcb9a60e6",
-        "checks": [
-          {
-            "command": "pnpm check",
-            "schemaVersion": 1,
-            "ok": true,
-            "exitCode": 0,
-            "cached": false,
-            "timedOut": false,
-            "cancelled": false,
-            "stale": false,
-            "ms": 276101,
-            "scope": {
-              "TIER": "batch",
-              "DIFF_BASE": "9ddb48ef1b4f68923778bbc248d8f883733b6ec4",
-              "TASK": "",
-              "TASKS": ""
-            },
-            "commit": "4fe23a388a9eefb79f13bcf5358d81dfcb9a60e6",
-            "tree": "6a5d64d56f43f58bf0f7c2b6ff565c4483fc0649",
-            "log": "/Users/ihaelam/project/cosimosi/.git/gusta/v1/logs/check-e54b2389-d28f-4557-abb5-f981bb07e253.log",
-            "tail": [
-              "  ✓ wrote 47 token(s) + 1 theme block(s) to packages/ui/src/theme.gen.css",
-              "",
-              "▶ codegen",
-              "  · buf generate (proto → Go·TS)",
-              "  ✓ buf 완료",
-              "  · sqlc generate (apps/api/db schema+queries → Go)",
-              "  ✓ sqlc 완료",
-              "  ✓ generated outputs are fresh"
-            ],
-            "failedTests": [],
-            "cleanup": {
-              "scope": "process-group",
-              "signalled": false,
-              "escalated": false
-            }
-          }
-        ],
-        "at": "2026-12-12T06:51:23.473Z"
-      }
-    ],
-    "path": "/Users/ihaelam/project/.gusta-worktrees/cosimosi-8f1613ce/integration-988f367d-dd7a-4082-a11f-903e616b29dd",
-    "branch": "integration/988f367d-dd7a-4082-a11f-903e616b29dd",
-    "version": {
-      "level": "patch",
-      "from": "0.2.1",
-      "to": "0.2.2"
-    },
-    "ciCommands": []
-  },
+  "gate": null,
   "history": [
+    {
+      "token": "988f367d-dd7a-4082-a11f-903e616b29dd",
+      "owner": "gupdate",
+      "ownerId": "acac42978a98f2c3b7cb566c",
+      "agentExpiry": "exclude",
+      "via": "merge",
+      "executor": {
+        "host": "ihaelam-ui-MacBookPro.local",
+        "pid": 19274
+      },
+      "phase": "landed",
+      "land": "main",
+      "base": "9ddb48ef1b4f68923778bbc248d8f883733b6ec4",
+      "cohort": [
+        {
+          "id": "acac42978a98f2c3b7cb566c",
+          "tag": "gupdate",
+          "host": "ihaelam-ui-MacBookPro",
+          "device": "ihaelam-ui-MacBookPro",
+          "branch": "chore/gusta-0.20.0",
+          "head": "6a33cd613fd122d9ba82f1592d6b194d88d05841",
+          "agentChecks": [],
+          "verificationCommands": [],
+          "publication": "merge"
+        }
+      ],
+      "at": "2026-12-12T06:51:27.469Z",
+      "deadline": "2026-12-12T07:46:14.327Z",
+      "candidate": "4fe23a388a9eefb79f13bcf5358d81dfcb9a60e6",
+      "checks": [
+        {
+          "command": "pnpm check",
+          "schemaVersion": 1,
+          "ok": true,
+          "exitCode": 0,
+          "cached": false,
+          "timedOut": false,
+          "cancelled": false,
+          "stale": false,
+          "ms": 276101,
+          "scope": {
+            "TIER": "batch",
+            "DIFF_BASE": "9ddb48ef1b4f68923778bbc248d8f883733b6ec4",
+            "TASK": "",
+            "TASKS": ""
+          },
+          "commit": "4fe23a388a9eefb79f13bcf5358d81dfcb9a60e6",
+          "tree": "6a5d64d56f43f58bf0f7c2b6ff565c4483fc0649",
+          "log": "/Users/ihaelam/project/cosimosi/.git/gusta/v1/logs/check-e54b2389-d28f-4557-abb5-f981bb07e253.log",
+          "tail": [
+            "  ✓ wrote 47 token(s) + 1 theme block(s) to packages/ui/src/theme.gen.css",
+            "",
+            "▶ codegen",
+            "  · buf generate (proto → Go·TS)",
+            "  ✓ buf 완료",
+            "  · sqlc generate (apps/api/db schema+queries → Go)",
+            "  ✓ sqlc 완료",
+            "  ✓ generated outputs are fresh"
+          ],
+          "failedTests": [],
+          "cleanup": {
+            "scope": "process-group",
+            "signalled": false,
+            "escalated": false
+          }
+        }
+      ],
+      "agentChecks": [],
+      "rounds": [
+        {
+          "candidate": "4fe23a388a9eefb79f13bcf5358d81dfcb9a60e6",
+          "checks": [
+            {
+              "command": "pnpm check",
+              "schemaVersion": 1,
+              "ok": true,
+              "exitCode": 0,
+              "cached": false,
+              "timedOut": false,
+              "cancelled": false,
+              "stale": false,
+              "ms": 276101,
+              "scope": {
+                "TIER": "batch",
+                "DIFF_BASE": "9ddb48ef1b4f68923778bbc248d8f883733b6ec4",
+                "TASK": "",
+                "TASKS": ""
+              },
+              "commit": "4fe23a388a9eefb79f13bcf5358d81dfcb9a60e6",
+              "tree": "6a5d64d56f43f58bf0f7c2b6ff565c4483fc0649",
+              "log": "/Users/ihaelam/project/cosimosi/.git/gusta/v1/logs/check-e54b2389-d28f-4557-abb5-f981bb07e253.log",
+              "tail": [
+                "  ✓ wrote 47 token(s) + 1 theme block(s) to packages/ui/src/theme.gen.css",
+                "",
+                "▶ codegen",
+                "  · buf generate (proto → Go·TS)",
+                "  ✓ buf 완료",
+                "  · sqlc generate (apps/api/db schema+queries → Go)",
+                "  ✓ sqlc 완료",
+                "  ✓ generated outputs are fresh"
+              ],
+              "failedTests": [],
+              "cleanup": {
+                "scope": "process-group",
+                "signalled": false,
+                "escalated": false
+              }
+            }
+          ],
+          "at": "2026-12-12T06:51:23.473Z"
+        }
+      ],
+      "path": "/Users/ihaelam/project/.gusta-worktrees/cosimosi-8f1613ce/integration-988f367d-dd7a-4082-a11f-903e616b29dd",
+      "branch": "integration/988f367d-dd7a-4082-a11f-903e616b29dd",
+      "version": {
+        "level": "patch",
+        "from": "0.2.1",
+        "to": "0.2.2"
+      },
+      "ciCommands": []
+    },
     {
       "token": "bd5ad18f-7270-47f2-a4a7-ab6827f4870b",
       "owner": "gfxinit",
