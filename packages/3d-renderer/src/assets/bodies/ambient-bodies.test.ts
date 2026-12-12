@@ -27,33 +27,27 @@ describe('cell-star body', () => {
 })
 
 describe('filament body', () => {
-  it('builds in animated and reduced-motion modes', () => {
-    for (const animate of [true, false]) {
-      const object = createFilamentBodySource({ animate }).resolve({
+  it.each([undefined, { animate: true }, { animate: false }])(
+    'draws both sides of the additive ribbon in one pass with %j',
+    (options) => {
+      const object = createFilamentBodySource(options).resolve({
         kind: 'shader',
         id: 'filament',
       })
-      expect(object, String(animate)).toBeInstanceOf(THREE.Mesh)
+      expect(object).toBeInstanceOf(THREE.Mesh)
       const mesh = object as THREE.Mesh
-      expect((mesh.material as THREE.MeshBasicNodeMaterial).colorNode).toBeDefined()
+      const material = mesh.material as THREE.MeshBasicNodeMaterial
+      expect(material.colorNode).toBeDefined()
+      expect(material.transparent).toBe(true)
+      expect(material.depthTest).toBe(true)
+      expect(material.depthWrite).toBe(false)
+      expect(material.blending).toBe(THREE.AdditiveBlending)
+      expect(material.side).toBe(THREE.DoubleSide)
+      expect(material.forceSinglePass).toBe(true)
       mesh.geometry.dispose()
-      ;(mesh.material as THREE.Material).dispose()
-    }
-  })
-
-  it('keeps the additive, double-sided, non-depth-writing glow the pipeline needs', () => {
-    const mesh = createFilamentBodySource().resolve({
-      kind: 'shader',
-      id: 'filament',
-    }) as THREE.Mesh
-    const material = mesh.material as THREE.Material
-    expect(material.transparent).toBe(true)
-    expect(material.depthWrite).toBe(false)
-    expect(material.blending).toBe(THREE.AdditiveBlending)
-    expect(material.side).toBe(THREE.DoubleSide)
-    mesh.geometry.dispose()
-    material.dispose()
-  })
+      material.dispose()
+    },
+  )
 })
 
 describe('filament ribbon frame', () => {
