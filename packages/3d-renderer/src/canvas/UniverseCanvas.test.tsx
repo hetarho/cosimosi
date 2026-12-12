@@ -98,6 +98,19 @@ vi.mock('three/webgpu', () => {
 })
 
 const { UniverseCanvas } = await import('./UniverseCanvas.tsx')
+const { RenderTarget } = await vi.importActual<typeof import('three/webgpu')>('three/webgpu')
+
+// Three caches the intermediate by destination. Use a real target for its texture ownership,
+// resize and disposal events, without a graphics context.
+function attachOutput(device: TestDevice) {
+  const canvas = {}
+  const target = Object.assign(new RenderTarget(), { isPostProcessingRenderTarget: true })
+  const release = vi.spyOn(target.texture, 'dispose')
+  const targets = new Map([[canvas, target]])
+  const current = vi.fn(() => canvas)
+  Object.assign(device, { _frameBufferTargets: targets, getCanvasTarget: current })
+  return { canvas, target, targets, current, release }
+}
 
 // Stands in for a surface's recovery boundary: it records what reached it and offers a retry.
 class Boundary extends Component<
@@ -202,6 +215,99 @@ describe('UniverseCanvas (web) device lifecycle', () => {
     originalEvent: {},
   } as const
 
+  it('releases just the resized canvas output before its device, leaving a live sibling alone', async () => {
+    const view = render(<StrictMode>{scene}</StrictMode>)
+    const sibling = render(scene)
+    await act(async () => {})
+    const first = attachOutput(backend.devices[0]!)
+    const other = attachOutput(backend.devices[1]!)
+    first.targets.set(other.canvas, other.target)
+    const targetDispose = vi.spyOn(first.target, 'dispose')
+
+    first.target.setSize(640, 480)
+    view.rerender(
+      <StrictMode>
+        <UniverseCanvas dpr={2} active={false}>
+          {child}
+        </UniverseCanvas>
+      </StrictMode>,
+    )
+    vi.runAllTimers()
+    expect(first.current).not.toHaveBeenCalled()
+    expect(first.release).not.toHaveBeenCalled()
+    expect(targetDispose).toHaveBeenCalledOnce()
+
+    view.unmount()
+    expect(first.release).not.toHaveBeenCalled()
+    vi.runAllTimers()
+    expect(first.release).toHaveBeenCalledOnce()
+    expect(first.release).toHaveBeenCalledBefore(disposeSpy)
+    expect(targetDispose).toHaveBeenCalledOnce()
+    expect(other.release).not.toHaveBeenCalled()
+    expect(disposeSpy.mock.contexts).toEqual([backend.devices[0]])
+    sibling.unmount()
+    vi.runAllTimers()
+    expect(first.release).toHaveBeenCalledOnce()
+    expect(other.release).toHaveBeenCalledOnce()
+    expect(disposeSpy.mock.contexts).toEqual(backend.devices)
+  })
+
+  it.each([
+    'post only',
+    'incompatible map',
+    'other target',
+    'other texture',
+    'wrong owner',
+    'depth',
+  ])('skips unrelated output on teardown (%s)', async (shape) => {
+    const view = render(scene)
+    await act(async () => {})
+    const device = backend.devices[0]!
+    const { targets, target, release } = attachOutput(device)
+    if (shape === 'post only') targets.clear()
+    if (shape === 'incompatible map') Object.assign(device, { _frameBufferTargets: {} })
+    if (shape === 'other target') target.isPostProcessingRenderTarget = false
+    if (shape === 'other texture') target.texture.isRenderTargetTexture = false
+    if (shape === 'wrong owner') target.texture.renderTarget = new RenderTarget()
+    if (shape === 'depth') Object.assign(target, { depthTexture: target.texture })
+    view.unmount()
+    vi.runAllTimers()
+    expect(release).not.toHaveBeenCalled()
+    expect(disposeSpy.mock.contexts).toEqual([device])
+  })
+
+  it('preserves a renderer teardown error even if the optional lookup fails', async () => {
+    const view = render(scene)
+    await act(async () => {})
+    const device = backend.devices[0]!
+    const { current, release } = attachOutput(device)
+    current.mockImplementationOnce(() => {
+      throw new Error('Missing canvas')
+    })
+    const failure = new Error('Renderer teardown failed')
+    disposeSpy.mockImplementationOnce(() => {
+      throw failure
+    })
+    view.unmount()
+    expect(() => vi.runAllTimers()).toThrow(failure)
+    expect(release).not.toHaveBeenCalled()
+    expect(disposeSpy.mock.contexts).toEqual([device])
+  })
+
+  it('still tears down a lost device once when optional output cleanup fails', async () => {
+    render(scene)
+    await act(async () => {})
+    const device = backend.devices[0]!
+    const { release } = attachOutput(device)
+    release.mockImplementationOnce(() => {
+      throw new Error('Unavailable texture')
+    })
+    await expect(act(async () => device.onDeviceLost(loss))).rejects.toThrow('Adapter reset')
+    vi.runAllTimers()
+    expect(release).toHaveBeenCalledOnce()
+    expect(disposeSpy.mock.contexts).toEqual([device])
+  })
+
   it('updates the live clear RGB and alpha without disturbing a scene dim or replacing the device', async () => {
     const view = render(<UniverseCanvas clearColor={0x102030}>{child}</UniverseCanvas>)
     await act(async () => {})
@@ -263,6 +369,7 @@ describe('UniverseCanvas (web) device lifecycle', () => {
     const loop = () => view.getByTestId('r3f-canvas').getAttribute('data-frameloop')
     await act(async () => {})
     const first = backend.devices[0]!
+    const output = attachOutput(first)
     expect(loop()).toBe('always')
     view.rerender(host(true))
     expect(loop()).toBe('never')
@@ -272,6 +379,7 @@ describe('UniverseCanvas (web) device lifecycle', () => {
     const forced = backend.devices[1]!
     expect(loop()).toBe('always')
     expect(disposeSpy.mock.contexts).toEqual([first])
+    expect(output.release).toHaveBeenCalledOnce()
     expect(forced.setClearColor).toHaveBeenLastCalledWith(0x103060, 1)
 
     view.rerender(host(false, false))
@@ -398,6 +506,7 @@ describe('UniverseCanvas (web) device lifecycle', () => {
       const original = render(scene)
       await act(async () => {})
       const retired = backend.devices.at(-1)!
+      const output = attachOutput(retired)
       let replacement = original
       if (switchBackend) {
         original.rerender(<UniverseCanvas forceWebGL>{child}</UniverseCanvas>)
@@ -411,7 +520,9 @@ describe('UniverseCanvas (web) device lifecycle', () => {
       const healthy = backend.devices.at(-1)!
       expect(healthy).not.toBe(retired)
       await act(async () => retired.onDeviceLost(loss))
+      expect(output.current).not.toHaveBeenCalled()
       await act(async () => settle())
+      expect(output.release).toHaveBeenCalledTimes(succeeds ? 1 : 0)
       expect(retired.onDeviceLost).toBe(backend.loss)
       expect(disposeSpy.mock.contexts).toEqual(succeeds ? [retired] : [])
       expect(replacement.getByTestId('r3f-canvas').getAttribute('data-frameloop')).toBe('always')

@@ -50,6 +50,33 @@ function releaseAcquired(canvas: unknown, backends: readonly unknown[]) {
   }
 }
 
+// Three 0.185.1 disposes the intermediate target without firing the colour texture's dispose
+// event. That event releases the output material, whose listener on shared QuadGeometry would
+// otherwise retain this renderer. Remove this cache lookup when Three handles that release.
+type CanvasOutput = THREE.RenderTarget & { readonly isPostProcessingRenderTarget?: boolean }
+
+function disposeInitializedRenderer(
+  renderer: THREE.WebGPURenderer & {
+    readonly _frameBufferTargets?: Map<THREE.CanvasTarget, CanvasOutput>
+  },
+) {
+  try {
+    const targets = renderer._frameBufferTargets
+    if (!(targets instanceof Map)) return
+    const canvas = renderer.getCanvasTarget()
+    if (!canvas) return
+    const target = targets.get(canvas)
+    if (target?.isRenderTarget !== true || target.isPostProcessingRenderTarget !== true) return
+    const texture = target.texture
+    if (texture?.isTexture !== true || texture.isRenderTargetTexture !== true) return
+    if (texture.renderTarget === target && texture !== target.depthTexture) texture.dispose()
+  } catch {
+    // Optional output cleanup must never mask device loss or prevent the normal teardown.
+  } finally {
+    renderer.dispose()
+  }
+}
+
 export interface UniverseCanvasProps {
   readonly children: ReactNode
   /**
@@ -245,7 +272,7 @@ function CanvasDevice({
           // Three tears down only an initialized renderer. On one whose init rejected, dispose()
           // still calls setAnimationLoop(null), which awaits the same rejected init and drops the
           // promise: a second, uncaught rejection after the boundary already holds the original.
-          if (initialized) renderer.dispose()
+          if (initialized) disposeInitializedRenderer(renderer)
           else releaseAcquired(renderer.domElement, [firstBackend, renderer.backend])
         })
         releaseRenderer.current = lifetime.release
