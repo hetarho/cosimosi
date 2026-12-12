@@ -83,6 +83,9 @@ async function ribbonHarness() {
     async frame() {
       await act(async () => store.getState().advance((time += 1 / 60)))
     },
+    camera() {
+      return store.getState().camera
+    },
     mesh() {
       return store.getState().scene.children.find((child) => child instanceof THREE.Mesh)
     },
@@ -298,11 +301,15 @@ function ReadCommittedRibbon({ observe }: { observe: (mesh: THREE.Mesh) => void 
 async function ribbonCounts() {
   const view = await ribbonHarness()
   const source = { resolve: () => sourceTree().body }
-  const positions = { current: new Float32Array([1, 2, 3, 4, 6, 5]), version: 1 }
+  const positions: { current: Float32Array | null; version: number } = {
+    current: new Float32Array([1, 2, 3, 4, 6, 5]),
+    version: 1,
+  }
   const endpoints = new Uint32Array([0, 1, 0, 1, 1, 0, 0, 1, 1, 0])
   const widths = new Float32Array([0.25, 0.3, 0.15, 0.2, 0.1])
   return {
     ...view,
+    positions,
     async edges(count: number, color: number, beforePaint?: (mesh: THREE.Mesh) => void) {
       const colors = new Float32Array(3 * count).fill(color)
       await view.renderChild(
@@ -327,6 +334,62 @@ async function ribbonCounts() {
     },
   }
 }
+
+it('keeps just the latest live position prefix until the renderer consumes it', async () => {
+  const view = await ribbonCounts()
+  try {
+    const mesh = await view.edges(3, 0.25)
+    const position = mesh.geometry.getAttribute('position') as THREE.BufferAttribute
+    const tint = mesh.geometry.getAttribute(FILAMENT_VERTEX_COLOR) as THREE.BufferAttribute
+    const prefix = [{ start: 0, count: 3 * 4 * 3 }]
+    expect(position.updateRanges).toEqual(prefix)
+    const initial = position.array.slice()
+    const version = position.version
+    const tintVersion = tint.version
+
+    // The test renderer leaves updates pending. A camera move must replace the range.
+    view.camera().position.x += 2
+    await view.frame()
+    expect(position.array).not.toEqual(initial)
+    expect(position.version).toBe(version + 1)
+    expect(position.updateRanges).toEqual(prefix)
+    expect(tint.version).toBe(tintVersion)
+
+    await view.frame()
+    expect(position.version).toBe(version + 1)
+    expect(position.updateRanges).toEqual(prefix)
+    position.clearUpdateRanges()
+    await view.frame()
+    expect(position.version).toBe(version + 1)
+    expect(position.updateRanges).toEqual([])
+
+    const buffer = view.positions.current
+    view.positions.version++
+    await view.frame()
+    expect(position.updateRanges).toEqual(prefix)
+    view.positions.current = null
+    await view.frame()
+    expect(mesh.visible).toBe(false)
+    expect(mesh.geometry.drawRange.count).toBe(0)
+    expect(position.updateRanges).toEqual([])
+    view.positions.current = buffer
+    await view.frame()
+    expect(mesh.visible).toBe(true)
+    expect(mesh.geometry.drawRange.count).toBe(18)
+    expect(position.updateRanges).toEqual(prefix)
+
+    // A full upload is Three's empty-range path, even when a partial upload was pending.
+    const restored = position.version
+    await view.edges(4, 0.25)
+    expect(position.version).toBe(restored + 1)
+    expect(position.updateRanges).toEqual([])
+    await view.edges(3, 0.25)
+    expect(position.version).toBe(restored + 2)
+    expect(position.updateRanges).toEqual(prefix)
+  } finally {
+    await view.dispose()
+  }
+})
 
 it('reuses geometry within an edge capacity class and releases it when crossing the boundary', async () => {
   const view = await ribbonCounts()
