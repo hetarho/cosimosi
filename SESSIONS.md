@@ -133,6 +133,7 @@
 | T330 | work | gusta-session-self-improve-deepgl-afaf1e42 | e3cd9a155cb8 | 2026-12-12T07:53Z |
 
 ## log
+- 261212 T326 e3c96fa9 approved b06fcc65. T320 98f29cff assigned /root/cosmic. Follow-up measurement approved: cold WebGL2 two overlapping material previews, repeat against T325/T326 parent, isolate program linking on a fresh host. Probe only, 20 min.
 - 261212 T330 integrated
 - 261212 T326 /root/cosmic b2ef04ff assigned. T330 2a3398f1 approved /root/throughput 0a92d2ae. T322 resuming on integration with near/far controls.
 - 261212 T325 integrated
@@ -152,4 +153,3 @@
 - 261212 T310 integrated
 - 261212 T313 2ad19ce3 approved /root/throughput codex-rvw1 b12713cb and integrated by queue at 77dae1bf. T314 /root/starlight 508c7ddd assigned. T310 web offscreen benchmark isolated for review.
 - 261212 T313 integrated
-- 261212 T311 22b3e560 approved /root/throughput codex-rvw1 17c0cb05, integrated aa3b0aee. T313 assigned /root/starlight codex-lit1 4d9428f9.
