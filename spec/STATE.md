@@ -51,6 +51,7 @@
 ## review
 | id | st |
 | ------------------------------------- | ---------------- |
+| deepgl-261212 | converted@261212 |
 | about-design-261202 | converted@261202 |
 | graphics-modules-261202 | converted@261202 |
 | universe-art-261202 | converted@261202 |
@@ -79,6 +80,11 @@
 | id | title | ssot | dep | st |
 | ---- | ---------------------------------------------------- | -------- | ------------------- | --------------------- |
 | T222 | LLM calls go through one OpenRouter adapter behind an evidence gate | AI ADMIN | T306 T307 | blocked@261103 |
+| T310 | Light the far bank through a distinct foreground dust layer | ARCH | - | todo |
+| T311 | Draw both faces of flat filaments in a single submission | ARCH | - | todo |
+| T312 | Keep the rotating background in place across mote previews | ARCH | - | todo |
+| T313 | Transfer just the active ribbon positions on dirty frames | ARCH | - | todo |
+| T314 | Keep stellar rims on the visible limb across a perspective view | ARCH | - | todo |
 
 ## work
 | id | workers | total | done | remaining | running | review | blocked | updated | history |
@@ -88,5 +94,5 @@
 | aboutux | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 2026-12-02T14:45:41.856Z | [history](work/aboutux.json) |
 
 ## next
-- no runnable task: resolve blocked, parked or deps
+- gusta-implement-task T310
 - inspect work board for remaining tasks
