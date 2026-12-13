@@ -37,6 +37,23 @@ const rendererRestrictedImport = {
     'Import rendering through @cosimosi/3d-renderer; product slices remain renderer-independent.',
 }
 
+// A relative import that resolves into a package's source: leading `../` segments only, then
+// `packages/<name>/src`. ESLint 8's `no-restricted-imports` has no `regex` option (web's flat config
+// does), and one gitignore-style `**/packages/*/src/**` would also match an app-internal path that
+// merely contains a `packages` directory. So the group spells out each depth of leading `../` — a
+// path with anything but `../` before `packages` matches none of them. Depth 12 sits well above the
+// deepest source file; `probe-mobile-boundary.mjs` plants a reach at the depth of the app's actual
+// deepest file, so a tree that outgrows this constant fails the probe instead of slipping through.
+const MAX_RELATIVE_DEPTH = 12
+const packageSourceRestrictedImport = {
+  group: Array.from(
+    { length: MAX_RELATIVE_DEPTH },
+    (_, depth) => `${'../'.repeat(depth + 1)}packages/*/src/**`,
+  ),
+  message:
+    'Import a package through its entry (@cosimosi/<name> or a declared subpath export), never by a relative path into packages/*/src.',
+}
+
 const sequenceRestrictedImport = {
   group: [
     '@cosimosi/sequence',
@@ -95,6 +112,21 @@ module.exports = {
   },
   overrides: [
     {
+      // ESLint's eslintrc cascade REPLACES a rule's options for the files a later override matches,
+      // so every `no-restricted-imports` override below restates the full list. This first override
+      // is the floor: the renderer-seam bans (VIS-20) for EVERY source file. The files the narrower
+      // overrides leave out of the i18n or sequence ban (the i18n seam files, tests outside
+      // features/entities) fall through to it, so they still cannot import three, R3F or a
+      // package's source by path.
+      files: ['src/**/*.{ts,tsx}'],
+      rules: {
+        'no-restricted-imports': [
+          'error',
+          { patterns: [rendererRestrictedImport, packageSourceRestrictedImport] },
+        ],
+      },
+    },
+    {
       // Product code reaches the pure package through the app-owned reactive barrel. Tests may
       // import locale reset helpers directly; the platform adapter is the only production escape.
       files: ['src/**/*.{ts,tsx}'],
@@ -106,7 +138,13 @@ module.exports = {
       rules: {
         'no-restricted-imports': [
           'error',
-          { patterns: [i18nRestrictedImport, rendererRestrictedImport] },
+          {
+            patterns: [
+              i18nRestrictedImport,
+              rendererRestrictedImport,
+              packageSourceRestrictedImport,
+            ],
+          },
         ],
       },
     },
@@ -122,7 +160,12 @@ module.exports = {
         'no-restricted-imports': [
           'error',
           {
-            patterns: [sequenceRestrictedImport, i18nRestrictedImport, rendererRestrictedImport],
+            patterns: [
+              sequenceRestrictedImport,
+              i18nRestrictedImport,
+              rendererRestrictedImport,
+              packageSourceRestrictedImport,
+            ],
           },
         ],
       },
@@ -135,7 +178,13 @@ module.exports = {
       rules: {
         'no-restricted-imports': [
           'error',
-          { patterns: [sequenceRestrictedImport, rendererRestrictedImport] },
+          {
+            patterns: [
+              sequenceRestrictedImport,
+              rendererRestrictedImport,
+              packageSourceRestrictedImport,
+            ],
+          },
         ],
       },
     },

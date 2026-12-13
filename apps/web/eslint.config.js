@@ -31,6 +31,45 @@ const crossImportRules = [
   },
 ]
 
+// The restricted-import patterns shared by every `no-restricted-imports` block below. ESLint flat
+// config REPLACES a rule's options per matching file rather than merging them, so each block restates
+// the whole list — building it from these constants keeps a ban from being dropped at one site.
+//
+// The two renderer-seam bans (VIS-20) carry no exemption beyond the files that own them:
+// `@cosimosi/3d-renderer` is the one 3D library, so no slice imports three or R3F directly, and no
+// file reaches a package's source by a relative path instead of its package entry.
+const rendererRestrictedImport = {
+  group: ['three', 'three/*', '@react-three/fiber', '@react-three/fiber/*'],
+  message: 'Import three/R3F only via the @cosimosi/3d-renderer package, not directly in a slice.',
+}
+
+// A `regex` rather than a `group`: the group grammar is gitignore-style, which has no way to say
+// "this many leading `../` segments, then a package source directory". The shape matches a path whose
+// only leading segments are `../` and whose next segment is `packages/<name>/src`, so a legitimate
+// app-internal path that merely contains the word `packages` further along does not match.
+const packageSourceRestrictedImport = {
+  regex: '^(?:\\./)?(?:\\.\\./)+packages/[^/]+/src(?:/|$)',
+  message:
+    'Import a package through its entry (@cosimosi/<name> or a declared subpath export), never by a relative path into packages/*/src.',
+}
+
+const i18nRestrictedImport = {
+  group: ['@cosimosi/i18n', '@cosimosi/i18n/*'],
+  message:
+    'Import i18n through src/shared/i18n/index.ts; only the seam and locale-storage adapter import the package directly.',
+}
+
+const sequenceRestrictedImport = {
+  group: [
+    '@cosimosi/sequence',
+    '@cosimosi/sequence/*',
+    '@cosimosi/onboarding',
+    '@cosimosi/onboarding/*',
+  ],
+  message:
+    'A product slice must not learn that a guided sequence exists. Anchors are registered by wrapping an existing child at a composition site (a page or a widget); the sequence chrome slices are the only exemption.',
+}
+
 export default defineConfig([
   {
     // The probe-fixture patterns keep gate runs hermetic: a live `.probe-ws-*` workspace under the
@@ -135,6 +174,18 @@ export default defineConfig([
     },
   },
   {
+    // The renderer-seam bans for EVERY source file. The i18n seam files below are exempt from the
+    // i18n ban only, so they are the files this block alone governs: a seam adapter reaching for
+    // three, R3F or a package's source by path is as much a hole in the renderer seam as a slice.
+    files: ['src/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        { patterns: [rendererRestrictedImport, packageSourceRestrictedImport] },
+      ],
+    },
+  },
+  {
     // Product code consumes renderer and i18n packages through their owned seams.
     // The i18n barrel and locale-storage adapter are the only direct package imports.
     files: ['src/**/*.{ts,tsx}'],
@@ -143,18 +194,7 @@ export default defineConfig([
       'no-restricted-imports': [
         'error',
         {
-          patterns: [
-            {
-              group: ['three', 'three/*', '@react-three/fiber'],
-              message:
-                'Import three/R3F only via the @cosimosi/3d-renderer package, not directly in a slice.',
-            },
-            {
-              group: ['@cosimosi/i18n', '@cosimosi/i18n/*'],
-              message:
-                'Import i18n through src/shared/i18n/index.ts; only the seam and locale-storage adapter import the package directly.',
-            },
-          ],
+          patterns: [rendererRestrictedImport, i18nRestrictedImport, packageSourceRestrictedImport],
         },
       ],
     },
@@ -186,26 +226,10 @@ export default defineConfig([
         'error',
         {
           patterns: [
-            {
-              group: ['three', 'three/*', '@react-three/fiber'],
-              message:
-                'Import three/R3F only via the @cosimosi/3d-renderer package, not directly in a slice.',
-            },
-            {
-              group: ['@cosimosi/i18n', '@cosimosi/i18n/*'],
-              message:
-                'Import i18n through src/shared/i18n/index.ts; only the seam and locale-storage adapter import the package directly.',
-            },
-            {
-              group: [
-                '@cosimosi/sequence',
-                '@cosimosi/sequence/*',
-                '@cosimosi/onboarding',
-                '@cosimosi/onboarding/*',
-              ],
-              message:
-                'A product slice must not learn that a guided sequence exists. Anchors are registered by wrapping an existing child at a composition site (a page or a widget); the sequence chrome slices are the only exemption.',
-            },
+            rendererRestrictedImport,
+            i18nRestrictedImport,
+            packageSourceRestrictedImport,
+            sequenceRestrictedImport,
           ],
         },
       ],
@@ -236,16 +260,9 @@ export default defineConfig([
         'error',
         {
           patterns: [
-            {
-              group: ['three', 'three/*', '@react-three/fiber'],
-              message:
-                'Import three/R3F only via the @cosimosi/3d-renderer package, not directly in a slice.',
-            },
-            {
-              group: ['@cosimosi/i18n', '@cosimosi/i18n/*'],
-              message:
-                'Import i18n through src/shared/i18n/index.ts; only the seam and locale-storage adapter import the package directly.',
-            },
+            rendererRestrictedImport,
+            i18nRestrictedImport,
+            packageSourceRestrictedImport,
             {
               group: ['@connectrpc/*'],
               message:
@@ -320,16 +337,9 @@ export default defineConfig([
             },
           ],
           patterns: [
-            {
-              group: ['three', 'three/*', '@react-three/fiber'],
-              message:
-                'Import three/R3F only via the @cosimosi/3d-renderer package, not directly in a slice.',
-            },
-            {
-              group: ['@cosimosi/i18n', '@cosimosi/i18n/*'],
-              message:
-                'Import i18n through src/shared/i18n/index.ts; only the seam and locale-storage adapter import the package directly.',
-            },
+            rendererRestrictedImport,
+            i18nRestrictedImport,
+            packageSourceRestrictedImport,
             {
               group: ['@connectrpc/*'],
               message:

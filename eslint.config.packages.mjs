@@ -92,6 +92,29 @@ const COMPILER_MODEL_DEFERRED = {
   'react-hooks/set-state-in-effect': 'off',
 }
 
+// The renderer seam (VIS-20, ARCH-25): `@cosimosi/3d-renderer` is the one package that owns three and
+// R3F, and the one 3D library both apps consume, so it must be liftable out of this repo. Two bans
+// hold that from either side, each on a file set the other does not touch — so neither replaces the
+// other's options, and nothing else in this config sets `no-restricted-imports`.
+//
+//   outside the renderer — no `three`, `three/*` or `@react-three/*` import (tests and types
+//     included; the core rule flags `import type` too). `packages/3d-renderer/**` is the only
+//     exemption.
+//   inside the renderer's source — no `@cosimosi/*` import except `@cosimosi/config`, the one
+//     package the renderer reads its tuning values from. The negations re-include the package and
+//     every subpath of it.
+const RENDERER_OWNED_LIBRARIES = {
+  group: ['three', 'three/*', '@react-three/*'],
+  message:
+    'three and R3F belong to @cosimosi/3d-renderer; reach rendering through that package, not directly.',
+}
+
+const RENDERER_PRODUCT_IMPORTS = {
+  group: ['@cosimosi/*', '!@cosimosi/config', '!@cosimosi/config/*'],
+  message:
+    '@cosimosi/3d-renderer must stay liftable out of the repo: it may import no product package except @cosimosi/config.',
+}
+
 export default defineConfig([
   // The probe-fixture patterns keep gate runs hermetic: a crashed lint probe's leftovers must never
   // fail an unrelated scan (quality-gates §Probe hermeticity).
@@ -128,6 +151,19 @@ export default defineConfig([
   {
     files: COMPILER_MODEL_FILES,
     rules: COMPILER_MODEL_DEFERRED,
+  },
+  {
+    files: ['packages/**/*.{ts,tsx}'],
+    ignores: ['packages/3d-renderer/**'],
+    rules: {
+      'no-restricted-imports': ['error', { patterns: [RENDERER_OWNED_LIBRARIES] }],
+    },
+  },
+  {
+    files: ['packages/3d-renderer/src/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-imports': ['error', { patterns: [RENDERER_PRODUCT_IMPORTS] }],
+    },
   },
   // Naming a property beside a rest element is how you OMIT that key, so the binding is unused by
   // construction — `packages/ui`'s `native-styles.ts` drops the web-only `font` group from the token
