@@ -1,31 +1,4 @@
 {
-  "@cosimosi/3d-renderer": [
-    "FILAMENT_VERTEX_COLOR",
-    "GIST_TRIANGLE_CEILING",
-    "MOTE_RADIUS",
-    "SKIN_KEYS",
-    "SkinContext",
-    "backdropBrightness",
-    "backdropMoteCount",
-    "backdropMoteFormTriangles",
-    "backdropMoteTriangles",
-    "backdropTint",
-    "buildEmotionGradientTexture",
-    "createAdaptiveDprSampler",
-    "createBackdropMoteForm",
-    "createGistStarBodySource",
-    "createPinnedOffset",
-    "dealBackdropMoteSizes",
-    "isSkinKey",
-    "pinnedCameraPosition",
-    "readPinnedOffset",
-    "resolveToneMapping",
-    "sampleAdaptiveDpr",
-    "scatterBackdrop",
-    "seededRandom",
-    "skinValue",
-    "updateEmotionGradientTexture"
-  ],
   "@cosimosi/achievement": [
     "AchievementAxis",
     "achievedSnapshot",
@@ -124,8 +97,7 @@
     "initialSequenceRunSnapshot",
     "isActive",
     "progress",
-    "sequenceRunMachine",
-    "useSequenceAnchorRegistry"
+    "sequenceRunMachine"
   ],
   "@cosimosi/state-machine": [
     "initialAsyncCommandSnapshot",

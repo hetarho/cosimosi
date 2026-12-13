@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { PerspectiveCamera, Vector3 } from 'three/webgpu'
-import { fitSceneBounds, type FrameInsets } from './scene-framing.ts'
+import { fitSceneBounds, fitSceneBoundsPose, type FrameInsets } from './scene-framing.ts'
 
 const bounds = { min: [-28, -24, -16] as const, max: [28, 24, 74] as const }
 const direction = [0, -80, 42] as const
@@ -148,6 +148,23 @@ describe('overview framing', () => {
       expect(fit.distance).toBeCloseTo(distance, 9)
       fit.position.toArray().forEach((value, axis) => expect(value).toBeCloseTo(position[axis]!, 9))
       fit.target.toArray().forEach((value, axis) => expect(value).toBeCloseTo(target[axis]!, 9))
+    },
+  )
+})
+
+describe('fitSceneBoundsPose', () => {
+  it.each([
+    [390, 844, { left: 24, right: 24, top: 300, bottom: 128 }],
+    [1024, 768, { left: 24, right: 376, top: 96, bottom: 128 }],
+  ] as const)(
+    'is the same fit as fitSceneBounds, as plain tuples at %s × %s',
+    (width, height, insets) => {
+      const fit = fitSceneBounds(bounds, width, height, 55, direction, insets, 90, 420)
+      const pose = fitSceneBoundsPose(bounds, width, height, 55, direction, insets, 90, 420)
+      expect(pose.position).toEqual(fit.position.toArray())
+      expect(pose.target).toEqual(fit.target.toArray())
+      expect(Array.isArray(pose.position)).toBe(true)
+      expect(Array.isArray(pose.target)).toBe(true)
     },
   )
 })

@@ -1,24 +1,15 @@
 // @cosimosi/3d-renderer — the cross-platform 3D rendering library. One shared source for
-// web and React Native: the shader-art toolkit, composable skins, R3F scene layers, the
-// skin seam, and the asset-source port. The ONLY platform fork is the canvas host
-// (UniverseCanvas web here / .native sibling) — everything else is shared verbatim.
+// web and React Native. The entry publishes only what code outside the package imports (ARCH-27):
+// the R3F scene layers and the canvas host, the skin table and its seam, the asset-source port with
+// the looks that feed it (star, cell-star, filament and gist bodies; the backdrop, sky and
+// star-shape catalogues), the scene-framing fit, and the adaptive-DPR sampler. The shader-art
+// toolkit stays internal. The ONLY platform fork is the canvas host (UniverseCanvas web here /
+// .native sibling) — everything else is shared verbatim.
 import './jsx-elements.ts'
 
 // Skins (typed instances) for the one shipped emotion sky.
-export {
-  UNIVERSE_SKINS,
-  SKIN_KEYS,
-  isSkinKey,
-  type SkinKey,
-  type UniverseSkin,
-} from './assets/skins/presets.ts'
-export {
-  SkinContext,
-  useSkin,
-  resolveActiveSkin,
-  skinValue,
-  type SkinContextValue,
-} from './skin-context.ts'
+export { UNIVERSE_SKINS, type SkinKey, type UniverseSkin } from './assets/skins/presets.ts'
+export { useSkin, resolveActiveSkin, type SkinContextValue } from './skin-context.ts'
 export { SkinProvider } from './SkinProvider.tsx'
 export type { VisualBodyKind, VisualBodyRequest, VisualBodySource } from './asset-source.ts'
 export { createPrimitiveBodySource, type PrimitiveBodySpec } from './primitive-body-source.ts'
@@ -45,7 +36,6 @@ export {
 export {
   DEFAULT_GIST_SHAPE,
   GIST_SHAPES,
-  GIST_TRIANGLE_CEILING,
   createGistShapeBodySource,
   resolveGistShape,
   type GistShape,
@@ -54,25 +44,15 @@ export {
 export { withAwakenFlareLight } from './assets/bodies/awaken-flare.ts'
 export { createCellStarBodySource } from './assets/bodies/cell-star-body.ts'
 export { createFilamentBodySource } from './assets/bodies/filament-body.ts'
-export { FILAMENT_VERTEX_COLOR } from './layers/ribbon-contract.ts'
-export {
-  createGistStarBodySource,
-  GIST_INSTANCE_TINT,
-  GIST_INSTANCE_DIFFUSE,
-} from './assets/bodies/gist-star-body.ts'
+export { GIST_INSTANCE_TINT, GIST_INSTANCE_DIFFUSE } from './assets/bodies/gist-star-body.ts'
 // The backdrop: a MOTE (one particle's form · colour) poured into a FIELD (where they sit, how many,
 // how they twinkle), every field mixing the four mote sizes in their declared shares. Two catalogues,
 // and every pair of rows is a backdrop.
 export {
   BACKDROP_MOTES,
   DEFAULT_BACKDROP_MOTE,
-  MOTE_RADIUS,
-  backdropMoteFormTriangles,
-  backdropMoteTriangles,
-  createBackdropMoteForm,
   resolveBackdropMote,
   type BackdropMote,
-  type BackdropMoteForm,
   type BackdropMoteFormKey,
   type BackdropMoteKey,
 } from './assets/backdrop/backdrop-motes.ts'
@@ -80,28 +60,15 @@ export { BACKDROP_TRIANGLE_CEILING, backdropTriangleCost } from './assets/backdr
 export {
   BACKDROP_FIELDS,
   DEFAULT_BACKDROP_FIELD,
-  backdropMoteCount,
   resolveBackdropField,
   type BackdropField,
   type BackdropFieldKey,
 } from './assets/backdrop/backdrop-fields.ts'
-export {
-  backdropBrightness,
-  backdropTint,
-  type BackdropGraphInputs,
-  type BackdropLifeKey,
-  type BackdropToneKey,
-  type BackdropTwinkle,
-} from './assets/backdrop/backdrop-life.ts'
+export type { BackdropLifeKey, BackdropToneKey } from './assets/backdrop/backdrop-life.ts'
 export {
   BACKDROP_MOTE_SIZE_MIX,
-  dealBackdropMoteSizes,
-  scatterBackdrop,
-  seededRandom,
   type BackdropMoteSize,
   type BackdropScatterKey,
-  type BackdropScatterResult,
-  type BackdropScatterSpec,
 } from './assets/backdrop/backdrop-scatter.ts'
 export { SKY_SPHERE_RADIUS, UNIVERSE_CANVAS_FAR } from './backdrop-scale.ts'
 export {
@@ -115,13 +82,9 @@ export { ColorField, type ColorFieldProps } from './layers/ColorField.tsx'
 export { CameraControls, type CameraControlsProps } from './layers/CameraControls.tsx'
 export { SceneFraming } from './layers/SceneFraming.tsx'
 export { FocusPulse } from './layers/FocusPulse.tsx'
-export type { SceneBounds, FrameInsets } from './layers/scene-framing.ts'
+export { fitSceneBoundsPose, type SceneBounds, type FrameInsets } from './layers/scene-framing.ts'
 export { SkySphere, type SkySphereProps } from './layers/SkySphere.tsx'
-export {
-  buildEmotionGradientTexture,
-  updateEmotionGradientTexture,
-  type GradientStop,
-} from './assets/sky/emotion-gradient.ts'
+export type { GradientStop } from './assets/sky/emotion-gradient.ts'
 export {
   SKY_EFFECTS,
   DEFAULT_SKY_EFFECT,
@@ -156,16 +119,9 @@ export {
   type NavigationRigProps,
   type PinnedView,
 } from './layers/NavigationRig.tsx'
-export {
-  createPinnedOffset,
-  pinnedCameraPosition,
-  readPinnedOffset,
-  type PinnedEnvelope,
-  type PinnedOffset,
-} from './layers/pinned-pose.ts'
 export { FrameTick } from './layers/FrameTick.tsx'
 export { SceneExposure } from './layers/SceneExposure.tsx'
 export { SpinGroup, type SpinGroupProps } from './layers/SpinGroup.tsx'
 export { PostFX, type BloomParams } from './layers/PostFX.tsx'
 export { UniverseCanvas, type UniverseCanvasProps } from './canvas/UniverseCanvas.tsx'
-export { resolveToneMapping, type ToneMappingKey } from './canvas/tone-mapping.ts'
+export type { ToneMappingKey } from './canvas/tone-mapping.ts'
