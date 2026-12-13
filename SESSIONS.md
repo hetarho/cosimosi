@@ -161,8 +161,10 @@
 | T344 | work | gusta-session-self-improve-gfxlib-624ec393 | d972f9317103 | 2026-12-13T13:13Z |
 | T348 | work | gusta-session-self-improve-gfxlib-624ec393 | 1ffd51dad556 | 2026-12-13T13:40Z |
 | T349 | work | gusta-session-self-improve-gfxlib-624ec393 | 51c40555dc8a | 2026-12-13T14:03Z |
+| T350 | work | gusta-session-self-improve-gfxlib-624ec393 | 867201c048d9 | 2026-12-13T14:07Z |
 
 ## log
+- 261213 T350 integrated
 - 261213 T349 integrated
 - 261213 T348 integrated
 - 261213 T344 integrated
@@ -182,4 +184,3 @@
 - 261212 gusta-create-task review/deepgl-ramp-261212 F1 start
 - 261212 All 30 integrations reviewed and verified at 1ad8a5a6. /tmp/deepgl-composed-final/matched/verified.json verifies 18 scene pairs, 36 stable captures, and 12 fallbacks. WebGL2 overview draws 23 to 21. Keep normal motion and recovery evidence separate.
 - 261212 T338 integrated
-- 261212 T339 integrated
