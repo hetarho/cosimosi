@@ -110,7 +110,7 @@
 | skyart | 2 | 29 | 29 | 0 | 0 | 0 | 0 | 2026-12-02T12:34:26.509Z | [history](work/skyart.json) |
 | aboutux | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 2026-12-02T14:45:41.856Z | [history](work/aboutux.json) |
 | deepgl | 2 | 32 | 32 | 0 | 0 | 0 | 0 | 2026-12-12T13:23:55.606Z | [history](work/deepgl.json) |
-| gfxlib | 2 | 11 | 9 | 2 | 0 | 0 | 2 | 2026-12-13T14:28:20.761Z | [history](work/gfxlib.json) |
+| gfxlib | 2 | 11 | 9 | 2 | 0 | 0 | 0 | 2026-12-13T14:29:52.838Z | [history](work/gfxlib.json) |
 
 ## next
 - inspect work board for remaining tasks

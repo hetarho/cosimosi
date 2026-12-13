@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "snapshotAt": "2026-12-13T14:28:20.761Z",
-  "sourceCommit": "deaea73d27baaa34256229190adc9e67f6d052aa",
+  "snapshotAt": "2026-12-13T14:29:52.838Z",
+  "sourceCommit": "431d624f321daf4dce161921f4bba1ad24e3f7a6",
   "group": {
     "id": "gfxlib",
     "branch": "gusta-session-self-improve-gfxlib-624ec393",
@@ -11,6 +11,25 @@
       "workers": 2,
       "reviewers": 1,
       "maxPending": 8
+    },
+    "ready": {
+      "commit": "431d624f321daf4dce161921f4bba1ad24e3f7a6",
+      "at": "2026-12-13T14:29:51.913Z",
+      "verified": false,
+      "owner": {
+        "tag": "gfxlib",
+        "branch": "gusta-session-self-improve-gfxlib-624ec393"
+      },
+      "checks": [
+        "pnpm check"
+      ],
+      "agentChecks": []
+    },
+    "integration": {
+      "reason": "owning-session-working",
+      "candidate": null,
+      "verified": false,
+      "scope": null
     },
     "push": null,
     "review": "all",
@@ -34,8 +53,8 @@
     "remaining": 2,
     "running": 0,
     "review": 0,
-    "blocked": 2,
-    "unassigned": 0
+    "blocked": 0,
+    "unassigned": 2
   },
   "tasks": [
     {
@@ -44,7 +63,7 @@
       "dep": [
         "T344"
       ],
-      "status": "blocked"
+      "status": "blocked@261213"
     },
     {
       "id": "T347",
@@ -52,7 +71,7 @@
       "dep": [
         "T342"
       ],
-      "status": "blocked"
+      "status": "blocked@261213"
     }
   ],
   "attempts": [
@@ -346,10 +365,11 @@
       "contributors": [
         "seam1"
       ],
-      "status": "blocked",
-      "reason": "picture gate failed: scene-pass MSAA (4x at DPR<1.5) dims and smears sub-pixel StarField pinprick motes (60/177 one-pixel peaks change, peak luma -25..-30%, e.g. 199->142); fix needs StarField mote geometry, outside touches. Throughput gate passed. Evidence /tmp/gfxlib-T347 (summary.json, pic/, T347-experiment.patch). Nothing committed.",
+      "status": "released",
+      "reason": "T347 parked for the owner: picture gate failed, anti-aliasing waits on the VIS-43 mote size decision; experiment kept at ad5a59fa",
       "createdAt": "2026-12-13T13:10:07.725Z",
-      "startCommit": "fdd71c64d2b483217e976b7ed5dfc6171796c0b1"
+      "startCommit": "fdd71c64d2b483217e976b7ed5dfc6171796c0b1",
+      "releasedAt": "2026-12-13T14:29:41.127Z"
     },
     {
       "id": "59e8eefb-40cb-4f65-9abb-e27b1816075a",
@@ -505,10 +525,11 @@
       "contributors": [
         "seam1"
       ],
-      "status": "blocked",
-      "reason": "No brightness-scaled tint term meets every T346 gate: compact CALM ref hue 177.6 comes from the gas wash T322 removed (all candidates ~170), and per-core lift needs differ by tint (CALM x2.5-2.9 vs GRAT x1.8-1.9) beyond +-15%; numbers in /tmp/gfxlib-T346",
+      "status": "released",
+      "reason": "T346 parked for the owner: the 4fe23a38 core luminance target is unreachable without undoing T322; candidate kept at 79c65946",
       "createdAt": "2026-12-13T13:59:06.308Z",
-      "startCommit": "1ffd51dad5561486560b7f48ae29ab6b5cbd6fd9"
+      "startCommit": "1ffd51dad5561486560b7f48ae29ab6b5cbd6fd9",
+      "releasedAt": "2026-12-13T14:29:42.066Z"
     },
     {
       "id": "7d248b26-28cb-4fe7-9d38-a06436d8f6d0",
@@ -601,6 +622,8 @@
       "submittedBase": "163e3e1e6facd90faecacaea9c3c15a47ca57d3a",
       "submissionId": "b5399cbe-d2f8-4fcf-aeff-aeef70a3089f",
       "submittedAt": "2026-12-13T14:22:39.951Z",
+      "integratedCommit": "431d624f321daf4dce161921f4bba1ad24e3f7a6",
+      "integratedAt": "2026-12-13T14:28:37.572Z",
       "risk": null,
       "review": {
         "id": "d7cdeb13-e424-40d2-a140-a3268c597118",
@@ -634,6 +657,13 @@
           "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
           "startedAt": "2026-12-13T14:16:03.600Z",
           "finishedAt": "2026-12-13T14:22:39.398Z"
+        }
+      ],
+      "integrationVerification": [
+        {
+          "command": "pnpm typecheck:3d-renderer",
+          "startedAt": "2026-12-13T14:28:32.405Z",
+          "finishedAt": "2026-12-13T14:28:37.065Z"
         }
       ]
     },
@@ -2591,6 +2621,99 @@
       "status": "integrating",
       "changes": {
         "status": "integrating"
+      }
+    },
+    {
+      "sequence": 890,
+      "at": "2026-12-13T14:28:37.234Z",
+      "type": "attempt",
+      "group": "gfxlib",
+      "attemptId": "6608a1a2-7426-46be-940d-2baf27e5db7a",
+      "taskId": "T351",
+      "previousStatus": "integrating",
+      "status": "integrating",
+      "changes": {
+        "integrationVerification": [
+          {
+            "command": "pnpm typecheck:3d-renderer",
+            "startedAt": "2026-12-13T14:28:32.405Z",
+            "finishedAt": "2026-12-13T14:28:37.065Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 891,
+      "at": "2026-12-13T14:28:37.572Z",
+      "type": "attempt",
+      "group": "gfxlib",
+      "attemptId": "6608a1a2-7426-46be-940d-2baf27e5db7a",
+      "taskId": "T351",
+      "previousStatus": "integrating",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "integratedCommit": "431d624f321daf4dce161921f4bba1ad24e3f7a6",
+        "integratedAt": "2026-12-13T14:28:37.572Z"
+      }
+    },
+    {
+      "sequence": 892,
+      "at": "2026-12-13T14:29:41.127Z",
+      "type": "attempt",
+      "group": "gfxlib",
+      "attemptId": "e248332b-808f-42fa-ad28-05259e65cee5",
+      "taskId": "T347",
+      "previousStatus": "blocked",
+      "status": "released",
+      "changes": {
+        "status": "released",
+        "reason": "T347 parked for the owner: picture gate failed, anti-aliasing waits on the VIS-43 mote size decision; experiment kept at ad5a59fa",
+        "releasedAt": "2026-12-13T14:29:41.127Z"
+      }
+    },
+    {
+      "sequence": 893,
+      "at": "2026-12-13T14:29:42.066Z",
+      "type": "attempt",
+      "group": "gfxlib",
+      "attemptId": "8c3c41e7-18de-46bf-bbc7-78b4e55f6ef4",
+      "taskId": "T346",
+      "previousStatus": "blocked",
+      "status": "released",
+      "changes": {
+        "status": "released",
+        "reason": "T346 parked for the owner: the 4fe23a38 core luminance target is unreachable without undoing T322; candidate kept at 79c65946",
+        "releasedAt": "2026-12-13T14:29:42.066Z"
+      }
+    },
+    {
+      "sequence": 894,
+      "at": "2026-12-13T14:29:51.923Z",
+      "type": "group",
+      "group": "gfxlib",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "ready": {
+          "commit": "431d624f321daf4dce161921f4bba1ad24e3f7a6",
+          "at": "2026-12-13T14:29:51.913Z",
+          "verified": false,
+          "owner": {
+            "tag": "gfxlib",
+            "branch": "gusta-session-self-improve-gfxlib-624ec393"
+          },
+          "checks": [
+            "pnpm check"
+          ],
+          "agentChecks": []
+        },
+        "integration": {
+          "reason": "owning-session-working",
+          "candidate": null,
+          "verified": false,
+          "scope": null
+        }
       }
     }
   ]
