@@ -280,6 +280,53 @@ function exportedValues(file, packages, seen = new Set()) {
   return names
 }
 
+// Names a language construct declares without referring to the namespace binding: `x.ns`,
+// `{ ns: 1 }`, `class { ns() {} }`, `A.ns` in a type. Anything else spelled like the binding counts as
+// a reference — shadowing is not resolved, which can only over-count, never hide a use.
+function isNonReference(node) {
+  const parent = node.parent
+  if (ts.isPropertyAccessExpression(parent) || ts.isQualifiedName(parent))
+    return parent.name === node || parent.right === node
+  return (
+    (ts.isPropertyAssignment(parent) ||
+      ts.isPropertySignature(parent) ||
+      ts.isPropertyDeclaration(parent) ||
+      ts.isMethodDeclaration(parent) ||
+      ts.isMethodSignature(parent)) &&
+    parent.name === node
+  )
+}
+
+// What a `import * as ns` is used for: the members read as `ns.X`, `ns['X']`, or named by a string
+// literal right after `ns` in a call (`vi.spyOn(ns, 'X')`). Every other reference to the binding —
+// passed alone, spread, re-exported, assigned, indexed by a non-literal, `typeof ns` — records '*'.
+function namespaceUses(source, namespaceImport, record) {
+  const binding = namespaceImport.name
+  const visit = (node) => {
+    if (ts.isIdentifier(node) && node !== binding && node.text === binding.text) {
+      if (!isNonReference(node)) {
+        const parent = node.parent
+        if (ts.isPropertyAccessExpression(parent) && parent.expression === node)
+          record(parent.name.text)
+        else if (
+          ts.isElementAccessExpression(parent) &&
+          parent.expression === node &&
+          ts.isStringLiteralLike(parent.argumentExpression)
+        )
+          record(parent.argumentExpression.text)
+        else {
+          const at = ts.isCallExpression(parent) ? parent.arguments.indexOf(node) : -1
+          const next = at >= 0 && parent.arguments[at + 1]
+          if (next && ts.isStringLiteralLike(next)) record(next.text)
+          else record('*')
+        }
+      }
+    }
+    ts.forEachChild(node, visit)
+  }
+  visit(source)
+}
+
 // Every name imported (or re-exported) from each workspace specifier, by files outside its package.
 function outsideImports(root, packages) {
   const used = new Map()
@@ -306,7 +353,8 @@ function outsideImports(root, packages) {
             const clause = node.importClause
             if (clause?.name) record(specifier, 'default')
             const bindings = clause?.namedBindings
-            if (bindings && ts.isNamespaceImport(bindings)) record(specifier, '*')
+            if (bindings && ts.isNamespaceImport(bindings))
+              namespaceUses(source, bindings, (name) => record(specifier, name))
             if (bindings && ts.isNamedImports(bindings))
               for (const element of bindings.elements)
                 record(specifier, (element.propertyName ?? element.name).text)

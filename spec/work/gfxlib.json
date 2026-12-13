@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "snapshotAt": "2026-12-13T14:03:20.937Z",
-  "sourceCommit": "01316e3e6554d92a759f5b91ea1883886dd9d1de",
+  "snapshotAt": "2026-12-13T14:07:07.462Z",
+  "sourceCommit": "51c40555dc8a9cd138d097667737e2d9bc4fd9fa",
   "group": {
     "id": "gfxlib",
     "branch": "gusta-session-self-improve-gfxlib-624ec393",
@@ -28,9 +28,9 @@
   },
   "summary": {
     "total": 9,
-    "completed": 6,
-    "remaining": 3,
-    "running": 2,
+    "completed": 7,
+    "remaining": 2,
+    "running": 1,
     "review": 0,
     "blocked": 1,
     "unassigned": 0
@@ -51,14 +51,6 @@
         "T342"
       ],
       "status": "blocked"
-    },
-    {
-      "id": "T350",
-      "title": "Let the dead-export ratchet see through namespace imports",
-      "dep": [
-        "T348"
-      ],
-      "status": "verifying"
     }
   ],
   "attempts": [
@@ -448,6 +440,8 @@
       "submittedBase": "1ffd51dad5561486560b7f48ae29ab6b5cbd6fd9",
       "submissionId": "9b8795b2-9c10-496e-a611-66f026c91f68",
       "submittedAt": "2026-12-13T13:56:25.234Z",
+      "integratedCommit": "51c40555dc8a9cd138d097667737e2d9bc4fd9fa",
+      "integratedAt": "2026-12-13T14:03:39.137Z",
       "risk": null,
       "review": {
         "id": "882fe32d-0daa-4c25-a458-601f087f8e08",
@@ -488,6 +482,13 @@
           "startedAt": "2026-12-13T13:51:57.528Z",
           "finishedAt": "2026-12-13T13:56:24.960Z"
         }
+      ],
+      "integrationVerification": [
+        {
+          "command": "pnpm typecheck:3d-renderer",
+          "startedAt": "2026-12-13T14:03:34.319Z",
+          "finishedAt": "2026-12-13T14:03:38.608Z"
+        }
       ]
     },
     {
@@ -518,9 +519,55 @@
       "contributors": [
         "core1"
       ],
-      "status": "verifying",
+      "status": "integrated",
+      "reason": null,
       "createdAt": "2026-12-13T14:00:16.582Z",
-      "startCommit": "1ffd51dad5561486560b7f48ae29ab6b5cbd6fd9"
+      "startCommit": "1ffd51dad5561486560b7f48ae29ab6b5cbd6fd9",
+      "verifiedCommit": "a3932093509da13d88971867d1afbdf13006ff30",
+      "submittedBase": "51c40555dc8a9cd138d097667737e2d9bc4fd9fa",
+      "submissionId": "b48d3d18-7e6d-4415-b379-439af7596707",
+      "submittedAt": "2026-12-13T14:04:08.635Z",
+      "risk": null,
+      "review": {
+        "id": "640bcb12-0f7a-4f56-80c7-6d2af362e436",
+        "owner": "rv1",
+        "status": "approved",
+        "verdict": "approved",
+        "summary": "T350: I reproduced it in the review workspace (deps symlinked temporarily, now removed; tree clean). `node --test scripts/check-package-entries.test.mjs` gives 7/7, and `node scripts/check-package-entries.mjs` passes with 153 baselined, baseline untouched. A throwaway `export const reviewProbeDead = 1` in packages/3d-renderer/src/index.ts was reported by E3 ('exported, but nothing outside its package imports it'), alongside E4 parity, and the file was then restored. So the renderer is now measured and shows zero dead names. I fed 17 extra forms through findDeadExports. Each of these falls back to '*': destructuring `const { a } = ns`, type `ns.a`, `typeof ns.a`, a closure returning ns, `Object.keys(ns)`, shorthand `{ ns }`, `export { ns }`, `export default ns`, `ns!.a`, `(ns).a`, `(ns as any).a`, `call('a', ns)`, and a shadowing parameter. These record the exact member: `<ns.a />` (JSX tag is a PropertyAccessExpression), ns[`a`], and `vi.spyOn(ns, 'a', 'get')`. No form records nothing. Shadowing can only over-count, because every shadow declaration (parameter, binding element, catch, variable) is an identifier isNonReference does not exempt, so it records '*'. The non-reference exemptions are property names and qualified-name right sides only. The call rule reads only the argument immediately after ns, and a non-literal there gives '*' (tested). The diff to check-package-entries.test.mjs only adds cases, and test:guards runs that file.",
+        "findings": [
+          {
+            "priority": "P3",
+            "where": "scripts/check-package-entries.mjs:318",
+            "message": "T350: the string-literal-after-ns rule applies to ANY call, not just spies. So `describeModule(ns, 'a')`, or any helper that takes the whole namespace plus a label, records only 'a' and reports every other export as dead. I reproduced this: b was reported dead. It is the one path that under-counts, contrary to the comment's 'never hide a use', and could prompt deleting a live export that is read dynamically. The acceptance text permits it ('a call that takes ns as the preceding argument'), so this is not blocking. Tightening it, for example only when the callee is `spyOn` or `<x>.spyOn`, would change the contract and is the coordinator's call. Not reachable in the current tree: the only namespace imports are the two vi.spyOn tests."
+          }
+        ],
+        "commit": "a3932093509da13d88971867d1afbdf13006ff30",
+        "baseCommit": "51c40555dc8a9cd138d097667737e2d9bc4fd9fa",
+        "submissionId": "b48d3d18-7e6d-4415-b379-439af7596707",
+        "createdAt": "2026-12-13T14:05:14.527Z",
+        "finishedAt": "2026-12-13T14:06:44.672Z"
+      },
+      "steps": [
+        {
+          "taskId": "T350",
+          "commit": "a3932093509da13d88971867d1afbdf13006ff30",
+          "at": "2026-12-13T14:04:08.603Z",
+          "verification": [
+            {
+              "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+              "startedAt": "2026-12-13T14:02:11.382Z",
+              "finishedAt": "2026-12-13T14:04:08.346Z"
+            }
+          ]
+        }
+      ],
+      "verification": [
+        {
+          "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+          "startedAt": "2026-12-13T14:02:11.382Z",
+          "finishedAt": "2026-12-13T14:04:08.346Z"
+        }
+      ]
     }
   ],
   "history": [
@@ -1843,6 +1890,147 @@
       "group": "gfxlib",
       "attemptId": "ef3203a2-eb70-490a-8d65-0016bb095139",
       "taskId": "T349",
+      "previousStatus": "approved",
+      "status": "integrating",
+      "changes": {
+        "status": "integrating"
+      }
+    },
+    {
+      "sequence": 864,
+      "at": "2026-12-13T14:03:38.774Z",
+      "type": "attempt",
+      "group": "gfxlib",
+      "attemptId": "ef3203a2-eb70-490a-8d65-0016bb095139",
+      "taskId": "T349",
+      "previousStatus": "integrating",
+      "status": "integrating",
+      "changes": {
+        "integrationVerification": [
+          {
+            "command": "pnpm typecheck:3d-renderer",
+            "startedAt": "2026-12-13T14:03:34.319Z",
+            "finishedAt": "2026-12-13T14:03:38.608Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 865,
+      "at": "2026-12-13T14:03:39.137Z",
+      "type": "attempt",
+      "group": "gfxlib",
+      "attemptId": "ef3203a2-eb70-490a-8d65-0016bb095139",
+      "taskId": "T349",
+      "previousStatus": "integrating",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "integratedCommit": "51c40555dc8a9cd138d097667737e2d9bc4fd9fa",
+        "integratedAt": "2026-12-13T14:03:39.137Z"
+      }
+    },
+    {
+      "sequence": 866,
+      "at": "2026-12-13T14:04:08.635Z",
+      "type": "attempt",
+      "group": "gfxlib",
+      "attemptId": "7d248b26-28cb-4fe7-9d38-a06436d8f6d0",
+      "taskId": "T350",
+      "previousStatus": "verifying",
+      "status": "ready",
+      "changes": {
+        "status": "ready",
+        "reason": null,
+        "verifiedCommit": "a3932093509da13d88971867d1afbdf13006ff30",
+        "submittedBase": "51c40555dc8a9cd138d097667737e2d9bc4fd9fa",
+        "submissionId": "b48d3d18-7e6d-4415-b379-439af7596707",
+        "submittedAt": "2026-12-13T14:04:08.635Z",
+        "risk": null,
+        "steps": [
+          {
+            "taskId": "T350",
+            "commit": "a3932093509da13d88971867d1afbdf13006ff30",
+            "at": "2026-12-13T14:04:08.603Z",
+            "verification": [
+              {
+                "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+                "startedAt": "2026-12-13T14:02:11.382Z",
+                "finishedAt": "2026-12-13T14:04:08.346Z"
+              }
+            ]
+          }
+        ],
+        "verification": [
+          {
+            "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+            "startedAt": "2026-12-13T14:02:11.382Z",
+            "finishedAt": "2026-12-13T14:04:08.346Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 867,
+      "at": "2026-12-13T14:05:14.527Z",
+      "type": "attempt",
+      "group": "gfxlib",
+      "attemptId": "7d248b26-28cb-4fe7-9d38-a06436d8f6d0",
+      "taskId": "T350",
+      "previousStatus": "ready",
+      "status": "reviewing",
+      "changes": {
+        "status": "reviewing",
+        "review": {
+          "id": "640bcb12-0f7a-4f56-80c7-6d2af362e436",
+          "owner": "rv1",
+          "status": "reviewing",
+          "commit": "a3932093509da13d88971867d1afbdf13006ff30",
+          "baseCommit": "51c40555dc8a9cd138d097667737e2d9bc4fd9fa",
+          "submissionId": "b48d3d18-7e6d-4415-b379-439af7596707",
+          "createdAt": "2026-12-13T14:05:14.527Z"
+        }
+      }
+    },
+    {
+      "sequence": 868,
+      "at": "2026-12-13T14:06:44.672Z",
+      "type": "attempt",
+      "group": "gfxlib",
+      "attemptId": "7d248b26-28cb-4fe7-9d38-a06436d8f6d0",
+      "taskId": "T350",
+      "previousStatus": "reviewing",
+      "status": "approved",
+      "changes": {
+        "status": "approved",
+        "review": {
+          "id": "640bcb12-0f7a-4f56-80c7-6d2af362e436",
+          "owner": "rv1",
+          "status": "approved",
+          "verdict": "approved",
+          "summary": "T350: I reproduced it in the review workspace (deps symlinked temporarily, now removed; tree clean). `node --test scripts/check-package-entries.test.mjs` gives 7/7, and `node scripts/check-package-entries.mjs` passes with 153 baselined, baseline untouched. A throwaway `export const reviewProbeDead = 1` in packages/3d-renderer/src/index.ts was reported by E3 ('exported, but nothing outside its package imports it'), alongside E4 parity, and the file was then restored. So the renderer is now measured and shows zero dead names. I fed 17 extra forms through findDeadExports. Each of these falls back to '*': destructuring `const { a } = ns`, type `ns.a`, `typeof ns.a`, a closure returning ns, `Object.keys(ns)`, shorthand `{ ns }`, `export { ns }`, `export default ns`, `ns!.a`, `(ns).a`, `(ns as any).a`, `call('a', ns)`, and a shadowing parameter. These record the exact member: `<ns.a />` (JSX tag is a PropertyAccessExpression), ns[`a`], and `vi.spyOn(ns, 'a', 'get')`. No form records nothing. Shadowing can only over-count, because every shadow declaration (parameter, binding element, catch, variable) is an identifier isNonReference does not exempt, so it records '*'. The non-reference exemptions are property names and qualified-name right sides only. The call rule reads only the argument immediately after ns, and a non-literal there gives '*' (tested). The diff to check-package-entries.test.mjs only adds cases, and test:guards runs that file.",
+          "findings": [
+            {
+              "priority": "P3",
+              "where": "scripts/check-package-entries.mjs:318",
+              "message": "T350: the string-literal-after-ns rule applies to ANY call, not just spies. So `describeModule(ns, 'a')`, or any helper that takes the whole namespace plus a label, records only 'a' and reports every other export as dead. I reproduced this: b was reported dead. It is the one path that under-counts, contrary to the comment's 'never hide a use', and could prompt deleting a live export that is read dynamically. The acceptance text permits it ('a call that takes ns as the preceding argument'), so this is not blocking. Tightening it, for example only when the callee is `spyOn` or `<x>.spyOn`, would change the contract and is the coordinator's call. Not reachable in the current tree: the only namespace imports are the two vi.spyOn tests."
+            }
+          ],
+          "commit": "a3932093509da13d88971867d1afbdf13006ff30",
+          "baseCommit": "51c40555dc8a9cd138d097667737e2d9bc4fd9fa",
+          "submissionId": "b48d3d18-7e6d-4415-b379-439af7596707",
+          "createdAt": "2026-12-13T14:05:14.527Z",
+          "finishedAt": "2026-12-13T14:06:44.672Z"
+        }
+      }
+    },
+    {
+      "sequence": 869,
+      "at": "2026-12-13T14:07:05.953Z",
+      "type": "attempt",
+      "group": "gfxlib",
+      "attemptId": "7d248b26-28cb-4fe7-9d38-a06436d8f6d0",
+      "taskId": "T350",
       "previousStatus": "approved",
       "status": "integrating",
       "changes": {

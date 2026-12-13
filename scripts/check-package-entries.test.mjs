@@ -124,6 +124,77 @@ test('an exported value nothing outside imports is dead, and a new one fails aga
   })
 })
 
+test('a namespace import counts only the names it is used for: ns.X, ns["X"], and a spied name', () => {
+  const root = workspace()
+  pkg(root, 'lib', { '.': './src/index.ts' })
+  put(
+    root,
+    'packages/lib/src/index.ts',
+    [
+      'export const read = 1',
+      'export const indexed = 2',
+      'export const spied = 3',
+      'export const jestSpied = 4',
+      'export const optional = 5',
+      'export const untouched = 6',
+      'export const alsoUntouched = 7',
+      '',
+    ].join('\n'),
+  )
+  put(
+    root,
+    'apps/web/src/spy.test.ts',
+    [
+      "import * as lib from '@cosimosi/lib'",
+      "import { vi } from 'vitest'",
+      "vi.spyOn(lib, 'spied').mockReturnValue(1)",
+      "jest.spyOn(lib, 'jestSpied')",
+      'void lib.read',
+      "void lib['indexed']",
+      'void lib?.optional',
+      'const other = { lib: 1 }',
+      'void other.lib',
+      '',
+    ].join('\n'),
+  )
+
+  assert.deepEqual(findDeadExports(root), { '@cosimosi/lib': ['alsoUntouched', 'untouched'] })
+})
+
+test('a namespace import used any other way still counts every name of the package', () => {
+  const uses = {
+    whole: 'export const copy = lib',
+    passed: 'register(lib)',
+    spread: 'export const copy = { ...lib }',
+    dynamicKey: 'void lib[key]',
+    typed: 'export type Shape = typeof lib',
+    callee: "lib('spied')",
+    nonLiteral: 'vi.spyOn(lib, key)',
+    reexported: 'export { lib }',
+  }
+  for (const [label, line] of Object.entries(uses)) {
+    const root = workspace()
+    pkg(root, 'lib', { '.': './src/index.ts' })
+    put(root, 'packages/lib/src/index.ts', 'export const read = 1\nexport const unread = 2\n')
+    put(
+      root,
+      'apps/web/src/use.ts',
+      `import * as lib from '@cosimosi/lib'\nvoid lib.read\n${line}\n`,
+    )
+    assert.deepEqual(findDeadExports(root), {}, label)
+  }
+})
+
+test('export * from and a dynamic import() still count every name of the package', () => {
+  for (const line of ["export * from '@cosimosi/lib'", "void import('@cosimosi/lib')"]) {
+    const root = workspace()
+    pkg(root, 'lib', { '.': './src/index.ts' })
+    put(root, 'packages/lib/src/index.ts', 'export const unread = 2\n')
+    put(root, 'apps/web/src/use.ts', `${line}\n`)
+    assert.deepEqual(findDeadExports(root), {}, line)
+  }
+})
+
 test('a manifest must declare what non-test source imports, and import what it declares', () => {
   const root = workspace()
   put(
