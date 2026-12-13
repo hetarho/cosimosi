@@ -102,6 +102,8 @@
 | T222 | LLM calls go through one OpenRouter adapter behind an evidence gate | AI ADMIN | T306 T307 | blocked@261103 |
 | T346 | Restore the glow star cores lost to the occlusion fix | ARCH | T344 | todo |
 | T347 | Multisample the web scene pass where it is measured to fit | ARCH | T342 | blocked@261213 |
+| T351 | Give the star body's instance channels one constructor | ARCH | T348 T350 | todo |
+| T352 | Close the five small gaps the seam reviews left open | ARCH | T345 T348 T349 T350 | todo |
 
 ## work
 | id | workers | total | done | remaining | running | review | blocked | updated | history |
