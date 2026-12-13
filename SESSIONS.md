@@ -149,6 +149,7 @@
 - 261212 parked review/deepgl-checks-261212 ACCT-21: T181은 풀 고갈 방지를 위해 원장 트랜잭션 잠금만 남겼으나 ACCT-21에는 세션 잠금이 남아 있다. 테스트 모형 정합과 별도 운영 반영을 검토한다. 작업 대기열은 처리 시간 역전 1회의 원인 확인이 필요하다.
 - 261212 decided review/deepgl-session-261212: F8은 T338의 위치 버퍼 해제 뒤 WebGL2가 같은 밀도 전환마다 프로그램을 재연결한 회귀다. 원본 21→21개, 변경 후 20→40개가 확인돼 공개 렌더 생명주기 안에서만 재사용 복원을 승인한다. 정점 배열 캐시 변경은 제외한다.
 - 261212 parked review/deepgl-session-261212: WebGL2의 유효 정점 배열 캐시는 40회 밀도 왕복 때 9개에서 89개로 늘고 장면을 떠나면 해제된다. T341에서 프로그램 재연결은 없앴고 Three 내부 캐시 자체는 변경하지 않았다.
+- 261213 decided review/gfxlib-261213 T342 T343 T344 T345 T346 T347 T348 T349: which renderer-library and visual findings to implement under the 261213 self-improve delegation → adopt F1–F4, F7, F8 (behavior-preserving structure and guards), F13 (restore star core glow to the pre-T322 level) and F14 (web scene-pass multisampling, gated on measurement) as T342–T349 at base 3ff63c97 (alt: structure only | add the props-driven layers and shared layer stack now) — each adopted finding had its raw pointers re-checked, the structure moves keep every outside-imported name, and the two visual fixes enforce VIS-25 and VIS-23 as written; F5, F6, F9–F12 and F15 are held and F16, F17 rejected with reasons in the review
 
 ## log
 - 261212 T310–T341 독립 검토 32건 완료. 우주 깊이·빛·WebGL2 비용·조작 결함 개선. main 3ff63c97 v0.2.3 반영, pnpm check와 GitHub CI 48979983857 통과. 최종 WebGL2 38,265·WebGPU 20,083프레임 누락·중복 0. spec/reports/261212-deepgl.md 및 로컬 마감 보고서.
