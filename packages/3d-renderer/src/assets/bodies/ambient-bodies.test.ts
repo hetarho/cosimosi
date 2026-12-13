@@ -3,12 +3,9 @@ import { positionViewDirection, time } from 'three/tsl'
 import * as THREE from 'three/webgpu'
 
 import { createCellStarBodySource } from './cell-star-body.ts'
-import {
-  buildFilamentFrame,
-  createFilamentBodySource,
-  FILAMENT_VERTEX_EDGE,
-} from './filament-body.ts'
-import { solidStarRenderOrder } from './solid-star.ts'
+import { createFilamentBodySource } from './filament-body.ts'
+import { buildFilamentFrame, FILAMENT_VERTEX_EDGE } from '../../layers/ribbon-contract.ts'
+import { solidStarRenderOrder } from '../../layers/solid-star.ts'
 
 // The contracts behind the neuron point and the synapse strand, not their looks: each TSL graph must
 // actually build (a graph that throws only shows up as a blank canvas), the filament has to keep the

@@ -45,7 +45,7 @@ import { seededTurn } from '../../shader-art/motion.ts'
 import { fbm01, ridged, worley } from '../../shader-art/noise.ts'
 import { cellEdge, contourSteps, isoLine } from '../../shader-art/pattern.ts'
 import { asFloatNode, asVec3Node, attributeFloatNode, attributeVec3Node } from '../../tsl.ts'
-import { createSolidStarMaterial } from './solid-star.ts'
+import { createSolidStarMaterial } from '../../layers/solid-star.ts'
 import {
   STAR_INSTANCE_BRIGHTNESS,
   STAR_EMISSIVE_GAIN,
@@ -55,7 +55,7 @@ import {
   createStarBodySource,
   starLife,
 } from './star-body.ts'
-import { viewFacing } from './view-facing.ts'
+import { viewFacing } from '../../shader-art/view-facing.ts'
 
 const TAU = Math.PI * 2
 const RIGID_TURN_SPEED = 2.25

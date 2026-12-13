@@ -23,7 +23,7 @@ import { RENDERING } from '../../tuning.ts'
 import type { VisualBodySource } from '../../asset-source.ts'
 import { fbm, gnoise } from '../../shader-art/noise.ts'
 import { asFloatNode, attributeFloatNode, attributeVec3Node } from '../../tsl.ts'
-import { createSolidStarMaterial } from './solid-star.ts'
+import { createSolidStarMaterial } from '../../layers/solid-star.ts'
 
 /** Per-instance emotion color (vec3, linear 0..1) — filled by the star layer's channels. */
 export const STAR_INSTANCE_TINT = 'aStarTint'

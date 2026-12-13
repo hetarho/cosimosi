@@ -1,7 +1,6 @@
 import { RENDERING } from '../tuning.ts'
 
-import { UNIVERSE_SKINS } from '../assets/skins/presets.ts'
-import { resolveActiveSkin } from '../skin-context.ts'
+import { UNIVERSE_SKINS, resolveActiveSkin } from '../assets/skins/presets.ts'
 
 /**
  * The camera/quality fallbacks the two canvas hosts share.

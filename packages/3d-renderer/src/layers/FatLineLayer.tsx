@@ -10,7 +10,7 @@ import {
   buildFilamentFrame,
   filamentPixelScale,
   filamentRasterRadius,
-} from '../assets/bodies/filament-body.ts'
+} from './ribbon-contract.ts'
 import { disposeBodyResources, useOwnedBodyResource } from './body-resources.ts'
 import { instanceAttributeCapacity } from './instance-attributes.ts'
 import type { CoordinateBufferRef } from './InstancedNodeLayer.tsx'

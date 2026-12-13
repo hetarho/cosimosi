@@ -45,3 +45,8 @@ export const SKIN_KEYS = Object.keys(UNIVERSE_SKINS) as SkinKey[]
 export function isSkinKey(value: string): value is SkinKey {
   return value in UNIVERSE_SKINS
 }
+
+/** Resolve the build-time active skin key (from generated config) to a valid SkinKey. */
+export function resolveActiveSkin(activeSkin: string): SkinKey {
+  return isSkinKey(activeSkin) ? activeSkin : 'emotion'
+}

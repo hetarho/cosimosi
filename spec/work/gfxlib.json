@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "snapshotAt": "2026-12-13T13:11:14.088Z",
-  "sourceCommit": "fdd71c64d2b483217e976b7ed5dfc6171796c0b1",
+  "snapshotAt": "2026-12-13T13:13:10.287Z",
+  "sourceCommit": "9eafd33b0d874b4104696e018e5addf09f2f5836",
   "group": {
     "id": "gfxlib",
     "branch": "gusta-session-self-improve-gfxlib-624ec393",
@@ -27,22 +27,14 @@
   },
   "summary": {
     "total": 8,
-    "completed": 3,
-    "remaining": 5,
+    "completed": 4,
+    "remaining": 4,
     "running": 1,
-    "review": 1,
+    "review": 0,
     "blocked": 0,
     "unassigned": 3
   },
   "tasks": [
-    {
-      "id": "T344",
-      "title": "Point renderer contracts the way VIS-20 states and pin it with a test",
-      "dep": [
-        "T342"
-      ],
-      "status": "ready"
-    },
     {
       "id": "T346",
       "title": "Restore the glow star cores lost to the occlusion fix",
@@ -231,7 +223,7 @@
       "contributors": [
         "core1"
       ],
-      "status": "ready",
+      "status": "integrated",
       "reason": null,
       "createdAt": "2026-12-13T13:00:05.320Z",
       "startCommit": "c86f0b4cb5737e772cc29a342300f86a13288b41",
@@ -240,6 +232,19 @@
       "submissionId": "14b52136-11f8-46ea-b766-cc28b5af7cac",
       "submittedAt": "2026-12-13T13:11:03.673Z",
       "risk": null,
+      "review": {
+        "id": "e88d640a-a83a-4c09-b974-2d8a997d868e",
+        "owner": "rv1",
+        "status": "approved",
+        "verdict": "approved",
+        "summary": "T344: both git mv moves are 100% similar, and neither file has a relative import, so no path changed inside them. shader-art/view-facing.ts imports only three/tsl and is a pure node builder with no material, uniform, React or DOM, which meets VIS-21. layers/ribbon-contract.ts holds the three FILAMENT_VERTEX_* names, the pixelScales WeakMap<Material,{value}>, filamentPixelScale, filamentRasterRadius and buildFilamentFrame, byte for byte as removed from filament-body.ts. The one new function, registerFilamentPixelScale(material, scale), is exactly pixelScales.set; it is called at the same statement inside the body's material factory with the same uniform. Keying, timing and weak collection are therefore unchanged, and the layer still reads only through filamentPixelScale. registerFilamentPixelScale is not in index.ts. resolveActiveSkin moved verbatim to assets/skins/presets.ts and skin-context.ts re-exports it. presets imports only sky-effects and PostFX types, so there is no cycle. canvas-defaults no longer imports skin-context. index.ts exports the same names (FILAMENT_VERTEX_COLOR now comes from ribbon-contract); index.native.ts is untouched. The three test-file edits (ambient-bodies, star-shapes, and FatLineLayer.test.tsx, which is outside touches but disclosed) change import lines only, no assertion. None of the pinned paths moved. layering.test.ts cannot pass vacuously. It walks the real src tree, asserts that every layer directory and the moved files exist and that edges are non-empty, and counts type-only and export-from edges via preProcessFile. It throws on any relative import that does not resolve to a src file instead of dropping the edge. The exact two-way allowlist (with stale-entry and duplicate checks) implies about 30 edges resolved. tuning.ts counts as core: it has only a bare import, and shader-art may not import it. The allowlist is as small as the current tree allows. Merged-base interaction: base 9eafd33b adds only T345's canvas/renderer-lifetime.ts, which imports ../resource-lifetime.ts (core). That adds no edge from canvas to layers, from core to a look, or into a cycle, so the layering tests should hold on the integrated tree.",
+        "findings": [],
+        "commit": "2c16ff6d0328be8b7d5c95a054e0852ae2316ef0",
+        "baseCommit": "9eafd33b0d874b4104696e018e5addf09f2f5836",
+        "submissionId": "14b52136-11f8-46ea-b766-cc28b5af7cac",
+        "createdAt": "2026-12-13T13:11:46.876Z",
+        "finishedAt": "2026-12-13T13:12:48.433Z"
+      },
       "steps": [
         {
           "taskId": "T344",
@@ -282,6 +287,8 @@
       "submittedBase": "fdd71c64d2b483217e976b7ed5dfc6171796c0b1",
       "submissionId": "577dcac2-e0a9-4072-86e4-011fc150ae7c",
       "submittedAt": "2026-12-13T13:09:38.343Z",
+      "integratedCommit": "9eafd33b0d874b4104696e018e5addf09f2f5836",
+      "integratedAt": "2026-12-13T13:11:27.374Z",
       "risk": null,
       "review": {
         "id": "ca6fe7c7-a007-4264-bb92-94eb85ce21a5",
@@ -321,6 +328,13 @@
           "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
           "startedAt": "2026-12-13T13:07:00.922Z",
           "finishedAt": "2026-12-13T13:09:38.076Z"
+        }
+      ],
+      "integrationVerification": [
+        {
+          "command": "pnpm typecheck:3d-renderer",
+          "startedAt": "2026-12-13T13:11:23.322Z",
+          "finishedAt": "2026-12-13T13:11:26.922Z"
         }
       ]
     },
@@ -1054,6 +1068,101 @@
       "group": "gfxlib",
       "attemptId": "05ce76a3-b858-49f3-a875-bfb8337fcce7",
       "taskId": "T345",
+      "previousStatus": "approved",
+      "status": "integrating",
+      "changes": {
+        "status": "integrating"
+      }
+    },
+    {
+      "sequence": 834,
+      "at": "2026-12-13T13:11:27.065Z",
+      "type": "attempt",
+      "group": "gfxlib",
+      "attemptId": "05ce76a3-b858-49f3-a875-bfb8337fcce7",
+      "taskId": "T345",
+      "previousStatus": "integrating",
+      "status": "integrating",
+      "changes": {
+        "integrationVerification": [
+          {
+            "command": "pnpm typecheck:3d-renderer",
+            "startedAt": "2026-12-13T13:11:23.322Z",
+            "finishedAt": "2026-12-13T13:11:26.922Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 835,
+      "at": "2026-12-13T13:11:27.374Z",
+      "type": "attempt",
+      "group": "gfxlib",
+      "attemptId": "05ce76a3-b858-49f3-a875-bfb8337fcce7",
+      "taskId": "T345",
+      "previousStatus": "integrating",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "integratedCommit": "9eafd33b0d874b4104696e018e5addf09f2f5836",
+        "integratedAt": "2026-12-13T13:11:27.374Z"
+      }
+    },
+    {
+      "sequence": 836,
+      "at": "2026-12-13T13:11:46.877Z",
+      "type": "attempt",
+      "group": "gfxlib",
+      "attemptId": "8743f543-f610-4e7f-a3e5-c6791b4e34dc",
+      "taskId": "T344",
+      "previousStatus": "ready",
+      "status": "reviewing",
+      "changes": {
+        "status": "reviewing",
+        "review": {
+          "id": "e88d640a-a83a-4c09-b974-2d8a997d868e",
+          "owner": "rv1",
+          "status": "reviewing",
+          "commit": "2c16ff6d0328be8b7d5c95a054e0852ae2316ef0",
+          "baseCommit": "9eafd33b0d874b4104696e018e5addf09f2f5836",
+          "submissionId": "14b52136-11f8-46ea-b766-cc28b5af7cac",
+          "createdAt": "2026-12-13T13:11:46.876Z"
+        }
+      }
+    },
+    {
+      "sequence": 837,
+      "at": "2026-12-13T13:12:48.433Z",
+      "type": "attempt",
+      "group": "gfxlib",
+      "attemptId": "8743f543-f610-4e7f-a3e5-c6791b4e34dc",
+      "taskId": "T344",
+      "previousStatus": "reviewing",
+      "status": "approved",
+      "changes": {
+        "status": "approved",
+        "review": {
+          "id": "e88d640a-a83a-4c09-b974-2d8a997d868e",
+          "owner": "rv1",
+          "status": "approved",
+          "verdict": "approved",
+          "summary": "T344: both git mv moves are 100% similar, and neither file has a relative import, so no path changed inside them. shader-art/view-facing.ts imports only three/tsl and is a pure node builder with no material, uniform, React or DOM, which meets VIS-21. layers/ribbon-contract.ts holds the three FILAMENT_VERTEX_* names, the pixelScales WeakMap<Material,{value}>, filamentPixelScale, filamentRasterRadius and buildFilamentFrame, byte for byte as removed from filament-body.ts. The one new function, registerFilamentPixelScale(material, scale), is exactly pixelScales.set; it is called at the same statement inside the body's material factory with the same uniform. Keying, timing and weak collection are therefore unchanged, and the layer still reads only through filamentPixelScale. registerFilamentPixelScale is not in index.ts. resolveActiveSkin moved verbatim to assets/skins/presets.ts and skin-context.ts re-exports it. presets imports only sky-effects and PostFX types, so there is no cycle. canvas-defaults no longer imports skin-context. index.ts exports the same names (FILAMENT_VERTEX_COLOR now comes from ribbon-contract); index.native.ts is untouched. The three test-file edits (ambient-bodies, star-shapes, and FatLineLayer.test.tsx, which is outside touches but disclosed) change import lines only, no assertion. None of the pinned paths moved. layering.test.ts cannot pass vacuously. It walks the real src tree, asserts that every layer directory and the moved files exist and that edges are non-empty, and counts type-only and export-from edges via preProcessFile. It throws on any relative import that does not resolve to a src file instead of dropping the edge. The exact two-way allowlist (with stale-entry and duplicate checks) implies about 30 edges resolved. tuning.ts counts as core: it has only a bare import, and shader-art may not import it. The allowlist is as small as the current tree allows. Merged-base interaction: base 9eafd33b adds only T345's canvas/renderer-lifetime.ts, which imports ../resource-lifetime.ts (core). That adds no edge from canvas to layers, from core to a look, or into a cycle, so the layering tests should hold on the integrated tree.",
+          "findings": [],
+          "commit": "2c16ff6d0328be8b7d5c95a054e0852ae2316ef0",
+          "baseCommit": "9eafd33b0d874b4104696e018e5addf09f2f5836",
+          "submissionId": "14b52136-11f8-46ea-b766-cc28b5af7cac",
+          "createdAt": "2026-12-13T13:11:46.876Z",
+          "finishedAt": "2026-12-13T13:12:48.433Z"
+        }
+      }
+    },
+    {
+      "sequence": 838,
+      "at": "2026-12-13T13:13:08.791Z",
+      "type": "attempt",
+      "group": "gfxlib",
+      "attemptId": "8743f543-f610-4e7f-a3e5-c6791b4e34dc",
+      "taskId": "T344",
       "previousStatus": "approved",
       "status": "integrating",
       "changes": {

@@ -12,8 +12,8 @@ import * as THREE from 'three/webgpu'
 
 import type { VisualBodySource } from '../../asset-source.ts'
 import { uniformColorNode } from '../../tsl.ts'
-import { createSolidStarMaterial } from './solid-star.ts'
-import { viewFacing } from './view-facing.ts'
+import { createSolidStarMaterial } from '../../layers/solid-star.ts'
+import { viewFacing } from '../../shader-art/view-facing.ts'
 
 // Dim, cool dust color — content (a fixed look), not config tuning; kept off values.yaml the
 // way the skin palettes are. Emotion never sets a cell-star color [I3].
