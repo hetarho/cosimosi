@@ -3,11 +3,8 @@ import { useMemo } from 'react'
 import {
   DEFAULT_STAR_SHAPE,
   InstancedNodeLayer,
-  STAR_INSTANCE_BRIGHTNESS,
-  STAR_INSTANCE_SCALE,
-  STAR_INSTANCE_SEED,
-  STAR_INSTANCE_TINT,
   createStarShapeBodySource,
+  starInstanceChannels,
   type CoordinateBufferRef,
   type InstanceChannels,
 } from '@cosimosi/3d-renderer'
@@ -56,15 +53,7 @@ export function MoodStarLayer({ colors, reducedMotion = false, onSelect }: MoodS
       brightness[index] = VALUES.rendering.starBrightnessMax
       seed[index] = index / MOODS.length
     }
-    return {
-      scales,
-      attributes: [
-        { name: STAR_INSTANCE_TINT, array: tint, itemSize: 3 },
-        { name: STAR_INSTANCE_BRIGHTNESS, array: brightness, itemSize: 1 },
-        { name: STAR_INSTANCE_SEED, array: seed, itemSize: 1 },
-      ],
-      vertexScaleAttribute: STAR_INSTANCE_SCALE,
-    }
+    return starInstanceChannels({ scales, tint, brightness, seed })
   }, [colors])
 
   return (

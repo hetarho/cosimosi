@@ -54,7 +54,25 @@ export const LATENT_FIELD_SEGMENTS = {
 export const STAR_INSTANCE_TINT = 'aStarTint'
 export const STAR_INSTANCE_BRIGHTNESS = 'aStarBrightness'
 export const STAR_INSTANCE_SEED = 'aStarSeed'
-export const STAR_INSTANCE_SCALE = 'aStarScale'
+export const starInstanceChannels = ({
+  scales,
+  tint,
+  brightness,
+  seed,
+}: {
+  scales: Float32Array
+  tint: Float32Array
+  brightness: Float32Array
+  seed: Float32Array
+}) => ({
+  scales,
+  attributes: [
+    { name: STAR_INSTANCE_TINT, array: tint, itemSize: 3 },
+    { name: STAR_INSTANCE_BRIGHTNESS, array: brightness, itemSize: 1 },
+    { name: STAR_INSTANCE_SEED, array: seed, itemSize: 1 },
+  ],
+  vertexScaleAttribute: 'aStarScale',
+})
 export const GIST_INSTANCE_TINT = 'aGistTint'
 export const GIST_INSTANCE_DIFFUSE = 'aGistDiffuse'
 export const SKY_EFFECTS = [

@@ -4,11 +4,8 @@ import {
   DEFAULT_STAR_SHAPE,
   FrameTick,
   InstancedNodeLayer,
-  STAR_INSTANCE_BRIGHTNESS,
-  STAR_INSTANCE_SEED,
-  STAR_INSTANCE_SCALE,
-  STAR_INSTANCE_TINT,
   createStarShapeBodySource,
+  starInstanceChannels,
   type CoordinateBufferRef,
   type InstanceChannels,
 } from '@cosimosi/3d-renderer'
@@ -68,15 +65,12 @@ export function starLayerChannels(
       if (spotlit.has(ids[i] ?? '')) brightness[i] = (brightness[i] ?? 0) * SPOTLIGHT_STAR_LIFT
     }
   }
-  return {
+  return starInstanceChannels({
     scales: statics.scales,
-    attributes: [
-      { name: STAR_INSTANCE_TINT, array: statics.tint, itemSize: 3 },
-      { name: STAR_INSTANCE_BRIGHTNESS, array: brightness, itemSize: 1 },
-      { name: STAR_INSTANCE_SEED, array: statics.seed, itemSize: 1 },
-    ],
-    vertexScaleAttribute: STAR_INSTANCE_SCALE,
-  }
+    tint: statics.tint,
+    brightness,
+    seed: statics.seed,
+  })
 }
 
 // The instanced R3F binding for the episodic-memory big star: it reads the domain mirror via

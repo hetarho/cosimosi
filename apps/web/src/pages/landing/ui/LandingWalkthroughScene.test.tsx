@@ -24,10 +24,7 @@ vi.mock('@cosimosi/3d-renderer', async (importOriginal) => {
   const skin = actual.UNIVERSE_SKINS[actual.resolveActiveSkin(VALUES.rendering.activeSkin)]
   return {
     DEFAULT_STAR_SHAPE: 'star',
-    STAR_INSTANCE_BRIGHTNESS: 'brightness',
-    STAR_INSTANCE_SEED: 'seed',
-    STAR_INSTANCE_SCALE: 'scale',
-    STAR_INSTANCE_TINT: 'tint',
+    starInstanceChannels: (arrays: object) => arrays,
     InstancedNodeLayer: (props: Record<string, unknown>) => {
       sky.layer.push(props)
       return null

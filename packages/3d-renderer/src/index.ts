@@ -19,8 +19,11 @@ export {
   STAR_INSTANCE_TINT,
   STAR_INSTANCE_BRIGHTNESS,
   STAR_INSTANCE_SEED,
-  STAR_INSTANCE_SCALE,
 } from './assets/bodies/star-body.ts'
+export {
+  starInstanceChannels,
+  type StarInstanceArrays,
+} from './assets/bodies/star-instance-channels.ts'
 // The star-shape bench: candidate looks for the big star, all on the star body's channel contract.
 export {
   DEFAULT_STAR_SHAPE,
