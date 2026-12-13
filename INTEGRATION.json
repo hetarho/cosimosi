@@ -165,7 +165,41 @@
       ]
     }
   },
-  "gate": null,
+  "gate": {
+    "token": "5f3009aa-e2a6-420a-aa1d-5b1b582ac91d",
+    "owner": "gfxlib",
+    "ownerId": "dbab216760330a3efd05a6ad",
+    "agentExpiry": "exclude",
+    "via": "merge",
+    "executor": {
+      "host": "ihaelam-ui-MacBookPro.local",
+      "pid": 20530
+    },
+    "phase": "preparing",
+    "land": "main",
+    "base": "f3481b1a2842f27396b8571c109ae609a8ec6ad8",
+    "cohort": [
+      {
+        "id": "dbab216760330a3efd05a6ad",
+        "tag": "gfxlib",
+        "host": "ihaelam-ui-MacBookPro",
+        "device": "ihaelam-ui-MacBookPro",
+        "branch": "gusta-session-self-improve-gfxlib-624ec393",
+        "head": "1b606aafe35c4dd387c84b9b0e0ea3fd6c3c6e23",
+        "agentChecks": [],
+        "verificationCommands": [
+          "pnpm check"
+        ],
+        "publication": "merge"
+      }
+    ],
+    "at": "2026-12-13T14:32:45.943Z",
+    "deadline": "2026-12-13T15:32:34.549Z",
+    "candidate": null,
+    "checks": [],
+    "agentChecks": [],
+    "rounds": []
+  },
   "history": [
     {
       "token": "fb47d7e9-0d4a-4710-880a-afde7d476774",
