@@ -109,6 +109,8 @@
 | T348 | Trim the renderer entry to what is imported outside | ARCH | T344 | todo |
 | T349 | Guard the renderer seam in packages and apps | ARCH | T348 | todo |
 | T350 | Let the dead-export ratchet see through namespace imports | ARCH | T348 | todo |
+| T351 | Give the star body's instance channels one constructor | ARCH | T348 T350 | todo |
+| T352 | Close the five small gaps the seam reviews left open | ARCH | T345 T348 T349 T350 | todo |
 
 ## work
 | id | workers | total | done | remaining | running | review | blocked | updated | history |
