@@ -175,7 +175,7 @@
       "host": "ihaelam-ui-MacBookPro.local",
       "pid": 20530
     },
-    "phase": "preparing",
+    "phase": "checking",
     "land": "main",
     "base": "f3481b1a2842f27396b8571c109ae609a8ec6ad8",
     "cohort": [
@@ -195,10 +195,17 @@
     ],
     "at": "2026-12-13T14:32:45.943Z",
     "deadline": "2026-12-13T15:32:34.549Z",
-    "candidate": null,
+    "candidate": "8d4da508f18e4075296b04b5bcd4206274635113",
     "checks": [],
     "agentChecks": [],
-    "rounds": []
+    "rounds": [],
+    "path": "/Users/ihaelam/project/.gusta-worktrees/cosimosi-8f1613ce/integration-5f3009aa-e2a6-420a-aa1d-5b1b582ac91d",
+    "branch": "integration/5f3009aa-e2a6-420a-aa1d-5b1b582ac91d",
+    "version": {
+      "level": "patch",
+      "from": "0.2.3",
+      "to": "0.2.4"
+    }
   },
   "history": [
     {
