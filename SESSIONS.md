@@ -165,8 +165,10 @@
 | T349 | work | gusta-session-self-improve-gfxlib-624ec393 | 51c40555dc8a | 2026-12-13T14:03Z |
 | T350 | work | gusta-session-self-improve-gfxlib-624ec393 | 867201c048d9 | 2026-12-13T14:07Z |
 | T352 | work | gusta-session-self-improve-gfxlib-624ec393 | deaea73d27ba | 2026-12-13T14:26Z |
+| T351 | work | gusta-session-self-improve-gfxlib-624ec393 | 431d624f321d | 2026-12-13T14:28Z |
 
 ## log
+- 261213 T351 integrated
 - 261213 T352 integrated
 - 261213 T350 integrated
 - 261213 T349 integrated
@@ -186,4 +188,3 @@
 - 261212 T340 implementation codex-lit1 (703335f0), independent review codex-rvw1. /tmp/deepgl-ramp/measured shows loss on 3, 12 and 13-emotion skies, both APIs. F4/F5 passed on 1ad8a5a6. F3 timing waits for correction and isolated runs.
 - 261212 gusta-create-task review/deepgl-ramp-261212 F1 -> T340. Preserve logical coverage and the fixed texture while keeping distinct supported mood colours.
 - 261212 gusta-create-task review/deepgl-ramp-261212 F1 start
-- 261212 All 30 integrations reviewed and verified at 1ad8a5a6. /tmp/deepgl-composed-final/matched/verified.json verifies 18 scene pairs, 36 stable captures, and 12 fallbacks. WebGL2 overview draws 23 to 21. Keep normal motion and recovery evidence separate.
