@@ -108,6 +108,7 @@
 | T347 | Multisample the web scene pass where it is measured to fit | ARCH | T342 | todo |
 | T348 | Trim the renderer entry to what is imported outside | ARCH | T344 | todo |
 | T349 | Guard the renderer seam in packages and apps | ARCH | T348 | todo |
+| T350 | Let the dead-export ratchet see through namespace imports | ARCH | T348 | todo |
 
 ## work
 | id | workers | total | done | remaining | running | review | blocked | updated | history |
