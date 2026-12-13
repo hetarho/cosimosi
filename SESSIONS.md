@@ -155,8 +155,10 @@
 | id | tag | branch | commit | at |
 |---|---|---|---|---|
 | T342 | work | gusta-session-self-improve-gfxlib-624ec393 | c86f0b4cb573 | 2026-12-13T12:59Z |
+| T343 | work | gusta-session-self-improve-gfxlib-624ec393 | fdd71c64d2b4 | 2026-12-13T13:02Z |
 
 ## log
+- 261213 T343 integrated
 - 261213 T342 integrated
 - 261212 T310–T341 독립 검토 32건 완료. 우주 깊이·빛·WebGL2 비용·조작 결함 개선. main 3ff63c97 v0.2.3 반영, pnpm check와 GitHub CI 48979983857 통과. 최종 WebGL2 38,265·WebGPU 20,083프레임 누락·중복 0. spec/reports/261212-deepgl.md 및 로컬 마감 보고서.
 - 261212 32 of 32 integrated at 58eb6d7c. T341 79dab560 reviewed by codex-rvw1 80b01b5b. Verify cumulative stills and camera sequence hashes after the lifecycle-only correction. Timings remain scoped to c2d0bea8 and separate density controls.
@@ -176,4 +178,3 @@
 - 261212 T338 starlight 15521ecc, T339 cosmic f0563377, independent reviewer throughput. Expanded local viewer to six matched demo comparisons including fallback WebGL2.
 - 261212 gusta-create-task review/deepgl-dust-261212 start. F3 matched composition reveals fixed grey hexagons. Verify additive dust isolation and local facing term before polishing.
 - 261212 gusta-create-task review/deepgl-session-261212 F2 start. 20 stale 166400-byte field matrices during repeated public demo tone changes confirmed in raw browser data.
-- 261212 28 reviewed units at fab87daf. F1 starlight minimal CDP, F2 throughput switched assets, F3 cosmic cumulative stills with timing deferred until idle.
