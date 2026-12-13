@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "snapshotAt": "2026-12-13T14:07:07.462Z",
-  "sourceCommit": "51c40555dc8a9cd138d097667737e2d9bc4fd9fa",
+  "snapshotAt": "2026-12-13T14:26:32.499Z",
+  "sourceCommit": "163e3e1e6facd90faecacaea9c3c15a47ca57d3a",
   "group": {
     "id": "gfxlib",
     "branch": "gusta-session-self-improve-gfxlib-624ec393",
@@ -23,16 +23,18 @@
       "T347",
       "T348",
       "T349",
-      "T350"
+      "T350",
+      "T351",
+      "T352"
     ]
   },
   "summary": {
-    "total": 9,
-    "completed": 7,
-    "remaining": 2,
-    "running": 1,
-    "review": 0,
-    "blocked": 1,
+    "total": 11,
+    "completed": 8,
+    "remaining": 3,
+    "running": 0,
+    "review": 1,
+    "blocked": 2,
     "unassigned": 0
   },
   "tasks": [
@@ -42,7 +44,7 @@
       "dep": [
         "T344"
       ],
-      "status": "doing"
+      "status": "blocked"
     },
     {
       "id": "T347",
@@ -51,6 +53,15 @@
         "T342"
       ],
       "status": "blocked"
+    },
+    {
+      "id": "T351",
+      "title": "Give the star body's instance channels one constructor",
+      "dep": [
+        "T348",
+        "T350"
+      ],
+      "status": "reviewing"
     }
   ],
   "attempts": [
@@ -503,7 +514,8 @@
       "contributors": [
         "seam1"
       ],
-      "status": "doing",
+      "status": "blocked",
+      "reason": "No brightness-scaled tint term meets every T346 gate: compact CALM ref hue 177.6 comes from the gas wash T322 removed (all candidates ~170), and per-core lift needs differ by tint (CALM x2.5-2.9 vs GRAT x1.8-1.9) beyond +-15%; numbers in /tmp/gfxlib-T346",
       "createdAt": "2026-12-13T13:59:06.308Z",
       "startCommit": "1ffd51dad5561486560b7f48ae29ab6b5cbd6fd9"
     },
@@ -527,6 +539,8 @@
       "submittedBase": "51c40555dc8a9cd138d097667737e2d9bc4fd9fa",
       "submissionId": "b48d3d18-7e6d-4415-b379-439af7596707",
       "submittedAt": "2026-12-13T14:04:08.635Z",
+      "integratedCommit": "867201c048d9bbcdb4514ac0b654bf14effe2140",
+      "integratedAt": "2026-12-13T14:07:25.999Z",
       "risk": null,
       "review": {
         "id": "640bcb12-0f7a-4f56-80c7-6d2af362e436",
@@ -566,6 +580,127 @@
           "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
           "startedAt": "2026-12-13T14:02:11.382Z",
           "finishedAt": "2026-12-13T14:04:08.346Z"
+        }
+      ],
+      "integrationVerification": [
+        {
+          "command": "pnpm typecheck:3d-renderer",
+          "startedAt": "2026-12-13T14:07:20.033Z",
+          "finishedAt": "2026-12-13T14:07:25.321Z"
+        }
+      ]
+    },
+    {
+      "id": "6608a1a2-7426-46be-940d-2baf27e5db7a",
+      "group": "gfxlib",
+      "taskId": "T351",
+      "tasks": [
+        "T351"
+      ],
+      "lane": null,
+      "owner": "core1",
+      "contributors": [
+        "core1"
+      ],
+      "status": "reviewing",
+      "reason": null,
+      "createdAt": "2026-12-13T14:08:22.141Z",
+      "startCommit": "448c5db34fa60512dd29a8bf654a2c2c356fee62",
+      "verifiedCommit": "f51c71975562a6c72b011a325ae1d9f28b377ace",
+      "submittedBase": "163e3e1e6facd90faecacaea9c3c15a47ca57d3a",
+      "submissionId": "b5399cbe-d2f8-4fcf-aeff-aeef70a3089f",
+      "submittedAt": "2026-12-13T14:22:39.951Z",
+      "risk": null,
+      "review": {
+        "id": "d7cdeb13-e424-40d2-a140-a3268c597118",
+        "owner": "rv1",
+        "status": "reviewing",
+        "commit": "f51c71975562a6c72b011a325ae1d9f28b377ace",
+        "baseCommit": "163e3e1e6facd90faecacaea9c3c15a47ca57d3a",
+        "submissionId": "b5399cbe-d2f8-4fcf-aeff-aeef70a3089f",
+        "createdAt": "2026-12-13T14:26:30.021Z"
+      },
+      "steps": [
+        {
+          "taskId": "T351",
+          "commit": "f51c71975562a6c72b011a325ae1d9f28b377ace",
+          "at": "2026-12-13T14:22:39.851Z",
+          "verification": [
+            {
+              "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+              "startedAt": "2026-12-13T14:16:03.600Z",
+              "finishedAt": "2026-12-13T14:22:39.398Z"
+            }
+          ]
+        }
+      ],
+      "verification": [
+        {
+          "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+          "startedAt": "2026-12-13T14:16:03.600Z",
+          "finishedAt": "2026-12-13T14:22:39.398Z"
+        }
+      ]
+    },
+    {
+      "id": "1f72ea44-859d-4555-9df4-0330d57a0993",
+      "group": "gfxlib",
+      "taskId": "T352",
+      "tasks": [
+        "T352"
+      ],
+      "lane": null,
+      "owner": "seam1",
+      "contributors": [
+        "seam1"
+      ],
+      "status": "integrated",
+      "reason": null,
+      "createdAt": "2026-12-13T14:13:31.214Z",
+      "startCommit": "163e3e1e6facd90faecacaea9c3c15a47ca57d3a",
+      "verifiedCommit": "397fa85940a4bfd2d254c91314103440634c6e0b",
+      "submittedBase": "163e3e1e6facd90faecacaea9c3c15a47ca57d3a",
+      "submissionId": "1f7cf039-d2d3-4921-8597-1135f6dc04f8",
+      "submittedAt": "2026-12-13T14:24:14.289Z",
+      "risk": null,
+      "review": {
+        "id": "14a81ff7-8be9-4c6a-be34-e69e183b8e35",
+        "owner": "rv1",
+        "status": "approved",
+        "verdict": "approved",
+        "summary": "T352: all five gaps are closed and the changes are confined to touches; the baseline is untouched. (1) E3: a string after ns now counts as a member only when the callee is `spyOn` or `<x>.spyOn` (isSpyOn); every other call records '*'. The helperWithName case `describeModule(lib, 'read')` sits in the existing fallback loop with its label as the assert message. Reverting the isSpyOn gate makes exactly that case fail (`AssertionError: helperWithName`, 6/7). The restored suite passes 7/7, and check-package-entries.mjs passes with 153 baselined. (2) Mobile: each depth now also lists the bare `packages/*/src`. The entry is anchored on leading ../, so './packages/...', '../shared/packages/...', '../packages-ui/...' and the i18n messages JSON?raw stay allowed. Both probe-web-boundary.mjs and probe-mobile-boundary.mjs pass, including the new bare-src line. Deleting the bare entry makes the mobile probe fail on exactly that line in every offender file; restored afterwards. (3) fitSceneBoundsPose's eight parameters match fitSceneBounds' names, order and types exactly, minus `out`; none was optional or defaulted besides `out`. The arithmetic is still fitSceneBounds and no test changed. (4) releaseAcquired lost only `export`; its one call at renderer-lifetime.ts:102 is unchanged. (5) The SkinProvider comment states the current reads with no history wording. Reviewer runs used node_modules symlinked temporarily into the review workspace, since removed (tree clean).",
+        "findings": [
+          {
+            "priority": "P3",
+            "where": "packages/3d-renderer/src/SkinProvider.tsx:5",
+            "message": "T352: the comment says the build-time active skin is `RENDERING.activeSkin` in tuning.ts. The value that actually reaches `defaultSkin` is read by the apps as `resolveActiveSkin(VALUES.rendering.activeSkin)` (apps/mobile UniverseCanvasWidget.tsx:73, universe-panel.tsx:66). RENDERING is the same object, so the statement is true, but a reader looking for the caller is pointed inside the package. Optional: say the host passes resolveActiveSkin(VALUES.rendering.activeSkin)."
+          }
+        ],
+        "commit": "397fa85940a4bfd2d254c91314103440634c6e0b",
+        "baseCommit": "163e3e1e6facd90faecacaea9c3c15a47ca57d3a",
+        "submissionId": "1f7cf039-d2d3-4921-8597-1135f6dc04f8",
+        "createdAt": "2026-12-13T14:25:20.693Z",
+        "finishedAt": "2026-12-13T14:26:25.650Z"
+      },
+      "steps": [
+        {
+          "taskId": "T352",
+          "commit": "397fa85940a4bfd2d254c91314103440634c6e0b",
+          "at": "2026-12-13T14:24:14.241Z",
+          "verification": [
+            {
+              "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+              "startedAt": "2026-12-13T14:17:00.695Z",
+              "finishedAt": "2026-12-13T14:24:13.867Z"
+            }
+          ]
+        }
+      ],
+      "verification": [
+        {
+          "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+          "startedAt": "2026-12-13T14:17:00.695Z",
+          "finishedAt": "2026-12-13T14:24:13.867Z"
         }
       ]
     }
@@ -2031,6 +2166,350 @@
       "group": "gfxlib",
       "attemptId": "7d248b26-28cb-4fe7-9d38-a06436d8f6d0",
       "taskId": "T350",
+      "previousStatus": "approved",
+      "status": "integrating",
+      "changes": {
+        "status": "integrating"
+      }
+    },
+    {
+      "sequence": 870,
+      "at": "2026-12-13T14:07:25.607Z",
+      "type": "attempt",
+      "group": "gfxlib",
+      "attemptId": "7d248b26-28cb-4fe7-9d38-a06436d8f6d0",
+      "taskId": "T350",
+      "previousStatus": "integrating",
+      "status": "integrating",
+      "changes": {
+        "integrationVerification": [
+          {
+            "command": "pnpm typecheck:3d-renderer",
+            "startedAt": "2026-12-13T14:07:20.033Z",
+            "finishedAt": "2026-12-13T14:07:25.321Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 871,
+      "at": "2026-12-13T14:07:25.999Z",
+      "type": "attempt",
+      "group": "gfxlib",
+      "attemptId": "7d248b26-28cb-4fe7-9d38-a06436d8f6d0",
+      "taskId": "T350",
+      "previousStatus": "integrating",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "integratedCommit": "867201c048d9bbcdb4514ac0b654bf14effe2140",
+        "integratedAt": "2026-12-13T14:07:25.999Z"
+      }
+    },
+    {
+      "sequence": 872,
+      "at": "2026-12-13T14:08:09.525Z",
+      "type": "group",
+      "group": "gfxlib",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "taskScope": [
+          "T342",
+          "T343",
+          "T344",
+          "T345",
+          "T346",
+          "T347",
+          "T348",
+          "T349",
+          "T350",
+          "T351",
+          "T352"
+        ]
+      }
+    },
+    {
+      "sequence": 873,
+      "at": "2026-12-13T14:08:22.141Z",
+      "type": "attempt",
+      "group": "gfxlib",
+      "attemptId": "6608a1a2-7426-46be-940d-2baf27e5db7a",
+      "taskId": "T351",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "6608a1a2-7426-46be-940d-2baf27e5db7a",
+        "group": "gfxlib",
+        "taskId": "T351",
+        "tasks": [
+          "T351"
+        ],
+        "lane": null,
+        "owner": "core1",
+        "contributors": [
+          "core1"
+        ],
+        "status": "preparing",
+        "createdAt": "2026-12-13T14:08:22.141Z",
+        "startCommit": "448c5db34fa60512dd29a8bf654a2c2c356fee62"
+      }
+    },
+    {
+      "sequence": 874,
+      "at": "2026-12-13T14:08:34.685Z",
+      "type": "attempt",
+      "group": "gfxlib",
+      "attemptId": "6608a1a2-7426-46be-940d-2baf27e5db7a",
+      "taskId": "T351",
+      "previousStatus": "preparing",
+      "status": "doing",
+      "changes": {
+        "status": "doing"
+      }
+    },
+    {
+      "sequence": 875,
+      "at": "2026-12-13T14:11:05.428Z",
+      "type": "attempt",
+      "group": "gfxlib",
+      "attemptId": "8c3c41e7-18de-46bf-bbc7-78b4e55f6ef4",
+      "taskId": "T346",
+      "previousStatus": "doing",
+      "status": "blocked",
+      "changes": {
+        "status": "blocked",
+        "reason": "No brightness-scaled tint term meets every T346 gate: compact CALM ref hue 177.6 comes from the gas wash T322 removed (all candidates ~170), and per-core lift needs differ by tint (CALM x2.5-2.9 vs GRAT x1.8-1.9) beyond +-15%; numbers in /tmp/gfxlib-T346"
+      }
+    },
+    {
+      "sequence": 876,
+      "at": "2026-12-13T14:13:31.214Z",
+      "type": "attempt",
+      "group": "gfxlib",
+      "attemptId": "1f72ea44-859d-4555-9df4-0330d57a0993",
+      "taskId": "T352",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "1f72ea44-859d-4555-9df4-0330d57a0993",
+        "group": "gfxlib",
+        "taskId": "T352",
+        "tasks": [
+          "T352"
+        ],
+        "lane": null,
+        "owner": "seam1",
+        "contributors": [
+          "seam1"
+        ],
+        "status": "preparing",
+        "createdAt": "2026-12-13T14:13:31.214Z",
+        "startCommit": "163e3e1e6facd90faecacaea9c3c15a47ca57d3a"
+      }
+    },
+    {
+      "sequence": 877,
+      "at": "2026-12-13T14:14:44.925Z",
+      "type": "attempt",
+      "group": "gfxlib",
+      "attemptId": "1f72ea44-859d-4555-9df4-0330d57a0993",
+      "taskId": "T352",
+      "previousStatus": "preparing",
+      "status": "doing",
+      "changes": {
+        "status": "doing"
+      }
+    },
+    {
+      "sequence": 878,
+      "at": "2026-12-13T14:16:02.814Z",
+      "type": "attempt",
+      "group": "gfxlib",
+      "attemptId": "6608a1a2-7426-46be-940d-2baf27e5db7a",
+      "taskId": "T351",
+      "previousStatus": "doing",
+      "status": "verifying",
+      "changes": {
+        "status": "verifying"
+      }
+    },
+    {
+      "sequence": 879,
+      "at": "2026-12-13T14:16:59.468Z",
+      "type": "attempt",
+      "group": "gfxlib",
+      "attemptId": "1f72ea44-859d-4555-9df4-0330d57a0993",
+      "taskId": "T352",
+      "previousStatus": "doing",
+      "status": "verifying",
+      "changes": {
+        "status": "verifying"
+      }
+    },
+    {
+      "sequence": 880,
+      "at": "2026-12-13T14:22:39.951Z",
+      "type": "attempt",
+      "group": "gfxlib",
+      "attemptId": "6608a1a2-7426-46be-940d-2baf27e5db7a",
+      "taskId": "T351",
+      "previousStatus": "verifying",
+      "status": "ready",
+      "changes": {
+        "status": "ready",
+        "reason": null,
+        "verifiedCommit": "f51c71975562a6c72b011a325ae1d9f28b377ace",
+        "submittedBase": "163e3e1e6facd90faecacaea9c3c15a47ca57d3a",
+        "submissionId": "b5399cbe-d2f8-4fcf-aeff-aeef70a3089f",
+        "submittedAt": "2026-12-13T14:22:39.951Z",
+        "risk": null,
+        "steps": [
+          {
+            "taskId": "T351",
+            "commit": "f51c71975562a6c72b011a325ae1d9f28b377ace",
+            "at": "2026-12-13T14:22:39.851Z",
+            "verification": [
+              {
+                "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+                "startedAt": "2026-12-13T14:16:03.600Z",
+                "finishedAt": "2026-12-13T14:22:39.398Z"
+              }
+            ]
+          }
+        ],
+        "verification": [
+          {
+            "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+            "startedAt": "2026-12-13T14:16:03.600Z",
+            "finishedAt": "2026-12-13T14:22:39.398Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 881,
+      "at": "2026-12-13T14:24:14.289Z",
+      "type": "attempt",
+      "group": "gfxlib",
+      "attemptId": "1f72ea44-859d-4555-9df4-0330d57a0993",
+      "taskId": "T352",
+      "previousStatus": "verifying",
+      "status": "ready",
+      "changes": {
+        "status": "ready",
+        "reason": null,
+        "verifiedCommit": "397fa85940a4bfd2d254c91314103440634c6e0b",
+        "submittedBase": "163e3e1e6facd90faecacaea9c3c15a47ca57d3a",
+        "submissionId": "1f7cf039-d2d3-4921-8597-1135f6dc04f8",
+        "submittedAt": "2026-12-13T14:24:14.289Z",
+        "risk": null,
+        "steps": [
+          {
+            "taskId": "T352",
+            "commit": "397fa85940a4bfd2d254c91314103440634c6e0b",
+            "at": "2026-12-13T14:24:14.241Z",
+            "verification": [
+              {
+                "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+                "startedAt": "2026-12-13T14:17:00.695Z",
+                "finishedAt": "2026-12-13T14:24:13.867Z"
+              }
+            ]
+          }
+        ],
+        "verification": [
+          {
+            "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+            "startedAt": "2026-12-13T14:17:00.695Z",
+            "finishedAt": "2026-12-13T14:24:13.867Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 882,
+      "at": "2026-12-13T14:25:20.693Z",
+      "type": "attempt",
+      "group": "gfxlib",
+      "attemptId": "1f72ea44-859d-4555-9df4-0330d57a0993",
+      "taskId": "T352",
+      "previousStatus": "ready",
+      "status": "reviewing",
+      "changes": {
+        "status": "reviewing",
+        "review": {
+          "id": "14a81ff7-8be9-4c6a-be34-e69e183b8e35",
+          "owner": "rv1",
+          "status": "reviewing",
+          "commit": "397fa85940a4bfd2d254c91314103440634c6e0b",
+          "baseCommit": "163e3e1e6facd90faecacaea9c3c15a47ca57d3a",
+          "submissionId": "1f7cf039-d2d3-4921-8597-1135f6dc04f8",
+          "createdAt": "2026-12-13T14:25:20.693Z"
+        }
+      }
+    },
+    {
+      "sequence": 883,
+      "at": "2026-12-13T14:26:25.650Z",
+      "type": "attempt",
+      "group": "gfxlib",
+      "attemptId": "1f72ea44-859d-4555-9df4-0330d57a0993",
+      "taskId": "T352",
+      "previousStatus": "reviewing",
+      "status": "approved",
+      "changes": {
+        "status": "approved",
+        "review": {
+          "id": "14a81ff7-8be9-4c6a-be34-e69e183b8e35",
+          "owner": "rv1",
+          "status": "approved",
+          "verdict": "approved",
+          "summary": "T352: all five gaps are closed and the changes are confined to touches; the baseline is untouched. (1) E3: a string after ns now counts as a member only when the callee is `spyOn` or `<x>.spyOn` (isSpyOn); every other call records '*'. The helperWithName case `describeModule(lib, 'read')` sits in the existing fallback loop with its label as the assert message. Reverting the isSpyOn gate makes exactly that case fail (`AssertionError: helperWithName`, 6/7). The restored suite passes 7/7, and check-package-entries.mjs passes with 153 baselined. (2) Mobile: each depth now also lists the bare `packages/*/src`. The entry is anchored on leading ../, so './packages/...', '../shared/packages/...', '../packages-ui/...' and the i18n messages JSON?raw stay allowed. Both probe-web-boundary.mjs and probe-mobile-boundary.mjs pass, including the new bare-src line. Deleting the bare entry makes the mobile probe fail on exactly that line in every offender file; restored afterwards. (3) fitSceneBoundsPose's eight parameters match fitSceneBounds' names, order and types exactly, minus `out`; none was optional or defaulted besides `out`. The arithmetic is still fitSceneBounds and no test changed. (4) releaseAcquired lost only `export`; its one call at renderer-lifetime.ts:102 is unchanged. (5) The SkinProvider comment states the current reads with no history wording. Reviewer runs used node_modules symlinked temporarily into the review workspace, since removed (tree clean).",
+          "findings": [
+            {
+              "priority": "P3",
+              "where": "packages/3d-renderer/src/SkinProvider.tsx:5",
+              "message": "T352: the comment says the build-time active skin is `RENDERING.activeSkin` in tuning.ts. The value that actually reaches `defaultSkin` is read by the apps as `resolveActiveSkin(VALUES.rendering.activeSkin)` (apps/mobile UniverseCanvasWidget.tsx:73, universe-panel.tsx:66). RENDERING is the same object, so the statement is true, but a reader looking for the caller is pointed inside the package. Optional: say the host passes resolveActiveSkin(VALUES.rendering.activeSkin)."
+            }
+          ],
+          "commit": "397fa85940a4bfd2d254c91314103440634c6e0b",
+          "baseCommit": "163e3e1e6facd90faecacaea9c3c15a47ca57d3a",
+          "submissionId": "1f7cf039-d2d3-4921-8597-1135f6dc04f8",
+          "createdAt": "2026-12-13T14:25:20.693Z",
+          "finishedAt": "2026-12-13T14:26:25.650Z"
+        }
+      }
+    },
+    {
+      "sequence": 884,
+      "at": "2026-12-13T14:26:30.024Z",
+      "type": "attempt",
+      "group": "gfxlib",
+      "attemptId": "6608a1a2-7426-46be-940d-2baf27e5db7a",
+      "taskId": "T351",
+      "previousStatus": "ready",
+      "status": "reviewing",
+      "changes": {
+        "status": "reviewing",
+        "review": {
+          "id": "d7cdeb13-e424-40d2-a140-a3268c597118",
+          "owner": "rv1",
+          "status": "reviewing",
+          "commit": "f51c71975562a6c72b011a325ae1d9f28b377ace",
+          "baseCommit": "163e3e1e6facd90faecacaea9c3c15a47ca57d3a",
+          "submissionId": "b5399cbe-d2f8-4fcf-aeff-aeef70a3089f",
+          "createdAt": "2026-12-13T14:26:30.021Z"
+        }
+      }
+    },
+    {
+      "sequence": 885,
+      "at": "2026-12-13T14:26:30.126Z",
+      "type": "attempt",
+      "group": "gfxlib",
+      "attemptId": "1f72ea44-859d-4555-9df4-0330d57a0993",
+      "taskId": "T352",
       "previousStatus": "approved",
       "status": "integrating",
       "changes": {

@@ -170,6 +170,7 @@ test('a namespace import used any other way still counts every name of the packa
     typed: 'export type Shape = typeof lib',
     callee: "lib('spied')",
     nonLiteral: 'vi.spyOn(lib, key)',
+    helperWithName: "describeModule(lib, 'read')",
     reexported: 'export { lib }',
   }
   for (const [label, line] of Object.entries(uses)) {

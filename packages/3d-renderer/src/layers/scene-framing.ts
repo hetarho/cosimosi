@@ -95,10 +95,28 @@ export function fitSceneBounds(
 }
 
 /** `fitSceneBounds`' camera position and look-at target as plain `[x, y, z]` tuples, for callers that hold no three vectors. */
-export function fitSceneBoundsPose(...args: Parameters<typeof fitSceneBounds>): {
+export function fitSceneBoundsPose(
+  bounds: SceneBounds,
+  width: number,
+  height: number,
+  fov: number,
+  direction: Point,
+  insets: FrameInsets,
+  minDistance: number,
+  maxDistance: number,
+): {
   readonly position: Point
   readonly target: Point
 } {
-  const { position, target } = fitSceneBounds(...args)
+  const { position, target } = fitSceneBounds(
+    bounds,
+    width,
+    height,
+    fov,
+    direction,
+    insets,
+    minDistance,
+    maxDistance,
+  )
   return { position: [position.x, position.y, position.z], target: [target.x, target.y, target.z] }
 }

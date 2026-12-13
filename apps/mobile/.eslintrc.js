@@ -46,10 +46,12 @@ const rendererRestrictedImport = {
 // deepest file, so a tree that outgrows this constant fails the probe instead of slipping through.
 const MAX_RELATIVE_DEPTH = 12
 const packageSourceRestrictedImport = {
-  group: Array.from(
-    { length: MAX_RELATIVE_DEPTH },
-    (_, depth) => `${'../'.repeat(depth + 1)}packages/*/src/**`,
-  ),
+  // Per depth, `packages/*/src/**` matches files under `src`; the bare `packages/*/src` is the
+  // directory import, which resolves to its index.
+  group: Array.from({ length: MAX_RELATIVE_DEPTH }, (_, depth) => [
+    `${'../'.repeat(depth + 1)}packages/*/src/**`,
+    `${'../'.repeat(depth + 1)}packages/*/src`,
+  ]).flat(),
   message:
     'Import a package through its entry (@cosimosi/<name> or a declared subpath export), never by a relative path into packages/*/src.',
 }
