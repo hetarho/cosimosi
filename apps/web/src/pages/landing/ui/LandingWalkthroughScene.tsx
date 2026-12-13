@@ -5,15 +5,12 @@ import {
   DEFAULT_STAR_SHAPE,
   InstancedNodeLayer,
   PostFX,
-  STAR_INSTANCE_BRIGHTNESS,
-  STAR_INSTANCE_SEED,
-  STAR_INSTANCE_SCALE,
-  STAR_INSTANCE_TINT,
   SkinProvider,
   SkySphere,
   UniverseCanvas,
   createStarShapeBodySource,
   resolveActiveSkin,
+  starInstanceChannels,
   useSkin,
   type CoordinateBufferRef,
   type InstanceChannels,
@@ -97,27 +94,12 @@ function WalkthroughCanvas({
 
   const channels = useMemo<InstanceChannels>(() => {
     const perStar = memories.map((memory) => starChannels(memory, universeTime))
-    return {
+    return starInstanceChannels({
       scales: Float32Array.from(perStar.map((channel) => channel.size * STAR_GROUP_SCALE)),
-      attributes: [
-        {
-          name: STAR_INSTANCE_TINT,
-          array: Float32Array.from(perStar.flatMap((channel) => channel.color)),
-          itemSize: 3,
-        },
-        {
-          name: STAR_INSTANCE_BRIGHTNESS,
-          array: Float32Array.from(perStar.map((channel) => channel.brightness)),
-          itemSize: 1,
-        },
-        {
-          name: STAR_INSTANCE_SEED,
-          array: Float32Array.from(perStar.map((channel) => channel.seed)),
-          itemSize: 1,
-        },
-      ],
-      vertexScaleAttribute: STAR_INSTANCE_SCALE,
-    }
+      tint: Float32Array.from(perStar.flatMap((channel) => channel.color)),
+      brightness: Float32Array.from(perStar.map((channel) => channel.brightness)),
+      seed: Float32Array.from(perStar.map((channel) => channel.seed)),
+    })
   }, [memories, universeTime])
 
   return (

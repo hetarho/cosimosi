@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "snapshotAt": "2026-12-13T14:26:32.499Z",
-  "sourceCommit": "163e3e1e6facd90faecacaea9c3c15a47ca57d3a",
+  "snapshotAt": "2026-12-13T14:28:20.761Z",
+  "sourceCommit": "deaea73d27baaa34256229190adc9e67f6d052aa",
   "group": {
     "id": "gfxlib",
     "branch": "gusta-session-self-improve-gfxlib-624ec393",
@@ -30,10 +30,10 @@
   },
   "summary": {
     "total": 11,
-    "completed": 8,
-    "remaining": 3,
+    "completed": 9,
+    "remaining": 2,
     "running": 0,
-    "review": 1,
+    "review": 0,
     "blocked": 2,
     "unassigned": 0
   },
@@ -53,15 +53,6 @@
         "T342"
       ],
       "status": "blocked"
-    },
-    {
-      "id": "T351",
-      "title": "Give the star body's instance channels one constructor",
-      "dep": [
-        "T348",
-        "T350"
-      ],
-      "status": "reviewing"
     }
   ],
   "attempts": [
@@ -602,7 +593,7 @@
       "contributors": [
         "core1"
       ],
-      "status": "reviewing",
+      "status": "integrated",
       "reason": null,
       "createdAt": "2026-12-13T14:08:22.141Z",
       "startCommit": "448c5db34fa60512dd29a8bf654a2c2c356fee62",
@@ -614,11 +605,15 @@
       "review": {
         "id": "d7cdeb13-e424-40d2-a140-a3268c597118",
         "owner": "rv1",
-        "status": "reviewing",
+        "status": "approved",
+        "verdict": "approved",
+        "summary": "T351: all nine sites are exact. Renderer constructor `starInstanceChannels` (assets/bodies/star-instance-channels.ts) returns {scales, attributes:[aStarTint/3, aStarBrightness/1, aStarSeed/1], vertexScaleAttribute: aStarScale}, passes every array through by identity, has no three import (type-only InstancedNodeLayer import, a look-to-core edge), and its test pins names, order, item sizes and identity. Adapter packer `memoryStarChannels` is the panel loop verbatim. Its test recomputes the expectation with an independent copy of that loop (panelLoop) at scale 2.5, scale 1 and an empty list, comparing element-wise after Float32. Per site: the five design panels use the packer with their original multiplier and universe time (states/backdrop STAR_MAGNIFICATION and SHOWCASE_UNIVERSE_TIME, gist GIST_SHAPE_STAR_MAGNIFICATION, star-forms sizeScale and UNIVERSE_TIME, mobile universe-panel STAR_MAGNIFICATION) and identical useMemo deps ([memories] or [memories, sizeScale]). StarLayer, MoodStarLayer, StarPreview and LandingWalkthroughScene keep their own fills (spotlight lift, Float32Array.from with STAR_GROUP_SCALE, PREVIEW_SCALE) with unchanged deps and only swap the literal. StarLayer still passes statics.scales/tint/seed, so identity holds; StarLayer.test.ts is untouched and passes. Boundaries: landing does not import universe-render; star-body.ts and star-shapes.ts are untouched. No `STAR_INSTANCE_*` appears under apps/ except the mobile Jest double. Entries: STAR_INSTANCE_SCALE left both entries and the mobile mock (no outside importer). TINT, BRIGHTNESS and SEED stay because universe-render's StarLayer.test.ts imports them. index.ts and index.native.ts match, and check-package-entries passes with 153 baselined and the baseline untouched. The only edit to layering.test.ts outside touches is exactly one added allowlist line, 'assets/bodies/star-instance-channels.ts' under the existing `from: 'index.ts'` group, the same kind as its siblings. No assertion, helper or pattern in that file changed. Test doubles: the mobile mock's starInstanceChannels mirrors the real shape with real attribute names. The three vitest doubles use a pass-through `(arrays) => arrays`, which loses nothing: no assertion there read attribute names, and LandingWalkthroughScene.test's `channels.scales` still sees the real scales array. Reviewer ran check-package-entries, renderer layering and star-instance-channels (7 pass) and universe-render memory-star-channels, StarLayer and StarPreview (6 pass) on this commit, with deps linked temporarily and since removed.",
+        "findings": [],
         "commit": "f51c71975562a6c72b011a325ae1d9f28b377ace",
         "baseCommit": "163e3e1e6facd90faecacaea9c3c15a47ca57d3a",
         "submissionId": "b5399cbe-d2f8-4fcf-aeff-aeef70a3089f",
-        "createdAt": "2026-12-13T14:26:30.021Z"
+        "createdAt": "2026-12-13T14:26:30.021Z",
+        "finishedAt": "2026-12-13T14:27:54.833Z"
       },
       "steps": [
         {
@@ -662,6 +657,8 @@
       "submittedBase": "163e3e1e6facd90faecacaea9c3c15a47ca57d3a",
       "submissionId": "1f7cf039-d2d3-4921-8597-1135f6dc04f8",
       "submittedAt": "2026-12-13T14:24:14.289Z",
+      "integratedCommit": "deaea73d27baaa34256229190adc9e67f6d052aa",
+      "integratedAt": "2026-12-13T14:26:53.313Z",
       "risk": null,
       "review": {
         "id": "14a81ff7-8be9-4c6a-be34-e69e183b8e35",
@@ -701,6 +698,13 @@
           "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
           "startedAt": "2026-12-13T14:17:00.695Z",
           "finishedAt": "2026-12-13T14:24:13.867Z"
+        }
+      ],
+      "integrationVerification": [
+        {
+          "command": "pnpm typecheck:3d-renderer",
+          "startedAt": "2026-12-13T14:26:48.294Z",
+          "finishedAt": "2026-12-13T14:26:52.710Z"
         }
       ]
     }
@@ -2510,6 +2514,79 @@
       "group": "gfxlib",
       "attemptId": "1f72ea44-859d-4555-9df4-0330d57a0993",
       "taskId": "T352",
+      "previousStatus": "approved",
+      "status": "integrating",
+      "changes": {
+        "status": "integrating"
+      }
+    },
+    {
+      "sequence": 886,
+      "at": "2026-12-13T14:26:52.909Z",
+      "type": "attempt",
+      "group": "gfxlib",
+      "attemptId": "1f72ea44-859d-4555-9df4-0330d57a0993",
+      "taskId": "T352",
+      "previousStatus": "integrating",
+      "status": "integrating",
+      "changes": {
+        "integrationVerification": [
+          {
+            "command": "pnpm typecheck:3d-renderer",
+            "startedAt": "2026-12-13T14:26:48.294Z",
+            "finishedAt": "2026-12-13T14:26:52.710Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 887,
+      "at": "2026-12-13T14:26:53.313Z",
+      "type": "attempt",
+      "group": "gfxlib",
+      "attemptId": "1f72ea44-859d-4555-9df4-0330d57a0993",
+      "taskId": "T352",
+      "previousStatus": "integrating",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "integratedCommit": "deaea73d27baaa34256229190adc9e67f6d052aa",
+        "integratedAt": "2026-12-13T14:26:53.313Z"
+      }
+    },
+    {
+      "sequence": 888,
+      "at": "2026-12-13T14:27:54.833Z",
+      "type": "attempt",
+      "group": "gfxlib",
+      "attemptId": "6608a1a2-7426-46be-940d-2baf27e5db7a",
+      "taskId": "T351",
+      "previousStatus": "reviewing",
+      "status": "approved",
+      "changes": {
+        "status": "approved",
+        "review": {
+          "id": "d7cdeb13-e424-40d2-a140-a3268c597118",
+          "owner": "rv1",
+          "status": "approved",
+          "verdict": "approved",
+          "summary": "T351: all nine sites are exact. Renderer constructor `starInstanceChannels` (assets/bodies/star-instance-channels.ts) returns {scales, attributes:[aStarTint/3, aStarBrightness/1, aStarSeed/1], vertexScaleAttribute: aStarScale}, passes every array through by identity, has no three import (type-only InstancedNodeLayer import, a look-to-core edge), and its test pins names, order, item sizes and identity. Adapter packer `memoryStarChannels` is the panel loop verbatim. Its test recomputes the expectation with an independent copy of that loop (panelLoop) at scale 2.5, scale 1 and an empty list, comparing element-wise after Float32. Per site: the five design panels use the packer with their original multiplier and universe time (states/backdrop STAR_MAGNIFICATION and SHOWCASE_UNIVERSE_TIME, gist GIST_SHAPE_STAR_MAGNIFICATION, star-forms sizeScale and UNIVERSE_TIME, mobile universe-panel STAR_MAGNIFICATION) and identical useMemo deps ([memories] or [memories, sizeScale]). StarLayer, MoodStarLayer, StarPreview and LandingWalkthroughScene keep their own fills (spotlight lift, Float32Array.from with STAR_GROUP_SCALE, PREVIEW_SCALE) with unchanged deps and only swap the literal. StarLayer still passes statics.scales/tint/seed, so identity holds; StarLayer.test.ts is untouched and passes. Boundaries: landing does not import universe-render; star-body.ts and star-shapes.ts are untouched. No `STAR_INSTANCE_*` appears under apps/ except the mobile Jest double. Entries: STAR_INSTANCE_SCALE left both entries and the mobile mock (no outside importer). TINT, BRIGHTNESS and SEED stay because universe-render's StarLayer.test.ts imports them. index.ts and index.native.ts match, and check-package-entries passes with 153 baselined and the baseline untouched. The only edit to layering.test.ts outside touches is exactly one added allowlist line, 'assets/bodies/star-instance-channels.ts' under the existing `from: 'index.ts'` group, the same kind as its siblings. No assertion, helper or pattern in that file changed. Test doubles: the mobile mock's starInstanceChannels mirrors the real shape with real attribute names. The three vitest doubles use a pass-through `(arrays) => arrays`, which loses nothing: no assertion there read attribute names, and LandingWalkthroughScene.test's `channels.scales` still sees the real scales array. Reviewer ran check-package-entries, renderer layering and star-instance-channels (7 pass) and universe-render memory-star-channels, StarLayer and StarPreview (6 pass) on this commit, with deps linked temporarily and since removed.",
+          "findings": [],
+          "commit": "f51c71975562a6c72b011a325ae1d9f28b377ace",
+          "baseCommit": "163e3e1e6facd90faecacaea9c3c15a47ca57d3a",
+          "submissionId": "b5399cbe-d2f8-4fcf-aeff-aeef70a3089f",
+          "createdAt": "2026-12-13T14:26:30.021Z",
+          "finishedAt": "2026-12-13T14:27:54.833Z"
+        }
+      }
+    },
+    {
+      "sequence": 889,
+      "at": "2026-12-13T14:28:19.108Z",
+      "type": "attempt",
+      "group": "gfxlib",
+      "attemptId": "6608a1a2-7426-46be-940d-2baf27e5db7a",
+      "taskId": "T351",
       "previousStatus": "approved",
       "status": "integrating",
       "changes": {

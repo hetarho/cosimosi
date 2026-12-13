@@ -8,10 +8,6 @@ import {
   GIST_INSTANCE_TINT,
   InstancedNodeLayer,
   PostFX,
-  STAR_INSTANCE_BRIGHTNESS,
-  STAR_INSTANCE_SCALE,
-  STAR_INSTANCE_SEED,
-  STAR_INSTANCE_TINT,
   SkinProvider,
   SkySphere,
   StarField,
@@ -25,7 +21,12 @@ import {
 import type { EpisodicMemory } from '@cosimosi/memory'
 import { REDACTION_TOKEN } from '@cosimosi/memory-logic'
 import { ObscuredText } from '@cosimosi/ui'
-import { AwakenNeuron, LatentStarField, useAwakenReplay } from '@cosimosi/universe-render'
+import {
+  AwakenNeuron,
+  LatentStarField,
+  memoryStarChannels,
+  useAwakenReplay,
+} from '@cosimosi/universe-render'
 import {
   SHOWCASE_ELAPSED_DAYS,
   SHOWCASE_UNIVERSE_TIME,
@@ -35,11 +36,7 @@ import {
   type ForgettingShowcaseScene,
   type GistShowcaseScene,
 } from '@cosimosi/universe/showcase'
-import {
-  UNIVERSE_CAMERA_ENVELOPE,
-  starChannels,
-  universeEmotionSlices,
-} from '@cosimosi/universe/scene'
+import { UNIVERSE_CAMERA_ENVELOPE, universeEmotionSlices } from '@cosimosi/universe/scene'
 import { Button, Switch, useReducedMotion } from '@cosimosi/ui'
 
 import { ShowcaseCanvas } from './ShowcaseCanvas.tsx'
@@ -277,31 +274,10 @@ function EpisodicLayer({
   animate: boolean
 }) {
   const source = useMemo(() => createStarShapeBodySource(SHAPE_KEY, { animate }), [animate])
-  const channels = useMemo<InstanceChannels>(() => {
-    const count = memories.length
-    const scales = new Float32Array(count)
-    const tint = new Float32Array(count * 3)
-    const brightness = new Float32Array(count)
-    const seed = new Float32Array(count)
-    memories.forEach((memory, i) => {
-      const channel = starChannels(memory, SHOWCASE_UNIVERSE_TIME)
-      scales[i] = channel.size * STAR_MAGNIFICATION
-      tint[i * 3] = channel.color[0]
-      tint[i * 3 + 1] = channel.color[1]
-      tint[i * 3 + 2] = channel.color[2]
-      brightness[i] = channel.brightness
-      seed[i] = channel.seed
-    })
-    return {
-      scales,
-      attributes: [
-        { name: STAR_INSTANCE_TINT, array: tint, itemSize: 3 },
-        { name: STAR_INSTANCE_BRIGHTNESS, array: brightness, itemSize: 1 },
-        { name: STAR_INSTANCE_SEED, array: seed, itemSize: 1 },
-      ],
-      vertexScaleAttribute: STAR_INSTANCE_SCALE,
-    }
-  }, [memories])
+  const channels = useMemo<InstanceChannels>(
+    () => memoryStarChannels(memories, SHOWCASE_UNIVERSE_TIME, STAR_MAGNIFICATION),
+    [memories],
+  )
 
   return (
     <InstancedNodeLayer

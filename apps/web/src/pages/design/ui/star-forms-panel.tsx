@@ -6,10 +6,6 @@ import {
   ColorField,
   InstancedNodeLayer,
   PostFX,
-  STAR_INSTANCE_BRIGHTNESS,
-  STAR_INSTANCE_SEED,
-  STAR_INSTANCE_SCALE,
-  STAR_INSTANCE_TINT,
   STAR_SHAPES,
   SkinProvider,
   SkySphere,
@@ -22,12 +18,12 @@ import {
   type InstanceChannels,
   type StarShapeKey,
 } from '@cosimosi/3d-renderer'
+import { memoryStarChannels } from '@cosimosi/universe-render'
 import { MOODS, createEmotion, moodColor } from '@cosimosi/emotion'
 import type { EpisodicMemory } from '@cosimosi/memory'
 import {
   UNIVERSE_CAMERA_ENVELOPE,
   buildContributors,
-  starChannels,
   universeEmotionSlices,
 } from '@cosimosi/universe/scene'
 import { Switch, cx, useReducedMotion } from '@cosimosi/ui'
@@ -287,33 +283,10 @@ function StarShapeLayer({
   animate: boolean
 }) {
   const source = useMemo(() => createStarShapeBodySource(shape, { animate }), [shape, animate])
-  const channels = useMemo<InstanceChannels>(() => {
-    const count = memories.length
-    const scales = new Float32Array(count)
-    const tint = new Float32Array(count * 3)
-    const brightness = new Float32Array(count)
-    const seed = new Float32Array(count)
-    memories.forEach((memory, i) => {
-      const channel = starChannels(memory, UNIVERSE_TIME)
-      scales[i] = channel.size * sizeScale
-      tint[i * 3] = channel.color[0]
-      tint[i * 3 + 1] = channel.color[1]
-      tint[i * 3 + 2] = channel.color[2]
-      brightness[i] = channel.brightness
-      seed[i] = channel.seed
-    })
-    return {
-      scales,
-      attributes: [
-        { name: STAR_INSTANCE_TINT, array: tint, itemSize: 3 },
-        { name: STAR_INSTANCE_BRIGHTNESS, array: brightness, itemSize: 1 },
-        { name: STAR_INSTANCE_SEED, array: seed, itemSize: 1 },
-      ],
-      // The layer mirrors this scale into the shader and masks it when a coordinate slot is absent,
-      // so body-space displacement cannot re-inflate an instance hidden by a zero-scale matrix.
-      vertexScaleAttribute: STAR_INSTANCE_SCALE,
-    }
-  }, [memories, sizeScale])
+  const channels = useMemo<InstanceChannels>(
+    () => memoryStarChannels(memories, UNIVERSE_TIME, sizeScale),
+    [memories, sizeScale],
+  )
 
   return (
     <InstancedNodeLayer

@@ -102,7 +102,6 @@
 | T222 | LLM calls go through one OpenRouter adapter behind an evidence gate | AI ADMIN | T306 T307 | blocked@261103 |
 | T346 | Restore the glow star cores lost to the occlusion fix | ARCH | T344 | blocked@261213 |
 | T347 | Multisample the web scene pass where it is measured to fit | ARCH | T342 | blocked@261213 |
-| T351 | Give the star body's instance channels one constructor | ARCH | T348 T350 | todo |
 
 ## work
 | id | workers | total | done | remaining | running | review | blocked | updated | history |
@@ -111,7 +110,7 @@
 | skyart | 2 | 29 | 29 | 0 | 0 | 0 | 0 | 2026-12-02T12:34:26.509Z | [history](work/skyart.json) |
 | aboutux | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 2026-12-02T14:45:41.856Z | [history](work/aboutux.json) |
 | deepgl | 2 | 32 | 32 | 0 | 0 | 0 | 0 | 2026-12-12T13:23:55.606Z | [history](work/deepgl.json) |
-| gfxlib | 2 | 11 | 8 | 3 | 0 | 1 | 2 | 2026-12-13T14:26:32.499Z | [history](work/gfxlib.json) |
+| gfxlib | 2 | 11 | 9 | 2 | 0 | 0 | 2 | 2026-12-13T14:28:20.761Z | [history](work/gfxlib.json) |
 
 ## next
 - inspect work board for remaining tasks

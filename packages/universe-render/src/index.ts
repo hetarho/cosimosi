@@ -14,6 +14,7 @@ export { useAwakenReplay } from './use-awaken-replay.ts'
 export { GistStarLayer, type GistRiseEvent, type GistStarLayerProps } from './GistStarLayer.tsx'
 export { MoodStarLayer, type MoodStarLayerProps } from './MoodStarLayer.tsx'
 export { StarPreview, StarPreviewActivity, type StarPreviewProps } from './StarPreview.tsx'
+export { memoryStarChannels } from './memory-star-channels.ts'
 export { SpotlightDim } from './SpotlightDim.tsx'
 export {
   UNIVERSE_BACKDROP,

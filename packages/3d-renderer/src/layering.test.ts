@@ -145,6 +145,7 @@ const CORE_TO_LOOK: ReadonlyArray<{ from: string; to: readonly string[] }> = [
       'assets/bodies/gist-shapes.ts',
       'assets/bodies/gist-star-body.ts',
       'assets/bodies/star-body.ts',
+      'assets/bodies/star-instance-channels.ts',
       'assets/bodies/star-shapes.ts',
       'assets/sky/emotion-gradient.ts',
       'assets/sky/sky-effects.ts',

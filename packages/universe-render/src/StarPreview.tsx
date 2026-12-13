@@ -5,15 +5,12 @@ import {
   DEFAULT_STAR_SHAPE,
   InstancedNodeLayer,
   PostFX,
-  STAR_INSTANCE_BRIGHTNESS,
-  STAR_INSTANCE_SCALE,
-  STAR_INSTANCE_SEED,
-  STAR_INSTANCE_TINT,
   SkinProvider,
   SpinGroup,
   UniverseCanvas,
   createStarShapeBodySource,
   resolveActiveSkin,
+  starInstanceChannels,
   useSkin,
   type CoordinateBufferRef,
   type InstanceChannels,
@@ -101,19 +98,12 @@ function PreviewScene({
   )
   const channels = useMemo<InstanceChannels>(() => {
     const channel = starChannels(memory, universeTime)
-    return {
+    return starInstanceChannels({
       scales: new Float32Array([PREVIEW_SCALE]),
-      attributes: [
-        { name: STAR_INSTANCE_TINT, array: new Float32Array(channel.color), itemSize: 3 },
-        {
-          name: STAR_INSTANCE_BRIGHTNESS,
-          array: new Float32Array([channel.brightness]),
-          itemSize: 1,
-        },
-        { name: STAR_INSTANCE_SEED, array: new Float32Array([channel.seed]), itemSize: 1 },
-      ],
-      vertexScaleAttribute: STAR_INSTANCE_SCALE,
-    }
+      tint: new Float32Array(channel.color),
+      brightness: new Float32Array([channel.brightness]),
+      seed: new Float32Array([channel.seed]),
+    })
   }, [memory, universeTime])
 
   return (
