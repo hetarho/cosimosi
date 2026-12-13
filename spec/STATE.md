@@ -105,7 +105,7 @@
 | T344 | Point renderer contracts the way VIS-20 states and pin it with a test | ARCH | T342 | todo |
 | T345 | Give the web device lifetime one module | ARCH | T342 | todo |
 | T346 | Restore the glow star cores lost to the occlusion fix | ARCH | T344 | todo |
-| T347 | Multisample the web scene pass where it is measured to fit | ARCH | T342 | todo |
+| T347 | Multisample the web scene pass where it is measured to fit | ARCH | T342 | blocked@261213 |
 | T348 | Trim the renderer entry to what is imported outside | ARCH | T344 | todo |
 | T349 | Guard the renderer seam in packages and apps | ARCH | T348 | todo |
 | T350 | Let the dead-export ratchet see through namespace imports | ARCH | T348 | todo |
