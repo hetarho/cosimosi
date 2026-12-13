@@ -158,8 +158,10 @@
 | T343 | work | gusta-session-self-improve-gfxlib-624ec393 | fdd71c64d2b4 | 2026-12-13T13:02Z |
 | T345 | work | gusta-session-self-improve-gfxlib-624ec393 | 9eafd33b0d87 | 2026-12-13T13:11Z |
 | T344 | work | gusta-session-self-improve-gfxlib-624ec393 | d972f9317103 | 2026-12-13T13:13Z |
+| T348 | work | gusta-session-self-improve-gfxlib-624ec393 | 1ffd51dad556 | 2026-12-13T13:40Z |
 
 ## log
+- 261213 T348 integrated
 - 261213 T344 integrated
 - 261213 T345 integrated
 - 261213 T343 integrated
@@ -179,4 +181,3 @@
 - 261212 T338 integrated
 - 261212 T339 integrated
 - 261212 At ba154a51, 28 unique approved integrations verified against review and submission hashes. T338 isolates same-array uploads in lower count profiles, T339 isolated grey particle 898. Full comparison pending both.
-- 261212 T338 starlight 15521ecc, T339 cosmic f0563377, independent reviewer throughput. Expanded local viewer to six matched demo comparisons including fallback WebGL2.
