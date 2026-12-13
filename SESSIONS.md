@@ -154,19 +154,6 @@
 - 261213 decided T351 T352 review/gfxlib-261213: whether to run a second wave after the first six gfxlib tasks were integrated → adopt F19 (one constructor for the star body's instance channels plus one memory packer in the adapter) and F20 (the five non-blocking notes the independent reviews left) as T351 and T352 at 51c40555, then stop the run (alt: stop after the first wave | also take the shared layer stack and props-driven layers) — F19 is the last place an app must know renderer buffer names and is a pure data move held by an element-for-element comparison; F9, the rest of F10, F5 and F6 each need a device capture or a new adapter contract and are left for the owner
 - 261213 parked T346 VIS-25 VIS-32 review/gfxlib-261213: T346 star core glow: the 4fe23a38 restoration target cannot be met without letting gas back onto solid faces (per-core lifts ×1.8–2.9 do not follow brightness; compact green hue 177.6° was the gas wash). Needs the owner to restate how bright a solid star core should be. Recommended: raise the emissive term only (gain about 1.9, no view-facing term, applied to every solid shape), accept warm cores 13–26% above and green about 21% below the old stills, drop the hue-match check, keep the VIS-32 floor test and the T322 occlusion probe as gates. Crops: /tmp/gfxlib-T346/crops/gpu-{desktop,compact}-near.png; candidate B at 79c65946 on task/gfxlib/T346-8c3c41e7.
 
-## unlanded
-| id | tag | branch | commit | at |
-|---|---|---|---|---|
-| T342 | work | gusta-session-self-improve-gfxlib-624ec393 | c86f0b4cb573 | 2026-12-13T12:59Z |
-| T343 | work | gusta-session-self-improve-gfxlib-624ec393 | fdd71c64d2b4 | 2026-12-13T13:02Z |
-| T345 | work | gusta-session-self-improve-gfxlib-624ec393 | 9eafd33b0d87 | 2026-12-13T13:11Z |
-| T344 | work | gusta-session-self-improve-gfxlib-624ec393 | d972f9317103 | 2026-12-13T13:13Z |
-| T348 | work | gusta-session-self-improve-gfxlib-624ec393 | 1ffd51dad556 | 2026-12-13T13:40Z |
-| T349 | work | gusta-session-self-improve-gfxlib-624ec393 | 51c40555dc8a | 2026-12-13T14:03Z |
-| T350 | work | gusta-session-self-improve-gfxlib-624ec393 | 867201c048d9 | 2026-12-13T14:07Z |
-| T352 | work | gusta-session-self-improve-gfxlib-624ec393 | deaea73d27ba | 2026-12-13T14:26Z |
-| T351 | work | gusta-session-self-improve-gfxlib-624ec393 | 431d624f321d | 2026-12-13T14:28Z |
-
 ## log
 - 261213 T351 integrated
 - 261213 T352 integrated
