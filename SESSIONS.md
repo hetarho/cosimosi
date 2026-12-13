@@ -151,7 +151,13 @@
 - 261212 parked review/deepgl-session-261212: WebGL2의 유효 정점 배열 캐시는 40회 밀도 왕복 때 9개에서 89개로 늘고 장면을 떠나면 해제된다. T341에서 프로그램 재연결은 없앴고 Three 내부 캐시 자체는 변경하지 않았다.
 - 261213 decided review/gfxlib-261213 T342 T343 T344 T345 T346 T347 T348 T349: which renderer-library and visual findings to implement under the 261213 self-improve delegation → adopt F1–F4, F7, F8 (behavior-preserving structure and guards), F13 (restore star core glow to the pre-T322 level) and F14 (web scene-pass multisampling, gated on measurement) as T342–T349 at base 3ff63c97 (alt: structure only | add the props-driven layers and shared layer stack now) — each adopted finding had its raw pointers re-checked, the structure moves keep every outside-imported name, and the two visual fixes enforce VIS-25 and VIS-23 as written; F5, F6, F9–F12 and F15 are held and F16, F17 rejected with reasons in the review
 
+## unlanded
+| id | tag | branch | commit | at |
+|---|---|---|---|---|
+| T342 | work | gusta-session-self-improve-gfxlib-624ec393 | c86f0b4cb573 | 2026-12-13T12:59Z |
+
 ## log
+- 261213 T342 integrated
 - 261212 T310–T341 독립 검토 32건 완료. 우주 깊이·빛·WebGL2 비용·조작 결함 개선. main 3ff63c97 v0.2.3 반영, pnpm check와 GitHub CI 48979983857 통과. 최종 WebGL2 38,265·WebGPU 20,083프레임 누락·중복 0. spec/reports/261212-deepgl.md 및 로컬 마감 보고서.
 - 261212 32 of 32 integrated at 58eb6d7c. T341 79dab560 reviewed by codex-rvw1 80b01b5b. Verify cumulative stills and camera sequence hashes after the lifecycle-only correction. Timings remain scoped to c2d0bea8 and separate density controls.
 - 261212 T341 integrated
@@ -171,4 +177,3 @@
 - 261212 gusta-create-task review/deepgl-dust-261212 start. F3 matched composition reveals fixed grey hexagons. Verify additive dust isolation and local facing term before polishing.
 - 261212 gusta-create-task review/deepgl-session-261212 F2 start. 20 stale 166400-byte field matrices during repeated public demo tone changes confirmed in raw browser data.
 - 261212 28 reviewed units at fab87daf. F1 starlight minimal CDP, F2 throughput switched assets, F3 cosmic cumulative stills with timing deferred until idle.
-- 261212 T337 approved fda8d988 and integrated fab87daf. Scope reinspection, F1/F2 held for explicit package API decision. New comparison and same-canvas scouts at fab87daf.
