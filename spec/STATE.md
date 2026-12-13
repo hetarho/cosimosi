@@ -101,7 +101,7 @@
 | ---- | ---------------------------------------------------- | -------- | ------------------- | --------------------- |
 | T222 | LLM calls go through one OpenRouter adapter behind an evidence gate | AI ADMIN | T306 T307 | blocked@261103 |
 | T346 | Restore the glow star cores lost to the occlusion fix | ARCH | T344 | todo |
-| T347 | Multisample the web scene pass where it is measured to fit | ARCH | T342 | todo |
+| T347 | Multisample the web scene pass where it is measured to fit | ARCH | T342 | blocked@261213 |
 | T349 | Guard the renderer seam in packages and apps | ARCH | T348 | todo |
 | T350 | Let the dead-export ratchet see through namespace imports | ARCH | T348 | todo |
 
