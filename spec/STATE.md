@@ -71,6 +71,7 @@
 | deepgl-depth-261212 | converted@261212 |
 | deepgl-motion-261212 | converted@261212 |
 | deepgl-261212 | converted@261212 |
+| gfxlib-261213 | converted@261213 |
 | about-design-261202 | converted@261202 |
 | graphics-modules-261202 | converted@261202 |
 | universe-art-261202 | converted@261202 |
@@ -99,6 +100,14 @@
 | id | title | ssot | dep | st |
 | ---- | ---------------------------------------------------- | -------- | ------------------- | --------------------- |
 | T222 | LLM calls go through one OpenRouter adapter behind an evidence gate | AI ADMIN | T306 T307 | blocked@261103 |
+| T342 | Read renderer tuning through one module | ARCH | - | todo |
+| T343 | Move the awakening replay hook into the adapter | ARCH | - | todo |
+| T344 | Point renderer contracts the way VIS-20 states and pin it with a test | ARCH | T342 | todo |
+| T345 | Give the web device lifetime one module | ARCH | T342 | todo |
+| T346 | Restore the glow star cores lost to the occlusion fix | ARCH | T344 | todo |
+| T347 | Multisample the web scene pass where it is measured to fit | ARCH | T342 | todo |
+| T348 | Trim the renderer entry to what is imported outside | ARCH | T344 | todo |
+| T349 | Guard the renderer seam in packages and apps | ARCH | T348 | todo |
 
 ## work
 | id | workers | total | done | remaining | running | review | blocked | updated | history |
@@ -109,4 +118,4 @@
 | deepgl | 2 | 32 | 32 | 0 | 0 | 0 | 0 | 2026-12-12T13:23:55.606Z | [history](work/deepgl.json) |
 
 ## next
-- inspect work board for remaining tasks
+- gusta-implement-task T342
