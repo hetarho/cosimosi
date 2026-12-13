@@ -101,7 +101,6 @@
 | ---- | ---------------------------------------------------- | -------- | ------------------- | --------------------- |
 | T222 | LLM calls go through one OpenRouter adapter behind an evidence gate | AI ADMIN | T306 T307 | blocked@261103 |
 | T344 | Point renderer contracts the way VIS-20 states and pin it with a test | ARCH | T342 | todo |
-| T345 | Give the web device lifetime one module | ARCH | T342 | todo |
 | T346 | Restore the glow star cores lost to the occlusion fix | ARCH | T344 | todo |
 | T347 | Multisample the web scene pass where it is measured to fit | ARCH | T342 | todo |
 | T348 | Trim the renderer entry to what is imported outside | ARCH | T344 | todo |
@@ -114,7 +113,7 @@
 | skyart | 2 | 29 | 29 | 0 | 0 | 0 | 0 | 2026-12-02T12:34:26.509Z | [history](work/skyart.json) |
 | aboutux | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 2026-12-02T14:45:41.856Z | [history](work/aboutux.json) |
 | deepgl | 2 | 32 | 32 | 0 | 0 | 0 | 0 | 2026-12-12T13:23:55.606Z | [history](work/deepgl.json) |
-| gfxlib | 2 | 8 | 2 | 6 | 2 | 0 | 0 | 2026-12-13T13:02:23.600Z | [history](work/gfxlib.json) |
+| gfxlib | 2 | 8 | 3 | 5 | 1 | 1 | 0 | 2026-12-13T13:11:14.088Z | [history](work/gfxlib.json) |
 
 ## next
 - inspect work board for remaining tasks

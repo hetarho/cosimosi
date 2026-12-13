@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "snapshotAt": "2026-12-13T13:02:23.600Z",
-  "sourceCommit": "c86f0b4cb5737e772cc29a342300f86a13288b41",
+  "snapshotAt": "2026-12-13T13:11:14.088Z",
+  "sourceCommit": "fdd71c64d2b483217e976b7ed5dfc6171796c0b1",
   "group": {
     "id": "gfxlib",
     "branch": "gusta-session-self-improve-gfxlib-624ec393",
@@ -27,12 +27,12 @@
   },
   "summary": {
     "total": 8,
-    "completed": 2,
-    "remaining": 6,
-    "running": 2,
-    "review": 0,
+    "completed": 3,
+    "remaining": 5,
+    "running": 1,
+    "review": 1,
     "blocked": 0,
-    "unassigned": 4
+    "unassigned": 3
   },
   "tasks": [
     {
@@ -41,15 +41,7 @@
       "dep": [
         "T342"
       ],
-      "status": "doing"
-    },
-    {
-      "id": "T345",
-      "title": "Give the web device lifetime one module",
-      "dep": [
-        "T342"
-      ],
-      "status": "doing"
+      "status": "ready"
     },
     {
       "id": "T346",
@@ -65,7 +57,7 @@
       "dep": [
         "T342"
       ],
-      "status": "todo"
+      "status": "doing"
     },
     {
       "id": "T348",
@@ -176,6 +168,8 @@
       "submittedBase": "e2abe138052139eb1c386c287711fb77c0d0777f",
       "submissionId": "6368496d-2e76-406d-ad7b-7f9239717c00",
       "submittedAt": "2026-12-13T12:57:32.256Z",
+      "integratedCommit": "fdd71c64d2b483217e976b7ed5dfc6171796c0b1",
+      "integratedAt": "2026-12-13T13:02:48.042Z",
       "risk": null,
       "review": {
         "id": "11631ba8-a10f-415f-bdac-280ba17ca122",
@@ -216,6 +210,13 @@
           "startedAt": "2026-12-13T12:52:02.431Z",
           "finishedAt": "2026-12-13T12:57:31.924Z"
         }
+      ],
+      "integrationVerification": [
+        {
+          "command": "pnpm typecheck:3d-renderer",
+          "startedAt": "2026-12-13T13:02:41.727Z",
+          "finishedAt": "2026-12-13T13:02:47.108Z"
+        }
       ]
     },
     {
@@ -230,9 +231,36 @@
       "contributors": [
         "core1"
       ],
-      "status": "doing",
+      "status": "ready",
+      "reason": null,
       "createdAt": "2026-12-13T13:00:05.320Z",
-      "startCommit": "c86f0b4cb5737e772cc29a342300f86a13288b41"
+      "startCommit": "c86f0b4cb5737e772cc29a342300f86a13288b41",
+      "verifiedCommit": "2c16ff6d0328be8b7d5c95a054e0852ae2316ef0",
+      "submittedBase": "fdd71c64d2b483217e976b7ed5dfc6171796c0b1",
+      "submissionId": "14b52136-11f8-46ea-b766-cc28b5af7cac",
+      "submittedAt": "2026-12-13T13:11:03.673Z",
+      "risk": null,
+      "steps": [
+        {
+          "taskId": "T344",
+          "commit": "2c16ff6d0328be8b7d5c95a054e0852ae2316ef0",
+          "at": "2026-12-13T13:11:03.650Z",
+          "verification": [
+            {
+              "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+              "startedAt": "2026-12-13T13:09:00.166Z",
+              "finishedAt": "2026-12-13T13:11:03.429Z"
+            }
+          ]
+        }
+      ],
+      "verification": [
+        {
+          "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+          "startedAt": "2026-12-13T13:09:00.166Z",
+          "finishedAt": "2026-12-13T13:11:03.429Z"
+        }
+      ]
     },
     {
       "id": "05ce76a3-b858-49f3-a875-bfb8337fcce7",
@@ -246,9 +274,71 @@
       "contributors": [
         "seam1"
       ],
-      "status": "doing",
+      "status": "integrated",
+      "reason": null,
       "createdAt": "2026-12-13T13:00:48.673Z",
-      "startCommit": "c86f0b4cb5737e772cc29a342300f86a13288b41"
+      "startCommit": "c86f0b4cb5737e772cc29a342300f86a13288b41",
+      "verifiedCommit": "4614a07a0ab71e143d1286b1d984fde29b43477e",
+      "submittedBase": "fdd71c64d2b483217e976b7ed5dfc6171796c0b1",
+      "submissionId": "577dcac2-e0a9-4072-86e4-011fc150ae7c",
+      "submittedAt": "2026-12-13T13:09:38.343Z",
+      "risk": null,
+      "review": {
+        "id": "ca6fe7c7-a007-4264-bb92-94eb85ce21a5",
+        "owner": "rv1",
+        "status": "approved",
+        "verdict": "approved",
+        "summary": "T345: the blocks moved into canvas/renderer-lifetime.ts (LossListener, AcquiringBackend, LossListenerHost, releaseAcquired, CanvasOutput, disposeInitializedRenderer) are textually identical to the removed host lines; diff is empty apart from the added `export`. createRendererLifetime matches the removed inline code statement by statement. It reads the original renderer.onDeviceLost and installs the wrapper, reads firstBackend = renderer.backend, then calls createAsyncResourceLifetime with the same callback. The host still calls it after rendererRef.current = renderer and before the Promise.resolve().then(renderer.init) chain, so both values are still captured before init. Three's handler still runs first via onDeviceLost.call(renderer, info); the host's onLost closure follows, with the same mounted.current && rendererRef.current === renderer guard and setRendererError. Restoring the original handler and the initialized/failed branch (T337 output release with plain-dispose fallback, T298 releaseAcquired with no dispose()) are unchanged. Host effects, the deferred dispose and the init chain are untouched; the only other host change is the import swap. A non-test grep for _frameBufferTargets|_onContextLost hits only renderer-lifetime.ts, and its header names three 0.185.1 and the Map/shape guard. UniverseCanvas.native.tsx, resource-lifetime.ts, both entries and package.json are untouched; no new package export. UniverseCanvas/park-frame/resource-lifetime tests are not edited. The new test covers a real gap: the host tests always attach a Map, and this test checks that an absent cache or null canvas target still reaches plain dispose(). Base fdd71c64 differs from the task parent c86f0b4c only by T343, which touches no 3d-renderer file.",
+        "findings": [
+          {
+            "priority": "P3",
+            "where": "packages/3d-renderer/src/canvas/renderer-lifetime.ts:39",
+            "message": "T345: releaseAcquired is now exported but nothing outside the module (not even a test) imports it. Optional: drop the export, or add a direct test of the failed-init release if one is wanted."
+          }
+        ],
+        "commit": "4614a07a0ab71e143d1286b1d984fde29b43477e",
+        "baseCommit": "fdd71c64d2b483217e976b7ed5dfc6171796c0b1",
+        "submissionId": "577dcac2-e0a9-4072-86e4-011fc150ae7c",
+        "createdAt": "2026-12-13T13:10:12.447Z",
+        "finishedAt": "2026-12-13T13:10:51.446Z"
+      },
+      "steps": [
+        {
+          "taskId": "T345",
+          "commit": "4614a07a0ab71e143d1286b1d984fde29b43477e",
+          "at": "2026-12-13T13:09:38.319Z",
+          "verification": [
+            {
+              "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+              "startedAt": "2026-12-13T13:07:00.922Z",
+              "finishedAt": "2026-12-13T13:09:38.076Z"
+            }
+          ]
+        }
+      ],
+      "verification": [
+        {
+          "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+          "startedAt": "2026-12-13T13:07:00.922Z",
+          "finishedAt": "2026-12-13T13:09:38.076Z"
+        }
+      ]
+    },
+    {
+      "id": "e248332b-808f-42fa-ad28-05259e65cee5",
+      "group": "gfxlib",
+      "taskId": "T347",
+      "tasks": [
+        "T347"
+      ],
+      "lane": null,
+      "owner": "seam1",
+      "contributors": [
+        "seam1"
+      ],
+      "status": "doing",
+      "createdAt": "2026-12-13T13:10:07.725Z",
+      "startCommit": "fdd71c64d2b483217e976b7ed5dfc6171796c0b1"
     }
   ],
   "history": [
@@ -718,6 +808,252 @@
       "group": "gfxlib",
       "attemptId": "d76b683c-2042-4160-bcaa-eb9ae7e4fc71",
       "taskId": "T343",
+      "previousStatus": "approved",
+      "status": "integrating",
+      "changes": {
+        "status": "integrating"
+      }
+    },
+    {
+      "sequence": 823,
+      "at": "2026-12-13T13:02:47.442Z",
+      "type": "attempt",
+      "group": "gfxlib",
+      "attemptId": "d76b683c-2042-4160-bcaa-eb9ae7e4fc71",
+      "taskId": "T343",
+      "previousStatus": "integrating",
+      "status": "integrating",
+      "changes": {
+        "integrationVerification": [
+          {
+            "command": "pnpm typecheck:3d-renderer",
+            "startedAt": "2026-12-13T13:02:41.727Z",
+            "finishedAt": "2026-12-13T13:02:47.108Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 824,
+      "at": "2026-12-13T13:02:48.042Z",
+      "type": "attempt",
+      "group": "gfxlib",
+      "attemptId": "d76b683c-2042-4160-bcaa-eb9ae7e4fc71",
+      "taskId": "T343",
+      "previousStatus": "integrating",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "integratedCommit": "fdd71c64d2b483217e976b7ed5dfc6171796c0b1",
+        "integratedAt": "2026-12-13T13:02:48.042Z"
+      }
+    },
+    {
+      "sequence": 825,
+      "at": "2026-12-13T13:07:00.619Z",
+      "type": "attempt",
+      "group": "gfxlib",
+      "attemptId": "05ce76a3-b858-49f3-a875-bfb8337fcce7",
+      "taskId": "T345",
+      "previousStatus": "doing",
+      "status": "verifying",
+      "changes": {
+        "status": "verifying"
+      }
+    },
+    {
+      "sequence": 826,
+      "at": "2026-12-13T13:08:59.467Z",
+      "type": "attempt",
+      "group": "gfxlib",
+      "attemptId": "8743f543-f610-4e7f-a3e5-c6791b4e34dc",
+      "taskId": "T344",
+      "previousStatus": "doing",
+      "status": "verifying",
+      "changes": {
+        "status": "verifying"
+      }
+    },
+    {
+      "sequence": 827,
+      "at": "2026-12-13T13:09:38.343Z",
+      "type": "attempt",
+      "group": "gfxlib",
+      "attemptId": "05ce76a3-b858-49f3-a875-bfb8337fcce7",
+      "taskId": "T345",
+      "previousStatus": "verifying",
+      "status": "ready",
+      "changes": {
+        "status": "ready",
+        "reason": null,
+        "verifiedCommit": "4614a07a0ab71e143d1286b1d984fde29b43477e",
+        "submittedBase": "fdd71c64d2b483217e976b7ed5dfc6171796c0b1",
+        "submissionId": "577dcac2-e0a9-4072-86e4-011fc150ae7c",
+        "submittedAt": "2026-12-13T13:09:38.343Z",
+        "risk": null,
+        "steps": [
+          {
+            "taskId": "T345",
+            "commit": "4614a07a0ab71e143d1286b1d984fde29b43477e",
+            "at": "2026-12-13T13:09:38.319Z",
+            "verification": [
+              {
+                "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+                "startedAt": "2026-12-13T13:07:00.922Z",
+                "finishedAt": "2026-12-13T13:09:38.076Z"
+              }
+            ]
+          }
+        ],
+        "verification": [
+          {
+            "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+            "startedAt": "2026-12-13T13:07:00.922Z",
+            "finishedAt": "2026-12-13T13:09:38.076Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 828,
+      "at": "2026-12-13T13:10:07.725Z",
+      "type": "attempt",
+      "group": "gfxlib",
+      "attemptId": "e248332b-808f-42fa-ad28-05259e65cee5",
+      "taskId": "T347",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "e248332b-808f-42fa-ad28-05259e65cee5",
+        "group": "gfxlib",
+        "taskId": "T347",
+        "tasks": [
+          "T347"
+        ],
+        "lane": null,
+        "owner": "seam1",
+        "contributors": [
+          "seam1"
+        ],
+        "status": "preparing",
+        "createdAt": "2026-12-13T13:10:07.725Z",
+        "startCommit": "fdd71c64d2b483217e976b7ed5dfc6171796c0b1"
+      }
+    },
+    {
+      "sequence": 829,
+      "at": "2026-12-13T13:10:12.448Z",
+      "type": "attempt",
+      "group": "gfxlib",
+      "attemptId": "05ce76a3-b858-49f3-a875-bfb8337fcce7",
+      "taskId": "T345",
+      "previousStatus": "ready",
+      "status": "reviewing",
+      "changes": {
+        "status": "reviewing",
+        "review": {
+          "id": "ca6fe7c7-a007-4264-bb92-94eb85ce21a5",
+          "owner": "rv1",
+          "status": "reviewing",
+          "commit": "4614a07a0ab71e143d1286b1d984fde29b43477e",
+          "baseCommit": "fdd71c64d2b483217e976b7ed5dfc6171796c0b1",
+          "submissionId": "577dcac2-e0a9-4072-86e4-011fc150ae7c",
+          "createdAt": "2026-12-13T13:10:12.447Z"
+        }
+      }
+    },
+    {
+      "sequence": 830,
+      "at": "2026-12-13T13:10:20.929Z",
+      "type": "attempt",
+      "group": "gfxlib",
+      "attemptId": "e248332b-808f-42fa-ad28-05259e65cee5",
+      "taskId": "T347",
+      "previousStatus": "preparing",
+      "status": "doing",
+      "changes": {
+        "status": "doing"
+      }
+    },
+    {
+      "sequence": 831,
+      "at": "2026-12-13T13:10:51.446Z",
+      "type": "attempt",
+      "group": "gfxlib",
+      "attemptId": "05ce76a3-b858-49f3-a875-bfb8337fcce7",
+      "taskId": "T345",
+      "previousStatus": "reviewing",
+      "status": "approved",
+      "changes": {
+        "status": "approved",
+        "review": {
+          "id": "ca6fe7c7-a007-4264-bb92-94eb85ce21a5",
+          "owner": "rv1",
+          "status": "approved",
+          "verdict": "approved",
+          "summary": "T345: the blocks moved into canvas/renderer-lifetime.ts (LossListener, AcquiringBackend, LossListenerHost, releaseAcquired, CanvasOutput, disposeInitializedRenderer) are textually identical to the removed host lines; diff is empty apart from the added `export`. createRendererLifetime matches the removed inline code statement by statement. It reads the original renderer.onDeviceLost and installs the wrapper, reads firstBackend = renderer.backend, then calls createAsyncResourceLifetime with the same callback. The host still calls it after rendererRef.current = renderer and before the Promise.resolve().then(renderer.init) chain, so both values are still captured before init. Three's handler still runs first via onDeviceLost.call(renderer, info); the host's onLost closure follows, with the same mounted.current && rendererRef.current === renderer guard and setRendererError. Restoring the original handler and the initialized/failed branch (T337 output release with plain-dispose fallback, T298 releaseAcquired with no dispose()) are unchanged. Host effects, the deferred dispose and the init chain are untouched; the only other host change is the import swap. A non-test grep for _frameBufferTargets|_onContextLost hits only renderer-lifetime.ts, and its header names three 0.185.1 and the Map/shape guard. UniverseCanvas.native.tsx, resource-lifetime.ts, both entries and package.json are untouched; no new package export. UniverseCanvas/park-frame/resource-lifetime tests are not edited. The new test covers a real gap: the host tests always attach a Map, and this test checks that an absent cache or null canvas target still reaches plain dispose(). Base fdd71c64 differs from the task parent c86f0b4c only by T343, which touches no 3d-renderer file.",
+          "findings": [
+            {
+              "priority": "P3",
+              "where": "packages/3d-renderer/src/canvas/renderer-lifetime.ts:39",
+              "message": "T345: releaseAcquired is now exported but nothing outside the module (not even a test) imports it. Optional: drop the export, or add a direct test of the failed-init release if one is wanted."
+            }
+          ],
+          "commit": "4614a07a0ab71e143d1286b1d984fde29b43477e",
+          "baseCommit": "fdd71c64d2b483217e976b7ed5dfc6171796c0b1",
+          "submissionId": "577dcac2-e0a9-4072-86e4-011fc150ae7c",
+          "createdAt": "2026-12-13T13:10:12.447Z",
+          "finishedAt": "2026-12-13T13:10:51.446Z"
+        }
+      }
+    },
+    {
+      "sequence": 832,
+      "at": "2026-12-13T13:11:03.673Z",
+      "type": "attempt",
+      "group": "gfxlib",
+      "attemptId": "8743f543-f610-4e7f-a3e5-c6791b4e34dc",
+      "taskId": "T344",
+      "previousStatus": "verifying",
+      "status": "ready",
+      "changes": {
+        "status": "ready",
+        "reason": null,
+        "verifiedCommit": "2c16ff6d0328be8b7d5c95a054e0852ae2316ef0",
+        "submittedBase": "fdd71c64d2b483217e976b7ed5dfc6171796c0b1",
+        "submissionId": "14b52136-11f8-46ea-b766-cc28b5af7cac",
+        "submittedAt": "2026-12-13T13:11:03.673Z",
+        "risk": null,
+        "steps": [
+          {
+            "taskId": "T344",
+            "commit": "2c16ff6d0328be8b7d5c95a054e0852ae2316ef0",
+            "at": "2026-12-13T13:11:03.650Z",
+            "verification": [
+              {
+                "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+                "startedAt": "2026-12-13T13:09:00.166Z",
+                "finishedAt": "2026-12-13T13:11:03.429Z"
+              }
+            ]
+          }
+        ],
+        "verification": [
+          {
+            "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+            "startedAt": "2026-12-13T13:09:00.166Z",
+            "finishedAt": "2026-12-13T13:11:03.429Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 833,
+      "at": "2026-12-13T13:11:12.920Z",
+      "type": "attempt",
+      "group": "gfxlib",
+      "attemptId": "05ce76a3-b858-49f3-a875-bfb8337fcce7",
+      "taskId": "T345",
       "previousStatus": "approved",
       "status": "integrating",
       "changes": {
