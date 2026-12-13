@@ -11,7 +11,8 @@ import * as THREE from 'three/webgpu'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
 import type { VisualBodySource } from '../asset-source.ts'
-import { createFilamentBodySource, FILAMENT_VERTEX_COLOR } from '../assets/bodies/filament-body.ts'
+import { createFilamentBodySource } from '../assets/bodies/filament-body.ts'
+import { FILAMENT_VERTEX_COLOR } from './ribbon-contract.ts'
 import { FatLineLayer } from './FatLineLayer.tsx'
 import { InstancedNodeLayer } from './InstancedNodeLayer.tsx'
 

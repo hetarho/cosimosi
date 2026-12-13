@@ -24,7 +24,7 @@ import * as THREE from 'three/webgpu'
 
 import { RENDERING } from '../tuning.ts'
 
-import { viewFacing } from '../assets/bodies/view-facing.ts'
+import { viewFacing } from '../shader-art/view-facing.ts'
 import { asFloatNode, attributeFloatNode } from '../tsl.ts'
 import { REDUCED_MOTION_FROZEN_TIME } from './reduced-motion.ts'
 

@@ -43,7 +43,7 @@ import {
   createGistStarBodySource,
   gistRadialDistanceSquared,
 } from './gist-star-body.ts'
-import { viewFacing } from './view-facing.ts'
+import { viewFacing } from '../../shader-art/view-facing.ts'
 
 export interface GistShape {
   /** Stable id (kebab-case), also the body id the layer requests. */

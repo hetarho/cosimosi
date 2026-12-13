@@ -5,7 +5,7 @@ import * as THREE from 'three/webgpu'
 
 import { VALUES } from '@cosimosi/config'
 
-import { solidStarRenderOrder } from './solid-star.ts'
+import { solidStarRenderOrder } from '../../layers/solid-star.ts'
 import {
   DEFAULT_STAR_SHAPE,
   STAR_SHAPES,

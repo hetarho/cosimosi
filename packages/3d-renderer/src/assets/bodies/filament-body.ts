@@ -15,55 +15,13 @@ import { abs, float, mix, positionView, sin, time, uniform, varying } from 'thre
 import * as THREE from 'three/webgpu'
 
 import type { VisualBodySource } from '../../asset-source.ts'
+import {
+  FILAMENT_VERTEX_COLOR,
+  FILAMENT_VERTEX_EDGE,
+  FILAMENT_VERTEX_WIDTH,
+  registerFilamentPixelScale,
+} from '../../layers/ribbon-contract.ts'
 import { asFloatNode, attributeFloatNode, attributeVec3Node } from '../../tsl.ts'
-
-/** Per-vertex ribbon color (vec3) = emotion-neutral filament tint × brightness; filled by the layer. */
-export const FILAMENT_VERTEX_COLOR = 'aFilamentColor'
-/**
- * Per-vertex ribbon frame (vec3) — `(side, along, phase)`: `side` is ∓1 across the ribbon's width,
- * `along` 0→1 between its two endpoints, `phase` a per-edge shimmer offset. Static geometry data
- * written once by the FatLineLayer, so the strand costs no per-frame work beyond its endpoints.
- */
-export const FILAMENT_VERTEX_EDGE = 'aFilamentEdge'
-
-/** The physical half-width, independent of any padding needed to reach the next pixel. */
-export const FILAMENT_VERTEX_WIDTH = 'aFilamentWidth'
-
-// Only the built-in material compensates for a padded ribbon. A custom
-// material still sees its exact geometry even when it shares the body id.
-const pixelScales = new WeakMap<THREE.Material, { value: number }>()
-
-export function filamentPixelScale(material: THREE.Material) {
-  return pixelScales.get(material)
-}
-
-// A pixel can receive light from up to half a pixel beyond the rim. Retire
-// this margin continuously as the physical radius approaches one pixel.
-export function filamentRasterRadius(width: number, pixel: number): number {
-  return width > 0 ? width + Math.min(pixel * 0.5, Math.max(0, 2 * (pixel - width))) : 0
-}
-
-/**
- * Build the static ribbon frame for `capacity` edges — 4 vertices each, in the FatLineLayer's fixed
- * corner order: a(-1) · a(+1) · b(-1) · b(+1). The body and the layer have to agree on this layout
- * exactly (a swapped corner would put the cord's bright centre line on a rim), so the one array that
- * encodes it lives here beside the attribute name it fills.
- */
-export function buildFilamentFrame(capacity: number): Float32Array {
-  const frame = new Float32Array(Math.max(0, capacity) * 4 * 3)
-  for (let edge = 0; edge < capacity; edge++) {
-    // A scattered 0..1 per edge slot, so neighbouring strands never pulse in unison. Deterministic
-    // (the fract-sin hash the star field twinkles on), so web and mobile shimmer identically.
-    const phase = Math.abs(Math.sin(edge * 12.9898) * 43758.5453) % 1
-    for (let corner = 0; corner < 4; corner++) {
-      const offset = (edge * 4 + corner) * 3
-      frame[offset] = corner % 2 === 0 ? -1 : 1
-      frame[offset + 1] = corner < 2 ? 0 : 1
-      frame[offset + 2] = phase
-    }
-  }
-  return frame
-}
 
 // The strand's visual grammar (code, not values.yaml tuning, like the star's seed-form graph):
 // how fast the cross-section falls to its rims, and the shimmer's wavelength, speed and depth.
@@ -107,7 +65,7 @@ export function createFilamentBodySource({
       const material = new THREE.MeshBasicNodeMaterial()
       const frame = attributeVec3Node(FILAMENT_VERTEX_EDGE)
       const pixelScale = uniform(0)
-      pixelScales.set(material, pixelScale)
+      registerFilamentPixelScale(material, pixelScale)
       const width = attributeFloatNode(FILAMENT_VERTEX_WIDTH)
       const pixel = positionView.length().mul(pixelScale)
       // Match filamentRasterRadius in the vertex stage. Interpolate signed
