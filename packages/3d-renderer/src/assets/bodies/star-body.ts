@@ -18,7 +18,7 @@ import {
 } from 'three/tsl'
 import * as THREE from 'three/webgpu'
 
-import { VALUES } from '@cosimosi/config'
+import { RENDERING } from '../../tuning.ts'
 
 import type { VisualBodySource } from '../../asset-source.ts'
 import { fbm, gnoise } from '../../shader-art/noise.ts'
@@ -62,7 +62,7 @@ export const LIFE_FLOOR = 0.16
  * than becoming a prop.
  */
 export function starLife(brightness: unknown) {
-  const { starBrightnessMin: min, starBrightnessMax: max } = VALUES.rendering
+  const { starBrightnessMin: min, starBrightnessMax: max } = RENDERING
   const span = Math.max(max - min, 1e-4)
   return asFloatNode(brightness)
     .sub(min)

@@ -5,7 +5,7 @@ import { AppState, PixelRatio, type AppStateStatus, type LayoutChangeEvent } fro
 import { Canvas, type CanvasRef } from 'react-native-webgpu'
 import * as THREE from 'three/webgpu'
 
-import { VALUES } from '@cosimosi/config'
+import { RENDERING } from '../tuning.ts'
 
 import { UNIVERSE_CANVAS_FAR } from '../backdrop-scale.ts'
 import type { UniverseCanvasProps } from './UniverseCanvas.tsx'
@@ -91,8 +91,8 @@ export function UniverseCanvas({
   cameraPosition = DEFAULT_CANVAS_CAMERA_POSITION,
   clearColor = 0x000000,
   forceWebGL = false,
-  toneMapping = VALUES.rendering.toneMapping,
-  exposure = VALUES.rendering.toneMappingExposure,
+  toneMapping = RENDERING.toneMapping,
+  exposure = RENDERING.toneMappingExposure,
   active = true,
 }: UniverseCanvasProps) {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any

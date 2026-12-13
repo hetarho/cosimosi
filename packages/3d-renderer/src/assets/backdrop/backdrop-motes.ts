@@ -1,6 +1,6 @@
 import * as THREE from 'three/webgpu'
 
-import { VALUES } from '@cosimosi/config'
+import { RENDERING } from '../../tuning.ts'
 
 import type { BackdropToneKey } from './backdrop-life.ts'
 
@@ -79,7 +79,7 @@ const FORM_BUILDERS: Record<BackdropMoteFormKey, () => BackdropMoteForm> = {
   // triangles, because a UV sphere spends most of them crowding the poles — where a one-pixel dot
   // has none to spare.
   grain: () => ({
-    geometry: new THREE.IcosahedronGeometry(MOTE_RADIUS, VALUES.rendering.starFieldMoteDetail),
+    geometry: new THREE.IcosahedronGeometry(MOTE_RADIUS, RENDERING.starFieldMoteDetail),
     doubleSided: false,
     additive: false,
   }),
@@ -88,7 +88,7 @@ const FORM_BUILDERS: Record<BackdropMoteFormKey, () => BackdropMoteForm> = {
   // to read as ROUND once a mote is drawn large enough to have a silhouette at all. Four times the
   // grain's triangles, so it belongs to the fields that place few motes.
   orb: () => ({
-    geometry: new THREE.IcosahedronGeometry(MOTE_RADIUS, VALUES.rendering.starFieldMoteDetail + 1),
+    geometry: new THREE.IcosahedronGeometry(MOTE_RADIUS, RENDERING.starFieldMoteDetail + 1),
     doubleSided: false,
     additive: false,
   }),

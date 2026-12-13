@@ -1,7 +1,7 @@
 import { useFrame } from '@react-three/fiber'
 import { useMemo, useRef } from 'react'
 
-import { VALUES } from '@cosimosi/config'
+import { RENDERING } from '../tuning.ts'
 
 import {
   createAdaptiveDprSampler,
@@ -37,18 +37,18 @@ export interface AdaptiveDprLayerProps {
  */
 export function AdaptiveDprLayer({
   onPixelRatio,
-  maxPixelRatio = VALUES.rendering.maxPixelRatio,
+  maxPixelRatio = RENDERING.maxPixelRatio,
 }: AdaptiveDprLayerProps) {
   const sampler = useRef<AdaptiveDprSampler>(createAdaptiveDprSampler())
 
   const thresholds = useMemo<AdaptiveDprThresholds>(
     () => ({
       maxPixelRatio,
-      windowSeconds: VALUES.rendering.adaptiveDprWindowSeconds,
-      downFps: VALUES.rendering.adaptiveDprDownFps,
-      upFps: VALUES.rendering.adaptiveDprUpFps,
-      step: VALUES.rendering.adaptiveDprStep,
-      maxFlipflops: VALUES.rendering.adaptiveDprMaxFlipflops,
+      windowSeconds: RENDERING.adaptiveDprWindowSeconds,
+      downFps: RENDERING.adaptiveDprDownFps,
+      upFps: RENDERING.adaptiveDprUpFps,
+      step: RENDERING.adaptiveDprStep,
+      maxFlipflops: RENDERING.adaptiveDprMaxFlipflops,
     }),
     [maxPixelRatio],
   )

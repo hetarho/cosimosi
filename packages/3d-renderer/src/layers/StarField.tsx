@@ -15,7 +15,7 @@ import {
 } from 'three/tsl'
 import * as THREE from 'three/webgpu'
 
-import { VALUES } from '@cosimosi/config'
+import { RENDERING } from '../tuning.ts'
 
 import {
   DEFAULT_BACKDROP_FIELD,
@@ -56,10 +56,10 @@ export interface StarFieldProps {
  * count with the mobile radius (the two are read together by the nesting invariant).
  */
 export const STAR_FIELD_PROFILE = {
-  web: { count: VALUES.rendering.starFieldCount, radius: VALUES.rendering.starFieldRadius },
+  web: { count: RENDERING.starFieldCount, radius: RENDERING.starFieldRadius },
   mobile: {
-    count: VALUES.rendering.starFieldCountMobile,
-    radius: VALUES.rendering.starFieldRadiusMobile,
+    count: RENDERING.starFieldCountMobile,
+    radius: RENDERING.starFieldRadiusMobile,
   },
 } as const satisfies Record<string, { readonly count: number; readonly radius: number }>
 

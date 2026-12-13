@@ -1,4 +1,4 @@
-import { VALUES } from '@cosimosi/config'
+import { RENDERING } from '../tuning.ts'
 
 import { UNIVERSE_SKINS } from '../assets/skins/presets.ts'
 import { resolveActiveSkin } from '../skin-context.ts'
@@ -11,10 +11,9 @@ import { resolveActiveSkin } from '../skin-context.ts'
  * `max_pixel_ratio` moves, and its own framing the day the skin is re-lit, with nothing on screen to
  * say so. Every real mount passes both props explicitly; these only cover mounts with no opinion.
  */
-export const DEFAULT_CANVAS_DPR: [number, number] = [1, VALUES.rendering.maxPixelRatio]
+export const DEFAULT_CANVAS_DPR: [number, number] = [1, RENDERING.maxPixelRatio]
 
-export const DEFAULT_CANVAS_FOV =
-  UNIVERSE_SKINS[resolveActiveSkin(VALUES.rendering.activeSkin)].camera.fov
+export const DEFAULT_CANVAS_FOV = UNIVERSE_SKINS[resolveActiveSkin(RENDERING.activeSkin)].camera.fov
 
 /**
  * Where a camera enters the world when the host has no opinion: straight down the z axis. The
