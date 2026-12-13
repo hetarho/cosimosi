@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "snapshotAt": "2026-12-13T13:39:44.432Z",
-  "sourceCommit": "e7fa96623e96aae3daf4da681d45156a4be14235",
+  "snapshotAt": "2026-12-13T14:03:20.937Z",
+  "sourceCommit": "01316e3e6554d92a759f5b91ea1883886dd9d1de",
   "group": {
     "id": "gfxlib",
     "branch": "gusta-session-self-improve-gfxlib-624ec393",
@@ -28,12 +28,12 @@
   },
   "summary": {
     "total": 9,
-    "completed": 5,
-    "remaining": 4,
-    "running": 1,
+    "completed": 6,
+    "remaining": 3,
+    "running": 2,
     "review": 0,
-    "blocked": 0,
-    "unassigned": 3
+    "blocked": 1,
+    "unassigned": 0
   },
   "tasks": [
     {
@@ -42,7 +42,7 @@
       "dep": [
         "T344"
       ],
-      "status": "todo"
+      "status": "doing"
     },
     {
       "id": "T347",
@@ -50,15 +50,7 @@
       "dep": [
         "T342"
       ],
-      "status": "doing"
-    },
-    {
-      "id": "T349",
-      "title": "Guard the renderer seam in packages and apps",
-      "dep": [
-        "T348"
-      ],
-      "status": "todo"
+      "status": "blocked"
     },
     {
       "id": "T350",
@@ -66,7 +58,7 @@
       "dep": [
         "T348"
       ],
-      "status": "todo"
+      "status": "verifying"
     }
   ],
   "attempts": [
@@ -360,7 +352,8 @@
       "contributors": [
         "seam1"
       ],
-      "status": "doing",
+      "status": "blocked",
+      "reason": "picture gate failed: scene-pass MSAA (4x at DPR<1.5) dims and smears sub-pixel StarField pinprick motes (60/177 one-pixel peaks change, peak luma -25..-30%, e.g. 199->142); fix needs StarField mote geometry, outside touches. Throughput gate passed. Evidence /tmp/gfxlib-T347 (summary.json, pic/, T347-experiment.patch). Nothing committed.",
       "createdAt": "2026-12-13T13:10:07.725Z",
       "startCommit": "fdd71c64d2b483217e976b7ed5dfc6171796c0b1"
     },
@@ -384,6 +377,8 @@
       "submittedBase": "d972f931710344ae0d51c6a97516fd44b2f5af18",
       "submissionId": "7ba7c20f-5856-4422-bd1a-db63774d287b",
       "submittedAt": "2026-12-13T13:35:19.501Z",
+      "integratedCommit": "1ffd51dad5561486560b7f48ae29ab6b5cbd6fd9",
+      "integratedAt": "2026-12-13T13:40:45.958Z",
       "risk": null,
       "review": {
         "id": "7d7ae497-144a-49bb-94fe-98392c5af224",
@@ -424,7 +419,108 @@
           "startedAt": "2026-12-13T13:23:49.269Z",
           "finishedAt": "2026-12-13T13:35:19.177Z"
         }
+      ],
+      "integrationVerification": [
+        {
+          "command": "pnpm typecheck:3d-renderer",
+          "startedAt": "2026-12-13T13:40:28.627Z",
+          "finishedAt": "2026-12-13T13:40:43.323Z"
+        }
       ]
+    },
+    {
+      "id": "ef3203a2-eb70-490a-8d65-0016bb095139",
+      "group": "gfxlib",
+      "taskId": "T349",
+      "tasks": [
+        "T349"
+      ],
+      "lane": null,
+      "owner": "core1",
+      "contributors": [
+        "core1"
+      ],
+      "status": "integrated",
+      "reason": null,
+      "createdAt": "2026-12-13T13:40:58.917Z",
+      "startCommit": "1ffd51dad5561486560b7f48ae29ab6b5cbd6fd9",
+      "verifiedCommit": "ea95bad8b1889748d9c6e68ae99290e02930451c",
+      "submittedBase": "1ffd51dad5561486560b7f48ae29ab6b5cbd6fd9",
+      "submissionId": "9b8795b2-9c10-496e-a611-66f026c91f68",
+      "submittedAt": "2026-12-13T13:56:25.234Z",
+      "risk": null,
+      "review": {
+        "id": "882fe32d-0daa-4c25-a458-601f087f8e08",
+        "owner": "rv1",
+        "status": "approved",
+        "verdict": "approved",
+        "summary": "T349: config-only change. No runtime or test source, check-package-entries.mjs or SSOT changed. Web flat config: the new floor block (src/**) sits before the general block, which ignores only the two i18n seam files, and before the features/entities, landing+empty-sky and demo blocks. Every later block restates renderer, i18n and source-path plus its own entries, so the floor governs only the i18n seam files and cannot override a narrower block. Every base pattern and paths entry survives through the shared constants: sequence in features/entities, @connectrpc/api-client/demo in landing+empty-sky, and @cosimosi/emotion/react, @cosimosi/store, twinkle and the others in demo. Nothing else in the file sets no-restricted-imports. Mobile eslintrc: the floor is the first override, so the three existing overrides (i18n with its seam and test excludes, features/entities, features/entities tests) still replace it with supersets of their base lists. The widening is that the renderer ban now also reaches web's i18n seam files and mobile's tests outside features/entities and the sequence-surface tests. It brings mobile in line with web, where tests already carried the ban, and with VIS-20's 'no app slice imports three/R3F'. It is required for the 'both apps fail a relative reach into packages/*/src' clause, so I judge it within contract, and grep finds no three, R3F or package-source import in apps that it could break. Packages config had no no-restricted-imports before. The two new blocks cover disjoint file sets and add a rule key no other block sets, so no options are replaced or lost (RENDERER_FRAME_MUTATION and COMPILER_MODEL_DEFERRED are react-hooks keys). The packages probe proves both directions: `!@cosimosi/config` and `!@cosimosi/config/*` admit config and config/values while @cosimosi/emotion and @cosimosi/universe/react fail, and an allowed product import outside the renderer stays clean. Grep confirms no three or R3F import outside the renderer and no non-config @cosimosi import in renderer src. Web's regex anchors on leading ../ only. Mobile's group (depths 1-12 plus a probe planted at the real deepest depth) is anchored, so './packages', '../shared/packages', '../packages-ui' and 'packages/i18n/messages/*.json?raw' stay allowed; the last is what copy-honesty.test.ts uses today. Probes plant per-block offenders and per-line checks in a .probe-ws-* workspace disposed in finally, and assert the allowed files report nothing. The UniversePerfHud dynamic import is named in limits.",
+        "findings": [
+          {
+            "priority": "P3",
+            "where": "apps/mobile/.eslintrc.js:49",
+            "message": "T349: mobile's gitignore-style `${'../'.repeat(n)}packages/*/src/**` does not match an import of the src directory itself (e.g. '../../packages/x/src', which resolves to its index). Web's regex `src(?:/|$)` does match it, so the two apps differ on that one form. Optional: add a `packages/*/src` entry per depth beside the `/**` one, and add a line for it to the probe."
+          }
+        ],
+        "commit": "ea95bad8b1889748d9c6e68ae99290e02930451c",
+        "baseCommit": "1ffd51dad5561486560b7f48ae29ab6b5cbd6fd9",
+        "submissionId": "9b8795b2-9c10-496e-a611-66f026c91f68",
+        "createdAt": "2026-12-13T14:00:19.562Z",
+        "finishedAt": "2026-12-13T14:01:51.428Z"
+      },
+      "steps": [
+        {
+          "taskId": "T349",
+          "commit": "ea95bad8b1889748d9c6e68ae99290e02930451c",
+          "at": "2026-12-13T13:56:25.206Z",
+          "verification": [
+            {
+              "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+              "startedAt": "2026-12-13T13:51:57.528Z",
+              "finishedAt": "2026-12-13T13:56:24.960Z"
+            }
+          ]
+        }
+      ],
+      "verification": [
+        {
+          "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+          "startedAt": "2026-12-13T13:51:57.528Z",
+          "finishedAt": "2026-12-13T13:56:24.960Z"
+        }
+      ]
+    },
+    {
+      "id": "8c3c41e7-18de-46bf-bbc7-78b4e55f6ef4",
+      "group": "gfxlib",
+      "taskId": "T346",
+      "tasks": [
+        "T346"
+      ],
+      "lane": null,
+      "owner": "seam1",
+      "contributors": [
+        "seam1"
+      ],
+      "status": "doing",
+      "createdAt": "2026-12-13T13:59:06.308Z",
+      "startCommit": "1ffd51dad5561486560b7f48ae29ab6b5cbd6fd9"
+    },
+    {
+      "id": "7d248b26-28cb-4fe7-9d38-a06436d8f6d0",
+      "group": "gfxlib",
+      "taskId": "T350",
+      "tasks": [
+        "T350"
+      ],
+      "lane": null,
+      "owner": "core1",
+      "contributors": [
+        "core1"
+      ],
+      "status": "verifying",
+      "createdAt": "2026-12-13T14:00:16.582Z",
+      "startCommit": "1ffd51dad5561486560b7f48ae29ab6b5cbd6fd9"
     }
   ],
   "history": [
@@ -1449,6 +1545,304 @@
       "group": "gfxlib",
       "attemptId": "59e8eefb-40cb-4f65-9abb-e27b1816075a",
       "taskId": "T348",
+      "previousStatus": "approved",
+      "status": "integrating",
+      "changes": {
+        "status": "integrating"
+      }
+    },
+    {
+      "sequence": 849,
+      "at": "2026-12-13T13:40:44.293Z",
+      "type": "attempt",
+      "group": "gfxlib",
+      "attemptId": "59e8eefb-40cb-4f65-9abb-e27b1816075a",
+      "taskId": "T348",
+      "previousStatus": "integrating",
+      "status": "integrating",
+      "changes": {
+        "integrationVerification": [
+          {
+            "command": "pnpm typecheck:3d-renderer",
+            "startedAt": "2026-12-13T13:40:28.627Z",
+            "finishedAt": "2026-12-13T13:40:43.323Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 850,
+      "at": "2026-12-13T13:40:45.958Z",
+      "type": "attempt",
+      "group": "gfxlib",
+      "attemptId": "59e8eefb-40cb-4f65-9abb-e27b1816075a",
+      "taskId": "T348",
+      "previousStatus": "integrating",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "integratedCommit": "1ffd51dad5561486560b7f48ae29ab6b5cbd6fd9",
+        "integratedAt": "2026-12-13T13:40:45.958Z"
+      }
+    },
+    {
+      "sequence": 851,
+      "at": "2026-12-13T13:40:58.917Z",
+      "type": "attempt",
+      "group": "gfxlib",
+      "attemptId": "ef3203a2-eb70-490a-8d65-0016bb095139",
+      "taskId": "T349",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "ef3203a2-eb70-490a-8d65-0016bb095139",
+        "group": "gfxlib",
+        "taskId": "T349",
+        "tasks": [
+          "T349"
+        ],
+        "lane": null,
+        "owner": "core1",
+        "contributors": [
+          "core1"
+        ],
+        "status": "preparing",
+        "createdAt": "2026-12-13T13:40:58.917Z",
+        "startCommit": "1ffd51dad5561486560b7f48ae29ab6b5cbd6fd9"
+      }
+    },
+    {
+      "sequence": 852,
+      "at": "2026-12-13T13:41:40.977Z",
+      "type": "attempt",
+      "group": "gfxlib",
+      "attemptId": "ef3203a2-eb70-490a-8d65-0016bb095139",
+      "taskId": "T349",
+      "previousStatus": "preparing",
+      "status": "doing",
+      "changes": {
+        "status": "doing"
+      }
+    },
+    {
+      "sequence": 853,
+      "at": "2026-12-13T13:51:57.241Z",
+      "type": "attempt",
+      "group": "gfxlib",
+      "attemptId": "ef3203a2-eb70-490a-8d65-0016bb095139",
+      "taskId": "T349",
+      "previousStatus": "doing",
+      "status": "verifying",
+      "changes": {
+        "status": "verifying"
+      }
+    },
+    {
+      "sequence": 854,
+      "at": "2026-12-13T13:56:25.234Z",
+      "type": "attempt",
+      "group": "gfxlib",
+      "attemptId": "ef3203a2-eb70-490a-8d65-0016bb095139",
+      "taskId": "T349",
+      "previousStatus": "verifying",
+      "status": "ready",
+      "changes": {
+        "status": "ready",
+        "reason": null,
+        "verifiedCommit": "ea95bad8b1889748d9c6e68ae99290e02930451c",
+        "submittedBase": "1ffd51dad5561486560b7f48ae29ab6b5cbd6fd9",
+        "submissionId": "9b8795b2-9c10-496e-a611-66f026c91f68",
+        "submittedAt": "2026-12-13T13:56:25.234Z",
+        "risk": null,
+        "steps": [
+          {
+            "taskId": "T349",
+            "commit": "ea95bad8b1889748d9c6e68ae99290e02930451c",
+            "at": "2026-12-13T13:56:25.206Z",
+            "verification": [
+              {
+                "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+                "startedAt": "2026-12-13T13:51:57.528Z",
+                "finishedAt": "2026-12-13T13:56:24.960Z"
+              }
+            ]
+          }
+        ],
+        "verification": [
+          {
+            "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+            "startedAt": "2026-12-13T13:51:57.528Z",
+            "finishedAt": "2026-12-13T13:56:24.960Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 855,
+      "at": "2026-12-13T13:57:06.482Z",
+      "type": "attempt",
+      "group": "gfxlib",
+      "attemptId": "e248332b-808f-42fa-ad28-05259e65cee5",
+      "taskId": "T347",
+      "previousStatus": "doing",
+      "status": "blocked",
+      "changes": {
+        "status": "blocked",
+        "reason": "picture gate failed: scene-pass MSAA (4x at DPR<1.5) dims and smears sub-pixel StarField pinprick motes (60/177 one-pixel peaks change, peak luma -25..-30%, e.g. 199->142); fix needs StarField mote geometry, outside touches. Throughput gate passed. Evidence /tmp/gfxlib-T347 (summary.json, pic/, T347-experiment.patch). Nothing committed."
+      }
+    },
+    {
+      "sequence": 856,
+      "at": "2026-12-13T13:59:06.308Z",
+      "type": "attempt",
+      "group": "gfxlib",
+      "attemptId": "8c3c41e7-18de-46bf-bbc7-78b4e55f6ef4",
+      "taskId": "T346",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "8c3c41e7-18de-46bf-bbc7-78b4e55f6ef4",
+        "group": "gfxlib",
+        "taskId": "T346",
+        "tasks": [
+          "T346"
+        ],
+        "lane": null,
+        "owner": "seam1",
+        "contributors": [
+          "seam1"
+        ],
+        "status": "preparing",
+        "createdAt": "2026-12-13T13:59:06.308Z",
+        "startCommit": "1ffd51dad5561486560b7f48ae29ab6b5cbd6fd9"
+      }
+    },
+    {
+      "sequence": 857,
+      "at": "2026-12-13T13:59:17.306Z",
+      "type": "attempt",
+      "group": "gfxlib",
+      "attemptId": "8c3c41e7-18de-46bf-bbc7-78b4e55f6ef4",
+      "taskId": "T346",
+      "previousStatus": "preparing",
+      "status": "doing",
+      "changes": {
+        "status": "doing"
+      }
+    },
+    {
+      "sequence": 858,
+      "at": "2026-12-13T14:00:16.582Z",
+      "type": "attempt",
+      "group": "gfxlib",
+      "attemptId": "7d248b26-28cb-4fe7-9d38-a06436d8f6d0",
+      "taskId": "T350",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "7d248b26-28cb-4fe7-9d38-a06436d8f6d0",
+        "group": "gfxlib",
+        "taskId": "T350",
+        "tasks": [
+          "T350"
+        ],
+        "lane": null,
+        "owner": "core1",
+        "contributors": [
+          "core1"
+        ],
+        "status": "preparing",
+        "createdAt": "2026-12-13T14:00:16.582Z",
+        "startCommit": "1ffd51dad5561486560b7f48ae29ab6b5cbd6fd9"
+      }
+    },
+    {
+      "sequence": 859,
+      "at": "2026-12-13T14:00:19.562Z",
+      "type": "attempt",
+      "group": "gfxlib",
+      "attemptId": "ef3203a2-eb70-490a-8d65-0016bb095139",
+      "taskId": "T349",
+      "previousStatus": "ready",
+      "status": "reviewing",
+      "changes": {
+        "status": "reviewing",
+        "review": {
+          "id": "882fe32d-0daa-4c25-a458-601f087f8e08",
+          "owner": "rv1",
+          "status": "reviewing",
+          "commit": "ea95bad8b1889748d9c6e68ae99290e02930451c",
+          "baseCommit": "1ffd51dad5561486560b7f48ae29ab6b5cbd6fd9",
+          "submissionId": "9b8795b2-9c10-496e-a611-66f026c91f68",
+          "createdAt": "2026-12-13T14:00:19.562Z"
+        }
+      }
+    },
+    {
+      "sequence": 860,
+      "at": "2026-12-13T14:00:26.496Z",
+      "type": "attempt",
+      "group": "gfxlib",
+      "attemptId": "7d248b26-28cb-4fe7-9d38-a06436d8f6d0",
+      "taskId": "T350",
+      "previousStatus": "preparing",
+      "status": "doing",
+      "changes": {
+        "status": "doing"
+      }
+    },
+    {
+      "sequence": 861,
+      "at": "2026-12-13T14:01:51.428Z",
+      "type": "attempt",
+      "group": "gfxlib",
+      "attemptId": "ef3203a2-eb70-490a-8d65-0016bb095139",
+      "taskId": "T349",
+      "previousStatus": "reviewing",
+      "status": "approved",
+      "changes": {
+        "status": "approved",
+        "review": {
+          "id": "882fe32d-0daa-4c25-a458-601f087f8e08",
+          "owner": "rv1",
+          "status": "approved",
+          "verdict": "approved",
+          "summary": "T349: config-only change. No runtime or test source, check-package-entries.mjs or SSOT changed. Web flat config: the new floor block (src/**) sits before the general block, which ignores only the two i18n seam files, and before the features/entities, landing+empty-sky and demo blocks. Every later block restates renderer, i18n and source-path plus its own entries, so the floor governs only the i18n seam files and cannot override a narrower block. Every base pattern and paths entry survives through the shared constants: sequence in features/entities, @connectrpc/api-client/demo in landing+empty-sky, and @cosimosi/emotion/react, @cosimosi/store, twinkle and the others in demo. Nothing else in the file sets no-restricted-imports. Mobile eslintrc: the floor is the first override, so the three existing overrides (i18n with its seam and test excludes, features/entities, features/entities tests) still replace it with supersets of their base lists. The widening is that the renderer ban now also reaches web's i18n seam files and mobile's tests outside features/entities and the sequence-surface tests. It brings mobile in line with web, where tests already carried the ban, and with VIS-20's 'no app slice imports three/R3F'. It is required for the 'both apps fail a relative reach into packages/*/src' clause, so I judge it within contract, and grep finds no three, R3F or package-source import in apps that it could break. Packages config had no no-restricted-imports before. The two new blocks cover disjoint file sets and add a rule key no other block sets, so no options are replaced or lost (RENDERER_FRAME_MUTATION and COMPILER_MODEL_DEFERRED are react-hooks keys). The packages probe proves both directions: `!@cosimosi/config` and `!@cosimosi/config/*` admit config and config/values while @cosimosi/emotion and @cosimosi/universe/react fail, and an allowed product import outside the renderer stays clean. Grep confirms no three or R3F import outside the renderer and no non-config @cosimosi import in renderer src. Web's regex anchors on leading ../ only. Mobile's group (depths 1-12 plus a probe planted at the real deepest depth) is anchored, so './packages', '../shared/packages', '../packages-ui' and 'packages/i18n/messages/*.json?raw' stay allowed; the last is what copy-honesty.test.ts uses today. Probes plant per-block offenders and per-line checks in a .probe-ws-* workspace disposed in finally, and assert the allowed files report nothing. The UniversePerfHud dynamic import is named in limits.",
+          "findings": [
+            {
+              "priority": "P3",
+              "where": "apps/mobile/.eslintrc.js:49",
+              "message": "T349: mobile's gitignore-style `${'../'.repeat(n)}packages/*/src/**` does not match an import of the src directory itself (e.g. '../../packages/x/src', which resolves to its index). Web's regex `src(?:/|$)` does match it, so the two apps differ on that one form. Optional: add a `packages/*/src` entry per depth beside the `/**` one, and add a line for it to the probe."
+            }
+          ],
+          "commit": "ea95bad8b1889748d9c6e68ae99290e02930451c",
+          "baseCommit": "1ffd51dad5561486560b7f48ae29ab6b5cbd6fd9",
+          "submissionId": "9b8795b2-9c10-496e-a611-66f026c91f68",
+          "createdAt": "2026-12-13T14:00:19.562Z",
+          "finishedAt": "2026-12-13T14:01:51.428Z"
+        }
+      }
+    },
+    {
+      "sequence": 862,
+      "at": "2026-12-13T14:02:11.170Z",
+      "type": "attempt",
+      "group": "gfxlib",
+      "attemptId": "7d248b26-28cb-4fe7-9d38-a06436d8f6d0",
+      "taskId": "T350",
+      "previousStatus": "doing",
+      "status": "verifying",
+      "changes": {
+        "status": "verifying"
+      }
+    },
+    {
+      "sequence": 863,
+      "at": "2026-12-13T14:03:19.029Z",
+      "type": "attempt",
+      "group": "gfxlib",
+      "attemptId": "ef3203a2-eb70-490a-8d65-0016bb095139",
+      "taskId": "T349",
       "previousStatus": "approved",
       "status": "integrating",
       "changes": {
