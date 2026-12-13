@@ -1,0 +1,495 @@
+{
+  "schemaVersion": 1,
+  "snapshotAt": "2026-12-13T12:59:02.563Z",
+  "sourceCommit": "e2abe138052139eb1c386c287711fb77c0d0777f",
+  "group": {
+    "id": "gfxlib",
+    "branch": "gusta-session-self-improve-gfxlib-624ec393",
+    "status": "active",
+    "createdAt": "2026-12-13T12:47:24.059Z",
+    "limits": {
+      "workers": 2,
+      "reviewers": 1,
+      "maxPending": 8
+    },
+    "push": null,
+    "review": "all",
+    "taskScope": [
+      "T342",
+      "T343",
+      "T344",
+      "T345",
+      "T346",
+      "T347",
+      "T348",
+      "T349"
+    ]
+  },
+  "summary": {
+    "total": 8,
+    "completed": 1,
+    "remaining": 7,
+    "running": 0,
+    "review": 1,
+    "blocked": 0,
+    "unassigned": 6
+  },
+  "tasks": [
+    {
+      "id": "T343",
+      "title": "Move the awakening replay hook into the adapter",
+      "dep": [],
+      "status": "ready"
+    },
+    {
+      "id": "T344",
+      "title": "Point renderer contracts the way VIS-20 states and pin it with a test",
+      "dep": [
+        "T342"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "T345",
+      "title": "Give the web device lifetime one module",
+      "dep": [
+        "T342"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "T346",
+      "title": "Restore the glow star cores lost to the occlusion fix",
+      "dep": [
+        "T344"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "T347",
+      "title": "Multisample the web scene pass where it is measured to fit",
+      "dep": [
+        "T342"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "T348",
+      "title": "Trim the renderer entry to what is imported outside",
+      "dep": [
+        "T344"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "T349",
+      "title": "Guard the renderer seam in packages and apps",
+      "dep": [
+        "T348"
+      ],
+      "status": "todo"
+    }
+  ],
+  "attempts": [
+    {
+      "id": "0a8c012d-e79f-4a26-bb6a-31f329581f9f",
+      "group": "gfxlib",
+      "taskId": "T342",
+      "tasks": [
+        "T342"
+      ],
+      "lane": null,
+      "owner": "core1",
+      "contributors": [
+        "core1"
+      ],
+      "status": "integrated",
+      "reason": null,
+      "createdAt": "2026-12-13T12:47:28.313Z",
+      "startCommit": "e2abe138052139eb1c386c287711fb77c0d0777f",
+      "verifiedCommit": "506df107d781083fc30002751d6d995965186000",
+      "submittedBase": "e2abe138052139eb1c386c287711fb77c0d0777f",
+      "submissionId": "66970ced-500c-414b-9d8b-a01987dc467d",
+      "submittedAt": "2026-12-13T12:57:04.378Z",
+      "risk": null,
+      "review": {
+        "id": "9688422e-93f5-4248-bb2c-8fb8f7285db2",
+        "owner": "rv1",
+        "status": "approved",
+        "verdict": "approved",
+        "summary": "T342: mechanical prefix swap VALUES.rendering -> RENDERING across the ten touched sources; tuning.ts exports the same VALUES.rendering reference (no copy) typed as Pick of exactly the 21 keys read (19 dotted reads + starBrightnessMin/Max via destructure, set-equal to base reads by grep). No expression, default, export name or read timing changed (module-level reads stay module-level, call-time reads stay call-time; tuning.ts imports only @cosimosi/config so no new cycle). Only tuning.ts imports @cosimosi/config outside tests; tests untouched. Nothing outside touches changed besides the task file. Typecheck/test not re-run by reviewer (review workspace has no node_modules); relied on key-set equality plus worker evidence.",
+        "findings": [
+          {
+            "priority": "P3",
+            "where": "packages/3d-renderer/src/SkinProvider.tsx:6",
+            "message": "T342: comment still names VALUES.rendering.active_skin (snake_case, outside touches). Optional follow-up: point it at RENDERING.activeSkin in tuning.ts so the seam reads consistently."
+          }
+        ],
+        "commit": "506df107d781083fc30002751d6d995965186000",
+        "baseCommit": "e2abe138052139eb1c386c287711fb77c0d0777f",
+        "submissionId": "66970ced-500c-414b-9d8b-a01987dc467d",
+        "createdAt": "2026-12-13T12:57:51.131Z",
+        "finishedAt": "2026-12-13T12:58:42.209Z"
+      },
+      "steps": [
+        {
+          "taskId": "T342",
+          "commit": "506df107d781083fc30002751d6d995965186000",
+          "at": "2026-12-13T12:57:04.314Z",
+          "verification": [
+            {
+              "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+              "startedAt": "2026-12-13T12:50:22.613Z",
+              "finishedAt": "2026-12-13T12:57:03.846Z"
+            }
+          ]
+        }
+      ],
+      "verification": [
+        {
+          "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+          "startedAt": "2026-12-13T12:50:22.613Z",
+          "finishedAt": "2026-12-13T12:57:03.846Z"
+        }
+      ]
+    },
+    {
+      "id": "d76b683c-2042-4160-bcaa-eb9ae7e4fc71",
+      "group": "gfxlib",
+      "taskId": "T343",
+      "tasks": [
+        "T343"
+      ],
+      "lane": null,
+      "owner": "seam1",
+      "contributors": [
+        "seam1"
+      ],
+      "status": "ready",
+      "reason": null,
+      "createdAt": "2026-12-13T12:47:47.937Z",
+      "startCommit": "e2abe138052139eb1c386c287711fb77c0d0777f",
+      "verifiedCommit": "e4dfa1595adc161921ae5bb1ba7fd8b7f1bf7185",
+      "submittedBase": "e2abe138052139eb1c386c287711fb77c0d0777f",
+      "submissionId": "6368496d-2e76-406d-ad7b-7f9239717c00",
+      "submittedAt": "2026-12-13T12:57:32.256Z",
+      "risk": null,
+      "steps": [
+        {
+          "taskId": "T343",
+          "commit": "e4dfa1595adc161921ae5bb1ba7fd8b7f1bf7185",
+          "at": "2026-12-13T12:57:32.225Z",
+          "verification": [
+            {
+              "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+              "startedAt": "2026-12-13T12:52:02.431Z",
+              "finishedAt": "2026-12-13T12:57:31.924Z"
+            }
+          ]
+        }
+      ],
+      "verification": [
+        {
+          "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+          "startedAt": "2026-12-13T12:52:02.431Z",
+          "finishedAt": "2026-12-13T12:57:31.924Z"
+        }
+      ]
+    }
+  ],
+  "history": [
+    {
+      "sequence": 801,
+      "at": "2026-12-13T12:47:24.270Z",
+      "type": "group",
+      "group": "gfxlib",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "gfxlib",
+        "branch": "gusta-session-self-improve-gfxlib-624ec393",
+        "status": "preparing",
+        "createdAt": "2026-12-13T12:47:24.059Z",
+        "limits": {
+          "workers": 2,
+          "reviewers": 1,
+          "maxPending": 8
+        },
+        "push": null,
+        "review": "all",
+        "taskScope": [
+          "T342",
+          "T343",
+          "T344",
+          "T345",
+          "T346",
+          "T347",
+          "T348",
+          "T349"
+        ]
+      }
+    },
+    {
+      "sequence": 802,
+      "at": "2026-12-13T12:47:24.605Z",
+      "type": "group",
+      "group": "gfxlib",
+      "previousStatus": "preparing",
+      "status": "active",
+      "changes": {
+        "status": "active"
+      }
+    },
+    {
+      "sequence": 803,
+      "at": "2026-12-13T12:47:28.314Z",
+      "type": "attempt",
+      "group": "gfxlib",
+      "attemptId": "0a8c012d-e79f-4a26-bb6a-31f329581f9f",
+      "taskId": "T342",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "0a8c012d-e79f-4a26-bb6a-31f329581f9f",
+        "group": "gfxlib",
+        "taskId": "T342",
+        "tasks": [
+          "T342"
+        ],
+        "lane": null,
+        "owner": "core1",
+        "contributors": [
+          "core1"
+        ],
+        "status": "preparing",
+        "createdAt": "2026-12-13T12:47:28.313Z",
+        "startCommit": "e2abe138052139eb1c386c287711fb77c0d0777f"
+      }
+    },
+    {
+      "sequence": 804,
+      "at": "2026-12-13T12:47:46.911Z",
+      "type": "attempt",
+      "group": "gfxlib",
+      "attemptId": "0a8c012d-e79f-4a26-bb6a-31f329581f9f",
+      "taskId": "T342",
+      "previousStatus": "preparing",
+      "status": "doing",
+      "changes": {
+        "status": "doing"
+      }
+    },
+    {
+      "sequence": 805,
+      "at": "2026-12-13T12:47:47.937Z",
+      "type": "attempt",
+      "group": "gfxlib",
+      "attemptId": "d76b683c-2042-4160-bcaa-eb9ae7e4fc71",
+      "taskId": "T343",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "d76b683c-2042-4160-bcaa-eb9ae7e4fc71",
+        "group": "gfxlib",
+        "taskId": "T343",
+        "tasks": [
+          "T343"
+        ],
+        "lane": null,
+        "owner": "seam1",
+        "contributors": [
+          "seam1"
+        ],
+        "status": "preparing",
+        "createdAt": "2026-12-13T12:47:47.937Z",
+        "startCommit": "e2abe138052139eb1c386c287711fb77c0d0777f"
+      }
+    },
+    {
+      "sequence": 806,
+      "at": "2026-12-13T12:47:58.998Z",
+      "type": "attempt",
+      "group": "gfxlib",
+      "attemptId": "d76b683c-2042-4160-bcaa-eb9ae7e4fc71",
+      "taskId": "T343",
+      "previousStatus": "preparing",
+      "status": "doing",
+      "changes": {
+        "status": "doing"
+      }
+    },
+    {
+      "sequence": 807,
+      "at": "2026-12-13T12:50:22.267Z",
+      "type": "attempt",
+      "group": "gfxlib",
+      "attemptId": "0a8c012d-e79f-4a26-bb6a-31f329581f9f",
+      "taskId": "T342",
+      "previousStatus": "doing",
+      "status": "verifying",
+      "changes": {
+        "status": "verifying"
+      }
+    },
+    {
+      "sequence": 808,
+      "at": "2026-12-13T12:52:01.637Z",
+      "type": "attempt",
+      "group": "gfxlib",
+      "attemptId": "d76b683c-2042-4160-bcaa-eb9ae7e4fc71",
+      "taskId": "T343",
+      "previousStatus": "doing",
+      "status": "verifying",
+      "changes": {
+        "status": "verifying"
+      }
+    },
+    {
+      "sequence": 809,
+      "at": "2026-12-13T12:57:04.378Z",
+      "type": "attempt",
+      "group": "gfxlib",
+      "attemptId": "0a8c012d-e79f-4a26-bb6a-31f329581f9f",
+      "taskId": "T342",
+      "previousStatus": "verifying",
+      "status": "ready",
+      "changes": {
+        "status": "ready",
+        "reason": null,
+        "verifiedCommit": "506df107d781083fc30002751d6d995965186000",
+        "submittedBase": "e2abe138052139eb1c386c287711fb77c0d0777f",
+        "submissionId": "66970ced-500c-414b-9d8b-a01987dc467d",
+        "submittedAt": "2026-12-13T12:57:04.378Z",
+        "risk": null,
+        "steps": [
+          {
+            "taskId": "T342",
+            "commit": "506df107d781083fc30002751d6d995965186000",
+            "at": "2026-12-13T12:57:04.314Z",
+            "verification": [
+              {
+                "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+                "startedAt": "2026-12-13T12:50:22.613Z",
+                "finishedAt": "2026-12-13T12:57:03.846Z"
+              }
+            ]
+          }
+        ],
+        "verification": [
+          {
+            "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+            "startedAt": "2026-12-13T12:50:22.613Z",
+            "finishedAt": "2026-12-13T12:57:03.846Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 810,
+      "at": "2026-12-13T12:57:32.256Z",
+      "type": "attempt",
+      "group": "gfxlib",
+      "attemptId": "d76b683c-2042-4160-bcaa-eb9ae7e4fc71",
+      "taskId": "T343",
+      "previousStatus": "verifying",
+      "status": "ready",
+      "changes": {
+        "status": "ready",
+        "reason": null,
+        "verifiedCommit": "e4dfa1595adc161921ae5bb1ba7fd8b7f1bf7185",
+        "submittedBase": "e2abe138052139eb1c386c287711fb77c0d0777f",
+        "submissionId": "6368496d-2e76-406d-ad7b-7f9239717c00",
+        "submittedAt": "2026-12-13T12:57:32.256Z",
+        "risk": null,
+        "steps": [
+          {
+            "taskId": "T343",
+            "commit": "e4dfa1595adc161921ae5bb1ba7fd8b7f1bf7185",
+            "at": "2026-12-13T12:57:32.225Z",
+            "verification": [
+              {
+                "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+                "startedAt": "2026-12-13T12:52:02.431Z",
+                "finishedAt": "2026-12-13T12:57:31.924Z"
+              }
+            ]
+          }
+        ],
+        "verification": [
+          {
+            "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+            "startedAt": "2026-12-13T12:52:02.431Z",
+            "finishedAt": "2026-12-13T12:57:31.924Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 811,
+      "at": "2026-12-13T12:57:51.131Z",
+      "type": "attempt",
+      "group": "gfxlib",
+      "attemptId": "0a8c012d-e79f-4a26-bb6a-31f329581f9f",
+      "taskId": "T342",
+      "previousStatus": "ready",
+      "status": "reviewing",
+      "changes": {
+        "status": "reviewing",
+        "review": {
+          "id": "9688422e-93f5-4248-bb2c-8fb8f7285db2",
+          "owner": "rv1",
+          "status": "reviewing",
+          "commit": "506df107d781083fc30002751d6d995965186000",
+          "baseCommit": "e2abe138052139eb1c386c287711fb77c0d0777f",
+          "submissionId": "66970ced-500c-414b-9d8b-a01987dc467d",
+          "createdAt": "2026-12-13T12:57:51.131Z"
+        }
+      }
+    },
+    {
+      "sequence": 812,
+      "at": "2026-12-13T12:58:42.210Z",
+      "type": "attempt",
+      "group": "gfxlib",
+      "attemptId": "0a8c012d-e79f-4a26-bb6a-31f329581f9f",
+      "taskId": "T342",
+      "previousStatus": "reviewing",
+      "status": "approved",
+      "changes": {
+        "status": "approved",
+        "review": {
+          "id": "9688422e-93f5-4248-bb2c-8fb8f7285db2",
+          "owner": "rv1",
+          "status": "approved",
+          "verdict": "approved",
+          "summary": "T342: mechanical prefix swap VALUES.rendering -> RENDERING across the ten touched sources; tuning.ts exports the same VALUES.rendering reference (no copy) typed as Pick of exactly the 21 keys read (19 dotted reads + starBrightnessMin/Max via destructure, set-equal to base reads by grep). No expression, default, export name or read timing changed (module-level reads stay module-level, call-time reads stay call-time; tuning.ts imports only @cosimosi/config so no new cycle). Only tuning.ts imports @cosimosi/config outside tests; tests untouched. Nothing outside touches changed besides the task file. Typecheck/test not re-run by reviewer (review workspace has no node_modules); relied on key-set equality plus worker evidence.",
+          "findings": [
+            {
+              "priority": "P3",
+              "where": "packages/3d-renderer/src/SkinProvider.tsx:6",
+              "message": "T342: comment still names VALUES.rendering.active_skin (snake_case, outside touches). Optional follow-up: point it at RENDERING.activeSkin in tuning.ts so the seam reads consistently."
+            }
+          ],
+          "commit": "506df107d781083fc30002751d6d995965186000",
+          "baseCommit": "e2abe138052139eb1c386c287711fb77c0d0777f",
+          "submissionId": "66970ced-500c-414b-9d8b-a01987dc467d",
+          "createdAt": "2026-12-13T12:57:51.131Z",
+          "finishedAt": "2026-12-13T12:58:42.209Z"
+        }
+      }
+    },
+    {
+      "sequence": 813,
+      "at": "2026-12-13T12:59:00.272Z",
+      "type": "attempt",
+      "group": "gfxlib",
+      "attemptId": "0a8c012d-e79f-4a26-bb6a-31f329581f9f",
+      "taskId": "T342",
+      "previousStatus": "approved",
+      "status": "integrating",
+      "changes": {
+        "status": "integrating"
+      }
+    }
+  ]
+}

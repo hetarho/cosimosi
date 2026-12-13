@@ -1,6 +1,6 @@
 import * as THREE from 'three/webgpu'
 
-import { VALUES } from '@cosimosi/config'
+import { RENDERING } from '../../tuning.ts'
 
 // A 1D palette ramp baked from the universe's emotions, sampled by the sky recipes. An emotion's
 // weight buys it AREA and nothing else: its band's WIDTH is proportional to its share, so the primary
@@ -101,7 +101,7 @@ export function updateEmotionGradientTexture(
   // The palette is a full-frame light source and is bloomed with the rest of the scene, so it carries
   // one exposure ceiling. It is the SAME ceiling for every emotion — weight buys area, never depth —
   // and it does not tighten with the count, which would collapse a many-emotion sky toward the night.
-  const paletteExposure = VALUES.rendering.emotionSkyExposure
+  const paletteExposure = RENDERING.emotionSkyExposure
 
   const rgb = stops.map((s) => {
     const c = toRgb(s.color)

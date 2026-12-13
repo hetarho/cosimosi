@@ -2,7 +2,7 @@ import { Canvas, extend, type RootState } from '@react-three/fiber'
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import * as THREE from 'three/webgpu'
 
-import { VALUES } from '@cosimosi/config'
+import { RENDERING } from '../tuning.ts'
 
 import { UNIVERSE_CANVAS_FAR } from '../backdrop-scale.ts'
 import { createAsyncResourceLifetime } from '../resource-lifetime.ts'
@@ -160,8 +160,8 @@ function CanvasDevice({
   clearColor = 0x000000,
   forceWebGL = false,
   transparent = false,
-  toneMapping = VALUES.rendering.toneMapping,
-  exposure = VALUES.rendering.toneMappingExposure,
+  toneMapping = RENDERING.toneMapping,
+  exposure = RENDERING.toneMappingExposure,
   active = true,
 }: UniverseCanvasProps) {
   const [rendererError, setRendererError] = useState<unknown>(null)

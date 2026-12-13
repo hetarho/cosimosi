@@ -100,7 +100,6 @@
 | id | title | ssot | dep | st |
 | ---- | ---------------------------------------------------- | -------- | ------------------- | --------------------- |
 | T222 | LLM calls go through one OpenRouter adapter behind an evidence gate | AI ADMIN | T306 T307 | blocked@261103 |
-| T342 | Read renderer tuning through one module | ARCH | - | todo |
 | T343 | Move the awakening replay hook into the adapter | ARCH | - | todo |
 | T344 | Point renderer contracts the way VIS-20 states and pin it with a test | ARCH | T342 | todo |
 | T345 | Give the web device lifetime one module | ARCH | T342 | todo |
@@ -116,6 +115,7 @@
 | skyart | 2 | 29 | 29 | 0 | 0 | 0 | 0 | 2026-12-02T12:34:26.509Z | [history](work/skyart.json) |
 | aboutux | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 2026-12-02T14:45:41.856Z | [history](work/aboutux.json) |
 | deepgl | 2 | 32 | 32 | 0 | 0 | 0 | 0 | 2026-12-12T13:23:55.606Z | [history](work/deepgl.json) |
+| gfxlib | 2 | 8 | 1 | 7 | 0 | 1 | 0 | 2026-12-13T12:59:02.563Z | [history](work/gfxlib.json) |
 
 ## next
-- gusta-implement-task T342
+- inspect work board for remaining tasks

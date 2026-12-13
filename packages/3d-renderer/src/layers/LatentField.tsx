@@ -22,7 +22,7 @@ import {
 } from 'three/tsl'
 import * as THREE from 'three/webgpu'
 
-import { VALUES } from '@cosimosi/config'
+import { RENDERING } from '../tuning.ts'
 
 import { viewFacing } from '../assets/bodies/view-facing.ts'
 import { asFloatNode, attributeFloatNode } from '../tsl.ts'
@@ -100,8 +100,8 @@ export interface LatentFieldProps {
 
 /** The two platform mote tessellations, straight from `rendering.latent_star_segments*`. */
 export const LATENT_FIELD_SEGMENTS = {
-  web: VALUES.rendering.latentStarSegments,
-  mobile: VALUES.rendering.latentStarSegmentsMobile,
+  web: RENDERING.latentStarSegments,
+  mobile: RENDERING.latentStarSegmentsMobile,
 } as const
 
 export interface LatentMaterialOptions {
