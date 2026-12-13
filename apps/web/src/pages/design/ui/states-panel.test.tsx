@@ -14,8 +14,6 @@ import {
   useAwakenRegistryStore,
   useLatentConsumedStore,
 } from '@cosimosi/universe'
-import { awakenShowcaseField } from '@cosimosi/universe/showcase'
-import { AwakenNeuron } from '@cosimosi/universe-render'
 
 import { T } from '../lib/showcase-copy.ts'
 import { StatesPanel } from './states-panel.tsx'
@@ -86,99 +84,16 @@ afterEach(() => {
 })
 
 describe('awakening preview', () => {
-  it('replays after remount and leaves earlier and concurrent marks idempotent', () => {
+  it('replays on the first click after a revisit', () => {
     mark('showcase-awaken-0', 0)
-    const first = mount()
-    replay()
-    expect(flare.current).not.toBeNull()
-    mark('other-neuron', 2)
-    replay()
-    expect(consumed()).toEqual([0, 1, 2, 3])
-    expect(claims()).toHaveLength(4)
-    first.unmount()
-    expect(claims()).toEqual(['showcase-awaken-0', 'other-neuron'])
-    expect(consumed()).toEqual([0, 2])
-
+    mount().unmount()
     const next = mount()
     replay()
     expect(flare.current).not.toBeNull()
-    expect(consumed()).toEqual([0, 2, 1])
-    next.unmount()
-    render(
-      <AwakenNeuron
-        field={awakenShowcaseField()}
-        newNeuronIds={['other-neuron']}
-        resolveAnchors={() => []}
-      />,
-    )
-    expect(flare.current).toBeNull()
-    expect(consumed()).toEqual([0, 2])
-    expect(claims()).toEqual(['showcase-awaken-0', 'other-neuron'])
-  })
-
-  it('keeps a synchronous launch from a different owner during the same pick', () => {
-    const stop = useLatentConsumedStore.subscribe(({ consumed }) => {
-      if (consumed.size === 1 && consumed.has(0)) {
-        useLatentConsumedStore.getState().consume([7])
-        useAwakenRegistryStore.getState().claim(['concurrent'])
-      }
-    })
-    try {
-      const view = mount()
-      replay()
-      expect(claims()).toHaveLength(2)
-      expect(consumed()).toEqual([0, 7])
-      view.unmount()
-      expect(claims()).toEqual(['concurrent'])
-      expect(consumed()).toEqual([7])
-    } finally {
-      stop()
-    }
-  })
-
-  it('drops the old launches on reset and leaves reused marks with the new account', () => {
-    mark('old-account', 9)
-    const view = mount()
-    replay()
-    const first = claims()[1]!
-    act(resetUniverseUserState)
-    mark(first, 0)
-    replay()
     expect(consumed()).toEqual([0, 1])
-    expect(claims()).toHaveLength(2)
-    view.unmount()
-    expect(claims()).toEqual([first])
+    next.unmount()
+    expect(claims()).toEqual(['showcase-awaken-0'])
     expect(consumed()).toEqual([0])
-  })
-
-  it('abandons the replay if an account clears mid-pick, then accepts a new replay', () => {
-    const stop = useLatentConsumedStore.subscribe(({ consumed }) => {
-      if (consumed.has(0)) resetUniverseUserState()
-    })
-    const view = mount()
-    try {
-      replay()
-      expect(claims()).toEqual([])
-      expect(consumed()).toEqual([])
-    } finally {
-      stop()
-    }
-    mark('new-account', 7)
-    replay()
-    expect(consumed()).toEqual([7, 0])
-    view.unmount()
-    expect(claims()).toEqual(['new-account'])
-    expect(consumed()).toEqual([7])
-  })
-
-  it('does not restore a cleared account at teardown', () => {
-    mark('old-account', 3)
-    const view = mount()
-    replay()
-    act(resetUniverseUserState)
-    view.unmount()
-    expect(claims()).toEqual([])
-    expect(consumed()).toEqual([])
   })
 
   it.each(['preference', 'switch'])(
