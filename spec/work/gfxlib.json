@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "snapshotAt": "2026-12-13T13:13:10.287Z",
-  "sourceCommit": "9eafd33b0d874b4104696e018e5addf09f2f5836",
+  "snapshotAt": "2026-12-13T13:39:44.432Z",
+  "sourceCommit": "e7fa96623e96aae3daf4da681d45156a4be14235",
   "group": {
     "id": "gfxlib",
     "branch": "gusta-session-self-improve-gfxlib-624ec393",
@@ -22,12 +22,13 @@
       "T346",
       "T347",
       "T348",
-      "T349"
+      "T349",
+      "T350"
     ]
   },
   "summary": {
-    "total": 8,
-    "completed": 4,
+    "total": 9,
+    "completed": 5,
     "remaining": 4,
     "running": 1,
     "review": 0,
@@ -52,16 +53,16 @@
       "status": "doing"
     },
     {
-      "id": "T348",
-      "title": "Trim the renderer entry to what is imported outside",
+      "id": "T349",
+      "title": "Guard the renderer seam in packages and apps",
       "dep": [
-        "T344"
+        "T348"
       ],
       "status": "todo"
     },
     {
-      "id": "T349",
-      "title": "Guard the renderer seam in packages and apps",
+      "id": "T350",
+      "title": "Let the dead-export ratchet see through namespace imports",
       "dep": [
         "T348"
       ],
@@ -231,6 +232,8 @@
       "submittedBase": "fdd71c64d2b483217e976b7ed5dfc6171796c0b1",
       "submissionId": "14b52136-11f8-46ea-b766-cc28b5af7cac",
       "submittedAt": "2026-12-13T13:11:03.673Z",
+      "integratedCommit": "d972f931710344ae0d51c6a97516fd44b2f5af18",
+      "integratedAt": "2026-12-13T13:13:26.871Z",
       "risk": null,
       "review": {
         "id": "e88d640a-a83a-4c09-b974-2d8a997d868e",
@@ -264,6 +267,13 @@
           "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
           "startedAt": "2026-12-13T13:09:00.166Z",
           "finishedAt": "2026-12-13T13:11:03.429Z"
+        }
+      ],
+      "integrationVerification": [
+        {
+          "command": "pnpm typecheck:3d-renderer",
+          "startedAt": "2026-12-13T13:13:22.151Z",
+          "finishedAt": "2026-12-13T13:13:26.327Z"
         }
       ]
     },
@@ -353,6 +363,68 @@
       "status": "doing",
       "createdAt": "2026-12-13T13:10:07.725Z",
       "startCommit": "fdd71c64d2b483217e976b7ed5dfc6171796c0b1"
+    },
+    {
+      "id": "59e8eefb-40cb-4f65-9abb-e27b1816075a",
+      "group": "gfxlib",
+      "taskId": "T348",
+      "tasks": [
+        "T348"
+      ],
+      "lane": null,
+      "owner": "core1",
+      "contributors": [
+        "core1"
+      ],
+      "status": "integrated",
+      "reason": null,
+      "createdAt": "2026-12-13T13:13:39.282Z",
+      "startCommit": "d972f931710344ae0d51c6a97516fd44b2f5af18",
+      "verifiedCommit": "476f8cf7d42965c44abf7bcbc0bc7ba68e6244dc",
+      "submittedBase": "d972f931710344ae0d51c6a97516fd44b2f5af18",
+      "submissionId": "7ba7c20f-5856-4422-bd1a-db63774d287b",
+      "submittedAt": "2026-12-13T13:35:19.501Z",
+      "risk": null,
+      "review": {
+        "id": "7d7ae497-144a-49bb-94fe-98392c5af224",
+        "owner": "rv1",
+        "status": "approved",
+        "verdict": "approved",
+        "summary": "T348: I re-derived the removal list independently. None of the 23 removed values or 7 removed types is reached through the package entry from apps/, packages/ (other than the renderer) or scripts/. Word grep finds only scripts/check-sky-shaders.mjs, which imports the emotion-gradient pair by source path rather than through the entry, and unrelated local seededRandom functions in @cosimosi/universe. The two `import * as renderer` tests touch only UniverseCanvas, StarField, ColorField, CameraControls and PostFX through vi.spyOn. The importOriginal/requireActual factories (LandingWalkthroughScene, DemoUniverseScene, mobile universe-panel) and apps/mobile/jest.mock.3d-renderer.tsx reference no removed name; the mock dropped only its two removed stubs and changed no value. In the reverse direction, every kept value name appears in at least one outside file that imports @cosimosi/3d-renderer. The kept types without an outside user are *Props, signature types of kept exports, or pre-existing types describing kept values, matching the worker's list. The seven removed types appear only in removed functions or in internal types (NavigationRig's private PinnedMemory/PinnedStep, field-geometry), never in a kept export's signature. index.native.ts mirrors index.ts and the index.ts header describes the surface. fitSceneBoundsPose delegates to fitSceneBounds with no duplicated arithmetic and returns plain tuples. It is covered beside fitSceneBounds at two viewport/inset sets. framing-insets.test.ts uses it with the same inputs and assertions and no longer has a relative path into the package, and scene-framing.ts kept its path. The baseline diff only removes entries: the renderer key and the stale sequence useSequenceAnchorRegistry, which use-demo-guide.test.tsx now imports. The script has a --write-baseline path. All 15 index.ts -> assets/ allowlist edges in layering.test.ts survive: backdrop-life and emotion-gradient remain as `export type` edges, and gist-star-body keeps GIST_INSTANCE_*. No runtime module other than the entries and the wrapper changed.",
+        "findings": [
+          {
+            "priority": "P3",
+            "where": "packages/3d-renderer/src/layers/scene-framing.ts:97",
+            "message": "T348: fitSceneBoundsPose is typed `(...args: Parameters<typeof fitSceneBounds>)`, so its public signature also takes fitSceneBounds' optional 9th `out` scratch frame, a SceneFrame of three Vector3s whose type is not exported. App code passes no three value today, but the entry now advertises one. Optional: spell out the eight plain parameters, or Omit the last one."
+          }
+        ],
+        "commit": "476f8cf7d42965c44abf7bcbc0bc7ba68e6244dc",
+        "baseCommit": "d972f931710344ae0d51c6a97516fd44b2f5af18",
+        "submissionId": "7ba7c20f-5856-4422-bd1a-db63774d287b",
+        "createdAt": "2026-12-13T13:36:21.297Z",
+        "finishedAt": "2026-12-13T13:39:08.295Z"
+      },
+      "steps": [
+        {
+          "taskId": "T348",
+          "commit": "476f8cf7d42965c44abf7bcbc0bc7ba68e6244dc",
+          "at": "2026-12-13T13:35:19.471Z",
+          "verification": [
+            {
+              "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+              "startedAt": "2026-12-13T13:23:49.269Z",
+              "finishedAt": "2026-12-13T13:35:19.177Z"
+            }
+          ]
+        }
+      ],
+      "verification": [
+        {
+          "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+          "startedAt": "2026-12-13T13:23:49.269Z",
+          "finishedAt": "2026-12-13T13:35:19.177Z"
+        }
+      ]
     }
   ],
   "history": [
@@ -1163,6 +1235,220 @@
       "group": "gfxlib",
       "attemptId": "8743f543-f610-4e7f-a3e5-c6791b4e34dc",
       "taskId": "T344",
+      "previousStatus": "approved",
+      "status": "integrating",
+      "changes": {
+        "status": "integrating"
+      }
+    },
+    {
+      "sequence": 839,
+      "at": "2026-12-13T13:13:26.528Z",
+      "type": "attempt",
+      "group": "gfxlib",
+      "attemptId": "8743f543-f610-4e7f-a3e5-c6791b4e34dc",
+      "taskId": "T344",
+      "previousStatus": "integrating",
+      "status": "integrating",
+      "changes": {
+        "integrationVerification": [
+          {
+            "command": "pnpm typecheck:3d-renderer",
+            "startedAt": "2026-12-13T13:13:22.151Z",
+            "finishedAt": "2026-12-13T13:13:26.327Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 840,
+      "at": "2026-12-13T13:13:26.871Z",
+      "type": "attempt",
+      "group": "gfxlib",
+      "attemptId": "8743f543-f610-4e7f-a3e5-c6791b4e34dc",
+      "taskId": "T344",
+      "previousStatus": "integrating",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "integratedCommit": "d972f931710344ae0d51c6a97516fd44b2f5af18",
+        "integratedAt": "2026-12-13T13:13:26.871Z"
+      }
+    },
+    {
+      "sequence": 841,
+      "at": "2026-12-13T13:13:39.282Z",
+      "type": "attempt",
+      "group": "gfxlib",
+      "attemptId": "59e8eefb-40cb-4f65-9abb-e27b1816075a",
+      "taskId": "T348",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "59e8eefb-40cb-4f65-9abb-e27b1816075a",
+        "group": "gfxlib",
+        "taskId": "T348",
+        "tasks": [
+          "T348"
+        ],
+        "lane": null,
+        "owner": "core1",
+        "contributors": [
+          "core1"
+        ],
+        "status": "preparing",
+        "createdAt": "2026-12-13T13:13:39.282Z",
+        "startCommit": "d972f931710344ae0d51c6a97516fd44b2f5af18"
+      }
+    },
+    {
+      "sequence": 842,
+      "at": "2026-12-13T13:13:56.090Z",
+      "type": "attempt",
+      "group": "gfxlib",
+      "attemptId": "59e8eefb-40cb-4f65-9abb-e27b1816075a",
+      "taskId": "T348",
+      "previousStatus": "preparing",
+      "status": "doing",
+      "changes": {
+        "status": "doing"
+      }
+    },
+    {
+      "sequence": 843,
+      "at": "2026-12-13T13:23:48.998Z",
+      "type": "attempt",
+      "group": "gfxlib",
+      "attemptId": "59e8eefb-40cb-4f65-9abb-e27b1816075a",
+      "taskId": "T348",
+      "previousStatus": "doing",
+      "status": "verifying",
+      "changes": {
+        "status": "verifying"
+      }
+    },
+    {
+      "sequence": 844,
+      "at": "2026-12-13T13:35:19.501Z",
+      "type": "attempt",
+      "group": "gfxlib",
+      "attemptId": "59e8eefb-40cb-4f65-9abb-e27b1816075a",
+      "taskId": "T348",
+      "previousStatus": "verifying",
+      "status": "ready",
+      "changes": {
+        "status": "ready",
+        "reason": null,
+        "verifiedCommit": "476f8cf7d42965c44abf7bcbc0bc7ba68e6244dc",
+        "submittedBase": "d972f931710344ae0d51c6a97516fd44b2f5af18",
+        "submissionId": "7ba7c20f-5856-4422-bd1a-db63774d287b",
+        "submittedAt": "2026-12-13T13:35:19.501Z",
+        "risk": null,
+        "steps": [
+          {
+            "taskId": "T348",
+            "commit": "476f8cf7d42965c44abf7bcbc0bc7ba68e6244dc",
+            "at": "2026-12-13T13:35:19.471Z",
+            "verification": [
+              {
+                "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+                "startedAt": "2026-12-13T13:23:49.269Z",
+                "finishedAt": "2026-12-13T13:35:19.177Z"
+              }
+            ]
+          }
+        ],
+        "verification": [
+          {
+            "command": "pnpm lint && pnpm typecheck:affected && VITEST_MAX_WORKERS=3 pnpm test:affected && pnpm gates:affected",
+            "startedAt": "2026-12-13T13:23:49.269Z",
+            "finishedAt": "2026-12-13T13:35:19.177Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 845,
+      "at": "2026-12-13T13:36:21.297Z",
+      "type": "attempt",
+      "group": "gfxlib",
+      "attemptId": "59e8eefb-40cb-4f65-9abb-e27b1816075a",
+      "taskId": "T348",
+      "previousStatus": "ready",
+      "status": "reviewing",
+      "changes": {
+        "status": "reviewing",
+        "review": {
+          "id": "7d7ae497-144a-49bb-94fe-98392c5af224",
+          "owner": "rv1",
+          "status": "reviewing",
+          "commit": "476f8cf7d42965c44abf7bcbc0bc7ba68e6244dc",
+          "baseCommit": "d972f931710344ae0d51c6a97516fd44b2f5af18",
+          "submissionId": "7ba7c20f-5856-4422-bd1a-db63774d287b",
+          "createdAt": "2026-12-13T13:36:21.297Z"
+        }
+      }
+    },
+    {
+      "sequence": 846,
+      "at": "2026-12-13T13:37:42.531Z",
+      "type": "group",
+      "group": "gfxlib",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "taskScope": [
+          "T342",
+          "T343",
+          "T344",
+          "T345",
+          "T346",
+          "T347",
+          "T348",
+          "T349",
+          "T350"
+        ]
+      }
+    },
+    {
+      "sequence": 847,
+      "at": "2026-12-13T13:39:08.295Z",
+      "type": "attempt",
+      "group": "gfxlib",
+      "attemptId": "59e8eefb-40cb-4f65-9abb-e27b1816075a",
+      "taskId": "T348",
+      "previousStatus": "reviewing",
+      "status": "approved",
+      "changes": {
+        "status": "approved",
+        "review": {
+          "id": "7d7ae497-144a-49bb-94fe-98392c5af224",
+          "owner": "rv1",
+          "status": "approved",
+          "verdict": "approved",
+          "summary": "T348: I re-derived the removal list independently. None of the 23 removed values or 7 removed types is reached through the package entry from apps/, packages/ (other than the renderer) or scripts/. Word grep finds only scripts/check-sky-shaders.mjs, which imports the emotion-gradient pair by source path rather than through the entry, and unrelated local seededRandom functions in @cosimosi/universe. The two `import * as renderer` tests touch only UniverseCanvas, StarField, ColorField, CameraControls and PostFX through vi.spyOn. The importOriginal/requireActual factories (LandingWalkthroughScene, DemoUniverseScene, mobile universe-panel) and apps/mobile/jest.mock.3d-renderer.tsx reference no removed name; the mock dropped only its two removed stubs and changed no value. In the reverse direction, every kept value name appears in at least one outside file that imports @cosimosi/3d-renderer. The kept types without an outside user are *Props, signature types of kept exports, or pre-existing types describing kept values, matching the worker's list. The seven removed types appear only in removed functions or in internal types (NavigationRig's private PinnedMemory/PinnedStep, field-geometry), never in a kept export's signature. index.native.ts mirrors index.ts and the index.ts header describes the surface. fitSceneBoundsPose delegates to fitSceneBounds with no duplicated arithmetic and returns plain tuples. It is covered beside fitSceneBounds at two viewport/inset sets. framing-insets.test.ts uses it with the same inputs and assertions and no longer has a relative path into the package, and scene-framing.ts kept its path. The baseline diff only removes entries: the renderer key and the stale sequence useSequenceAnchorRegistry, which use-demo-guide.test.tsx now imports. The script has a --write-baseline path. All 15 index.ts -> assets/ allowlist edges in layering.test.ts survive: backdrop-life and emotion-gradient remain as `export type` edges, and gist-star-body keeps GIST_INSTANCE_*. No runtime module other than the entries and the wrapper changed.",
+          "findings": [
+            {
+              "priority": "P3",
+              "where": "packages/3d-renderer/src/layers/scene-framing.ts:97",
+              "message": "T348: fitSceneBoundsPose is typed `(...args: Parameters<typeof fitSceneBounds>)`, so its public signature also takes fitSceneBounds' optional 9th `out` scratch frame, a SceneFrame of three Vector3s whose type is not exported. App code passes no three value today, but the entry now advertises one. Optional: spell out the eight plain parameters, or Omit the last one."
+            }
+          ],
+          "commit": "476f8cf7d42965c44abf7bcbc0bc7ba68e6244dc",
+          "baseCommit": "d972f931710344ae0d51c6a97516fd44b2f5af18",
+          "submissionId": "7ba7c20f-5856-4422-bd1a-db63774d287b",
+          "createdAt": "2026-12-13T13:36:21.297Z",
+          "finishedAt": "2026-12-13T13:39:08.295Z"
+        }
+      }
+    },
+    {
+      "sequence": 848,
+      "at": "2026-12-13T13:39:38.932Z",
+      "type": "attempt",
+      "group": "gfxlib",
+      "attemptId": "59e8eefb-40cb-4f65-9abb-e27b1816075a",
+      "taskId": "T348",
       "previousStatus": "approved",
       "status": "integrating",
       "changes": {

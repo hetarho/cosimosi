@@ -35,7 +35,6 @@ export const DEFAULT_STAR_SHAPE = 'orb'
 export const createStarShapeBodySource = () => ({ resolve: () => ({}) })
 export const createCellStarBodySource = () => ({ resolve: () => ({}) })
 export const createFilamentBodySource = () => ({ resolve: () => ({}) })
-export const createGistStarBodySource = () => ({ resolve: () => ({}) })
 export const createGistShapeBodySource = () => ({ resolve: () => ({}) })
 export const DEFAULT_GIST_SHAPE = 'halo'
 export const COORDINATE_STRIDE = 3
@@ -58,7 +57,6 @@ export const STAR_INSTANCE_SEED = 'aStarSeed'
 export const STAR_INSTANCE_SCALE = 'aStarScale'
 export const GIST_INSTANCE_TINT = 'aGistTint'
 export const GIST_INSTANCE_DIFFUSE = 'aGistDiffuse'
-export const FILAMENT_VERTEX_COLOR = 'aFilamentColor'
 export const SKY_EFFECTS = [
   {
     key: 'grainient',

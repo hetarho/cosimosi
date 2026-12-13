@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { VALUES } from '@cosimosi/config'
-import { UNIVERSE_SKINS, resolveActiveSkin } from '@cosimosi/3d-renderer'
+import { UNIVERSE_SKINS, fitSceneBoundsPose, resolveActiveSkin } from '@cosimosi/3d-renderer'
 import { CAPTION_EYELINE, CAPTION_SURFACE_GAP_PX } from '@cosimosi/sequence'
 import {
   UNIVERSE_ARRIVAL_CAMERA_POSITION,
@@ -9,9 +9,6 @@ import {
 } from '@cosimosi/universe/scene'
 
 import { framingTopInset, guideCaptionRoom } from './framing-insets.ts'
-// The fit `SceneFraming` runs every frame. It is not on the renderer's public entry, so the test
-// reads it from source to compose it with the page's inset.
-import { fitSceneBounds } from '../../../../../../packages/3d-renderer/src/layers/scene-framing.ts'
 
 const TOP = 96
 const PHONE_HEIGHT = 844
@@ -145,7 +142,7 @@ describe('the overview framed under an eyeline caption', () => {
     const top = topFor(room)
     const bandBottom = PHONE_HEIGHT * CAPTION_EYELINE + BAND / 2
 
-    const fit = fitSceneBounds(
+    const fit = fitSceneBoundsPose(
       bounds,
       390,
       PHONE_HEIGHT,
@@ -155,8 +152,8 @@ describe('the overview framed under an eyeline caption', () => {
       Math.hypot(...UNIVERSE_ARRIVAL_CAMERA_POSITION),
       UNIVERSE_CAMERA_ENVELOPE.maxDistance,
     )
-    const eye = fit.position.toArray() as Point
-    const target = fit.target.toArray() as Point
+    const eye = fit.position
+    const target = fit.target
     const ys = Array.from({ length: 8 }, (_, corner) =>
       screenY(
         [
