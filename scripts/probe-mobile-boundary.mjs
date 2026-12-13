@@ -92,6 +92,8 @@ async function runRendererSeamProbe() {
     "import { useFrame } from '@react-three/fiber'",
     "import { useFrame as useNativeFrame } from '@react-three/fiber/native'",
     "import { framing } from '../../../../../../packages/3d-renderer/src/layers/scene-framing.ts'",
+    // The package's source directory itself resolves to its index.
+    "import { index } from '../../../../../../packages/3d-renderer/src'",
     // The depth of the app's deepest file: the source-path ban enumerates a fixed number of `../`.
     `import { deepest } from '${'../'.repeat(deepestFileDepth(appRoot))}packages/3d-renderer/src/deepest.ts'`,
   ]

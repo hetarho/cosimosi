@@ -36,7 +36,7 @@ interface LossListenerHost {
  * Release what a rejected init acquired, stage by stage. Neither the renderer's nor a backend's
  * dispose() is safe here: both assume an init that got further than this one did.
  */
-export function releaseAcquired(canvas: unknown, backends: readonly unknown[]) {
+function releaseAcquired(canvas: unknown, backends: readonly unknown[]) {
   const host = canvas as LossListenerHost
   for (const backend of new Set(backends as readonly AcquiringBackend[])) {
     backend.device?.destroy()

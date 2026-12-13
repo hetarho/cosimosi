@@ -297,8 +297,17 @@ function isNonReference(node) {
   )
 }
 
+// `spyOn(...)`, `vi.spyOn(...)`, `jest.spyOn(...)`: the only calls whose string argument after the
+// namespace names one of its members. Any other callee may read the string as something else.
+function isSpyOn(callee) {
+  return (
+    (ts.isIdentifier(callee) && callee.text === 'spyOn') ||
+    (ts.isPropertyAccessExpression(callee) && callee.name.text === 'spyOn')
+  )
+}
+
 // What a `import * as ns` is used for: the members read as `ns.X`, `ns['X']`, or named by a string
-// literal right after `ns` in a call (`vi.spyOn(ns, 'X')`). Every other reference to the binding —
+// literal right after `ns` in a `spyOn` call (`vi.spyOn(ns, 'X')`). Every other reference to the binding —
 // passed alone, spread, re-exported, assigned, indexed by a non-literal, `typeof ns` — records '*'.
 function namespaceUses(source, namespaceImport, record) {
   const binding = namespaceImport.name
@@ -317,7 +326,7 @@ function namespaceUses(source, namespaceImport, record) {
         else {
           const at = ts.isCallExpression(parent) ? parent.arguments.indexOf(node) : -1
           const next = at >= 0 && parent.arguments[at + 1]
-          if (next && ts.isStringLiteralLike(next)) record(next.text)
+          if (next && ts.isStringLiteralLike(next) && isSpyOn(parent.expression)) record(next.text)
           else record('*')
         }
       }

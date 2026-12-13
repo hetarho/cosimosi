@@ -50,6 +50,8 @@ async function runRendererSeamProbe() {
     "import { useFrame } from '@react-three/fiber'",
     "import { useFrame as useNativeFrame } from '@react-three/fiber/native'",
     "import { framing } from '../../../../../../packages/3d-renderer/src/layers/scene-framing.ts'",
+    // The package's source directory itself resolves to its index.
+    "import { index } from '../../../../../../packages/3d-renderer/src'",
   ]
   // What the source-path ban must NOT catch: the package entry, app-internal paths that merely
   // contain `packages`, and a reach into a package's non-source files (a catalogue read as raw text).
