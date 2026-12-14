@@ -191,12 +191,14 @@
       "host": "ihaelam-ui-MacBookPro",
       "device": "ihaelam-ui-MacBookPro",
       "branch": "gusta-session-self-improve-matc-66671d5f",
-      "head": "41ff1df2aaedaec40e4fe5c619833d1b6f114406",
+      "head": "03972d5e21fe3b6f798dcee53797afb3af4b351c",
       "land": "main",
       "status": "working",
-      "at": "2026-12-14T17:43:24.211Z",
+      "at": "2026-12-14T18:13:23.220Z",
       "agentChecks": [],
-      "verificationCommands": []
+      "verificationCommands": [
+        "gusta lint && git diff --check 41ff1df2aaedaec40e4fe5c619833d1b6f114406 HEAD"
+      ]
     },
     "f80962b00ba99fa9220feaaa": {
       "id": "f80962b00ba99fa9220feaaa",
