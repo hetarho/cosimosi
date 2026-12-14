@@ -168,6 +168,7 @@
 | T358 | work | gusta-session-self-improve-matc-66671d5f | 03972d5e21fe | 2026-12-14T18:13Z |
 
 ## log
+- 261214 cosmic-chrome B a2784762 C 4cdf799f locally reviewed and applied to separate prototypes. No product merge or variant push. Report 261215-chromeux.
 - 261214 T356 T357 T358 integrated
 - 261214 T359 integrated
 - 261214 T353 T354 T355 integrated
@@ -187,4 +188,3 @@
 - 261212 T341 integrated
 - 261212 Fixed 72 visits plus 8 independent timing controls at c2d0bea8. F6 program increase now corrected in T341 worker 1fb678ade. F7 240/240 matched camera frames at c2d0bea8. Account control reproduced concurrent fake-only failures, no backend modified.
 - 261212 gusta-create-task review/deepgl-session-261212 F8 -> T341. Same-shader program retention control only.
-- 261212 gusta-create-task review/deepgl-session-261212 F8 start. Confirmed lost program reuse after T338 on matching WebGL2 density changes. Keep existing visual and memory guarantees.
