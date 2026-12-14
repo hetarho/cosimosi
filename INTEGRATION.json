@@ -250,7 +250,50 @@
       "verificationCommands": []
     }
   },
-  "gate": null,
+  "gate": {
+    "token": "d20f2f42-ebd5-4a40-b04c-df739d2fbe1a",
+    "owner": "gupdate",
+    "ownerId": "0b28df431fcbb52c52f3e41d",
+    "agentExpiry": "exclude",
+    "via": "merge",
+    "executor": {
+      "host": "ihaelam-ui-MacBookPro.local",
+      "pid": 11163
+    },
+    "phase": "preparing",
+    "land": "main",
+    "base": "9faccca34c435e98a280ed97db0931796cb4b8b7",
+    "cohort": [
+      {
+        "id": "0b28df431fcbb52c52f3e41d",
+        "tag": "gupdate",
+        "host": "ihaelam-ui-MacBookPro",
+        "device": "ihaelam-ui-MacBookPro",
+        "branch": "gusta-update-0.21.0",
+        "head": "4c50319c2d71a79ab3f9bd4b23883f409a4f1e7c",
+        "agentChecks": [],
+        "verificationCommands": [],
+        "publication": "merge"
+      }
+    ],
+    "deferred": [
+      {
+        "id": "dbab216760330a3efd05a6ad",
+        "tag": "gfxlib",
+        "host": "ihaelam-ui-MacBookPro",
+        "branch": "gusta-session-self-improve-gfxlib-624ec393",
+        "status": "paused",
+        "at": "2026-12-13T14:50:51.818Z",
+        "reason": "session-ended"
+      }
+    ],
+    "at": "2026-12-14T22:15:36.039Z",
+    "deadline": "2026-12-14T23:15:21.903Z",
+    "candidate": null,
+    "checks": [],
+    "agentChecks": [],
+    "rounds": []
+  },
   "history": [
     {
       "token": "5f3009aa-e2a6-420a-aa1d-5b1b582ac91d",
