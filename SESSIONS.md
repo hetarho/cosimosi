@@ -162,8 +162,10 @@
 | T353 | work | gusta-session-self-improve-matb-1882ca60 | 939efc0b4ff1 | 2026-12-14T18:00Z |
 | T354 | work | gusta-session-self-improve-matb-1882ca60 | 939efc0b4ff1 | 2026-12-14T18:00Z |
 | T355 | work | gusta-session-self-improve-matb-1882ca60 | 939efc0b4ff1 | 2026-12-14T18:00Z |
+| T359 | work | gusta-session-self-improve-matc-66671d5f | b60b13bad386 | 2026-12-14T18:00Z |
 
 ## log
+- 261214 T359 integrated
 - 261214 T353 T354 T355 integrated
 - 261214 gusta-create-task review/nebula-261215 review/dust-261215 start. Local prototype follow-up only, B and C on separate session branches. Scouts nebula_scout and dust_scout completed.
 - 261214 sketch cosmic-chrome start
@@ -183,4 +185,3 @@
 - 261212 gusta-create-task review/deepgl-session-261212 F8 -> T341. Same-shader program retention control only.
 - 261212 gusta-create-task review/deepgl-session-261212 F8 start. Confirmed lost program reuse after T338 on matching WebGL2 density changes. Keep existing visual and memory guarantees.
 - 261212 T340 submitted 7079ab1f by codex-lit1, reviewed by codex-rvw1 2e367385, integrated c2d0bea8. All 31 verified, zero open units, cumulative 48 shader checks and prior lighting controls passed. F3 isolated motion measurement started.
-- 261212 T340 integrated
