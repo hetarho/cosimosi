@@ -1,0 +1,1255 @@
+/* cosmic-chrome sketch kit.
+ *
+ * One class per @cosimosi/ui primitive or web widget, named after it (`.c-Dialog`, `.c-Button`,
+ * `.c-BalanceHud` …). Token values are copied from packages/ui (theme `aurora`, tokens.ts). The
+ * five pages share one markup and differ only in `body[data-material]`: `current` is today's CSS
+ * glass, the other four are the directions being compared. Nothing here is product code.
+ */
+
+@property --spin {
+  syntax: '<angle>';
+  inherits: true;
+  initial-value: 0deg;
+}
+
+:root {
+  --bg: oklch(0.165 0.03 269);
+  --surface: oklch(0.235 0.041 269);
+  --surface-raised: oklch(0.31 0.049 269);
+  --text: oklch(0.975 0 269);
+  --text-muted: oklch(0.885 0.001 269);
+  --text-subtle: oklch(0.8 0.003 269);
+  --border: oklch(0.435 0.045 269);
+  --primary: oklch(0.72 0.177 298);
+  --secondary: oklch(0.885 0.178 122);
+  --tertiary: oklch(0.8 0.174 168);
+  --success: oklch(0.8 0.133 156);
+  --focus-ring: oklch(0.8 0.13 298);
+  --specular: oklch(1 0 0);
+  --depth: oklch(0.06 0.018 269);
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+  --shadow-md: 0 6px 18px color-mix(in oklab, var(--depth) 55%, transparent);
+  --shadow-lg: 0 18px 48px color-mix(in oklab, var(--depth) 60%, transparent);
+  --font-sans:
+    'Wanted Sans Variable', 'Wanted Sans', -apple-system, BlinkMacSystemFont, system-ui,
+    'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+  /* Stand-in for moodColor(설렘): domain output a surface may show, never chrome's own colour. */
+  --mood: #ffcf8a;
+  /* Stand-ins for what the renderer would report about the sky behind the chrome. */
+  --sky-a: #6fe9da;
+  --sky-b: #8aa2ff;
+  --sky-c: #c996ff;
+  --ink-dark: #080916;
+  --void: #05060e;
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+html,
+body {
+  margin: 0;
+  background: #05060f;
+}
+body {
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+.defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+/* ── stage ───────────────────────────────────────────────────────────────────────────────────── */
+.stage {
+  position: relative;
+  width: 1440px;
+  height: 900px;
+  overflow: hidden;
+  isolation: isolate;
+  color: var(--text);
+  font-size: 15px;
+  line-height: 1.5;
+  background: #070a1c url(sky.svg) center / cover no-repeat;
+}
+.stage *,
+.stage *::before,
+.stage *::after {
+  box-sizing: border-box;
+}
+.stage button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 1px solid transparent; /* every control keeps a real border for forced-colors (UI-7) */
+  padding: 0;
+  cursor: pointer;
+}
+.stage svg.ico {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.deco,
+[class*='only-'] {
+  display: none;
+}
+
+.hud-top {
+  position: absolute;
+  inset: 24px 24px auto 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  z-index: 5;
+}
+.hud-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 14px;
+}
+.hud-bottom {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 28px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  z-index: 5;
+}
+.hint {
+  margin: 0;
+  font-size: 14px;
+  color: var(--text-muted);
+  text-shadow:
+    0 1px 10px rgba(3, 4, 14, 0.95),
+    0 0 2px rgba(3, 4, 14, 0.8);
+}
+
+/* The body the panel is about. Its marker is the renderer's in the product; here a plain ring. */
+.star-sel {
+  position: absolute;
+  left: 604px;
+  top: 452px;
+  width: 52px;
+  height: 52px;
+  margin: -26px 0 0 -26px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  box-shadow: 0 0 18px rgba(255, 217, 160, 0.35);
+  z-index: 2;
+}
+
+/* ── SegmentedControl (UniverseViewToggle) ───────────────────────────────────────────────────── */
+.c-SegmentedControl {
+  position: relative;
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 500;
+  isolation: isolate;
+}
+.c-SegmentedControl .seg {
+  padding: 6px 13px;
+  border-radius: 999px;
+  color: var(--text-muted);
+}
+.c-SegmentedControl .seg.is-on {
+  color: var(--text);
+}
+
+/* ── UniverseTimeOverlay ─────────────────────────────────────────────────────────────────────── */
+.c-UniverseTimeOverlay {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  isolation: isolate;
+  text-shadow: 0 1px 10px rgba(3, 4, 14, 0.95);
+}
+.c-UniverseTimeOverlay .label {
+  font-size: 12px;
+  color: var(--text-subtle);
+}
+.c-UniverseTimeOverlay .value {
+  font-size: 16px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── BalanceHud ──────────────────────────────────────────────────────────────────────────────── */
+.c-BalanceHud {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 16px;
+  padding: 6px 4px;
+  font-size: 14px;
+  isolation: isolate;
+  filter: drop-shadow(0 2px 6px rgba(3, 4, 14, 0.85));
+}
+.c-BalanceHud .bal {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.c-BalanceHud .k {
+  color: var(--text-muted);
+}
+.c-BalanceHud b {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.c-BalanceHud svg {
+  width: 14px;
+  height: 14px;
+  fill: var(--secondary);
+}
+.c-BalanceHud .sm svg {
+  width: 11px;
+  height: 11px;
+  fill: var(--tertiary);
+}
+
+/* ── IconButton ──────────────────────────────────────────────────────────────────────────────── */
+.c-IconColumn {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.stage .c-IconButton {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: var(--text);
+  /* Round, borderless, lit only by a dark halo hugging the strokes (UI-44). */
+  filter: drop-shadow(0 1px 3px rgba(3, 4, 14, 0.9)) drop-shadow(0 0 8px rgba(3, 4, 14, 0.6));
+}
+.stage .c-IconButton.sm {
+  width: 32px;
+  height: 32px;
+  filter: none;
+  color: var(--text-muted);
+}
+.stage .c-IconButton.sm svg.ico {
+  width: 18px;
+  height: 18px;
+}
+
+/* ── Tooltip ─────────────────────────────────────────────────────────────────────────────────── */
+.c-Tooltip {
+  position: absolute;
+  right: 56px;
+  top: 58px;
+  height: 32px;
+  padding: 0 12px;
+  display: inline-flex;
+  align-items: center;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  border-radius: var(--radius-lg);
+  border: 1px solid transparent;
+  isolation: isolate;
+}
+
+/* ── Dialog (DetailPanel) ────────────────────────────────────────────────────────────────────── */
+.c-Dialog {
+  position: absolute;
+  left: 892px;
+  top: 148px;
+  width: 420px;
+  height: 596px;
+  padding: 26px 28px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  z-index: 4;
+  border: 1px solid transparent;
+  border-radius: var(--radius-xl);
+}
+.dlg-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+.dlg-head .eyebrow {
+  display: block;
+  font-size: 12px;
+  color: var(--text-subtle);
+  margin-bottom: 2px;
+}
+.dlg-head h2 {
+  margin: 0;
+  font-size: 22px;
+  line-height: 1.3;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+.c-StarPreview {
+  position: relative;
+  flex: none;
+  height: 128px;
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--border);
+  overflow: hidden;
+  background:
+    radial-gradient(60% 90% at 30% 20%, rgba(120, 100, 220, 0.35), transparent 70%),
+    radial-gradient(50% 80% at 80% 90%, rgba(60, 170, 200, 0.22), transparent 70%), #080a1c;
+}
+.c-StarPreview .star {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 150px;
+  height: 150px;
+  margin: -75px 0 0 -75px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, #fff 0 3.4%, rgba(255, 255, 255, 0.85) 4.4%, transparent 9%),
+    radial-gradient(
+      circle,
+      color-mix(in oklab, var(--mood) 75%, transparent) 0,
+      color-mix(in oklab, var(--mood) 22%, transparent) 22%,
+      transparent 62%
+    );
+}
+.c-Meta {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+}
+.c-Meta > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 30px;
+  font-size: 14px;
+}
+.c-Meta dt {
+  color: var(--text-subtle);
+  font-size: 13px;
+}
+.c-Meta dd {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-variant-numeric: tabular-nums;
+}
+.mood-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--mood);
+  box-shadow: 0 0 10px var(--mood);
+}
+.c-Progress {
+  width: 84px;
+  height: 4px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.16);
+  overflow: hidden;
+}
+.c-Progress i {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+  background: var(--text);
+}
+.c-MemoryText {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--text-muted);
+}
+.c-Obscured {
+  color: transparent;
+  text-shadow: 0 0 7px rgba(240, 240, 255, 0.55);
+}
+.dlg-actions {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.dlg-actions .c-IconButton {
+  margin-left: auto;
+  filter: none;
+}
+
+/* ── Button ──────────────────────────────────────────────────────────────────────────────────── */
+.stage .c-Button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 20px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+  isolation: isolate;
+}
+.stage .c-Button.lg {
+  height: 56px;
+  padding: 0 30px;
+  font-size: 17px;
+}
+.stage .c-Button.text {
+  padding: 0 12px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+.stage .c-Button svg.ico {
+  width: 20px;
+  height: 20px;
+}
+
+/* ── Toast ───────────────────────────────────────────────────────────────────────────────────── */
+.c-Toast {
+  position: absolute;
+  left: 24px;
+  bottom: 28px;
+  height: 48px;
+  padding: 0 18px 0 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  border-radius: var(--radius-lg);
+  border: 1px solid transparent;
+  z-index: 6;
+  isolation: isolate;
+}
+.c-Toast .status {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--success);
+  box-shadow: 0 0 10px var(--success);
+}
+
+/* ── component name labels (off until the corner switch is ticked) ───────────────────────────── */
+.labels-toggle {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.labels-btn {
+  position: absolute;
+  left: 1296px;
+  top: 862px;
+  z-index: 50;
+  padding: 5px 10px;
+  border-radius: 99px;
+  font:
+    500 11px/1 ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    monospace;
+  color: rgba(255, 255, 255, 0.62);
+  background: rgba(3, 4, 14, 0.6);
+  border: 1px dashed rgba(255, 255, 255, 0.3);
+  cursor: pointer;
+  user-select: none;
+}
+.labels-toggle:checked + .labels-btn {
+  color: #ffe08a;
+  border-color: #ffe08a;
+}
+.labels-toggle:checked ~ .stage [data-c] {
+  outline: 1px dashed rgba(255, 224, 138, 0.6);
+  outline-offset: 3px;
+}
+.labels-toggle:checked ~ .stage [data-c]::after {
+  content: attr(data-c);
+  position: absolute;
+  left: -3px;
+  top: -19px;
+  padding: 2px 5px;
+  border-radius: 3px;
+  font:
+    500 10px/1.2 ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    monospace;
+  letter-spacing: 0;
+  color: #1a1400;
+  background: #ffe08a;
+  white-space: nowrap;
+  text-shadow: none;
+  z-index: 60;
+}
+
+/* ════════════════════════════════════════════════════════════════════════════════════════════════
+ * 0 · current — today's CSS glass, copied from base.css so the comparison starts from the truth
+ * ════════════════════════════════════════════════════════════════════════════════════════════ */
+[data-material='current'] .c-Dialog {
+  background-color: color-mix(in oklab, var(--surface-raised) 62%, transparent);
+  -webkit-backdrop-filter: blur(24px) saturate(2);
+  backdrop-filter: blur(24px) saturate(2);
+  border-color: color-mix(in oklab, var(--specular) 12%, transparent);
+  box-shadow:
+    var(--shadow-lg),
+    inset 0 1px 0 0 color-mix(in oklab, var(--specular) 30%, transparent),
+    inset 0 -1px 1px 0 color-mix(in oklab, var(--specular) 8%, transparent);
+}
+[data-material='current'] .c-Button.contained {
+  color: var(--text);
+  background-color: color-mix(in oklab, var(--primary) 46%, transparent);
+  background-image: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--specular) 5.5%, transparent) 0%,
+    color-mix(in oklab, var(--specular) 1%, transparent) 40%,
+    transparent 100%
+  );
+  border-color: color-mix(in oklab, var(--primary) 38%, transparent);
+  box-shadow:
+    inset 0 1px 0.5px 0 color-mix(in oklab, var(--specular) 14%, transparent),
+    inset 0 -1px 1px 0 color-mix(in oklab, var(--specular) 4%, transparent),
+    0 1px 1px -0.5px color-mix(in oklab, var(--depth) 38%, transparent),
+    0 6px 16px -12px color-mix(in oklab, var(--primary) 42%, transparent);
+}
+[data-material='current'] .c-Button.outlined {
+  color: var(--text);
+  border-color: color-mix(in oklab, var(--text) 45%, transparent);
+  box-shadow: 0 0 12px -2px color-mix(in oklab, var(--text) 40%, transparent);
+}
+[data-material='current'] .c-SegmentedControl {
+  background-color: color-mix(in oklab, var(--surface) 32%, transparent);
+  -webkit-backdrop-filter: blur(10px) saturate(1.6);
+  backdrop-filter: blur(10px) saturate(1.6);
+  border: 1px solid color-mix(in oklab, var(--specular) 12%, transparent);
+  box-shadow: inset 0 1px 0 0 color-mix(in oklab, var(--specular) 30%, transparent);
+}
+[data-material='current'] .c-SegmentedControl .seg.is-on {
+  background: color-mix(in oklab, var(--surface-raised) 82%, transparent);
+  box-shadow: inset 0 1px 0 0 color-mix(in oklab, var(--specular) 20%, transparent);
+}
+[data-material='current'] .c-Tooltip {
+  background-color: color-mix(in oklab, var(--surface-raised) 66%, transparent);
+  border-color: color-mix(in oklab, var(--primary) 45%, transparent);
+  -webkit-backdrop-filter: blur(24px) saturate(2);
+  backdrop-filter: blur(24px) saturate(2);
+  box-shadow:
+    var(--shadow-lg),
+    0 0 14px -3px color-mix(in oklab, var(--primary) 40%, transparent);
+}
+[data-material='current'] .c-Toast {
+  background-color: color-mix(in oklab, var(--surface-raised) 60%, transparent);
+  border-color: color-mix(in oklab, var(--specular) 14%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(1.7);
+  backdrop-filter: blur(18px) saturate(1.7);
+  box-shadow:
+    var(--shadow-lg),
+    inset 0 1px 0 0 color-mix(in oklab, var(--specular) 12%, transparent);
+}
+
+/* ════════════════════════════════════════════════════════════════════════════════════════════════
+ * A · eclipse (식) — chrome is an opaque dark body; the only light on it is the sky behind,
+ * wrapping its edge. No blur, no translucency. The rim's colours and the side it is brightest
+ * on come from the renderer (a few sky samples per frame → custom properties).
+ * ════════════════════════════════════════════════════════════════════════════════════════════ */
+@keyframes corona {
+  from {
+    --spin: -7deg;
+  }
+  to {
+    --spin: 9deg;
+  }
+}
+[data-material='eclipse'] {
+  --rim: conic-gradient(
+    from calc(300deg + var(--spin)) at 50% 50%,
+    rgba(255, 255, 255, 0.08),
+    var(--sky-a) 8%,
+    #fff 13%,
+    #fff 16%,
+    var(--sky-b) 25%,
+    rgba(255, 255, 255, 0.1) 40%,
+    rgba(255, 255, 255, 0.05) 62%,
+    var(--sky-c) 74%,
+    rgba(255, 255, 255, 0.85) 78%,
+    var(--sky-c) 82%,
+    rgba(255, 255, 255, 0.08) 94%,
+    rgba(255, 255, 255, 0.08)
+  );
+  --body: linear-gradient(var(--void), #070813);
+}
+[data-material='eclipse'] .stage {
+  animation: corona 9s ease-in-out infinite alternate;
+}
+[data-material='eclipse'] .c-Dialog {
+  border-radius: 24px;
+}
+/* Three layers, back to front: the corona's long streamers, its bright inner glow, the dark body. */
+[data-material='eclipse'] .c-Dialog .deco {
+  display: block;
+  position: absolute;
+  background: var(--rim);
+}
+[data-material='eclipse'] .c-Dialog .deco-veil {
+  inset: -26px;
+  border-radius: 48px;
+  z-index: -3;
+  filter: blur(54px) saturate(1.7);
+  opacity: 0.62;
+}
+[data-material='eclipse'] .c-Dialog .deco-wisp {
+  inset: -5px;
+  border-radius: 29px;
+  z-index: -2;
+  filter: blur(13px) saturate(1.5) brightness(1.25);
+  opacity: 0.95;
+}
+[data-material='eclipse'] .c-Dialog .deco-surface {
+  inset: -1px;
+  border-radius: 24px;
+  z-index: -1;
+  border: 1.5px solid transparent;
+  background:
+    var(--grain) padding-box,
+    var(--body) padding-box,
+    var(--rim) border-box;
+  background-blend-mode: soft-light, normal, normal;
+  box-shadow: 0 34px 70px -24px rgba(2, 3, 10, 0.95);
+}
+[data-material='eclipse'] .c-StarPreview {
+  border-color: rgba(255, 255, 255, 0.07);
+  border-radius: 16px;
+  background:
+    radial-gradient(70% 120% at 50% 50%, rgba(255, 207, 138, 0.1), transparent 70%), #020309;
+}
+[data-material='eclipse'] .c-Meta > div + div {
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+}
+[data-material='eclipse'] .c-MemoryText {
+  color: var(--text);
+}
+/* The one committing action is the light itself: the diamond ring of the eclipse. */
+[data-material='eclipse'] .c-Button.contained {
+  color: var(--ink-dark);
+  background: linear-gradient(180deg, #fff, #e9e3ff);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.6),
+    0 0 26px -2px rgba(201, 150, 255, 0.75),
+    0 0 70px -8px rgba(111, 233, 218, 0.45);
+}
+[data-material='eclipse'] .c-Button.outlined,
+[data-material='eclipse'] .c-Tooltip,
+[data-material='eclipse'] .c-Toast,
+[data-material='eclipse'] .c-SegmentedControl {
+  border: 1px solid transparent;
+  background:
+    var(--body) padding-box,
+    var(--rim) border-box;
+}
+[data-material='eclipse'] .c-Button.outlined {
+  border-width: 1.5px;
+  box-shadow:
+    0 -14px 40px -16px color-mix(in oklab, var(--sky-a) 85%, transparent),
+    -16px 12px 44px -20px color-mix(in oklab, var(--sky-c) 85%, transparent),
+    0 14px 30px -14px rgba(2, 3, 10, 0.9);
+}
+[data-material='eclipse'] .c-SegmentedControl .seg.is-on {
+  color: var(--ink-dark);
+  background: #f1eeff;
+}
+[data-material='eclipse'] .c-Tooltip {
+  border-radius: 10px;
+  box-shadow: 0 10px 24px -10px rgba(2, 3, 10, 0.9);
+}
+[data-material='eclipse'] .c-Toast {
+  border-radius: 14px;
+  box-shadow:
+    -10px -10px 40px -22px color-mix(in oklab, var(--sky-c) 80%, transparent),
+    0 16px 34px -14px rgba(2, 3, 10, 0.95);
+}
+[data-material='eclipse'] .star-sel {
+  border-color: rgba(255, 255, 255, 0.8);
+  box-shadow:
+    0 0 0 5px rgba(5, 6, 14, 0.55),
+    0 0 22px rgba(255, 217, 160, 0.5);
+}
+
+/* ════════════════════════════════════════════════════════════════════════════════════════════════
+ * B · chart (성도) — no surface at all. Chrome is hairlines, ticks and type set straight on the
+ * sky, like a star atlas. Where text must be read the sky itself dims (a soft veil the sky shader
+ * would draw from the chrome's rects), and the panel is tethered to its star by a leader line.
+ * ════════════════════════════════════════════════════════════════════════════════════════════ */
+[data-material='chart'] .only-chart {
+  display: block;
+}
+[data-material='chart'] .stage {
+  font-feature-settings: 'tnum';
+}
+[data-material='chart'] .star-sel {
+  display: none;
+}
+.chart-lines {
+  position: absolute;
+  inset: 0;
+  width: 1440px;
+  height: 900px;
+  z-index: 3;
+  pointer-events: none;
+  fill: none;
+  stroke: #fff;
+  stroke-width: 1;
+}
+.chart-lines text {
+  fill: rgba(255, 255, 255, 0.78);
+  stroke: none;
+  font: 500 11px/1 var(--font-sans);
+  letter-spacing: 0.08em;
+}
+@keyframes sweep {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.chart-lines .sweep {
+  transform-origin: 604px 452px;
+  animation: sweep 40s linear infinite;
+}
+[data-material='chart'] .c-Dialog {
+  border-radius: 0;
+  padding: 6px 0 6px 30px;
+  gap: 20px;
+}
+[data-material='chart'] .c-Dialog .deco-veil {
+  display: block;
+  position: absolute;
+  inset: -150px -190px -150px -120px;
+  z-index: -1;
+  background: radial-gradient(
+    ellipse 50% 50% at 50% 50%,
+    rgba(4, 5, 14, 0.9) 0%,
+    rgba(4, 5, 14, 0.8) 42%,
+    rgba(4, 5, 14, 0.42) 68%,
+    rgba(4, 5, 14, 0) 100%
+  );
+}
+[data-material='chart'] .c-Dialog .deco-surface {
+  display: block;
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 9px;
+  border-left: 1px solid rgba(255, 255, 255, 0.75);
+  background:
+    repeating-linear-gradient(180deg, rgba(255, 255, 255, 0.6) 0 1px, transparent 1px 24px) left
+      top / 5px 100% no-repeat,
+    repeating-linear-gradient(180deg, rgba(255, 255, 255, 0.75) 0 1px, transparent 1px 120px) left
+      top / 9px 100% no-repeat;
+}
+[data-material='chart'] .dlg-head .eyebrow {
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+[data-material='chart'] .dlg-head h2 {
+  font-size: 30px;
+  font-weight: 300;
+  letter-spacing: -0.02em;
+}
+[data-material='chart'] .c-StarPreview {
+  border: 0;
+  border-radius: 0;
+  background: none;
+  overflow: visible;
+}
+[data-material='chart'] .c-StarPreview .eyepiece {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: #fff;
+  stroke-width: 1;
+}
+[data-material='chart'] .c-Meta > div {
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
+  height: 32px;
+}
+[data-material='chart'] .c-Meta > div:last-child {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+}
+[data-material='chart'] .c-Meta dt {
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  color: var(--text-muted);
+}
+[data-material='chart'] .c-Progress {
+  height: 1px;
+  border-radius: 0;
+  overflow: visible;
+  background: rgba(255, 255, 255, 0.35);
+}
+[data-material='chart'] .c-Progress i {
+  position: relative;
+  height: 1px;
+  border-radius: 0;
+}
+[data-material='chart'] .c-Progress i::after {
+  content: '';
+  position: absolute;
+  right: -1px;
+  top: -4px;
+  width: 1px;
+  height: 9px;
+  background: #fff;
+}
+[data-material='chart'] .c-MemoryText {
+  color: var(--text);
+}
+[data-material='chart'] .c-Obscured {
+  text-shadow: none;
+  background: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.6) 0 2px, transparent 2px 5px)
+    center / 100% 1px no-repeat;
+}
+[data-material='chart'] .c-Button {
+  border-radius: 3px;
+}
+[data-material='chart'] .c-Button.contained {
+  color: var(--ink-dark);
+  background: #f4f2ff;
+  padding: 0 22px;
+}
+[data-material='chart'] .c-Button.text {
+  text-decoration: underline;
+  text-decoration-color: rgba(255, 255, 255, 0.4);
+  text-underline-offset: 6px;
+  text-decoration-thickness: 1px;
+}
+[data-material='chart'] .c-Button.outlined {
+  color: var(--text);
+  border-color: rgba(255, 255, 255, 0.85);
+  background: radial-gradient(
+    ellipse 60% 120% at 50% 50%,
+    rgba(4, 5, 14, 0.72),
+    rgba(4, 5, 14, 0.35)
+  );
+  box-shadow: 0 0 60px 30px rgba(4, 5, 14, 0.35);
+}
+/* Corner ticks: the control's corners overshoot, the way a plate is registered on a chart. */
+[data-material='chart'] .c-Button.outlined .deco {
+  display: block;
+  position: absolute;
+  inset: -7px;
+  background:
+    linear-gradient(#fff, #fff) left top / 13px 1px no-repeat,
+    linear-gradient(#fff, #fff) left top / 1px 13px no-repeat,
+    linear-gradient(#fff, #fff) right top / 13px 1px no-repeat,
+    linear-gradient(#fff, #fff) right top / 1px 13px no-repeat,
+    linear-gradient(#fff, #fff) left bottom / 13px 1px no-repeat,
+    linear-gradient(#fff, #fff) left bottom / 1px 13px no-repeat,
+    linear-gradient(#fff, #fff) right bottom / 13px 1px no-repeat,
+    linear-gradient(#fff, #fff) right bottom / 1px 13px no-repeat;
+  opacity: 0.8;
+}
+[data-material='chart'] .hint {
+  font-size: 12px;
+  letter-spacing: 0.06em;
+}
+[data-material='chart'] .c-SegmentedControl {
+  padding: 0;
+  gap: 18px;
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  text-shadow: 0 1px 10px rgba(3, 4, 14, 0.95);
+}
+[data-material='chart'] .c-SegmentedControl .seg {
+  padding: 6px 0 8px;
+  border-radius: 0;
+  color: var(--text-subtle);
+}
+[data-material='chart'] .c-SegmentedControl .seg.is-on {
+  color: var(--text);
+  box-shadow: inset 0 -1px 0 #fff;
+}
+[data-material='chart'] .c-UniverseTimeOverlay .label {
+  font-size: 10.5px;
+  letter-spacing: 0.16em;
+  color: var(--text-muted);
+}
+[data-material='chart'] .c-UniverseTimeOverlay .value {
+  font-size: 17px;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+}
+[data-material='chart'] .c-UniverseTimeOverlay .ruler {
+  width: 260px;
+  height: 14px;
+  margin-top: 5px;
+  stroke: #fff;
+  fill: none;
+  filter: drop-shadow(0 1px 3px rgba(3, 4, 14, 0.9));
+}
+[data-material='chart'] .c-BalanceHud {
+  gap: 0;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+}
+[data-material='chart'] .c-BalanceHud .bal + .bal {
+  margin-left: 14px;
+  padding-left: 14px;
+  border-left: 1px solid rgba(255, 255, 255, 0.5);
+}
+[data-material='chart'] .c-BalanceHud b {
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+[data-material='chart'] .c-BalanceHud svg {
+  fill: #fff;
+}
+[data-material='chart'] .c-Tooltip {
+  padding: 0 0 0 30px;
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  text-shadow:
+    0 1px 8px rgba(3, 4, 14, 1),
+    0 0 3px rgba(3, 4, 14, 0.9);
+  background: linear-gradient(#fff, #fff) right 0 top 50% / 0 0 no-repeat;
+  right: 50px;
+}
+[data-material='chart'] .c-Tooltip::before {
+  content: '';
+  position: absolute;
+  right: -10px;
+  top: 50%;
+  width: 22px;
+  height: 1px;
+  background: #fff;
+  transform: translateX(100%) translateX(-22px);
+}
+[data-material='chart'] .c-Tooltip span {
+  padding-right: 18px;
+}
+[data-material='chart'] .c-Toast {
+  padding-left: 18px;
+  border-radius: 0;
+  border-left: 1px solid #fff;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+}
+[data-material='chart'] .c-Toast .deco {
+  display: block;
+  position: absolute;
+  inset: -40px -110px -40px -60px;
+  z-index: -1;
+  background: radial-gradient(
+    closest-side,
+    rgba(4, 5, 14, 0.82),
+    rgba(4, 5, 14, 0.56) 55%,
+    rgba(4, 5, 14, 0)
+  );
+}
+[data-material='chart'] .c-Toast .status {
+  width: 5px;
+  height: 5px;
+  border-radius: 0;
+  transform: rotate(45deg);
+}
+
+/* ════════════════════════════════════════════════════════════════════════════════════════════════
+ * C · nebula (암흑성운) — a surface is a cloud of dark dust that gathers behind the words:
+ * no edge, no corner, no rim. It hides stars the way interstellar dust does and thins out into
+ * the sky. One full-screen pass in the renderer would draw every cloud from the chrome's rects.
+ * ════════════════════════════════════════════════════════════════════════════════════════════ */
+@keyframes drift {
+  from {
+    transform: translate3d(-10px, 6px, 0) scale(1);
+  }
+  to {
+    transform: translate3d(14px, -8px, 0) scale(1.035);
+  }
+}
+[data-material='nebula'] .star-sel {
+  border: 0;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.28),
+    0 0 34px 6px rgba(255, 217, 160, 0.4);
+}
+[data-material='nebula'] .c-Dialog {
+  border-radius: 0;
+  padding: 30px 34px 32px;
+}
+[data-material='nebula'] .c-Dialog .deco-surface,
+[data-material='nebula'] .c-Dialog .deco-wisp {
+  display: block;
+  position: absolute;
+  inset: -130px;
+  z-index: -1;
+  filter: url(#cloud);
+}
+[data-material='nebula'] .c-Dialog .deco-surface::before {
+  content: '';
+  position: absolute;
+  inset: 112px;
+  border-radius: 90px;
+  background: #03040c;
+}
+[data-material='nebula'] .c-Dialog .deco-wisp {
+  inset: -170px;
+  z-index: -2;
+  filter: url(#cloud-wisp);
+  opacity: 0.34;
+  animation: drift 16s ease-in-out infinite alternate;
+  will-change: transform;
+}
+[data-material='nebula'] .c-Dialog .deco-wisp::before {
+  content: '';
+  position: absolute;
+  inset: 96px;
+  border-radius: 160px;
+  background: #fff;
+}
+[data-material='nebula'] .c-StarPreview {
+  border: 0;
+  border-radius: 60px;
+  background: radial-gradient(
+    60% 100% at 50% 50%,
+    rgba(255, 207, 138, 0.16),
+    rgba(255, 207, 138, 0.04) 55%,
+    transparent 80%
+  );
+  overflow: visible;
+}
+[data-material='nebula'] .c-StarPreview .star {
+  width: 220px;
+  height: 220px;
+  margin: -110px 0 0 -110px;
+}
+[data-material='nebula'] .dlg-head h2 {
+  font-weight: 600;
+}
+[data-material='nebula'] .c-Meta dt {
+  color: var(--text-muted);
+}
+[data-material='nebula'] .c-Progress {
+  background: rgba(255, 255, 255, 0.12);
+}
+[data-material='nebula'] .c-Progress i {
+  box-shadow: 0 0 10px rgba(255, 255, 255, 0.8);
+}
+/* A committing action is a body lighting up inside the cloud. */
+[data-material='nebula'] .c-Button.contained {
+  color: var(--ink-dark);
+  background: radial-gradient(120% 170% at 50% 0%, #fff, #e6dcff 55%, #b9a6ff);
+  box-shadow:
+    0 0 30px 2px rgba(196, 176, 255, 0.6),
+    0 0 90px 14px rgba(150, 130, 255, 0.28);
+}
+[data-material='nebula'] .c-Button.outlined {
+  color: var(--text);
+  border-color: rgba(255, 255, 255, 0.4);
+  box-shadow:
+    0 0 26px rgba(206, 196, 255, 0.4),
+    inset 0 0 22px rgba(206, 196, 255, 0.18);
+}
+[data-material='nebula'] .c-Button.outlined .deco {
+  display: block;
+  position: absolute;
+  inset: -34px -64px;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgba(3, 4, 12, 0.94),
+    rgba(3, 4, 12, 0.8) 50%,
+    rgba(3, 4, 12, 0)
+  );
+  filter: url(#cloud-small);
+}
+[data-material='nebula'] .c-SegmentedControl .deco,
+[data-material='nebula'] .c-UniverseTimeOverlay .deco,
+[data-material='nebula'] .c-BalanceHud .deco,
+[data-material='nebula'] .c-Tooltip .deco,
+[data-material='nebula'] .c-Toast .deco {
+  display: block;
+  position: absolute;
+  inset: -22px -40px;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgba(3, 4, 12, 0.86),
+    rgba(3, 4, 12, 0.62) 55%,
+    rgba(3, 4, 12, 0)
+  );
+  filter: url(#cloud-small);
+}
+[data-material='nebula'] .c-SegmentedControl .seg.is-on {
+  background: rgba(255, 255, 255, 0.14);
+  box-shadow: 0 0 18px rgba(206, 196, 255, 0.25);
+}
+[data-material='nebula'] .c-Toast .deco {
+  inset: -26px -46px;
+}
+
+/* ════════════════════════════════════════════════════════════════════════════════════════════════
+ * D · dust (별가루) — a surface is drawn by points, not by an edge: motes gather where the
+ * panel is, thickest along its boundary, and scatter back into the sky when it closes. The
+ * same instanced points the universe already draws its motes with would carry the chrome.
+ * ════════════════════════════════════════════════════════════════════════════════════════════ */
+@keyframes float {
+  from {
+    transform: translate3d(0, 2px, 0);
+  }
+  to {
+    transform: translate3d(0, -3px, 0);
+  }
+}
+[data-material='dust'] .only-dust {
+  display: block;
+}
+[data-material='dust'] .star-sel {
+  border: 1px dotted rgba(255, 255, 255, 0.9);
+}
+[data-material='dust'] .c-Dialog {
+  border-radius: 26px;
+}
+[data-material='dust'] .c-Dialog .deco-surface {
+  display: block;
+  position: absolute;
+  inset: -80px;
+  z-index: -1;
+  background: url(dust-panel.svg) center / 100% 100% no-repeat;
+  animation: float 7s ease-in-out infinite alternate;
+}
+[data-material='dust'] .c-StarPreview {
+  border: 0;
+  background: radial-gradient(50% 90% at 50% 50%, rgba(255, 207, 138, 0.12), transparent 75%);
+}
+[data-material='dust'] .c-Meta > div + div {
+  border-top: 1px dotted rgba(255, 255, 255, 0.24);
+}
+[data-material='dust'] .c-Progress {
+  height: 5px;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.3) 1px, transparent 1.4px) left center /
+    6px 5px repeat-x;
+}
+[data-material='dust'] .c-Progress i {
+  background: radial-gradient(circle, #fff 1.3px, transparent 1.7px) left center / 6px 5px repeat-x;
+  border-radius: 0;
+}
+[data-material='dust'] .c-Obscured {
+  text-shadow: none;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.7) 0.8px, transparent 1.2px) center /
+    5px 5px;
+  -webkit-mask: linear-gradient(90deg, #000, rgba(0, 0, 0, 0.25));
+  mask: linear-gradient(90deg, #000, rgba(0, 0, 0, 0.25));
+}
+[data-material='dust'] .c-Button.contained {
+  width: 124px;
+  padding: 0;
+  color: var(--ink-dark);
+  background: #f3f0ff;
+  box-shadow: 0 0 22px -2px rgba(230, 222, 255, 0.5);
+}
+[data-material='dust'] .c-Button .deco,
+[data-material='dust'] .c-Tooltip .deco,
+[data-material='dust'] .c-Toast .deco {
+  display: block;
+  position: absolute;
+  z-index: -1;
+  background: center / 100% 100% no-repeat;
+}
+[data-material='dust'] .c-Button.contained .deco {
+  inset: -23px;
+  background-image: url(dust-pill-solid.svg);
+}
+[data-material='dust'] .c-Button.outlined {
+  width: 196px;
+  padding: 0;
+  color: var(--text);
+}
+[data-material='dust'] .c-Button.outlined .deco {
+  inset: -31px;
+  background-image: url(dust-pill-ring.svg);
+}
+[data-material='dust'] .c-Tooltip {
+  width: 72px;
+  padding: 0;
+  justify-content: center;
+}
+[data-material='dust'] .c-Tooltip .deco {
+  inset: -19px;
+  background-image: url(dust-tip.svg);
+}
+[data-material='dust'] .c-Toast {
+  width: 264px;
+}
+[data-material='dust'] .c-Toast .deco {
+  inset: -27px;
+  background-image: url(dust-toast.svg);
+}
+[data-material='dust'] .c-SegmentedControl .seg.is-on {
+  background: rgba(255, 255, 255, 0.12);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1);
+  outline: 1px dotted rgba(255, 255, 255, 0.75);
+  outline-offset: 1px;
+}
+[data-material='dust'] .c-SegmentedControl,
+[data-material='dust'] .c-UniverseTimeOverlay {
+  text-shadow: 0 1px 10px rgba(3, 4, 14, 0.95);
+}
+/* How it opens — an annotation on the sketch, not chrome. */
+.gather {
+  position: absolute;
+  left: 24px;
+  bottom: 104px;
+  z-index: 6;
+  padding: 10px 12px 12px;
+  border: 1px dashed rgba(255, 224, 138, 0.55);
+  border-radius: 8px;
+  background: rgba(3, 4, 12, 0.62);
+  font:
+    500 11px/1.4 ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    monospace;
+  color: #ffe08a;
+}
+.gather .frames {
+  display: flex;
+  gap: 4px;
+  margin-top: 8px;
+}
+.gather img {
+  width: 126px;
+  height: 152px;
+  display: block;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage,
+  .stage * {
+    animation: none !important;
+  }
+}
