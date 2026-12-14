@@ -150,6 +150,7 @@
 - 261213 parked T346 VIS-25 VIS-32 review/gfxlib-261213: T346 star core glow: the 4fe23a38 restoration target cannot be met without letting gas back onto solid faces (per-core lifts ×1.8–2.9 do not follow brightness; compact green hue 177.6° was the gas wash). Needs the owner to restate how bright a solid star core should be. Recommended: raise the emissive term only (gain about 1.9, no view-facing term, applied to every solid shape), accept warm cores 13–26% above and green about 21% below the old stills, drop the hue-match check, keep the VIS-32 floor test and the T322 occlusion probe as gates. Crops: /tmp/gfxlib-T346/crops/gpu-{desktop,compact}-near.png; candidate B at 79c65946 on task/gfxlib/T346-8c3c41e7.
 
 ## log
+- 261214 sketch cosmic-chrome start
 - 261213 T351 integrated
 - 261213 T352 integrated
 - 261213 T350 integrated
@@ -169,4 +170,3 @@
 - 261212 T340 integrated
 - 261212 T340 implementation codex-lit1 (703335f0), independent review codex-rvw1. /tmp/deepgl-ramp/measured shows loss on 3, 12 and 13-emotion skies, both APIs. F4/F5 passed on 1ad8a5a6. F3 timing waits for correction and isolated runs.
 - 261212 gusta-create-task review/deepgl-ramp-261212 F1 -> T340. Preserve logical coverage and the fixed texture while keeping distinct supported mood colours.
-- 261212 gusta-create-task review/deepgl-ramp-261212 F1 start
