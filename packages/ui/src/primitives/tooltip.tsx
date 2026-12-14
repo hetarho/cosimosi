@@ -14,6 +14,7 @@ import {
 import { createPortal } from 'react-dom'
 
 import { cx } from '../lib/cx.ts'
+import { useDustSurface } from '../material/use-dust-surface.ts'
 import type { TooltipOwnProps } from './types.ts'
 
 export type TooltipProps = TooltipOwnProps
@@ -53,6 +54,8 @@ export function Tooltip({
   const anchorRef = useRef<HTMLSpanElement>(null)
   const tooltipRef = useRef<HTMLSpanElement>(null)
   const tooltipId = useId()
+  const { register: registerDust, material: dustMaterial } =
+    useDustSurface<HTMLSpanElement>('tooltip')
 
   // Direction stays the CALLER's to state — nothing here flips a side or hunts for room. Measuring
   // is only how a stated side becomes pixels once the tip no longer lives beside its trigger.
@@ -218,6 +221,8 @@ export function Tooltip({
               className="fixed z-[var(--z-tooltip)]"
             >
               <span
+                ref={registerDust}
+                data-dust={dustMaterial}
                 className={cx(
                   'tooltip-surface block rounded-lg px-2.5 py-1.5 text-sm text-text',
                   wrap ? 'text-left' : 'whitespace-nowrap',

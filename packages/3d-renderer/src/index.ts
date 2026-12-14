@@ -126,5 +126,16 @@ export { FrameTick } from './layers/FrameTick.tsx'
 export { SceneExposure } from './layers/SceneExposure.tsx'
 export { SpinGroup, type SpinGroupProps } from './layers/SpinGroup.tsx'
 export { PostFX, type BloomParams } from './layers/PostFX.tsx'
+// The dust chrome: the screen-space pass that draws the design system's surfaces as points, and
+// the port its registry satisfies.
+export { DustChromeLayer, type DustChromeLayerProps } from './layers/DustChromeLayer.tsx'
+export {
+  type DustChromeHost,
+  type DustChromeKind,
+  type DustChromePalette,
+  type DustChromeRect,
+  type DustChromeSource,
+  type DustChromeSurface,
+} from './layers/dust-chrome.ts'
 export { UniverseCanvas, type UniverseCanvasProps } from './canvas/UniverseCanvas.tsx'
 export type { ToneMappingKey } from './canvas/tone-mapping.ts'

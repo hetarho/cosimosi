@@ -54,16 +54,16 @@ export const T = {
 
   elevationTitle: 'Elevation',
   elevationBlurb:
-    'Two materials, one depth model. Opaque surfaces step up from the ground for content that must stay readable; glass floats over the universe for chrome that should let it through. Both cast the theme’s own depth colour.',
+    'Two materials, one depth model. Opaque surfaces step up from the ground for content that must stay readable; dust floats over the universe for chrome that belongs to it — points seated on a rim around a soft dark body. Without a canvas behind it the dust is a static stipple; here that is what you see.',
   elevationShadows: 'Shadows',
   elevationSurfaces: 'Surfaces',
   cardSolidTitle: 'Solid',
   cardSolidBody: 'Content surface — lists, panels, forms. Opaque, so text never fights the scene.',
   cardGlassTitle: 'Glass',
   cardGlassBody: 'Floating chrome. The lit edge and the blur come from the theme, not from white.',
-  glassSubtle: 'glass-subtle · ambient HUD',
-  glassDefault: 'glass · panels',
-  glassStrong: 'glass-strong · dialogs',
+  glassSubtle: 'dust · ambient HUD (lighter body)',
+  glassDefault: 'dust · panels',
+  glassStrong: 'dust · dialogs',
 
   motionTitle: 'Motion',
   motionBlurb:
@@ -134,7 +134,7 @@ export const T = {
 
   overlayTitle: 'Overlays',
   overlayBlurb:
-    'Chrome that arrives on top: a tooltip explains, a menu gathers, a toast reports, a dialog interrupts. Each is glass, each is portalled, each returns focus where it found it. Narrow the window past 48rem and the dialog becomes the bottom sheet a thumb can reach — and swipe back down, or drag its handle to leave the universe more room.',
+    'Chrome that arrives on top: a tooltip explains, a menu gathers, a toast reports, a dialog interrupts. Each is dust, each is portalled, each returns focus where it found it. Narrow the window past 48rem and the dialog becomes the bottom sheet a thumb can reach — and swipe back down, or drag its handle to leave the universe more room.',
   tooltipTrigger: 'Hover or focus me',
   tooltipContent: 'A tooltip explains; it never carries the only copy of something.',
   hintLabel: 'Explanation on press',
@@ -144,13 +144,23 @@ export const T = {
     'A tip long enough to be a sentence wraps to the reading measure instead of running off the edge of the screen, and it stays open until the next press elsewhere.',
   menuLabel: 'Menu',
   menuNote:
-    'Open it: the row under the pointer LIGHTS. On this glass a darker wash reads as nothing.',
+    'Open it: the row under the pointer LIGHTS. On this dark body a darker wash reads as nothing.',
   menuTrigger: 'Row actions',
   menuHistory: 'View history',
   menuOpen: 'Open the diary',
   menuDelete: 'Delete',
   toastTrigger: 'Show toast',
   toastBody: 'Saved.',
+  dustStageLabel: 'On the live sky',
+  dustStageNote:
+    'The renderer draws this one: the points fly in from the sky, seat on the rim and drift. Release the card to watch them scatter; reopen it to watch them gather.',
+  dustStageTitle: 'A surface made of dust',
+  dustStageBadge: 'live',
+  dustStageBody:
+    'The soft body behind these words and the points on the edge are the canvas’s, not CSS. Hover the ring button for a tooltip of the same material.',
+  dustStageSecondary: 'Ring',
+  dustStagePrimary: 'Release',
+  dustStageReopen: 'Gather it back',
   dialogTrigger: 'Open dialog',
   dialogTitle: 'Release this star?',
   dialogBody:

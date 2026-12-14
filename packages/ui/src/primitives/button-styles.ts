@@ -1,3 +1,4 @@
+import type { DustSurfaceKind } from '../material/dust-registry.ts'
 import type { ButtonColor, ButtonVariant } from './types.ts'
 
 /** Shared focus-ring utilities for web controls (Button, IconButton, fields, switch). */
@@ -5,8 +6,18 @@ export const FOCUS_RING =
   'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg'
 
 /**
+ * Which dust the appearance wears: contained is a bright body with a few points at its edge,
+ * outlined is a ring of points, and text is bare — it registers nothing.
+ */
+export function dustKindOf(variant: ButtonVariant): DustSurfaceKind | null {
+  if (variant === 'contained') return 'button-contained'
+  if (variant === 'outlined') return 'button-outlined'
+  return null
+}
+
+/**
  * Web buttons are TWO composable axes — appearance × colour — shared by Button and IconButton.
- * `BUTTON_APPEARANCE` picks the skin (filled lens / border+glow ring / bare text); `BUTTON_COLOR`
+ * `BUTTON_APPEARANCE` picks the skin (bright dust body / ring of dust / bare text); `BUTTON_COLOR`
  * carries the role colour as CSS vars the skin reads. Both live in `base.css` (`.btn-*`) so they
  * reskin with the theme and carry no hardcoded colour. Any appearance combines with any colour.
  */

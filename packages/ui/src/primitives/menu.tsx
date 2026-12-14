@@ -11,6 +11,7 @@ import {
 } from 'react'
 
 import { cx } from '../lib/cx.ts'
+import { useDustSurface } from '../material/use-dust-surface.ts'
 import type { MenuOwnProps } from './types.ts'
 
 export type MenuProps = MenuOwnProps
@@ -55,6 +56,10 @@ export function Menu({ items, trigger, ariaLabel, side = 'bottom', align = 'end'
   const wrapperRef = useRef<HTMLSpanElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
   const itemRefs = useRef<(HTMLButtonElement | null)[]>([])
+  const { register: registerDust, material: dustMaterial } = useDustSurface<HTMLDivElement>(
+    'popover',
+    { attachRef: panelRef },
+  )
 
   // Every way out puts the keyboard back on the trigger, because the item holding focus is about to
   // stop existing: whatever the list closes on — a choice or Escape — focus would otherwise land on
@@ -143,12 +148,13 @@ export function Menu({ items, trigger, ariaLabel, side = 'bottom', align = 'end'
       {triggerControl}
       {open ? (
         <div
-          ref={panelRef}
+          ref={registerDust}
+          data-dust={dustMaterial}
           role="menu"
           id={menuId}
           aria-label={ariaLabel}
           className={cx(
-            'glass-strong absolute z-[var(--z-dropdown)] flex min-w-44 flex-col rounded-xl p-1',
+            'dust-surface absolute z-[var(--z-dropdown)] flex min-w-44 flex-col rounded-xl p-1',
             SIDE[side],
             ALIGN[align],
           )}

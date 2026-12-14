@@ -161,175 +161,151 @@
   }
 }
 
-/* ── Glassmorphic chrome ──────────────────────────────────────────────────────
- * The 2D language over the live universe: chrome floats as frosted glass rather than
- * opaque cards, so the emotion-lit background reads through it. A glass surface is a
- * theme-tinted translucent fill + a backdrop blur/saturate + a hairline border + an
- * inner top highlight (the lit glass edge). Every value derives from the theme vars —
- * including the lit edge (`--color-specular`) and the shadow (`--color-depth`), which are
- * theme roles rather than raw white/black — so glass reskins with `[data-theme]`.
+/* ── Dust chrome ──────────────────────────────────────────────────────────────
+ * The 2D language over the live universe: a surface is drawn by points, not by an edge. The points
+ * are the universe's own — the canvas seats them on the rim of every open surface and scatters
+ * them when it closes — and a soft dark body fills the interior so text keeps its contrast.
  *
- * These live in `@layer components` (Tailwind v4 declares theme < base < components <
- * utilities): so any Tailwind utility a consumer adds — `rounded-*`, `border-*`,
- * `shadow-*` — sits in the later `utilities` layer and cleanly overrides the glass
- * defaults, no specificity fight. Glass sets a default border/shadow and no radius.
+ * CSS owns the form the material takes with NO canvas behind it (the design showcase, a lost GPU
+ * device, a surface outside the canvas): the same dark body and a static stipple on the rim, drawn
+ * as a dotted border. When a canvas host claims the surface, the surface wears
+ * `data-dust="canvas"` and gives both up — the renderer draws them, and the DOM keeps only a
+ * transparent border so `forced-colors` still has an edge to draw (UI-7).
  *
- * Three weights: `.glass-subtle` (ambient overlays / HUD), `.glass` (default panels),
- * `.glass-strong` (focused surfaces — dialogs, popovers). Backdrop-filter needs content
- * behind to blur; the @supports fallback keeps them readable where it is unsupported.
+ * Every value derives from the theme vars — the body from `--color-depth`, the stipple from
+ * `--color-specular` — so the material reskins with `[data-theme]`. These live in
+ * `@layer components`, so any Tailwind utility a consumer adds (`rounded-*`, `border-*`) sits in
+ * the later `utilities` layer and cleanly overrides the defaults.
+ *
+ * `.dust-surface` is the material; `.glass-subtle`, `.glass` and `.glass-strong` are the names
+ * the slices still use for it, kept as aliases of one weight — a surface made of dust has no
+ * frosting to grade.
  */
 @layer components {
+  .dust-surface,
   .glass-subtle,
   .glass,
   .glass-strong {
-    /* Directional specular rim — a bright thin top edge + a faint lower lip — reads as a curved
-       lit lens instead of a flat uniform border (the dated glassmorphism tell). The higher
-       saturate below keeps the material clear + colour-forward (Liquid Glass), not milky. */
-    border: 1px solid color-mix(in oklab, var(--color-specular) 12%, transparent);
-    box-shadow:
-      var(--shadow-lg),
-      inset 0 1px 0 0 color-mix(in oklab, var(--color-specular) 30%, transparent),
-      inset 0 -1px 1px 0 color-mix(in oklab, var(--color-specular) 8%, transparent);
+    background-color: color-mix(in oklab, var(--color-depth) 88%, transparent);
+    border: 1.5px dotted color-mix(in oklab, var(--color-specular) 58%, transparent);
+    box-shadow: 0 0 22px 6px color-mix(in oklab, var(--color-depth) 55%, transparent);
   }
+  /* The ambient weight: a lighter body for chips and HUD readouts that sit over the open sky. */
   .glass-subtle {
-    background-color: color-mix(in oklab, var(--color-surface) 32%, transparent);
-    backdrop-filter: blur(10px) saturate(1.6);
-    -webkit-backdrop-filter: blur(10px) saturate(1.6);
+    background-color: color-mix(in oklab, var(--color-depth) 72%, transparent);
+    border-color: color-mix(in oklab, var(--color-specular) 42%, transparent);
+    box-shadow: 0 0 14px 3px color-mix(in oklab, var(--color-depth) 45%, transparent);
   }
-  .glass {
-    background-color: color-mix(in oklab, var(--color-surface) 48%, transparent);
-    backdrop-filter: blur(16px) saturate(1.8);
-    -webkit-backdrop-filter: blur(16px) saturate(1.8);
+  /* The canvas is drawing this one: the renderer owns the body and the points. */
+  [data-dust='canvas'] {
+    background-color: transparent;
+    border-color: transparent;
+    box-shadow: none;
   }
-  .glass-strong {
-    background-color: color-mix(in oklab, var(--color-surface-raised) 62%, transparent);
-    backdrop-filter: blur(24px) saturate(2);
-    -webkit-backdrop-filter: blur(24px) saturate(2);
-  }
-  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-    .glass-subtle {
-      background-color: color-mix(in oklab, var(--color-surface) 82%, transparent);
-    }
-    .glass {
-      background-color: color-mix(in oklab, var(--color-surface) 90%, transparent);
-    }
-    .glass-strong {
-      background-color: color-mix(in oklab, var(--color-surface-raised) 95%, transparent);
-    }
+  /* The dim under a surface that interrupts is the canvas's too; the DOM scrim stays only to
+     catch the press outside the panel. */
+  .dust-scrim {
+    background-color: transparent;
   }
 }
 
 /* ── Buttons — two axes: appearance × colour ────────────────────────────────────
- * APPEARANCE (emphasis) is the skin: `.btn-contained` (a filled liquid-glass lens), `.btn-outlined`
- * (a border + soft glow ring, no fill), `.btn-text` (a bare label, faint tint on hover). COLOUR is a
- * var carrier: `.btn-c-{primary|secondary|tertiary|neutral|danger}` sets `--btn-c` (the role colour),
- * `--btn-fill`/`-h` (contained tint density), `--btn-glow` (contained halo) and `--btn-ink` (the
- * text + border colour for outlined/text). Every appearance reads those vars, so ANY appearance
- * composes with ANY colour, and both reskin with [data-theme].
+ * APPEARANCE (emphasis) is the skin: `.btn-contained` (a dense, bright body), `.btn-outlined` (a ring
+ * of dust, no fill), `.btn-text` (a bare label, faint tint on hover). COLOUR is a var carrier:
+ * `.btn-c-{primary|secondary|tertiary|neutral|danger}` sets `--btn-c` (the role colour), `--btn-fg`
+ * (the ink that reads on a body of that colour) and `--btn-ink` (the text + ring colour for
+ * outlined/text). Every appearance reads those vars, so ANY appearance composes with ANY colour,
+ * and both reskin with [data-theme].
  *
- * Contained is the liquid-glass recipe — a translucent tint + a directional specular rim (bright top
- * edge + faint lower lip) + a gloss gradient + a coloured glow — the background/emotion field reads
- * *through* it (Liquid Glass "clarity"). NO backdrop-filter on buttons: on small + numerous controls
- * Chromium renders an edge seam that flickers on hover (plus a per-element GPU pass); the glass read
- * comes from the tint + rim + gloss + glow alone (real blur is reserved for the few large .glass panels).
- * Outlined is the "glow ring" chosen in the component lab; text is the old bare ghost.
+ * Contained is the one surface in the dust language that is BRIGHT: the role colour lifted toward
+ * the specular, its ink the role's own foreground token, and a soft halo of the role colour around
+ * it. The canvas gathers a few points at its edge; the CSS form keeps a faint lit rim.
+ * Outlined is a ring of points: with a canvas behind it the ring is the renderer's, without one it
+ * is a dotted border in the ink colour.
  */
 @layer components {
   .btn-c-primary {
     --btn-c: var(--color-primary);
-    --btn-fill: 46%;
-    --btn-fill-h: 60%;
-    --btn-glow: color-mix(in oklab, var(--color-primary) 42%, transparent);
+    --btn-fg: var(--color-primary-foreground);
     --btn-ink: var(--color-primary);
   }
   .btn-c-secondary {
     --btn-c: var(--color-secondary);
-    --btn-fill: 46%;
-    --btn-fill-h: 60%;
-    --btn-glow: color-mix(in oklab, var(--color-secondary) 42%, transparent);
+    --btn-fg: var(--color-secondary-foreground);
     --btn-ink: var(--color-secondary);
   }
   .btn-c-tertiary {
     --btn-c: var(--color-tertiary);
-    --btn-fill: 46%;
-    --btn-fill-h: 60%;
-    --btn-glow: color-mix(in oklab, var(--color-tertiary) 42%, transparent);
+    --btn-fg: var(--color-tertiary-foreground);
     --btn-ink: var(--color-tertiary);
   }
   .btn-c-danger {
     --btn-c: var(--color-danger);
-    --btn-fill: 46%;
-    --btn-fill-h: 60%;
-    --btn-glow: color-mix(in oklab, var(--color-danger) 42%, transparent);
+    --btn-fg: var(--color-danger-foreground);
     --btn-ink: var(--color-danger);
   }
-  /* Neutral — the quiet surface colour: a denser raised-surface tint, NO coloured glow, and ink that
-     is the plain text colour (an accent ink would be invisible/garish on a neutral control). */
+  /* Neutral — the quiet surface colour: a raised-surface body with the plain text colour as ink,
+     and a ring in the near-specular text colour rather than an accent. */
   .btn-c-neutral {
     --btn-c: var(--color-surface-raised);
-    --btn-fill: 52%;
-    --btn-fill-h: 68%;
-    --btn-glow: transparent;
+    --btn-fg: var(--color-text);
     --btn-ink: var(--color-text);
   }
 
-  /* Contained — filled liquid-glass lens (tint + specular rim + gloss + coloured glow). Colour-forward:
-     the role tint carries the fill, the specular gloss/rim is trimmed to a thin lit edge (not a
-     milky film), and the hairline border is tinted with the role colour instead of the bare rim. */
+  /* Contained — a dense, bright body. The fill is the role colour pulled a little toward the
+     specular so it reads as lit dust packed solid; the ink is the role's foreground token, which
+     is what keeps it AA on that body. */
   .btn-contained {
-    color: var(--color-text);
-    background-color: color-mix(in oklab, var(--btn-c) var(--btn-fill), transparent);
-    background-image: linear-gradient(
-      180deg,
-      color-mix(in oklab, var(--color-specular) 5.5%, transparent) 0%,
-      color-mix(in oklab, var(--color-specular) 1%, transparent) 40%,
-      transparent 100%
-    );
-    border: 1px solid color-mix(in oklab, var(--btn-c) 38%, transparent);
+    color: var(--btn-fg);
+    background-color: color-mix(in oklab, var(--btn-c) 86%, var(--color-specular));
+    border: 1px solid color-mix(in oklab, var(--color-specular) 28%, transparent);
     box-shadow:
-      inset 0 1px 0.5px 0 color-mix(in oklab, var(--color-specular) 14%, transparent),
-      inset 0 -1px 1px 0 color-mix(in oklab, var(--color-specular) 4%, transparent),
-      0 1px 1px -0.5px color-mix(in oklab, var(--color-depth) 38%, transparent),
-      0 6px 16px -12px var(--btn-glow, transparent);
+      0 0 18px -2px color-mix(in oklab, var(--btn-c) 55%, transparent),
+      0 1px 1px -0.5px color-mix(in oklab, var(--color-depth) 38%, transparent);
   }
   .btn-contained:hover,
   .state-hover .btn-contained {
-    background-color: color-mix(in oklab, var(--btn-c) var(--btn-fill-h), transparent);
-    border-color: color-mix(in oklab, var(--btn-c) 52%, transparent);
+    background-color: color-mix(in oklab, var(--btn-c) 72%, var(--color-specular));
     box-shadow:
-      inset 0 1px 0.5px 0 color-mix(in oklab, var(--color-specular) 19%, transparent),
-      inset 0 -1px 1px 0 color-mix(in oklab, var(--color-specular) 5%, transparent),
-      0 1px 1px -0.5px color-mix(in oklab, var(--color-depth) 38%, transparent),
-      0 8px 22px -11px var(--btn-glow, transparent);
+      0 0 24px -2px color-mix(in oklab, var(--btn-c) 70%, transparent),
+      0 1px 1px -0.5px color-mix(in oklab, var(--color-depth) 38%, transparent);
   }
   .btn-contained:active,
   .state-pressed .btn-contained {
+    background-color: color-mix(in oklab, var(--btn-c) 92%, var(--color-depth));
     box-shadow:
-      inset 0 1px 3px 0 color-mix(in oklab, var(--color-depth) 20%, transparent),
-      0 3px 10px -11px var(--btn-glow, transparent);
+      inset 0 1px 3px 0 color-mix(in oklab, var(--color-depth) 30%, transparent),
+      0 0 10px -3px color-mix(in oklab, var(--btn-c) 50%, transparent);
   }
 
-  /* Outlined — border + glow ring, no fill (hover ring ~70% of the lab size).
-     The rim and the halo read `--btn-ink`, not `--btn-c`, because the two carriers answer different
-     questions: `--btn-c` is what a translucent FILL is mixed from, and neutral's is the dark raised
-     surface — a colour that glows as a smudge against the night. `--btn-ink` is what the control's
-     visible edge is drawn in, which for neutral is the near-white text token. The four accents set
-     both to the same role colour, so only neutral changes, and it changes into the faint neon the
-     appearance was named for. */
+  /* Outlined — a ring of dust, no fill. The CSS ring is a dotted border in the ink colour; when
+     the canvas draws the ring the border goes transparent and the points take over. A thin dark
+     body behind the label is the renderer's as well, so the CSS form carries a faint one of its
+     own for the label to read on. */
   .btn-outlined {
-    background-color: transparent;
+    background-color: color-mix(in oklab, var(--color-depth) 30%, transparent);
     color: var(--btn-ink);
-    border: 1px solid color-mix(in oklab, var(--btn-ink) 45%, transparent);
-    box-shadow: 0 0 12px -2px color-mix(in oklab, var(--btn-ink) 40%, transparent);
+    border: 1.5px dotted color-mix(in oklab, var(--btn-ink) 62%, transparent);
+    box-shadow: 0 0 12px -3px color-mix(in oklab, var(--btn-ink) 30%, transparent);
   }
   .btn-outlined:hover,
   .state-hover .btn-outlined {
-    border-color: color-mix(in oklab, var(--btn-ink) 60%, transparent);
-    box-shadow: 0 0 13px -2px color-mix(in oklab, var(--btn-ink) 55%, transparent);
+    background-color: color-mix(in oklab, var(--color-depth) 40%, transparent);
+    border-color: color-mix(in oklab, var(--btn-ink) 80%, transparent);
+    box-shadow: 0 0 14px -2px color-mix(in oklab, var(--btn-ink) 45%, transparent);
   }
   .btn-outlined:active,
   .state-pressed .btn-outlined {
-    box-shadow: 0 0 8px -3px color-mix(in oklab, var(--btn-ink) 45%, transparent);
+    box-shadow: 0 0 8px -3px color-mix(in oklab, var(--btn-ink) 40%, transparent);
+  }
+  .btn-outlined[data-dust='canvas'] {
+    background-color: transparent;
+    border-color: transparent;
+    box-shadow: none;
+  }
+  /* The bright body is CSS in both forms; the canvas only adds the points at its edge. */
+  .btn-contained[data-dust='canvas'] {
+    border-color: transparent;
   }
 
   /* Text — bare label, faint tint on hover; toolbars/tab strips of these cost nothing.
@@ -342,8 +318,6 @@
     background-color: transparent;
     border: 1px solid transparent;
     box-shadow: none;
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
     color: var(--btn-ink);
   }
   /* Hover lights the label like neon: a soft drop-shadow bloom emitted from the text glyphs (the bg
@@ -373,51 +347,30 @@
   }
 }
 
-/* ── Toast surface — dark glass ─────────────────────────────────────────────────
- * Chosen in the component lab ("B"): a dark frosted glass (raised-surface translucent + backdrop
- * blur) so a toast reads as chrome floating over the app, the scene blurring through it. Light text
- * on the dark glass; the variant hue rides the border (a Tailwind border-* layered on top). Toasts
- * are few, so the backdrop pass is affordable (unlike the small controls).
+/* ── Toast surface — the dust surface, the variant hue on its rim ────────────────
+ * A toast is the dust surface with its variant riding the border colour (a Tailwind border-*
+ * layered on top keeps the dotted style and swaps the hue). Toasts are few, so each takes a full
+ * share of points when a canvas is behind it.
  */
 @layer components {
   .toast-surface {
-    background-color: color-mix(in oklab, var(--color-surface-raised) 60%, transparent);
     color: var(--color-text);
-    border: 1px solid color-mix(in oklab, var(--color-specular) 14%, transparent);
-    -webkit-backdrop-filter: blur(18px) saturate(1.7);
-    backdrop-filter: blur(18px) saturate(1.7);
-    box-shadow:
-      var(--shadow-lg),
-      inset 0 1px 0 0 color-mix(in oklab, var(--color-specular) 12%, transparent);
-  }
-  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-    .toast-surface {
-      background-color: color-mix(in oklab, var(--color-surface-raised) 95%, transparent);
-    }
+    background-color: color-mix(in oklab, var(--color-depth) 86%, transparent);
+    border: 1.5px dotted color-mix(in oklab, var(--color-specular) 58%, transparent);
+    box-shadow: 0 0 22px 6px color-mix(in oklab, var(--color-depth) 55%, transparent);
   }
 }
 
-/* ── Tooltip surface — accent-tinted glass ──────────────────────────────────────
- * Chosen in the component lab ("E"): the focused glass (raised-surface + heavy blur) but with the
- * accent riding the BORDER + a soft primary glow, so a tooltip reads as a lit, on-brand popover
- * rather than a plain frosted card. Dedicated class (NOT .glass-strong) so Dialog keeps its neutral
- * strong-glass. Reskins with [data-theme]; @supports fallback stays readable without backdrop-filter.
+/* ── Tooltip surface — the dust surface in the accent ──────────────────────────
+ * The smallest surface on screen: the same body, with the primary carrying the stipple so a tip
+ * reads as a lit, on-brand note rather than a stray chip. A canvas gives it only a few points.
  */
 @layer components {
   .tooltip-surface {
     color: var(--color-text);
-    background-color: color-mix(in oklab, var(--color-surface-raised) 66%, transparent);
-    border: 1px solid color-mix(in oklab, var(--color-primary) 45%, transparent);
-    -webkit-backdrop-filter: blur(24px) saturate(2);
-    backdrop-filter: blur(24px) saturate(2);
-    box-shadow:
-      var(--shadow-lg),
-      0 0 14px -3px color-mix(in oklab, var(--color-primary) 40%, transparent);
-  }
-  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-    .tooltip-surface {
-      background-color: color-mix(in oklab, var(--color-surface-raised) 95%, transparent);
-    }
+    background-color: color-mix(in oklab, var(--color-depth) 86%, transparent);
+    border: 1.5px dotted color-mix(in oklab, var(--color-primary) 62%, transparent);
+    box-shadow: 0 0 14px -3px color-mix(in oklab, var(--color-primary) 40%, transparent);
   }
 }
 
@@ -443,11 +396,10 @@
     inset-inline-start: 0.25rem;
     inline-size: calc((100% - 0.5rem) / var(--segment-count, 1));
     border-radius: var(--radius-lg);
-    background-color: color-mix(in oklab, var(--color-surface-raised) 82%, transparent);
-    border: 1px solid color-mix(in oklab, var(--color-specular) 14%, transparent);
-    box-shadow:
-      var(--shadow-sm),
-      inset 0 1px 0 0 color-mix(in oklab, var(--color-specular) 20%, transparent);
+    /* The held choice wears the material's stipple: a faint lit fill under a dotted rim. */
+    background-color: color-mix(in oklab, var(--color-specular) 12%, transparent);
+    border: 1px dotted color-mix(in oklab, var(--color-specular) 72%, transparent);
+    box-shadow: var(--shadow-sm);
     transform: translateX(calc(var(--segment-index, 0) * 100%));
     transition: transform var(--duration-base) var(--ease-standard);
   }
@@ -481,13 +433,14 @@
   }
 }
 
-/* ── Badge / status chip — outline-first glass ────────────────────────────────
- * The modern replacement for the dated solid-fill pills (bg-primary + white text). Material = glass
- * (backdrop blur+saturate, same family as .glass / .btn-contained). COLOUR lives in the hairline RIM +
- * lifted TEXT + an optional self-luminous DOT — the fill is a whisper (6–10%), never a solid slab.
+/* ── Badge / status chip — outline-first, a CSS-only stipple ─────────────────
+ * The modern replacement for the dated solid-fill pills (bg-primary + light text). A chip is the
+ * smallest, most numerous surface, so it takes no points from the canvas: its rim is a dotted
+ * border over a faint dark body, the material's stipple drawn by CSS alone. COLOUR lives in the
+ * RIM + lifted TEXT + an optional self-luminous DOT — the fill is a whisper, never a solid slab.
  * One var (--badge-c) drives border/text/dot per variant, so it reskins with [data-theme]. Resting
  * chips carry NO outer glow (glow is emphasis-only). data-on-scene raises the fill for chips that
- * float over the raw universe (not on glass chrome) so small text keeps AA contrast.
+ * float over the raw universe so small text keeps AA contrast.
  */
 @layer components {
   .badge {
@@ -504,13 +457,9 @@
     line-height: 1.4;
     white-space: nowrap;
     color: var(--color-text-muted);
-    background-color: color-mix(in oklab, var(--color-text) 6%, transparent);
-    border: 1px solid color-mix(in oklab, var(--color-text) 14%, transparent);
-    -webkit-backdrop-filter: blur(6px) saturate(1.8);
-    backdrop-filter: blur(6px) saturate(1.8);
-    box-shadow:
-      inset 0 1px 0 0 color-mix(in oklab, var(--color-specular) 22%, transparent),
-      inset 0 -1px 1px 0 color-mix(in oklab, var(--color-specular) 6%, transparent);
+    background-color: color-mix(in oklab, var(--color-depth) 40%, transparent);
+    border: 1px dotted color-mix(in oklab, var(--color-text) 38%, transparent);
+    box-shadow: none;
     transition:
       background-color var(--duration-fast) var(--ease-standard),
       border-color var(--duration-fast) var(--ease-standard),
@@ -584,17 +533,6 @@
   .badge-warning[data-on-scene],
   .badge-danger[data-on-scene] {
     background-color: color-mix(in oklab, var(--badge-c) 18%, var(--color-surface-raised));
-  }
-  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-    .badge {
-      background-color: color-mix(in oklab, var(--color-surface-raised) 90%, transparent);
-    }
-    .badge-primary,
-    .badge-success,
-    .badge-warning,
-    .badge-danger {
-      background-color: color-mix(in oklab, var(--badge-c) 18%, var(--color-surface-raised));
-    }
   }
 }
 
@@ -978,6 +916,16 @@
 }
 
 @layer components {
+  /* With the canvas drawing the surface, the arrival is the points' gather and the departure
+     their scatter; the DOM panel only fades, so it never slides away from its own dust. */
+  [data-dust='canvas'].dialog-enter,
+  [data-dust='canvas'].sheet-enter {
+    animation: scrim-in 260ms ease-out;
+  }
+  [data-dust='canvas'].dialog-leave,
+  [data-dust='canvas'].sheet-leave {
+    animation: scrim-out 200ms ease-in forwards;
+  }
   .scrim-enter {
     animation: scrim-in 200ms ease-out;
   }

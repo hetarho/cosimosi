@@ -1,7 +1,8 @@
 import type { ButtonHTMLAttributes } from 'react'
 
 import { cx } from '../lib/cx.ts'
-import { BUTTON_APPEARANCE, BUTTON_COLOR, FOCUS_RING } from './button-styles.ts'
+import { useDustSurface } from '../material/use-dust-surface.ts'
+import { BUTTON_APPEARANCE, BUTTON_COLOR, FOCUS_RING, dustKindOf } from './button-styles.ts'
 import { Spinner } from './spinner.tsx'
 import type { ControlSize, IconButtonOwnProps } from './types.ts'
 
@@ -30,8 +31,15 @@ export function IconButton({
   type = 'button',
   ...rest
 }: IconButtonProps) {
+  const kind = dustKindOf(variant)
+  const { register: registerDust, material: dustMaterial } = useDustSurface<HTMLButtonElement>(
+    kind ?? 'button-outlined',
+    { enabled: !!kind },
+  )
   return (
     <button
+      ref={registerDust}
+      data-dust={kind ? dustMaterial : undefined}
       type={type}
       aria-label={label}
       className={cx(BASE, BUTTON_APPEARANCE[variant], BUTTON_COLOR[color], SIZES[size], className)}

@@ -27,6 +27,20 @@ export {
   WCAG_AA_LARGE,
 } from './a11y/contrast.ts'
 export { useReducedMotion } from './a11y/use-reduced-motion.ts'
+
+// The dust material's seam: the registry a canvas host reads each frame, wired at the web app
+// boundary. Surfaces wear the material through the package's own primitives.
+export {
+  dustRegistry,
+  type DustRegistry,
+  type DustHost,
+  type DustPalette,
+  type DustSurfaceHandle,
+  type DustSurfaceKind,
+  type DustSurfaceRecord,
+  type DustSurfaceRect,
+} from './material/dust-registry.ts'
+export type { DustSurface, DustSurfaceOptions } from './material/use-dust-surface.ts'
 export { useFocusTrap, type FocusTrapOptions } from './a11y/use-focus-trap.ts'
 export { usePresence, type Presence, type PresencePhase } from './a11y/use-presence.ts'
 

@@ -3,13 +3,14 @@ import { useMemo, useState } from 'react'
 import { VALUES } from '@cosimosi/config'
 import {
   ADAPTIVE_DPR_FLOOR,
+  DustChromeLayer,
   SkinProvider,
   UniverseCanvas,
   resolveActiveSkin,
   useSkin,
 } from '@cosimosi/3d-renderer'
 import { useObservabilityFacade } from '@cosimosi/observability/react'
-import { useReducedMotion } from '@cosimosi/ui'
+import { dustRegistry, useReducedMotion } from '@cosimosi/ui'
 import { UNIVERSE_ARRIVAL_CAMERA_POSITION } from '@cosimosi/universe/scene'
 import {
   UNIVERSE_BACKDROP,
@@ -63,6 +64,10 @@ function UniverseCanvasHost({
         clearColor={skin.sky.night}
         cameraPosition={UNIVERSE_ARRIVAL_CAMERA_POSITION}
       >
+        {/* The chrome's dust — the design system's registry meets the renderer here, at the web
+            boundary. The scene's PostFX stays the last layer; this one draws after it, over the
+            composed frame, by its own frame priority. */}
+        <DustChromeLayer source={dustRegistry} reducedMotion={reducedMotion} />
         <UniverseSceneLayers
           scene={scene}
           bloom={skin.bloom}

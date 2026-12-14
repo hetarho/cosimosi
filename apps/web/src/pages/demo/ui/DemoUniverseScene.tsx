@@ -6,6 +6,7 @@ import {
   AdaptiveDprLayer,
   BandFog,
   CameraControls,
+  DustChromeLayer,
   FrameTick,
   FocusPulse,
   PostFX,
@@ -39,7 +40,7 @@ import {
   useSceneAssembly,
 } from '@cosimosi/universe-render'
 import type { CaptionSlotKind, SequenceViewport } from '@cosimosi/sequence'
-import { useReducedMotion } from '@cosimosi/ui'
+import { dustRegistry, useReducedMotion } from '@cosimosi/ui'
 
 import { framingTopInset } from '../model/framing-insets.ts'
 import type { DemoScene, DemoTaste } from '../model/use-demo-run.ts'
@@ -258,6 +259,10 @@ function DemoCanvasHost({
       )}
       <FrameTick onFrame={pump} />
       <AdaptiveDprLayer onPixelRatio={setPixelRatioCap} />
+      {/* The chrome's dust: the design system's surface registry handed to the renderer here, at
+          the one boundary where both are in reach. Declared before PostFX, which stays the last
+          layer; it draws AFTER it, over the composed frame, by its own frame priority. */}
+      <DustChromeLayer source={dustRegistry} reducedMotion={reducedMotion} />
       <PostFX bloom={skin.bloom} />
     </UniverseCanvas>
   )

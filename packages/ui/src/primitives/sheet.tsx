@@ -2,6 +2,7 @@ import { useId, useRef } from 'react'
 
 import { usePresence } from '../a11y/use-presence.ts'
 import { cx } from '../lib/cx.ts'
+import { useDustSurface } from '../material/use-dust-surface.ts'
 import { SHEET_GESTURE } from '../lib/sheet-geometry.ts'
 import { SURFACE_PANEL_ATTR } from '../lib/sheet-shape.ts'
 import { useSheetResize } from '../lib/use-sheet-resize.ts'
@@ -46,12 +47,18 @@ export function Sheet({
   const { present, phase } = usePresence(open, SHEET_GESTURE.settleMs)
   const panelRef = useRef<HTMLElement | null>(null)
   const resize = useSheetResize(panelRef, onClose, open, !closeDisabled)
+  // Scrim-less by promise, so the dust body is all the ground it has.
+  const { register: registerDust, material: dustMaterial } = useDustSurface<HTMLElement>('panel', {
+    leaving: phase === 'leaving',
+    attachRef: panelRef,
+  })
 
   if (!present) return null
 
   return (
     <section
-      ref={panelRef}
+      ref={registerDust}
+      data-dust={dustMaterial}
       // Marks the panel for chrome painting above it, which has to measure what it must not lie
       // across (sheet-shape.ts).
       {...{ [SURFACE_PANEL_ATTR]: '' }}
@@ -62,7 +69,7 @@ export function Sheet({
       // chosen one. It is a class rather than an inline height so the `md:` rule can take it away —
       // the wide-screen shape is the right edge, top to bottom, and must not wear a phone's number.
       className={cx(
-        'glass-strong pointer-events-auto fixed inset-x-0 bottom-0 z-[var(--z-overlay)] flex h-[var(--sheet-height,auto)] flex-col rounded-t-2xl px-5 pt-2 pb-[calc(env(safe-area-inset-bottom)+2.5rem)] md:inset-y-0 md:left-auto md:right-0 md:h-auto md:max-h-none md:w-[22rem] md:rounded-l-2xl md:rounded-tr-none md:p-5',
+        'dust-surface pointer-events-auto fixed inset-x-0 bottom-0 z-[var(--z-overlay)] flex h-[var(--sheet-height,auto)] flex-col rounded-t-2xl px-5 pt-2 pb-[calc(env(safe-area-inset-bottom)+2.5rem)] md:inset-y-0 md:left-auto md:right-0 md:h-auto md:max-h-none md:w-[22rem] md:rounded-l-2xl md:rounded-tr-none md:p-5',
         size === 'standard'
           ? 'max-h-[min(70dvh,calc(100dvh-var(--surface-top-clearance,0px)))]'
           : 'max-h-[min(45dvh,calc(100dvh-var(--surface-top-clearance,0px)))]',

@@ -21,13 +21,13 @@ describe('design showcase', () => {
     expect(missing).toEqual([])
   })
 
-  it('mounts all nine previews parked until their own boxes report visibility', () => {
+  it('mounts all ten previews parked until their own boxes report visibility', () => {
     // Server rendering runs no effects, so a supported observer has yet to report a single box.
     vi.stubGlobal('IntersectionObserver', class {})
     const canvas = vi.spyOn(renderer, 'UniverseCanvas')
     try {
       renderToString(createElement(DesignShowcasePage))
-      expect(canvas.mock.calls).toHaveLength(9)
+      expect(canvas.mock.calls).toHaveLength(10)
       for (const [props] of canvas.mock.calls) expect(props.active).toBe(false)
     } finally {
       canvas.mockRestore()

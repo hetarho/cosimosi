@@ -4,6 +4,7 @@ import { createPortal } from 'react-dom'
 import { useFocusTrap } from '../a11y/use-focus-trap.ts'
 import { usePresence } from '../a11y/use-presence.ts'
 import { cx } from '../lib/cx.ts'
+import { useDustSurface } from '../material/use-dust-surface.ts'
 import { SHEET_GESTURE } from '../lib/sheet-geometry.ts'
 import { SURFACE_PANEL_ATTR } from '../lib/sheet-shape.ts'
 import { useSheetDrag } from '../lib/use-sheet-drag.ts'
@@ -49,6 +50,12 @@ function DialogSurface({
   const titleId = useId()
   const descriptionId = useId()
   const drag = useSheetDrag(onClose, open)
+  // The panel wears the dust material; it interrupts, so the sky dims under it (the scrim).
+  const {
+    register: registerDust,
+    material: dustMaterial,
+    drawn: dustDrawn,
+  } = useDustSurface<HTMLDivElement>('panel', { leaving, scrim: true, attachRef: containerRef })
 
   useFocusTrap(containerRef, { active: open, onEscape: onClose })
 
@@ -57,13 +64,20 @@ function DialogSurface({
     // non-interactive HUD layer, whose `pointer-events: none` would otherwise inherit down and leave
     // the scrim and every control in here inert.
     <div className="pointer-events-auto fixed inset-0 z-[var(--z-modal)] flex items-end justify-center pt-[var(--surface-top-clearance,0px)] md:items-center">
+      {/* The scrim is the canvas's when the canvas draws the panel: the DOM one goes clear and
+          keeps only its job of catching the press outside. */}
       <div
-        className={cx('absolute inset-0 bg-overlay', leaving ? 'scrim-leave' : 'scrim-enter')}
+        className={cx(
+          'absolute inset-0',
+          dustDrawn ? 'dust-scrim' : 'bg-overlay',
+          leaving ? 'scrim-leave' : 'scrim-enter',
+        )}
         aria-hidden="true"
         onClick={onClose}
       />
       <div
-        ref={containerRef}
+        ref={registerDust}
+        data-dust={dustMaterial}
         role="dialog"
         aria-modal="true"
         // Marks the panel for chrome painting above the modal layer, which has to measure what it
@@ -86,7 +100,7 @@ function DialogSurface({
         // and a `max()` lets a tall inset silently eat the whole gap, seating the actions flush
         // against the indicator on exactly the phones that needed the room most.
         className={cx(
-          'glass-strong relative z-10 flex w-full max-h-[min(85dvh,calc(100dvh-var(--surface-top-clearance,0px)))] flex-col rounded-t-2xl px-5 pt-2 pb-[calc(env(safe-area-inset-bottom)+2.5rem)]',
+          'dust-surface relative z-10 flex w-full max-h-[min(85dvh,calc(100dvh-var(--surface-top-clearance,0px)))] flex-col rounded-t-2xl px-5 pt-2 pb-[calc(env(safe-area-inset-bottom)+2.5rem)]',
           'md:m-4 md:max-h-[calc(100dvh-2rem-var(--surface-top-clearance,0px))] md:max-w-md md:rounded-2xl md:p-6',
           'focus-visible:outline-none',
           // A committed swipe carries the sheet out itself, so the leave animation stands down
