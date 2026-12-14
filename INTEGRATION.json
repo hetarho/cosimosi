@@ -193,12 +193,17 @@
       "branch": "gusta-session-self-improve-matc-66671d5f",
       "head": "03972d5e21fe3b6f798dcee53797afb3af4b351c",
       "land": "main",
-      "status": "working",
-      "at": "2026-12-14T18:13:23.220Z",
+      "status": "withdrawn",
+      "at": "2026-12-14T18:15:36.625Z",
       "agentChecks": [],
       "verificationCommands": [
         "gusta lint && git diff --check 41ff1df2aaedaec40e4fe5c619833d1b6f114406 HEAD"
-      ]
+      ],
+      "reason": "Local stage-3 variant C has been independently reviewed and applied only to ab/cosmic-chrome/c. No shared product candidate or production merge before material selection.",
+      "withdrawn": {
+        "at": "2026-12-14T18:15:36.625Z",
+        "from": "working"
+      }
     },
     "f80962b00ba99fa9220feaaa": {
       "id": "f80962b00ba99fa9220feaaa",
