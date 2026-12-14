@@ -156,7 +156,15 @@
 - 261214 decided ideation/cosmic-chrome: The direct local three-hour follow-up covers cosmic-chrome B at 7241c542 (review/nebula-261215, T353–355) and C at 41ff1df2 (review/dust-261215, T356–358). Approve material and contrast corrections documented by scouts and reproduced in Chrome. Keep the variants separate and preserve actions, roles, timing, fallback, and renderer budgets. No new production decision, winner, publication or changes to A.
 - 261214 decided review/dust-261215 T359: Observed /design dialog and toast at opacity 0 with a parked dust specimen in normal and forced colors. Approve F4 to restore the existing non-viewport fallback in C only, preserving immediate viewport gathering and all interaction behavior.
 
+## unlanded
+| id | tag | branch | commit | at |
+|---|---|---|---|---|
+| T353 | work | gusta-session-self-improve-matb-1882ca60 | 939efc0b4ff1 | 2026-12-14T18:00Z |
+| T354 | work | gusta-session-self-improve-matb-1882ca60 | 939efc0b4ff1 | 2026-12-14T18:00Z |
+| T355 | work | gusta-session-self-improve-matb-1882ca60 | 939efc0b4ff1 | 2026-12-14T18:00Z |
+
 ## log
+- 261214 T353 T354 T355 integrated
 - 261214 gusta-create-task review/nebula-261215 review/dust-261215 start. Local prototype follow-up only, B and C on separate session branches. Scouts nebula_scout and dust_scout completed.
 - 261214 sketch cosmic-chrome start
 - 261213 T351 integrated
@@ -176,4 +184,3 @@
 - 261212 gusta-create-task review/deepgl-session-261212 F8 start. Confirmed lost program reuse after T338 on matching WebGL2 density changes. Keep existing visual and memory guarantees.
 - 261212 T340 submitted 7079ab1f by codex-lit1, reviewed by codex-rvw1 2e367385, integrated c2d0bea8. All 31 verified, zero open units, cumulative 48 shader checks and prior lighting controls passed. F3 isolated motion measurement started.
 - 261212 T340 integrated
-- 261212 T340 implementation codex-lit1 (703335f0), independent review codex-rvw1. /tmp/deepgl-ramp/measured shows loss on 3, 12 and 13-emotion skies, both APIs. F4/F5 passed on 1ad8a5a6. F3 timing waits for correction and isolated runs.
