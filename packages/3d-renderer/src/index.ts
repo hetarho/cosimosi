@@ -132,7 +132,10 @@ export { DustChromeLayer, type DustChromeLayerProps } from './layers/DustChromeL
 export {
   type DustChromeHost,
   type DustChromeKind,
+  type DustChromeMeasure,
   type DustChromePalette,
+  type DustChromePhase,
+  type DustChromeReadout,
   type DustChromeRect,
   type DustChromeSource,
   type DustChromeSurface,

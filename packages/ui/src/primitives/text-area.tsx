@@ -1,6 +1,7 @@
 import { useId, type TextareaHTMLAttributes } from 'react'
 
 import { cx } from '../lib/cx.ts'
+import { useDustSurface } from '../material/use-dust-surface.ts'
 import type { FieldOwnProps } from './types.ts'
 
 export type TextAreaProps = Omit<FieldOwnProps, 'size'> &
@@ -16,6 +17,8 @@ export function TextArea({ label, description, error, id, className, ...rest }: 
   const descriptionId = description ? `${fieldId}-description` : undefined
   const errorId = error ? `${fieldId}-error` : undefined
   const describedBy = cx(descriptionId, errorId) || undefined
+  const { register: registerDust, material: dustMaterial } =
+    useDustSurface<HTMLTextAreaElement>('field')
 
   return (
     <div className="flex flex-col gap-1.5">
@@ -25,6 +28,8 @@ export function TextArea({ label, description, error, id, className, ...rest }: 
         </label>
       ) : null}
       <textarea
+        ref={registerDust}
+        data-dust={dustMaterial}
         id={fieldId}
         className={cx(CONTROL_BASE, className)}
         aria-invalid={error ? true : undefined}

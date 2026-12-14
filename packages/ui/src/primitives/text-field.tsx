@@ -1,6 +1,7 @@
 import { useId, type InputHTMLAttributes } from 'react'
 
 import { cx } from '../lib/cx.ts'
+import { useDustSurface } from '../material/use-dust-surface.ts'
 import type { ControlSize, FieldOwnProps } from './types.ts'
 
 export type TextFieldProps = FieldOwnProps & Omit<InputHTMLAttributes<HTMLInputElement>, 'size'>
@@ -29,6 +30,8 @@ export function TextField({
   const descriptionId = description ? `${fieldId}-description` : undefined
   const errorId = error ? `${fieldId}-error` : undefined
   const describedBy = cx(descriptionId, errorId) || undefined
+  const { register: registerDust, material: dustMaterial } =
+    useDustSurface<HTMLInputElement>('field')
 
   return (
     <div className="flex flex-col gap-1.5">
@@ -38,6 +41,8 @@ export function TextField({
         </label>
       ) : null}
       <input
+        ref={registerDust}
+        data-dust={dustMaterial}
         id={fieldId}
         className={cx(CONTROL_BASE, CONTROL_SIZES[size], className)}
         aria-invalid={error ? true : undefined}

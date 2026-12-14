@@ -1,6 +1,7 @@
 import { useId } from 'react'
 
 import { cx } from '../lib/cx.ts'
+import { useDustSurface } from '../material/use-dust-surface.ts'
 import type { ControlSize, FieldOwnProps, SelectOwnProps } from './types.ts'
 
 export type SelectProps = FieldOwnProps & SelectOwnProps & { className?: string }
@@ -37,6 +38,8 @@ export function Select({
   // One aria-describedby carrying both, in reading order — two attributes would let a reader hear only
   // the description and miss why the field is invalid.
   const describedBy = cx(descriptionId, errorId) || undefined
+  const { register: registerDust, material: dustMaterial } =
+    useDustSurface<HTMLSelectElement>('field')
 
   return (
     <div className="flex flex-col gap-1.5">
@@ -46,6 +49,8 @@ export function Select({
         </label>
       ) : null}
       <select
+        ref={registerDust}
+        data-dust={dustMaterial}
         id={fieldId}
         value={value}
         onChange={(event) => onValueChange(event.target.value)}

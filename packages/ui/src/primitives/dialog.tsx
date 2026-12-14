@@ -51,11 +51,10 @@ function DialogSurface({
   const descriptionId = useId()
   const drag = useSheetDrag(onClose, open)
   // The panel wears the dust material; it interrupts, so the sky dims under it (the scrim).
-  const {
-    register: registerDust,
-    material: dustMaterial,
-    drawn: dustDrawn,
-  } = useDustSurface<HTMLDivElement>('panel', { leaving, scrim: true, attachRef: containerRef })
+  const { register: registerDust, material: dustMaterial } = useDustSurface<HTMLDivElement>(
+    'panel',
+    { leaving, scrim: true, attachRef: containerRef },
+  )
 
   useFocusTrap(containerRef, { active: open, onEscape: onClose })
 
@@ -64,12 +63,13 @@ function DialogSurface({
     // non-interactive HUD layer, whose `pointer-events: none` would otherwise inherit down and leave
     // the scrim and every control in here inert.
     <div className="pointer-events-auto fixed inset-0 z-[var(--z-modal)] flex items-end justify-center pt-[var(--surface-top-clearance,0px)] md:items-center">
-      {/* The scrim is the canvas's when the canvas draws the panel: the DOM one goes clear and
-          keeps only its job of catching the press outside. */}
+      {/* The scrim is the canvas's when the canvas draws the panel — the chrome behind loosens
+          and dims, and the sky takes a light wash — so the DOM one goes clear and keeps only its
+          job of catching the press outside. */}
       <div
         className={cx(
           'absolute inset-0',
-          dustDrawn ? 'dust-scrim' : 'bg-overlay',
+          dustMaterial === 'canvas' ? 'dust-scrim' : 'bg-overlay',
           leaving ? 'scrim-leave' : 'scrim-enter',
         )}
         aria-hidden="true"

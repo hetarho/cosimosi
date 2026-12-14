@@ -35,8 +35,12 @@ export {
   type DustRegistry,
   type DustHost,
   type DustPalette,
+  type DustPhase,
+  type DustReadout,
+  type DustRegistration,
   type DustSurfaceHandle,
   type DustSurfaceKind,
+  type DustSurfaceMeasure,
   type DustSurfaceRecord,
   type DustSurfaceRect,
 } from './material/dust-registry.ts'

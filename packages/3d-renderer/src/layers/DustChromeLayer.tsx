@@ -7,13 +7,13 @@ import { asFloatNode, asVec3Node, asVec4Node } from '../tsl.ts'
 
 import {
   DUST_BODY_STRIDE,
-  DUST_LEAVE_MS,
   DUST_POINT_STRIDE,
   DustChromeSim,
   type DustChromeHost,
   type DustChromeRect,
   type DustChromeSource,
   type DustFrameSurface,
+  type DustPointer,
 } from './dust-chrome.ts'
 
 export interface DustChromeLayerProps {
@@ -28,12 +28,29 @@ export interface DustChromeLayerProps {
   readonly coversViewport?: boolean
 }
 
+/** What the pass cost on the last frame, for a diagnostics readout; the layer writes it, no one
+ *  else does. `stepMs` is the simulation on the CPU, `submitMs` the attribute upload and the
+ *  render call (the GPU's own time is not in it — the call returns before the GPU is done). */
+export const dustChromeStats = {
+  points: 0,
+  slots: 0,
+  bodies: 0,
+  surfaces: 0,
+  stepMs: 0,
+  submitMs: 0,
+}
+
 const POINT_ATTRIBUTE = 'dustPoint'
+const SOFT_ATTRIBUTE = 'dustSoft'
 const TINT_ATTRIBUTE = 'dustTint'
+const GLOW_ATTRIBUTE = 'dustGlow'
 const BODY_RECT = 'dustBodyRect'
 const BODY_RADII = 'dustBodyRadii'
 const BODY_TINT = 'dustBodyTint'
 const BODY_FEATHER = 'dustBodyFeather'
+
+/** How long a surface the DOM has dropped may go on scattering before it is let go regardless. */
+const GHOST_LIMIT_MS = 1600
 
 /** `#rrggbb` → 0..1 channels, left in the display encoding: this pass writes to the canvas as-is. */
 function channels(hex: string): [number, number, number] {
@@ -72,17 +89,27 @@ function overlayMaterial(): THREE.NodeMaterial {
   return material
 }
 
-/** One soft point: a disc whose edge falls off over about a pixel and a half. */
+/**
+ * One point: a disc whose edge falls off over `soft` pixels — a pixel or so when seated, several
+ * while it is still in flight, which is what reads as the dust sharpening as it gathers. A glint
+ * carries a wider, fainter halo on top of its core.
+ */
 function pointMaterial(viewport: ViewportUniform): THREE.NodeMaterial {
   const material = overlayMaterial()
   const point = varying(asVec4Node(attribute(POINT_ATTRIBUTE, 'vec4')))
+  const soft = varying(asFloatNode(attribute(SOFT_ATTRIBUTE, 'float')))
   const tint = varying(asVec3Node(attribute(TINT_ATTRIBUTE, 'vec3')))
-  const half = point.z.add(1.5)
+  const glow = varying(asFloatNode(attribute(GLOW_ATTRIBUTE, 'float')))
+  const radius = point.z
+  const haloReach = radius.mul(2).add(1.5).mul(glow)
+  const half = radius.add(soft).add(1).add(haloReach)
   const offset = varying(positionGeometry.xy.mul(half))
   material.vertexNode = screenQuad(viewport, point.xy.add(offset))
   const distance = offset.length()
-  const disc = distance.smoothstep(point.z.sub(0.7), point.z.add(0.9)).oneMinus()
-  material.fragmentNode = vec4(tint, point.w.mul(disc))
+  const core = distance.smoothstep(radius.sub(soft), radius.add(soft)).oneMinus()
+  const halo = distance.div(haloReach.max(0.001)).smoothstep(0, 1).oneMinus()
+  const haloWeight = halo.mul(halo).mul(0.22).mul(glow)
+  material.fragmentNode = vec4(tint, point.w.mul(core.add(haloWeight)))
   return material
 }
 
@@ -117,6 +144,7 @@ interface Resources {
   readonly points: THREE.Mesh
   readonly pointGeometry: THREE.InstancedBufferGeometry
   readonly pointAttribute: THREE.InstancedBufferAttribute
+  readonly softAttribute: THREE.InstancedBufferAttribute
   readonly bodies: THREE.Mesh
   readonly bodyGeometry: THREE.InstancedBufferGeometry
   readonly bodyAttributes: readonly THREE.InstancedBufferAttribute[]
@@ -132,10 +160,17 @@ function createResources(sim: DustChromeSim): Resources {
   const pointGeometry = instancedQuad()
   const pointAttribute = new THREE.InstancedBufferAttribute(sim.points, DUST_POINT_STRIDE)
   pointAttribute.setUsage(THREE.DynamicDrawUsage)
+  const softAttribute = new THREE.InstancedBufferAttribute(sim.soft, 1)
+  softAttribute.setUsage(THREE.DynamicDrawUsage)
   pointGeometry.setAttribute(POINT_ATTRIBUTE, pointAttribute)
+  pointGeometry.setAttribute(SOFT_ATTRIBUTE, softAttribute)
   pointGeometry.setAttribute(
     TINT_ATTRIBUTE,
     new THREE.InstancedBufferAttribute(new Float32Array(sim.capacity * 3), 3),
+  )
+  pointGeometry.setAttribute(
+    GLOW_ATTRIBUTE,
+    new THREE.InstancedBufferAttribute(new Float32Array(sim.capacity), 1),
   )
   pointGeometry.instanceCount = 0
   const points = new THREE.Mesh(pointGeometry, pointMaterial(viewport))
@@ -174,6 +209,7 @@ function createResources(sim: DustChromeSim): Resources {
     points,
     pointGeometry,
     pointAttribute,
+    softAttribute,
     bodies,
     bodyGeometry,
     bodyAttributes,
@@ -187,9 +223,23 @@ function createResources(sim: DustChromeSim): Resources {
   }
 }
 
+/** As much of `window` / `document` as the pointer tracking needs. */
+interface PointerSource {
+  addEventListener(
+    type: string,
+    listener: (event: { clientX: number; clientY: number }) => void,
+    options?: { passive: boolean },
+  ): void
+  removeEventListener(
+    type: string,
+    listener: (event: { clientX: number; clientY: number }) => void,
+  ): void
+}
+
 /** A surface the DOM has dropped, kept just long enough to scatter from where it was. */
 interface Ghost {
   readonly surface: DustFrameSurface
+  readonly since: number
 }
 
 /**
@@ -204,9 +254,9 @@ interface Ghost {
  *
  * Each frame it reads the registry, measures every open surface, tells the registry which ones it
  * is drawing (those fully inside its canvas — the design system paints the CSS form on the rest),
- * steps the simulation and uploads the two attribute arrays. A closed surface is kept as a ghost
- * for the length of the scatter, at the last box it had, because the DOM drops it before the
- * points are done leaving.
+ * steps the simulation, hands each surface its readout (so the DOM content can follow the dust),
+ * and uploads the attribute arrays. A closed surface is kept as a ghost at the last box it had
+ * until its scatter is over, because the DOM drops it before the points are done leaving.
  */
 export function DustChromeLayer({
   source,
@@ -233,14 +283,48 @@ export function DustChromeLayer({
     const palette = source.palette()
     const [r, g, b] = channels(palette.depth)
     sim.setBodyColor(r, g, b)
-    const tints = palette.tints.length > 0 ? palette.tints : [palette.specular]
+    const dust = palette.dust.length > 0 ? palette.dust : [palette.glint]
     const tintArray = resources.pointGeometry.getAttribute(TINT_ATTRIBUTE) as THREE.BufferAttribute
+    const glowArray = resources.pointGeometry.getAttribute(GLOW_ATTRIBUTE) as THREE.BufferAttribute
+    const glint = channels(palette.glint)
     for (let slot = 0; slot < sim.capacity; slot++) {
-      const [tr, tg, tb] = channels(tints[sim.tintIndex[slot]! % tints.length]!)
+      const [tr, tg, tb] =
+        sim.glint[slot] === 1 ? glint : channels(dust[sim.tintIndex[slot]! % dust.length]!)
       tintArray.setXYZ(slot, tr, tg, tb)
+      glowArray.setX(slot, sim.glint[slot] === 1 ? 1 : 0)
     }
     tintArray.needsUpdate = true
+    glowArray.needsUpdate = true
   }, [resources, sim, source])
+
+  // The pointer in viewport pixels; converted to canvas pixels each frame. The native shim has
+  // no window, so the listener is only ever bound where there is one.
+  const pointer = useRef<DustPointer | null>(null)
+  useEffect(() => {
+    // Reached through `globalThis` with a local shape rather than the DOM lib: the native entry
+    // compiles this file too, and its tsconfig carries no DOM declarations.
+    const { window: view, document: page } = globalThis as unknown as {
+      window?: PointerSource
+      document?: PointerSource
+    }
+    if (!view || !page) return
+    const move = (event: { clientX: number; clientY: number }) => {
+      pointer.current = { x: event.clientX, y: event.clientY }
+    }
+    const leave = () => {
+      pointer.current = null
+    }
+    view.addEventListener('pointermove', move, { passive: true })
+    view.addEventListener('pointerdown', move, { passive: true })
+    view.addEventListener('blur', leave)
+    page.addEventListener('pointerleave', leave)
+    return () => {
+      view.removeEventListener('pointermove', move)
+      view.removeEventListener('pointerdown', move)
+      view.removeEventListener('blur', leave)
+      page.removeEventListener('pointerleave', leave)
+    }
+  }, [])
 
   const ghosts = useRef(new Map<number, Ghost>())
   // The last frame each surface was drawn at, so one that goes can scatter from where it was.
@@ -249,6 +333,7 @@ export function DustChromeLayer({
 
   useFrame(() => {
     const now = performance.now()
+    const started = now
     // The native canvas shim has no DOM declarations; a canvas without a box sits at the origin.
     const element: { getBoundingClientRect?: () => { left: number; top: number } } =
       renderer.domElement
@@ -258,20 +343,24 @@ export function DustChromeLayer({
     const list = frame.current
     list.length = 0
     const present = new Set<number>()
+    const live = source.surfaces()
 
-    for (const surface of source.surfaces()) {
+    for (const surface of live) {
       present.add(surface.id)
-      // A surface on its way out holds the box it had: the DOM may be sliding it away.
-      const measured = surface.leftAt === null ? surface.measure() : null
+      const measured = surface.measure()
+      const was = last.current.get(surface.id)
+      // A surface on its way out holds the box it had, if the DOM has already lost it.
       const rect = measured
         ? ({
-            x: measured.x - canvas.left,
-            y: measured.y - canvas.top,
-            width: measured.width,
-            height: measured.height,
-            radii: measured.radii,
+            x: measured.rect.x - canvas.left,
+            y: measured.rect.y - canvas.top,
+            width: measured.rect.width,
+            height: measured.rect.height,
+            radii: measured.rect.radii,
           } satisfies DustChromeRect)
-        : last.current.get(surface.id)?.rect
+        : surface.leaving
+          ? was?.rect
+          : undefined
       if (!rect) {
         host.current?.claim(surface.id, false)
         last.current.delete(surface.id)
@@ -292,9 +381,14 @@ export function DustChromeLayer({
         id: surface.id,
         kind: surface.kind,
         scrim: surface.scrim && coversViewport,
-        enteredAt: surface.enteredAt,
-        leftAt: surface.leftAt,
+        primary: surface.primary,
+        parentId: surface.parentId,
+        leaving: surface.leaving,
         rect,
+        hovered: measured?.hovered ?? false,
+        pressed: measured?.pressed ?? false,
+        focused: measured?.focused ?? false,
+        disabled: measured?.disabled ?? false,
       }
       last.current.set(surface.id, item)
       list.push(item)
@@ -304,11 +398,13 @@ export function DustChromeLayer({
     for (const [id, was] of last.current) {
       if (present.has(id) || ghosts.current.has(id)) continue
       ghosts.current.set(id, {
-        surface: { ...was, scrim: false, leftAt: was.leftAt ?? now },
+        surface: { ...was, scrim: false, leaving: true, hovered: false, pressed: false },
+        since: now,
       })
     }
     for (const [id, ghost] of ghosts.current) {
-      if (now - (ghost.surface.leftAt ?? now) > DUST_LEAVE_MS + 40) {
+      const readout = sim.readout(id)
+      if ((readout && readout.gather <= 0) || now - ghost.since > GHOST_LIMIT_MS) {
         ghosts.current.delete(id)
         last.current.delete(id)
         continue
@@ -316,14 +412,36 @@ export function DustChromeLayer({
       list.push(ghost.surface)
     }
 
-    sim.step(list, now, reducedMotion, { width, height })
+    const cursor = pointer.current
+    sim.step(
+      list,
+      now,
+      reducedMotion,
+      { width, height },
+      cursor ? { x: cursor.x - canvas.left, y: cursor.y - canvas.top } : null,
+    )
 
-    const { pointGeometry, pointAttribute, bodyGeometry, bodyAttributes, bodyScratch, viewport } =
-      resources
+    // Each live surface hears where it is, so its content can follow the dust.
+    for (const surface of live) {
+      const readout = sim.readout(surface.id, reducedMotion)
+      if (readout) surface.report(readout)
+    }
+    const stepped = performance.now()
+
+    const {
+      pointGeometry,
+      pointAttribute,
+      softAttribute,
+      bodyGeometry,
+      bodyAttributes,
+      bodyScratch,
+      viewport,
+    } = resources
     viewport.value.set(width, height)
 
     pointGeometry.instanceCount = sim.pointCount
     pointAttribute.needsUpdate = true
+    softAttribute.needsUpdate = true
     resources.points.visible = sim.pointCount > 0
 
     for (let i = 0; i < sim.bodyCount; i++) {
@@ -337,7 +455,16 @@ export function DustChromeLayer({
     for (const attributeNode of bodyAttributes) attributeNode.needsUpdate = true
     resources.bodies.visible = sim.bodyCount > 0
 
-    if (sim.pointCount === 0 && sim.bodyCount === 0) return
+    dustChromeStats.points = sim.pointCount
+    dustChromeStats.slots = sim.slotsInUse
+    dustChromeStats.bodies = sim.bodyCount
+    dustChromeStats.surfaces = list.length
+    dustChromeStats.stepMs = stepped - started
+
+    if (sim.pointCount === 0 && sim.bodyCount === 0) {
+      dustChromeStats.submitMs = 0
+      return
+    }
 
     // Straight onto the finished frame: no clear, and no output transform — with tone mapping and
     // the colour space switched off the renderer draws to the canvas directly instead of through
@@ -352,6 +479,7 @@ export function DustChromeLayer({
     renderer.toneMapping = toneMapping
     renderer.outputColorSpace = colorSpace
     renderer.autoClear = autoClear
+    dustChromeStats.submitMs = performance.now() - stepped
   }, 2)
 
   return null

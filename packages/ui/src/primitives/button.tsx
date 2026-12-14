@@ -35,7 +35,7 @@ export function Button({
   const kind = dustKindOf(variant)
   const { register: registerDust, material: dustMaterial } = useDustSurface<HTMLButtonElement>(
     kind ?? 'button-outlined',
-    { enabled: !!kind },
+    { enabled: !!kind, primary: kind === 'button-contained' && color === 'primary' },
   )
   return (
     <button

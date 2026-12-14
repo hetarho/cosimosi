@@ -13,17 +13,26 @@ import { tokens } from '../tokens.ts'
  * and whether it is on the way out — and a canvas host, wired in at the web app boundary, reads the
  * list every frame and measures the elements itself.
  *
- * The host also says, per surface, whether it is drawing it. A surface a host has claimed gives up
- * its CSS body and stipple (`data-dust="canvas"`); one no host draws — the design showcase, a lost
- * GPU device, a surface outside the canvas — keeps the CSS form, so the material still reads
- * without a canvas behind it.
+ * Which form a surface wears follows from whether a host EXISTS, not from whether one has claimed
+ * it yet: while any canvas host is attached, a new surface is the canvas's from its first frame
+ * (`data-dust="canvas"`), so it never paints the complete CSS form and then scatters. A host that
+ * measures the surface and finds it outside its canvas declines it, and only then does the surface
+ * fall back to the CSS form — which is also what every surface wears when no host exists at all
+ * (the design showcase, a lost GPU device).
+ *
+ * Each frame the host hands every surface a READOUT — where it is in the one choreography, and how
+ * present its content should be — and the registry writes that onto the element as a custom
+ * property and a phase attribute, so the DOM content arrives as the dust settles and goes before
+ * it scatters (base.css reads them).
  *
  * The shape of `surfaces()`, `palette()` and `attachHost()` is the renderer's port
  * (`DustChromeSource` in `@cosimosi/3d-renderer`), mirrored rather than imported.
  */
 
 export type DustSurfaceKind =
-  'panel' | 'popover' | 'toast' | 'tooltip' | 'button-contained' | 'button-outlined'
+  'panel' | 'popover' | 'toast' | 'tooltip' | 'field' | 'button-contained' | 'button-outlined'
+
+export type DustPhase = 'scattered' | 'gathering' | 'settled' | 'scattering'
 
 export interface DustSurfaceRect {
   readonly x: number
@@ -34,17 +43,34 @@ export interface DustSurfaceRect {
   readonly radii: readonly [number, number, number, number]
 }
 
+export interface DustSurfaceMeasure {
+  readonly rect: DustSurfaceRect
+  readonly hovered: boolean
+  readonly pressed: boolean
+  readonly focused: boolean
+  readonly disabled: boolean
+}
+
+export interface DustReadout {
+  readonly phase: DustPhase
+  readonly gather: number
+  readonly content: number
+}
+
 export interface DustSurfaceRecord {
   readonly id: number
   readonly kind: DustSurfaceKind
   readonly scrim: boolean
-  readonly enteredAt: number
-  readonly leftAt: number | null
-  measure(): DustSurfaceRect | null
+  readonly primary: boolean
+  readonly parentId: number | null
+  readonly leaving: boolean
+  measure(): DustSurfaceMeasure | null
+  report(readout: DustReadout): void
 }
 
 export interface DustSurfaceHandle {
   readonly id: number
+  readonly element: Element
   /** The surface has started to go; the points scatter from here. Reopening clears it. */
   setLeaving(leaving: boolean): void
   remove(): void
@@ -56,39 +82,55 @@ export interface DustHost {
 }
 
 export interface DustPalette {
-  readonly specular: string
   readonly depth: string
-  readonly tints: readonly string[]
+  readonly dust: readonly string[]
+  readonly glint: string
+}
+
+export interface DustRegistration {
+  readonly scrim?: boolean
+  readonly primary?: boolean
 }
 
 export interface DustRegistry {
   surfaces(): readonly DustSurfaceRecord[]
   palette(): DustPalette
   attachHost(): DustHost
-  add(element: Element, kind: DustSurfaceKind, options?: { scrim?: boolean }): DustSurfaceHandle
+  add(element: Element, kind: DustSurfaceKind, options?: DustRegistration): DustSurfaceHandle
+  /** Whether any canvas host is attached right now. */
+  hosted(): boolean
+  /** Which form a surface wears this moment. */
+  material(id: number): 'canvas' | 'css'
   /** Whether some host is drawing this surface right now. */
   drawn(id: number): boolean
-  /** Fires when the set of surfaces or their drawn state changes. */
+  /** Fires when the set of surfaces, hosts or claims changes. */
   subscribe(listener: () => void): () => void
 }
-
-const now = () => (typeof performance === 'undefined' ? Date.now() : performance.now())
 
 interface Entry {
   readonly record: Mutable
   readonly element: Element
   radii: [number, number, number, number]
   radiiFor: string
+  parentResolved: boolean
+  lastPhase: DustPhase | null
+  lastContent: number
 }
 
 interface Mutable {
   readonly id: number
   readonly kind: DustSurfaceKind
   readonly scrim: boolean
-  readonly enteredAt: number
-  leftAt: number | null
-  measure(): DustSurfaceRect | null
+  readonly primary: boolean
+  parentId: number | null
+  leaving: boolean
+  measure(): DustSurfaceMeasure | null
+  report(readout: DustReadout): void
 }
+
+/** The custom property the content's presence rides on, and the phase attribute (base.css). */
+export const DUST_CONTENT_PROPERTY = '--dust-content'
+export const DUST_PHASE_ATTRIBUTE = 'data-dust-phase'
 
 /** A `border-*-radius` computed value in px. Percentages and ellipses are read as their first length. */
 function radiusPx(value: string): number {
@@ -108,9 +150,33 @@ function mixHex(a: string, b: string, t: number): string {
   return linearRgbToHex(mixed.map((c) => Math.max(0, Math.min(1, c))) as [number, number, number])
 }
 
+const matches = (element: Element, selector: string): boolean => {
+  try {
+    return element.matches(selector)
+  } catch {
+    return false
+  }
+}
+
+/** Whether the element is on screen at all: not `display: none`, not `visibility: hidden`, not
+ *  inside an inert subtree. Hidden means no box, so its dust goes with it. Opacity is NOT a
+ *  criterion: the canvas form rides its own opacity on the content ramp, which starts at zero. */
+function visible(element: Element): boolean {
+  if (!element.isConnected) return false
+  if (typeof element.checkVisibility === 'function') {
+    if (!element.checkVisibility({ visibilityProperty: true })) return false
+  }
+  if (element.closest('[inert]')) return false
+  return true
+}
+
 export function createDustRegistry(): DustRegistry {
   const entries = new Map<number, Entry>()
-  const claims = new Map<number, Set<DustHost>>()
+  const byElement = new Map<Element, Entry>()
+  const hosts = new Set<DustHost>()
+  /** Per surface, each host's verdict: drawing it or not. A host that has not spoken yet is
+   *  neither, and the surface stays the canvas's while it decides. */
+  const claims = new Map<number, Map<DustHost, boolean>>()
   const listeners = new Set<() => void>()
   let nextId = 1
   let palette: DustPalette | null = null
@@ -119,14 +185,26 @@ export function createDustRegistry(): DustRegistry {
     for (const listener of listeners) listener()
   }
 
-  const measureEntry = (entry: Entry): DustSurfaceRect | null => {
+  const resolveParent = (entry: Entry) => {
+    if (entry.parentResolved) return
+    entry.parentResolved = true
+    let cursor = entry.element.parentElement
+    while (cursor) {
+      const parent = byElement.get(cursor)
+      if (parent) {
+        entry.record.parentId = parent.record.id
+        return
+      }
+      cursor = cursor.parentElement
+    }
+  }
+
+  const measureEntry = (entry: Entry): DustSurfaceMeasure | null => {
     const { element } = entry
-    if (!element.isConnected) return null
-    // A surface a host has hidden (a HUD control kept out of the way of a sheet) still has a box;
-    // its dust must go with it, so hidden means no box here.
-    if (typeof element.checkVisibility === 'function' && !element.checkVisibility()) return null
+    if (!visible(element)) return null
     const box = element.getBoundingClientRect()
     if (box.width === 0 && box.height === 0) return null
+    resolveParent(entry)
     // Radii follow the breakpoint (a sheet rounds its top, a modal every corner), so they are
     // re-read whenever the box changes size rather than on every frame.
     const sizeKey = `${box.width}x${box.height}`
@@ -140,7 +218,34 @@ export function createDustRegistry(): DustRegistry {
       ]
       entry.radiiFor = sizeKey
     }
-    return { x: box.left, y: box.top, width: box.width, height: box.height, radii: entry.radii }
+    return {
+      rect: { x: box.left, y: box.top, width: box.width, height: box.height, radii: entry.radii },
+      hovered: matches(element, ':hover'),
+      pressed: matches(element, ':active'),
+      focused: matches(element, ':focus-visible, :focus-within'),
+      disabled: matches(element, ':disabled, [aria-disabled="true"]'),
+    }
+  }
+
+  const reportEntry = (entry: Entry, readout: DustReadout) => {
+    const element = entry.element as Element & { style?: CSSStyleDeclaration }
+    const content = Math.round(readout.content * 1000) / 1000
+    if (content !== entry.lastContent) {
+      entry.lastContent = content
+      element.style?.setProperty(DUST_CONTENT_PROPERTY, String(content))
+    }
+    if (readout.phase !== entry.lastPhase) {
+      entry.lastPhase = readout.phase
+      element.setAttribute(DUST_PHASE_ATTRIBUTE, readout.phase)
+    }
+  }
+
+  const declined = (id: number): boolean => {
+    if (hosts.size === 0) return true
+    const verdicts = claims.get(id)
+    if (!verdicts) return false
+    for (const host of hosts) if (verdicts.get(host) !== false) return false
+    return true
   }
 
   return {
@@ -150,19 +255,14 @@ export function createDustRegistry(): DustRegistry {
 
     palette() {
       if (palette) return palette
+      const primary = oklchToRnColor(tokens.color.primary)
       const specular = oklchToRnColor(tokens.color.specular)
-      const depth = oklchToRnColor(tokens.color.depth)
-      // Mostly the lit colour, with a few points carrying a trace of each accent — the theme's
-      // own colours, never the sky's (UI-34 stays whole).
+      // The motes are the primary and two lifts of it toward the specular; the glints are the
+      // specular itself. The theme's own colours, never the sky's (UI-34 stays whole).
       palette = {
-        specular,
-        depth,
-        tints: [
-          specular,
-          mixHex(specular, oklchToRnColor(tokens.color.primary), 0.35),
-          mixHex(specular, oklchToRnColor(tokens.color.tertiary), 0.35),
-          mixHex(specular, oklchToRnColor(tokens.color.warning), 0.3),
-        ],
+        depth: oklchToRnColor(tokens.color.depth),
+        dust: [primary, mixHex(primary, specular, 0.3), mixHex(primary, specular, 0.6)],
+        glint: specular,
       }
       return palette
     },
@@ -170,28 +270,26 @@ export function createDustRegistry(): DustRegistry {
     attachHost() {
       const host: DustHost = {
         claim(id, drawn) {
-          const holders = claims.get(id)
-          const had = holders?.has(host) ?? false
-          if (drawn === had) return
-          if (drawn) {
-            if (holders) holders.add(host)
-            else claims.set(id, new Set([host]))
-          } else if (holders) {
-            holders.delete(host)
-            if (holders.size === 0) claims.delete(id)
+          let verdicts = claims.get(id)
+          if (verdicts?.get(host) === drawn) return
+          if (!verdicts) {
+            verdicts = new Map()
+            claims.set(id, verdicts)
           }
+          verdicts.set(host, drawn)
           notify()
         },
         release() {
-          let changed = false
-          for (const [id, holders] of claims) {
-            if (!holders.delete(host)) continue
-            changed = true
-            if (holders.size === 0) claims.delete(id)
+          hosts.delete(host)
+          for (const [id, verdicts] of claims) {
+            verdicts.delete(host)
+            if (verdicts.size === 0) claims.delete(id)
           }
-          if (changed) notify()
+          notify()
         },
       }
+      hosts.add(host)
+      notify()
       return host
     },
 
@@ -201,35 +299,58 @@ export function createDustRegistry(): DustRegistry {
         element,
         radii: [0, 0, 0, 0],
         radiiFor: '',
+        parentResolved: false,
+        lastPhase: null,
+        lastContent: -1,
         record: {
           id,
           kind,
           scrim: options.scrim ?? false,
-          enteredAt: now(),
-          leftAt: null,
+          primary: options.primary ?? false,
+          parentId: null,
+          leaving: false,
           measure: () => measureEntry(entry),
+          report: (readout) => reportEntry(entry, readout),
         },
       }
       entries.set(id, entry)
+      byElement.set(element, entry)
       notify()
       return {
         id,
+        element,
         setLeaving(leaving) {
           const { record } = entry
-          if (leaving === (record.leftAt !== null)) return
-          record.leftAt = leaving ? now() : null
+          if (leaving === record.leaving) return
+          record.leaving = leaving
           notify()
         },
         remove() {
           if (!entries.delete(id)) return
+          if (byElement.get(element) === entry) byElement.delete(element)
           claims.delete(id)
+          element.removeAttribute(DUST_PHASE_ATTRIBUTE)
+          ;(element as Element & { style?: CSSStyleDeclaration }).style?.removeProperty(
+            DUST_CONTENT_PROPERTY,
+          )
           notify()
         },
       }
     },
 
+    hosted() {
+      return hosts.size > 0
+    },
+
+    material(id) {
+      return declined(id) ? 'css' : 'canvas'
+    },
+
     drawn(id) {
-      return (claims.get(id)?.size ?? 0) > 0
+      const verdicts = claims.get(id)
+      if (!verdicts) return false
+      for (const host of hosts) if (verdicts.get(host) === true) return true
+      return false
     },
 
     subscribe(listener) {

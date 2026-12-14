@@ -11,7 +11,10 @@
 
 /** What a chrome surface is, as far as its dust is concerned. */
 export type DustChromeKind =
-  'panel' | 'popover' | 'toast' | 'tooltip' | 'button-contained' | 'button-outlined'
+  'panel' | 'popover' | 'toast' | 'tooltip' | 'field' | 'button-contained' | 'button-outlined'
+
+/** Where a surface is in the one choreography every surface shares. */
+export type DustChromePhase = 'scattered' | 'gathering' | 'settled' | 'scattering'
 
 /** A rectangle in viewport CSS pixels, with its four corner radii (top-left, top-right,
  *  bottom-right, bottom-left) — the box the points gather around. */
@@ -23,27 +26,52 @@ export interface DustChromeRect {
   readonly radii: readonly [number, number, number, number]
 }
 
-/** One registered surface, as the registry reports it. Times are `performance.now()` stamps. */
+/** A surface's box this frame, with the interaction state its dust answers to. */
+export interface DustChromeMeasure {
+  readonly rect: DustChromeRect
+  readonly hovered: boolean
+  readonly pressed: boolean
+  readonly focused: boolean
+  readonly disabled: boolean
+}
+
+/** What the simulation tells a surface about itself each frame, for the DOM half to follow. */
+export interface DustChromeReadout {
+  readonly phase: DustChromePhase
+  /** 0 = fully scattered, 1 = seated. */
+  readonly gather: number
+  /** How present the surface's own content should be: it arrives as the dust settles, and goes
+   *  before the dust scatters. */
+  readonly content: number
+}
+
+/** One registered surface, as the registry reports it. */
 export interface DustChromeSurface {
   readonly id: number
   readonly kind: DustChromeKind
-  /** A surface that interrupts: the sky behind it dims while it is open. */
+  /** A surface that interrupts: the chrome behind it loosens and dims while it is open. */
   readonly scrim: boolean
-  readonly enteredAt: number
-  /** Set the moment the surface starts to go; `null` while it is open. */
-  readonly leftAt: number | null
-  /** The surface's current box, or `null` while it has none (not yet laid out, detached). */
-  measure(): DustChromeRect | null
+  /** The screen's primary action: more dust, and glints that pulse. */
+  readonly primary: boolean
+  /** The surface this one sits inside, if any — a modal's own controls are not "behind" it. */
+  readonly parentId: number | null
+  /** `true` from the moment the surface starts to go. Reopening clears it. */
+  readonly leaving: boolean
+  /** The surface's current box and state, or `null` while it has none (not yet laid out,
+   *  detached, hidden, inert). */
+  measure(): DustChromeMeasure | null
+  /** The layer's word back, once a frame, so the DOM content can follow the dust. */
+  report(readout: DustChromeReadout): void
 }
 
 /** The chrome's own colours, as `#rrggbb`: the renderer never names a colour (UI-32). */
 export interface DustChromePalette {
-  /** The lit colour the points are made of. */
-  readonly specular: string
   /** The dark the body is made of. */
   readonly depth: string
-  /** A few lit colours the points are spread across, the specular among them. */
-  readonly tints: readonly string[]
+  /** The colours the fine motes are spread across (the primary and its lifts). */
+  readonly dust: readonly string[]
+  /** The colour of the few bright glints. */
+  readonly glint: string
 }
 
 /** A canvas host's grip on the registry: which surfaces it is drawing right now. */
@@ -62,52 +90,116 @@ export interface DustChromeSource {
 // ── Budget ────────────────────────────────────────────────────────────────────────────────────
 
 /**
- * Every point on screen comes out of this one pool, whatever is open. Sized for a dialog, a sheet,
- * a toast, a tooltip and a handful of buttons at once with room to spare; past it every rim thins
- * in proportion rather than any surface going without (see `allotDust`).
+ * Every point on screen comes out of this one pool, whatever is open. Sized so a dialog, a sheet,
+ * a toast, a tooltip, the fields in the dialog and the HUD's buttons can all be made of dust at
+ * once (about 4,500 points) with room over; past it, every surface keeps its floor and the rest
+ * is handed out by importance (see `allotDust`).
  */
-export const DUST_CHROME_CEILING = 1536
+export const DUST_CHROME_CEILING = 6144
 
-/** Points per pixel of rim, and the floor and cap each kind of surface takes. */
-const ALLOTMENT: Record<DustChromeKind, { perPx: number; min: number; max: number }> = {
-  panel: { perPx: 0.16, min: 48, max: 420 },
-  popover: { perPx: 0.16, min: 32, max: 160 },
-  toast: { perPx: 0.16, min: 32, max: 120 },
-  tooltip: { perPx: 0.1, min: 10, max: 22 },
-  'button-outlined': { perPx: 0.14, min: 20, max: 64 },
-  'button-contained': { perPx: 0.04, min: 6, max: 12 },
+interface Allotment {
+  /** Points per pixel of rim. */
+  perPx: number
+  /** The floor every surface of the kind keeps even on a crowded screen. */
+  min: number
+  max: number
+  /** Who is served first when the pool runs short. */
+  weight: number
 }
+
+const ALLOTMENT: Record<DustChromeKind, Allotment> = {
+  panel: { perPx: 0.9, min: 160, max: 2400, weight: 50 },
+  popover: { perPx: 0.8, min: 120, max: 700, weight: 45 },
+  toast: { perPx: 0.8, min: 120, max: 420, weight: 40 },
+  field: { perPx: 0.45, min: 32, max: 180, weight: 30 },
+  'button-outlined': { perPx: 0.7, min: 48, max: 260, weight: 25 },
+  'button-contained': { perPx: 0.3, min: 20, max: 90, weight: 20 },
+  tooltip: { perPx: 0.45, min: 28, max: 96, weight: 15 },
+}
+
+/** The primary action is made of more dust than its size alone would earn. */
+const PRIMARY_BOOST = 1.6
+/** Chrome behind a modal thins to this share of its request while the modal is open. */
+const DIMMED_SHARE = 0.6
 
 /** The soft dark body behind each kind: how dark, and how wide its feathered edge is (px). */
 const BODY: Record<DustChromeKind, { alpha: number; feather: number }> = {
-  panel: { alpha: 0.9, feather: 10 },
-  popover: { alpha: 0.9, feather: 8 },
-  toast: { alpha: 0.86, feather: 8 },
-  tooltip: { alpha: 0.86, feather: 6 },
-  'button-outlined': { alpha: 0.42, feather: 6 },
-  // Contained keeps its bright CSS body; the renderer adds only the few points at its edge.
+  // 0.93 of the depth over a pure white sky still leaves `text` above 7:1 (UI-7, measured in
+  // the variant's report); the sky never reaches white, so there is margin.
+  panel: { alpha: 0.93, feather: 18 },
+  popover: { alpha: 0.93, feather: 12 },
+  toast: { alpha: 0.93, feather: 12 },
+  tooltip: { alpha: 0.93, feather: 8 },
+  field: { alpha: 0.55, feather: 6 },
+  'button-outlined': { alpha: 0.46, feather: 7 },
+  // Contained keeps its bright CSS body; the renderer adds only the points at its edge.
   'button-contained': { alpha: 0, feather: 0 },
 }
 
-/** How far the sky dims under a surface that interrupts. */
-const SCRIM_ALPHA = 0.42
+/** How far the sky dims under a surface that interrupts. The chrome behind loosening and
+ *  dimming is most of the scrim's job now; this is the remainder. */
+const SCRIM_ALPHA = 0.3
 
-/** Points a surface of this kind and rim length asks for. */
-export function dustRequest(kind: DustChromeKind, perimeter: number): number {
-  const { perPx, min, max } = ALLOTMENT[kind]
-  return Math.min(max, Math.max(min, Math.round(perimeter * perPx)))
+/** How wide the band of dust is, in px either side of the boundary, for most of the points. */
+const BAND_CORE = 5
+/** The looser outer band a minority of points stray into. */
+const BAND_STRAY = 14
+/** How far inward a point may sit, so the band never reaches the text. */
+const BAND_INWARD_LIMIT = -16
+
+export interface DustRequest {
+  readonly request: number
+  readonly min: number
+  readonly weight: number
+}
+
+/** Points a surface of this kind and rim length asks for, with its floor and its importance. */
+export function dustRequest(
+  kind: DustChromeKind,
+  perimeter: number,
+  options: { primary?: boolean; dimmed?: boolean; modal?: boolean } = {},
+): DustRequest {
+  const { perPx, min, max, weight } = ALLOTMENT[kind]
+  const boost = options.primary ? PRIMARY_BOOST : 1
+  const share = options.dimmed ? DIMMED_SHARE : 1
+  const request = Math.round(
+    Math.min(max * boost, Math.max(min, Math.round(perimeter * perPx * boost))) * share,
+  )
+  return {
+    request: Math.max(request, Math.round(min * share)),
+    min: Math.round(min * share),
+    // The surface that interrupts, and everything inside it, outranks all the chrome behind.
+    weight: weight + (options.modal ? 100 : 0) + (options.primary ? 10 : 0),
+  }
 }
 
 /**
- * Share the ceiling. Under it, everyone gets what they asked for; over it, every request is scaled
- * by the same factor, so a crowded screen thins every rim evenly instead of starving the last
- * surface to open.
+ * Share the ceiling. Under it, everyone gets what they asked for. Over it, every surface keeps its
+ * floor (the floors themselves scaled evenly if even they do not fit), and what is left is handed
+ * out in order of importance: the modal and its controls first, then panels, then the small
+ * controls, the tooltip last. A crowded screen keeps a thin rim on everything and a full one on
+ * what matters, instead of starving the last surface to open.
  */
-export function allotDust(requests: readonly number[], ceiling: number): number[] {
-  const total = requests.reduce((sum, n) => sum + n, 0)
-  if (total <= ceiling) return [...requests]
-  const scale = ceiling / total
-  return requests.map((n) => Math.floor(n * scale))
+export function allotDust(requests: readonly DustRequest[], ceiling: number): number[] {
+  const total = requests.reduce((sum, r) => sum + r.request, 0)
+  if (total <= ceiling) return requests.map((r) => r.request)
+  const floors = requests.reduce((sum, r) => sum + r.min, 0)
+  if (floors >= ceiling) {
+    const scale = ceiling / floors
+    return requests.map((r) => Math.floor(r.min * scale))
+  }
+  const granted = requests.map((r) => r.min)
+  let left = ceiling - floors
+  const order = requests
+    .map((r, index) => ({ r, index }))
+    .sort((a, b) => b.r.weight - a.r.weight || a.index - b.index)
+  for (const { r, index } of order) {
+    if (left <= 0) break
+    const extra = Math.min(left, r.request - r.min)
+    granted[index] = r.min + extra
+    left -= extra
+  }
+  return granted
 }
 
 // ── Rim geometry ──────────────────────────────────────────────────────────────────────────────
@@ -200,21 +292,47 @@ function arc(out: RimSample, cx: number, cy: number, r: number, angle: number): 
 
 // ── Timing ────────────────────────────────────────────────────────────────────────────────────
 
-/** The gather: how long a point's flight in takes, and how far apart the points start theirs. */
-export const DUST_ENTER_MS = 700
-const ENTER_STAGGER_MS = 280
-/** The scatter: how long the points take to go back out. The layer keeps a closed surface alive
- *  this long after the DOM has dropped it, so the scatter has something to scatter from. */
-export const DUST_LEAVE_MS = 440
-const BODY_IN_MS = 260
-/** Under reduced motion nothing flies: the points fade in seated and fade out in place. */
+/**
+ * One curve family, scaled by size: a tooltip's gather is quick, a dialog's or a sheet's takes
+ * longer. The scatter is the same motion backwards at a little over half the time.
+ */
+export function dustEnterMs(perimeter: number): number {
+  return Math.min(1100, Math.max(280, 160 + perimeter * 0.5))
+}
+export function dustLeaveMs(perimeter: number): number {
+  return dustEnterMs(perimeter) * 0.55
+}
+/** Under reduced motion nothing travels: the points fade in seated and fade out in place. */
 const REDUCED_ENTER_MS = 220
 const REDUCED_LEAVE_MS = 160
+/** How far apart, as a share of the gather, the points start their flights. */
+const STAGGER = 0.45
+/** Content is present over the last part of the gather, so words never sit on an empty sky. */
+const CONTENT_FROM = 0.68
+/** How far the DOM content behind a modal fades, on top of its dust thinning. */
+const DIM_CONTENT = 0.5
+/** How long a point that joins a surface already seated takes to arrive on its own. */
+const LATE_JOIN_MS = 420
+/** A press sends a ripple out along the rim for this long. */
+const RIPPLE_MS = 420
+/** A toast lands with a small burst on settling. */
+const BURST_MS = 380
+/** How quickly the dim, hover and focus responses ease in and out. */
+const RESPONSE_MS = 160
+/** How far the pointer's reach extends. */
+const POINTER_RADIUS = 110
 
 const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v)
-const easeOutCubic = (p: number) => 1 - (1 - p) ** 3
-const easeInQuad = (p: number) => p * p
 const smooth = (p: number) => p * p * (3 - 2 * p)
+/** Ease out with a small overshoot: the settle at the end of a flight. */
+function easeOutSettle(p: number): number {
+  const s = 0.9
+  const q = p - 1
+  return 1 + q * q * ((s + 1) * q + s)
+}
+function easeInOut(p: number): number {
+  return p < 0.5 ? 2 * p * p : 1 - (-2 * p + 2) ** 2 / 2
+}
 
 // ── Per-frame state ───────────────────────────────────────────────────────────────────────────
 
@@ -223,9 +341,14 @@ export interface DustFrameSurface {
   readonly id: number
   readonly kind: DustChromeKind
   readonly scrim: boolean
-  readonly enteredAt: number
-  readonly leftAt: number | null
+  readonly primary: boolean
+  readonly parentId: number | null
+  readonly leaving: boolean
   readonly rect: DustChromeRect
+  readonly hovered: boolean
+  readonly pressed: boolean
+  readonly focused: boolean
+  readonly disabled: boolean
 }
 
 export interface DustFrameView {
@@ -233,11 +356,16 @@ export interface DustFrameView {
   readonly height: number
 }
 
+export interface DustPointer {
+  readonly x: number
+  readonly y: number
+}
+
 /** Floats per point instance: x, y, radius, alpha. */
 export const DUST_POINT_STRIDE = 4
 /** Floats per body instance: rect (4) · radii (4) · colour + alpha (4) · feather (1). */
 export const DUST_BODY_STRIDE = 13
-const MAX_BODIES = 40
+const MAX_BODIES = 48
 
 // A small deterministic generator, so every seat and flight is the same on every run — the dust
 // is a material, and a material does not look different each time the page loads.
@@ -252,51 +380,88 @@ function mulberry32(seed: number) {
   }
 }
 
+/** A surface's continuous state: everything that has to carry across frames so an interruption
+ *  reverses from where it is instead of restarting. */
+interface SurfaceState {
+  /** 0 scattered … 1 seated. Integrated each frame, up while open and down while leaving. */
+  gather: number
+  phase: DustChromePhase
+  /** Eased responses, 0..1. */
+  dim: number
+  cover: number
+  hover: number
+  focus: number
+  /** Stamps for the one-shot motions. */
+  settledAt: number | null
+  pressedAt: number | null
+  wasPressed: boolean
+  /** A per-surface phase so neighbouring surfaces do not breathe in step. */
+  seed: number
+  enterMs: number
+  leaveMs: number
+  /** Whether a modal (or the surface's own ancestor modal) stands over it. */
+  behindModal: boolean
+}
+
 /**
  * The simulation. It owns a fixed pool of point slots; a surface takes slots when it opens and
  * hands them back after it has scattered, so a point keeps its seat, size and flight for as long as
  * its surface is on screen and nothing jumps when a neighbour opens. `step` writes the frame into
- * `points` and `bodies`, laid out for upload as instanced attributes.
+ * `points`, `soft` and `bodies`, laid out for upload as instanced attributes.
  */
 export class DustChromeSim {
   readonly capacity: number
+  /** Per slot: x, y, radius, alpha. */
   readonly points: Float32Array
+  /** Per slot: how soft the sprite's edge is (px) — wide while scattered, tight when seated. */
+  readonly soft: Float32Array
   readonly bodies: Float32Array
   /** Point instances to draw: one past the highest slot in use (slots are not compacted). */
   pointCount = 0
   bodyCount = 0
+  /** Slots in use this frame, for a budget readout. */
+  slotsInUse = 0
 
   // Static per-slot traits, drawn once.
   private readonly seatT: Float32Array
   private readonly seatOffset: Float32Array
   private readonly radius: Float32Array
   private readonly alpha: Float32Array
-  private readonly homeAngle: Float32Array
-  private readonly homeDist: Float32Array
+  private readonly farTurn: Float32Array
+  private readonly farDist: Float32Array
+  private readonly curl: Float32Array
   private readonly stagger: Float32Array
-  private readonly driftPhase: Float32Array
-  private readonly driftRate: Float32Array
+  private readonly phase: Float32Array
+  private readonly rate: Float32Array
+  /** 1 for the few bright glints, 0 for the fine motes. */
+  readonly glint: Uint8Array
+  /** Which of the palette's dust colours a mote wears. */
   readonly tintIndex: Uint8Array
 
   private readonly owner: Int32Array
   private readonly assignedAt: Float64Array
   private readonly free: number[]
   private readonly held = new Map<number, number[]>()
+  private readonly states = new Map<number, SurfaceState>()
   private readonly bodyColor: [number, number, number] = [0, 0, 0]
+  private lastNow: number | null = null
 
   constructor(capacity = DUST_CHROME_CEILING, seed = 7) {
     this.capacity = capacity
     this.points = new Float32Array(capacity * DUST_POINT_STRIDE)
+    this.soft = new Float32Array(capacity)
     this.bodies = new Float32Array(MAX_BODIES * DUST_BODY_STRIDE)
     this.seatT = new Float32Array(capacity)
     this.seatOffset = new Float32Array(capacity)
     this.radius = new Float32Array(capacity)
     this.alpha = new Float32Array(capacity)
-    this.homeAngle = new Float32Array(capacity)
-    this.homeDist = new Float32Array(capacity)
+    this.farTurn = new Float32Array(capacity)
+    this.farDist = new Float32Array(capacity)
+    this.curl = new Float32Array(capacity)
     this.stagger = new Float32Array(capacity)
-    this.driftPhase = new Float32Array(capacity)
-    this.driftRate = new Float32Array(capacity)
+    this.phase = new Float32Array(capacity)
+    this.rate = new Float32Array(capacity)
+    this.glint = new Uint8Array(capacity)
     this.tintIndex = new Uint8Array(capacity)
     this.owner = new Int32Array(capacity).fill(-1)
     this.assignedAt = new Float64Array(capacity)
@@ -310,26 +475,39 @@ export class DustChromeSim {
     }
     for (let i = 0; i < capacity; i++) {
       this.seatT[i] = random()
-      // Densest on the boundary, thinning away from it: most points sit within a few pixels of
-      // the rim, a few stray further out, and none go deep into the body where the text is.
-      const stray = random() < 0.2
-      const offset = gaussian() * (stray ? 11 : 3.2)
-      this.seatOffset[i] = Math.max(-7, offset)
+      // A band, not a line: densest on the boundary, thinning both ways. Most points sit within a
+      // few pixels of the rim, a minority stray wider, and none go deep enough to reach the text.
+      const stray = random() < 0.3
+      this.seatOffset[i] = Math.max(
+        BAND_INWARD_LIMIT,
+        gaussian() * (stray ? BAND_STRAY : BAND_CORE),
+      )
+      // Many fine motes, some middling, a few bright glints.
       const size = random()
-      this.radius[i] =
-        size < 0.7
-          ? 0.8 + random() * 0.5
-          : size < 0.95
-            ? 1.3 + random() * 0.5
-            : 1.9 + random() * 0.6
-      this.alpha[i] = size < 0.7 ? 0.5 + random() * 0.3 : size < 0.95 ? 0.7 + random() * 0.2 : 0.9
-      this.homeAngle[i] = random() * Math.PI * 2
-      this.homeDist[i] = 90 + random() * 170
+      if (size < 0.82) {
+        this.radius[i] = 0.55 + random() * 0.5
+        this.alpha[i] = 0.5 + random() * 0.3
+        this.glint[i] = 0
+      } else if (size < 0.97) {
+        this.radius[i] = 1.0 + random() * 0.5
+        this.alpha[i] = 0.66 + random() * 0.24
+        this.glint[i] = 0
+      } else {
+        this.radius[i] = 1.3 + random() * 0.6
+        this.alpha[i] = 0.85
+        this.glint[i] = 1
+      }
+      // Where a point starts its flight: out past the rim, roughly along the normal but turned a
+      // little, so the scattered cloud is a loose halo rather than a straight-line burst.
+      this.farTurn[i] = (random() - 0.5) * 1.8
+      this.farDist[i] = 120 + random() * 260
+      // The flight curves one way or the other.
+      this.curl[i] = (random() - 0.5) * 2 * (24 + random() * 40)
       this.stagger[i] = random()
-      this.driftPhase[i] = random() * Math.PI * 2
-      this.driftRate[i] = 0.25 + random() * 0.45
+      this.phase[i] = random() * Math.PI * 2
+      this.rate[i] = 0.3 + random() * 0.5
       const tint = random()
-      this.tintIndex[i] = tint < 0.7 ? 0 : tint < 0.82 ? 1 : tint < 0.92 ? 2 : 3
+      this.tintIndex[i] = tint < 0.6 ? 0 : tint < 0.85 ? 1 : 2
     }
     for (let i = capacity - 1; i >= 0; i--) this.free.push(i)
   }
@@ -346,19 +524,134 @@ export class DustChromeSim {
     return this.held.get(id)?.length ?? 0
   }
 
+  /** Where a surface is in the choreography, for the layer to hand back to the DOM. */
+  readout(id: number, reducedMotion = false): DustChromeReadout | null {
+    const state = this.states.get(id)
+    if (!state) return null
+    const ramp = reducedMotion
+      ? smooth(state.gather)
+      : smooth(clamp01((state.gather - CONTENT_FROM) / (1 - CONTENT_FROM)))
+    // Behind a modal the content dims with its dust; under one it goes with its dust.
+    const content = ramp * (1 - DIM_CONTENT * state.dim) * (1 - state.cover)
+    return { phase: state.phase, gather: state.gather, content }
+  }
+
   /**
-   * Advance to `now`. `surfaces` is every surface the layer wants drawn this frame, closed ones
+   * Advance to `now`. `surfaces` is every surface the layer wants drawn this frame, leaving ones
    * included until their scatter is over; a surface missing from the list gives its slots back.
+   * `pointer` is the cursor in canvas pixels, or `null` when there is none.
    */
   step(
     surfaces: readonly DustFrameSurface[],
     now: number,
     reducedMotion: boolean,
     view: DustFrameView,
+    pointer: DustPointer | null = null,
   ): void {
+    const dt = this.lastNow === null ? 0 : Math.min(50, Math.max(0, now - this.lastNow))
+    this.lastNow = now
+    this.advance(surfaces, now, dt, reducedMotion)
     this.reconcile(surfaces, now)
-    this.composePoints(surfaces, now, reducedMotion)
-    this.composeBodies(surfaces, now, reducedMotion, view)
+    this.composePoints(surfaces, now, reducedMotion, pointer)
+    this.composeBodies(surfaces, reducedMotion, view)
+  }
+
+  private stateOf(surface: DustFrameSurface): SurfaceState {
+    let state = this.states.get(surface.id)
+    if (!state) {
+      const perimeter = rimPerimeter(surface.rect)
+      state = {
+        gather: 0,
+        phase: 'scattered',
+        dim: 0,
+        cover: 0,
+        hover: 0,
+        focus: 0,
+        settledAt: null,
+        pressedAt: null,
+        wasPressed: false,
+        seed: (surface.id * 0.618) % 1,
+        enterMs: dustEnterMs(perimeter),
+        leaveMs: dustLeaveMs(perimeter),
+        behindModal: false,
+      }
+      this.states.set(surface.id, state)
+    }
+    return state
+  }
+
+  /** Move every surface's continuous state by `dt`. */
+  private advance(
+    surfaces: readonly DustFrameSurface[],
+    now: number,
+    dt: number,
+    reducedMotion: boolean,
+  ) {
+    const present = new Set<number>()
+    const byId = new Map<number, DustFrameSurface>()
+    for (const surface of surfaces) {
+      present.add(surface.id)
+      byId.set(surface.id, surface)
+    }
+    for (const id of this.states.keys()) if (!present.has(id)) this.states.delete(id)
+
+    // The modals standing this frame: anything not inside one is behind it.
+    const modals: { surface: DustFrameSurface; state: SurfaceState }[] = []
+    for (const surface of surfaces) {
+      const state = this.stateOf(surface)
+      if (surface.scrim && !surface.leaving) modals.push({ surface, state })
+    }
+    const isInside = (surface: DustFrameSurface, modalId: number) => {
+      let cursor: DustFrameSurface | undefined = surface
+      for (let depth = 0; cursor && depth < 16; depth++) {
+        if (cursor.id === modalId) return true
+        cursor = cursor.parentId === null ? undefined : byId.get(cursor.parentId)
+      }
+      return false
+    }
+    const response = dt / RESPONSE_MS
+
+    for (const surface of surfaces) {
+      const state = this.stateOf(surface)
+      const enter = reducedMotion ? REDUCED_ENTER_MS : state.enterMs
+      const leave = reducedMotion ? REDUCED_LEAVE_MS : state.leaveMs
+      const before = state.gather
+      state.gather = clamp01(before + (surface.leaving ? -dt / leave : dt / enter))
+      state.phase = surface.leaving
+        ? state.gather <= 0
+          ? 'scattered'
+          : 'scattering'
+        : state.gather >= 1
+          ? 'settled'
+          : 'gathering'
+      if (before < 1 && state.gather >= 1) state.settledAt = now
+      if (surface.leaving) state.settledAt = null
+
+      // A press is an edge: the ripple starts on the frame the pointer goes down.
+      if (surface.pressed && !state.wasPressed) state.pressedAt = now
+      state.wasPressed = surface.pressed
+
+      // Behind a modal: dim and loosen by the modal's own gather, so the two move together; and
+      // under it: release the dust by how much of this surface the modal covers.
+      let dimTarget = 0
+      let coverTarget = 0
+      state.behindModal = false
+      for (const modal of modals) {
+        if (modal.surface.id === surface.id || isInside(surface, modal.surface.id)) continue
+        state.behindModal = true
+        dimTarget = Math.max(dimTarget, modal.state.gather)
+        coverTarget = Math.max(
+          coverTarget,
+          overlap(surface.rect, modal.surface.rect) * modal.state.gather,
+        )
+      }
+      state.dim += (dimTarget - state.dim) * Math.min(1, response)
+      state.cover += (coverTarget - state.cover) * Math.min(1, response)
+      const hoverTarget = surface.hovered && !surface.disabled ? 1 : 0
+      const focusTarget = surface.focused ? 1 : 0
+      state.hover += (hoverTarget - state.hover) * Math.min(1, response)
+      state.focus += (focusTarget - state.focus) * Math.min(1, response)
+    }
   }
 
   private reconcile(surfaces: readonly DustFrameSurface[], now: number) {
@@ -374,14 +667,22 @@ export class DustChromeSim {
     // Leaving surfaces keep what they have; the open ones share what is left.
     let reserved = 0
     const open: DustFrameSurface[] = []
-    const requests: number[] = []
+    const requests: DustRequest[] = []
     for (const surface of surfaces) {
-      if (surface.leftAt !== null) {
+      if (surface.leaving) {
         reserved += this.held.get(surface.id)?.length ?? 0
         continue
       }
+      const state = this.stateOf(surface)
       open.push(surface)
-      requests.push(dustRequest(surface.kind, rimPerimeter(surface.rect)))
+      requests.push(
+        dustRequest(surface.kind, rimPerimeter(surface.rect), {
+          primary: surface.primary,
+          dimmed: state.behindModal,
+          // The surface that interrupts, and everything inside it, outranks the chrome behind.
+          modal: this.isModalOrInside(surface, surfaces),
+        }),
+      )
     }
     const allotted = allotDust(requests, Math.max(0, this.capacity - reserved))
 
@@ -394,14 +695,27 @@ export class DustChromeSim {
       // few pixels of perimeter; only a real change in allotment moves slots.
       const threshold = current === 0 ? 0 : Math.max(3, current * 0.08)
       if (desired > current + threshold) {
-        // Points joining a surface still in its gather fly in with the rest; later ones (budget
-        // freed by a neighbour closing) arrive as their own small gather.
-        const joinedAt = now - surface.enteredAt < DUST_ENTER_MS ? surface.enteredAt : now
-        this.take(slots, desired - current, surface.id, joinedAt)
+        this.take(slots, desired - current, surface.id, now)
       } else if (desired < current - threshold) {
         this.give(slots, current - desired)
       }
     })
+    let inUse = 0
+    for (const slots of this.held.values()) inUse += slots.length
+    this.slotsInUse = inUse
+  }
+
+  private isModalOrInside(
+    surface: DustFrameSurface,
+    surfaces: readonly DustFrameSurface[],
+  ): boolean {
+    let cursor: DustFrameSurface | undefined = surface
+    for (let depth = 0; cursor && depth < 16; depth++) {
+      if (cursor.scrim) return true
+      const parentId: number | null = cursor.parentId
+      cursor = parentId === null ? undefined : surfaces.find((s) => s.id === parentId)
+    }
+    return false
   }
 
   private take(into: number[], count: number, id: number, at: number) {
@@ -428,6 +742,7 @@ export class DustChromeSim {
     surfaces: readonly DustFrameSurface[],
     now: number,
     reducedMotion: boolean,
+    pointer: DustPointer | null,
   ) {
     const sample: RimSample = { x: 0, y: 0, nx: 0, ny: 0 }
     const seconds = now / 1000
@@ -435,45 +750,123 @@ export class DustChromeSim {
     for (const surface of surfaces) {
       const slots = this.held.get(surface.id)
       if (!slots) continue
+      const state = this.stateOf(surface)
       const { rect } = surface
+      const g = state.gather
+      const isPrimary = surface.primary
+      // The whole band breathes slowly; hover and focus tighten it; a modal in front loosens it.
+      const breathe = reducedMotion ? 0 : 0.07 * Math.sin(seconds * 2.8 + state.seed * 6.28)
+      const bandScale =
+        (1 + breathe) * (1 - 0.35 * state.hover) * (1 - 0.3 * state.focus) * (1 + 1.0 * state.dim)
+      const alphaScale =
+        (1 + 0.3 * state.hover) *
+        (1 + 0.2 * state.focus) *
+        (1 - 0.6 * state.dim) *
+        (1 - state.cover) *
+        (surface.disabled ? 0.4 : 1)
+      const ripple =
+        !reducedMotion && state.pressedAt !== null && now - state.pressedAt < RIPPLE_MS
+          ? (now - state.pressedAt) / RIPPLE_MS
+          : -1
+      const burst =
+        !reducedMotion &&
+        surface.kind === 'toast' &&
+        state.settledAt !== null &&
+        now - state.settledAt < BURST_MS
+          ? (now - state.settledAt) / BURST_MS
+          : -1
+
       for (const slot of slots) {
         if (slot > highest) highest = slot
         rimPoint(rect, this.seatT[slot]!, sample)
-        const offset = this.seatOffset[slot]!
-        let x = sample.x + sample.nx * offset
-        let y = sample.y + sample.ny * offset
-        let alpha = this.alpha[slot]!
+        const nx = sample.nx
+        const ny = sample.ny
+        const offset = this.seatOffset[slot]! * bandScale
+        let seatX = sample.x + nx * offset
+        let seatY = sample.y + ny * offset
+        let radius = this.radius[slot]! * (1 + 0.5 * state.dim)
+        let alpha = this.alpha[slot]! * alphaScale
+        let soft = 0.9 + 1.2 * state.dim
+        let x: number
+        let y: number
 
-        if (surface.leftAt !== null) {
-          const q = clamp01(
-            (now - surface.leftAt) / (reducedMotion ? REDUCED_LEAVE_MS : DUST_LEAVE_MS),
-          )
-          alpha *= 1 - q
-          if (!reducedMotion) {
-            const flight = easeInQuad(q) * this.homeDist[slot]! * 0.7
-            x += Math.cos(this.homeAngle[slot]!) * flight
-            y += Math.sin(this.homeAngle[slot]!) * flight
-          }
+        if (reducedMotion) {
+          // A plain fade, seated.
+          x = seatX
+          y = seatY
+          alpha *= smooth(g)
         } else {
-          const since = now - Math.max(surface.enteredAt, this.assignedAt[slot]!)
-          if (reducedMotion) {
-            alpha *= smooth(clamp01(since / REDUCED_ENTER_MS))
-          } else {
-            const p = clamp01((since - this.stagger[slot]! * ENTER_STAGGER_MS) / DUST_ENTER_MS)
-            const eased = easeOutCubic(p)
-            const remaining = (1 - eased) * this.homeDist[slot]!
-            const angle = this.homeAngle[slot]!
-            // A little curl on the way in, so the flight reads as drift rather than a straight line.
-            const curl = Math.sin(p * Math.PI) * 10
-            x += Math.cos(angle) * remaining - Math.sin(angle) * curl
-            y += Math.sin(angle) * remaining + Math.cos(angle) * curl
-            alpha *= smooth(clamp01(p / 0.35))
-            if (p >= 1) {
-              const phase = this.driftPhase[slot]!
-              const rate = this.driftRate[slot]!
-              x += Math.sin(seconds * rate * 2 * Math.PI + phase) * 1.3
-              y += Math.cos(seconds * rate * 1.37 * 2 * Math.PI + phase) * 1.1
-              alpha *= 0.86 + 0.14 * Math.sin(seconds * 1.7 + phase * 3)
+          // This point's own progress: the surface's gather, staggered per point, and capped by
+          // its own arrival if it joined a surface that was already seated.
+          const late = clamp01((now - this.assignedAt[slot]!) / LATE_JOIN_MS)
+          const raw = Math.min(late, clamp01((g - this.stagger[slot]! * STAGGER) / (1 - STAGGER)))
+          const eased = easeOutSettle(raw)
+          const arrive = smooth(raw)
+
+          // Settled extras fade in over the last stretch, so nothing kicks in abruptly.
+          const settled = smooth(clamp01((raw - 0.82) / 0.18))
+          if (settled > 0) {
+            // A slow current along the boundary, divergence-free: the curl of a sine potential,
+            // then leaned along the tangent so it reads as flow along the rim rather than a wobble.
+            const px = sample.x
+            const py = sample.y
+            const ph = this.phase[slot]!
+            const psiX =
+              Math.cos(px * 0.017 + seconds * 0.31 + ph) * Math.sin(py * 0.013 - seconds * 0.23)
+            const psiY =
+              Math.sin(px * 0.017 + seconds * 0.31 + ph) * Math.cos(py * 0.013 - seconds * 0.23)
+            // curl ψ = (∂ψ/∂y, −∂ψ/∂x), up to the constants folded into the amplitudes.
+            const flowX = psiY * 0.013
+            const flowY = -psiX * 0.017
+            const tx = -ny
+            const ty = nx
+            const along = (flowX * tx + flowY * ty) * 220
+            const across = (flowX * nx + flowY * ny) * 70
+            seatX += (tx * along + nx * across) * settled
+            seatY += (ty * along + ny * across) * settled
+            // Twinkle, each on its own phase; the glints of the primary action pulse together.
+            const rate = this.rate[slot]!
+            let twinkle = 0.78 + 0.22 * Math.sin(seconds * rate * 6.28 + ph)
+            if (isPrimary && this.glint[slot] === 1) {
+              twinkle *= 0.7 + 0.3 * Math.sin(seconds * 1.1 * 6.28 * 0.25 + state.seed * 6.28)
+            }
+            alpha *= 1 - settled + settled * twinkle
+            // A press ripples outward along the normal; a toast lands with a burst.
+            if (ripple >= 0) {
+              const push = 9 * Math.sin(Math.PI * ripple) * (1 - ripple)
+              seatX += nx * push
+              seatY += ny * push
+            }
+            if (burst >= 0) {
+              const push = 10 * Math.sin(Math.PI * burst)
+              seatX += nx * push
+              seatY += ny * push
+            }
+          }
+
+          // The flight: from a loose halo out past the rim, on a curved path, into the seat.
+          const turn = Math.atan2(ny, nx) + this.farTurn[slot]!
+          const fx = Math.cos(turn)
+          const fy = Math.sin(turn)
+          const far = this.farDist[slot]! * (1 - eased)
+          const bend = Math.sin(Math.PI * raw) * this.curl[slot]!
+          x = seatX + fx * far - fy * bend
+          y = seatY + fy * far + fx * bend
+          // Scattered points are large and soft; they tighten into focus as they arrive.
+          radius *= 1 + 2.5 * (1 - arrive)
+          soft += 2.6 * (1 - arrive)
+          alpha *= 0.08 + 0.92 * arrive
+
+          // The pointer: dust near the cursor parts around it and brightens.
+          if (pointer && settled > 0) {
+            const dx = x - pointer.x
+            const dy = y - pointer.y
+            const dist = Math.hypot(dx, dy)
+            if (dist < POINTER_RADIUS && dist > 0.001) {
+              const k = (1 - dist / POINTER_RADIUS) ** 2 * settled
+              x += (dx / dist) * 16 * k
+              y += (dy / dist) * 16 * k
+              alpha *= 1 + 0.5 * k
             }
           }
         }
@@ -481,8 +874,9 @@ export class DustChromeSim {
         const base = slot * DUST_POINT_STRIDE
         this.points[base] = x
         this.points[base + 1] = y
-        this.points[base + 2] = this.radius[slot]!
-        this.points[base + 3] = alpha
+        this.points[base + 2] = radius
+        this.points[base + 3] = Math.min(1, alpha)
+        this.soft[slot] = soft
       }
     }
     this.pointCount = highest + 1
@@ -490,7 +884,6 @@ export class DustChromeSim {
 
   private composeBodies(
     surfaces: readonly DustFrameSurface[],
-    now: number,
     reducedMotion: boolean,
     view: DustFrameView,
   ) {
@@ -502,7 +895,7 @@ export class DustChromeSim {
       feather: number,
       radii: readonly [number, number, number, number],
     ) => {
-      if (count >= MAX_BODIES || alpha <= 0) return
+      if (count >= MAX_BODIES || alpha <= 0.002) return
       const base = count * DUST_BODY_STRIDE
       const out = this.bodies
       out[base] = rect.x
@@ -520,16 +913,9 @@ export class DustChromeSim {
       out[base + 12] = feather
       count++
     }
-    const progress = (surface: DustFrameSurface) => {
-      if (surface.leftAt !== null) {
-        return (
-          1 - clamp01((now - surface.leftAt) / (reducedMotion ? REDUCED_LEAVE_MS : DUST_LEAVE_MS))
-        )
-      }
-      return smooth(
-        clamp01((now - surface.enteredAt) / (reducedMotion ? REDUCED_ENTER_MS : BODY_IN_MS)),
-      )
-    }
+    // The body is in place before the content arrives on it, and goes after the content has gone.
+    const bodyProgress = (state: SurfaceState) =>
+      reducedMotion ? smooth(state.gather) : easeInOut(clamp01((state.gather - 0.15) / 0.55))
     // Every dim first, then every body, so a body is never darkened by a sibling's scrim.
     const whole: DustChromeRect = {
       x: -view.width,
@@ -539,12 +925,31 @@ export class DustChromeSim {
       radii: [0, 0, 0, 0],
     }
     for (const surface of surfaces) {
-      if (surface.scrim) write(whole, SCRIM_ALPHA * progress(surface), 1, whole.radii)
+      if (!surface.scrim) continue
+      const state = this.stateOf(surface)
+      write(whole, SCRIM_ALPHA * smooth(state.gather), 1, whole.radii)
     }
     for (const surface of surfaces) {
+      const state = this.stateOf(surface)
       const { alpha, feather } = BODY[surface.kind]
-      write(surface.rect, alpha * progress(surface), feather, clampedRadii(surface.rect))
+      const dimmed = alpha * (1 - 0.35 * state.dim) * (1 - state.cover)
+      write(
+        surface.rect,
+        dimmed * bodyProgress(state),
+        feather * (1 + 0.6 * state.dim),
+        clampedRadii(surface.rect),
+      )
     }
     this.bodyCount = count
   }
+}
+
+/** How much of `a`'s area `b` covers, 0..1. */
+export function overlap(a: DustChromeRect, b: DustChromeRect): number {
+  const area = a.width * a.height
+  if (area <= 0) return 0
+  const w = Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x)
+  const h = Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y)
+  if (w <= 0 || h <= 0) return 0
+  return (w * h) / area
 }

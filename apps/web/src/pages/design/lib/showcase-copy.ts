@@ -54,7 +54,7 @@ export const T = {
 
   elevationTitle: 'Elevation',
   elevationBlurb:
-    'Two materials, one depth model. Opaque surfaces step up from the ground for content that must stay readable; dust floats over the universe for chrome that belongs to it — points seated on a rim around a soft dark body. Without a canvas behind it the dust is a static stipple; here that is what you see.',
+    'Two materials, one depth model. Opaque surfaces step up from the ground for content that must stay readable; dust floats over the universe for chrome that belongs to it — a band of fine motes in the primary, a few specular glints, around a soft dark body. Every surface arrives the same way: scattered and soft, gathering as it sharpens, its words following the dust. Without a canvas behind it the dust is a static dotted rim in the same colours; here that is what you see.',
   elevationShadows: 'Shadows',
   elevationSurfaces: 'Surfaces',
   cardSolidTitle: 'Solid',

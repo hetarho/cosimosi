@@ -163,19 +163,28 @@
 
 /* ── Dust chrome ──────────────────────────────────────────────────────────────
  * The 2D language over the live universe: a surface is drawn by points, not by an edge. The points
- * are the universe's own — the canvas seats them on the rim of every open surface and scatters
- * them when it closes — and a soft dark body fills the interior so text keeps its contrast.
+ * are the universe's own — the canvas seats a band of them on the rim of every open surface and
+ * scatters them when it closes — and a soft dark body fills the interior so text keeps its
+ * contrast. The dust is the primary; the few glints are the specular; the body is the depth.
  *
  * CSS owns the form the material takes with NO canvas behind it (the design showcase, a lost GPU
- * device, a surface outside the canvas): the same dark body and a static stipple on the rim, drawn
- * as a dotted border. When a canvas host claims the surface, the surface wears
- * `data-dust="canvas"` and gives both up — the renderer draws them, and the DOM keeps only a
+ * device, a surface outside the canvas): the same dark body in the same colours, with a static
+ * dust-like edge — a dotted rim in the primary and a fainter dotted halo a few pixels out, which is
+ * as much of a band as CSS can draw. When a canvas host has the surface, it wears
+ * `data-dust="canvas"` and gives all of it up — the renderer draws body and points — keeping only a
  * transparent border so `forced-colors` still has an edge to draw (UI-7).
  *
- * Every value derives from the theme vars — the body from `--color-depth`, the stipple from
- * `--color-specular` — so the material reskins with `[data-theme]`. These live in
- * `@layer components`, so any Tailwind utility a consumer adds (`rounded-*`, `border-*`) sits in
- * the later `utilities` layer and cleanly overrides the defaults.
+ * In the canvas form the DOM content FOLLOWS THE DUST: the host writes `--dust-content` (0..1) on
+ * the element every frame from the same phase that moves the points, and the element's opacity
+ * rides on it — so the words arrive as the dust settles and leave before it scatters, and a
+ * surface never shows complete before its gather has started. The host also writes
+ * `data-dust-phase` (scattered · gathering · settled · scattering). The slide and fade the DOM
+ * would otherwise play on a sheet or dialog stand down here: the gather IS the entrance, so the
+ * surface is laid out at its final rect and the dust comes to it.
+ *
+ * Every value derives from the theme vars, so the material reskins with `[data-theme]`. These live
+ * in `@layer components`, so any Tailwind utility a consumer adds (`rounded-*`, `border-*`) sits
+ * in the later `utilities` layer and cleanly overrides the defaults.
  *
  * `.dust-surface` is the material; `.glass-subtle`, `.glass` and `.glass-strong` are the names
  * the slices still use for it, kept as aliases of one weight — a surface made of dust has no
@@ -186,24 +195,38 @@
   .glass-subtle,
   .glass,
   .glass-strong {
-    background-color: color-mix(in oklab, var(--color-depth) 88%, transparent);
-    border: 1.5px dotted color-mix(in oklab, var(--color-specular) 58%, transparent);
-    box-shadow: 0 0 22px 6px color-mix(in oklab, var(--color-depth) 55%, transparent);
+    background-color: color-mix(in oklab, var(--color-depth) 90%, transparent);
+    border: 1.5px dotted color-mix(in oklab, var(--color-primary) 72%, transparent);
+    outline: 1px dotted color-mix(in oklab, var(--color-specular) 26%, transparent);
+    outline-offset: 3px;
+    box-shadow: 0 0 26px 8px color-mix(in oklab, var(--color-depth) 55%, transparent);
   }
   /* The ambient weight: a lighter body for chips and HUD readouts that sit over the open sky. */
   .glass-subtle {
-    background-color: color-mix(in oklab, var(--color-depth) 72%, transparent);
-    border-color: color-mix(in oklab, var(--color-specular) 42%, transparent);
+    background-color: color-mix(in oklab, var(--color-depth) 74%, transparent);
+    border-color: color-mix(in oklab, var(--color-primary) 52%, transparent);
+    outline-color: color-mix(in oklab, var(--color-specular) 16%, transparent);
     box-shadow: 0 0 14px 3px color-mix(in oklab, var(--color-depth) 45%, transparent);
   }
-  /* The canvas is drawing this one: the renderer owns the body and the points. */
+  /* The canvas is drawing this one: the renderer owns the body and the points, and the content
+     rides on the phase the host reports. */
   [data-dust='canvas'] {
     background-color: transparent;
     border-color: transparent;
+    outline-color: transparent;
     box-shadow: none;
+    opacity: var(--dust-content, 0);
   }
-  /* The dim under a surface that interrupts is the canvas's too; the DOM scrim stays only to
-     catch the press outside the panel. */
+  /* A disabled control is half-present on top of being mid-gather, not instead of it. */
+  [data-dust='canvas']:disabled {
+    opacity: calc(0.5 * var(--dust-content, 0));
+  }
+  /* A surface on its way out no longer answers the pointer. */
+  [data-dust-phase='scattering'] {
+    pointer-events: none;
+  }
+  /* The dim under a surface that interrupts is the canvas's too — the chrome behind loosens and
+     dims, the sky takes a light wash — so the DOM scrim stays only to catch the press outside. */
   .dust-scrim {
     background-color: transparent;
   }
@@ -355,8 +378,10 @@
 @layer components {
   .toast-surface {
     color: var(--color-text);
-    background-color: color-mix(in oklab, var(--color-depth) 86%, transparent);
-    border: 1.5px dotted color-mix(in oklab, var(--color-specular) 58%, transparent);
+    background-color: color-mix(in oklab, var(--color-depth) 88%, transparent);
+    border: 1.5px dotted color-mix(in oklab, var(--color-primary) 72%, transparent);
+    outline: 1px dotted color-mix(in oklab, var(--color-specular) 26%, transparent);
+    outline-offset: 3px;
     box-shadow: 0 0 22px 6px color-mix(in oklab, var(--color-depth) 55%, transparent);
   }
 }
@@ -368,8 +393,10 @@
 @layer components {
   .tooltip-surface {
     color: var(--color-text);
-    background-color: color-mix(in oklab, var(--color-depth) 86%, transparent);
-    border: 1.5px dotted color-mix(in oklab, var(--color-primary) 62%, transparent);
+    background-color: color-mix(in oklab, var(--color-depth) 88%, transparent);
+    border: 1.5px dotted color-mix(in oklab, var(--color-primary) 72%, transparent);
+    outline: 1px dotted color-mix(in oklab, var(--color-specular) 26%, transparent);
+    outline-offset: 2px;
     box-shadow: 0 0 14px -3px color-mix(in oklab, var(--color-primary) 40%, transparent);
   }
 }
@@ -624,7 +651,7 @@
   }
 }
 
-/* ── Field — recessed glass input ─────────────────────────────────────────────
+/* ── Field — recessed input ───────────────────────────────────────────────────
  * Recessed bg-derived fill + the shipped focus literals (border primary 65% + ring 22%), plus a
  * light backdrop blur (the universe reads through), a carved top inner shadow (recessed, NOT a
  * bottom lip), and aria-invalid / data-valid validation. Colour never enters the FILL — it lives in
@@ -691,6 +718,27 @@
     .field-surface {
       background-color: color-mix(in oklab, var(--color-bg) 92%, transparent);
     }
+  }
+  /* With a canvas behind it the field is a ring of fine dust around a recessed body, both the
+     renderer's; a focused field gathers its ring tighter, and keeps the real ring below (UI-7). */
+  .field-surface[data-dust='canvas'] {
+    background-color: transparent;
+    border-color: transparent;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: none;
+  }
+  .field-surface[data-dust='canvas']:focus,
+  .field-surface[data-dust='canvas']:focus-visible {
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-primary) 22%, transparent);
+  }
+  .field-surface[data-dust='canvas'][aria-invalid='true']:focus,
+  .field-surface[data-dust='canvas'][aria-invalid='true']:focus-visible {
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-danger) 22%, transparent);
+  }
+  .field-surface[data-dust='canvas'][data-valid='true']:focus,
+  .field-surface[data-dust='canvas'][data-valid='true']:focus-visible {
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-success) 22%, transparent);
   }
 }
 
@@ -916,16 +964,6 @@
 }
 
 @layer components {
-  /* With the canvas drawing the surface, the arrival is the points' gather and the departure
-     their scatter; the DOM panel only fades, so it never slides away from its own dust. */
-  [data-dust='canvas'].dialog-enter,
-  [data-dust='canvas'].sheet-enter {
-    animation: scrim-in 260ms ease-out;
-  }
-  [data-dust='canvas'].dialog-leave,
-  [data-dust='canvas'].sheet-leave {
-    animation: scrim-out 200ms ease-in forwards;
-  }
   .scrim-enter {
     animation: scrim-in 200ms ease-out;
   }
@@ -945,6 +983,17 @@
     .dialog-leave {
       animation: dialog-out 200ms cubic-bezier(0.64, 0, 0.78, 0) forwards;
     }
+  }
+  /* With the canvas drawing the surface, the gather is the entrance and the scatter the exit: the
+     slide and fade above stand down, the panel is laid out at its final rect, and the dust comes
+     to it. The presence hold (`usePresence`) still times the unmount; the scatter carries on past
+     it on the ghost the canvas keeps. Declared after the rules it overrides so the geometry chain
+     test still reads those first. */
+  [data-dust='canvas'].dialog-enter,
+  [data-dust='canvas'].dialog-leave,
+  [data-dust='canvas'].sheet-enter,
+  [data-dust='canvas'].sheet-leave {
+    animation: none;
   }
 }
 
