@@ -177,11 +177,15 @@
       "branch": "gusta-session-self-improve-chromeux-331ec53f",
       "head": "2814ef8d8b39d947253f71fb876617e9cc161e2d",
       "land": "main",
-      "status": "paused",
-      "at": "2026-12-14T18:16:49.706Z",
+      "status": "withdrawn",
+      "at": "2026-12-14T18:16:52.893Z",
       "agentChecks": [],
       "verificationCommands": [],
-      "reason": "session-ended"
+      "reason": "Report-only local prototype review. Both variants remain separate until owner selection.",
+      "withdrawn": {
+        "at": "2026-12-14T18:16:52.893Z",
+        "from": "paused"
+      }
     },
     "636ca7f2f5e6db7d0fb3250e": {
       "id": "636ca7f2f5e6db7d0fb3250e",
