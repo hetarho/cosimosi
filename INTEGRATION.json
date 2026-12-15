@@ -315,7 +315,7 @@
       "host": "ihaelam-ui-MacBookPro.local",
       "pid": 41841
     },
-    "phase": "checking",
+    "phase": "failed",
     "land": "main",
     "base": "31d26afb2256efc42ca2cb2207dd86b77914e729",
     "cohort": [
@@ -345,14 +345,99 @@
     "at": "2026-12-15T14:20:59.506Z",
     "deadline": "2026-12-16T01:57:00+09:00",
     "candidate": "a63bf5e10a69cc96b9c360916eb4117d14d6db34",
-    "checks": [],
+    "checks": [
+      {
+        "command": "pnpm check",
+        "schemaVersion": 1,
+        "ok": false,
+        "exitCode": 1,
+        "cached": false,
+        "timedOut": false,
+        "cancelled": false,
+        "stale": false,
+        "ms": 218997,
+        "scope": {
+          "TIER": "batch",
+          "DIFF_BASE": "31d26afb2256efc42ca2cb2207dd86b77914e729",
+          "TASK": "",
+          "TASKS": ""
+        },
+        "stage": "beta",
+        "commit": "a63bf5e10a69cc96b9c360916eb4117d14d6db34",
+        "tree": "be6f283bd80f4707847a71787cd28fd54f74466d",
+        "log": "/Users/ihaelam/project/cosimosi/.git/gusta/v1/logs/check-f278b3f6-4a37-4788-ab5e-ef29e585ed3f.log",
+        "tail": [
+          "",
+          "✗ 'docker compose up -d --wait postgres' 가 코드 1 로 실패했어요.",
+          " ELIFECYCLE  Command failed with exit code 1.",
+          "",
+          "✗ 'pnpm db:migrate' 가 코드 1 로 실패했어요.",
+          " ELIFECYCLE  Command failed with exit code 1.",
+          " ELIFECYCLE  Test failed. See above for more details.",
+          " ELIFECYCLE  Command failed with exit code 1."
+        ],
+        "failedTests": [],
+        "failure": "unclassified",
+        "cleanup": {
+          "scope": "process-group",
+          "signalled": false,
+          "escalated": false
+        }
+      }
+    ],
     "agentChecks": [],
-    "rounds": [],
+    "rounds": [
+      {
+        "candidate": "a63bf5e10a69cc96b9c360916eb4117d14d6db34",
+        "checks": [
+          {
+            "command": "pnpm check",
+            "schemaVersion": 1,
+            "ok": false,
+            "exitCode": 1,
+            "cached": false,
+            "timedOut": false,
+            "cancelled": false,
+            "stale": false,
+            "ms": 218997,
+            "scope": {
+              "TIER": "batch",
+              "DIFF_BASE": "31d26afb2256efc42ca2cb2207dd86b77914e729",
+              "TASK": "",
+              "TASKS": ""
+            },
+            "stage": "beta",
+            "commit": "a63bf5e10a69cc96b9c360916eb4117d14d6db34",
+            "tree": "be6f283bd80f4707847a71787cd28fd54f74466d",
+            "log": "/Users/ihaelam/project/cosimosi/.git/gusta/v1/logs/check-f278b3f6-4a37-4788-ab5e-ef29e585ed3f.log",
+            "tail": [
+              "",
+              "✗ 'docker compose up -d --wait postgres' 가 코드 1 로 실패했어요.",
+              " ELIFECYCLE  Command failed with exit code 1.",
+              "",
+              "✗ 'pnpm db:migrate' 가 코드 1 로 실패했어요.",
+              " ELIFECYCLE  Command failed with exit code 1.",
+              " ELIFECYCLE  Test failed. See above for more details.",
+              " ELIFECYCLE  Command failed with exit code 1."
+            ],
+            "failedTests": [],
+            "failure": "unclassified",
+            "cleanup": {
+              "scope": "process-group",
+              "signalled": false,
+              "escalated": false
+            }
+          }
+        ],
+        "at": "2026-12-15T14:24:58.392Z"
+      }
+    ],
     "path": "/Users/ihaelam/project/.gusta-worktrees/cosimosi-8f1613ce/integration-d96099df-7c47-4600-ba51-ce31de2a4eb0",
     "branch": "integration/d96099df-7c47-4600-ba51-ce31de2a4eb0",
     "version": {
       "skipped": "bookkeeping-only"
-    }
+    },
+    "ciCommands": []
   },
   "history": [
     {
