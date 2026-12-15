@@ -299,8 +299,8 @@
       "branch": "gusta-session-start-dustall-d3df6e5d",
       "head": "a63bf5e10a69cc96b9c360916eb4117d14d6db34",
       "land": "main",
-      "status": "working",
-      "at": "2026-12-15T14:20:49.945Z",
+      "status": "ready",
+      "at": "2026-12-15T14:20:54.844Z",
       "agentChecks": [],
       "verificationCommands": []
     }
