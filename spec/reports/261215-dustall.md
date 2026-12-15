@@ -8,6 +8,7 @@
 - task T368: completed · claude (e6558319d3a5)
 - task T365: completed · claude/opus@high (24d75192492b)
 - task T366: completed · claude/opus@high (cd71e62c1adf)
+- task T360: completed · claude/opus@high → claude/opus@xhigh (cfe569d6a1c6)
 
 ## decided
 - 261109 decided T250 T251 T252 T253 T254 T255 T256 T257 T258 T259 T260 T261 T262 T263 T264 T265 T266 T267: local13 six-hour run integrated 18 independently reviewed tasks for landing, demo and post-signup tour UX; final pnpm check passes 4a1789fd in 190s; 26 owner options parked in review/landing-tutorial-ux-261109 with a decision page linked from reports/261109-local13
@@ -139,6 +140,7 @@
 - 261215 decided T365: how a sky recipe is measured without a GPU → a hand-written pure profile beside each TSL builder, named by its SKY_EFFECTS row (`profile`), over pure domain/emotion/finish counterparts and a uint32-exact MaterialX noise port; a builder edit must edit its profile (alt: a CPU interpreter of the TSL node graph, rejected for now: it must emulate three's Fn/If/assign builder internals | GPU readback, rejected: no browser before production)
 - 261215 decided T365 VIS-53: whether T365 changes recipe constants without seeing them → no: every recipe already clears the distinctness floor (min 0.736 grainstorm~liquid-ether) and its headroom, so the measured state is pinned as per-recipe bands and look changes go through the owner's /design Backdrop round (VIS-51) (alt: tune constants blind toward the metric outliers)
 - 261215 decided T366 VIS-7 VIS-53: T366's latent acceptance asks every latent point to sit beyond force_sim.hippocampus_z_max, but VIS-7/CONSOL-5 say the field fills the hippocampus lens, and its placement (generateLatentField, packages/universe) is outside touches → keep VIS-7: "behind" is draw order (renderOrder -1, no depth test or write), and the latent glow is pinned by a CPU mirror (peak 1, mean 0.554, trough 0.051). The comparison with the dimmest star's floor goes to the owner, because VIS-53 holds star-body luminance until T346 lands. Measured: drawn peak 0.275 and mean 0.152 in linear max channel with LATENT_STAR_COLOR, against star_brightness_min 0.15 (alt: move the field out of the lens, which needs a VIS-7 change first | dim the latent glow about 2.6x blind)
+- 261215 decided T360: T360 runs on claude/opus@xhigh instead of claude/opus@high, codex/gpt-6.1-terra@ultra: the last unit there ended it unfinished with no commit or newly checked acceptance (alt: the same route again)
 
 ## parked
 - 261109 parked VIS-46 WRITE-3 ONB-18: on phones the first launched memories sit off-screen under the tour caption (F39, decide with F10/F29), and the revisit caption says a star keeps what you wrote instead of naming fading and recall (F40)
