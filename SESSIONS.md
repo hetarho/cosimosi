@@ -164,6 +164,7 @@
 - 261215 decided VIS-53: which WebGL artworks the finish pass takes → the sky recipes, the star backdrop, the nebula, the latent field and the band fog; star bodies stay as they are while T346 is blocked (alt: include star cores | sky only)
 - 261215 decided ideation/cosmic-chrome: where the original sketches survive after conversion → the FORMAT procedure removes spec/ideation/cosmic-chrome/, the approved prototype stays on ab/cosmic-chrome/c and sketch/cosmic-chrome at 1195d3cb and the html sketches in git history (alt: keep the folder in spec/)
 - 261215 decided T360: T360 runs on codex/gpt-6.1-terra@ultra instead of claude/opus@high: the last unit there ended it unfinished with no commit or newly checked acceptance (alt: the same route again)
+- 261215 decided T368: gate failure on a63bf5e1 was Docker Desktop VM disk I/O errors (corrupt blob read for pgvector image), not code: restarted Docker Desktop gracefully via docker desktop restart and verified image run, bind mount, db:migrate and test:api; alt: park for the user to reset Docker Desktop data (destructive) or edit db.mjs to retry pulls (behavior change, out of scope). go-check host path hardcodes localhost:5432 while dgl loops publish 52436: flagged by observe, not changed
 
 ## unlanded
 | id | tag | branch | commit | at |
