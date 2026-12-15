@@ -159,6 +159,7 @@
 - 261214 parked T346 T347: gusta 0.21 forbids an implementing session from starting a browser, even for evidence, while both tasks ask the unit for real-render measurements in Chrome. Before either resumes, re-plan that acceptance as an observation owned by the host or the owner, or have the owner supply the measurements
 - 261215 decided UI-65: what the dust material becomes on mobile → native keeps its current RN primitives, no pass and no stand-in until a mobile decision (alt: the same pass on the native renderer | a static dotted stand-in)
 - 261215 decided UI-67: how routes without a universe canvas get dust → one shared viewport-fixed transparent host above the content, points only, face stays CSS (alt: a canvas behind the page with a transparent ground | a canvas per page)
+- 261215 decided UI-66: which bordered UI stays out of the dust material → plain text, round icon controls and the way back, text buttons, the CSS focus ring, list-row hairlines, opaque content cards, and the CSS form where no host runs (alt: dust on icon controls too | dust on focus rings)
 
 ## unlanded
 | id | tag | branch | commit | at |
