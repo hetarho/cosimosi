@@ -22,6 +22,7 @@
 - [o] nebula at stage 3, second look: no strong borders; the boundary is carried by the light behind a surface and not by a drawn line ← the owner (261215): "테두리가 강하게 있지 않게"
 - [?] nebula at stage 3, second look: the light around a surface wavers slowly ← the owner asked for an undulating animation if it proves feasible (261215): "가능하면 일렁거리는 애니매이션도"
 - [o] dust at stage 3, second look: fields and the controls like them must read as fields in a still frame; drawn by sparse points alone they are hard to see ← the owner (261215): "인풋이나 이런게 잘 안보이네"
+- [o] dust at stage 3, second look: the tour's control highlight (`SequenceSpotlight`, ONB-2) is drawn with dust instead of a border ← the owner (261215): "tutorial에서 border로 강조표시하는것도 입자로 하이라이팅 해줘"
 - [?] what a renderer-drawn material becomes on mobile (RN): the same pass, or a static stand-in
 
 ## shape
