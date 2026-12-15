@@ -29,7 +29,9 @@ export {
 export { useReducedMotion } from './a11y/use-reduced-motion.ts'
 
 // The dust material's seam: the registry a canvas host reads each frame, wired at the web app
-// boundary. Surfaces wear the material through the package's own primitives.
+// boundary. Surfaces wear the material through the package's own primitives; `useDustSurface` is
+// exported for the one wearer that is not a surface of this package — a CUE, the ring app chrome
+// draws round a control to point it out (a guided run's highlight).
 export {
   dustRegistry,
   type DustRegistry,
@@ -46,6 +48,7 @@ export {
 } from './material/dust-registry.ts'
 export {
   useDustHostAnnouncement,
+  useDustSurface,
   type DustSurface,
   type DustSurfaceOptions,
 } from './material/use-dust-surface.ts'

@@ -43,8 +43,22 @@ import { tokens } from '../tokens.ts'
  * (`DustChromeSource` in `@cosimosi/3d-renderer`), mirrored rather than imported.
  */
 
+/**
+ * What a surface is. A `cue` is not a surface with content of its own: it is a ring drawn round
+ * ANOTHER surface to point it out — the element is the ring's box, standing a few pixels off the
+ * control on every side. A host that draws that control makes the ring of dust, has it follow the
+ * control, and moves its points on to the next cue; with no such host the element keeps whatever
+ * ring its own CSS draws.
+ */
 export type DustSurfaceKind =
-  'panel' | 'popover' | 'toast' | 'tooltip' | 'field' | 'button-contained' | 'button-outlined'
+  | 'panel'
+  | 'popover'
+  | 'toast'
+  | 'tooltip'
+  | 'field'
+  | 'button-contained'
+  | 'button-outlined'
+  | 'cue'
 
 export type DustPhase = 'scattered' | 'gathering' | 'settled' | 'scattering'
 
@@ -63,6 +77,9 @@ export interface DustSurfaceMeasure {
   readonly pressed: boolean
   readonly focused: boolean
   readonly disabled: boolean
+  /** A field whose value was refused (`aria-invalid`) or accepted (`data-valid`). */
+  readonly invalid: boolean
+  readonly valid: boolean
 }
 
 export interface DustReadout {
@@ -83,6 +100,8 @@ export interface DustSurfaceRecord {
   readonly arrived: boolean
   /** The surface whose press brought this one up, if one did: where its dust comes from. */
   readonly originId: number | null
+  /** A cue's pulse period in ms, as its owner named it. */
+  readonly pulseMs: number | null
   measure(): DustSurfaceMeasure | null
   report(readout: DustReadout): void
 }
@@ -104,11 +123,18 @@ export interface DustPalette {
   readonly depth: string
   readonly dust: readonly string[]
   readonly glint: string
+  /** The face of a field: a step lighter than the depth every other body is made of. */
+  readonly well: string
+  /** The tones a field's rim takes when its value is refused or accepted. */
+  readonly danger: string
+  readonly success: string
 }
 
 export interface DustRegistration {
   readonly scrim?: boolean
   readonly primary?: boolean
+  /** A cue's pulse period in ms. */
+  readonly pulseMs?: number
 }
 
 export interface DustRegistry {
@@ -163,6 +189,7 @@ interface Mutable {
   leaving: boolean
   arrived: boolean
   originId: number | null
+  readonly pulseMs: number | null
   measure(): DustSurfaceMeasure | null
   report(readout: DustReadout): void
 }
@@ -174,6 +201,14 @@ export const DUST_PHASE_ATTRIBUTE = 'data-dust-phase'
 /** How long a new surface waits, unseen, for a running host's word. A host answers on its next
  *  frame; one that has not answered by now is stalled, and the surface paints the CSS form. */
 export const DUST_VERDICT_GRACE_MS = 400
+/**
+ * How long a CUE waits for a running host's word. Far longer than a surface does, because the two
+ * mistakes cost differently: a surface that waits is content the viewer cannot read, while a cue
+ * is a pointer — late, it is merely not there yet (the line that says what to press is its own
+ * channel), but painted on a timeout it stands, complete, round a control the stalled host has
+ * not finished drawing. A host that declines the cue still answers at once.
+ */
+export const DUST_CUE_GRACE_MS = 8000
 /** How long an announced host has to start drawing before the surfaces waiting on it give up. */
 export const DUST_ANNOUNCE_GRACE_MS = 2000
 /** How long after a press a surface that comes up still counts as brought up by it. */
@@ -243,6 +278,10 @@ export function createDustRegistry(): DustRegistry {
   const notify = () => {
     for (const listener of listeners) listener()
   }
+
+  /** How long a surface of this kind waits for a running host's word. */
+  const graceOf = (kind: DustSurfaceKind) =>
+    kind === 'cue' ? DUST_CUE_GRACE_MS : DUST_VERDICT_GRACE_MS
 
   const isDrawn = (id: number): boolean => {
     const verdicts = claims.get(id)
@@ -390,7 +429,7 @@ export function createDustRegistry(): DustRegistry {
       entry.record.arrived = false
       writeReadout(entry, 'scattered', 0)
     } else if (standing === 'present') {
-      entry.waitUntil = hosts.size > 0 ? now + DUST_VERDICT_GRACE_MS : 0
+      entry.waitUntil = hosts.size > 0 ? now + graceOf(entry.record.kind) : 0
       stampOrigin(entry, now)
     }
     refresh(entry, now)
@@ -419,12 +458,35 @@ export function createDustRegistry(): DustRegistry {
       ]
       entry.radiiFor = sizeKey
     }
+    const rect = {
+      x: box.left,
+      y: box.top,
+      width: box.width,
+      height: box.height,
+      radii: entry.radii,
+    }
+    // A cue takes no pointer and no focus: its box is all there is to read.
+    if (entry.record.kind === 'cue') {
+      return {
+        rect,
+        hovered: false,
+        pressed: false,
+        focused: false,
+        disabled: false,
+        invalid: false,
+        valid: false,
+      }
+    }
+    // Only a field reports a validation state; two attribute reads, and none for the rest.
+    const field = entry.record.kind === 'field'
     return {
-      rect: { x: box.left, y: box.top, width: box.width, height: box.height, radii: entry.radii },
+      rect,
       hovered: matches(element, ':hover'),
       pressed: matches(element, ':active'),
       focused: matches(element, ':focus-visible, :focus-within'),
       disabled: matches(element, ':disabled, [aria-disabled="true"]'),
+      invalid: field && element.getAttribute('aria-invalid') === 'true',
+      valid: field && element.getAttribute('data-valid') === 'true',
     }
   }
 
@@ -449,6 +511,15 @@ export function createDustRegistry(): DustRegistry {
         depth: oklchToRnColor(tokens.color.depth),
         dust: [primary, mixHex(primary, specular, 0.3), mixHex(primary, specular, 0.6)],
         glint: specular,
+        // Between the two surface steps: light enough to read as a face set into a panel of the
+        // depth, dark enough that a placeholder keeps its contrast on it over any sky.
+        well: mixHex(
+          oklchToRnColor(tokens.color.surface),
+          oklchToRnColor(tokens.color['surface-raised']),
+          0.5,
+        ),
+        danger: oklchToRnColor(tokens.color.danger),
+        success: oklchToRnColor(tokens.color.success),
       }
       return palette
     },
@@ -486,7 +557,7 @@ export function createDustRegistry(): DustRegistry {
       // word, which a running host gives on its next frame.
       announcements.clear()
       for (const entry of entries.values()) {
-        if (!entry.record.arrived) entry.waitUntil = now + DUST_VERDICT_GRACE_MS
+        if (!entry.record.arrived) entry.waitUntil = now + graceOf(entry.record.kind)
       }
       refreshAll(now)
       schedule()
@@ -511,7 +582,7 @@ export function createDustRegistry(): DustRegistry {
       const id = nextId++
       const now = Date.now()
       let waitUntil = 0
-      if (hosts.size > 0) waitUntil = now + DUST_VERDICT_GRACE_MS
+      if (hosts.size > 0) waitUntil = now + graceOf(kind)
       else
         for (const announcement of announcements)
           waitUntil = Math.max(waitUntil, announcement.until)
@@ -534,6 +605,7 @@ export function createDustRegistry(): DustRegistry {
           leaving: false,
           arrived: false,
           originId: null,
+          pulseMs: options.pulseMs ?? null,
           measure: () => measureEntry(entry),
           report: (readout) => reportEntry(entry, readout),
         },

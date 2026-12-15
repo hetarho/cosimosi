@@ -1,6 +1,16 @@
 import { useEffect, useMemo, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
-import { attribute, positionGeometry, select, uniform, varying, vec2, vec4 } from 'three/tsl'
+import {
+  attribute,
+  mix,
+  positionGeometry,
+  select,
+  step,
+  uniform,
+  varying,
+  vec2,
+  vec4,
+} from 'three/tsl'
 import * as THREE from 'three/webgpu'
 
 import { asFloatNode, asVec3Node, asVec4Node } from '../tsl.ts'
@@ -47,6 +57,13 @@ const BODY_RECT = 'dustBodyRect'
 const BODY_RADII = 'dustBodyRadii'
 const BODY_TINT = 'dustBodyTint'
 const BODY_FEATHER = 'dustBodyFeather'
+const BODY_RIM = 'dustBodyRim'
+const BODY_EDGE = 'dustBodyEdge'
+
+/** The size of one grain of a seated rim, in CSS px. */
+const RIM_GRAIN_PX = 2
+/** How far a grain may sit off the rim's centre line, in px: packed by hand, not ruled. */
+const RIM_JITTER_PX = 0.5
 
 /** `#rrggbb` → 0..1 channels, left in the display encoding: this pass writes to the canvas as-is. */
 function channels(hex: string): [number, number, number] {
@@ -109,16 +126,30 @@ function pointMaterial(viewport: ViewportUniform): THREE.NodeMaterial {
   return material
 }
 
-/** The soft dark body: a rounded box whose edge is feathered over a few pixels, like a blur. */
-function bodyMaterial(viewport: ViewportUniform): THREE.NodeMaterial {
+/**
+ * The body: a rounded box whose edge is feathered over a few pixels, like a blur — and, for the
+ * kinds that carry one, the seated rim on its boundary.
+ *
+ * The rim is dust packed down until it reads as a line. It is drawn here, per pixel, rather than
+ * as more points: a field's rim is over a thousand pixels long, and seating a point a pixel along
+ * it would take the budget of a whole dialog for one textarea. So the line is cut into grains a
+ * couple of pixels across, each with its own strength and its own small offset from the centre
+ * line, and a few of them lit toward the glint. It moves with the box (the grains are laid out in
+ * the box's own coordinates), it is heavier along the bottom edge by the instance's `baseline`,
+ * and its strength, width and how closely the grains match come from the simulation each frame.
+ */
+function bodyMaterial(viewport: ViewportUniform, glint: ReturnType<typeof glintUniform>) {
   const material = overlayMaterial()
   const rect = varying(asVec4Node(attribute(BODY_RECT, 'vec4')))
   const radii = varying(asVec4Node(attribute(BODY_RADII, 'vec4')))
   const tint = varying(asVec4Node(attribute(BODY_TINT, 'vec4')))
   const feather = varying(asFloatNode(attribute(BODY_FEATHER, 'float')))
+  const rim = varying(asVec4Node(attribute(BODY_RIM, 'vec4')))
+  // x: half the rim's width · y: baseline · z: margin · w: the weakest grain
+  const edge = varying(asVec4Node(attribute(BODY_EDGE, 'vec4')))
   const half = rect.zw.mul(0.5)
   const centre = rect.xy.add(half)
-  const local = varying(positionGeometry.xy.mul(half.add(feather)))
+  const local = varying(positionGeometry.xy.mul(half.add(feather).add(edge.z)))
   material.vertexNode = screenQuad(viewport, centre.add(local))
   // The corner this pixel belongs to picks its radius; y grows downward, so "bottom" is +y.
   const right = local.x.greaterThan(0)
@@ -128,15 +159,46 @@ function bodyMaterial(viewport: ViewportUniform): THREE.NodeMaterial {
   const outside = q.max(0).length()
   const inside = q.x.max(q.y).min(0)
   const signed = outside.add(inside).sub(radius)
-  const cover = signed.smoothstep(feather.mul(-0.5), feather).oneMinus()
-  material.fragmentNode = vec4(tint.xyz, tint.w.mul(cover))
+  // The body holds its strength out to the margin, so the rim has the dark on both sides.
+  const cover = signed.sub(edge.z).smoothstep(feather.mul(-0.5), feather).oneMinus()
+
+  // How much this pixel belongs to the BOTTOM edge: the downward share of the boundary's normal.
+  const inCorner = step(0, q.x).mul(step(0, q.y))
+  const cornerDown = q.y.max(0).div(outside.max(0.0001))
+  const down = mix(step(q.x, q.y), cornerDown, inCorner)
+  const downward = down.mul(step(0, local.y))
+  const baseline = downward.mul(downward).mul(edge.y)
+
+  // One grain: a cell of the box's own grid, with a strength and an offset drawn from its index.
+  const cell = local.div(RIM_GRAIN_PX).floor()
+  const strength = cell.dot(vec2(12.9898, 78.233)).sin().mul(43758.5453).fract()
+  const offset = cell.dot(vec2(39.3468, 11.1351)).sin().mul(24634.6345).fract()
+  const halfWidth = edge.x.mul(baseline.mul(0.6).add(1))
+  // Centred half a width inside the boundary, so the rim is the box's own outermost pixels.
+  const fromLine = signed
+    .add(halfWidth)
+    .add(offset.sub(0.5).mul(RIM_JITTER_PX * 2))
+    .abs()
+  const stroke = fromLine.smoothstep(halfWidth.sub(0.5), halfWidth.add(0.5)).oneMinus()
+  const grain = edge.w.add(strength.mul(edge.w.oneMinus()))
+  const rimAlpha = rim.w.mul(stroke).mul(grain).mul(baseline.add(1)).clamp(0, 1)
+  const lit = strength.smoothstep(0.88, 1).mul(0.5)
+  const rimTint = rim.xyz.add(asVec3Node(glint).sub(rim.xyz).mul(lit))
+
+  const bodyAlpha = tint.w.mul(cover).mul(rimAlpha.oneMinus())
+  const alpha = rimAlpha.add(bodyAlpha)
+  const colour = rimTint.mul(rimAlpha).add(tint.xyz.mul(bodyAlpha)).div(alpha.max(0.0001))
+  material.fragmentNode = vec4(colour, alpha)
   return material
 }
+
+const glintUniform = () => uniform(new THREE.Vector3(1, 1, 1))
 
 interface Resources {
   readonly scene: THREE.Scene
   readonly camera: THREE.OrthographicCamera
   readonly viewport: ViewportUniform
+  readonly glint: ReturnType<typeof glintUniform>
   readonly points: THREE.Mesh
   readonly pointGeometry: THREE.InstancedBufferGeometry
   readonly pointAttribute: THREE.InstancedBufferAttribute
@@ -152,6 +214,7 @@ function createResources(sim: DustChromeSim): Resources {
   const scene = new THREE.Scene()
   const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1)
   const viewport = viewportUniform()
+  const glint = glintUniform()
 
   const pointGeometry = instancedQuad()
   const pointAttribute = new THREE.InstancedBufferAttribute(sim.points, DUST_POINT_STRIDE)
@@ -180,20 +243,26 @@ function createResources(sim: DustChromeSim): Resources {
     new Float32Array(bodyCapacity * 4),
     new Float32Array(bodyCapacity * 4),
     new Float32Array(bodyCapacity),
+    new Float32Array(bodyCapacity * 4),
+    new Float32Array(bodyCapacity * 4),
   ]
   const bodyAttributes = [
     new THREE.InstancedBufferAttribute(bodyScratch[0]!, 4),
     new THREE.InstancedBufferAttribute(bodyScratch[1]!, 4),
     new THREE.InstancedBufferAttribute(bodyScratch[2]!, 4),
     new THREE.InstancedBufferAttribute(bodyScratch[3]!, 1),
+    new THREE.InstancedBufferAttribute(bodyScratch[4]!, 4),
+    new THREE.InstancedBufferAttribute(bodyScratch[5]!, 4),
   ]
   for (const attributeNode of bodyAttributes) attributeNode.setUsage(THREE.DynamicDrawUsage)
   bodyGeometry.setAttribute(BODY_RECT, bodyAttributes[0]!)
   bodyGeometry.setAttribute(BODY_RADII, bodyAttributes[1]!)
   bodyGeometry.setAttribute(BODY_TINT, bodyAttributes[2]!)
   bodyGeometry.setAttribute(BODY_FEATHER, bodyAttributes[3]!)
+  bodyGeometry.setAttribute(BODY_RIM, bodyAttributes[4]!)
+  bodyGeometry.setAttribute(BODY_EDGE, bodyAttributes[5]!)
   bodyGeometry.instanceCount = 0
-  const bodies = new THREE.Mesh(bodyGeometry, bodyMaterial(viewport))
+  const bodies = new THREE.Mesh(bodyGeometry, bodyMaterial(viewport, glint))
   bodies.frustumCulled = false
   bodies.renderOrder = 0
 
@@ -202,6 +271,7 @@ function createResources(sim: DustChromeSim): Resources {
     scene,
     camera,
     viewport,
+    glint,
     points,
     pointGeometry,
     pointAttribute,
@@ -281,6 +351,15 @@ export function DustChromeLayer({
     const [r, g, b] = channels(palette.depth)
     sim.setBodyColor(r, g, b)
     const dust = palette.dust.length > 0 ? palette.dust : [palette.glint]
+    // The seated rim is the dust a step toward the glint: the middle of the palette's own lifts.
+    sim.setChromeColors({
+      well: palette.well ? channels(palette.well) : null,
+      rim: channels(dust[Math.min(1, dust.length - 1)]!),
+      glint: channels(palette.glint),
+      danger: palette.danger ? channels(palette.danger) : null,
+      success: palette.success ? channels(palette.success) : null,
+    })
+    resources.glint.value.set(...channels(palette.glint))
     const tintArray = resources.pointGeometry.getAttribute(TINT_ATTRIBUTE) as THREE.BufferAttribute
     const glowArray = resources.pointGeometry.getAttribute(GLOW_ATTRIBUTE) as THREE.BufferAttribute
     const glint = channels(palette.glint)
@@ -390,6 +469,8 @@ export function DustChromeLayer({
       bodyScratch[1]!.set(sim.bodies.subarray(base + 4, base + 8), i * 4)
       bodyScratch[2]!.set(sim.bodies.subarray(base + 8, base + 12), i * 4)
       bodyScratch[3]![i] = sim.bodies[base + 12]!
+      bodyScratch[4]!.set(sim.bodies.subarray(base + 13, base + 17), i * 4)
+      bodyScratch[5]!.set(sim.bodies.subarray(base + 17, base + 21), i * 4)
     }
     bodyGeometry.instanceCount = sim.bodyCount
     for (const attributeNode of bodyAttributes) attributeNode.needsUpdate = true

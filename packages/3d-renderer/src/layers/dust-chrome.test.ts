@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import {
+  DUST_BODY_STRIDE,
   DUST_CHROME_CEILING,
   DUST_POINT_STRIDE,
   DustChromeRoster,
@@ -9,6 +10,7 @@ import {
   dustEnterMs,
   dustLeaveMs,
   dustRequest,
+  dustRim,
   overlap,
   rimPerimeter,
   rimPoint,
@@ -21,8 +23,8 @@ import {
 const panel: DustChromeRect = { x: 100, y: 50, width: 400, height: 300, radii: [16, 16, 16, 16] }
 const view = { width: 1280, height: 800 }
 
-/** Distance from a point to the rounded rectangle's boundary (0 on it). */
-function boundaryDistance(rect: DustChromeRect, px: number, py: number): number {
+/** Signed distance from a point to the rounded rectangle's boundary: negative inside it. */
+function signedDistance(rect: DustChromeRect, px: number, py: number): number {
   const r = rect.radii[0]
   const cx = rect.x + rect.width / 2
   const cy = rect.y + rect.height / 2
@@ -30,7 +32,12 @@ function boundaryDistance(rect: DustChromeRect, px: number, py: number): number 
   const qy = Math.abs(py - cy) - (rect.height / 2 - r)
   const outside = Math.hypot(Math.max(qx, 0), Math.max(qy, 0))
   const inside = Math.min(Math.max(qx, qy), 0)
-  return Math.abs(outside + inside - r)
+  return outside + inside - r
+}
+
+/** Distance from a point to the rounded rectangle's boundary (0 on it). */
+function boundaryDistance(rect: DustChromeRect, px: number, py: number): number {
+  return Math.abs(signedDistance(rect, px, py))
 }
 
 describe('rim geometry', () => {
@@ -108,11 +115,111 @@ describe('allotment', () => {
     )
   })
 
+  it('gives a cue a dense ring within bounds, served ahead of the surface it circles', () => {
+    // Round a button: more points a px than any surface's own boundary, so it reads as the cue.
+    const ring = dustRequest('cue', 340)
+    expect(ring.request).toBe(Math.round(340 * 1.4))
+    expect(ring.request / 340).toBeGreaterThan(dustRequest('button-contained', 340).request / 340)
+    expect(dustRequest('cue', 40).request).toBe(160)
+    expect(dustRequest('cue', 10_000).request).toBe(640)
+    expect(ring.weight).toBeGreaterThan(dustRequest('button-contained', 340).weight)
+  })
+
   it('scales the gather with size on one curve family', () => {
     expect(dustEnterMs(200)).toBe(280)
     expect(dustEnterMs(1400)).toBeGreaterThan(dustEnterMs(600))
     expect(dustEnterMs(10_000)).toBe(1100)
     expect(dustLeaveMs(1400)).toBeLessThan(dustEnterMs(1400))
+  })
+})
+
+describe('seated rim', () => {
+  const rest = {
+    seated: 1,
+    hover: 0,
+    focus: 0,
+    dim: 0,
+    cover: 0,
+    disabled: false,
+    invalid: false,
+    valid: false,
+  }
+
+  it('is carried by the small rim-defined controls only', () => {
+    for (const kind of ['panel', 'popover', 'toast', 'tooltip', 'button-contained'] as const) {
+      expect(dustRim(kind, rest).alpha).toBe(0)
+    }
+    expect(dustRim('field', rest).alpha).toBeGreaterThan(0.85)
+    expect(dustRim('button-outlined', rest).alpha).toBeGreaterThan(0.7)
+  })
+
+  it('tells a field from an outlined button: heavier, and with a baseline', () => {
+    const field = dustRim('field', rest)
+    const button = dustRim('button-outlined', rest)
+    expect(field.baseline).toBeGreaterThan(0)
+    expect(button.baseline).toBe(0)
+    expect(field.alpha).toBeGreaterThan(button.alpha)
+    expect(field.half).toBeGreaterThan(button.half)
+  })
+
+  it('shows each state on the rim itself, so a still frame tells them apart', () => {
+    const resting = dustRim('field', rest)
+    const hovered = dustRim('field', { ...rest, hover: 1 })
+    const focused = dustRim('field', { ...rest, focus: 1 })
+    // Focus: the grains close up into a line, wider, at full strength, lifted toward the glint.
+    expect(focused.alpha).toBe(1)
+    expect(focused.half).toBeGreaterThan(resting.half * 1.4)
+    expect(focused.grain).toBeGreaterThan(0.9)
+    expect(focused.lift).toBeGreaterThan(0.5)
+    // Hover sits between rest and focus, and never widens the rim.
+    expect(hovered.alpha).toBeGreaterThan(resting.alpha)
+    expect(hovered.alpha).toBeLessThan(focused.alpha)
+    expect(hovered.half).toBe(resting.half)
+    expect(hovered.lift).toBeGreaterThan(0)
+    expect(hovered.lift).toBeLessThan(focused.lift)
+    // Disabled keeps a trace.
+    const disabled = dustRim('field', { ...rest, disabled: true })
+    expect(disabled.alpha).toBeGreaterThan(0.3)
+    expect(disabled.alpha).toBeLessThan(resting.alpha * 0.5)
+  })
+
+  it('puts a refused or accepted value in the rim\u2019s tone, and keeps the tone under focus', () => {
+    const invalid = dustRim('field', { ...rest, invalid: true })
+    expect(invalid.tone).toBe('danger')
+    expect(invalid.grain).toBeGreaterThan(dustRim('field', rest).grain)
+    expect(dustRim('field', { ...rest, valid: true }).tone).toBe('success')
+    // Refused wins over accepted, and the focus lift stays small enough to leave the tone legible.
+    expect(dustRim('field', { ...rest, invalid: true, valid: true }).tone).toBe('danger')
+    const focused = dustRim('field', { ...rest, invalid: true, focus: 1 })
+    expect(focused.tone).toBe('danger')
+    expect(focused.lift).toBeLessThan(0.3)
+  })
+
+  it('arrives with the dust and goes with it: nothing seated, no rim', () => {
+    expect(dustRim('field', { ...rest, seated: 0 }).alpha).toBe(0)
+    expect(dustRim('field', { ...rest, seated: 0.5 }).alpha).toBeCloseTo(
+      dustRim('field', rest).alpha / 2,
+    )
+    // Behind a modal it thins with the chrome; under one it is released with it.
+    expect(dustRim('field', { ...rest, dim: 1 }).alpha).toBeLessThan(dustRim('field', rest).alpha)
+    expect(dustRim('field', { ...rest, cover: 1 }).alpha).toBe(0)
+  })
+
+  it('clears 3:1 on the well with its weakest grain (WCAG 1.4.11), in the cosmic theme\u2019s colours', () => {
+    // The theme's values at the time of writing, in the display encoding the pass blends in:
+    // the rim's dust (primary lifted 30% toward specular) and the well (surface ↔ surface-raised).
+    const dust = [0xca, 0xac, 0xff]
+    const well = [0x1e, 0x26, 0x3d]
+    const linear = (c: number) => {
+      const v = c / 255
+      return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4
+    }
+    const luminance = ([r, g, b]: number[]) =>
+      0.2126 * linear(r!) + 0.7152 * linear(g!) + 0.0722 * linear(b!)
+    const rim = dustRim('field', rest)
+    const weakest = rim.alpha * rim.grain
+    const grain = dust.map((c, i) => c * weakest + well[i]! * (1 - weakest))
+    expect((luminance(grain) + 0.05) / (luminance(well) + 0.05)).toBeGreaterThan(3)
   })
 })
 
@@ -301,6 +408,103 @@ describe('DustChromeSim', () => {
     const disabled = new DustChromeSim(DUST_CHROME_CEILING, 4)
     run(disabled, [open(1, rect, { disabled: true })], 0, 1500)
     expect(spread(disabled, rect, true).alpha).toBeLessThan(resting.alpha * 0.5)
+  })
+
+  // ── Bodies and the seated rim ───────────────────────────────────────────────────────────────
+
+  /** The body instance written for `rect`, as named fields. */
+  const bodyAt = (sim: DustChromeSim, rect: DustChromeRect) => {
+    for (let i = 0; i < sim.bodyCount; i++) {
+      const base = i * DUST_BODY_STRIDE
+      const b = sim.bodies
+      if (b[base] !== rect.x || b[base + 1] !== rect.y || b[base + 2] !== rect.width) continue
+      return {
+        index: i,
+        tint: [b[base + 8]!, b[base + 9]!, b[base + 10]!],
+        alpha: b[base + 11]!,
+        rimTint: [b[base + 13]!, b[base + 14]!, b[base + 15]!],
+        rimAlpha: b[base + 16]!,
+        rimHalf: b[base + 17]!,
+        baseline: b[base + 18]!,
+        margin: b[base + 19]!,
+        grain: b[base + 20]!,
+      }
+    }
+    return null
+  }
+  const fieldRect: DustChromeRect = {
+    x: 140,
+    y: 120,
+    width: 300,
+    height: 40,
+    radii: [12, 12, 12, 12],
+  }
+
+  it('seats a field\u2019s rim only as its dust packs down: never ahead of the gather, gone before the scatter ends', () => {
+    const sim = new DustChromeSim(DUST_CHROME_CEILING, 5)
+    sim.setChromeColors({ well: [0.12, 0.15, 0.24], rim: [0.8, 0.7, 1], glint: [1, 1, 1] })
+    const field = open(1, fieldRect, { kind: 'field' })
+    const enter = dustEnterMs(rimPerimeter(fieldRect))
+    // Early in the gather the points are still in flight: there is no line on the boundary yet.
+    run(sim, [field], 0, enter * 0.4)
+    expect(sim.readout(1)?.phase).toBe('gathering')
+    expect(bodyAt(sim, fieldRect)?.rimAlpha ?? 0).toBe(0)
+    expect(sim.readout(1)?.content).toBe(0)
+    // Settled: the well, the rim with its baseline and margin, and the content.
+    run(sim, [field], enter * 0.4 + 16, enter + 400)
+    const seated = bodyAt(sim, fieldRect)!
+    expect(seated.tint[0]).toBeCloseTo(0.12)
+    expect(seated.tint[2]).toBeCloseTo(0.24)
+    expect(seated.rimAlpha).toBeGreaterThan(0.85)
+    expect(seated.baseline).toBeGreaterThan(0)
+    expect(seated.margin).toBeGreaterThan(0)
+    expect(seated.grain).toBeLessThan(0.7)
+    // Going: the rim loosens first, and is gone while points are still leaving.
+    const leaving = { ...field, leaving: true }
+    const leave = dustLeaveMs(rimPerimeter(fieldRect))
+    run(sim, [leaving], enter + 416, enter + 416 + leave * 0.6)
+    expect(sim.readout(1)?.phase).toBe('scattering')
+    expect(bodyAt(sim, fieldRect)?.rimAlpha ?? 0).toBeLessThan(0.05)
+  })
+
+  it('writes focus and a refused value into the rim of the field that has them', () => {
+    const sim = new DustChromeSim(DUST_CHROME_CEILING, 5)
+    sim.setChromeColors({ rim: [0.8, 0.7, 1], glint: [1, 1, 1], danger: [0.9, 0.5, 0.5] })
+    const plain = open(1, fieldRect, { kind: 'field' })
+    const focusedRect = { ...fieldRect, y: 220 }
+    const invalidRect = { ...fieldRect, y: 320 }
+    const surfaces = [
+      plain,
+      open(2, focusedRect, { kind: 'field', focused: true }),
+      open(3, invalidRect, { kind: 'field', invalid: true }),
+    ]
+    run(sim, surfaces, 0, 2000)
+    const rest = bodyAt(sim, fieldRect)!
+    const focused = bodyAt(sim, focusedRect)!
+    const invalid = bodyAt(sim, invalidRect)!
+    expect(focused.rimAlpha).toBeGreaterThan(rest.rimAlpha)
+    expect(focused.rimHalf).toBeGreaterThan(rest.rimHalf * 1.4)
+    expect(focused.grain).toBeGreaterThan(0.9)
+    // Lifted toward the glint.
+    expect(focused.rimTint[1]).toBeGreaterThan(rest.rimTint[1]!)
+    // The refused field's rim is the danger tone, not the dust.
+    expect(invalid.rimTint[0]).toBeCloseTo(0.9)
+    expect(invalid.rimTint[1]).toBeCloseTo(0.5)
+  })
+
+  it('draws a field after the panel it sits in, whichever registered first', () => {
+    const sim = new DustChromeSim(DUST_CHROME_CEILING, 5)
+    // A child mounts — and registers — before its parent.
+    const surfaces = [open(2, fieldRect, { kind: 'field', parentId: 1 }), open(1)]
+    run(sim, surfaces, 0, 2500)
+    expect(bodyAt(sim, panel)!.index).toBeLessThan(bodyAt(sim, fieldRect)!.index)
+  })
+
+  it('keeps the rim seated under reduced motion, fading in with the surface', () => {
+    const sim = new DustChromeSim(DUST_CHROME_CEILING, 5)
+    const field = open(1, fieldRect, { kind: 'field' })
+    run(sim, [field], 0, 1000, true)
+    expect(bodyAt(sim, fieldRect)!.rimAlpha).toBeGreaterThan(0.85)
   })
 
   // ── A surface the viewer has already seen whole ─────────────────────────────────────────────
@@ -547,6 +751,230 @@ describe('DustChromeSim', () => {
     expect(around(landed, control)).toBe(resting)
     expect(around(landed, next)).toBeLessThan(landed.heldBy(2))
   })
+  // ── A cue ───────────────────────────────────────────────────────────────────────────────────
+  /** The box a cue stands on: `rect` grown by its stand-off. */
+  const stood = (rect: DustChromeRect, off = 8): DustChromeRect => ({
+    x: rect.x - off,
+    y: rect.y - off,
+    width: rect.width + off * 2,
+    height: rect.height + off * 2,
+    radii: [12, 12, 12, 12],
+  })
+  /** A cue round the surface `targetId`, which sits at `rect`. */
+  const cue = (
+    id: number,
+    rect: DustChromeRect,
+    targetId: number | null,
+    extra: Partial<DustFrameSurface> = {},
+  ) => open(id, stood(rect), { kind: 'cue', parentId: targetId, ...extra })
+  /** How many points are showing at all. */
+  const lit = (sim: DustChromeSim) => {
+    let count = 0
+    for (let slot = 0; slot < sim.pointCount; slot++) {
+      const base = slot * DUST_POINT_STRIDE
+      if (sim.points[base + 2]! > 0 && sim.points[base + 3]! > 0) count++
+    }
+    return count
+  }
+  /** The largest any point moves in one frame while `surfaces` is stepped from `from` to `to`. */
+  const worstMove = (
+    sim: DustChromeSim,
+    surfaces: readonly DustFrameSurface[],
+    from: number,
+    to: number,
+  ) => {
+    let before = sim.points.slice()
+    let worst = 0
+    for (let t = from; t <= to; t += 16) {
+      sim.step(surfaces, t, false, view)
+      worst = Math.max(worst, largestMove(before, sim))
+      before = sim.points.slice()
+    }
+    return worst
+  }
+
+  it('holds a cue back until the control it circles and what that control sits in are nearly in, and never lets it run ahead of them', () => {
+    const sim = new DustChromeSim(DUST_CHROME_CEILING, 12)
+    const inner: DustChromeRect = { x: 340, y: 280, width: 120, height: 40, radii: [8, 8, 8, 8] }
+    const surfaces = [open(1), button(2, inner, { parentId: 1 }), cue(3, inner, 2)]
+    let began = false
+    for (let t = 0; t <= 2400; t += 16) {
+      sim.step(surfaces, t, false, view)
+      const chain = Math.min(sim.readout(1)!.gather, sim.readout(2)!.gather)
+      const mine = sim.readout(3)!
+      // The button is in long before its dialog is: the cue waits for the dialog all the same,
+      // and until then is not on screen at all — not even as a haze out in the sky.
+      if (chain < 0.7) {
+        expect(mine.gather).toBe(0)
+        expect(lit(sim)).toBeLessThanOrEqual(sim.heldBy(1) + sim.heldBy(2))
+      }
+      expect(mine.gather).toBeLessThanOrEqual(chain)
+      if (mine.phase === 'settled') expect(sim.readout(1)?.phase).toBe('settled')
+      began ||= mine.gather > 0
+    }
+    expect(began).toBe(true)
+    expect(sim.readout(3)?.phase).toBe('settled')
+  })
+
+  it('seats a cue’s points clear of the control, in a band tighter than a surface’s own', () => {
+    const sim = new DustChromeSim(DUST_CHROME_CEILING, 13)
+    const ring = cue(1, control, null)
+    run(sim, [ring], 0, 1600)
+    expect(sim.readout(1)?.phase).toBe('settled')
+    const own = new DustChromeSim(DUST_CHROME_CEILING, 13)
+    const plain = button(1, ring.rect)
+    run(own, [plain], 0, 1600)
+
+    const reach = (from: DustChromeSim) => {
+      let inward = 0
+      let sum = 0
+      let n = 0
+      for (let slot = 0; slot < from.pointCount; slot++) {
+        const base = slot * DUST_POINT_STRIDE
+        if (from.points[base + 2]! === 0) continue
+        const d = signedDistance(ring.rect, from.points[base]!, from.points[base + 1]!)
+        inward = Math.min(inward, d)
+        sum += Math.abs(d)
+        n++
+      }
+      return { inward, mean: sum / n }
+    }
+    // Stood 8px off, no point comes nearer the control than about 4px (3px of band, and a px of
+    // the settled current): the gap is what makes it a ring round the control rather than a
+    // thicker edge of it.
+    expect(reach(sim).inward).toBeGreaterThanOrEqual(-4.2)
+    expect(reach(sim).mean).toBeLessThan(reach(own).mean * 0.6)
+    // Larger and brighter than the same rim's own dust — read where the pulse crosses its rest.
+    sim.step([ring], 1800, false, view)
+    own.step([plain], 1800, false, view)
+    expect(spread(sim, ring.rect).radius).toBeGreaterThan(spread(own, ring.rect).radius * 1.1)
+    expect(spread(sim, ring.rect).alpha).toBeGreaterThan(spread(own, ring.rect).alpha * 1.2)
+  })
+
+  it('drifts a seated cue round its rim and pulses it at the period its owner names, and does neither under reduced motion', () => {
+    const ring = cue(1, control, null, { pulseMs: 1000 })
+    const sim = new DustChromeSim(DUST_CHROME_CEILING, 14)
+    run(sim, [ring], 0, 2000)
+    const before = sim.points.slice()
+    run(sim, [ring], 2016, 2512)
+    expect(largestMove(before, sim)).toBeGreaterThan(5)
+    // Brightest a quarter of the way through the period, dimmest at three quarters.
+    sim.step([ring], 3250, false, view)
+    const high = spread(sim, ring.rect).alpha
+    sim.step([ring], 3750, false, view)
+    const low = spread(sim, ring.rect).alpha
+    expect(high).toBeGreaterThan(low * 1.3)
+
+    const still = new DustChromeSim(DUST_CHROME_CEILING, 14)
+    run(still, [ring], 0, 2000, true)
+    const rest = still.points.slice()
+    still.step([ring], 3250, true, view)
+    const restHigh = spread(still, ring.rect).alpha
+    still.step([ring], 3750, true, view)
+    expect(largestMove(rest, still)).toBeLessThan(0.01)
+    expect(spread(still, ring.rect).alpha).toBeCloseTo(restHigh, 5)
+  })
+
+  it('hands a going cue’s own points to the cue that takes over, and they cross without a jump', () => {
+    const sim = new DustChromeSim(DUST_CHROME_CEILING, 15)
+    const a = button(1, control)
+    const b = button(2, next)
+    const first = cue(3, control, 1)
+    run(sim, [a, b, first], 0, 1600)
+    const ownA = around(sim, control) - sim.heldBy(3)
+    const ownB = around(sim, next)
+
+    const second = cue(4, next, 2)
+    const going = { ...first, leaving: true }
+    sim.step([a, b, going, second], 1616, false, view)
+    // Everything the old cue had is the new one's, with the rest emitted beside it: on the first
+    // frame the whole of the new cue is still round the old control.
+    expect(sim.heldBy(3)).toBe(0)
+    expect(sim.heldBy(4)).toBe(dustRequest('cue', rimPerimeter(second.rect)).request)
+    expect(around(sim, control)).toBe(ownA + sim.heldBy(4))
+    expect(around(sim, next)).toBe(ownB)
+
+    expect(worstMove(sim, [a, b, going, second], 1632, 1616 + 2600)).toBeLessThan(140)
+    expect(around(sim, next)).toBe(ownB + sim.heldBy(4))
+    expect(around(sim, control)).toBe(ownA)
+    expect(sim.readout(4)?.phase).toBe('settled')
+  })
+
+  it('brings a cue’s dust from where the last one stood while that is recent, and from the sky once it is not', () => {
+    const a = button(1, control)
+    const b = button(2, next)
+    const first = cue(3, control, 1)
+    const second = cue(4, next, 2)
+    const wants = dustRequest('cue', rimPerimeter(second.rect)).request
+
+    // The old cue is dropped outright and the new one mounts three frames later (a step whose
+    // ring is re-created rather than moved).
+    const soon = new DustChromeSim(DUST_CHROME_CEILING, 16)
+    run(soon, [a, b, first], 0, 1600)
+    run(soon, [a, b], 1616, 1648)
+    const ownA = around(soon, control)
+    soon.step([a, b, second], 1664, false, view)
+    expect(soon.heldBy(4)).toBe(wants)
+    expect(around(soon, control)).toBe(ownA + wants)
+
+    // A second later there is no trail to follow: an ordinary gather out of the sky.
+    const late = new DustChromeSim(DUST_CHROME_CEILING, 16)
+    run(late, [a, b, first], 0, 1600)
+    run(late, [a, b], 1616, 1616 + 1000)
+    const lateA = around(late, control)
+    late.step([a, b, second], 1616 + 1016, false, view)
+    expect(late.heldBy(4)).toBe(wants)
+    expect(around(late, control)).toBe(lateA)
+  })
+
+  it('flies a cue that is pointed at another control from where it stands, rather than re-seating it', () => {
+    const sim = new DustChromeSim(DUST_CHROME_CEILING, 17)
+    const a = button(1, control)
+    const b = button(2, next)
+    run(sim, [a, b, cue(3, control, 1)], 0, 1600)
+    const held = sim.heldBy(3)
+    const ownA = around(sim, control) - held
+    const ownB = around(sim, next)
+
+    const moved = [a, b, cue(3, next, 2)]
+    sim.step(moved, 1616, false, view)
+    // The points it had are still round the control they were on…
+    expect(around(sim, control)).toBeGreaterThanOrEqual(ownA + held)
+    expect(worstMove(sim, moved, 1632, 1616 + 2600)).toBeLessThan(140)
+    // …and round the new one once they have crossed.
+    expect(around(sim, next)).toBe(ownB + sim.heldBy(3))
+    expect(around(sim, control)).toBe(ownA)
+  })
+
+  it('holds a going cue’s seats for a moment before it scatters, so the cue that takes over finds them', () => {
+    const sim = new DustChromeSim(DUST_CHROME_CEILING, 18)
+    const ring = cue(1, control, null)
+    const going = { ...ring, leaving: true }
+    run(sim, [ring], 0, 1600)
+    run(sim, [going], 1616, 1616 + 112)
+    expect(sim.readout(1)?.gather).toBe(1)
+    run(sim, [going], 1616 + 128, 1616 + 400)
+    expect(sim.readout(1)!.gather).toBeLessThan(1)
+
+    // Reduced motion has no travel to wait for: the fade starts at once.
+    const reduced = new DustChromeSim(DUST_CHROME_CEILING, 18)
+    run(reduced, [ring], 0, 1600, true)
+    run(reduced, [going], 1616, 1632, true)
+    expect(reduced.readout(1)!.gather).toBeLessThan(1)
+  })
+
+  it('carries no cue across under reduced motion: the old fades where it is, the new fades in seated', () => {
+    const sim = new DustChromeSim(DUST_CHROME_CEILING, 19)
+    const a = button(1, control)
+    const b = button(2, next)
+    const first = cue(3, control, 1)
+    run(sim, [a, b, first], 0, 1600, true)
+    const had = sim.heldBy(3)
+    const ownB = around(sim, next)
+    sim.step([a, b, { ...first, leaving: true }, cue(4, next, 2)], 1616, true, view)
+    expect(sim.heldBy(3)).toBe(had)
+    expect(around(sim, next)).toBe(ownB + sim.heldBy(4))
+  })
 })
 
 describe('DustChromeRoster', () => {
@@ -714,5 +1142,117 @@ describe('DustChromeRoster', () => {
     roster.resume([stays])
     const { list } = frame(roster, [stays], 5000)
     expect(list.map((item) => item.id)).toEqual([1])
+  })
+
+  // ── A cue ───────────────────────────────────────────────────────────────────────────────────
+  const ringBox = (around: DustChromeRect, off = 8): DustChromeRect => ({
+    x: around.x - off,
+    y: around.y - off,
+    width: around.width + off * 2,
+    height: around.height + off * 2,
+    radii: [12, 12, 12, 12],
+  })
+  const cueOf = (list: readonly DustFrameSurface[], id: number): DustFrameSurface | undefined =>
+    list.find((item) => item.id === id)
+
+  it('stands a cue round the surface its box holds, and draws it where that surface is rather than where its own box says', () => {
+    const roster = new DustChromeRoster()
+    const control = surface(1, { kind: 'button-contained' })
+    const ring = surface(2, { kind: 'cue', rect: ringBox(rect), pulseMs: 1200 })
+    // The cue is registered first: it is still placed after what it could circle.
+    const { list, claims } = frame(roster, [ring, control], 0)
+    expect(claims.get(2)).toBe(true)
+    expect(list.map((item) => item.id)).toEqual([1, 2])
+    expect(cueOf(list, 2)).toMatchObject({ parentId: 1, rect: ringBox(rect), pulseMs: 1200 })
+
+    // The control moves; whoever measures the cue's own box has not caught up. The cue is drawn
+    // round the control.
+    control.rect = { ...rect, y: 118 }
+    const moved = frame(roster, [ring, control], 16)
+    expect(cueOf(moved.list, 2)?.rect).toEqual(ringBox({ ...rect, y: 118 }))
+  })
+
+  it('reads a box that is off on one side as stale: the cue stands evenly, at the stand-off most sides show', () => {
+    const roster = new DustChromeRoster()
+    const control = surface(1, { kind: 'button-contained' })
+    // Measured while the control was 12.5px wider on the left (its label has since re-set).
+    const stale = { ...ringBox(rect), x: rect.x - 20.5, width: rect.width + 28.5 }
+    const { list, claims } = frame(roster, [control, surface(2, { kind: 'cue', rect: stale })], 0)
+    expect(claims.get(2)).toBe(true)
+    expect(cueOf(list, 2)?.rect).toEqual(ringBox(rect))
+  })
+
+  it('pairs a cue with what its box fits, the most even fit first, and with nothing its box does not fit', () => {
+    const roster = new DustChromeRoster()
+    const loose = surface(1, { rect: { ...rect, x: rect.x + 6, width: rect.width - 10 } })
+    const snug = surface(2, { kind: 'button-contained' })
+    const ring = surface(3, { kind: 'cue', rect: ringBox(rect) })
+    expect(cueOf(frame(roster, [loose, snug, ring], 0).list, 3)?.parentId).toBe(2)
+
+    // The dialog the control sits in holds the box, not the other way round; and a box far larger
+    // than a surface is not about that surface.
+    const dialog = surface(1, {
+      rect: { x: 40, y: 40, width: 600, height: 400, radii: [16, 16, 16, 16] },
+    })
+    const speck = surface(2, {
+      rect: { x: 180, y: 120, width: 20, height: 20, radii: [4, 4, 4, 4] },
+    })
+    const other = new DustChromeRoster()
+    const { list, claims } = frame(other, [dialog, speck, ring], 0)
+    expect(cueOf(list, 3)).toBeUndefined()
+    expect(claims.has(3)).toBe(false)
+  })
+
+  it('declines a cue with nothing to circle only after a moment, and takes one whose control turns up in time', () => {
+    const ring = surface(2, { kind: 'cue', rect: ringBox(rect) })
+    const roster = new DustChromeRoster()
+    // Unanswered at first: the control may simply not have registered yet.
+    expect(frame(roster, [ring], 0).claims.has(2)).toBe(false)
+    expect(frame(roster, [ring], 192).claims.has(2)).toBe(false)
+    // Declined: the ring its CSS form draws is the highlight.
+    const late = frame(roster, [ring], 208)
+    expect(late.claims.get(2)).toBe(false)
+    expect(late.list).toEqual([])
+
+    const other = new DustChromeRoster()
+    frame(other, [ring], 0)
+    const got = frame(other, [ring, surface(1, { kind: 'button-contained' })], 96)
+    expect(got.claims.get(2)).toBe(true)
+    expect(cueOf(got.list, 2)?.parentId).toBe(1)
+  })
+
+  it('follows the cue’s own box to another control, so its dust is sent across rather than re-seated', () => {
+    const roster = new DustChromeRoster()
+    const far: DustChromeRect = { x: 700, y: 500, width: 160, height: 48, radii: [8, 8, 8, 8] }
+    const first = surface(1, { kind: 'button-contained' })
+    const second = surface(2, { kind: 'button-contained', rect: far })
+    const ring = surface(3, { kind: 'cue', rect: ringBox(rect) })
+    expect(cueOf(frame(roster, [first, second, ring], 0).list, 3)?.parentId).toBe(1)
+    ring.rect = ringBox(far)
+    const moved = cueOf(frame(roster, [first, second, ring], 16).list, 3)
+    expect(moved).toMatchObject({ parentId: 2, rect: ringBox(far), leaving: false })
+  })
+
+  it('keeps a cue the DOM dropped round its control while it scatters, and lets one go whose control goes', () => {
+    const roster = new DustChromeRoster()
+    const control = surface(1, { kind: 'button-contained' })
+    const ring = surface(2, { kind: 'cue', rect: ringBox(rect) })
+    frame(roster, [control, ring], 0)
+    // The commit that drops the cue also moves its control (a step that ends re-lays the dialog
+    // out): what is still on screen of the cue stays round the control.
+    control.rect = { ...rect, y: 82 }
+    const dropped = cueOf(frame(roster, [control], 16).list, 2)
+    expect(dropped).toMatchObject({ leaving: true, rect: ringBox({ ...rect, y: 82 }) })
+    expect(frame(roster, [control], 32, { gather: 0 }).list.map((item) => item.id)).toEqual([1])
+
+    // The control goes and the cue is still registered: it scatters from where it stood, with
+    // the control, and is not handed back to CSS half way.
+    const other = new DustChromeRoster()
+    const going = surface(1, { kind: 'button-contained' })
+    frame(other, [going, ring], 0)
+    going.leaving = true
+    const { list, claims } = frame(other, [going, ring], 16)
+    expect(cueOf(list, 2)).toMatchObject({ leaving: true, rect: ringBox(rect) })
+    expect(claims.get(2)).not.toBe(false)
   })
 })

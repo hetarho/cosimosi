@@ -1,6 +1,6 @@
 import { VALUES } from '@cosimosi/config'
 import type { SequenceRect } from '@cosimosi/sequence'
-import { cx, useReducedMotion } from '@cosimosi/ui'
+import { cx, useDustSurface, useReducedMotion } from '@cosimosi/ui'
 
 // widgets/sequence-guide ui ([O2]): a ring drawn over the measured rect of the control the
 // current step names. Non-modal by construction — `pointer-events: none` and `aria-hidden`, no
@@ -10,19 +10,37 @@ import { cx, useReducedMotion } from '@cosimosi/ui'
 //
 // It renders nothing when the anchor could not be measured: the caption is the guaranteed channel and
 // the highlight is an enhancement, so an unresolved anchor is not an error state to surface.
+//
+// The ring is a dust CUE (`useDustSurface('cue')`). Where a canvas draws the control it circles, the
+// canvas draws the ring too — of points, not a line: a tight bright band standing off the control,
+// which follows it, arrives after its dust, goes with it, and crosses to the next control when the
+// step moves on. This element is then only the box that says where, with its border declared but
+// transparent, so `forced-colors` still has a real edge to paint. Everywhere else — no canvas, or a
+// control the canvas does not draw — the registry leaves it in its CSS form, and the ring below is
+// the highlight exactly as before. Which of the two it is, and when, is the registry's decision.
 export function SequenceSpotlight({ rect }: { rect: SequenceRect | null }) {
   const reducedMotion = useReducedMotion()
+  const { register, material } = useDustSurface<HTMLDivElement>('cue', {
+    // The same tuned period the CSS ring pulses at: the dust keeps the one beat.
+    pulseMs: VALUES.sequence.highlightPulseMs,
+  })
   if (!rect) return null
+  const dust = material === 'canvas'
+  // The points pulse on the canvas; a CSS pulse here would animate the opacity the dust drives.
+  const pulses = !reducedMotion && !dust
 
   return (
     <div
+      ref={register}
+      data-dust={material}
       aria-hidden
       className={cx(
         // Same `z-guide` layer as the caption and the skip, so a ring around a control inside the
         // writing dialog is not hidden by it. It renders first inside the guide, so equal z-index still
         // paints it beneath the two it must not cover.
-        'pointer-events-none fixed z-[var(--z-guide)] rounded-xl border-2 border-primary',
-        !reducedMotion && 'animate-pulse',
+        'pointer-events-none fixed z-[var(--z-guide)] rounded-xl border-2',
+        dust ? 'border-transparent' : 'border-primary',
+        pulses && 'animate-pulse',
       )}
       style={{
         // Rects arrive in logical pixels relative to the app window — the same units on both
@@ -34,7 +52,7 @@ export function SequenceSpotlight({ rect }: { rect: SequenceRect | null }) {
         // Overrides the shared `animate-pulse` period only; inline longhand wins over the utility's
         // shorthand. Under reduced motion the class is gone and the ring simply holds still — the
         // pulse draws the eye, but the ring is what actually says "here".
-        animationDuration: reducedMotion ? undefined : `${VALUES.sequence.highlightPulseMs}ms`,
+        animationDuration: pulses ? `${VALUES.sequence.highlightPulseMs}ms` : undefined,
       }}
     />
   )

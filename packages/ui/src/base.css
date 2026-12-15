@@ -318,18 +318,19 @@
   }
 
   /* Outlined — a ring of dust, no fill. The CSS ring is a dotted border in the ink colour; when
-     the canvas draws the ring the border goes transparent and the points take over. A thin dark
-     body behind the label is the renderer's as well, so the CSS form carries a faint one of its
-     own for the label to read on. */
+     the canvas draws the ring the border goes transparent and the points take over. The dark body
+     behind the label is the renderer's as well, so the CSS form carries one of its own — as dark
+     as the renderer's (0.76), which is what keeps a label in the role colour above 4.5:1 over the
+     brightest ground a sky can reach (at 0.30 it read 2:1 there, round 3 audit). */
   .btn-outlined {
-    background-color: color-mix(in oklab, var(--color-depth) 30%, transparent);
+    background-color: color-mix(in oklab, var(--color-depth) 76%, transparent);
     color: var(--btn-ink);
     border: 1.5px dotted color-mix(in oklab, var(--btn-ink) 62%, transparent);
     box-shadow: 0 0 12px -3px color-mix(in oklab, var(--btn-ink) 30%, transparent);
   }
   .btn-outlined:hover,
   .state-hover .btn-outlined {
-    background-color: color-mix(in oklab, var(--color-depth) 40%, transparent);
+    background-color: color-mix(in oklab, var(--color-depth) 84%, transparent);
     border-color: color-mix(in oklab, var(--btn-ink) 80%, transparent);
     box-shadow: 0 0 14px -2px color-mix(in oklab, var(--btn-ink) 45%, transparent);
   }
@@ -433,6 +434,12 @@
  * a locale swap changes every label's width.
  */
 @layer components {
+  /* The track's edge is the seated rim a field and a checkbox carry — dust packed to a line, 3:1
+     on the track's own face — so the control is found as one thing before its labels are read
+     (the shared border token read 2.1:1 here, round 3 audit). */
+  .segment-track {
+    border-color: color-mix(in oklab, var(--color-primary) 66%, transparent);
+  }
   .segment-thumb {
     position: absolute;
     inset-block: 0.25rem;
@@ -667,25 +674,43 @@
   }
 }
 
-/* ── Field — recessed input ───────────────────────────────────────────────────
- * Recessed bg-derived fill + the shipped focus literals (border primary 65% + ring 22%), plus a
- * light backdrop blur (the universe reads through), a carved top inner shadow (recessed, NOT a
- * bottom lip), and aria-invalid / data-valid validation. Colour never enters the FILL — it lives in
- * the BORDER + ring.
+/* ── Field — a well with a seated rim ─────────────────────────────────────────
+ * A place to type has to be told from the panel it sits in, in a still frame (WCAG 1.4.11 asks 3:1
+ * of whatever tells a component from its surroundings). A field's loose dust alone does not do it:
+ * a couple of hundred points on a rim a thousand pixels long, on a body the panel's own dark, is
+ * text lying on the panel. So a field is three things together, in both forms:
+ *
+ * - the WELL: its face is a step lighter than the depth a panel is made of, and opaque enough that
+ *   a placeholder (`text-subtle`) keeps 4.5:1 over the brightest ground a sky can reach;
+ * - the SEATED RIM: dust packed along the boundary until it reads as a line — 3.8:1 on the well —
+ *   with a dark margin outside it, so the line has the dark on both sides over any sky;
+ * - the BASELINE: the bottom of that rim is doubled, the line a row of text sits on. It is what
+ *   tells a field from an outlined button, whose rim is even all the way round.
+ *
+ * A panel's own edge stays the loose dotted band, so the two are never the same kind of line.
+ * Hover brings the rim up; focus lifts it toward the specular and adds the ring; a refused or
+ * accepted value puts its tone in the rim and the ring. Colour never enters the fill.
+ *
+ * `--field-rim` and `--field-ring` carry the state, so each state is one declaration and the
+ * canvas form below can keep the ring while giving everything else to the renderer.
  */
 @layer components {
   .field-surface {
-    background-color: color-mix(in oklab, var(--color-bg) 60%, transparent);
-    border: 1px solid color-mix(in oklab, var(--color-specular) 10%, transparent);
+    --field-well: color-mix(in oklab, var(--color-surface) 50%, var(--color-surface-raised));
+    --field-rim: color-mix(in oklab, var(--color-primary) 72%, transparent);
+    --field-ring: transparent;
+    background-color: color-mix(in oklab, var(--field-well) 86%, transparent);
+    border: 1px solid var(--field-rim);
     color: var(--color-text);
     -webkit-backdrop-filter: blur(10px) saturate(1.6);
     backdrop-filter: blur(10px) saturate(1.6);
-    /* Deeper carved well: a soft deep top shadow + a tighter crisp one, and a faint light lip on the
-       far (bottom) inner wall — the field reads as recessed into the surface, not painted on it. */
+    /* Top to bottom: the carved top of the well, the baseline, the focus ring, the dark margin. */
     box-shadow:
       inset 0 2px 5px -1px color-mix(in oklab, var(--color-depth) 42%, transparent),
       inset 0 1px 2px 0 color-mix(in oklab, var(--color-depth) 28%, transparent),
-      inset 0 -1px 0 0 color-mix(in oklab, var(--color-specular) 7%, transparent);
+      inset 0 -1px 0 0 var(--field-rim),
+      0 0 0 3px var(--field-ring),
+      0 0 0 2px color-mix(in oklab, var(--color-depth) 55%, transparent);
     transition:
       background-color var(--duration-base) var(--ease-standard),
       border-color var(--duration-base) var(--ease-standard),
@@ -696,73 +721,53 @@
   }
   .field-surface:hover:not(:disabled),
   .state-hover .field-surface:not(:disabled) {
-    border-color: color-mix(in oklab, var(--color-specular) 18%, transparent);
+    --field-rim: color-mix(in oklab, var(--color-primary) 92%, transparent);
   }
   .field-surface:focus,
   .field-surface:focus-visible,
   .state-focus .field-surface {
     outline: none;
-    border-color: color-mix(in oklab, var(--color-primary) 65%, transparent);
-    box-shadow:
-      inset 0 2px 5px -1px color-mix(in oklab, var(--color-depth) 34%, transparent),
-      inset 0 1px 2px 0 color-mix(in oklab, var(--color-depth) 22%, transparent),
-      0 0 0 3px color-mix(in oklab, var(--color-primary) 22%, transparent);
+    --field-rim: color-mix(in oklab, var(--color-primary) 55%, var(--color-specular));
+    --field-ring: color-mix(in oklab, var(--color-primary) 22%, transparent);
   }
   .field-surface[aria-invalid='true'] {
-    border-color: color-mix(in oklab, var(--color-danger) 65%, transparent);
+    --field-rim: color-mix(in oklab, var(--color-danger) 80%, transparent);
   }
   .field-surface[aria-invalid='true']:focus,
   .field-surface[aria-invalid='true']:focus-visible {
-    border-color: color-mix(in oklab, var(--color-danger) 65%, transparent);
-    box-shadow:
-      inset 0 2px 5px -1px color-mix(in oklab, var(--color-depth) 34%, transparent),
-      inset 0 1px 2px 0 color-mix(in oklab, var(--color-depth) 22%, transparent),
-      0 0 0 3px color-mix(in oklab, var(--color-danger) 22%, transparent);
+    --field-rim: var(--color-danger);
+    --field-ring: color-mix(in oklab, var(--color-danger) 22%, transparent);
   }
   .field-surface[data-valid='true'] {
-    border-color: color-mix(in oklab, var(--color-success) 65%, transparent);
+    --field-rim: color-mix(in oklab, var(--color-success) 80%, transparent);
   }
   .field-surface[data-valid='true']:focus,
   .field-surface[data-valid='true']:focus-visible {
-    border-color: color-mix(in oklab, var(--color-success) 65%, transparent);
-    box-shadow:
-      inset 0 2px 5px -1px color-mix(in oklab, var(--color-depth) 34%, transparent),
-      inset 0 1px 2px 0 color-mix(in oklab, var(--color-depth) 22%, transparent),
-      0 0 0 3px color-mix(in oklab, var(--color-success) 22%, transparent);
+    --field-rim: var(--color-success);
+    --field-ring: color-mix(in oklab, var(--color-success) 22%, transparent);
   }
   @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
     .field-surface {
-      background-color: color-mix(in oklab, var(--color-bg) 92%, transparent);
+      background-color: color-mix(in oklab, var(--field-well) 94%, transparent);
     }
   }
-  /* With a canvas behind it the field is a ring of fine dust around a recessed body, both the
-     renderer's; a focused field gathers its ring tighter, and keeps the real ring below (UI-7). */
+  /* With a canvas behind it the well, the rim and the baseline are the renderer's — the rim as
+     grains that close up and light under focus, in the tone of a refused or accepted value. The
+     element keeps the ring (UI-7), and the border stays declared for `forced-colors`. */
   .field-surface[data-dust='canvas'] {
     background-color: transparent;
     border-color: transparent;
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
-    box-shadow: none;
-  }
-  .field-surface[data-dust='canvas']:focus,
-  .field-surface[data-dust='canvas']:focus-visible {
-    box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-primary) 22%, transparent);
-  }
-  .field-surface[data-dust='canvas'][aria-invalid='true']:focus,
-  .field-surface[data-dust='canvas'][aria-invalid='true']:focus-visible {
-    box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-danger) 22%, transparent);
-  }
-  .field-surface[data-dust='canvas'][data-valid='true']:focus,
-  .field-surface[data-dust='canvas'][data-valid='true']:focus-visible {
-    box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-success) 22%, transparent);
+    box-shadow: 0 0 0 3px var(--field-ring);
   }
 }
 
 /* ── Checkbox ─────────────────────────────────────────────────────────────────
- * An appearance:none native <input> restyled to the border-accent language: a recessed box that
- * fills lightly and gains a primary rim when checked, with a CSS tick. The input stays real for a11y
- * and keeps its Tailwind FOCUS_RING. Matches the field/switch material (no backdrop-filter — small
- * control). Derives from theme vars → reskins with [data-theme].
+ * An appearance:none native <input> restyled to the border-accent language: a dark box inside a
+ * seated rim, which fills and brightens its rim when checked, with a CSS tick. The input stays real
+ * for a11y and keeps its Tailwind FOCUS_RING. Matches the field/switch material (no backdrop-filter
+ * — small control). Derives from theme vars → reskins with [data-theme].
  */
 @layer components {
   .checkbox {
@@ -773,9 +778,16 @@
     inline-size: 1.125rem;
     block-size: 1.125rem;
     border-radius: 0.375rem;
-    border: 1px solid color-mix(in oklab, var(--color-specular) 14%, transparent);
-    background-color: color-mix(in oklab, var(--color-bg) 55%, transparent);
-    box-shadow: inset 0 1px 2px 0 color-mix(in oklab, var(--color-depth) 22%, transparent);
+    /* The same seated rim as a field, on a face dark enough to carry it over any sky: 3.8:1 on a
+       panel, 3.1:1 over the brightest ground (at the old 14% specular the empty box read 1.2:1 —
+       it could not be told from the panel, round 3 audit). */
+    border: 1px solid color-mix(in oklab, var(--color-primary) 66%, transparent);
+    background-color: color-mix(in oklab, var(--color-depth) 80%, transparent);
+    /* The second shadow is the rim's dark margin, as on a field: over a lit cloud the line has
+       the dark on both sides. */
+    box-shadow:
+      inset 0 1px 2px 0 color-mix(in oklab, var(--color-depth) 22%, transparent),
+      0 0 0 2px color-mix(in oklab, var(--color-depth) 55%, transparent);
     transition:
       background-color var(--duration-fast) var(--ease-standard),
       border-color var(--duration-fast) var(--ease-standard),
@@ -783,15 +795,22 @@
   }
   .checkbox:hover:not(:disabled),
   .state-hover .checkbox:not(:disabled) {
-    border-color: color-mix(in oklab, var(--color-specular) 24%, transparent);
+    border-color: color-mix(in oklab, var(--color-primary) 92%, transparent);
   }
   /* Checked = vivid fill + a tight primary glow (chosen in the component lab, "E"): the box lifts and
      lights up rather than staying a quiet recessed tint. */
   .checkbox:checked {
-    background-color: color-mix(in oklab, var(--color-primary) 40%, transparent);
-    border-color: color-mix(in oklab, var(--color-primary) 70%, transparent);
+    /* The fill is the primary over the depth rather than over whatever is behind, so the lit box
+       is the same box on a panel and on a bright sky. */
+    background-color: color-mix(
+      in oklab,
+      color-mix(in oklab, var(--color-primary) 40%, var(--color-depth)) 88%,
+      transparent
+    );
+    border-color: color-mix(in oklab, var(--color-primary) 92%, transparent);
     box-shadow:
       inset 0 1px 2px 0 color-mix(in oklab, var(--color-depth) 10%, transparent),
+      0 0 0 2px color-mix(in oklab, var(--color-depth) 55%, transparent),
       0 0 10px -2px color-mix(in oklab, var(--color-primary) 55%, transparent);
   }
   /* Tick — a rotated open box corner, scaled in when checked. */

@@ -20,6 +20,8 @@ export interface DustSurfaceOptions {
   readonly primary?: boolean
   /** `false` leaves the surface out of the registry altogether (a variant without the material). */
   readonly enabled?: boolean
+  /** A cue's pulse period in ms: the tuned value its owner already pulses its CSS ring at. */
+  readonly pulseMs?: number
   /**
    * A ref of the surface's own to fill with the same node, so a component that already holds its
    * element (for a focus trap, a drag) composes the two without an inline ref — an inline ref is
@@ -54,8 +56,8 @@ export interface DustSurface<T extends Element> {
  * The registration is keyed on the element and lives as long as the element does: `register`
  * never changes identity, and a detach that is followed by an attach of the same node in the same
  * tick (StrictMode's double effects, a re-attached ref) is folded into nothing, so the surface
- * keeps its id and its place in the choreography. `kind`, `scrim` and `primary` are read once, at
- * registration — they describe what the surface IS, not a state it moves through.
+ * keeps its id and its place in the choreography. `kind`, `scrim`, `primary` and `pulseMs` are read
+ * once, at registration — they describe what the surface IS, not a state it moves through.
  *
  * Callers destructure the result (`const { register, material } = …`): the React lint reads
  * whatever lands on a `ref` prop as a ref box, and would then refuse every other property read
@@ -68,10 +70,11 @@ export function useDustSurface<T extends Element>(
     scrim = false,
     primary = false,
     enabled = true,
+    pulseMs,
     attachRef,
   }: DustSurfaceOptions = {},
 ): DustSurface<T> {
-  const [identity] = useState(() => ({ kind, scrim, primary }))
+  const [identity] = useState(() => ({ kind, scrim, primary, pulseMs }))
   const node = useRef<T | null>(null)
   const handle = useRef<DustSurfaceHandle | null>(null)
   const wanted = useRef({ leaving, enabled })
@@ -95,6 +98,7 @@ export function useDustSurface<T extends Element>(
         handle.current = dustRegistry.add(element, identity.kind, {
           scrim: identity.scrim,
           primary: identity.primary,
+          pulseMs: identity.pulseMs,
         })
       }
       handle.current?.setLeaving(wanted.current.leaving)

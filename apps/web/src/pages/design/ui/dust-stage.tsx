@@ -11,9 +11,24 @@ import {
   useSkin,
 } from '@cosimosi/3d-renderer'
 import { showcaseEmotions } from '@cosimosi/emotion'
-import { Badge, Button, Card, Tooltip, dustRegistry, useReducedMotion } from '@cosimosi/ui'
+import {
+  Badge,
+  Button,
+  Card,
+  Checkbox,
+  IconButton,
+  SegmentedControl,
+  Select,
+  Switch,
+  TextArea,
+  TextField,
+  Tooltip,
+  dustRegistry,
+  useReducedMotion,
+} from '@cosimosi/ui'
 
 import { ShowcaseCanvas } from './ShowcaseCanvas.tsx'
+import { StarIcon } from './showcase-icons.tsx'
 import { T } from '../lib/showcase-copy.ts'
 import { Specimen } from './showcase-shell.tsx'
 
@@ -127,6 +142,175 @@ function DustStageCanvas() {
       <SkySphere stops={skyStops} effect={skin.sky.effect} reducedMotion={reducedMotion} />
       <StarField reducedMotion={reducedMotion} />
       <DustChromeLayer source={dustRegistry} reducedMotion={reducedMotion} coversViewport={false} />
+      <PostFX bloom={skin.bloom} />
+    </ShowcaseCanvas>
+  )
+}
+
+type FieldGround = 'night' | 'sky' | 'brightest'
+type FieldForm = 'dust' | 'css'
+
+const FIELD_GROUNDS = [
+  { value: 'night', label: T.dustFieldsGroundNight },
+  { value: 'sky', label: T.dustFieldsGroundSky },
+  { value: 'brightest', label: T.dustFieldsGroundBrightest },
+] as const satisfies readonly { value: FieldGround; label: string }[]
+
+const FIELD_FORMS = [
+  { value: 'dust', label: T.dustFieldsFormDust },
+  { value: 'css', label: T.dustFieldsFormCss },
+] as const satisfies readonly { value: FieldForm; label: string }[]
+
+const FIELD_SELECT_ITEMS = [
+  { value: 'one', label: T.dustFieldsSegmentOne },
+  { value: 'two', label: T.dustFieldsSegmentTwo },
+] as const
+
+/**
+ * The controls a visitor types into and the quiet ones around them, on the real renderer.
+ *
+ * A field has the hardest job of any dust surface: it is small, it sits INSIDE another surface
+ * made of the same material, and it has to read as a place to type in a still frame. So the same
+ * set is shown twice — inside a panel and straight on the sky — and the ground under both can be
+ * put at the two ends a surface is designed against (UI-7): the bare night, and one flat field of
+ * the brightest tone an emotion can give the sky, which no real cloud reaches. The form switch
+ * takes the canvas host away, so the CSS form the same controls wear without one can be judged on
+ * the same ground.
+ */
+export function DustFieldStage() {
+  const [ground, setGround] = useState<FieldGround>('sky')
+  const [form, setForm] = useState<FieldForm>('dust')
+  return (
+    <Specimen label={T.dustFieldsLabel} note={T.dustFieldsNote}>
+      <div className="flex flex-wrap items-center gap-3">
+        <SegmentedControl
+          ariaLabel={T.dustFieldsGround}
+          items={FIELD_GROUNDS}
+          value={ground}
+          onValueChange={(next) => setGround(next as FieldGround)}
+        />
+        <SegmentedControl
+          ariaLabel={T.dustFieldsForm}
+          items={FIELD_FORMS}
+          value={form}
+          onValueChange={(next) => setForm(next as FieldForm)}
+        />
+      </div>
+      <div className="relative overflow-hidden rounded-2xl border border-border">
+        <div className="absolute inset-0">
+          <SkinProvider defaultSkin={resolveActiveSkin(VALUES.rendering.activeSkin)}>
+            <DustFieldCanvas ground={ground} form={form} />
+          </SkinProvider>
+        </div>
+        <div className="pointer-events-none relative grid gap-8 p-8 md:grid-cols-2">
+          <Card
+            variant="glass"
+            role="group"
+            aria-label={T.dustFieldsInPanel}
+            className="pointer-events-auto flex flex-col gap-5 p-5"
+          >
+            <DustFieldSet />
+          </Card>
+          <div
+            role="group"
+            aria-label={T.dustFieldsOnSky}
+            className="pointer-events-auto flex flex-col gap-5 p-5"
+          >
+            <DustFieldSet />
+          </div>
+        </div>
+      </div>
+    </Specimen>
+  )
+}
+
+/** One of each: the fields in the states a still frame has to tell apart, then the quiet controls. */
+function DustFieldSet() {
+  const [choice, setChoice] = useState<string>(FIELD_SELECT_ITEMS[0].value)
+  const [segment, setSegment] = useState<string>(FIELD_SELECT_ITEMS[0].value)
+  return (
+    <>
+      <TextField aria-label={T.dustFieldsEmpty} placeholder={T.fieldPlaceholder} />
+      <TextField aria-label={T.dustFieldsFilled} defaultValue={T.dustFieldsFilledValue} />
+      <TextField aria-label={T.dustFieldsDate} type="date" defaultValue="2026-06-28" />
+      <TextField
+        aria-label={T.fieldInvalid}
+        error={T.fieldError}
+        defaultValue={T.dustFieldsFilledValue}
+      />
+      <TextField aria-label={T.fieldDisabled} placeholder={T.fieldPlaceholder} disabled />
+      <Select
+        ariaLabel={T.selectLabel}
+        items={FIELD_SELECT_ITEMS}
+        value={choice}
+        onValueChange={setChoice}
+      />
+      <TextArea aria-label={T.textAreaLabel} placeholder={T.textAreaPlaceholder} rows={2} />
+      <div className="flex flex-wrap items-center gap-4">
+        <Switch ariaLabel={T.dustFieldsOff} defaultChecked={false} />
+        <Switch ariaLabel={T.dustFieldsOn} defaultChecked />
+        <Checkbox ariaLabel={T.dustFieldsOff} defaultChecked={false} />
+        <Checkbox ariaLabel={T.dustFieldsOn} defaultChecked />
+        <SegmentedControl
+          ariaLabel={T.dustFieldsSegments}
+          items={FIELD_SELECT_ITEMS}
+          value={segment}
+          onValueChange={setSegment}
+        />
+      </div>
+      <div className="flex flex-wrap items-center gap-4">
+        <Button variant="outlined" color="neutral" size="sm">
+          {T.dustFieldsOutlined}
+        </Button>
+        <Button variant="text" color="neutral" size="sm">
+          {T.dustFieldsText}
+        </Button>
+        <IconButton
+          variant="outlined"
+          color="neutral"
+          size="sm"
+          label={T.dustFieldsIconOutlined}
+          icon={<StarIcon />}
+        />
+        <IconButton
+          variant="text"
+          color="neutral"
+          size="sm"
+          label={T.dustFieldsIconText}
+          icon={<StarIcon />}
+        />
+      </div>
+    </>
+  )
+}
+
+function DustFieldCanvas({ ground, form }: { ground: FieldGround; form: FieldForm }) {
+  const { skin } = useSkin()
+  const reducedMotion = useReducedMotion()
+  const skyStops = useMemo(() => showcaseEmotions(STAGE_SKY_EMOTIONS), [])
+  // The brightest ground: the first emotion's own colour laid flat, with no cloud to thin it.
+  const brightest = useMemo(() => {
+    const hex = showcaseEmotions(1)[0]?.color ?? ''
+    const value = Number.parseInt(hex.replace('#', ''), 16)
+    return Number.isFinite(value) ? value : skin.sky.night
+  }, [skin.sky.night])
+  return (
+    <ShowcaseCanvas
+      dpr={[1, VALUES.rendering.maxPixelRatio]}
+      fov={skin.camera.fov}
+      clearColor={ground === 'brightest' ? brightest : skin.sky.night}
+    >
+      {ground === 'sky' ? (
+        <SkySphere stops={skyStops} effect={skin.sky.effect} reducedMotion={reducedMotion} />
+      ) : null}
+      {ground === 'brightest' ? null : <StarField reducedMotion={reducedMotion} />}
+      {form === 'dust' ? (
+        <DustChromeLayer
+          source={dustRegistry}
+          reducedMotion={reducedMotion}
+          coversViewport={false}
+        />
+      ) : null}
       <PostFX bloom={skin.bloom} />
     </ShowcaseCanvas>
   )

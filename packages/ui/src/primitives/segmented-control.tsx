@@ -10,8 +10,9 @@ export type SegmentedControlProps = SegmentedControlOwnProps
 // cannot do it here: a flex item's automatic minimum is its own content, and a shrink-to-fit
 // container has no free space left for `flex-grow` to even out — the segments keep their label widths
 // and the thumb lands beside the one it is meant to be under.
+// `segment-track` (base.css) colours the edge: the material's seated rim, not the shared border.
 const TRACK =
-  'relative inline-grid auto-cols-fr grid-flow-col rounded-xl border border-border bg-surface p-1'
+  'segment-track relative inline-grid auto-cols-fr grid-flow-col rounded-xl border bg-surface p-1'
 
 const LABEL =
   // `relative` lifts the label above the thumb sliding beneath it; the equal widths come from the

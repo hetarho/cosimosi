@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   DUST_ANNOUNCE_GRACE_MS,
   DUST_CONTENT_PROPERTY,
+  DUST_CUE_GRACE_MS,
   DUST_HANDOFF_WINDOW_MS,
   DUST_PHASE_ATTRIBUTE,
   DUST_VERDICT_GRACE_MS,
@@ -277,6 +278,41 @@ describe('dust registry', () => {
     parent.setAttribute('inert', '')
     expect(measured.measure()).toBeNull()
     parent.remove()
+  })
+
+  it('waits far longer for a host\u2019s word on a cue than on a surface, and reads a cue as a box and a pulse', () => {
+    vi.useFakeTimers()
+    const registry = createDustRegistry()
+    const host = registry.attachHost()
+    const element = boxed()
+    const queried = vi.spyOn(element, 'matches')
+    const cue = registry.add(element, 'cue', { pulseMs: 1800 })
+    const record = registry.surfaces().find((s) => s.id === cue.id)!
+    expect(record.kind).toBe('cue')
+    expect(record.pulseMs).toBe(1800)
+    // It takes no pointer and no focus, so there is no state to ask the element for.
+    expect(record.measure()).toMatchObject({
+      rect: { x: 10, y: 20, width: 100, height: 40 },
+      hovered: false,
+      pressed: false,
+      focused: false,
+      disabled: false,
+    })
+    expect(queried).not.toHaveBeenCalled()
+
+    // A host stalled on a long frame is waited for: the ring a cue\u2019s CSS form draws would
+    // otherwise paint whole round a control that is still coming together.
+    vi.advanceTimersByTime(DUST_VERDICT_GRACE_MS + 40)
+    expect(registry.material(cue.id)).toBe('canvas')
+    vi.advanceTimersByTime(DUST_CUE_GRACE_MS)
+    expect(registry.material(cue.id)).toBe('css')
+
+    // A host with nothing for it to circle says so, and the ring is there at once.
+    const other = registry.add(boxed(), 'cue')
+    expect(registry.surfaces().find((s) => s.id === other.id)?.pulseMs).toBeNull()
+    host.claim(other.id, false)
+    expect(registry.material(other.id)).toBe('css')
+    host.release()
   })
 
   it('writes the readout onto the element, and clears it on remove', () => {

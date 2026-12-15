@@ -23,7 +23,7 @@ import {
   type ControlSize,
 } from '@cosimosi/ui'
 
-import { DustStage } from './dust-stage.tsx'
+import { DustFieldStage, DustStage } from './dust-stage.tsx'
 import { EllipsisIcon, InfoIcon, StarIcon } from './showcase-icons.tsx'
 import { T } from '../lib/showcase-copy.ts'
 import {
@@ -416,6 +416,7 @@ function OverlaySection() {
       {/* The material itself, on the renderer that draws it: everything above shows the CSS form
           a surface wears without a canvas, this shows the points. */}
       <DustStage />
+      <DustFieldStage />
 
       <Toast open={toastOpen} onOpenChange={setToastOpen} variant="success" durationMs={2400}>
         {T.toastBody}
