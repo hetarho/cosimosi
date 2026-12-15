@@ -1,5 +1,5 @@
 # REPORT 261215-dustall
-> mode:autopilot | host:ihaelam-ui-MacBookPro.local | from:2026-12-15T14:07:52.541Z | to:2026-12-15T14:20:40.668Z | push:main
+> mode:autopilot | host:ihaelam-ui-MacBookPro.local | from:2026-12-15T14:07:52.541Z | to:- | push:main
 
 ## done
 - planning T360 T361 T362 T363 T364 T365 T366 T367: completed · claude (8d12db56dab0)
