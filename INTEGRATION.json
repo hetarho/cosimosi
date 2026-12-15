@@ -282,11 +282,11 @@
       "branch": "gusta-session-start-cosmicgl-7849d115",
       "head": "5e0e7c6859299c5082518d9a8562d20889d437c7",
       "land": "main",
-      "status": "paused",
-      "at": "2026-12-15T14:06:44.790Z",
+      "status": "withdrawn",
+      "at": "2026-12-15T14:06:48.075Z",
       "agentChecks": [],
       "verificationCommands": [],
-      "reason": "session-ended"
+      "reason": "stop-file"
     }
   },
   "gate": null,
