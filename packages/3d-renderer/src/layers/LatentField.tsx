@@ -47,6 +47,7 @@ const MOTE_DIM_SPREAD = 0.28
 const BREATH_GAIN = 1.35
 const DRIFT_RATE_MIN = 0.28
 const DRIFT_RATE_SPREAD = 0.34
+const HASH_STRETCH = 12.9898
 const HASH_GAIN = 43758.5453
 const TAU = Math.PI * 2
 
@@ -60,7 +61,31 @@ const TAU = Math.PI * 2
 // `positionNode` leaves the fragment side holding a vertex-only variable — an invalid shader, which
 // draws the whole field as nothing. Vertex-stage randomness comes off the seed attribute instead.
 function moteHash(salt: number) {
-  return fract(sin(float(instanceIndex).mul(12.9898).add(salt)).mul(HASH_GAIN))
+  return fract(sin(float(instanceIndex).mul(HASH_STRETCH).add(salt)).mul(HASH_GAIN))
+}
+
+/** The salts each mote's twinkle draws from, one independent hash per band. */
+const GLOW_SALT = { rate: 23.1, phase: 11.7, depth: 47.3, sharpness: 59.7, dim: 71.9 } as const
+
+function cpuMoteHash(index: number, salt: number): number {
+  const value = Math.sin(index * HASH_STRETCH + salt) * HASH_GAIN
+  return value - Math.floor(value)
+}
+
+/**
+ * The twinkle scalar mote `index` carries at `time`, on the CPU at double precision: the same
+ * expression the material's glow builds, before the silhouette profile. Lets the field's brightness
+ * be measured without a GPU.
+ */
+export function latentMoteGlow(index: number, time: number): number {
+  const rate = cpuMoteHash(index, GLOW_SALT.rate) * BREATH_RATE_SPREAD + BREATH_RATE_MIN
+  const phase = cpuMoteHash(index, GLOW_SALT.phase) * TAU
+  const breath = Math.sin(time * rate + phase) * 0.5 + 0.5
+  const depth = cpuMoteHash(index, GLOW_SALT.depth) * BREATH_DEPTH_SPREAD + BREATH_DEPTH_MIN
+  const sharpness =
+    cpuMoteHash(index, GLOW_SALT.sharpness) * BREATH_SHARPNESS_SPREAD + BREATH_SHARPNESS_MIN
+  const dim = cpuMoteHash(index, GLOW_SALT.dim) * MOTE_DIM_SPREAD + MOTE_DIM_MIN
+  return Math.min((breath ** sharpness * depth + (1 - depth)) * dim * BREATH_GAIN, 1)
 }
 
 /** Per-instance wander seed (float, 0..1) — written once by the layer, read by the vertex stage. */
@@ -170,13 +195,17 @@ export function createLatentMaterial({ color, drift, time, edgeSquared }: Latent
   // unison — most motes sitting low, a scattering of them flaring to full at any instant. The
   // dimmest very nearly leave the frame between flashes; that trough is what makes the flash read.
   const breath = sin(
-    t.mul(moteHash(23.1).mul(BREATH_RATE_SPREAD).add(BREATH_RATE_MIN)).add(moteHash(11.7).mul(TAU)),
+    t
+      .mul(moteHash(GLOW_SALT.rate).mul(BREATH_RATE_SPREAD).add(BREATH_RATE_MIN))
+      .add(moteHash(GLOW_SALT.phase).mul(TAU)),
   )
     .mul(float(0.5))
     .add(float(0.5))
-  const depth = moteHash(47.3).mul(BREATH_DEPTH_SPREAD).add(BREATH_DEPTH_MIN)
-  const sharpness = moteHash(59.7).mul(BREATH_SHARPNESS_SPREAD).add(BREATH_SHARPNESS_MIN)
-  const dim = moteHash(71.9).mul(MOTE_DIM_SPREAD).add(MOTE_DIM_MIN)
+  const depth = moteHash(GLOW_SALT.depth).mul(BREATH_DEPTH_SPREAD).add(BREATH_DEPTH_MIN)
+  const sharpness = moteHash(GLOW_SALT.sharpness)
+    .mul(BREATH_SHARPNESS_SPREAD)
+    .add(BREATH_SHARPNESS_MIN)
+  const dim = moteHash(GLOW_SALT.dim).mul(MOTE_DIM_SPREAD).add(MOTE_DIM_MIN)
   const glow = min(
     pow(breath, sharpness).mul(depth).add(float(1).sub(depth)).mul(dim).mul(float(BREATH_GAIN)),
     float(1),

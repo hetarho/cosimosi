@@ -45,7 +45,22 @@ const TAU = Math.PI * 2
 /** A scattered 0..1 per mote, one independent draw per salt. A smooth walk over the instance id
  *  would make the field pulse as one travelling wave, so the hash deliberately shreds the order. */
 function moteHash(salt: number) {
-  return fract(sin(float(instanceIndex).mul(12.9898).add(salt)).mul(43758.5453))
+  return fract(sin(float(instanceIndex).mul(MOTE_HASH_STRETCH).add(salt)).mul(MOTE_HASH_GAIN))
+}
+
+const MOTE_HASH_STRETCH = 12.9898
+const MOTE_HASH_GAIN = 43758.5453
+
+/** The salt the `shimmer` life draws each mote's twinkle phase from. */
+export const BACKDROP_SHIMMER_PHASE_SALT = 11.7
+/** The salt the `shimmer` life draws each mote's twinkle rate from. */
+export const BACKDROP_SHIMMER_RATE_SALT = 31.3
+
+/** The same per-mote hash on the CPU, at double precision: what the graph above computes for
+ *  instance `index`, so the field's independence can be measured without a GPU. */
+export function backdropMoteHash(index: number, salt: number): number {
+  const value = Math.sin(index * MOTE_HASH_STRETCH + salt) * MOTE_HASH_GAIN
+  return value - Math.floor(value)
 }
 
 /** Lift a 0..1 pulse off the floor and scale it by a per-mote dim, so the field stays a mix of faint
@@ -62,8 +77,8 @@ const LIFE_BUILDERS: Record<BackdropLifeKey, BackdropBuilder<'float'>> = {
   // through the field in order. The ranges stay moderate on purpose — a steep exponent spends most
   // of each cycle near the floor, and the field reads as dead dots instead of a shimmering sky.
   shimmer: ({ time }) => {
-    const phase = moteHash(11.7).mul(TAU)
-    const rate = moteHash(31.3).mul(2.1).add(0.5)
+    const phase = moteHash(BACKDROP_SHIMMER_PHASE_SALT).mul(TAU)
+    const rate = moteHash(BACKDROP_SHIMMER_RATE_SALT).mul(2.1).add(0.5)
     const sharpness = moteHash(57.1).mul(2.5).add(1)
     const pulse = sin(asFloatNode(time).mul(rate).add(phase)).mul(0.5).add(0.5)
     return graded(

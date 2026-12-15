@@ -25,24 +25,60 @@ export interface BandFogProps {
 // Neutral space-tone — a haze is atmosphere, never an emotion color ([I3]).
 const FOG_TINT = vec3(0.45, 0.55, 0.78)
 // Horizontal slices stacked across the gap. Enough for the overlap to read as a continuous
-// volume from an oblique fly-through; few enough to stay one cheap additive draw each.
-const SLICE_COUNT = 6
+// volume from an oblique fly-through rather than a few separate sheets; still one instanced draw.
+const SLICE_COUNT = 8
+// The light every slice together carries, in units of `intensity`. Held fixed while the slice count
+// moves, so more slices spread the same haze over thinner sheets instead of brightening the gap.
+const BAND_FOG_TOTAL = 2.4
 // Radial softness: brightest at the axis, gone by the field edge (a glow disc, never a wall).
 const RADIAL_FALLOFF = 2.2
 /** Per-slice haze strength (float, 0..1) — the ONE thing that differs between the discs. */
 export const BAND_FOG_STRENGTH = 'aFogStrength'
 
-/** The slice fractions across the gap that actually draw: a 1-|t| profile peaking at the gap
- *  center and reaching 0 at both band edges — the same envelope the layers rise into — so the
- *  two end slices contribute nothing and are never allocated. */
-function visibleSlices(): { readonly t: number; readonly profile: number }[] {
-  const slices = []
+export interface BandFogSlice {
+  /** World z of the slice. */
+  readonly z: number
+  /** Haze strength the slice draws at. */
+  readonly strength: number
+}
+
+/** The slices across the gap that actually draw: a 1-|t| profile peaking at the gap center and
+ *  reaching 0 at both band edges — the same envelope the layers rise into — so the two end slices
+ *  contribute nothing and are never allocated. */
+export function bandFogSlices({
+  zMin,
+  zMax,
+  intensity,
+}: Pick<BandFogProps, 'zMin' | 'zMax' | 'intensity'>): BandFogSlice[] {
+  const span = Math.max(0.001, zMax - zMin)
+  const raw: { t: number; profile: number }[] = []
   for (let i = 0; i < SLICE_COUNT; i++) {
     const t = i / (SLICE_COUNT - 1)
     const profile = 1 - Math.abs(t * 2 - 1)
-    if (profile > 0) slices.push({ t, profile })
+    if (profile > 0) raw.push({ t, profile })
   }
-  return slices
+  const total = raw.reduce((sum, slice) => sum + slice.profile, 0)
+  return raw.map(({ t, profile }) => ({
+    z: zMin + t * span,
+    strength: (profile / total) * BAND_FOG_TOTAL * intensity,
+  }))
+}
+
+/**
+ * The haze's density along z on the field's axis, each slice read as a sheet one slice spacing
+ * thick. Integrates to the slices' summed strength, so the haze a camera crosses is measurable
+ * without a GPU.
+ */
+export function bandFogDensity(
+  z: number,
+  props: Pick<BandFogProps, 'zMin' | 'zMax' | 'intensity'>,
+): number {
+  const thickness = Math.max(0.001, props.zMax - props.zMin) / (SLICE_COUNT - 1)
+  let density = 0
+  for (const slice of bandFogSlices(props)) {
+    if (Math.abs(z - slice.z) < thickness / 2) density += slice.strength / thickness
+  }
+  return density
 }
 
 // Package-internal construction seam: tests inspect the complete draw/pick/resource contract
@@ -57,12 +93,11 @@ export function createBandFogMesh({
   radius,
   intensity,
 }: BandFogProps): THREE.InstancedMesh {
-  const span = Math.max(0.001, zMax - zMin)
-  const slices = visibleSlices()
+  const slices = bandFogSlices({ zMin, zMax, intensity })
 
   const geometry = new THREE.CircleGeometry(radius, 48)
   const strengths = new Float32Array(slices.length)
-  for (const [index, slice] of slices.entries()) strengths[index] = slice.profile * intensity
+  for (const [index, slice] of slices.entries()) strengths[index] = slice.strength
   geometry.setAttribute(BAND_FOG_STRENGTH, new THREE.InstancedBufferAttribute(strengths, 1))
 
   const material = new THREE.MeshBasicNodeMaterial()
@@ -86,7 +121,7 @@ export function createBandFogMesh({
   const mesh = new THREE.InstancedMesh(geometry, material, slices.length)
   const dummy = new THREE.Object3D()
   for (const [index, slice] of slices.entries()) {
-    dummy.position.set(0, 0, zMin + slice.t * span)
+    dummy.position.set(0, 0, slice.z)
     dummy.updateMatrix()
     mesh.setMatrixAt(index, dummy.matrix)
   }

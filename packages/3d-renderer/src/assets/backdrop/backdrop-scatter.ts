@@ -129,6 +129,29 @@ function volumeRadius(random: () => number, radius: number, inner = INNER_FRACTI
   return radius * Math.cbrt(innerCubed + random() * (1 - innerCubed))
 }
 
+/**
+ * The depth shells the plain `volume` scatter fills, as fractions of the shell radius, with the share
+ * of the field each holds. The far bank holds most of the field, the near bank the fewest, and the
+ * gaps between them stay empty, so the radial histogram has three separate modes rather than one
+ * ramp. The inner edge of the near bank is `INNER_FRACTION`, which keeps the origin clear.
+ */
+export const BACKDROP_DEPTH_SHELLS = [
+  { inner: INNER_FRACTION, outer: 0.4, share: 0.2 },
+  { inner: 0.52, outer: 0.66, share: 0.3 },
+  { inner: 0.8, outer: 1, share: 0.5 },
+] as const
+
+type BackdropDepthShell = (typeof BACKDROP_DEPTH_SHELLS)[number]
+
+function pickDepthShell(draw: number): BackdropDepthShell {
+  let cumulative = 0
+  for (const shell of BACKDROP_DEPTH_SHELLS) {
+    cumulative += shell.share
+    if (draw < cumulative) return shell
+  }
+  return BACKDROP_DEPTH_SHELLS[2]
+}
+
 /** Three draws summed and centred — a cheap bell curve. Clusters need one: a flat offset leaves a
  *  cube of motes with visibly straight edges instead of a blob that thins out. */
 function bell(random: () => number): number {
@@ -148,8 +171,15 @@ const SCATTER_BUILDERS: Record<BackdropScatterKey, ScatterBuilder> = {
   // Even through the whole shell — the plain sky. Independent draws per mote rather than a
   // Fibonacci lattice: an index-driven spread leaves a spiral you can trace across the sky, and it
   // is exactly the clumping and the voids that make a field read as a sky rather than a pattern.
+  //
+  // The radius is volume-uniform INSIDE one of three depth shells rather than across the whole ball:
+  // a single uniform volume reads as one flat grain at every distance, while near, middle and far
+  // banks with empty gaps between them give an orbiting camera parallax to read depth from.
   volume: (random, _count, radius) => (_index, out) => {
-    randomDirection(random, out).multiplyScalar(volumeRadius(random, radius))
+    const shell = pickDepthShell(random())
+    randomDirection(random, out).multiplyScalar(
+      volumeRadius(random, radius * shell.outer, shell.inner / shell.outer),
+    )
   },
 
   // Everything at arm's length on one thin shell. No depth at all, so the field reads as a printed

@@ -46,6 +46,54 @@ export interface ColorFieldProps {
   readonly resolution: number
 }
 
+/** Share of `baseIntensity` a kernel spends at its peak; the gas envelope only ever lowers it. */
+export const NEBULA_KERNEL_AMPLITUDE = 0.74
+/** Where the disc's edge feather runs, over the spherical chord `facing` (1 at the centre). */
+const NEBULA_FEATHER_FROM = 0.32
+const NEBULA_FEATHER_TO = 0.7
+
+function smoothstep(edge0: number, edge1: number, x: number): number {
+  const t = Math.min(1, Math.max(0, (x - edge0) / (edge1 - edge0)))
+  return t * t * (3 - 2 * t)
+}
+
+export interface NebulaKernelShape {
+  readonly falloffExponent: number
+  readonly baseIntensity: number
+}
+
+/**
+ * The kernel's radial opacity at `x` (distance from its centre over its bleed radius), with the gas
+ * envelope at its ceiling of one: the exact value at the centre and an upper bound everywhere else.
+ * The same expression the material below builds, so the field's peak and spread are measurable
+ * without a GPU.
+ */
+export function nebulaKernelAlpha(
+  x: number,
+  { falloffExponent, baseIntensity }: NebulaKernelShape,
+) {
+  const facing = Math.sqrt(Math.min(1, Math.max(0, 1 - x * x)))
+  return (
+    facing ** falloffExponent *
+    smoothstep(NEBULA_FEATHER_FROM, NEBULA_FEATHER_TO, facing) *
+    baseIntensity *
+    NEBULA_KERNEL_AMPLITUDE
+  )
+}
+
+/** The fraction of its bleed radius at which a kernel falls to half its peak. */
+export function nebulaHalfIntensityFraction(shape: NebulaKernelShape): number {
+  const half = nebulaKernelAlpha(0, shape) / 2
+  let low = 0
+  let high = 1
+  for (let step = 0; step < 48; step++) {
+    const mid = (low + high) / 2
+    if (nebulaKernelAlpha(mid, shape) > half) low = mid
+    else high = mid
+  }
+  return (low + high) / 2
+}
+
 // Shared R3F layer: the domain-agnostic color field. Colors in, pixels out — no emotion, no
 // palette, no domain import (the scalars are parameters). Each contributor is a soft view-facing
 // glow kernel at a coordinate-buffer position, scaled by its bleed radius; the kernels composite
@@ -113,13 +161,13 @@ export function ColorField({
     const outerWeight = radiusSquared.smoothstep(0.006, 0.28)
     const gas = float(1).sub(outerWeight.mul(envelope.oneMinus()))
     // Fade before the inscribed edge of the lower-resolution disc becomes visible.
-    const feather = facing.smoothstep(0.32, 0.7)
+    const feather = facing.smoothstep(NEBULA_FEATHER_FROM, NEBULA_FEATHER_TO)
     mat.colorNode = tint
     mat.opacityNode = facing
       .pow(float(falloffExponent))
       .mul(gas)
       .mul(feather)
-      .mul(baseIntensity * 0.74)
+      .mul(baseIntensity * NEBULA_KERNEL_AMPLITUDE)
     return mat
   }, [falloffExponent, baseIntensity])
 

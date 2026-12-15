@@ -1,0 +1,79 @@
+import { describe, expect, it } from 'vitest'
+
+import { VALUES } from '@cosimosi/config'
+
+import { UNIVERSE_SKINS } from '../assets/skins/presets.ts'
+import {
+  NEBULA_KERNEL_AMPLITUDE,
+  nebulaHalfIntensityFraction,
+  nebulaKernelAlpha,
+} from './ColorField.tsx'
+
+// VIS-53 / VIS-35: the nebula kernel's light, measured on the same radial expression the material
+// builds. The gas envelope only lowers a kernel, so these are exact at the centre and upper bounds
+// everywhere else.
+
+const SHAPE = {
+  falloffExponent: VALUES.nebula.falloffExponent,
+  baseIntensity: VALUES.nebula.baseIntensity,
+}
+const BLOOM_THRESHOLD = UNIVERSE_SKINS.emotion.bloom.threshold
+
+function bleedRadius(strength: number): number {
+  return Math.max(VALUES.nebula.minBleedRadius, VALUES.nebula.bleedRadiusCoefficient * strength)
+}
+
+describe('nebula kernel light', () => {
+  it('peaks under the bloom threshold whatever the strength, at a full-channel tint', () => {
+    // Strength widens a kernel and never raises it, so the strongest memory peaks where every other
+    // does: 0.42 × 0.74 = 0.311 against a threshold of 0.4.
+    const peak = nebulaKernelAlpha(0, SHAPE)
+    expect(peak).toBeCloseTo(SHAPE.baseIntensity * NEBULA_KERNEL_AMPLITUDE, 12)
+    expect(peak).toBeCloseTo(0.3108, 4)
+    expect(peak).toBeLessThan(BLOOM_THRESHOLD)
+    for (let x = 0; x <= 1; x += 0.01) expect(nebulaKernelAlpha(x, SHAPE)).toBeLessThanOrEqual(peak)
+  })
+
+  it('grows its half-intensity radius with strength by a pinned coefficient', () => {
+    const fraction = nebulaHalfIntensityFraction(SHAPE)
+    // Half the peak at 0.515 of the bleed radius, so above the floor radius a unit of
+    // EffectiveStrength widens the half-intensity radius by 0.515 × 6 = 3.09 world units.
+    expect(fraction).toBeCloseTo(0.5151, 3)
+    const coefficient = fraction * VALUES.nebula.bleedRadiusCoefficient
+    expect(coefficient).toBeCloseTo(3.091, 2)
+    const floorStrength = VALUES.nebula.minBleedRadius / VALUES.nebula.bleedRadiusCoefficient
+    let previous = 0
+    for (const strength of [0.5, 1, 1.5, 2, 3, 4]) {
+      const half = fraction * bleedRadius(strength)
+      expect(half).toBeGreaterThan(previous)
+      expect(half).toBeCloseTo(coefficient * strength, 9)
+      expect(strength).toBeGreaterThan(floorStrength)
+      previous = half
+    }
+  })
+
+  it('sums two adjacent kernels of different hues into a mixed colour, never white', () => {
+    // Two saturated, opposite hues at full channel, the strongest case the palette can supply.
+    const warm = [1, 0.42, 0.12] as const
+    const cool = [0.14, 0.46, 1] as const
+    const radius = bleedRadius(2)
+    // Centres one bleed radius apart: the kernels overlap across their whole shoulder.
+    const centres = [0, radius]
+    let brightest = 0
+    for (let step = 0; step <= 300; step++) {
+      const at = -radius + (step / 300) * 3 * radius
+      const a = nebulaKernelAlpha(Math.abs(at - (centres[0] ?? 0)) / radius, SHAPE)
+      const b = nebulaKernelAlpha(Math.abs(at - (centres[1] ?? 0)) / radius, SHAPE)
+      const sum = warm.map((channel, index) => channel * a + (cool[index] ?? 0) * b)
+      brightest = Math.max(brightest, ...sum)
+    }
+    expect(brightest).toBeLessThan(1)
+    expect(brightest).toBeCloseTo(0.3108, 3)
+
+    const mid = nebulaKernelAlpha(0.5, SHAPE)
+    const midpoint = warm.map((channel, index) => channel * mid + (cool[index] ?? 0) * mid)
+    // At the midpoint both hues are present and the sum is still coloured, not grey or white.
+    expect(Math.max(...midpoint)).toBeLessThan(1)
+    expect(Math.min(...midpoint) / Math.max(...midpoint)).toBeLessThan(0.9)
+  })
+})
