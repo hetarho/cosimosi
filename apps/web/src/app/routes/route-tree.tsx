@@ -1,5 +1,4 @@
 import {
-  Outlet,
   createRootRouteWithContext,
   createRoute,
   lazyRouteComponent,
@@ -8,7 +7,7 @@ import {
 
 import { type SessionStatus } from '@cosimosi/auth'
 
-import { DustChromeHost } from '../../widgets/dust-chrome-host/index.ts'
+import { RootLayout } from './root-layout.tsx'
 
 import { parseDiarySearch, type DiarySearchParams } from './diary-search.ts'
 import { parseMeSearch, type MeSearchParams } from './me-search.ts'
@@ -63,17 +62,6 @@ const DesignScreen = lazyRouteComponent(
 export interface RouterContext {
   diagnosticsEnabled: boolean
   getSessionStatus: () => SessionStatus
-}
-
-// Every route draws its chrome as dust (UI-66). Where no canvas covers the viewport, the one shared
-// host beside the outlet does; it steps aside on its own for the routes that bring such a canvas.
-function RootLayout() {
-  return (
-    <>
-      <Outlet />
-      <DustChromeHost />
-    </>
-  )
 }
 
 const rootRoute = createRootRouteWithContext<RouterContext>()({
