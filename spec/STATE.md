@@ -106,7 +106,6 @@
 | T363 | Public-route chrome wears the dust material | UI VIS | T360 | todo |
 | T364 | Finish the dust chrome's first impression in real flows | UI VIS | T360 | todo |
 | T367 | Account, archive, admin and design chrome wear the dust material, with the coverage guard | UI | T361 | todo |
-| T369 | Fix phase 1 gate failure | ARCH | - | todo |
 
 ## work
 | id | workers | total | done | remaining | running | review | blocked | updated | history |
@@ -118,7 +117,6 @@
 | gfxlib | 2 | 11 | 9 | 2 | 0 | 0 | 0 | 2026-12-13T14:29:52.838Z | [history](work/gfxlib.json) |
 
 ## next
-- gusta-implement-task T369
 - gusta-implement-task T364
 - gusta-implement-task T362 T363
 - inspect work board for remaining tasks
