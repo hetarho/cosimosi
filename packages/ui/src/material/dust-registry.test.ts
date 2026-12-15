@@ -1,6 +1,29 @@
-import { describe, expect, it } from 'vitest'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 
-import { DUST_CONTENT_PROPERTY, DUST_PHASE_ATTRIBUTE, createDustRegistry } from './dust-registry.ts'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+
+import {
+  DUST_ANNOUNCE_GRACE_MS,
+  DUST_CONTENT_PROPERTY,
+  DUST_HANDOFF_WINDOW_MS,
+  DUST_PHASE_ATTRIBUTE,
+  DUST_VERDICT_GRACE_MS,
+  createDustRegistry,
+} from './dust-registry.ts'
+
+afterEach(() => {
+  vi.useRealTimers()
+  document.body.replaceChildren()
+})
+
+/** jsdom lays nothing out, so a box has to be given to an element. */
+function boxed(tag = 'div'): HTMLElement {
+  const element = document.createElement(tag)
+  element.getBoundingClientRect = () => ({ left: 10, top: 20, width: 100, height: 40 }) as DOMRect
+  document.body.append(element)
+  return element
+}
 
 describe('dust registry', () => {
   it('lists a surface while it is added, flags its leave, and drops it on remove', () => {
@@ -23,38 +46,214 @@ describe('dust registry', () => {
     element.remove()
   })
 
-  it('wears the canvas form from the first frame while a host exists, and the css form once every host declines', () => {
+  it('paints the css form when nobody is there to draw it, and from then on has arrived', () => {
     const registry = createDustRegistry()
-    const element = document.createElement('div')
-    const handle = registry.add(element, 'toast')
-    let changes = 0
-    const stop = registry.subscribe(() => changes++)
-    // No host: the CSS form.
+    const handle = registry.add(boxed(), 'toast')
     expect(registry.hosted()).toBe(false)
+    expect(registry.provisional()).toBe('css')
     expect(registry.material(handle.id)).toBe('css')
+    expect(registry.surfaces()[0]?.arrived).toBe(true)
+  })
 
-    // A host attaches: the canvas's, before it has said a word about this surface.
+  it('never takes a surface that is already on screen away from its css form until a host draws it, and then hands it over as arrived', () => {
+    const registry = createDustRegistry()
+    const handle = registry.add(boxed(), 'panel')
+    const [record] = registry.surfaces()
+
+    // A host attaching says nothing about this surface yet: it stays whole, in CSS. (Going to
+    // the canvas form here is what blanked every surface on a page with a parked canvas.)
     const host = registry.attachHost()
-    expect(registry.material(handle.id)).toBe('canvas')
+    expect(registry.material(handle.id)).toBe('css')
     expect(registry.drawn(handle.id)).toBe(false)
 
+    // Drawn: the canvas form, and the record tells the host to seat it rather than gather it.
     host.claim(handle.id, true)
-    expect(registry.drawn(handle.id)).toBe(true)
-    host.claim(handle.id, true)
-    expect(changes).toBe(2)
-
-    // Declined (outside the canvas): back to CSS, but only once every host has declined.
-    const second = registry.attachHost()
-    host.claim(handle.id, false)
     expect(registry.material(handle.id)).toBe('canvas')
-    second.claim(handle.id, false)
-    expect(registry.material(handle.id)).toBe('css')
+    expect(registry.drawn(handle.id)).toBe(true)
+    expect(record?.arrived).toBe(true)
 
+    // Declined, or the host gone: whole again in CSS at once, with nothing to wait for.
+    host.claim(handle.id, false)
+    expect(registry.material(handle.id)).toBe('css')
+    host.claim(handle.id, true)
     host.release()
-    second.release()
     expect(registry.hosted()).toBe(false)
     expect(registry.material(handle.id)).toBe('css')
+    expect(record?.arrived).toBe(true)
+  })
+
+  it('holds a new surface in the canvas form, unseen, while a running host has yet to answer', () => {
+    vi.useFakeTimers()
+    const registry = createDustRegistry()
+    const host = registry.attachHost()
+    expect(registry.provisional()).toBe('canvas')
+    let changes = 0
+    const stop = registry.subscribe(() => changes++)
+
+    const taken = registry.add(boxed(), 'toast')
+    expect(registry.material(taken.id)).toBe('canvas')
+    expect(registry.surfaces()[0]?.arrived).toBe(false)
+    host.claim(taken.id, true)
+    expect(registry.material(taken.id)).toBe('canvas')
+    // The same word twice changes nothing.
+    const before = changes
+    host.claim(taken.id, true)
+    expect(changes).toBe(before)
+    // Gathering is not arriving; settled is.
+    const [record] = registry.surfaces()
+    record!.report({ phase: 'gathering', gather: 0.5, content: 0 })
+    expect(record!.arrived).toBe(false)
+    record!.report({ phase: 'settled', gather: 1, content: 1 })
+    expect(record!.arrived).toBe(true)
+
+    // Declined (outside the canvas): CSS, once every host has declined.
+    const second = registry.attachHost()
+    const declined = registry.add(boxed(), 'toast')
+    host.claim(declined.id, false)
+    expect(registry.material(declined.id)).toBe('canvas')
+    second.claim(declined.id, false)
+    expect(registry.material(declined.id)).toBe('css')
+
+    // Unanswered: a host that is stalled does not keep a surface unseen past the grace.
+    const stalled = registry.add(boxed(), 'toast')
+    vi.advanceTimersByTime(DUST_VERDICT_GRACE_MS - 20)
+    expect(registry.material(stalled.id)).toBe('canvas')
+    vi.advanceTimersByTime(40)
+    expect(registry.material(stalled.id)).toBe('css')
+    // …and when the host does get to it, it is an arrived surface, not one to gather.
+    const stalledRecord = registry.surfaces().find((s) => s.id === stalled.id)
+    host.claim(stalled.id, true)
+    expect(registry.material(stalled.id)).toBe('canvas')
+    expect(stalledRecord?.arrived).toBe(true)
     stop()
+    host.release()
+    second.release()
+  })
+
+  it('waits for an announced host, and gives up on one that never starts', () => {
+    vi.useFakeTimers()
+    const registry = createDustRegistry()
+    const early = registry.add(boxed(), 'panel')
+    const withdraw = registry.announceHost()
+    expect(registry.provisional()).toBe('canvas')
+    // What was on screen before the announcement is not taken back.
+    expect(registry.material(early.id)).toBe('css')
+
+    const waiting = registry.add(boxed(), 'panel')
+    expect(registry.material(waiting.id)).toBe('canvas')
+    // The renderer comes up: the announcement is spent, and the surface waits on the host's word.
+    vi.advanceTimersByTime(DUST_ANNOUNCE_GRACE_MS - 100)
+    expect(registry.material(waiting.id)).toBe('canvas')
+    const host = registry.attachHost()
+    vi.advanceTimersByTime(200)
+    expect(registry.material(waiting.id)).toBe('canvas')
+    host.claim(waiting.id, true)
+    expect(registry.surfaces().find((s) => s.id === waiting.id)?.arrived).toBe(false)
+    host.release()
+    withdraw()
+
+    // Announced, never started: the surface stops waiting when the grace runs out.
+    registry.announceHost()
+    const stranded = registry.add(boxed(), 'panel')
+    expect(registry.material(stranded.id)).toBe('canvas')
+    vi.advanceTimersByTime(DUST_ANNOUNCE_GRACE_MS + 10)
+    expect(registry.material(stranded.id)).toBe('css')
+    expect(registry.provisional()).toBe('css')
+
+    // Announced and withdrawn (the canvas unmounted before it started): the same, at once.
+    const stopAnnouncing = registry.announceHost()
+    const orphan = registry.add(boxed(), 'panel')
+    expect(registry.material(orphan.id)).toBe('canvas')
+    stopAnnouncing()
+    expect(registry.material(orphan.id)).toBe('css')
+  })
+
+  it('keeps a surface that is out of sight as the canvas\u2019s, so it gathers when it comes back instead of flashing whole', () => {
+    const registry = createDustRegistry()
+    const element = boxed('button')
+    const handle = registry.add(element, 'button-outlined')
+    const host = registry.attachHost()
+    const [record] = registry.surfaces()
+    host.claim(handle.id, true)
+    record!.report({ phase: 'settled', gather: 1, content: 1 })
+
+    // Hidden: no box, so no verdict stands, and it is no longer something the viewer has seen.
+    element.style.visibility = 'hidden'
+    element.checkVisibility = () => false
+    expect(record!.measure()).toBeNull()
+    expect(registry.drawn(handle.id)).toBe(false)
+    expect(registry.material(handle.id)).toBe('canvas')
+    expect(record!.arrived).toBe(false)
+    // Its content is reset, so the frame it comes back on shows nothing ahead of its dust.
+    expect(element.style.getPropertyValue(DUST_CONTENT_PROPERTY)).toBe('0')
+    expect(element.getAttribute(DUST_PHASE_ATTRIBUTE)).toBe('scattered')
+
+    // Back: still the canvas form, still not arrived — the host gathers it.
+    element.checkVisibility = () => true
+    expect(record!.measure()).not.toBeNull()
+    expect(registry.material(handle.id)).toBe('canvas')
+    expect(record!.arrived).toBe(false)
+
+    // With no host left there is nothing to wait for: it is whole in CSS.
+    element.checkVisibility = () => false
+    record!.measure()
+    host.release()
+    expect(registry.material(handle.id)).toBe('css')
+  })
+
+  it('leaves an inert surface in its css form: it is on screen and readable, just not actionable', () => {
+    const registry = createDustRegistry()
+    const host = registry.attachHost()
+    const element = boxed()
+    const handle = registry.add(element, 'panel')
+    expect(registry.material(handle.id)).toBe('canvas')
+    element.setAttribute('inert', '')
+    expect(registry.surfaces()[0]?.measure()).toBeNull()
+    expect(registry.material(handle.id)).toBe('css')
+    expect(registry.surfaces()[0]?.arrived).toBe(true)
+    host.release()
+  })
+
+  it('remembers the surface a press landed on as the origin of what comes up within a moment of it', () => {
+    vi.useFakeTimers()
+    const registry = createDustRegistry()
+    const host = registry.attachHost()
+    const panel = boxed()
+    const label = document.createElement('span')
+    panel.append(label)
+    const pressed = registry.add(panel, 'panel')
+    expect(registry.surfaces()[0]?.originId).toBeNull()
+
+    // The press lands on something inside the surface; the surface is the origin.
+    label.dispatchEvent(new Event('pointerdown', { bubbles: true }))
+    const brought = registry.add(boxed('button'), 'button-outlined')
+    expect(registry.surfaces().find((s) => s.id === brought.id)?.originId).toBe(pressed.id)
+
+    // A keyboard press arrives as a click alone.
+    vi.advanceTimersByTime(DUST_HANDOFF_WINDOW_MS + 50)
+    const unrelated = registry.add(boxed('button'), 'button-outlined')
+    expect(registry.surfaces().find((s) => s.id === unrelated.id)?.originId).toBeNull()
+    label.dispatchEvent(new Event('click', { bubbles: true }))
+    const byKeyboard = registry.add(boxed('button'), 'button-outlined')
+    expect(registry.surfaces().find((s) => s.id === byKeyboard.id)?.originId).toBe(pressed.id)
+
+    // A surface that was out of sight and comes back on the press arrives from it as well.
+    const hidden = boxed('button')
+    hidden.checkVisibility = () => false
+    const returning = registry.add(hidden, 'button-outlined')
+    const record = registry.surfaces().find((s) => s.id === returning.id)!
+    record.measure()
+    vi.advanceTimersByTime(DUST_HANDOFF_WINDOW_MS + 50)
+    label.dispatchEvent(new Event('click', { bubbles: true }))
+    hidden.checkVisibility = () => true
+    record.measure()
+    expect(record.originId).toBe(pressed.id)
+
+    // A press on nothing registered is no origin, and a surface is never its own.
+    document.body.dispatchEvent(new Event('click', { bubbles: true }))
+    const after = registry.add(boxed('button'), 'button-outlined')
+    expect(registry.surfaces().find((s) => s.id === after.id)?.originId).toBeNull()
+    host.release()
   })
 
   it('measures a detached or hidden element as nothing, and resolves the surface it sits inside', () => {
@@ -69,7 +268,6 @@ describe('dust registry', () => {
     document.body.append(parent)
     const inner = registry.add(child, 'button-contained', { primary: true })
     const outer = registry.add(parent, 'panel', { scrim: true })
-    // jsdom lays nothing out, so a box has to be given to it.
     child.getBoundingClientRect = () => ({ left: 10, top: 20, width: 100, height: 40 }) as DOMRect
     const measured = registry.surfaces().find((s) => s.id === inner.id)!
     expect(measured.measure()?.rect).toMatchObject({ x: 10, y: 20, width: 100, height: 40 })
@@ -103,5 +301,45 @@ describe('dust registry', () => {
     expect(dust).toHaveLength(3)
     for (const tint of dust) expect(tint).toMatch(/^#[0-9a-f]{6}$/)
     expect(dust[0]).not.toBe(glint)
+  })
+})
+
+/**
+ * The half of the form that lives in CSS. Each rule below closed a way for a surface to show
+ * complete before its dust, or twice; they are single declarations that a tidy-up would take for
+ * noise, so they are pinned here by what they say.
+ */
+describe('dust material CSS', () => {
+  const css = readFileSync(join(process.cwd(), 'src', 'base.css'), 'utf8')
+  /** The declarations of the first rule whose selector list is exactly `selector`. */
+  const rule = (selector: string): string => {
+    const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/,\s*/g, ',\\s*')
+    const found = new RegExp(`(?:^|[}/])\\s*${escaped}\\s*\\{([^}]*)\\}`, 'm').exec(css)
+    return found?.[1] ?? ''
+  }
+
+  it('holds a disabled control to its dust, over the utility that halves it', () => {
+    expect(rule("[data-dust='canvas']:disabled")).toMatch(
+      /opacity:\s*calc\(0\.5 \* var\(--dust-content, 0\)\)\s*!important/,
+    )
+  })
+
+  it('puts a waiting surface out of sight at once, not through the control’s own transition', () => {
+    expect(rule("[data-dust='canvas']:not([data-dust-phase])")).toMatch(
+      /transition:\s*none\s*!important/,
+    )
+  })
+
+  it('plays no entrance on a surface a host has already had', () => {
+    expect(rule('[data-dust-phase].dialog-enter, [data-dust-phase].sheet-enter')).toMatch(
+      /animation:\s*none/,
+    )
+  })
+
+  it('shuts the pointer out of a scattering surface only while the canvas draws it', () => {
+    expect(rule("[data-dust='canvas'][data-dust-phase='scattering']")).toMatch(
+      /pointer-events:\s*none/,
+    )
+    expect(rule("[data-dust-phase='scattering']")).toBe('')
   })
 })

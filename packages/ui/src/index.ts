@@ -44,7 +44,11 @@ export {
   type DustSurfaceRecord,
   type DustSurfaceRect,
 } from './material/dust-registry.ts'
-export type { DustSurface, DustSurfaceOptions } from './material/use-dust-surface.ts'
+export {
+  useDustHostAnnouncement,
+  type DustSurface,
+  type DustSurfaceOptions,
+} from './material/use-dust-surface.ts'
 export { useFocusTrap, type FocusTrapOptions } from './a11y/use-focus-trap.ts'
 export { usePresence, type Presence, type PresencePhase } from './a11y/use-presence.ts'
 

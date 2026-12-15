@@ -1,6 +1,8 @@
 import {
   useCallback,
   useEffect,
+  useLayoutEffect,
+  useReducer,
   useRef,
   useState,
   useSyncExternalStore,
@@ -37,9 +39,10 @@ export interface DustSurface<T extends Element> {
   /** Whether a canvas host is drawing the surface this moment. */
   readonly drawn: boolean
   /**
-   * The attribute value the material's CSS keys on: `canvas` from the first frame whenever a
-   * canvas host exists (so the surface never paints the complete CSS form and then scatters),
-   * `css` when there is no host or every host has declined the surface.
+   * The attribute value the material's CSS keys on. `canvas` while a host draws the surface, and
+   * from the first frame of a new surface while a host runs or is announced — so what the viewer
+   * first sees of it is its gather, never the complete CSS form and then a scatter. `css`
+   * otherwise: no host, a host that declined it, or a wait that ran out (dust-registry.ts).
    */
   readonly material: 'canvas' | 'css'
 }
@@ -131,14 +134,14 @@ export function useDustSurface<T extends Element>(
     [sync],
   )
 
+  const readMaterial = useCallback((): 'canvas' | 'css' => {
+    if (!wanted.current.enabled) return 'css'
+    const current = handle.current
+    return current ? dustRegistry.material(current.id) : dustRegistry.provisional()
+  }, [])
   const material = useSyncExternalStore<'canvas' | 'css'>(
     dustRegistry.subscribe,
-    () => {
-      if (!wanted.current.enabled) return 'css'
-      const current = handle.current
-      if (current) return dustRegistry.material(current.id)
-      return dustRegistry.hosted() ? 'canvas' : 'css'
-    },
+    readMaterial,
     () => 'css',
   )
   const drawn = useSyncExternalStore(
@@ -147,5 +150,34 @@ export function useDustSurface<T extends Element>(
     () => false,
   )
 
+  // The store subscription above starts in a passive effect, which may run after the first
+  // paint. A host announced or attached by a later sibling in this same commit (the canvas's own
+  // layout effect) would then reach the screen one frame late — one frame of the complete CSS
+  // form, which is the flash this material exists to not have. So the form is re-read before
+  // paint, and the registry is listened to from the layout phase until the store takes over.
+  // Keyed on the form that was rendered, so it wakes the component only when that is out of date.
+  const [, wake] = useReducer((tick: number) => tick + 1, 0)
+  useLayoutEffect(() => {
+    const check = () => {
+      if (readMaterial() !== material) wake()
+    }
+    check()
+    return dustRegistry.subscribe(check)
+  }, [readMaterial, material])
+
   return { register, drawn, material }
+}
+
+/**
+ * Announce a canvas host from the DOM side of the app boundary: call it in the component that
+ * mounts the viewport canvas whose `DustChromeLayer` reads the registry. The renderer starts
+ * asynchronously, and without the announcement every surface on the page would paint its CSS form
+ * first and be taken over a moment later. It runs in the layout phase so it lands before the
+ * first paint, and lasts until a host attaches or the grace runs out (dust-registry.ts).
+ *
+ * Only a canvas that covers the viewport announces: a canvas that is one specimen on a page draws
+ * what sits inside it, and everything else on the page must not wait for it.
+ */
+export function useDustHostAnnouncement(enabled = true): void {
+  useLayoutEffect(() => (enabled ? dustRegistry.announceHost() : undefined), [enabled])
 }

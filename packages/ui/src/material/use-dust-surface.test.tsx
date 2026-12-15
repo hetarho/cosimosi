@@ -3,7 +3,7 @@ import { act, render } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
 import { dustRegistry } from './dust-registry.ts'
-import { useDustSurface } from './use-dust-surface.ts'
+import { useDustHostAnnouncement, useDustSurface } from './use-dust-surface.ts'
 
 function Surface({ leaving = false }: { leaving?: boolean }) {
   const { register, material } = useDustSurface<HTMLDivElement>('panel', { leaving })
@@ -55,6 +55,61 @@ describe('useDustSurface', () => {
     }
     const view = render(<Surface />)
     expect(view.getByTestId('surface').getAttribute('data-dust')).toBe('css')
+    view.unmount()
+    await flush()
+  })
+
+  it('starts in the canvas form when a canvas mounting in the same commit announces itself, even one rendered after it', async () => {
+    // The announcement is a layout effect of a LATER sibling, so the surface has already rendered
+    // as CSS once; it must be corrected before paint, not a frame after.
+    function Canvas() {
+      useDustHostAnnouncement()
+      return null
+    }
+    const view = render(
+      <>
+        <Surface />
+        <Canvas />
+      </>,
+    )
+    expect(view.getByTestId('surface').getAttribute('data-dust')).toBe('canvas')
+    await flush()
+    expect(view.getByTestId('surface').getAttribute('data-dust')).toBe('canvas')
+
+    // The canvas goes before its renderer ever started: nothing is left waiting on it.
+    view.rerender(
+      <>
+        <Surface />
+      </>,
+    )
+    await flush()
+    expect(view.getByTestId('surface').getAttribute('data-dust')).toBe('css')
+    view.unmount()
+    await flush()
+  })
+
+  it('stays whole in CSS when a host attaches after it has painted, and changes form only once that host draws it', async () => {
+    const view = render(<Surface />)
+    await flush()
+    const element = view.getByTestId('surface')
+    expect(element.getAttribute('data-dust')).toBe('css')
+
+    let host: ReturnType<typeof dustRegistry.attachHost> | null = null
+    await act(async () => {
+      host = dustRegistry.attachHost()
+    })
+    expect(element.getAttribute('data-dust')).toBe('css')
+
+    const record = dustRegistry.surfaces().at(-1)!
+    expect(record.arrived).toBe(true)
+    await act(async () => {
+      host!.claim(record.id, true)
+    })
+    expect(element.getAttribute('data-dust')).toBe('canvas')
+    await act(async () => {
+      host!.release()
+    })
+    expect(element.getAttribute('data-dust')).toBe('css')
     view.unmount()
     await flush()
   })

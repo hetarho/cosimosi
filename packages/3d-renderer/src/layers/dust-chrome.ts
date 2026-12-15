@@ -57,6 +57,11 @@ export interface DustChromeSurface {
   readonly parentId: number | null
   /** `true` from the moment the surface starts to go. Reopening clears it. */
   readonly leaving: boolean
+  /** The viewer has already seen the surface whole — in its CSS form, or settled under another
+   *  host — so a host that takes it up seats its dust in place instead of gathering it. */
+  readonly arrived: boolean
+  /** The surface whose press brought this one up, if one did: its dust comes from there. */
+  readonly originId: number | null
   /** The surface's current box and state, or `null` while it has none (not yet laid out,
    *  detached, hidden, inert). */
   measure(): DustChromeMeasure | null
@@ -74,7 +79,8 @@ export interface DustChromePalette {
   readonly glint: string
 }
 
-/** A canvas host's grip on the registry: which surfaces it is drawing right now. */
+/** A canvas host's grip on the registry: which surfaces it is drawing right now. A host is
+ *  attached only while its canvas is drawing frames, so the registry never waits on a parked one. */
 export interface DustChromeHost {
   claim(id: number, drawn: boolean): void
   release(): void
@@ -313,6 +319,23 @@ const CONTENT_FROM = 0.68
 const DIM_CONTENT = 0.5
 /** How long a point that joins a surface already seated takes to arrive on its own. */
 const LATE_JOIN_MS = 420
+/** How long the dust of a surface taken up already whole takes to fade in at its seats. */
+const ADOPT_FADE_MS = 260
+/**
+ * A hand-off runs on its own clock, so the surface it feeds becomes present exactly when it would
+ * have anyway: never shorter than that surface's gather, and longer the further the dust has to
+ * come, so a hop across a dialog and a crossing of the screen read as the same unhurried motion.
+ */
+const HAND_BASE_MS = 420
+const HAND_MS_PER_PX = 0.85
+const HAND_MAX_MS = 1100
+/** A hand-off going back (its surface closed before the dust arrived) is quicker, like a scatter. */
+const HAND_RETURN = 0.55
+/** How long after a surface starts to go its dust is still up for whatever arrives without a
+ *  press of its own to come from — a few frames, so one commit's swap pairs and nothing else does. */
+const HAND_SWAP_WINDOW_MS = 120
+/** Dust that is emitted, rather than carried over, fades in over this share of its flight. */
+const HAND_FADE_IN = 0.22
 /** A press sends a ripple out along the rim for this long. */
 const RIPPLE_MS = 420
 /** A toast lands with a small burst on settling. */
@@ -349,6 +372,10 @@ export interface DustFrameSurface {
   readonly pressed: boolean
   readonly focused: boolean
   readonly disabled: boolean
+  /** Already seen whole: seat the dust in place. Read on the surface's first frame only. */
+  readonly arrived?: boolean
+  /** The surface whose press brought this one up. Read on the surface's first frame only. */
+  readonly originId?: number | null
 }
 
 export interface DustFrameView {
@@ -401,7 +428,21 @@ interface SurfaceState {
   leaveMs: number
   /** Whether a modal (or the surface's own ancestor modal) stands over it. */
   behindModal: boolean
+  /** The frame the surface started to go on, while it is going. */
+  leavingSince: number | null
+  /** The hand-off's own progress, 0..1, for the points that came from another surface. */
+  hand: number
+  handMs: number
+  /** Whether any of its points are still on a hand-off flight. */
+  handing: boolean
 }
+
+/** How a point reaches its seat. */
+const FROM_HALO = 0
+/** From where another surface's dust was: carried over from it, or emitted at its rim. */
+const FROM_SURFACE = 1
+/** Fading in at the seat, for a surface taken up already whole. */
+const IN_PLACE = 2
 
 /**
  * The simulation. It owns a fixed pool of point slots; a surface takes slots when it opens and
@@ -440,6 +481,13 @@ export class DustChromeSim {
 
   private readonly owner: Int32Array
   private readonly assignedAt: Float64Array
+  /** Per slot: how it reaches its seat (`FROM_HALO` · `FROM_SURFACE` · `IN_PLACE`). */
+  private readonly arrival: Uint8Array
+  /** Per slot on a hand-off: where its flight starts, and what the point looked like there. */
+  private readonly fromX: Float32Array
+  private readonly fromY: Float32Array
+  private readonly fromRadius: Float32Array
+  private readonly fromAlpha: Float32Array
   private readonly free: number[]
   private readonly held = new Map<number, number[]>()
   private readonly states = new Map<number, SurfaceState>()
@@ -465,6 +513,11 @@ export class DustChromeSim {
     this.tintIndex = new Uint8Array(capacity)
     this.owner = new Int32Array(capacity).fill(-1)
     this.assignedAt = new Float64Array(capacity)
+    this.arrival = new Uint8Array(capacity)
+    this.fromX = new Float32Array(capacity)
+    this.fromY = new Float32Array(capacity)
+    this.fromRadius = new Float32Array(capacity)
+    this.fromAlpha = new Float32Array(capacity)
     this.free = []
     const random = mulberry32(seed)
     const gaussian = () => {
@@ -551,7 +604,7 @@ export class DustChromeSim {
     const dt = this.lastNow === null ? 0 : Math.min(50, Math.max(0, now - this.lastNow))
     this.lastNow = now
     this.advance(surfaces, now, dt, reducedMotion)
-    this.reconcile(surfaces, now)
+    this.reconcile(surfaces, now, reducedMotion)
     this.composePoints(surfaces, now, reducedMotion, pointer)
     this.composeBodies(surfaces, reducedMotion, view)
   }
@@ -560,9 +613,12 @@ export class DustChromeSim {
     let state = this.states.get(surface.id)
     if (!state) {
       const perimeter = rimPerimeter(surface.rect)
+      // What the viewer has already seen whole starts seated: there is no gather to play, and a
+      // scatter-and-regather of something that was complete is the one thing never to show.
+      const seated = surface.arrived === true && !surface.leaving
       state = {
-        gather: 0,
-        phase: 'scattered',
+        gather: seated ? 1 : 0,
+        phase: seated ? 'settled' : 'scattered',
         dim: 0,
         cover: 0,
         hover: 0,
@@ -574,6 +630,10 @@ export class DustChromeSim {
         enterMs: dustEnterMs(perimeter),
         leaveMs: dustLeaveMs(perimeter),
         behindModal: false,
+        leavingSince: null,
+        hand: 0,
+        handMs: 0,
+        handing: false,
       }
       this.states.set(surface.id, state)
     }
@@ -626,6 +686,9 @@ export class DustChromeSim {
           : 'gathering'
       if (before < 1 && state.gather >= 1) state.settledAt = now
       if (surface.leaving) state.settledAt = null
+      if (!surface.leaving) state.leavingSince = null
+      else if (state.leavingSince === null) state.leavingSince = now
+      if (state.handing) this.advanceHand(surface, state, now, dt)
 
       // A press is an edge: the ripple starts on the frame the pointer goes down.
       if (surface.pressed && !state.wasPressed) state.pressedAt = now
@@ -654,7 +717,22 @@ export class DustChromeSim {
     }
   }
 
-  private reconcile(surfaces: readonly DustFrameSurface[], now: number) {
+  /** Move the hand-off along, and end it once every point has landed and the gather is over —
+   *  from there the points are ordinary ones, so a later close scatters them like any others. */
+  private advanceHand(surface: DustFrameSurface, state: SurfaceState, now: number, dt: number) {
+    const span = Math.max(1, state.handMs)
+    state.hand = clamp01(state.hand + (surface.leaving ? -dt / (span * HAND_RETURN) : dt / span))
+    if (surface.leaving || state.hand < 1 || state.gather < 1) return
+    state.handing = false
+    for (const slot of this.held.get(surface.id) ?? []) {
+      if (this.arrival[slot] !== FROM_SURFACE) continue
+      this.arrival[slot] = FROM_HALO
+      // Long seated, as far as the late-join ramp is concerned.
+      this.assignedAt[slot] = now - LATE_JOIN_MS
+    }
+  }
+
+  private reconcile(surfaces: readonly DustFrameSurface[], now: number, reducedMotion: boolean) {
     const present = new Set<number>()
     for (const surface of surfaces) present.add(surface.id)
     for (const [id, slots] of this.held) {
@@ -686,9 +764,17 @@ export class DustChromeSim {
     }
     const allotted = allotDust(requests, Math.max(0, this.capacity - reserved))
 
+    // A surface drawn for the first time takes its dust from wherever it is to come from.
+    const arrivals: Arrival[] = []
+    open.forEach((surface, index) => {
+      if (this.held.has(surface.id)) return
+      this.held.set(surface.id, [])
+      arrivals.push({ surface, state: this.stateOf(surface), desired: allotted[index] ?? 0 })
+    })
+    if (arrivals.length > 0) this.arrive(arrivals, surfaces, now, reducedMotion)
+
     open.forEach((surface, index) => {
       const slots = this.held.get(surface.id) ?? []
-      if (!this.held.has(surface.id)) this.held.set(surface.id, slots)
       const desired = allotted[index] ?? 0
       const current = slots.length
       // Hysteresis: a rim that is being dragged or resized must not churn its points over a
@@ -705,6 +791,136 @@ export class DustChromeSim {
     this.slotsInUse = inUse
   }
 
+  /**
+   * Where a new surface's dust comes from. Three cases, and the last is the rule:
+   *
+   * - It has already been seen whole (`arrived`): its points fade in at their seats.
+   * - A press brought it up (`originId`) and this host draws the pressed surface: ALL of its
+   *   dust comes from there. If the pressed surface is going, its own points are carried over —
+   *   shared among everything that press brought up, in proportion to what each needs — and
+   *   whatever is still missing is emitted at its rim; if it stays, it keeps its points and the
+   *   new surface's are emitted at its rim.
+   * - No press, but something started to go on this very frame (one commit swapped one surface
+   *   for another): the new surface takes the going one's points, nearest first.
+   * - Otherwise nothing here runs, and the points fly in from the halo as they always have.
+   *
+   * Under reduced motion nothing travels, so only the first case applies.
+   */
+  private arrive(
+    arrivals: readonly Arrival[],
+    surfaces: readonly DustFrameSurface[],
+    now: number,
+    reducedMotion: boolean,
+  ) {
+    const byId = new Map<number, DustFrameSurface>()
+    for (const surface of surfaces) byId.set(surface.id, surface)
+
+    const pressed = new Map<number, Arrival[]>()
+    const unpaired: Arrival[] = []
+    for (const arrival of arrivals) {
+      const { surface, state, desired } = arrival
+      if (state.gather >= 1) {
+        // Taken up already whole.
+        this.take(this.held.get(surface.id)!, desired, surface.id, now, IN_PLACE)
+        continue
+      }
+      if (reducedMotion) continue
+      const originId = surface.originId ?? null
+      if (originId !== null && originId !== surface.id && byId.has(originId)) {
+        const group = pressed.get(originId)
+        if (group) group.push(arrival)
+        else pressed.set(originId, [arrival])
+      } else {
+        unpaired.push(arrival)
+      }
+    }
+
+    for (const [originId, group] of pressed) {
+      const origin = byId.get(originId)!
+      const supply = origin.leaving ? (this.held.get(originId) ?? []) : []
+      const available = supply.length
+      const wanted = group.reduce((sum, arrival) => sum + arrival.desired, 0)
+      for (const { surface, state, desired } of group) {
+        const slots = this.held.get(surface.id)!
+        const share = wanted > 0 ? Math.floor((available * desired) / wanted) : 0
+        this.carry(supply, slots, Math.min(desired, share), surface.id, now)
+        this.emit(slots, desired - slots.length, surface.id, origin.rect, now)
+        this.startHand(state, origin.rect, surface.rect)
+      }
+    }
+
+    if (unpaired.length === 0) return
+    const going: DustFrameSurface[] = []
+    for (const surface of surfaces) {
+      const since = this.states.get(surface.id)?.leavingSince
+      if (!surface.leaving || since === null || since === undefined) continue
+      if (now - since > HAND_SWAP_WINDOW_MS) continue
+      if ((this.held.get(surface.id)?.length ?? 0) > 0) going.push(surface)
+    }
+    if (going.length === 0) return
+    for (const { surface, state, desired } of unpaired) {
+      const slots = this.held.get(surface.id)!
+      const nearest = [...going].sort(
+        (a, b) => centreDistance(a.rect, surface.rect) - centreDistance(b.rect, surface.rect),
+      )
+      let from: DustChromeRect | null = null
+      for (const donor of nearest) {
+        if (slots.length >= desired) break
+        const supply = this.held.get(donor.id)!
+        if (supply.length === 0) continue
+        this.carry(supply, slots, desired - slots.length, surface.id, now)
+        from ??= donor.rect
+      }
+      if (from) this.startHand(state, from, surface.rect)
+    }
+  }
+
+  private startHand(state: SurfaceState, from: DustChromeRect, to: DustChromeRect) {
+    state.hand = 0
+    state.handing = true
+    state.handMs = Math.max(
+      state.enterMs,
+      Math.min(HAND_MAX_MS, HAND_BASE_MS + HAND_MS_PER_PX * centreDistance(from, to)),
+    )
+  }
+
+  /** Move points from a surface that is going to one that is arriving. A point keeps its size,
+   *  its colour and where it is; only its owner and its destination change. */
+  private carry(from: number[], into: number[], count: number, id: number, at: number) {
+    for (let n = 0; n < count; n++) {
+      const slot = from.pop()
+      if (slot === undefined) return
+      const base = slot * DUST_POINT_STRIDE
+      this.owner[slot] = id
+      this.assignedAt[slot] = at
+      this.arrival[slot] = FROM_SURFACE
+      this.fromX[slot] = this.points[base]!
+      this.fromY[slot] = this.points[base + 1]!
+      this.fromRadius[slot] = this.points[base + 2]!
+      this.fromAlpha[slot] = this.points[base + 3]!
+      into.push(slot)
+    }
+  }
+
+  /** Fresh points that start on another surface's rim, unseen, and fly from there. */
+  private emit(into: number[], count: number, id: number, rim: DustChromeRect, at: number) {
+    const sample: RimSample = { x: 0, y: 0, nx: 0, ny: 0 }
+    for (let n = 0; n < count; n++) {
+      const slot = this.free.pop()
+      if (slot === undefined) return
+      rimPoint(rim, this.seatT[slot]!, sample)
+      const offset = this.seatOffset[slot]!
+      this.owner[slot] = id
+      this.assignedAt[slot] = at
+      this.arrival[slot] = FROM_SURFACE
+      this.fromX[slot] = sample.x + sample.nx * offset
+      this.fromY[slot] = sample.y + sample.ny * offset
+      this.fromRadius[slot] = this.radius[slot]!
+      this.fromAlpha[slot] = 0
+      into.push(slot)
+    }
+  }
+
   private isModalOrInside(
     surface: DustFrameSurface,
     surfaces: readonly DustFrameSurface[],
@@ -718,12 +934,13 @@ export class DustChromeSim {
     return false
   }
 
-  private take(into: number[], count: number, id: number, at: number) {
+  private take(into: number[], count: number, id: number, at: number, arrival = FROM_HALO) {
     for (let n = 0; n < count; n++) {
       const slot = this.free.pop()
       if (slot === undefined) return
       this.owner[slot] = id
       this.assignedAt[slot] = at
+      this.arrival[slot] = arrival
       into.push(slot)
     }
   }
@@ -790,18 +1007,30 @@ export class DustChromeSim {
         let x: number
         let y: number
 
+        const arrival = this.arrival[slot]!
+        // Taken up already whole: the point is at its seat from the first frame and only fades in.
+        if (arrival === IN_PLACE) {
+          alpha *= smooth(clamp01((now - this.assignedAt[slot]!) / ADOPT_FADE_MS))
+        }
+
         if (reducedMotion) {
           // A plain fade, seated.
           x = seatX
           y = seatY
           alpha *= smooth(g)
         } else {
-          // This point's own progress: the surface's gather, staggered per point, and capped by
-          // its own arrival if it joined a surface that was already seated.
-          const late = clamp01((now - this.assignedAt[slot]!) / LATE_JOIN_MS)
-          const raw = Math.min(late, clamp01((g - this.stagger[slot]! * STAGGER) / (1 - STAGGER)))
-          const eased = easeOutSettle(raw)
-          const arrive = smooth(raw)
+          // This point's own progress, staggered per point. An ordinary point rides the
+          // surface's gather, capped by its own arrival if it joined a surface that was already
+          // seated; a point handed over from another surface rides the hand-off's clock.
+          const staggered = this.stagger[slot]! * STAGGER
+          let raw: number
+          if (arrival === FROM_SURFACE) {
+            raw = clamp01((state.hand - staggered) / (1 - STAGGER))
+          } else {
+            const late =
+              arrival === IN_PLACE ? 1 : clamp01((now - this.assignedAt[slot]!) / LATE_JOIN_MS)
+            raw = Math.min(late, clamp01((g - staggered) / (1 - STAGGER)))
+          }
 
           // Settled extras fade in over the last stretch, so nothing kicks in abruptly.
           const settled = smooth(clamp01((raw - 0.82) / 0.18))
@@ -844,18 +1073,48 @@ export class DustChromeSim {
             }
           }
 
-          // The flight: from a loose halo out past the rim, on a curved path, into the seat.
-          const turn = Math.atan2(ny, nx) + this.farTurn[slot]!
-          const fx = Math.cos(turn)
-          const fy = Math.sin(turn)
-          const far = this.farDist[slot]! * (1 - eased)
-          const bend = Math.sin(Math.PI * raw) * this.curl[slot]!
-          x = seatX + fx * far - fy * bend
-          y = seatY + fy * far + fx * bend
-          // Scattered points are large and soft; they tighten into focus as they arrive.
-          radius *= 1 + 2.5 * (1 - arrive)
-          soft += 2.6 * (1 - arrive)
-          alpha *= 0.08 + 0.92 * arrive
+          if (arrival === FROM_SURFACE) {
+            // The hand-off flight: from where the point was on the other surface, across to its
+            // seat on this one. It leaves and lands gently, and bends on the way — more over a
+            // long crossing than a short hop — so a stream fans out instead of running as a line.
+            const fromX = this.fromX[slot]!
+            const fromY = this.fromY[slot]!
+            const dx = seatX - fromX
+            const dy = seatY - fromY
+            const span = Math.hypot(dx, dy)
+            const travel = easeInOut(raw)
+            const swell = Math.sin(Math.PI * raw)
+            const bend =
+              span > 0.001 ? (swell * this.curl[slot]! * Math.min(1, span / 240)) / span : 0
+            x = fromX + dx * travel - dy * bend
+            y = fromY + dy * travel + dx * bend
+            // In transit a point is a little larger, softer and brighter, so the crossing reads;
+            // at both ends it is exactly the seated point it was and will be. One that was
+            // emitted rather than carried over fades in as it sets off.
+            const fromRadius = this.fromRadius[slot]!
+            const fromAlpha = this.fromAlpha[slot]!
+            radius = (fromRadius + (radius - fromRadius) * travel) * (1 + 0.7 * swell)
+            soft += 1.1 * swell
+            alpha = fromAlpha + (alpha - fromAlpha) * smooth(clamp01(raw / HAND_FADE_IN))
+            alpha *= 1 + 0.25 * swell
+            // Its surface closed before it landed: it turns back, and goes out with the rest.
+            if (surface.leaving) alpha *= smooth(clamp01(g / 0.35))
+          } else {
+            const eased = easeOutSettle(raw)
+            const arrive = smooth(raw)
+            // The flight: from a loose halo out past the rim, on a curved path, into the seat.
+            const turn = Math.atan2(ny, nx) + this.farTurn[slot]!
+            const fx = Math.cos(turn)
+            const fy = Math.sin(turn)
+            const far = this.farDist[slot]! * (1 - eased)
+            const bend = Math.sin(Math.PI * raw) * this.curl[slot]!
+            x = seatX + fx * far - fy * bend
+            y = seatY + fy * far + fx * bend
+            // Scattered points are large and soft; they tighten into focus as they arrive.
+            radius *= 1 + 2.5 * (1 - arrive)
+            soft += 2.6 * (1 - arrive)
+            alpha *= 0.08 + 0.92 * arrive
+          }
 
           // The pointer: dust near the cursor parts around it and brightens.
           if (pointer && settled > 0) {
@@ -942,6 +1201,187 @@ export class DustChromeSim {
     }
     this.bodyCount = count
   }
+}
+
+// ── Who is drawn ──────────────────────────────────────────────────────────────────────────────
+
+/** How long a surface the DOM has dropped may go on scattering before it is let go regardless. */
+const GHOST_LIMIT_MS = 1600
+
+/** The canvas's box in viewport pixels, read live on the frame. */
+export interface DustCanvasBox {
+  readonly left: number
+  readonly top: number
+  readonly width: number
+  readonly height: number
+}
+
+/** A surface the DOM has dropped or hidden, kept just long enough to scatter from where it was. */
+interface Ghost {
+  readonly surface: DustFrameSurface
+  readonly since: number
+}
+
+/**
+ * The layer's per-frame decision, kept apart from the draw so it runs in a unit test: which of the
+ * registry's surfaces this canvas draws, what it tells the registry about each, and which of the
+ * ones it drew before are owed a scatter.
+ *
+ * - A surface with no box (hidden, not laid out) is neither claimed nor declined. If it was being
+ *   drawn, it becomes a ghost and scatters from the box it had; when it comes back before that is
+ *   over, the same simulation state carries on from where it is.
+ * - A surface outside the canvas is declined, and its points go at once: it is still on screen,
+ *   in its CSS form from that frame, and a scatter would play around something standing there
+ *   complete. A canvas that covers the viewport declines only what does not show in it at all —
+ *   a sheet dragged half off the edge is still its to draw. A canvas that is one specimen on a
+ *   page draws only what sits wholly inside it, and never a surface that dims the whole page.
+ * - A surface that is gone from the registry becomes a ghost too. A ghost keeps its scrim, so the
+ *   dim under a dialog fades with its dust instead of cutting out when the DOM lets go of it.
+ * - A surface inside one that is going goes with it, from the same frame. The DOM holds a closing
+ *   dialog's controls open until it unmounts, and their dust would otherwise sit on, whole, in a
+ *   panel that is already dissolving, and scatter a beat late.
+ */
+export class DustChromeRoster {
+  /** The last frame each surface was drawn at, so one that goes can scatter from where it was. */
+  private readonly last = new Map<number, DustFrameSurface>()
+  private readonly ghosts = new Map<number, Ghost>()
+  private readonly list: DustFrameSurface[] = []
+  /** The surfaces drawn live on the last `frame` — the ones that are told their readout. */
+  readonly drawn = new Set<number>()
+
+  /**
+   * Build this frame's list. `claim` is the host's word to the registry; `gatherOf` reads the
+   * simulation, so a ghost is let go once its scatter is over.
+   */
+  frame(
+    surfaces: readonly DustChromeSurface[],
+    canvas: DustCanvasBox,
+    coversViewport: boolean,
+    now: number,
+    claim: (id: number, drawn: boolean) => void,
+    gatherOf: (id: number) => number | null,
+  ): readonly DustFrameSurface[] {
+    const { list, drawn, last, ghosts } = this
+    list.length = 0
+    drawn.clear()
+    const { width, height } = canvas
+
+    for (const surface of surfaces) {
+      const measured = surface.measure()
+      const was = last.get(surface.id)
+      // A surface on its way out holds the box it had, if the DOM has already lost it.
+      const rect = measured
+        ? ({
+            x: measured.rect.x - canvas.left,
+            y: measured.rect.y - canvas.top,
+            width: measured.rect.width,
+            height: measured.rect.height,
+            radii: measured.rect.radii,
+          } satisfies DustChromeRect)
+        : surface.leaving
+          ? was?.rect
+          : undefined
+      if (!rect) continue
+      const right = rect.x + rect.width
+      const bottom = rect.y + rect.height
+      const inside = coversViewport
+        ? right > 0 && bottom > 0 && rect.x < width && rect.y < height
+        : !surface.scrim &&
+          rect.x >= -1 &&
+          rect.y >= -1 &&
+          right <= width + 1 &&
+          bottom <= height + 1
+      claim(surface.id, inside)
+      if (!inside) {
+        last.delete(surface.id)
+        ghosts.delete(surface.id)
+        continue
+      }
+      ghosts.delete(surface.id)
+      const item: DustFrameSurface = {
+        id: surface.id,
+        kind: surface.kind,
+        scrim: surface.scrim && coversViewport,
+        primary: surface.primary,
+        parentId: surface.parentId,
+        leaving: surface.leaving,
+        rect,
+        hovered: measured?.hovered ?? false,
+        pressed: measured?.pressed ?? false,
+        focused: measured?.focused ?? false,
+        disabled: measured?.disabled ?? false,
+        arrived: surface.arrived,
+        originId: surface.originId,
+      }
+      last.set(surface.id, item)
+      list.push(item)
+      drawn.add(surface.id)
+    }
+
+    for (const [id, was] of last) {
+      if (drawn.has(id) || ghosts.has(id)) continue
+      ghosts.set(id, {
+        surface: { ...was, leaving: true, hovered: false, pressed: false },
+        since: now,
+      })
+    }
+    for (const [id, ghost] of ghosts) {
+      const gather = gatherOf(id)
+      if ((gather !== null && gather <= 0) || now - ghost.since > GHOST_LIMIT_MS) {
+        ghosts.delete(id)
+        last.delete(id)
+        continue
+      }
+      list.push(ghost.surface)
+    }
+
+    // What sits inside a surface that is going, goes with it.
+    const going = new Set<number>()
+    for (const item of list) if (item.leaving) going.add(item.id)
+    if (going.size > 0) {
+      const parents = new Map<number, number | null>()
+      for (const item of list) parents.set(item.id, item.parentId)
+      for (let index = 0; index < list.length; index++) {
+        const item = list[index]!
+        if (item.leaving) continue
+        let cursor = item.parentId
+        for (let depth = 0; cursor !== null && depth < 16; depth++) {
+          if (going.has(cursor)) {
+            list[index] = { ...item, leaving: true }
+            break
+          }
+          cursor = parents.get(cursor) ?? null
+        }
+      }
+    }
+    return list
+  }
+
+  /**
+   * Frames are starting again after a pause (a parked canvas). What went from the registry
+   * meanwhile went unseen, so it is forgotten rather than scattered late; what is still there is
+   * picked up where it was.
+   */
+  resume(surfaces: readonly DustChromeSurface[]) {
+    const present = new Set<number>()
+    for (const surface of surfaces) present.add(surface.id)
+    for (const id of this.last.keys()) if (!present.has(id)) this.last.delete(id)
+    this.ghosts.clear()
+  }
+}
+
+/** A surface on the first frame it is drawn, with the points it has been allotted. */
+interface Arrival {
+  readonly surface: DustFrameSurface
+  readonly state: SurfaceState
+  readonly desired: number
+}
+
+function centreDistance(a: DustChromeRect, b: DustChromeRect): number {
+  return Math.hypot(
+    a.x + a.width / 2 - (b.x + b.width / 2),
+    a.y + a.height / 2 - (b.y + b.height / 2),
+  )
 }
 
 /** How much of `a`'s area `b` covers, 0..1. */

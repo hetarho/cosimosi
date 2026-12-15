@@ -28,9 +28,15 @@ const STAGE_SKY_EMOTIONS = 2
  * design system's registry to the renderer the way the product does, so a review can see the
  * points gather, seat and drift without leaving the page. The host is one specimen, not the
  * viewport, so it draws only what sits fully inside it and never dims the page for a dialog.
+ *
+ * It is also where the hand-off between surfaces can be watched in both of its forms. Release
+ * swaps the card for one button and back: the control that was pressed goes, and its dust is
+ * carried to what the press brought up. Lend brings up a second control while the pressed one
+ * stays: it keeps its dust, and the new control's is sent out from its rim.
  */
 export function DustStage() {
   const [shown, setShown] = useState(true)
+  const [lent, setLent] = useState(false)
   return (
     <Specimen label={T.dustStageLabel} note={T.dustStageNote}>
       <div className="relative h-96 overflow-hidden rounded-2xl border border-border">
@@ -41,26 +47,56 @@ export function DustStage() {
         </div>
         <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-6 p-8">
           {shown ? (
-            <Card
-              variant="glass"
-              className="pointer-events-auto flex w-full max-w-sm flex-col gap-3"
-            >
-              <div className="flex items-center justify-between gap-3">
-                <span className="text-base font-semibold">{T.dustStageTitle}</span>
-                <Badge variant="primary">{T.dustStageBadge}</Badge>
-              </div>
-              <p className="text-sm text-text-muted">{T.dustStageBody}</p>
-              <div className="flex justify-end gap-2">
-                <Tooltip content={T.tooltipContent}>
-                  <Button variant="outlined" color="neutral" size="sm">
-                    {T.dustStageSecondary}
+            <>
+              <Card
+                variant="glass"
+                className="pointer-events-auto flex w-full max-w-sm flex-col gap-3"
+              >
+                <div className="flex items-center justify-between gap-3">
+                  <span className="text-base font-semibold">{T.dustStageTitle}</span>
+                  <Badge variant="primary">{T.dustStageBadge}</Badge>
+                </div>
+                <p className="text-sm text-text-muted">{T.dustStageBody}</p>
+                <div className="flex justify-end gap-2">
+                  <Tooltip content={T.tooltipContent}>
+                    <Button variant="outlined" color="neutral" size="sm">
+                      {T.dustStageSecondary}
+                    </Button>
+                  </Tooltip>
+                  <Button
+                    variant="outlined"
+                    color="primary"
+                    size="sm"
+                    onClick={() => setLent(true)}
+                  >
+                    {T.dustStageLend}
                   </Button>
-                </Tooltip>
-                <Button size="sm" onClick={() => setShown(false)}>
-                  {T.dustStagePrimary}
-                </Button>
+                  <Button
+                    size="sm"
+                    onClick={() => {
+                      setLent(false)
+                      setShown(false)
+                    }}
+                  >
+                    {T.dustStagePrimary}
+                  </Button>
+                </div>
+              </Card>
+              {/* The row is always there, so the card does not shift when its control comes up. */}
+              <div className="flex h-8 items-center">
+                {lent ? (
+                  <Button
+                    variant="outlined"
+                    color="neutral"
+                    size="sm"
+                    className="pointer-events-auto"
+                    onClick={() => setLent(false)}
+                  >
+                    {T.dustStageReturn}
+                  </Button>
+                ) : null}
               </div>
-            </Card>
+            </>
           ) : (
             <Button
               variant="outlined"

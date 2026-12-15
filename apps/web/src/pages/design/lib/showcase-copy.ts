@@ -153,7 +153,7 @@ export const T = {
   toastBody: 'Saved.',
   dustStageLabel: 'On the live sky',
   dustStageNote:
-    'The renderer draws this one: the points fly in from the sky, seat on the rim and drift. Release the card to watch them scatter; reopen it to watch them gather.',
+    'The renderer draws this one: the points fly in from the sky, seat on the rim and drift. Press Release and the dust of the button you pressed crosses to the control that takes its place while the card scatters; gather it back and that control’s dust fans out into the card. Press Lend and the button keeps its own dust and sends out the next control’s.',
   dustStageTitle: 'A surface made of dust',
   dustStageBadge: 'live',
   dustStageBody:
@@ -161,6 +161,8 @@ export const T = {
   dustStageSecondary: 'Ring',
   dustStagePrimary: 'Release',
   dustStageReopen: 'Gather it back',
+  dustStageLend: 'Lend',
+  dustStageReturn: 'Give it back',
   dialogTrigger: 'Open dialog',
   dialogTitle: 'Release this star?',
   dialogBody:

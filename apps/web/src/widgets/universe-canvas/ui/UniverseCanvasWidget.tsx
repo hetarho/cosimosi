@@ -10,7 +10,7 @@ import {
   useSkin,
 } from '@cosimosi/3d-renderer'
 import { useObservabilityFacade } from '@cosimosi/observability/react'
-import { dustRegistry, useReducedMotion } from '@cosimosi/ui'
+import { dustRegistry, useDustHostAnnouncement, useReducedMotion } from '@cosimosi/ui'
 import { UNIVERSE_ARRIVAL_CAMERA_POSITION } from '@cosimosi/universe/scene'
 import {
   UNIVERSE_BACKDROP,
@@ -33,6 +33,10 @@ function UniverseCanvasHost({
 }) {
   const { skin } = useSkin()
   const reducedMotion = useReducedMotion()
+  // The renderer below starts asynchronously, and this canvas will draw the page's chrome: say so
+  // before the first paint, so the chrome waits for its gather instead of painting whole in CSS
+  // and being taken over a moment later.
+  useDustHostAnnouncement()
   const observability = useObservabilityFacade()
   // Memoized because the bridge is keyed on this identity: a fresh spawner per render would rebuild
   // the sim on every render.

@@ -172,7 +172,9 @@
  * dust-like edge — a dotted rim in the primary and a fainter dotted halo a few pixels out, which is
  * as much of a band as CSS can draw. When a canvas host has the surface, it wears
  * `data-dust="canvas"` and gives all of it up — the renderer draws body and points — keeping only a
- * transparent border so `forced-colors` still has an edge to draw (UI-7).
+ * transparent border so `forced-colors` still has an edge to draw (UI-7). A surface nobody has seen
+ * yet wears it as well while a host runs or is announced, unseen until its gather starts; which of
+ * the two forms a surface wears, and when, is the registry's decision (material/dust-registry.ts).
  *
  * In the canvas form the DOM content FOLLOWS THE DUST: the host writes `--dust-content` (0..1) on
  * the element every frame from the same phase that moves the points, and the element's opacity
@@ -180,7 +182,9 @@
  * surface never shows complete before its gather has started. The host also writes
  * `data-dust-phase` (scattered · gathering · settled · scattering). The slide and fade the DOM
  * would otherwise play on a sheet or dialog stand down here: the gather IS the entrance, so the
- * surface is laid out at its final rect and the dust comes to it.
+ * surface is laid out at its final rect and the dust comes to it. The one surface that skips the
+ * gather is one the viewer has already seen whole in the CSS form: a host that takes it over
+ * afterwards finds it seated and only changes what draws it.
  *
  * Every value derives from the theme vars, so the material reskins with `[data-theme]`. These live
  * in `@layer components`, so any Tailwind utility a consumer adds (`rounded-*`, `border-*`) sits
@@ -217,12 +221,24 @@
     box-shadow: none;
     opacity: var(--dust-content, 0);
   }
-  /* A disabled control is half-present on top of being mid-gather, not instead of it. */
+  /* A disabled control is half-present on top of being mid-gather, not instead of it. Important,
+     because the control's own `disabled:opacity-50` is a utility and would otherwise win, holding
+     a disabled control at half strength before a single point of its dust has arrived. */
   [data-dust='canvas']:disabled {
-    opacity: calc(0.5 * var(--dust-content, 0));
+    opacity: calc(0.5 * var(--dust-content, 0)) !important;
   }
-  /* A surface on its way out no longer answers the pointer. */
-  [data-dust-phase='scattering'] {
+  /* Not yet heard from a host: the surface is waiting, unseen, for its gather. It has to be in
+     that state at once. A control's own transition would fade it out from whatever it was first
+     laid out as, and that fade is a glimpse of the complete surface before its dust — the flash
+     this form exists to not have. Important for the same reason as above: the transition is a
+     utility on the control. */
+  [data-dust='canvas']:not([data-dust-phase]) {
+    transition: none !important;
+  }
+  /* A surface on its way out no longer answers the pointer. Only in the canvas form: the phase is
+     the last thing a host said, and a surface that has since fallen back to CSS must not be held
+     shut by a word nobody is going to correct. */
+  [data-dust='canvas'][data-dust-phase='scattering'] {
     pointer-events: none;
   }
   /* The dim under a surface that interrupts is the canvas's too — the chrome behind loosens and
@@ -993,6 +1009,13 @@
   [data-dust='canvas'].dialog-leave,
   [data-dust='canvas'].sheet-enter,
   [data-dust='canvas'].sheet-leave {
+    animation: none;
+  }
+  /* A surface a host has had carries its phase from then on. If it falls back to the CSS form
+     while it is open (the canvas parked, the device was lost), it has already arrived: the
+     entrance must not play a second time on something the viewer was just looking at. */
+  [data-dust-phase].dialog-enter,
+  [data-dust-phase].sheet-enter {
     animation: none;
   }
 }

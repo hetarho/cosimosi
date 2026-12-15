@@ -13,17 +13,31 @@ import { tokens } from '../tokens.ts'
  * and whether it is on the way out — and a canvas host, wired in at the web app boundary, reads the
  * list every frame and measures the elements itself.
  *
- * Which form a surface wears follows from whether a host EXISTS, not from whether one has claimed
- * it yet: while any canvas host is attached, a new surface is the canvas's from its first frame
- * (`data-dust="canvas"`), so it never paints the complete CSS form and then scatters. A host that
- * measures the surface and finds it outside its canvas declines it, and only then does the surface
- * fall back to the CSS form — which is also what every surface wears when no host exists at all
- * (the design showcase, a lost GPU device).
+ * Which form a surface wears is decided here, by one rule: WHAT THE VIEWER HAS SEEN WHOLE IS NEVER
+ * TAKEN APART TO BE PUT TOGETHER AGAIN. A surface is in one of three standings:
  *
- * Each frame the host hands every surface a READOUT — where it is in the one choreography, and how
- * present its content should be — and the registry writes that onto the element as a custom
- * property and a phase attribute, so the DOM content arrives as the dust settles and goes before
- * it scatters (base.css reads them).
+ * - `arrived` — it has been on screen complete, in its CSS form or settled under a host. It wears
+ *   the CSS form whenever no host is drawing it, and a host that takes it up afterwards seats its
+ *   dust in place (the record says so) instead of gathering it.
+ * - waiting — it is new, and a host is running or has been announced. It wears the canvas form
+ *   from its first frame, unseen, so the first thing the viewer sees of it is its gather. The wait
+ *   is bounded: a running host answers on its next frame, an announced one has a grace to start,
+ *   and past that the surface stops waiting, paints the CSS form and has arrived.
+ * - out of sight — it has no box (hidden, not laid out). There is nothing to paint either way, so
+ *   it stays the canvas's while a host runs, and gathers when it comes back.
+ *
+ * A host exists only while its canvas is actually drawing frames, so a parked or still-starting
+ * canvas holds nothing back. The app boundary ANNOUNCES a viewport canvas before its renderer is
+ * up (`announceHost`), which is the one case where a surface waits on a host that is not there yet.
+ *
+ * Each frame the host hands every surface it draws a READOUT — where it is in the one
+ * choreography, and how present its content should be — and the registry writes that onto the
+ * element as a custom property and a phase attribute, so the DOM content arrives as the dust
+ * settles and goes before it scatters (base.css reads them).
+ *
+ * The registry also remembers the last surface that was pressed. A surface that comes up within a
+ * moment of that press carries it as its ORIGIN, and a host that draws both moves the dust from
+ * the one to the other instead of scattering and gathering them apart.
  *
  * The shape of `surfaces()`, `palette()` and `attachHost()` is the renderer's port
  * (`DustChromeSource` in `@cosimosi/3d-renderer`), mirrored rather than imported.
@@ -64,6 +78,11 @@ export interface DustSurfaceRecord {
   readonly primary: boolean
   readonly parentId: number | null
   readonly leaving: boolean
+  /** The viewer has already seen this surface whole (its CSS form, or settled under a host). A
+   *  host that takes it up now seats its dust in place; it does not gather it again. */
+  readonly arrived: boolean
+  /** The surface whose press brought this one up, if one did: where its dust comes from. */
+  readonly originId: number | null
   measure(): DustSurfaceMeasure | null
   report(readout: DustReadout): void
 }
@@ -95,10 +114,20 @@ export interface DustRegistration {
 export interface DustRegistry {
   surfaces(): readonly DustSurfaceRecord[]
   palette(): DustPalette
+  /** A canvas has started drawing frames. It attaches for as long as it does, and no longer. */
   attachHost(): DustHost
+  /**
+   * A canvas that will draw the chrome is mounting and its renderer is not up yet. Surfaces that
+   * appear meanwhile wait for it, unseen, instead of painting the CSS form it would then have to
+   * take over. The announcement is spent when a host attaches, lapses on its own after
+   * `DUST_ANNOUNCE_GRACE_MS`, and is withdrawn by the returned function.
+   */
+  announceHost(): () => void
   add(element: Element, kind: DustSurfaceKind, options?: DustRegistration): DustSurfaceHandle
   /** Whether any canvas host is attached right now. */
   hosted(): boolean
+  /** Which form a surface registered this instant would start in. */
+  provisional(): 'canvas' | 'css'
   /** Which form a surface wears this moment. */
   material(id: number): 'canvas' | 'css'
   /** Whether some host is drawing this surface right now. */
@@ -106,6 +135,10 @@ export interface DustRegistry {
   /** Fires when the set of surfaces, hosts or claims changes. */
   subscribe(listener: () => void): () => void
 }
+
+/** What the last measure found: a box on screen, no box at all, or a box inside an inert subtree
+ *  (on screen and readable, but not a surface anyone can act on — it keeps the CSS form). */
+type Standing = 'present' | 'hidden' | 'inert'
 
 interface Entry {
   readonly record: Mutable
@@ -115,6 +148,10 @@ interface Entry {
   parentResolved: boolean
   lastPhase: DustPhase | null
   lastContent: number
+  standing: Standing
+  form: 'canvas' | 'css'
+  /** Until when the surface may wait, unseen, for a host's word on it. */
+  waitUntil: number
 }
 
 interface Mutable {
@@ -124,6 +161,8 @@ interface Mutable {
   readonly primary: boolean
   parentId: number | null
   leaving: boolean
+  arrived: boolean
+  originId: number | null
   measure(): DustSurfaceMeasure | null
   report(readout: DustReadout): void
 }
@@ -131,6 +170,14 @@ interface Mutable {
 /** The custom property the content's presence rides on, and the phase attribute (base.css). */
 export const DUST_CONTENT_PROPERTY = '--dust-content'
 export const DUST_PHASE_ATTRIBUTE = 'data-dust-phase'
+
+/** How long a new surface waits, unseen, for a running host's word. A host answers on its next
+ *  frame; one that has not answered by now is stalled, and the surface paints the CSS form. */
+export const DUST_VERDICT_GRACE_MS = 400
+/** How long an announced host has to start drawing before the surfaces waiting on it give up. */
+export const DUST_ANNOUNCE_GRACE_MS = 2000
+/** How long after a press a surface that comes up still counts as brought up by it. */
+export const DUST_HANDOFF_WINDOW_MS = 500
 
 /** A `border-*-radius` computed value in px. Percentages and ellipses are read as their first length. */
 function radiusPx(value: string): number {
@@ -158,16 +205,22 @@ const matches = (element: Element, selector: string): boolean => {
   }
 }
 
-/** Whether the element is on screen at all: not `display: none`, not `visibility: hidden`, not
- *  inside an inert subtree. Hidden means no box, so its dust goes with it. Opacity is NOT a
- *  criterion: the canvas form rides its own opacity on the content ramp, which starts at zero. */
-function visible(element: Element): boolean {
-  if (!element.isConnected) return false
+/** Where the element stands: `hidden` when it has no box (`display: none`, `visibility: hidden`,
+ *  detached), `inert` when it has one inside an inert subtree, `present` otherwise. Opacity is NOT
+ *  a criterion: the canvas form rides its own opacity on the content ramp, which starts at zero. */
+function standingOf(element: Element): Standing {
+  if (!element.isConnected) return 'hidden'
   if (typeof element.checkVisibility === 'function') {
-    if (!element.checkVisibility({ visibilityProperty: true })) return false
+    if (!element.checkVisibility({ visibilityProperty: true })) return 'hidden'
   }
-  if (element.closest('[inert]')) return false
-  return true
+  if (element.closest('[inert]')) return 'inert'
+  return 'present'
+}
+
+/** As much of `document` as the press tracking needs; absent on the server. */
+interface PressSource {
+  addEventListener(type: string, listener: (event: Event) => void, capture: boolean): void
+  removeEventListener(type: string, listener: (event: Event) => void, capture: boolean): void
 }
 
 export function createDustRegistry(): DustRegistry {
@@ -175,14 +228,127 @@ export function createDustRegistry(): DustRegistry {
   const byElement = new Map<Element, Entry>()
   const hosts = new Set<DustHost>()
   /** Per surface, each host's verdict: drawing it or not. A host that has not spoken yet is
-   *  neither, and the surface stays the canvas's while it decides. */
+   *  neither. */
   const claims = new Map<number, Map<DustHost, boolean>>()
+  /** Hosts on their way, each by the time it has to have started. */
+  const announcements = new Set<{ readonly until: number }>()
   const listeners = new Set<() => void>()
   let nextId = 1
   let palette: DustPalette | null = null
+  let timer: ReturnType<typeof setTimeout> | null = null
+  /** The surface the last press landed on, and when. */
+  let press: { readonly id: number; readonly at: number } | null = null
+  let listening = false
 
   const notify = () => {
     for (const listener of listeners) listener()
+  }
+
+  const isDrawn = (id: number): boolean => {
+    const verdicts = claims.get(id)
+    if (!verdicts) return false
+    for (const host of hosts) if (verdicts.get(host) === true) return true
+    return false
+  }
+
+  /** Whether anyone could still take the surface: a host on its way, or one that has not said. */
+  const awaited = (id: number, now: number): boolean => {
+    for (const announcement of announcements) if (announcement.until > now) return true
+    const verdicts = claims.get(id)
+    for (const host of hosts) if (verdicts?.get(host) === undefined) return true
+    return false
+  }
+
+  /** The one place a surface's form is decided (see the three standings above). */
+  const formOf = (entry: Entry, now: number): 'canvas' | 'css' => {
+    const { record } = entry
+    if (hosts.size > 0) {
+      if (isDrawn(record.id)) return 'canvas'
+      if (entry.standing === 'hidden') return 'canvas'
+    }
+    if (record.arrived) return 'css'
+    if (entry.standing === 'present' && now < entry.waitUntil && awaited(record.id, now)) {
+      return 'canvas'
+    }
+    // Nobody is going to draw it: it paints whole in CSS, and from here on it has been seen.
+    record.arrived = true
+    return 'css'
+  }
+
+  /** Wake when the next wait runs out, so a surface nobody took stops waiting on time. */
+  const schedule = () => {
+    if (timer !== null) {
+      clearTimeout(timer)
+      timer = null
+    }
+    const now = Date.now()
+    let next = Infinity
+    for (const announcement of announcements) next = Math.min(next, announcement.until)
+    for (const entry of entries.values()) {
+      if (!entry.record.arrived && entry.form === 'canvas' && entry.standing === 'present') {
+        next = Math.min(next, entry.waitUntil)
+      }
+    }
+    if (next === Infinity) return
+    timer = setTimeout(
+      () => {
+        timer = null
+        const at = Date.now()
+        for (const announcement of announcements) {
+          if (announcement.until <= at) announcements.delete(announcement)
+        }
+        if (refreshAll(at)) notify()
+        schedule()
+      },
+      Math.max(0, next - now) + 1,
+    )
+  }
+
+  const refresh = (entry: Entry, now: number): boolean => {
+    const form = formOf(entry, now)
+    if (form === entry.form) return false
+    entry.form = form
+    return true
+  }
+
+  const refreshAll = (now: number): boolean => {
+    let changed = false
+    for (const entry of entries.values()) changed = refresh(entry, now) || changed
+    return changed
+  }
+
+  /** A surface that comes up within a moment of a press was brought up by it. */
+  const stampOrigin = (entry: Entry, now: number) => {
+    const { record } = entry
+    record.originId =
+      press && press.id !== record.id && now - press.at <= DUST_HANDOFF_WINDOW_MS ? press.id : null
+  }
+
+  const onPress = (event: Event) => {
+    press = null
+    let cursor: Element | null = event.target instanceof Element ? event.target : null
+    while (cursor) {
+      const entry = byElement.get(cursor)
+      if (entry) {
+        press = { id: entry.record.id, at: Date.now() }
+        return
+      }
+      cursor = cursor.parentElement
+    }
+  }
+
+  /** Bound only while there is a surface to press, and only where there is a document. */
+  const listen = (wanted: boolean) => {
+    if (wanted === listening) return
+    const page = (globalThis as { document?: PressSource }).document
+    if (!page) return
+    listening = wanted
+    // Both, in the capture phase: a control may act on the pointer going down, and a keyboard
+    // press arrives as a click alone. Capture reads the surface before any handler unmounts it.
+    for (const type of ['pointerdown', 'click']) {
+      if (wanted) page.addEventListener(type, onPress, true)
+      else page.removeEventListener(type, onPress, true)
+    }
   }
 
   const resolveParent = (entry: Entry) => {
@@ -199,11 +365,46 @@ export function createDustRegistry(): DustRegistry {
     }
   }
 
+  const writeReadout = (entry: Entry, phase: DustPhase, value: number) => {
+    const element = entry.element as Element & { style?: CSSStyleDeclaration }
+    const content = Math.round(value * 1000) / 1000
+    if (content !== entry.lastContent) {
+      entry.lastContent = content
+      element.style?.setProperty(DUST_CONTENT_PROPERTY, String(content))
+    }
+    if (phase !== entry.lastPhase) {
+      entry.lastPhase = phase
+      element.setAttribute(DUST_PHASE_ATTRIBUTE, phase)
+    }
+  }
+
+  /** The measure is also how the registry learns a surface went out of sight or came back. */
+  const stand = (entry: Entry, standing: Standing) => {
+    if (standing === entry.standing) return
+    const now = Date.now()
+    entry.standing = standing
+    // Whatever a host said about the box it had no longer holds.
+    claims.delete(entry.record.id)
+    if (standing === 'hidden') {
+      // Out of sight, so not seen: when it comes back it arrives again, from nothing.
+      entry.record.arrived = false
+      writeReadout(entry, 'scattered', 0)
+    } else if (standing === 'present') {
+      entry.waitUntil = hosts.size > 0 ? now + DUST_VERDICT_GRACE_MS : 0
+      stampOrigin(entry, now)
+    }
+    refresh(entry, now)
+    schedule()
+    notify()
+  }
+
   const measureEntry = (entry: Entry): DustSurfaceMeasure | null => {
     const { element } = entry
-    if (!visible(element)) return null
-    const box = element.getBoundingClientRect()
-    if (box.width === 0 && box.height === 0) return null
+    const standing = standingOf(element)
+    const box = standing === 'hidden' ? null : element.getBoundingClientRect()
+    const boxless = !box || (box.width === 0 && box.height === 0)
+    stand(entry, boxless ? 'hidden' : standing)
+    if (boxless || standing !== 'present') return null
     resolveParent(entry)
     // Radii follow the breakpoint (a sheet rounds its top, a modal every corner), so they are
     // re-read whenever the box changes size rather than on every frame.
@@ -228,24 +429,9 @@ export function createDustRegistry(): DustRegistry {
   }
 
   const reportEntry = (entry: Entry, readout: DustReadout) => {
-    const element = entry.element as Element & { style?: CSSStyleDeclaration }
-    const content = Math.round(readout.content * 1000) / 1000
-    if (content !== entry.lastContent) {
-      entry.lastContent = content
-      element.style?.setProperty(DUST_CONTENT_PROPERTY, String(content))
-    }
-    if (readout.phase !== entry.lastPhase) {
-      entry.lastPhase = readout.phase
-      element.setAttribute(DUST_PHASE_ATTRIBUTE, readout.phase)
-    }
-  }
-
-  const declined = (id: number): boolean => {
-    if (hosts.size === 0) return true
-    const verdicts = claims.get(id)
-    if (!verdicts) return false
-    for (const host of hosts) if (verdicts.get(host) !== false) return false
-    return true
+    writeReadout(entry, readout.phase, readout.content)
+    // Settled under a host is seen whole, exactly as the CSS form is.
+    if (readout.phase === 'settled') entry.record.arrived = true
   }
 
   return {
@@ -270,6 +456,9 @@ export function createDustRegistry(): DustRegistry {
     attachHost() {
       const host: DustHost = {
         claim(id, drawn) {
+          if (!hosts.has(host)) return
+          const entry = entries.get(id)
+          if (!entry) return
           let verdicts = claims.get(id)
           if (verdicts?.get(host) === drawn) return
           if (!verdicts) {
@@ -277,24 +466,55 @@ export function createDustRegistry(): DustRegistry {
             claims.set(id, verdicts)
           }
           verdicts.set(host, drawn)
+          refresh(entry, Date.now())
           notify()
         },
         release() {
-          hosts.delete(host)
+          if (!hosts.delete(host)) return
           for (const [id, verdicts] of claims) {
             verdicts.delete(host)
             if (verdicts.size === 0) claims.delete(id)
           }
+          refreshAll(Date.now())
+          schedule()
           notify()
         },
       }
+      const now = Date.now()
       hosts.add(host)
+      // The host that was on its way is here; what waited on the announcement now waits on its
+      // word, which a running host gives on its next frame.
+      announcements.clear()
+      for (const entry of entries.values()) {
+        if (!entry.record.arrived) entry.waitUntil = now + DUST_VERDICT_GRACE_MS
+      }
+      refreshAll(now)
+      schedule()
       notify()
       return host
     },
 
+    announceHost() {
+      const announcement = { until: Date.now() + DUST_ANNOUNCE_GRACE_MS }
+      announcements.add(announcement)
+      schedule()
+      notify()
+      return () => {
+        if (!announcements.delete(announcement)) return
+        refreshAll(Date.now())
+        schedule()
+        notify()
+      }
+    },
+
     add(element, kind, options = {}) {
       const id = nextId++
+      const now = Date.now()
+      let waitUntil = 0
+      if (hosts.size > 0) waitUntil = now + DUST_VERDICT_GRACE_MS
+      else
+        for (const announcement of announcements)
+          waitUntil = Math.max(waitUntil, announcement.until)
       const entry: Entry = {
         element,
         radii: [0, 0, 0, 0],
@@ -302,6 +522,9 @@ export function createDustRegistry(): DustRegistry {
         parentResolved: false,
         lastPhase: null,
         lastContent: -1,
+        standing: 'present',
+        form: 'css',
+        waitUntil,
         record: {
           id,
           kind,
@@ -309,12 +532,18 @@ export function createDustRegistry(): DustRegistry {
           primary: options.primary ?? false,
           parentId: null,
           leaving: false,
+          arrived: false,
+          originId: null,
           measure: () => measureEntry(entry),
           report: (readout) => reportEntry(entry, readout),
         },
       }
       entries.set(id, entry)
       byElement.set(element, entry)
+      stampOrigin(entry, now)
+      refresh(entry, now)
+      listen(true)
+      schedule()
       notify()
       return {
         id,
@@ -333,6 +562,8 @@ export function createDustRegistry(): DustRegistry {
           ;(element as Element & { style?: CSSStyleDeclaration }).style?.removeProperty(
             DUST_CONTENT_PROPERTY,
           )
+          if (entries.size === 0) listen(false)
+          schedule()
           notify()
         },
       }
@@ -342,15 +573,19 @@ export function createDustRegistry(): DustRegistry {
       return hosts.size > 0
     },
 
+    provisional() {
+      if (hosts.size > 0) return 'canvas'
+      const now = Date.now()
+      for (const announcement of announcements) if (announcement.until > now) return 'canvas'
+      return 'css'
+    },
+
     material(id) {
-      return declined(id) ? 'css' : 'canvas'
+      return entries.get(id)?.form ?? 'css'
     },
 
     drawn(id) {
-      const verdicts = claims.get(id)
-      if (!verdicts) return false
-      for (const host of hosts) if (verdicts.get(host) === true) return true
-      return false
+      return isDrawn(id)
     },
 
     subscribe(listener) {

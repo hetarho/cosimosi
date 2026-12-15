@@ -8,11 +8,10 @@ import { asFloatNode, asVec3Node, asVec4Node } from '../tsl.ts'
 import {
   DUST_BODY_STRIDE,
   DUST_POINT_STRIDE,
+  DustChromeRoster,
   DustChromeSim,
   type DustChromeHost,
-  type DustChromeRect,
   type DustChromeSource,
-  type DustFrameSurface,
   type DustPointer,
 } from './dust-chrome.ts'
 
@@ -48,9 +47,6 @@ const BODY_RECT = 'dustBodyRect'
 const BODY_RADII = 'dustBodyRadii'
 const BODY_TINT = 'dustBodyTint'
 const BODY_FEATHER = 'dustBodyFeather'
-
-/** How long a surface the DOM has dropped may go on scattering before it is let go regardless. */
-const GHOST_LIMIT_MS = 1600
 
 /** `#rrggbb` → 0..1 channels, left in the display encoding: this pass writes to the canvas as-is. */
 function channels(hex: string): [number, number, number] {
@@ -236,12 +232,6 @@ interface PointerSource {
   ): void
 }
 
-/** A surface the DOM has dropped, kept just long enough to scatter from where it was. */
-interface Ghost {
-  readonly surface: DustFrameSurface
-  readonly since: number
-}
-
 /**
  * The dust chrome's draw: a screen-space pass over the composed frame.
  *
@@ -252,11 +242,14 @@ interface Ghost {
  * bodies (one quad per surface, plus one per scrim) and the points (one quad per slot, up to the
  * ceiling). Nothing of it goes through the scene graph or the camera.
  *
- * Each frame it reads the registry, measures every open surface, tells the registry which ones it
- * is drawing (those fully inside its canvas — the design system paints the CSS form on the rest),
- * steps the simulation, hands each surface its readout (so the DOM content can follow the dust),
- * and uploads the attribute arrays. A closed surface is kept as a ghost at the last box it had
- * until its scatter is over, because the DOM drops it before the points are done leaving.
+ * Each frame it reads the registry, decides which surfaces this canvas draws and tells the
+ * registry (`DustChromeRoster` — a surface that is closed, or hidden, is kept as a ghost at the
+ * last box it had until its scatter is over, because the DOM lets go of it before the points are
+ * done leaving), steps the simulation, hands each surface it draws its readout (so the DOM
+ * content can follow the dust), and uploads the attribute arrays.
+ *
+ * The layer is a host only while its canvas is drawing frames: a parked canvas, or one whose
+ * renderer is still starting, has no say over any surface, so nothing waits on it unseen.
  */
 export function DustChromeLayer({
   source,
@@ -269,15 +262,19 @@ export function DustChromeLayer({
   const resources = useMemo(() => createResources(sim), [sim])
   useEffect(() => () => resources.dispose(), [resources])
 
+  const roster = useMemo(() => new DustChromeRoster(), [])
+  const running = useThree((state) => state.frameloop !== 'never')
   const host = useRef<DustChromeHost | null>(null)
   useEffect(() => {
+    if (!running) return
+    roster.resume(source.surfaces())
     const handle = source.attachHost()
     host.current = handle
     return () => {
       handle.release()
       host.current = null
     }
-  }, [source])
+  }, [roster, source, running])
 
   useEffect(() => {
     const palette = source.palette()
@@ -326,91 +323,32 @@ export function DustChromeLayer({
     }
   }, [])
 
-  const ghosts = useRef(new Map<number, Ghost>())
-  // The last frame each surface was drawn at, so one that goes can scatter from where it was.
-  const last = useRef(new Map<number, DustFrameSurface>())
-  const frame = useRef<DustFrameSurface[]>([])
-
   useFrame(() => {
+    const handle = host.current
+    if (!handle) return
     const now = performance.now()
     const started = now
-    // The native canvas shim has no DOM declarations; a canvas without a box sits at the origin.
-    const element: { getBoundingClientRect?: () => { left: number; top: number } } =
-      renderer.domElement
-    const canvas = element.getBoundingClientRect?.() ?? { left: 0, top: 0 }
-    const width = size.width
-    const height = size.height
-    const list = frame.current
-    list.length = 0
-    const present = new Set<number>()
+    // The native canvas shim has no DOM declarations; a canvas without a box sits at the origin
+    // and is as large as the renderer says. The box is read live rather than taken from the
+    // renderer's size, which trails a resize by a frame or two — long enough to find a surface
+    // "outside" a canvas it never left.
+    const element: {
+      getBoundingClientRect?: () => { left: number; top: number; width: number; height: number }
+    } = renderer.domElement
+    const box = element.getBoundingClientRect?.()
+    const left = box?.left ?? 0
+    const top = box?.top ?? 0
+    const width = box && box.width > 0 ? box.width : size.width
+    const height = box && box.height > 0 ? box.height : size.height
     const live = source.surfaces()
-
-    for (const surface of live) {
-      present.add(surface.id)
-      const measured = surface.measure()
-      const was = last.current.get(surface.id)
-      // A surface on its way out holds the box it had, if the DOM has already lost it.
-      const rect = measured
-        ? ({
-            x: measured.rect.x - canvas.left,
-            y: measured.rect.y - canvas.top,
-            width: measured.rect.width,
-            height: measured.rect.height,
-            radii: measured.rect.radii,
-          } satisfies DustChromeRect)
-        : surface.leaving
-          ? was?.rect
-          : undefined
-      if (!rect) {
-        host.current?.claim(surface.id, false)
-        last.current.delete(surface.id)
-        continue
-      }
-      const inside =
-        rect.x >= -1 &&
-        rect.y >= -1 &&
-        rect.x + rect.width <= width + 1 &&
-        rect.y + rect.height <= height + 1 &&
-        (coversViewport || !surface.scrim)
-      host.current?.claim(surface.id, inside)
-      if (!inside) {
-        last.current.delete(surface.id)
-        continue
-      }
-      const item: DustFrameSurface = {
-        id: surface.id,
-        kind: surface.kind,
-        scrim: surface.scrim && coversViewport,
-        primary: surface.primary,
-        parentId: surface.parentId,
-        leaving: surface.leaving,
-        rect,
-        hovered: measured?.hovered ?? false,
-        pressed: measured?.pressed ?? false,
-        focused: measured?.focused ?? false,
-        disabled: measured?.disabled ?? false,
-      }
-      last.current.set(surface.id, item)
-      list.push(item)
-    }
-
-    // Anything drawn before and gone now scatters from where it was.
-    for (const [id, was] of last.current) {
-      if (present.has(id) || ghosts.current.has(id)) continue
-      ghosts.current.set(id, {
-        surface: { ...was, scrim: false, leaving: true, hovered: false, pressed: false },
-        since: now,
-      })
-    }
-    for (const [id, ghost] of ghosts.current) {
-      const readout = sim.readout(id)
-      if ((readout && readout.gather <= 0) || now - ghost.since > GHOST_LIMIT_MS) {
-        ghosts.current.delete(id)
-        last.current.delete(id)
-        continue
-      }
-      list.push(ghost.surface)
-    }
+    const list = roster.frame(
+      live,
+      { left, top, width, height },
+      coversViewport,
+      now,
+      (id, drawn) => handle.claim(id, drawn),
+      (id) => sim.readout(id)?.gather ?? null,
+    )
 
     const cursor = pointer.current
     sim.step(
@@ -418,11 +356,13 @@ export function DustChromeLayer({
       now,
       reducedMotion,
       { width, height },
-      cursor ? { x: cursor.x - canvas.left, y: cursor.y - canvas.top } : null,
+      cursor ? { x: cursor.x - left, y: cursor.y - top } : null,
     )
 
-    // Each live surface hears where it is, so its content can follow the dust.
+    // Each surface drawn this frame hears where it is, so its content can follow the dust. One
+    // that is only a ghost here is not told: the registry has already reset it for its return.
     for (const surface of live) {
+      if (!roster.drawn.has(surface.id)) continue
       const readout = sim.readout(surface.id, reducedMotion)
       if (readout) surface.report(readout)
     }
