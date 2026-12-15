@@ -4,7 +4,7 @@
 ## active
 | tag | host | mode | since | at | doing | branch | commit | session |
 |---|---|---|---|---|---|---|---|---|
-| dustall | ihaelam-ui-MacBookPro | autopilot | 2026-12-15T14:26Z | 2026-12-15T14:34Z | T365 | gusta-session-start-dustall-d3df6e5d | f6da866ed350 | a974d379ba25757ed78f5039 |
+| dustall | ihaelam-ui-MacBookPro | autopilot | 2026-12-15T14:26Z | 2026-12-15T14:47Z | - | gusta-session-start-dustall-d3df6e5d | cf303752ba2b | a974d379ba25757ed78f5039 |
 
 ## inbox
 - 261109 decided T250 T251 T252 T253 T254 T255 T256 T257 T258 T259 T260 T261 T262 T263 T264 T265 T266 T267: local13 six-hour run integrated 18 independently reviewed tasks for landing, demo and post-signup tour UX; final pnpm check passes 4a1789fd in 190s; 26 owner options parked in review/landing-tutorial-ux-261109 with a decision page linked from reports/261109-local13
@@ -180,8 +180,10 @@
 | T357 | work | gusta-session-self-improve-matc-66671d5f | 03972d5e21fe | 2026-12-14T18:13Z |
 | T358 | work | gusta-session-self-improve-matc-66671d5f | 03972d5e21fe | 2026-12-14T18:13Z |
 | T368 | dustall | gusta-session-start-dustall-d3df6e5d | 17633f29b6e8 | 2026-12-15T14:33Z |
+| T365 | dustall | gusta-session-start-dustall-d3df6e5d | cf303752ba2b | 2026-12-15T14:47Z |
 
 ## log
+- 261215 T365 done
 - 261215 T368 done
 - 261215 sketch space-brain start
 - 261215 gusta-update-ssot UI r5 VIS r4 ARCH r9: dust chrome (variant c) adopted; gusta-create-task T360-T367 start
@@ -201,4 +203,3 @@
 - 261213 T348 integrated
 - 261213 T344 integrated
 - 261213 T345 integrated
-- 261213 T343 integrated
