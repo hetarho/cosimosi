@@ -34,6 +34,7 @@ export { useReducedMotion } from './a11y/use-reduced-motion.ts'
 // draws round a control to point it out (a guided run's highlight).
 export {
   dustRegistry,
+  type DustAppearance,
   type DustRegistry,
   type DustHost,
   type DustPalette,

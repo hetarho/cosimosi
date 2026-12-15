@@ -1,18 +1,18 @@
 import { useRef, type CSSProperties, type KeyboardEvent } from 'react'
 
 import { cx } from '../lib/cx.ts'
+import { useDustSurface, type DustProps } from '../material/use-dust-surface.ts'
 import type { SegmentedControlOwnProps } from './types.ts'
 
-export type SegmentedControlProps = SegmentedControlOwnProps
+export type SegmentedControlProps = DustProps & SegmentedControlOwnProps
 
 // The track both shapes wear. `inline-grid` with equal auto columns is what actually makes the
 // segments the same width, which is what lets the thumb be one translate with nothing measured. Flex
 // cannot do it here: a flex item's automatic minimum is its own content, and a shrink-to-fit
 // container has no free space left for `flex-grow` to even out — the segments keep their label widths
 // and the thumb lands beside the one it is meant to be under.
-// `segment-track` (base.css) colours the edge: the material's seated rim, not the shared border.
-const TRACK =
-  'segment-track relative inline-grid auto-cols-fr grid-flow-col rounded-xl border bg-surface p-1'
+// The track gives up its opaque ground when the canvas is drawing the selected thumb.
+const TRACK = 'segment-track relative inline-grid auto-cols-fr grid-flow-col rounded-xl border p-1'
 
 const LABEL =
   // `relative` lifts the label above the thumb sliding beneath it; the equal widths come from the
@@ -30,6 +30,7 @@ const LABEL =
 // must never do. Its accessible name carries the option currently held, so the state a reader hears
 // is the label they can see rather than a bare on/off whose polarity they would have to guess.
 export function SegmentedControl({
+  dust,
   items,
   value,
   onValueChange,
@@ -44,6 +45,22 @@ export function SegmentedControl({
   const selectedIndex = items.findIndex((item) => item.value === value)
   const anchorIndex = selectedIndex === -1 ? 0 : selectedIndex
 
+  // One registration slides with the selection. The thumb lives beside the labels, so the
+  // particles never change focus ownership or keyboard navigation.
+  const { register, attributes } = useDustSurface<HTMLSpanElement>('button-outlined', {
+    dust,
+    enabled: selectedIndex !== -1,
+  })
+  const thumb = selectedIndex !== -1 && (
+    <span
+      ref={register}
+      {...attributes}
+      aria-hidden
+      aria-disabled={disabled || undefined}
+      className="segment-thumb"
+    />
+  )
+
   const [first, second] = items
   if (toggle && first && second && items.length === 2) {
     const held = selectedIndex === -1 ? undefined : items[selectedIndex]
@@ -52,6 +69,7 @@ export function SegmentedControl({
       <button
         type="button"
         role="switch"
+        data-dust-track={attributes['data-dust']}
         aria-checked={selectedIndex === 1}
         aria-label={held ? `${ariaLabel}: ${held.label}` : ariaLabel}
         disabled={disabled}
@@ -67,7 +85,7 @@ export function SegmentedControl({
           } as CSSProperties
         }
       >
-        {selectedIndex !== -1 && <span aria-hidden className="segment-thumb" />}
+        {thumb}
         {items.map((item) => (
           // The labels are the switch's two states, not two controls: the button above owns the
           // press and the name, so these are ink only.
@@ -100,6 +118,7 @@ export function SegmentedControl({
     // number and the CSS does the arithmetic.
     <div
       role="radiogroup"
+      data-dust-track={attributes['data-dust']}
       aria-label={ariaLabel}
       className={TRACK}
       style={
@@ -111,7 +130,7 @@ export function SegmentedControl({
     >
       {/* Hidden when the value is outside the set: `aria-checked` is false on every segment then, and
           a thumb sitting under the first one would tell the eye a selection the reader is not. */}
-      {selectedIndex !== -1 && <span aria-hidden className="segment-thumb" />}
+      {thumb}
       {items.map((item, index) => {
         const selected = item.value === value
         return (

@@ -28,11 +28,21 @@ export type DustChromeKind =
   | 'cue'
 
 /**
- * The role a control's colour names. A button says what it is for in the tone of its seated rim —
- * there is no filled face to carry it — so the registry passes the role through and the palette
- * gives each one its colour. `primary` is the dust's own colour.
+ * The theme role worn by the points of a surface. `primary` is the dust's own colour.
  */
-export type DustChromeTone = 'primary' | 'secondary' | 'tertiary' | 'neutral' | 'danger'
+export type DustChromeTone =
+  'primary' | 'secondary' | 'tertiary' | 'neutral' | 'danger' | 'warning' | 'success'
+
+interface DustAppearance {
+  /** With no explicit choice, primary actions get the wider band. Cues always have one. */
+  readonly emphasis?: 'normal' | 'accent'
+  /** Multiplier of the points' luminous intensity, clamped to 0…2. */
+  readonly brightness?: number
+  /** With no role, use the whole set of dust colours. */
+  readonly tone?: DustChromeTone | null
+  /** A portal control in the guide, above the modal it describes. */
+  readonly aboveScrim?: boolean
+}
 
 /** Where a surface is in the one choreography every surface shares. */
 export type DustChromePhase = 'scattered' | 'gathering' | 'settled' | 'scattering'
@@ -70,7 +80,7 @@ export interface DustChromeReadout {
 }
 
 /** One registered surface, as the registry reports it. */
-export interface DustChromeSurface {
+export interface DustChromeSurface extends DustAppearance {
   readonly id: number
   readonly kind: DustChromeKind
   /** A surface that interrupts: the chrome behind it loosens and dims while it is open. */
@@ -88,8 +98,6 @@ export interface DustChromeSurface {
   readonly originId: number | null
   /** A cue's pulse period in ms, named by whoever owns the cue. Left out, the default. */
   readonly pulseMs?: number | null
-  /** A button's role. Left out, the rim keeps the dust's own colour. */
-  readonly tone?: DustChromeTone | null
   /** The surface's current box and state, or `null` while it has none (not yet laid out,
    *  detached, hidden, inert). */
   measure(): DustChromeMeasure | null
@@ -112,6 +120,7 @@ export interface DustChromePalette {
    *  the dust's own colour in every state. `danger` is also the tone of a button in that role. */
   readonly danger?: string
   readonly success?: string
+  readonly warning?: string
   /** The tones of the other button roles; `primary` is the dust itself. */
   readonly secondary?: string
   readonly tertiary?: string
@@ -135,10 +144,8 @@ export interface DustChromeSource {
 // ── Budget ────────────────────────────────────────────────────────────────────────────────────
 
 /**
- * Every point on screen comes out of this one pool, whatever is open. Sized so a dialog, a sheet,
- * a toast, a tooltip, the fields in the dialog and the HUD's buttons can all be made of dust at
- * once (about 4,500 points) with room over; past it, every surface keeps its floor and the rest
- * is handed out by importance (see `allotDust`).
+ * Every point comes from this fixed pool. Under pressure the foreground controls retain
+ * a perimeter-based floor and the rest is handed out by importance (see `allotDust`).
  */
 export const DUST_CHROME_CEILING = 6144
 
@@ -154,222 +161,54 @@ interface Allotment {
 
 const ALLOTMENT: Record<DustChromeKind, Allotment> = {
   panel: { perPx: 0.9, min: 160, max: 2400, weight: 50 },
-  popover: { perPx: 0.8, min: 120, max: 700, weight: 45 },
-  toast: { perPx: 0.8, min: 120, max: 420, weight: 40 },
-  field: { perPx: 0.45, min: 32, max: 180, weight: 30 },
-  'button-outlined': { perPx: 0.7, min: 48, max: 260, weight: 25 },
-  // Less loose dust than an outlined control has: a contained one is the same dust PACKED DOWN,
-  // most of it in the seated band, and what is left over hugs that band (see `PACKED_BAND`).
-  'button-contained': { perPx: 0.55, min: 32, max: 200, weight: 28 },
-  tooltip: { perPx: 0.45, min: 28, max: 96, weight: 15 },
-  // The one thing on screen that says "here": twice an outlined control's density, in a band half
-  // as wide, so it is plainly the strongest edge around the control it circles.
+  popover: { perPx: 0.84, min: 120, max: 900, weight: 45 },
+  toast: { perPx: 0.82, min: 120, max: 640, weight: 40 },
+  field: { perPx: 0.9, min: 72, max: 1080, weight: 30 },
+  'button-outlined': { perPx: 0.85, min: 64, max: 460, weight: 25 },
+  'button-contained': { perPx: 0.9, min: 64, max: 460, weight: 28 },
+  tooltip: { perPx: 0.8, min: 32, max: 260, weight: 15 },
   cue: { perPx: 1.4, min: 160, max: 640, weight: 60 },
 }
 
-/** The primary action is made of more dust than its size alone would earn. */
-const PRIMARY_BOOST = 1.6
+/** Extra points for the wider accent band. The cue's request already includes its own boost. */
+const PRIMARY_BOOST = 1.4
 /** Chrome behind a modal thins to this share of its request while the modal is open. */
 const DIMMED_SHARE = 0.6
 
-/**
- * The body behind each kind, and the rim seated on it.
- *
- * The loose dust alone identifies a large surface: a panel's band is a thousand points wide
- * enough to read as an edge. It does not identify a small control inside one. A field's share is
- * a couple of hundred points on a rim over a thousand pixels long, set against a panel of the same
- * dark, and in a still frame that is text lying on the panel (WCAG 1.4.11 asks 3:1 of whatever
- * tells a component from its surroundings). So the small rim-defined controls also carry a SEATED
- * RIM: dust packed along the boundary until it reads as a line — fine grain, drawn in the body
- * pass, so it costs no point of the budget — with the loose dust drifting around it as before.
- *
- * A field is told from the panel it sits in, and from a button, by three things together: its
- * face is the well (a step lighter than the depth), its rim is heavier along the bottom edge (the
- * baseline a line of text sits on), and that rim tightens and lights when the field has focus.
- */
+/** The only thing drawn beneath the points is a soft reading surface. Even fields and buttons
+ *  get their whole outline from individual points. The margin keeps the ink over the dark. */
 interface BodyLook {
-  /** How dark the body is, and how wide its feathered edge (px). */
   readonly alpha: number
   readonly feather: number
-  /** The face is the well, not the depth. */
-  readonly well: boolean
-  /** How far past the boundary the body holds its full strength (px): the rim is seated on the
-   *  dark on both sides, whatever the sky is doing just outside. */
   readonly margin: number
-  /** The seated rim at rest, 0..1 (0: the kind has none), and half its width (px). */
-  readonly rim: number
-  readonly rimHalf: number
-  /** How much more the bottom edge of the rim carries. */
-  readonly baseline: number
-  /** The rim is packed: its grains closed up into a band at rest, lifted toward the glint, with
-   *  the loose dust held tight against it. The highest emphasis a control has. */
-  readonly packed?: boolean
 }
 
 const BODY: Record<DustChromeKind, BodyLook> = {
-  // 0.93 of the depth over a pure white sky still leaves `text` above 7:1 (UI-7, measured in
-  // the variant's report); the sky never reaches white, so there is margin.
-  panel: { alpha: 0.93, feather: 18, well: false, margin: 0, rim: 0, rimHalf: 0, baseline: 0 },
-  popover: { alpha: 0.93, feather: 12, well: false, margin: 0, rim: 0, rimHalf: 0, baseline: 0 },
-  toast: { alpha: 0.93, feather: 12, well: false, margin: 0, rim: 0, rimHalf: 0, baseline: 0 },
-  tooltip: { alpha: 0.93, feather: 8, well: false, margin: 0, rim: 0, rimHalf: 0, baseline: 0 },
-  // 0.86 of the well over the brightest ground an emotion can give the sky keeps a placeholder
-  // (`text-subtle`) above 4.5:1; at the old 0.55 it read 3.3:1 there (round 3 audit).
-  field: { alpha: 0.86, feather: 5, well: true, margin: 2, rim: 0.9, rimHalf: 0.85, baseline: 0.4 },
-  // Dark enough that a label in the role colour keeps 4.5:1 over that same ground, read off the
-  // glyphs' own pixels and not the nominal ink (at 0.76 the two darkest inks read 4.4:1 there).
-  'button-outlined': {
-    alpha: 0.8,
-    feather: 6,
-    well: false,
-    margin: 1.5,
-    rim: 0.74,
-    rimHalf: 0.65,
-    baseline: 0,
-  },
-  // The three appearances of a button are one material at three densities. Text is bare. Outlined
-  // (above) is a loose ring: a thin rim with gaps between its grains and dust drifting wide of it.
-  // Contained is that ring packed down: a band twice as wide, its grains closed up, at full
-  // strength and lifted toward the glint, in the role's own tone. No face is filled — the body is
-  // the same dark an outlined control stands on, which is nothing at all over a dialog and is what
-  // keeps the label readable over a bright sky.
-  'button-contained': {
-    alpha: 0.8,
-    feather: 6,
-    well: false,
-    margin: 1.5,
-    rim: 1,
-    rimHalf: 1.4,
-    baseline: 0,
-    packed: true,
-  },
-  // Points and nothing else: a cue is drawn over whatever it circles and must not shade it.
-  cue: { alpha: 0, feather: 0, well: false, margin: 0, rim: 0, rimHalf: 0, baseline: 0 },
+  panel: { alpha: 0.99, feather: 12, margin: 0 },
+  popover: { alpha: 0.97, feather: 10, margin: 0 },
+  toast: { alpha: 0.96, feather: 10, margin: 0 },
+  tooltip: { alpha: 0.95, feather: 8, margin: 0 },
+  field: { alpha: 0.9, feather: 5, margin: 2 },
+  'button-outlined': { alpha: 0.8, feather: 6, margin: 1.5 },
+  'button-contained': { alpha: 0.8, feather: 6, margin: 1.5 },
+  cue: { alpha: 0, feather: 0, margin: 0 },
 }
 
-/** The rim arrives over the last part of the gather, as the points it is made of pack down, and
- *  is the first thing to loosen when they go. */
-const RIM_FROM = 0.55
-/** The weakest grain of a rim at rest, as a share of its strength: every grain still clears 3:1
- *  on the dark, and the spread between this and 1 is what keeps the line reading as dust. */
-const RIM_GRAIN = 0.64
-/** With focus the grains close up into a line. */
-const RIM_GRAIN_FOCUSED = 0.92
-/** A refused or accepted value: its tone is darker than the dust's, so its grains sit closer. */
-const RIM_GRAIN_TONED = 0.8
-/** How much wider the rim is with focus, and how far its colour goes toward the glint. */
-const RIM_FOCUS_WIDTH = 0.55
-const RIM_FOCUS_LIFT = 0.6
-/** A disabled control keeps a trace of its rim and face. */
-const RIM_DISABLED = 0.4
-/** A role's tone is the theme's own colour, darker than the dust a primary rim is made of (which
- *  is already lifted toward the specular), so a rim in one is lifted this far to read as much. */
-const RIM_ROLE_LIFT = 0.16
-/** A packed rim: how closely its grains match at rest, and how far its colour is lifted toward
- *  the glint — further for the screen's primary action, so that one is the brightest band there
- *  is. Under the pointer it lifts and widens a little more; pressed, it closes into a solid line
- *  of the tone itself, narrower, as if pushed in. */
-const RIM_GRAIN_PACKED = 0.88
-const RIM_PACKED_LIFT = RIM_ROLE_LIFT
-const RIM_PACKED_LIFT_PRIMARY = 0.34
-const RIM_PACKED_HOVER_WIDTH = 0.14
-const RIM_PACKED_PRESSED_WIDTH = 0.82
-/** How wide a packed surface's loose dust spreads, against an ordinary band, and the furthest out
- *  one of its points may sit (px) — short of where a cue stands round it. */
-const PACKED_BAND = 0.5
-const PACKED_OUTWARD_LIMIT = 4
-/** A packed control with a cue round it steps back: the ring is the one signal there, and the
- *  band inside it must not outshine it. The band keeps this much of its strength, gives up its
- *  lift, narrows, and closes its grains into an even line, so that the whole of it, and not only
- *  its strongest grain, still clears 3:1 in the darkest tone; its loose dust dims as well. It
- *  eases with the cue's own gather, so the band goes down as the ring comes up and returns as it
- *  leaves. */
-const RIM_CUED_STRENGTH = 0.58
-const RIM_CUED_WIDTH = 0.72
-const PACKED_CUED_POINTS = 0.5
+const SCRIM_ALPHA = 0.88
+/** Stride in turns along the perimeter. Each new point splits a long gap, so even a partial
+ *  allotment wraps the whole shape. Growing or shrinking a surface preserves existing seats. */
+const SEAT_STEP = (Math.sqrt(5) - 1) * 0.5
+/** Standard deviation in px, before hover and motion. A few points stray farther than the core. */
+const NORMAL_BAND = 0.28
+const ACCENT_BAND = 2.6
+const ACCENT_STRAY = 7
 
-/** One body's seated rim this frame: its colour is picked by `tone`, lifted by `lift` toward the
- *  glint. Pure, so the states a still frame has to tell apart are checked in a unit test. */
-export interface DustRim {
-  readonly alpha: number
-  readonly half: number
-  readonly baseline: number
-  readonly grain: number
-  readonly tone: 'dust' | 'danger' | 'success' | 'secondary' | 'tertiary' | 'neutral'
-  readonly lift: number
+function accented(surface: DustFrameSurface): boolean {
+  return (
+    surface.kind === 'cue' ||
+    (surface.emphasis === undefined ? surface.primary : surface.emphasis === 'accent')
+  )
 }
-
-const NO_RIM: DustRim = { alpha: 0, half: 0, baseline: 0, grain: 1, tone: 'dust', lift: 0 }
-
-/**
- * The seated rim of a surface. `seated` is how far the dust has packed down (0..1); `hover`,
- * `focus`, `dim` and `cover` are the surface's eased states.
- */
-export function dustRim(
-  kind: DustChromeKind,
-  state: {
-    seated: number
-    hover: number
-    focus: number
-    dim: number
-    cover: number
-    disabled: boolean
-    invalid: boolean
-    valid: boolean
-    /** A button's role, whether it is being pressed, and whether it is the primary action. */
-    tone?: DustChromeTone | null
-    pressed?: boolean
-    primary?: boolean
-    /** How far a cue has formed round the surface, 0..1. */
-    cued?: number
-  },
-): DustRim {
-  const look = BODY[kind]
-  if (look.rim <= 0) return NO_RIM
-  const role = state.tone && state.tone !== 'primary' ? state.tone : 'dust'
-  const tone = state.invalid ? 'danger' : state.valid ? 'success' : role
-  const present =
-    state.seated * (1 - 0.6 * state.dim) * (1 - state.cover) * (state.disabled ? RIM_DISABLED : 1)
-  const strength = Math.min(1, look.rim + (1 - look.rim) * Math.max(state.focus, 0.5 * state.hover))
-  const packed = look.packed === true
-  const pressed = packed && state.pressed === true
-  const grainAtRest = packed ? RIM_GRAIN_PACKED : tone === 'dust' ? RIM_GRAIN : RIM_GRAIN_TONED
-  const grain = grainAtRest + (Math.max(RIM_GRAIN_FOCUSED, grainAtRest) - grainAtRest) * state.focus
-  const cued = packed ? (state.cued ?? 0) : 0
-  // A tone a value's validity gives a field is left as it is: only a role's tone is lifted.
-  const atRest = packed
-    ? (state.primary ? RIM_PACKED_LIFT_PRIMARY : RIM_PACKED_LIFT) * (1 - cued)
-    : tone === role && role !== 'dust'
-      ? RIM_ROLE_LIFT
-      : 0
-  const width =
-    (1 + RIM_FOCUS_WIDTH * state.focus) *
-    (packed ? 1 + RIM_PACKED_HOVER_WIDTH * state.hover : 1) *
-    (pressed ? RIM_PACKED_PRESSED_WIDTH : 1) *
-    (1 - (1 - RIM_CUED_WIDTH) * cued)
-  return {
-    alpha: strength * present * (1 - (1 - RIM_CUED_STRENGTH) * cued),
-    half: look.rimHalf * width,
-    baseline: look.baseline,
-    grain: pressed ? 1 : grain + (1 - grain) * cued,
-    tone,
-    // A toned rim keeps its tone under focus, or the state it reports would wash out.
-    lift: pressed
-      ? 0
-      : atRest + (tone === 'dust' ? RIM_FOCUS_LIFT : 0.25) * state.focus + 0.15 * state.hover,
-  }
-}
-
-/** How far the sky dims under a surface that interrupts. The chrome behind loosening and
- *  dimming is most of the scrim's job now; this is the remainder. */
-const SCRIM_ALPHA = 0.3
-
-/** How wide the band of dust is, in px either side of the boundary, for most of the points. */
-const BAND_CORE = 5
-/** The looser outer band a minority of points stray into. */
-const BAND_STRAY = 14
-/** How far inward a point may sit, so the band never reaches the text. */
-const BAND_INWARD_LIMIT = -16
 
 export interface DustRequest {
   readonly request: number
@@ -384,14 +223,19 @@ export function dustRequest(
   options: { primary?: boolean; dimmed?: boolean; modal?: boolean } = {},
 ): DustRequest {
   const { perPx, min, max, weight } = ALLOTMENT[kind]
-  const boost = options.primary ? PRIMARY_BOOST : 1
+  const boost = options.primary && kind !== 'cue' ? PRIMARY_BOOST : 1
   const share = options.dimmed ? DIMMED_SHARE : 1
   const request = Math.round(
     Math.min(max * boost, Math.max(min, Math.round(perimeter * perPx * boost))) * share,
   )
+  // Controls no longer have a stroke to fall back on. Reserve a share of every visible
+  // control's perimeter before handing out extra particles to panels and larger accents.
+  const control = kind === 'button-outlined' || kind === 'button-contained' || kind === 'field'
+  const floor =
+    control && !options.dimmed ? Math.max(min, Math.round(request * 0.6)) : Math.round(min * share)
   return {
-    request: Math.max(request, Math.round(min * share)),
-    min: Math.round(min * share),
+    request: Math.max(request, floor),
+    min: floor,
     // The surface that interrupts, and everything inside it, outranks all the chrome behind.
     weight: weight + (options.modal ? 100 : 0) + (options.primary ? 10 : 0),
   }
@@ -448,7 +292,10 @@ function clampedRadii(rect: DustChromeRect): [number, number, number, number] {
 
 /** The length of a rounded rectangle's boundary. */
 export function rimPerimeter(rect: DustChromeRect): number {
-  const [tl, tr, br, bl] = clampedRadii(rect)
+  return perimeterOf(rect, clampedRadii(rect))
+}
+
+function perimeterOf(rect: DustChromeRect, [tl, tr, br, bl]: DustChromeRect['radii']): number {
   const straight =
     rect.width -
     tl -
@@ -467,9 +314,21 @@ const QUARTER = Math.PI / 2
  * seats points at a uniform density along the whole boundary, corners included.
  */
 export function rimPoint(rect: DustChromeRect, t: number, out: RimSample): RimSample {
-  const [tl, tr, br, bl] = clampedRadii(rect)
+  const radii = clampedRadii(rect)
+  return sampleRim(rect, radii, perimeterOf(rect, radii), t, out)
+}
+
+/** Reuse one set of clamped radii and one perimeter across the entire surface each frame. */
+function sampleRim(
+  rect: DustChromeRect,
+  radii: DustChromeRect['radii'],
+  perimeter: number,
+  t: number,
+  out: RimSample,
+): RimSample {
+  const [tl, tr, br, bl] = radii
   const { x, y, width: w, height: h } = rect
-  let s = (((t % 1) + 1) % 1) * rimPerimeter(rect)
+  let s = (t - Math.floor(t)) * perimeter
 
   // Walked without allocating: this runs once per point per frame.
   let length = w - tl - tr
@@ -534,7 +393,7 @@ const STAGGER = 0.45
 /** Content is present over the last part of the gather, so words never sit on an empty sky. */
 const CONTENT_FROM = 0.68
 /** How far the DOM content behind a modal fades, on top of its dust thinning. */
-const DIM_CONTENT = 0.5
+const DIM_CONTENT = 0.8
 /** How long a point that joins a surface already seated takes to arrive on its own. */
 const LATE_JOIN_MS = 420
 /** How long the dust of a surface taken up already whole takes to fade in at its seats. */
@@ -564,11 +423,7 @@ const RESPONSE_MS = 160
 const POINTER_RADIUS = 110
 
 // ── A cue ─────────────────────────────────────────────────────────────────────────────────────
-// What tells a cue from the boundary of the control it circles, and from a focus ring, in a still
-// frame: it stands off the control, its band is half as wide and holds twice the points, and
-// those points are larger and brighter. In motion it also drifts round the control and pulses,
-// which nothing else made of dust does. A focus ring is a solid line that hugs the control; this
-// is separate points at a distance.
+// The cue orbits in a brighter, wider band. An inner limit keeps it clear of its control.
 
 /** A cue starts to gather once the surface it circles — and every surface that one sits in — is
  *  this far into its own gather: the highlight comes in on the heels of its control's dust and is
@@ -581,12 +436,12 @@ const CUE_FROM = 0.78
 const CUE_LANDS_AFTER = 1.3
 const CUE_HAND_MAX_MS = 1500
 /** A cue's band against a surface's own, and how much larger and brighter its points are. */
-const CUE_BAND = 0.42
-const CUE_RADIUS = 1.2
-const CUE_ALPHA = 1.35
+const CUE_BAND = 1.25
+const CUE_RADIUS = 1.24
+const CUE_ALPHA = 1.42
 /** How far inward a cue's point may sit (px): short of the control, so a clear gap is left between
  *  the control's own edge and the ring round it — the gap is what makes it a ring. */
-const CUE_INWARD_LIMIT = -3
+const CUE_INWARD_LIMIT = -2.6
 /** How fast a cue's points drift round it, in px of rim a second. */
 const CUE_ORBIT_PX_PER_S = 22
 /** The pulse: how far the brightness and the band swing either side of rest, and its period when
@@ -619,11 +474,13 @@ function easeInOut(p: number): number {
 // ── Per-frame state ───────────────────────────────────────────────────────────────────────────
 
 /** What the layer hands the simulation each frame: a surface with its box in CANVAS pixels. */
-export interface DustFrameSurface {
+export interface DustFrameSurface extends DustAppearance {
   readonly id: number
   readonly kind: DustChromeKind
   readonly scrim: boolean
   readonly primary: boolean
+  /** An explicit cue over a text anchor takes its own box and has no target to dim. */
+  readonly standalone?: boolean
   readonly parentId: number | null
   readonly leaving: boolean
   readonly rect: DustChromeRect
@@ -639,8 +496,6 @@ export interface DustFrameSurface {
   readonly originId?: number | null
   /** A cue's pulse period in ms. */
   readonly pulseMs?: number | null
-  /** A button's role, for the tone of its rim. */
-  readonly tone?: DustChromeTone | null
 }
 
 export interface DustFrameView {
@@ -650,10 +505,11 @@ export interface DustFrameView {
 
 type Rgb = readonly [number, number, number]
 
-/** The layer's reading of the palette for the body pass. A `null` falls back: the well to the
- *  body colour, a tone to the rim's own. */
+/** The layer's palette. Missing roles fall back to the primary dust. */
 export interface DustChromeColors {
+  dust?: readonly Rgb[]
   well: Rgb | null
+  warning?: Rgb | null
   rim: Rgb
   glint: Rgb
   danger: Rgb | null
@@ -670,9 +526,8 @@ export interface DustPointer {
 
 /** Floats per point instance: x, y, radius, alpha. */
 export const DUST_POINT_STRIDE = 4
-/** Floats per body instance: rect (4) · radii (4) · colour + alpha (4) · feather (1) · rim colour
- *  + alpha (4) · rim half-width, baseline, margin, weakest grain (4). */
-export const DUST_BODY_STRIDE = 21
+/** Floats per body instance: rect (4) · radii (4) · colour + alpha (4) · feather and margin (2). */
+export const DUST_BODY_STRIDE = 14
 const MAX_BODIES = 48
 
 // A small deterministic generator, so every seat and flight is the same on every run — the dust
@@ -709,6 +564,9 @@ interface SurfaceState {
   leaveMs: number
   /** Whether a modal (or the surface's own ancestor modal) stands over it. */
   behindModal: boolean
+  /** Points draw last, so hide them under the active modal. */
+  clip: DustChromeRect | null
+  foreground: boolean
   /** The frame the surface started to go on, while it is going. */
   leavingSince: number | null
   /** The hand-off's own progress, 0..1, for the points that came from another surface. */
@@ -721,6 +579,9 @@ interface SurfaceState {
   orbit: number
   around: number | null | undefined
   stood: DustChromeRect | null
+  /** Last palette choice written into the GPU buffer. Null invalidates a surface's tint. */
+  tint: DustChromeTone | null
+  tinted: number
 }
 
 /** How a point reaches its seat. */
@@ -742,6 +603,9 @@ export class DustChromeSim {
   readonly points: Float32Array
   /** Per slot: how soft the sprite's edge is (px) — wide while scattered, tight when seated. */
   readonly soft: Float32Array
+  /** RGB by slot. Upload only when roles, ownership or hand-off colours change. */
+  readonly tints: Float32Array
+  tintVersion = 0
   readonly bodies: Float32Array
   /** Point instances to draw: one past the highest slot in use (slots are not compacted). */
   pointCount = 0
@@ -749,8 +613,9 @@ export class DustChromeSim {
   /** Slots in use this frame, for a budget readout. */
   slotsInUse = 0
 
-  // Static per-slot traits, drawn once.
+  /** Fraction of a turn on the current surface, reassigned on hand-off. */
   private readonly seatT: Float32Array
+  // Static per-slot traits, drawn once.
   private readonly seatOffset: Float32Array
   private readonly radius: Float32Array
   private readonly alpha: Float32Array
@@ -765,7 +630,6 @@ export class DustChromeSim {
   /** Which of the palette's dust colours a mote wears. */
   readonly tintIndex: Uint8Array
 
-  private readonly owner: Int32Array
   private readonly assignedAt: Float64Array
   /** Per slot: how it reaches its seat (`FROM_HALO` · `FROM_SURFACE` · `IN_PLACE`). */
   private readonly arrival: Uint8Array
@@ -774,6 +638,7 @@ export class DustChromeSim {
   private readonly fromY: Float32Array
   private readonly fromRadius: Float32Array
   private readonly fromAlpha: Float32Array
+  private readonly fromTints: Float32Array
   private readonly free: number[]
   private readonly held = new Map<number, number[]>()
   private readonly states = new Map<number, SurfaceState>()
@@ -816,7 +681,8 @@ export class DustChromeSim {
     this.rate = new Float32Array(capacity)
     this.glint = new Uint8Array(capacity)
     this.tintIndex = new Uint8Array(capacity)
-    this.owner = new Int32Array(capacity).fill(-1)
+    this.tints = new Float32Array(capacity * 3)
+    this.fromTints = new Float32Array(capacity * 3)
     this.assignedAt = new Float64Array(capacity)
     this.arrival = new Uint8Array(capacity)
     this.fromX = new Float32Array(capacity)
@@ -832,14 +698,8 @@ export class DustChromeSim {
       return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v)
     }
     for (let i = 0; i < capacity; i++) {
-      this.seatT[i] = random()
-      // A band, not a line: densest on the boundary, thinning both ways. Most points sit within a
-      // few pixels of the rim, a minority stray wider, and none go deep enough to reach the text.
-      const stray = random() < 0.3
-      this.seatOffset[i] = Math.max(
-        BAND_INWARD_LIMIT,
-        gaussian() * (stray ? BAND_STRAY : BAND_CORE),
-      )
+      // One bell-shaped offset, narrow for most motes, with a long tail on a few.
+      this.seatOffset[i] = gaussian() * (random() < 0.2 ? ACCENT_STRAY / ACCENT_BAND : 1)
       // Many fine motes, some middling, a few bright glints.
       const size = random()
       if (size < 0.82) {
@@ -877,11 +737,10 @@ export class DustChromeSim {
     this.bodyColor[2] = b
   }
 
-  /** The colours the bodies and their seated rims are drawn in, as 0..1 channels in the output
-   *  encoding: a field's face, the rim's dust, the glint it lifts toward, and the tones a rim
-   *  takes for a refused or accepted value or for a button's role. */
+  /** Theme colours, as 0…1 channels in the output encoding. */
   setChromeColors(colors: Partial<DustChromeColors>) {
     Object.assign(this.colors, colors)
+    for (const state of this.states.values()) state.tint = null
   }
 
   /** Slots currently held by a surface (for tests and budget readouts). */
@@ -915,17 +774,19 @@ export class DustChromeSim {
   ): void {
     const dt = this.lastNow === null ? 0 : Math.min(50, Math.max(0, now - this.lastNow))
     this.lastNow = now
-    this.advance(surfaces, now, dt, reducedMotion)
-    this.reconcile(surfaces, now, reducedMotion)
+    const byId = new Map<number, DustFrameSurface>()
+    for (const surface of surfaces) byId.set(surface.id, surface)
+    this.advance(surfaces, byId, now, dt, reducedMotion)
+    this.reconcile(surfaces, byId, now, reducedMotion)
     // Which surfaces have a cue round them, and how far each ring has formed.
     this.cued.clear()
     for (const surface of surfaces) {
-      if (surface.kind !== 'cue' || surface.parentId === null) continue
+      if (surface.kind !== 'cue' || surface.parentId === null || surface.standalone) continue
       const formed = smooth(this.stateOf(surface).gather)
       this.cued.set(surface.parentId, Math.max(this.cued.get(surface.parentId) ?? 0, formed))
     }
     this.composePoints(surfaces, now, reducedMotion, pointer)
-    this.composeBodies(surfaces, reducedMotion, view)
+    this.composeBodies(surfaces, byId, reducedMotion, view)
     this.rememberCue(surfaces, now)
   }
 
@@ -937,7 +798,10 @@ export class DustChromeSim {
       if (surface.kind !== 'cue' || (this.states.get(surface.id)?.gather ?? 0) <= 0.2) continue
       if (!cue || (cue.leaving && !surface.leaving)) cue = surface
     }
-    if (!cue) return
+    if (!cue) {
+      if (this.lastCue && now - this.lastCue.at > CUE_TRAVEL_WINDOW_MS) this.lastCue = null
+      return
+    }
     this.lastCue = { id: cue.id, rect: cue.rect, orbit: this.stateOf(cue).orbit, at: now }
   }
 
@@ -962,6 +826,8 @@ export class DustChromeSim {
         enterMs: dustEnterMs(perimeter),
         leaveMs: dustLeaveMs(perimeter),
         behindModal: false,
+        clip: null,
+        foreground: false,
         leavingSince: null,
         hand: 0,
         handMs: 0,
@@ -969,6 +835,8 @@ export class DustChromeSim {
         orbit: 0,
         around: undefined,
         stood: null,
+        tint: null,
+        tinted: 0,
       }
       this.states.set(surface.id, state)
     }
@@ -978,23 +846,21 @@ export class DustChromeSim {
   /** Move every surface's continuous state by `dt`. */
   private advance(
     surfaces: readonly DustFrameSurface[],
+    byId: ReadonlyMap<number, DustFrameSurface>,
     now: number,
     dt: number,
     reducedMotion: boolean,
   ) {
-    const present = new Set<number>()
-    const byId = new Map<number, DustFrameSurface>()
-    for (const surface of surfaces) {
-      present.add(surface.id)
-      byId.set(surface.id, surface)
-    }
-    for (const id of this.states.keys()) if (!present.has(id)) this.states.delete(id)
+    for (const id of this.states.keys()) if (!byId.has(id)) this.states.delete(id)
 
-    // The modals standing this frame: anything not inside one is behind it.
-    const modals: { surface: DustFrameSurface; state: SurfaceState }[] = []
+    // Keep the foreground dialog clear during a swap. Its predecessor still clips the HUD
+    // while fading out if no new dialog took its place.
+    let modal: DustFrameSurface | undefined
     for (const surface of surfaces) {
       const state = this.stateOf(surface)
-      if (surface.scrim && !surface.leaving) modals.push({ surface, state })
+      if (surface.scrim && (!surface.leaving || (state.gather > 0 && (!modal || modal.leaving)))) {
+        modal = surface
+      }
     }
     const isInside = (surface: DustFrameSurface, modalId: number) => {
       let cursor: DustFrameSurface | undefined = surface
@@ -1038,7 +904,9 @@ export class DustChromeSim {
       if (surface.kind === 'cue') {
         // Pointed at a different surface without going away in between: the same points cross
         // from where they are, rather than turning up on the new rim.
-        const moved = state.around !== undefined && state.around !== surface.parentId
+        const moved =
+          (state.around !== undefined && state.around !== surface.parentId) ||
+          (surface.standalone && state.stood && centreDistance(state.stood, surface.rect) > 32)
         if (moved && state.stood && !surface.leaving && !reducedMotion) {
           this.relaunch(surface, state, state.stood, now, this.untilWhole(surface, byId))
         }
@@ -1057,18 +925,11 @@ export class DustChromeSim {
 
       // Behind a modal: dim and loosen by the modal's own gather, so the two move together; and
       // under it: release the dust by how much of this surface the modal covers.
-      let dimTarget = 0
-      let coverTarget = 0
-      state.behindModal = false
-      for (const modal of modals) {
-        if (modal.surface.id === surface.id || isInside(surface, modal.surface.id)) continue
-        state.behindModal = true
-        dimTarget = Math.max(dimTarget, modal.state.gather)
-        coverTarget = Math.max(
-          coverTarget,
-          overlap(surface.rect, modal.surface.rect) * modal.state.gather,
-        )
-      }
+      state.behindModal = !!modal && !surface.aboveScrim && !isInside(surface, modal.id)
+      state.foreground = !!surface.aboveScrim || (!!modal && !state.behindModal)
+      const dimTarget = modal && state.behindModal ? this.stateOf(modal).gather : 0
+      const coverTarget = modal && dimTarget > 0 ? overlap(surface.rect, modal.rect) * dimTarget : 0
+      state.clip = modal && dimTarget >= 0.55 ? modal.rect : null
       state.dim += (dimTarget - state.dim) * Math.min(1, response)
       state.cover += (coverTarget - state.cover) * Math.min(1, response)
       const hoverTarget = surface.hovered && !surface.disabled ? 1 : 0
@@ -1109,6 +970,7 @@ export class DustChromeSim {
     state.hand = clamp01(state.hand + (surface.leaving ? -dt / (span * HAND_RETURN) : dt / span))
     if (surface.leaving || state.hand < 1 || state.gather < 1) return
     state.handing = false
+    state.tint = null
     for (const slot of this.held.get(surface.id) ?? []) {
       if (this.arrival[slot] !== FROM_SURFACE) continue
       this.arrival[slot] = FROM_HALO
@@ -1117,17 +979,25 @@ export class DustChromeSim {
     }
   }
 
-  private reconcile(surfaces: readonly DustFrameSurface[], now: number, reducedMotion: boolean) {
-    const present = new Set<number>()
-    for (const surface of surfaces) present.add(surface.id)
+  private reconcile(
+    surfaces: readonly DustFrameSurface[],
+    byId: ReadonlyMap<number, DustFrameSurface>,
+    now: number,
+    reducedMotion: boolean,
+  ) {
     for (const [id, slots] of this.held) {
-      if (!present.has(id)) {
+      const state = this.states.get(id)
+      if (!state || (state.leavingSince !== null && state.gather === 0)) {
         this.give(slots, slots.length)
+        if (state) {
+          state.handing = false
+          state.tint = null
+        }
         this.held.delete(id)
       }
     }
 
-    // Leaving surfaces keep what they have; the open ones share what is left.
+    // Let a scatter finish unless it would starve the live controls of their floors.
     let reserved = 0
     const open: DustFrameSurface[] = []
     const requests: DustRequest[] = []
@@ -1140,14 +1010,40 @@ export class DustChromeSim {
       open.push(surface)
       requests.push(
         dustRequest(surface.kind, rimPerimeter(surface.rect), {
-          primary: surface.primary,
+          primary: accented(surface),
           dimmed: state.behindModal,
           // The surface that interrupts, and everything inside it, outranks the chrome behind.
-          modal: this.isModalOrInside(surface, surfaces),
+          modal: state.foreground,
         }),
       )
     }
-    const allotted = allotDust(requests, Math.max(0, this.capacity - reserved))
+    const floors = requests.reduce((sum, request) => sum + request.min, 0)
+    if (reserved > 0 && floors + reserved > this.capacity) {
+      const share = Math.max(0, this.capacity - floors) / reserved
+      reserved = 0
+      for (const surface of surfaces) {
+        if (!surface.leaving) continue
+        const slots = this.held.get(surface.id)
+        if (!slots) continue
+        this.give(slots, slots.length - Math.floor(slots.length * share))
+        reserved += slots.length
+      }
+    }
+    const available = this.capacity - reserved
+    const allotted = allotDust(requests, available)
+    // Release the surplus before granting any arrivals, even if the incoming modal registered
+    // first. Retain small resize deltas only when there is enough room for every request.
+    const tight =
+      requests.reduce(
+        (sum, r, i) => sum + Math.max(r.request, this.held.get(open[i]!.id)?.length ?? 0),
+        0,
+      ) >= available
+    open.forEach((surface, index) => {
+      const slots = this.held.get(surface.id)
+      if (!slots) return
+      const excess = slots.length - allotted[index]!
+      if (excess > (tight ? 0 : Math.max(3, slots.length * 0.08))) this.give(slots, excess)
+    })
 
     // A surface drawn for the first time takes its dust from wherever it is to come from.
     const arrivals: Arrival[] = []
@@ -1156,7 +1052,7 @@ export class DustChromeSim {
       this.held.set(surface.id, [])
       arrivals.push({ surface, state: this.stateOf(surface), desired: allotted[index] ?? 0 })
     })
-    if (arrivals.length > 0) this.arrive(arrivals, surfaces, now, reducedMotion)
+    if (arrivals.length > 0) this.arrive(arrivals, surfaces, byId, now, reducedMotion)
 
     open.forEach((surface, index) => {
       const slots = this.held.get(surface.id) ?? []
@@ -1165,15 +1061,11 @@ export class DustChromeSim {
       // Hysteresis: a rim that is being dragged or resized must not churn its points over a
       // few pixels of perimeter; only a real change in allotment moves slots.
       const threshold = current === 0 ? 0 : Math.max(3, current * 0.08)
-      if (desired > current + threshold) {
-        this.take(slots, desired - current, surface.id, now)
-      } else if (desired < current - threshold) {
-        this.give(slots, current - desired)
+      if (desired > current + (tight ? 0 : threshold)) {
+        this.take(slots, desired - current, now)
       }
     })
-    let inUse = 0
-    for (const slots of this.held.values()) inUse += slots.length
-    this.slotsInUse = inUse
+    this.slotsInUse = this.capacity - this.free.length
   }
 
   /**
@@ -1194,19 +1086,17 @@ export class DustChromeSim {
   private arrive(
     arrivals: readonly Arrival[],
     surfaces: readonly DustFrameSurface[],
+    byId: ReadonlyMap<number, DustFrameSurface>,
     now: number,
     reducedMotion: boolean,
   ) {
-    const byId = new Map<number, DustFrameSurface>()
-    for (const surface of surfaces) byId.set(surface.id, surface)
-
     const pressed = new Map<number, Arrival[]>()
     const unpaired: Arrival[] = []
     for (const arrival of arrivals) {
       const { surface, state, desired } = arrival
       if (state.gather >= 1) {
         // Taken up already whole.
-        this.take(this.held.get(surface.id)!, desired, surface.id, now, IN_PLACE)
+        this.take(this.held.get(surface.id)!, desired, now, IN_PLACE)
         continue
       }
       if (reducedMotion) continue
@@ -1229,8 +1119,8 @@ export class DustChromeSim {
       for (const { surface, state, desired } of group) {
         const slots = this.held.get(surface.id)!
         const share = wanted > 0 ? Math.floor((available * desired) / wanted) : 0
-        this.carry(supply, slots, Math.min(desired, share), surface.id, now)
-        this.emit(slots, desired - slots.length, surface.id, origin.rect, now)
+        this.carry(supply, slots, Math.min(desired, share), now)
+        this.emit(slots, desired - slots.length, origin.rect, now)
         this.startHand(state, origin.rect, surface.rect)
       }
     }
@@ -1254,7 +1144,7 @@ export class DustChromeSim {
         if (slots.length >= desired) break
         const supply = this.held.get(donor.id)!
         if (supply.length === 0) continue
-        this.carry(supply, slots, desired - slots.length, surface.id, now)
+        this.carry(supply, slots, desired - slots.length, now)
         from ??= donor.rect
       }
       if (from) this.startHand(state, from, surface.rect)
@@ -1288,7 +1178,7 @@ export class DustChromeSim {
     let from: DustChromeRect | null = null
     for (const donor of going) {
       if (slots.length >= desired) break
-      this.carry(this.held.get(donor.id)!, slots, desired - slots.length, surface.id, now)
+      this.carry(this.held.get(donor.id)!, slots, desired - slots.length, now)
       if (!from) {
         from = donor.rect
         state.orbit = this.stateOf(donor).orbit
@@ -1300,7 +1190,7 @@ export class DustChromeSim {
       state.orbit = last.orbit
     }
     if (!from) return false
-    this.emit(slots, desired - slots.length, surface.id, from, now, state.orbit)
+    this.emit(slots, desired - slots.length, from, now, state.orbit)
     this.startHand(state, from, surface.rect, this.untilWhole(surface, byId))
     return true
   }
@@ -1321,6 +1211,7 @@ export class DustChromeSim {
       this.fromY[slot] = this.points[base + 1]!
       this.fromRadius[slot] = this.points[base + 2]!
       this.fromAlpha[slot] = this.points[base + 3]!
+      this.saveTint(slot)
     }
     this.startHand(state, from, surface.rect, untilWhole)
   }
@@ -1338,39 +1229,37 @@ export class DustChromeSim {
 
   /** Move points from a surface that is going to one that is arriving. A point keeps its size,
    *  its colour and where it is; only its owner and its destination change. */
-  private carry(from: number[], into: number[], count: number, id: number, at: number) {
-    for (let n = 0; n < count; n++) {
-      const slot = from.pop()
-      if (slot === undefined) return
+  private carry(from: number[], into: number[], count: number, at: number) {
+    const start = Math.max(0, from.length - count)
+    // Preserve order when transferring an entire surface, especially a cue re-fitting its target.
+    for (let i = start; i < from.length; i++) {
+      const slot = from[i]!
       const base = slot * DUST_POINT_STRIDE
-      this.owner[slot] = id
+      this.seatT[slot] = (into.length * SEAT_STEP) % 1
       this.assignedAt[slot] = at
       this.arrival[slot] = FROM_SURFACE
       this.fromX[slot] = this.points[base]!
       this.fromY[slot] = this.points[base + 1]!
       this.fromRadius[slot] = this.points[base + 2]!
       this.fromAlpha[slot] = this.points[base + 3]!
+      this.saveTint(slot)
       into.push(slot)
     }
+    from.length = start
   }
 
   /** Fresh points that start on another surface's rim, unseen, and fly from there. `turn` is how
    *  far round that rim its own points had drifted (a cue's orbit). */
-  private emit(
-    into: number[],
-    count: number,
-    id: number,
-    rim: DustChromeRect,
-    at: number,
-    turn = 0,
-  ) {
+  private emit(into: number[], count: number, rim: DustChromeRect, at: number, turn = 0) {
     const sample: RimSample = { x: 0, y: 0, nx: 0, ny: 0 }
+    const radii = clampedRadii(rim)
+    const perimeter = perimeterOf(rim, radii)
     for (let n = 0; n < count; n++) {
       const slot = this.free.pop()
       if (slot === undefined) return
-      rimPoint(rim, this.seatT[slot]! + turn, sample)
+      this.seatT[slot] = (into.length * SEAT_STEP) % 1
+      sampleRim(rim, radii, perimeter, this.seatT[slot]! + turn, sample)
       const offset = this.seatOffset[slot]!
-      this.owner[slot] = id
       this.assignedAt[slot] = at
       this.arrival[slot] = FROM_SURFACE
       this.fromX[slot] = sample.x + sample.nx * offset
@@ -1381,24 +1270,11 @@ export class DustChromeSim {
     }
   }
 
-  private isModalOrInside(
-    surface: DustFrameSurface,
-    surfaces: readonly DustFrameSurface[],
-  ): boolean {
-    let cursor: DustFrameSurface | undefined = surface
-    for (let depth = 0; cursor && depth < 16; depth++) {
-      if (cursor.scrim) return true
-      const parentId: number | null = cursor.parentId
-      cursor = parentId === null ? undefined : surfaces.find((s) => s.id === parentId)
-    }
-    return false
-  }
-
-  private take(into: number[], count: number, id: number, at: number, arrival = FROM_HALO) {
+  private take(into: number[], count: number, at: number, arrival = FROM_HALO) {
     for (let n = 0; n < count; n++) {
       const slot = this.free.pop()
       if (slot === undefined) return
-      this.owner[slot] = id
+      this.seatT[slot] = (into.length * SEAT_STEP) % 1
       this.assignedAt[slot] = at
       this.arrival[slot] = arrival
       into.push(slot)
@@ -1409,10 +1285,45 @@ export class DustChromeSim {
     for (let n = 0; n < count; n++) {
       const slot = from.pop()
       if (slot === undefined) return
-      this.owner[slot] = -1
       this.points.fill(0, slot * DUST_POINT_STRIDE, slot * DUST_POINT_STRIDE + DUST_POINT_STRIDE)
       this.free.push(slot)
     }
+  }
+
+  private saveTint(slot: number) {
+    const i = slot * 3
+    this.fromTints[i] = this.tints[i]!
+    this.fromTints[i + 1] = this.tints[i + 1]!
+    this.fromTints[i + 2] = this.tints[i + 2]!
+  }
+
+  /** Tint belongs to the owner of a slot. A hand-off blends from the donor's actual colour.
+   *  Hover, brightness and twinkle affect alpha, leaving this buffer untouched at rest. */
+  private tintPoints(surface: DustFrameSurface, state: SurfaceState, slots: readonly number[]) {
+    const tone = surface.invalid
+      ? 'danger'
+      : surface.valid
+        ? 'success'
+        : (surface.tone ?? 'primary')
+    if (tone === state.tint && slots.length === state.tinted && !state.handing) return
+    const { colors, tints, fromTints } = this
+    const role = tone === 'primary' ? null : colors[tone]
+    const dust = colors.dust
+    const travel = smooth(state.hand)
+    for (const slot of slots) {
+      const index = this.tintIndex[slot]!
+      const colour = role ?? (dust?.length ? dust[index % dust.length]! : colors.rim)
+      const lift = this.glint[slot] ? 1 : role ? 0.12 + index * 0.08 : 0
+      const carried = this.arrival[slot] === FROM_SURFACE && this.fromAlpha[slot]! > 0
+      for (let c = 0; c < 3; c++) {
+        const i = slot * 3 + c
+        const target = colour[c]! + (colors.glint[c]! - colour[c]!) * lift
+        tints[i] = carried ? fromTints[i]! + (target - fromTints[i]!) * travel : target
+      }
+    }
+    state.tint = tone
+    state.tinted = slots.length
+    this.tintVersion++
   }
 
   private composePoints(
@@ -1428,12 +1339,23 @@ export class DustChromeSim {
       const slots = this.held.get(surface.id)
       if (!slots) continue
       const state = this.stateOf(surface)
+      if (!slots.length) {
+        state.tint = null
+        continue
+      }
+      this.tintPoints(surface, state, slots)
       const { rect } = surface
+      const radii = clampedRadii(rect)
+      const perimeter = perimeterOf(rect, radii)
       const g = state.gather
-      const isPrimary = surface.primary
+      const accent = accented(surface)
+      const cued = this.cued.get(surface.id) ?? 0
+      const brightness = Number.isFinite(surface.brightness)
+        ? Math.min(2, Math.max(0, surface.brightness!))
+        : 1
       // The whole band breathes slowly; hover and focus tighten it; a modal in front loosens it.
       const breathe = reducedMotion ? 0 : 0.07 * Math.sin(seconds * 2.8 + state.seed * 6.28)
-      // A cue swaps the breathing for its own pulse, in a tighter, brighter band of larger points
+      // A cue swaps the breathing for its own pulse, in a wider, brighter band of larger points
       // that drift round the rim. Under reduced motion it holds still at its resting strength.
       const isCue = surface.kind === 'cue'
       const pulse =
@@ -1441,23 +1363,31 @@ export class DustChromeSim {
           ? Math.sin((now / Math.max(1, surface.pulseMs ?? CUE_PULSE_MS)) * Math.PI * 2)
           : 0
       const turn = isCue ? state.orbit : 0
-      const sizeScale = isCue ? CUE_RADIUS : 1
-      // A packed surface holds its loose dust against its band, and short of a cue round it.
-      const isPacked = BODY[surface.kind].packed === true
+      const width = accent ? ACCENT_BAND - (ACCENT_BAND - NORMAL_BAND) * cued : NORMAL_BAND
       const bandScale =
+        width *
         (isCue ? CUE_BAND * (1 + CUE_PULSE_BAND * pulse) : 1 + breathe) *
-        (isPacked ? PACKED_BAND : 1) *
-        (1 - 0.35 * state.hover) *
+        (1 - 0.25 * state.hover) *
         (1 - 0.3 * state.focus) *
-        (1 + 1.0 * state.dim)
+        (1 + state.dim)
+      const isControl =
+        surface.kind === 'button-contained' ||
+        surface.kind === 'button-outlined' ||
+        surface.kind === 'field'
+      // Strays are welcome on the sky side. Keep even an accent clear of the text.
+      const inward = isCue ? CUE_INWARD_LIMIT : isControl ? -3 : -6
+      const outward = isCue ? 14 : isControl ? 10 : 16
+      const sizeScale = (isCue ? CUE_RADIUS : 1) * (1 + 0.18 * state.focus + 0.5 * state.dim)
       const alphaScale =
-        (isCue ? CUE_ALPHA * (1 + CUE_PULSE_ALPHA * pulse) : 1) *
+        brightness *
+        (isCue ? CUE_ALPHA * (1 + CUE_PULSE_ALPHA * pulse) : accent ? 1.16 : 1) *
         (1 + 0.3 * state.hover) *
-        (1 + 0.2 * state.focus) *
-        (1 - 0.6 * state.dim) *
+        (1 + 0.24 * state.focus) *
+        (1 - 0.85 * state.dim) *
         (1 - state.cover) *
-        (surface.disabled ? 0.4 : 1) *
-        (isPacked ? 1 - PACKED_CUED_POINTS * (this.cued.get(surface.id) ?? 0) : 1)
+        (surface.disabled ? 0.4 : 1)
+      const glintPulse =
+        reducedMotion || !accent ? 1 : 0.84 + 0.16 * Math.sin(seconds * 1.73 + state.seed * 6.28)
       const ripple =
         !reducedMotion && state.pressedAt !== null && now - state.pressedAt < RIPPLE_MS
           ? (now - state.pressedAt) / RIPPLE_MS
@@ -1470,22 +1400,29 @@ export class DustChromeSim {
           ? (now - state.settledAt) / BURST_MS
           : -1
 
+      const push =
+        (ripple >= 0 ? 6 * Math.sin(Math.PI * ripple) * (1 - ripple) : 0) +
+        (burst >= 0 ? 10 * Math.sin(Math.PI * burst) : 0)
+      // One local flow shared by nearby points, plus a little independent motion. Keep the
+      // fine edge intact under the pointer and allow a broader current around an accent.
+      const looseness = accent ? 1 - cued : 0
+      const drift = 0.14 + 0.76 * looseness
+      const softAtRest = 0.56 + 0.2 * looseness + 1.2 * state.dim
+      const clip = state.clip
+
       for (const slot of slots) {
         if (slot > highest) highest = slot
-        rimPoint(rect, this.seatT[slot]! + turn, sample)
+        sampleRim(rect, radii, perimeter, this.seatT[slot]! + turn, sample)
         const nx = sample.nx
         const ny = sample.ny
         const banded = this.seatOffset[slot]! * bandScale
-        const offset = isCue
-          ? Math.max(CUE_INWARD_LIMIT, banded)
-          : isPacked
-            ? Math.min(PACKED_OUTWARD_LIMIT, banded)
-            : banded
+        // Fold the tails back outwards so they never pile up in a second line at the limit.
+        const offset = Math.min(outward, banded < inward ? 2 * inward - banded : banded)
         let seatX = sample.x + nx * offset
         let seatY = sample.y + ny * offset
-        let radius = this.radius[slot]! * sizeScale * (1 + 0.5 * state.dim)
+        let radius = this.radius[slot]! * sizeScale
         let alpha = this.alpha[slot]! * alphaScale
-        let soft = 0.9 + 1.2 * state.dim
+        let soft = softAtRest
         let x: number
         let y: number
 
@@ -1517,45 +1454,24 @@ export class DustChromeSim {
           // Settled extras fade in over the last stretch, so nothing kicks in abruptly.
           const settled = smooth(clamp01((raw - 0.82) / 0.18))
           if (settled > 0) {
-            // A slow current along the boundary, divergence-free: the curl of a sine potential,
-            // then leaned along the tangent so it reads as flow along the rim rather than a wobble.
-            const px = sample.x
-            const py = sample.y
-            const ph = this.phase[slot]!
-            const psiX =
-              Math.cos(px * 0.017 + seconds * 0.31 + ph) * Math.sin(py * 0.013 - seconds * 0.23)
-            const psiY =
-              Math.sin(px * 0.017 + seconds * 0.31 + ph) * Math.cos(py * 0.013 - seconds * 0.23)
-            // curl ψ = (∂ψ/∂y, −∂ψ/∂x), up to the constants folded into the amplitudes.
-            const flowX = psiY * 0.013
-            const flowY = -psiX * 0.017
-            const tx = -ny
-            const ty = nx
-            const along = (flowX * tx + flowY * ty) * 220
-            const across = (flowX * nx + flowY * ny) * 70
-            seatX += (tx * along + nx * across) * settled
-            seatY += (ty * along + ny * across) * settled
-            // Twinkle, each on its own phase; the glints of the primary action pulse together.
-            const rate = this.rate[slot]!
-            let twinkle = 0.78 + 0.22 * Math.sin(seconds * rate * 6.28 + ph)
-            if (isPrimary && this.glint[slot] === 1) {
-              twinkle *= 0.7 + 0.3 * Math.sin(seconds * 1.1 * 6.28 * 0.25 + state.seed * 6.28)
-            }
+            const phase = this.phase[slot]!
+            const wave = Math.sin(sample.x * 0.018 + sample.y * 0.013 + seconds * 0.72 + phase)
+            const along = wave * drift
+            const shimmer = Math.sin(seconds * this.rate[slot]! * 6.28 + phase)
+            const across = shimmer * drift * 0.7 + push
+            seatX += (nx * across - ny * along) * settled
+            seatY += (ny * across + nx * along) * settled
+            // The fine edge keeps most of its light. Accent glints breathe together.
+            let twinkle = 0.86 + 0.14 * shimmer
+            if (this.glint[slot]) twinkle *= glintPulse
             alpha *= 1 - settled + settled * twinkle
-            // A press ripples outward along the normal; a toast lands with a burst.
-            if (ripple >= 0) {
-              const push = 9 * Math.sin(Math.PI * ripple) * (1 - ripple)
-              seatX += nx * push
-              seatY += ny * push
-            }
-            if (burst >= 0) {
-              const push = 10 * Math.sin(Math.PI * burst)
-              seatX += nx * push
-              seatY += ny * push
-            }
           }
 
-          if (arrival === FROM_SURFACE) {
+          if (raw === 1) {
+            // The steady state avoids every flight calculation, including atan2 and trig.
+            x = seatX
+            y = seatY
+          } else if (arrival === FROM_SURFACE) {
             // The hand-off flight: from where the point was on the other surface, across to its
             // seat on this one. It leaves and lands gently, and bends on the way — more over a
             // long crossing than a short hop — so a stream fans out instead of running as a line.
@@ -1605,21 +1521,40 @@ export class DustChromeSim {
           if (pointer && settled > 0) {
             const dx = x - pointer.x
             const dy = y - pointer.y
-            const dist = Math.hypot(dx, dy)
-            if (dist < POINTER_RADIUS && dist > 0.001) {
+            const d2 = dx * dx + dy * dy
+            if (d2 < POINTER_RADIUS * POINTER_RADIUS && d2 > 0.000001) {
+              const dist = Math.sqrt(d2)
               const k = (1 - dist / POINTER_RADIUS) ** 2 * settled
-              x += (dx / dist) * 16 * k
-              y += (dy / dist) * 16 * k
-              alpha *= 1 + 0.5 * k
+              const shift = ((0.52 + 2.1 * looseness) * k) / dist
+              const normal = dx * nx + dy * ny
+              // Let the cursor part the dust, but never push it through the label or cue gap.
+              const correction = Math.max(
+                0,
+                inward - (x - sample.x) * nx - (y - sample.y) * ny - normal * shift,
+              )
+              x += dx * shift + nx * correction
+              y += dy * shift + ny * correction
+              alpha *= 1 + 0.36 * k
             }
           }
         }
 
+        // Quads for the points all draw after the bodies. Even a partly occluded HUD
+        // control must leave the modal's reading area empty, including during its scatter.
+        if (
+          clip &&
+          x >= clip.x &&
+          x <= clip.x + clip.width &&
+          y >= clip.y &&
+          y <= clip.y + clip.height
+        )
+          alpha = 0
         const base = slot * DUST_POINT_STRIDE
         this.points[base] = x
         this.points[base + 1] = y
         this.points[base + 2] = radius
-        this.points[base + 3] = Math.min(1, alpha)
+        // Cross-fade the actual edge to the guide. Retain the face, label and DOM focus ring.
+        this.points[base + 3] = brightness === 0 ? 0 : Math.min(1, alpha) * (1 - cued)
         this.soft[slot] = soft
       }
     }
@@ -1628,6 +1563,7 @@ export class DustChromeSim {
 
   private composeBodies(
     surfaces: readonly DustFrameSurface[],
+    byId: ReadonlyMap<number, DustFrameSurface>,
     reducedMotion: boolean,
     view: DustFrameView,
   ) {
@@ -1641,9 +1577,8 @@ export class DustChromeSim {
       feather: number,
       radii: readonly [number, number, number, number],
       margin = 0,
-      rim: DustRim = NO_RIM,
     ) => {
-      if (count >= MAX_BODIES || (alpha <= 0.002 && rim.alpha <= 0.002)) return
+      if (count >= MAX_BODIES || alpha <= 0.002) return
       const base = count * DUST_BODY_STRIDE
       const out = this.bodies
       out[base] = rect.x
@@ -1659,15 +1594,7 @@ export class DustChromeSim {
       out[base + 10] = tint[2]
       out[base + 11] = alpha
       out[base + 12] = feather
-      const tone = (rim.tone === 'dust' ? null : colors[rim.tone]) ?? colors.rim
-      out[base + 13] = tone[0] + (colors.glint[0] - tone[0]) * rim.lift
-      out[base + 14] = tone[1] + (colors.glint[1] - tone[1]) * rim.lift
-      out[base + 15] = tone[2] + (colors.glint[2] - tone[2]) * rim.lift
-      out[base + 16] = rim.alpha
-      out[base + 17] = rim.half
-      out[base + 18] = rim.baseline
-      out[base + 19] = margin
-      out[base + 20] = rim.grain
+      out[base + 13] = margin
       count++
     }
     // The body is in place before the content arrives on it, and goes after the content has gone.
@@ -1686,10 +1613,8 @@ export class DustChromeSim {
       const state = this.stateOf(surface)
       write(whole, depth, SCRIM_ALPHA * smooth(state.gather), 1, whole.radii)
     }
-    // A surface is drawn after the one it sits in: a field's well and rim go ON its panel's body,
+    // A surface is drawn after the one it sits in: a field's well goes ON its panel's body,
     // whichever of the two registered first (a child mounts, and registers, before its parent).
-    const byId = new Map<number, DustFrameSurface>()
-    for (const surface of surfaces) byId.set(surface.id, surface)
     const nesting = (surface: DustFrameSurface) => {
       let levels = 0
       let cursor = surface.parentId === null ? undefined : byId.get(surface.parentId)
@@ -1699,35 +1624,24 @@ export class DustChromeSim {
       }
       return levels
     }
-    const outermostFirst = [...surfaces].sort((a, b) => nesting(a) - nesting(b))
+    // Portal content such as a tooltip over a field needs its backing above that field too.
+    const outermostFirst = [...surfaces].sort(
+      (a, b) =>
+        Number(!!a.aboveScrim) - Number(!!b.aboveScrim) ||
+        Number(this.stateOf(a).foreground) - Number(this.stateOf(b).foreground) ||
+        nesting(a) - nesting(b),
+    )
     for (const surface of outermostFirst) {
       const state = this.stateOf(surface)
       const look = BODY[surface.kind]
-      const dimmed = look.alpha * (1 - 0.35 * state.dim) * (1 - state.cover)
-      const rim = dustRim(surface.kind, {
-        seated: reducedMotion
-          ? smooth(state.gather)
-          : smooth(clamp01((state.gather - RIM_FROM) / (1 - RIM_FROM))),
-        hover: state.hover,
-        focus: state.focus,
-        dim: state.dim,
-        cover: state.cover,
-        disabled: surface.disabled,
-        invalid: surface.invalid === true,
-        valid: surface.valid === true,
-        tone: surface.tone,
-        pressed: surface.pressed,
-        primary: surface.primary,
-        cued: this.cued.get(surface.id) ?? 0,
-      })
+      const dimmed = look.alpha * (1 - 0.85 * state.dim) * (1 - state.cover)
       write(
         surface.rect,
-        look.well ? (colors.well ?? depth) : depth,
+        surface.kind === 'field' ? (colors.well ?? depth) : depth,
         dimmed * bodyProgress(state),
         look.feather * (1 + 0.6 * state.dim),
         clampedRadii(surface.rect),
         look.margin,
-        rim,
       )
     }
     this.bodyCount = count
@@ -1792,13 +1706,13 @@ interface CuePairing {
  *   page draws only what sits wholly inside it, and never a surface that dims the whole page.
  * - A surface that is gone from the registry becomes a ghost too. A ghost keeps its scrim, so the
  *   dim under a dialog fades with its dust instead of cutting out when the DOM lets go of it.
- * - A cue is drawn only round a surface this canvas draws. Its own box says which one (the
+ * - A cue normally follows the surface it circles. Its own box says which one (the
  *   surface sitting just inside it); from then on it is that surface's box, grown by the
  *   stand-off, that the cue is drawn round — so it follows the surface as it moves or resizes
  *   without anything being measured again, and is right even where its own box has gone stale —
  *   and the surface is its parent: it is inside whatever modal the surface is in, and goes when
- *   the surface goes. A cue with nothing to circle here is declined, and keeps the ring its CSS
- *   form draws.
+ *   the surface goes. A viewport also draws explicitly accented cues around text-only anchors,
+ *   using the live box and, where applicable, their containing panel as parent.
  * - A surface inside one that is going goes with it, from the same frame. The DOM holds a closing
  *   dialog's controls open until it unmounts, and their dust would otherwise sit on, whole, in a
  *   panel that is already dissolving, and scatter a beat late.
@@ -1813,6 +1727,8 @@ export class DustChromeRoster {
   private readonly pairings = new Map<number, CuePairing>()
   /** Since when each cue has had nothing to circle. */
   private readonly unpaired = new Map<number, number>()
+  /** A stale cue whose target just went away cannot reappear as a standalone highlight. */
+  private readonly retired = new Map<number, string>()
 
   /**
    * Build this frame's list. `claim` is the host's word to the registry; `gatherOf` reads the
@@ -1886,14 +1802,20 @@ export class DustChromeRoster {
         arrived: surface.arrived,
         originId: surface.originId,
         tone: surface.tone ?? null,
+        emphasis: surface.emphasis,
+        brightness: surface.brightness,
+        aboveScrim: surface.aboveScrim,
       }
       last.set(surface.id, item)
       list.push(item)
       drawn.add(surface.id)
     }
     const live = list.length
-    if (cues) this.placeCues(cues, canvas, now, claim)
-    else this.unpaired.clear()
+    if (cues) this.placeCues(cues, canvas, coversViewport, now, claim)
+    else {
+      this.unpaired.clear()
+      this.retired.clear()
+    }
 
     for (const [id, was] of last) {
       if (drawn.has(id) || ghosts.has(id)) continue
@@ -1941,6 +1863,7 @@ export class DustChromeRoster {
   private placeCues(
     cues: readonly DustChromeSurface[],
     canvas: DustCanvasBox,
+    coversViewport: boolean,
     now: number,
     claim: (id: number, drawn: boolean) => void,
   ) {
@@ -1958,6 +1881,7 @@ export class DustChromeRoster {
 
       // The pairing holds for as long as the cue's own box does; a new box is matched afresh.
       let pairing = pairings.get(surface.id)
+      const sameBox = pairing?.own === key
       let target: DustFrameSurface | undefined
       if (pairing && pairing.own === key) {
         const { targetId } = pairing
@@ -1994,7 +1918,47 @@ export class DustChromeRoster {
         else pairings.delete(surface.id)
       }
 
-      if (!target || !pairing) {
+      // A guide can also point at bare text, which registers no dust surface of its own.
+      // Its live box is then authoritative, but only for a viewport drawing the whole guide.
+      let standalone = false
+      if (
+        !target &&
+        coversViewport &&
+        surface.emphasis === 'accent' &&
+        left + own.width > 0 &&
+        top + own.height > 0 &&
+        left < canvas.width &&
+        top < canvas.height
+      ) {
+        const previous = last.get(surface.id)
+        const stale =
+          previous &&
+          (!previous.standalone || (previous.parentId !== null && !drawn.has(previous.parentId))) &&
+          (sameBox || (previous.rect.x === left && previous.rect.y === top))
+        if (stale) this.retired.set(surface.id, key)
+        if (this.retired.get(surface.id) === key || surface.leaving) continue
+        standalone = true
+        for (let i = 0; i < candidates; i++) {
+          const candidate = list[i]!
+          if (candidate.kind !== 'panel' && candidate.kind !== 'popover') continue
+          const r = candidate.rect
+          if (
+            left < r.x ||
+            top < r.y ||
+            left + own.width > r.x + r.width ||
+            top + own.height > r.y + r.height
+          )
+            continue
+          if (!target || r.width * r.height < target.rect.width * target.rect.height)
+            target = candidate
+        }
+        if (target?.leaving) {
+          this.retired.set(surface.id, key)
+          continue
+        }
+      }
+
+      if (!standalone && (!target || !pairing)) {
         // Nothing here to circle. One that was being drawn scatters from where it was (it falls
         // through to the ghosts below, still claimed); one that never was is declined after a
         // moment, and the ring its CSS form draws is the highlight.
@@ -2005,17 +1969,21 @@ export class DustChromeRoster {
         continue
       }
       unpaired.delete(surface.id)
+      this.retired.delete(surface.id)
       claim(surface.id, true)
       ghosts.delete(surface.id)
-      const { standoff } = pairing
       const item: DustFrameSurface = {
         id: surface.id,
         kind: 'cue',
         scrim: false,
         primary: false,
-        parentId: target.id,
+        parentId: target?.id ?? null,
+        standalone,
         leaving: surface.leaving,
-        rect: around(target.rect, standoff, own.radii),
+        rect:
+          pairing && target
+            ? around(target.rect, pairing.standoff, own.radii)
+            : { ...own, x: left, y: top },
         hovered: false,
         pressed: false,
         focused: false,
@@ -2023,12 +1991,17 @@ export class DustChromeRoster {
         arrived: surface.arrived,
         originId: surface.originId,
         pulseMs: surface.pulseMs ?? null,
+        tone: surface.tone ?? null,
+        emphasis: 'accent',
+        brightness: surface.brightness,
+        aboveScrim: standalone || surface.aboveScrim,
       }
       last.set(surface.id, item)
       list.push(item)
       drawn.add(surface.id)
     }
     for (const id of unpaired.keys()) if (!present.has(id)) unpaired.delete(id)
+    for (const id of this.retired.keys()) if (!present.has(id)) this.retired.delete(id)
   }
 
   /**
@@ -2059,7 +2032,12 @@ export class DustChromeRoster {
     const present = new Set<number>()
     for (const surface of surfaces) present.add(surface.id)
     for (const id of this.last.keys()) if (!present.has(id)) this.last.delete(id)
+    for (const id of this.pairings.keys()) if (!present.has(id)) this.pairings.delete(id)
     this.ghosts.clear()
+    this.unpaired.clear()
+    this.retired.clear()
+    this.drawn.clear()
+    this.list.length = 0
   }
 }
 

@@ -12,7 +12,7 @@ import { cx, useDustSurface, useReducedMotion } from '@cosimosi/ui'
 // the highlight is an enhancement, so an unresolved anchor is not an error state to surface.
 //
 // The ring is a dust CUE (`useDustSurface('cue')`). Where a canvas draws the control it circles, the
-// canvas draws the ring too — of points, not a line: a tight bright band standing off the control,
+// canvas draws the ring too — of points, not a line: a bright, wide band around the control,
 // which follows it, arrives after its dust, goes with it, and crosses to the next control when the
 // step moves on. This element is then only the box that says where, with its border declared but
 // transparent, so `forced-colors` still has a real edge to paint. Everywhere else — no canvas, or a
@@ -23,6 +23,7 @@ export function SequenceSpotlight({ rect }: { rect: SequenceRect | null }) {
   const { register, material } = useDustSurface<HTMLDivElement>('cue', {
     // The same tuned period the CSS ring pulses at: the dust keeps the one beat.
     pulseMs: VALUES.sequence.highlightPulseMs,
+    dust: { emphasis: 'accent', color: 'primary', brightness: 1.1 },
   })
   if (!rect) return null
   const dust = material === 'canvas'

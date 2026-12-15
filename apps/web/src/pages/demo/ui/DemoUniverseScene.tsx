@@ -42,6 +42,7 @@ import {
 import type { CaptionSlotKind, SequenceViewport } from '@cosimosi/sequence'
 import { dustRegistry, useDustHostAnnouncement, useReducedMotion } from '@cosimosi/ui'
 
+import { useDocumentVisible } from '../../../shared/lib/document-visibility.ts'
 import { framingTopInset } from '../model/framing-insets.ts'
 import type { DemoScene, DemoTaste } from '../model/use-demo-run.ts'
 
@@ -97,7 +98,8 @@ function DemoCanvasHost({
   // The renderer below starts asynchronously, and this canvas will draw the page's chrome: say so
   // before the first paint, so the chrome waits for its gather instead of painting whole in CSS
   // and being taken over a moment later.
-  useDustHostAnnouncement()
+  const visible = useDocumentVisible()
+  useDustHostAnnouncement(visible)
   // The canvas reapplies this range on host renders. Keep the last sustained step through clock
   // and taste changes while the layer collects individual frame samples outside React state.
   const [pixelRatioCap, setPixelRatioCap] = useState<number>(VALUES.rendering.maxPixelRatio)
@@ -169,6 +171,7 @@ function DemoCanvasHost({
 
   return (
     <UniverseCanvas
+      active={visible}
       dpr={dpr}
       fov={skin.camera.fov}
       clearColor={skin.sky.night}

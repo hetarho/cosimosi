@@ -61,7 +61,11 @@ export function RecallFlowSheet() {
               {mode === 'restore' ? (
                 <div className="flex flex-col gap-3">
                   <p className="text-sm text-text-muted">{m.memory_restore_description()}</p>
-                  <Button disabled={phase === 'reconsolidating'} onClick={confirmRecall}>
+                  <Button
+                    dust={{ emphasis: 'accent' }}
+                    disabled={phase === 'reconsolidating'}
+                    onClick={confirmRecall}
+                  >
                     {phase === 'reconsolidating' ? m.common_loading() : m.memory_restore_confirm()}
                   </Button>
                 </div>

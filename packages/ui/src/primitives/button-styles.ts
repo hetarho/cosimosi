@@ -6,9 +6,8 @@ export const FOCUS_RING =
   'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg'
 
 /**
- * Which dust the appearance wears. One material at three densities: text is bare — it registers
- * nothing — outlined is a loose ring of points, and contained is that ring packed down into a
- * band. None of them fills its face.
+ * Text is bare. Contained and outlined share the particle material and retain distinct label
+ * weights. Either can carry normal or accent dust independently of the label colour.
  */
 export function dustKindOf(variant: ButtonVariant): DustSurfaceKind | null {
   if (variant === 'contained') return 'button-contained'
@@ -18,7 +17,7 @@ export function dustKindOf(variant: ButtonVariant): DustSurfaceKind | null {
 
 /**
  * Web buttons are TWO composable axes — appearance × colour — shared by Button and IconButton.
- * `BUTTON_APPEARANCE` picks the skin (packed band of dust / ring of dust / bare text); `BUTTON_COLOR`
+ * `BUTTON_APPEARANCE` picks the skin (contained / outlined / text); `BUTTON_COLOR`
  * carries the role colour as CSS vars the skin reads. Both live in `base.css` (`.btn-*`) so they
  * reskin with the theme and carry no hardcoded colour. Any appearance combines with any colour.
  */

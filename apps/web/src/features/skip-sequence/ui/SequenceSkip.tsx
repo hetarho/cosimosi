@@ -31,7 +31,7 @@ export function SequenceSkip({
       <span className="text-xs text-text-muted tabular-nums">
         {m.sequence_progress({ current: progress.current, total: progress.total })}
       </span>
-      <Button color="neutral" size="sm" onClick={onSkip}>
+      <Button aboveScrim color="neutral" size="sm" onClick={onSkip}>
         {m.sequence_skip_action()}
       </Button>
     </div>

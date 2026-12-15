@@ -153,11 +153,16 @@ export const T = {
   toastBody: 'Saved.',
   dustStageLabel: 'On the live sky',
   dustStageNote:
-    'The renderer draws this one: the points fly in from the sky, seat on the rim and drift. Press Release and the dust of the button you pressed crosses to the control that takes its place while the card scatters; gather it back and that control’s dust fans out into the card. Press Lend and the button keeps its own dust and sends out the next control’s.',
+    'Tune the particles on Release. Compare its edge with Ring, then release the card and gather it back.',
+  dustSpread: 'Spread',
+  dustNormal: 'Normal',
+  dustAccent: 'Accent',
+  dustColor: 'Particle color',
+  dustBrightness: 'Brightness',
   dustStageTitle: 'A surface made of dust',
   dustStageBadge: 'live',
   dustStageBody:
-    'The soft body behind these words and the points on the edge are the canvas’s, not CSS. Hover the ring button for a tooltip of the same material.',
+    'Hover over Ring for a tooltip. Lend sends particles to a second button while keeping this card in place.',
   dustStageSecondary: 'Ring',
   dustStagePrimary: 'Release',
   dustStageReopen: 'Gather it back',

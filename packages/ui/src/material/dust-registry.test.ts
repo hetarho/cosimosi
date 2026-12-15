@@ -47,6 +47,78 @@ describe('dust registry', () => {
     element.remove()
   })
 
+  it('stops the verdict clock once a claimed surface is still gathering past the deadline', () => {
+    vi.useFakeTimers()
+    const registry = createDustRegistry()
+    const host = registry.attachHost()
+    const handle = registry.add(boxed(), 'panel', { scrim: true })
+    host.claim(handle.id, true)
+    vi.advanceTimersByTime(DUST_VERDICT_GRACE_MS + 5)
+    expect(registry.material(handle.id)).toBe('canvas')
+    expect(registry.surfaces()[0]?.arrived).toBe(false)
+    expect(vi.getTimerCount()).toBe(0)
+    // Later unclaimed controls still have their own bounded wait.
+    const second = registry.add(boxed(), 'field')
+    vi.advanceTimersByTime(DUST_VERDICT_GRACE_MS + 5)
+    expect(registry.material(second.id)).toBe('css')
+    expect(vi.getTimerCount()).toBe(0)
+    handle.remove()
+    second.remove()
+    host.release()
+  })
+
+  it('balances host claims, press listeners and timers across repeated modal cycles', () => {
+    vi.useFakeTimers()
+    const registry = createDustRegistry()
+    const mount = vi.spyOn(document, 'addEventListener')
+    const unmount = vi.spyOn(document, 'removeEventListener')
+    try {
+      for (let i = 0; i < 50; i++) {
+        const withdraw = registry.announceHost()
+        const panel = registry.add(boxed(), 'panel', { scrim: true })
+        const host = registry.attachHost()
+        const field = registry.add(boxed('input'), 'field')
+        host.claim(panel.id, true)
+        host.claim(field.id, true)
+        const frame = registry.surfaces()
+        expect(registry.surfaces()).toBe(frame)
+        expect(frame).toHaveLength(2)
+        panel.remove()
+        field.remove()
+        host.claim(panel.id, true)
+        expect(registry.drawn(panel.id)).toBe(false)
+        host.release()
+        withdraw()
+        expect(registry.hosted()).toBe(false)
+        expect(registry.surfaces()).toHaveLength(0)
+        expect(vi.getTimerCount()).toBe(0)
+      }
+      expect(mount.mock.calls.filter(([type]) => type === 'pointerdown')).toHaveLength(50)
+      expect(unmount.mock.calls).toEqual(mount.mock.calls)
+    } finally {
+      mount.mockRestore()
+      unmount.mockRestore()
+    }
+  })
+
+  it('invalidates the parent only when registration membership changes', () => {
+    const registry = createDustRegistry()
+    const element = boxed()
+    const child = boxed('button')
+    element.append(child)
+    const button = registry.add(child, 'button-contained')
+    const record = registry.surfaces()[0]!
+    record.measure()
+    expect(record.parentId).toBeNull()
+    const parent = registry.add(element, 'panel')
+    record.measure()
+    expect(record.parentId).toBe(parent.id)
+    parent.remove()
+    record.measure()
+    expect(record.parentId).toBeNull()
+    button.remove()
+  })
+
   it('paints the css form when nobody is there to draw it, and from then on has arrived', () => {
     const registry = createDustRegistry()
     const handle = registry.add(boxed(), 'toast')
@@ -325,6 +397,9 @@ describe('dust registry', () => {
     expect(element.style.getPropertyValue(DUST_CONTENT_PROPERTY)).toBe('0.25')
     expect(element.getAttribute(DUST_PHASE_ATTRIBUTE)).toBe('gathering')
     handle.remove()
+    // A late frame from a detached host cannot restore state on the retired element.
+    record!.report({ phase: 'settled', gather: 1, content: 1 })
+    expect(record!.measure()).toBeNull()
     expect(element.style.getPropertyValue(DUST_CONTENT_PROPERTY)).toBe('')
     expect(element.hasAttribute(DUST_PHASE_ATTRIBUTE)).toBe(false)
     element.remove()
@@ -427,9 +502,36 @@ describe('dust material CSS', () => {
     expect(rule('.btn-contained')).toMatch(/background-color:\s*var\(--btn-body,/)
     expect(rule('.btn-outlined')).toMatch(/background-color:\s*var\(--btn-body,/)
     expect(rule('.btn-text')).toMatch(/--seat:\s*var\(--btn-seat, var\(--color-depth\)\)/)
-    // The band of a contained control is its edge, two pixels of it, in the role's tone.
-    expect(rule('.btn-contained')).toMatch(/border:\s*1px solid var\(--band\)/)
-    expect(rule('.btn-contained')).toMatch(/inset 0 0 0 1px var\(--band\)/)
+    // Even the fallback is a band of separate grains with no stroke underneath.
+    expect(rule('.btn-contained, .btn-outlined')).toMatch(/border:\s*1px dotted transparent/)
+    const grains = rule(":is(.btn-contained, .btn-outlined)[data-dust='css']::before")
+    expect(grains).toContain('radial-gradient(')
+    expect(grains).toContain('mask-composite: exclude')
+    expect(rule(".btn-contained[data-dust='canvas']::before")).toBe('')
+  })
+
+  it('uses one deep scrim, with an opaque modal when the canvas is unavailable', () => {
+    expect(rule('.dust-scrim')).toMatch(/background-color:\s*transparent/)
+    expect(rule('.dust-modal-scrim')).toContain('var(--color-depth) 88%')
+    expect(rule(".dust-surface[aria-modal='true'][data-dust='css']")).toContain(
+      'background-color: var(--color-depth)',
+    )
+  })
+
+  it('keeps the moving thumb visible through the track and fields free of a second edge', () => {
+    for (const selector of [
+      ".segment-track[data-dust-track='canvas']",
+      ".field-surface[data-dust='canvas']",
+    ]) {
+      expect(rule(selector)).toMatch(/background-color:\s*transparent/)
+      expect(rule(selector)).toMatch(/border-color:\s*transparent/)
+    }
+    expect(rule(".field-surface[data-dust='canvas']")).toMatch(/box-shadow:\s*none/)
+    expect(
+      rule(
+        ".field-surface[data-dust='canvas']:focus-visible, .state-focus .field-surface[data-dust='canvas']",
+      ),
+    ).toContain('var(--field-ring)')
   })
 
   it('hands body, ring and band to the canvas while keeping a real edge declared for forced colours', () => {

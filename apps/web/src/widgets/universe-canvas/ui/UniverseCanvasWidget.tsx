@@ -19,6 +19,7 @@ import {
   type UniverseNavigationActorRef,
 } from '@cosimosi/universe-render'
 
+import { useDocumentVisible } from '../../../shared/lib/document-visibility.ts'
 import { diagnosticsSurfaceFlag } from '../../../shared/config/index.ts'
 import { createSimWorkerSpawner } from '../lib/sim-worker-spawner.ts'
 import { PERF_HUD_AVAILABLE, UniversePerfHud } from './UniversePerfHud.tsx'
@@ -36,7 +37,8 @@ function UniverseCanvasHost({
   // The renderer below starts asynchronously, and this canvas will draw the page's chrome: say so
   // before the first paint, so the chrome waits for its gather instead of painting whole in CSS
   // and being taken over a moment later.
-  useDustHostAnnouncement()
+  const visible = useDocumentVisible()
+  useDustHostAnnouncement(visible)
   const observability = useObservabilityFacade()
   // Memoized because the bridge is keyed on this identity: a fresh spawner per render would rebuild
   // the sim on every render.
@@ -63,6 +65,7 @@ function UniverseCanvasHost({
   return (
     <div className="relative h-full w-full">
       <UniverseCanvas
+        active={visible}
         dpr={dpr}
         fov={skin.camera.fov}
         clearColor={skin.sky.night}

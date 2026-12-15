@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { memo, useMemo, useState } from 'react'
 
 import { VALUES } from '@cosimosi/config'
 import {
@@ -24,6 +24,8 @@ import {
   TextField,
   Tooltip,
   dustRegistry,
+  type DustAppearance,
+  type DustSurfaceTone,
   useReducedMotion,
 } from '@cosimosi/ui'
 
@@ -34,6 +36,22 @@ import { Specimen } from './showcase-shell.tsx'
 
 /** One quiet feeling behind the chrome — the sky is the ground here, not the subject. */
 const STAGE_SKY_EMOTIONS = 2
+
+const SPREADS = [
+  { value: 'normal', label: T.dustNormal },
+  { value: 'accent', label: T.dustAccent },
+] as const
+const DUST_TONES = (
+  [
+    'primary',
+    'secondary',
+    'tertiary',
+    'neutral',
+    'success',
+    'warning',
+    'danger',
+  ] as const satisfies readonly DustSurfaceTone[]
+).map((value) => ({ value, label: value }))
 
 /**
  * The dust material on the real renderer, inside the showcase.
@@ -52,15 +70,54 @@ const STAGE_SKY_EMOTIONS = 2
 export function DustStage() {
   const [shown, setShown] = useState(true)
   const [lent, setLent] = useState(false)
+  const [emphasis, setEmphasis] = useState<NonNullable<DustAppearance['emphasis']>>('accent')
+  const [color, setColor] = useState<DustSurfaceTone>('primary')
+  const [brightness, setBrightness] = useState(100)
+  const dust = { emphasis, color, brightness: brightness / 100 }
   return (
     <Specimen label={T.dustStageLabel} note={T.dustStageNote}>
+      <div id="dust" className="flex scroll-mt-6 flex-wrap items-end gap-x-6 gap-y-3">
+        <div className="flex flex-col items-start gap-1.5">
+          <span className="text-sm font-medium">{T.dustSpread}</span>
+          <SegmentedControl
+            ariaLabel={T.dustSpread}
+            items={SPREADS}
+            value={emphasis}
+            onValueChange={(next) => setEmphasis(next === 'accent' ? 'accent' : 'normal')}
+          />
+        </div>
+        <Select
+          label={T.dustColor}
+          items={DUST_TONES}
+          value={color}
+          onValueChange={(next) => setColor(next as DustSurfaceTone)}
+        />
+        <label className="flex min-w-44 flex-1 flex-col gap-1.5 text-sm font-medium">
+          <span className="flex items-baseline justify-between gap-3">
+            {T.dustBrightness}
+            <span aria-hidden className="tabular-nums text-text-muted">
+              {brightness}%
+            </span>
+          </span>
+          <input
+            type="range"
+            min={0}
+            max={200}
+            step={5}
+            value={brightness}
+            aria-valuetext={String(brightness) + '%'}
+            onChange={(event) => setBrightness(event.currentTarget.valueAsNumber)}
+            className="h-10 w-full cursor-pointer accent-primary focus-visible:ring-2 focus-visible:ring-focus-ring"
+          />
+        </label>
+      </div>
       <div className="relative h-96 overflow-hidden rounded-2xl border border-border">
         <div className="absolute inset-0">
           <SkinProvider defaultSkin={resolveActiveSkin(VALUES.rendering.activeSkin)}>
             <DustStageCanvas />
           </SkinProvider>
         </div>
-        <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-6 p-8">
+        <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-6 p-3 sm:p-8">
           {shown ? (
             <>
               <Card
@@ -69,10 +126,12 @@ export function DustStage() {
               >
                 <div className="flex items-center justify-between gap-3">
                   <span className="text-base font-semibold">{T.dustStageTitle}</span>
-                  <Badge variant="primary">{T.dustStageBadge}</Badge>
+                  <Badge variant="primary" dust={{ emphasis: 'normal', brightness: 0.85 }}>
+                    {T.dustStageBadge}
+                  </Badge>
                 </div>
                 <p className="text-sm text-text-muted">{T.dustStageBody}</p>
-                <div className="flex justify-end gap-2">
+                <div className="flex flex-wrap justify-end gap-3">
                   <Tooltip content={T.tooltipContent}>
                     <Button variant="outlined" color="neutral" size="sm">
                       {T.dustStageSecondary}
@@ -88,6 +147,7 @@ export function DustStage() {
                   </Button>
                   <Button
                     size="sm"
+                    dust={dust}
                     onClick={() => {
                       setLent(false)
                       setShown(false)
@@ -117,6 +177,7 @@ export function DustStage() {
               variant="outlined"
               color="primary"
               size="lg"
+              dust={dust}
               className="pointer-events-auto"
               onClick={() => setShown(true)}
             >
@@ -129,7 +190,8 @@ export function DustStage() {
   )
 }
 
-function DustStageCanvas() {
+// Changing an appearance updates its registry entry. Keep that work outside the sky's tree.
+const DustStageCanvas = memo(function DustStageCanvas() {
   const { skin } = useSkin()
   const reducedMotion = useReducedMotion()
   const skyStops = useMemo(() => showcaseEmotions(STAGE_SKY_EMOTIONS), [])
@@ -145,7 +207,7 @@ function DustStageCanvas() {
       <PostFX bloom={skin.bloom} />
     </ShowcaseCanvas>
   )
-}
+})
 
 type FieldGround = 'night' | 'sky' | 'brightest'
 type FieldForm = 'dust' | 'css'

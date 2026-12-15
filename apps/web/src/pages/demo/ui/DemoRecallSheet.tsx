@@ -71,7 +71,7 @@ export function DemoRecallSheet({
             </SequenceAnchor>
           ) : (
             <SequenceAnchor id={'recall-confirm-action' satisfies DemoAnchor}>
-              <Button color="primary" onClick={onConfirm}>
+              <Button color="primary" dust={{ emphasis: 'accent' }} onClick={onConfirm}>
                 {m.recall_confirm()}
               </Button>
             </SequenceAnchor>

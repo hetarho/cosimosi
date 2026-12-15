@@ -2,13 +2,13 @@ import { useId, useRef } from 'react'
 
 import { usePresence } from '../a11y/use-presence.ts'
 import { cx } from '../lib/cx.ts'
-import { useDustSurface } from '../material/use-dust-surface.ts'
+import { useDustSurface, type DustProps } from '../material/use-dust-surface.ts'
 import { SHEET_GESTURE } from '../lib/sheet-geometry.ts'
 import { SURFACE_PANEL_ATTR } from '../lib/sheet-shape.ts'
 import { useSheetResize } from '../lib/use-sheet-resize.ts'
 import type { SheetOwnProps } from './types.ts'
 
-export type SheetProps = SheetOwnProps
+export type SheetProps = DustProps & SheetOwnProps
 
 /**
  * The scrim-less surface. It renders no backdrop and traps no focus, so what it is about stays
@@ -29,6 +29,7 @@ export type SheetProps = SheetOwnProps
  * to make the sheet sit on top of the thing it is saving.
  */
 export function Sheet({
+  dust,
   open,
   onClose,
   title,
@@ -48,7 +49,10 @@ export function Sheet({
   const panelRef = useRef<HTMLElement | null>(null)
   const resize = useSheetResize(panelRef, onClose, open, !closeDisabled)
   // Scrim-less by promise, so the dust body is all the ground it has.
-  const { register: registerDust, material: dustMaterial } = useDustSurface<HTMLElement>('panel', {
+  const { register: registerDust, attributes } = useDustSurface<HTMLElement>('panel', {
+    dust,
+    style: resize.style,
+    enabled: present,
     leaving: phase === 'leaving',
     attachRef: panelRef,
   })
@@ -58,7 +62,7 @@ export function Sheet({
   return (
     <section
       ref={registerDust}
-      data-dust={dustMaterial}
+      {...attributes}
       // Marks the panel for chrome painting above it, which has to measure what it must not lie
       // across (sheet-shape.ts).
       {...{ [SURFACE_PANEL_ATTR]: '' }}
@@ -77,7 +81,6 @@ export function Sheet({
         // than fighting the transform for the same generated settle interval.
         resize.flung ? undefined : phase === 'leaving' ? 'sheet-leave' : 'sheet-enter',
       )}
-      style={resize.style}
     >
       {/* The grab surface: the handle and the title row together, so the sheet answers to the whole
           top band rather than to a 4px pill. `touch-none` keeps the browser from reading a drag here

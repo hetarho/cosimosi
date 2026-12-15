@@ -60,11 +60,23 @@ export type DustSurfaceKind =
   | 'button-outlined'
   | 'cue'
 
-/**
- * The role a button's colour names. No appearance fills its face, so the role is said by the
- * seated rim: a host draws it in the role's tone, and `primary` is the dust's own colour.
- */
-export type DustSurfaceTone = 'primary' | 'secondary' | 'tertiary' | 'neutral' | 'danger'
+/** Theme roles only. The renderer receives the matching palette values from this registry. */
+export type DustSurfaceTone =
+  'primary' | 'secondary' | 'tertiary' | 'neutral' | 'danger' | 'success' | 'warning'
+
+/** The same particle material on a control, a panel or a cue. All three knobs are live. */
+export interface DustAppearance {
+  /** Normal settles into a thin seam. Accent lets points drift further from the edge. */
+  readonly emphasis?: 'normal' | 'accent'
+  /** Override just the dust. The label keeps its semantic role and contrast. */
+  readonly color?: DustSurfaceTone
+  /** Particle light multiplier, clamped to 0–2. The default is 1. */
+  readonly brightness?: number
+}
+
+export function dustBrightness(value = 1): number {
+  return Number.isFinite(value) ? Math.min(2, Math.max(0, value)) : 1
+}
 
 export type DustPhase = 'scattered' | 'gathering' | 'settled' | 'scattering'
 
@@ -98,6 +110,7 @@ export interface DustSurfaceRecord {
   readonly id: number
   readonly kind: DustSurfaceKind
   readonly scrim: boolean
+  readonly aboveScrim?: boolean
   readonly primary: boolean
   readonly parentId: number | null
   readonly leaving: boolean
@@ -108,8 +121,9 @@ export interface DustSurfaceRecord {
   readonly originId: number | null
   /** A cue's pulse period in ms, as its owner named it. */
   readonly pulseMs: number | null
-  /** A button's role, for the tone of its rim; `null` for everything else. */
   readonly tone: DustSurfaceTone | null
+  readonly emphasis: 'normal' | 'accent'
+  readonly brightness: number
   measure(): DustSurfaceMeasure | null
   report(readout: DustReadout): void
 }
@@ -121,6 +135,8 @@ export interface DustSurfaceHandle {
   setLeaving(leaving: boolean): void
   /** The button's role changed while it was mounted (a `color` prop that follows state). */
   setTone(tone: DustSurfaceTone | null): void
+  /** Reconfigure the same surface in place, preserving its phase and host claims. */
+  update(kind: DustSurfaceKind, options: DustRegistration): void
   remove(): void
 }
 
@@ -139,6 +155,7 @@ export interface DustPalette {
    *  tone of a button in that role. */
   readonly danger: string
   readonly success: string
+  readonly warning: string
   /** The tones of the other button roles. Neutral has no hue to name: it is the tone between the
    *  raised surface and the text, about as light as the dust — so its rim reads as well, and the
    *  quiet role never outshines the primary one. */
@@ -149,11 +166,14 @@ export interface DustPalette {
 
 export interface DustRegistration {
   readonly scrim?: boolean
+  /** Content such as the guide skip action lives above the modal layer. */
+  readonly aboveScrim?: boolean
   readonly primary?: boolean
   /** A cue's pulse period in ms. */
   readonly pulseMs?: number
-  /** A button's role. */
   readonly tone?: DustSurfaceTone | null
+  readonly emphasis?: DustAppearance['emphasis']
+  readonly brightness?: number
 }
 
 export interface DustRegistry {
@@ -189,8 +209,9 @@ interface Entry {
   readonly record: Mutable
   readonly element: Element
   radii: [number, number, number, number]
-  radiiFor: string
-  parentResolved: boolean
+  radiiWidth: number
+  radiiHeight: number
+  parentRevision: number
   lastPhase: DustPhase | null
   lastContent: number
   standing: Standing
@@ -199,19 +220,19 @@ interface Entry {
   waitUntil: number
 }
 
-interface Mutable {
-  readonly id: number
-  readonly kind: DustSurfaceKind
-  readonly scrim: boolean
-  readonly primary: boolean
-  parentId: number | null
-  leaving: boolean
-  arrived: boolean
-  originId: number | null
-  readonly pulseMs: number | null
-  tone: DustSurfaceTone | null
-  measure(): DustSurfaceMeasure | null
-  report(readout: DustReadout): void
+type Mutable = { -readonly [Key in keyof DustSurfaceRecord]: DustSurfaceRecord[Key] }
+
+function appearanceOf(kind: DustSurfaceKind, options: DustRegistration) {
+  return {
+    kind,
+    scrim: options.scrim ?? false,
+    aboveScrim: options.aboveScrim ?? false,
+    primary: options.primary ?? false,
+    pulseMs: options.pulseMs ?? null,
+    tone: options.tone ?? null,
+    emphasis: options.emphasis ?? (kind === 'cue' || options.scrim ? 'accent' : 'normal'),
+    brightness: dustBrightness(options.brightness),
+  } as const
 }
 
 /** The custom property the content's presence rides on, and the phase attribute (base.css). */
@@ -291,6 +312,10 @@ export function createDustRegistry(): DustRegistry {
   let nextId = 1
   let palette: DustPalette | null = null
   let timer: ReturnType<typeof setTimeout> | null = null
+  let scheduledFor = Infinity
+  // The host reads this every frame. Only membership changes invalidate the list.
+  let snapshot: readonly DustSurfaceRecord[] | null = null
+  let revision = 0
   /** The surface the last press landed on, and when. */
   let press: { readonly id: number; readonly at: number } | null = null
   let listening = false
@@ -336,22 +361,30 @@ export function createDustRegistry(): DustRegistry {
 
   /** Wake when the next wait runs out, so a surface nobody took stops waiting on time. */
   const schedule = () => {
-    if (timer !== null) {
-      clearTimeout(timer)
-      timer = null
-    }
     const now = Date.now()
     let next = Infinity
     for (const announcement of announcements) next = Math.min(next, announcement.until)
     for (const entry of entries.values()) {
-      if (!entry.record.arrived && entry.form === 'canvas' && entry.standing === 'present') {
+      // A claimed control may still be gathering after the verdict deadline. Waking on that
+      // expired deadline would spin a 1ms timer until the gather completed (or forever if paused).
+      if (
+        !entry.record.arrived &&
+        entry.form === 'canvas' &&
+        entry.standing === 'present' &&
+        (entry.waitUntil > now || !isDrawn(entry.record.id))
+      ) {
         next = Math.min(next, entry.waitUntil)
       }
     }
+    if (next === scheduledFor) return
+    scheduledFor = next
+    if (timer !== null) clearTimeout(timer)
+    timer = null
     if (next === Infinity) return
     timer = setTimeout(
       () => {
         timer = null
+        scheduledFor = Infinity
         const at = Date.now()
         for (const announcement of announcements) {
           if (announcement.until <= at) announcements.delete(announcement)
@@ -411,8 +444,10 @@ export function createDustRegistry(): DustRegistry {
   }
 
   const resolveParent = (entry: Entry) => {
-    if (entry.parentResolved) return
-    entry.parentResolved = true
+    // A still-mounted child can gain or lose a parent when a panel switches material.
+    if (entry.parentRevision === revision) return
+    entry.parentRevision = revision
+    entry.record.parentId = null
     let cursor = entry.element.parentElement
     while (cursor) {
       const parent = byElement.get(cursor)
@@ -467,8 +502,10 @@ export function createDustRegistry(): DustRegistry {
     resolveParent(entry)
     // Radii follow the breakpoint (a sheet rounds its top, a modal every corner), so they are
     // re-read whenever the box changes size rather than on every frame.
-    const sizeKey = `${box.width}x${box.height}`
-    if (entry.radiiFor !== sizeKey && typeof getComputedStyle === 'function') {
+    if (
+      (entry.radiiWidth !== box.width || entry.radiiHeight !== box.height) &&
+      typeof getComputedStyle === 'function'
+    ) {
       const style = getComputedStyle(element)
       entry.radii = [
         radiusPx(style.borderTopLeftRadius),
@@ -476,7 +513,8 @@ export function createDustRegistry(): DustRegistry {
         radiusPx(style.borderBottomRightRadius),
         radiusPx(style.borderBottomLeftRadius),
       ]
-      entry.radiiFor = sizeKey
+      entry.radiiWidth = box.width
+      entry.radiiHeight = box.height
     }
     const rect = {
       x: box.left,
@@ -518,7 +556,7 @@ export function createDustRegistry(): DustRegistry {
 
   return {
     surfaces() {
-      return [...entries.values()].map((entry) => entry.record)
+      return (snapshot ??= Array.from(entries.values(), (entry) => entry.record))
     },
 
     palette() {
@@ -540,6 +578,7 @@ export function createDustRegistry(): DustRegistry {
         ),
         danger: oklchToRnColor(tokens.color.danger),
         success: oklchToRnColor(tokens.color.success),
+        warning: oklchToRnColor(tokens.color.warning),
         secondary: oklchToRnColor(tokens.color.secondary),
         tertiary: oklchToRnColor(tokens.color.tertiary),
         neutral: mixHex(
@@ -616,8 +655,9 @@ export function createDustRegistry(): DustRegistry {
       const entry: Entry = {
         element,
         radii: [0, 0, 0, 0],
-        radiiFor: '',
-        parentResolved: false,
+        radiiWidth: -1,
+        radiiHeight: -1,
+        parentRevision: -1,
         lastPhase: null,
         lastContent: -1,
         standing: 'present',
@@ -625,20 +665,21 @@ export function createDustRegistry(): DustRegistry {
         waitUntil,
         record: {
           id,
-          kind,
-          scrim: options.scrim ?? false,
-          primary: options.primary ?? false,
+          ...appearanceOf(kind, options),
           parentId: null,
           leaving: false,
           arrived: false,
           originId: null,
-          pulseMs: options.pulseMs ?? null,
-          tone: options.tone ?? null,
-          measure: () => measureEntry(entry),
-          report: (readout) => reportEntry(entry, readout),
+          // A frame started before a ref changed must never write through the retired record.
+          measure: () => (entries.has(id) ? measureEntry(entry) : null),
+          report: (readout) => {
+            if (entries.has(id)) reportEntry(entry, readout)
+          },
         },
       }
       entries.set(id, entry)
+      snapshot = null
+      revision++
       byElement.set(element, entry)
       stampOrigin(entry, now)
       refresh(entry, now)
@@ -658,8 +699,13 @@ export function createDustRegistry(): DustRegistry {
         setTone(tone) {
           entry.record.tone = tone
         },
+        update(nextKind, next) {
+          Object.assign(entry.record, appearanceOf(nextKind, next))
+        },
         remove() {
           if (!entries.delete(id)) return
+          snapshot = null
+          revision++
           if (byElement.get(element) === entry) byElement.delete(element)
           claims.delete(id)
           element.removeAttribute(DUST_PHASE_ATTRIBUTE)

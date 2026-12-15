@@ -1,13 +1,18 @@
 import type { ButtonHTMLAttributes } from 'react'
 
 import { cx } from '../lib/cx.ts'
-import { useDustSurface } from '../material/use-dust-surface.ts'
+import { useDustSurface, type DustProps } from '../material/use-dust-surface.ts'
 import { BUTTON_APPEARANCE, BUTTON_COLOR, FOCUS_RING, dustKindOf } from './button-styles.ts'
 import { Spinner } from './spinner.tsx'
 import type { ButtonOwnProps, ControlSize } from './types.ts'
 
 // Omit the DOM `color` attribute so our `color` prop (a role, not a CSS colour string) owns the name.
-export type ButtonProps = ButtonOwnProps & Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'color'>
+export type ButtonProps = DustProps &
+  ButtonOwnProps &
+  Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'color'> & {
+    /** Only for controls composed above the modal layer, such as the guide skip action. */
+    readonly aboveScrim?: boolean
+  }
 
 const BASE =
   'inline-flex items-center justify-center gap-2 rounded-md font-medium transition select-none ' +
@@ -28,24 +33,29 @@ export function Button({
   leadingIcon,
   trailingIcon,
   children,
+  aboveScrim,
+  dust,
+  style,
   className,
   type = 'button',
   ...rest
 }: ButtonProps) {
   const kind = dustKindOf(variant)
-  const { register: registerDust, material: dustMaterial } = useDustSurface<HTMLButtonElement>(
+  const { register: registerDust, attributes } = useDustSurface<HTMLButtonElement>(
     kind ?? 'button-outlined',
     {
+      aboveScrim,
+      dust,
+      style,
       enabled: !!kind,
       primary: kind === 'button-contained' && color === 'primary',
-      // No appearance fills its face: the role is said by the tone of the rim.
       tone: color,
     },
   )
   return (
     <button
       ref={registerDust}
-      data-dust={kind ? dustMaterial : undefined}
+      {...attributes}
       type={type}
       className={cx(BASE, BUTTON_APPEARANCE[variant], BUTTON_COLOR[color], SIZES[size], className)}
       disabled={disabled || loading}

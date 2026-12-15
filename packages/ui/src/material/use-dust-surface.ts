@@ -4,23 +4,35 @@ import {
   useLayoutEffect,
   useReducer,
   useRef,
-  useState,
+  useMemo,
   useSyncExternalStore,
+  type CSSProperties,
   type RefObject,
 } from 'react'
 
 import {
+  dustBrightness,
   dustRegistry,
+  type DustAppearance,
   type DustSurfaceHandle,
   type DustSurfaceKind,
   type DustSurfaceTone,
 } from './dust-registry.ts'
 
-export interface DustSurfaceOptions {
+/** Optional on any web primitive that wears the material. */
+export interface DustProps {
+  readonly dust?: DustAppearance
+}
+
+export interface DustSurfaceOptions extends DustProps {
+  /** Keep the host element's own inline styles alongside the CSS fallback variables. */
+  readonly style?: CSSProperties
   /** The surface is on its way out (its presence hold is in the leaving phase). */
   readonly leaving?: boolean
   /** The surface interrupts: the chrome behind it loosens and dims while it is open. */
   readonly scrim?: boolean
+  /** Content such as the guide skip action lives above the modal layer. */
+  readonly aboveScrim?: boolean
   /** The screen's primary action: more dust, and glints that pulse. */
   readonly primary?: boolean
   /** `false` leaves the surface out of the registry altogether (a variant without the material). */
@@ -54,7 +66,15 @@ export interface DustSurface<T extends Element> {
    * otherwise: no host, a host that declined it, or a wait that ran out (dust-registry.ts).
    */
   readonly material: 'canvas' | 'css'
+  /** Spread onto the same element as register for the shared CSS fallback. */
+  readonly attributes: {
+    readonly 'data-dust'?: 'canvas' | 'css'
+    readonly 'data-dust-emphasis'?: DustAppearance['emphasis']
+    readonly style?: CSSProperties
+  }
 }
+
+const noSubscription = () => () => {}
 
 /**
  * Wear the dust material: register the element while it is mounted, report when it starts to
@@ -63,9 +83,8 @@ export interface DustSurface<T extends Element> {
  * The registration is keyed on the element and lives as long as the element does: `register`
  * never changes identity, and a detach that is followed by an attach of the same node in the same
  * tick (StrictMode's double effects, a re-attached ref) is folded into nothing, so the surface
- * keeps its id and its place in the choreography. `kind`, `scrim`, `primary` and `pulseMs` are read
- * once, at registration — they describe what the surface IS, not a state it moves through.
- * `leaving` and `tone` are states, and follow their props.
+ * keeps its id and its place in the choreography. A change to colour, emphasis or brightness reaches
+ * the host by the next frame without a second gather or any new listeners.
  *
  * Callers destructure the result (`const { register, material } = …`): the React lint reads
  * whatever lands on a `ref` prop as a ref box, and would then refuse every other property read
@@ -76,23 +95,43 @@ export function useDustSurface<T extends Element>(
   {
     leaving = false,
     scrim = false,
+    aboveScrim = false,
     primary = false,
     enabled = true,
     pulseMs,
-    tone,
+    tone: role,
+    dust,
+    style,
     attachRef,
   }: DustSurfaceOptions = {},
 ): DustSurface<T> {
-  const [identity] = useState(() => ({ kind, scrim, primary, pulseMs }))
+  const tone = dust?.color ?? role
+  const brightness = dustBrightness(dust?.brightness)
+  const emphasis = dust?.emphasis ?? (scrim || kind === 'cue' ? 'accent' : 'normal')
   const node = useRef<T | null>(null)
   const handle = useRef<DustSurfaceHandle | null>(null)
-  const wanted = useRef({ leaving, enabled, tone })
+  const options = useMemo(
+    () => ({
+      kind,
+      enabled,
+      leaving,
+      scrim,
+      aboveScrim,
+      primary,
+      pulseMs,
+      tone,
+      brightness,
+      emphasis,
+    }),
+    [kind, enabled, leaving, scrim, aboveScrim, primary, pulseMs, tone, brightness, emphasis],
+  )
+  const wanted = useRef(options)
   const scheduled = useRef(false)
 
   // Bring the registry in line with the refs — once per tick, after every attach and detach of
   // the tick has landed, so a surface that is detached and re-attached keeps its registration.
   const sync = useCallback(() => {
-    if (scheduled.current) return
+    if (scheduled.current || (!wanted.current.enabled && !handle.current)) return
     scheduled.current = true
     queueMicrotask(() => {
       scheduled.current = false
@@ -100,21 +139,15 @@ export function useDustSurface<T extends Element>(
       const want = element !== null && wanted.current.enabled
       const current = handle.current
       if (current && (!want || current.element !== element)) {
-        current.remove()
         handle.current = null
+        current.remove()
       }
       if (want && !handle.current && element) {
-        handle.current = dustRegistry.add(element, identity.kind, {
-          scrim: identity.scrim,
-          primary: identity.primary,
-          pulseMs: identity.pulseMs,
-          tone: wanted.current.tone,
-        })
+        handle.current = dustRegistry.add(element, wanted.current.kind, wanted.current)
       }
       handle.current?.setLeaving(wanted.current.leaving)
-      handle.current?.setTone(wanted.current.tone ?? null)
     })
-  }, [identity])
+  }, [])
 
   const register = useCallback(
     (next: T | null) => {
@@ -132,15 +165,13 @@ export function useDustSurface<T extends Element>(
     [attachRef, sync],
   )
 
-  useEffect(() => {
-    wanted.current = { leaving, enabled, tone }
-    // The leave is a state change, not a registration: apply it at once so the scatter starts on
-    // this frame rather than the next tick's. The tone goes with it.
-    if (handle.current && wanted.current.enabled) {
-      handle.current.setLeaving(leaving)
-      handle.current.setTone(tone ?? null)
-    } else sync()
-  }, [leaving, enabled, tone, sync])
+  useLayoutEffect(() => {
+    wanted.current = options
+    if (handle.current && options.enabled) {
+      handle.current.update(options.kind, options)
+      handle.current.setLeaving(options.leaving)
+    } else if (handle.current || (options.enabled && node.current)) sync()
+  }, [options, sync])
 
   // The last word on unmount, in case the ref cleanup did not run (a detached tree).
   useEffect(
@@ -151,21 +182,19 @@ export function useDustSurface<T extends Element>(
     [sync],
   )
 
-  const readMaterial = useCallback((): 'canvas' | 'css' => {
-    if (!wanted.current.enabled) return 'css'
+  const readState = useCallback(() => {
+    if (!enabled) return 'css'
     const current = handle.current
-    return current ? dustRegistry.material(current.id) : dustRegistry.provisional()
-  }, [])
-  const material = useSyncExternalStore<'canvas' | 'css'>(
-    dustRegistry.subscribe,
-    readMaterial,
-    () => 'css',
+    if (!current) return dustRegistry.provisional()
+    return dustRegistry.drawn(current.id) ? 'drawn' : dustRegistry.material(current.id)
+  }, [enabled])
+  const state = useSyncExternalStore(
+    enabled ? dustRegistry.subscribe : noSubscription,
+    readState,
+    () => 'css' as const,
   )
-  const drawn = useSyncExternalStore(
-    dustRegistry.subscribe,
-    () => (handle.current ? dustRegistry.drawn(handle.current.id) : false),
-    () => false,
-  )
+  const drawn = state === 'drawn'
+  const material = state === 'css' ? 'css' : 'canvas'
 
   // The store subscription above starts in a passive effect, which may run after the first
   // paint. A host announced or attached by a later sibling in this same commit (the canvas's own
@@ -174,15 +203,37 @@ export function useDustSurface<T extends Element>(
   // paint, and the registry is listened to from the layout phase until the store takes over.
   // Keyed on the form that was rendered, so it wakes the component only when that is out of date.
   const [, wake] = useReducer((tick: number) => tick + 1, 0)
+  const earlySubscription = useRef<(() => void) | null>(null)
   useLayoutEffect(() => {
+    if (!enabled) return
     const check = () => {
-      if (readMaterial() !== material) wake()
+      if (readState() !== state) wake()
     }
     check()
-    return dustRegistry.subscribe(check)
-  }, [readMaterial, material])
+    const stop = dustRegistry.subscribe(check)
+    earlySubscription.current = stop
+    return stop
+  }, [enabled, readState, state])
+  useEffect(() => {
+    earlySubscription.current?.()
+    earlySubscription.current = null
+  })
 
-  return { register, drawn, material }
+  const attributes: DustSurface<T>['attributes'] = enabled
+    ? {
+        'data-dust': material,
+        'data-dust-emphasis': emphasis,
+        style: {
+          ...style,
+          '--dust-hue':
+            tone === 'neutral'
+              ? 'color-mix(in oklab, var(--color-surface-raised) 35%, var(--color-text))'
+              : `var(--color-${tone ?? 'primary'})`,
+          '--dust-brightness': brightness,
+        } as CSSProperties,
+      }
+    : { style }
+  return { register, drawn, material, attributes }
 }
 
 /**

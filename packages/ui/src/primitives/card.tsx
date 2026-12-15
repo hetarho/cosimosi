@@ -1,10 +1,10 @@
 import type { HTMLAttributes } from 'react'
 
 import { cx } from '../lib/cx.ts'
-import { useDustSurface } from '../material/use-dust-surface.ts'
+import { useDustSurface, type DustProps } from '../material/use-dust-surface.ts'
 import type { CardOwnProps } from './types.ts'
 
-export type CardProps = CardOwnProps & HTMLAttributes<HTMLDivElement>
+export type CardProps = DustProps & CardOwnProps & HTMLAttributes<HTMLDivElement>
 
 // The design-system surface container. `solid` is an elevated *opaque* content panel — content
 // must stay legible — while `glass` (the name the variant keeps) wears the dust material for cards
@@ -15,15 +15,16 @@ const VARIANTS: Record<NonNullable<CardOwnProps['variant']>, string> = {
   glass: 'dust-surface',
 }
 
-export function Card({ variant = 'solid', className, children, ...rest }: CardProps) {
-  const { register: registerDust, material: dustMaterial } = useDustSurface<HTMLDivElement>(
-    'panel',
-    { enabled: variant === 'glass' },
-  )
+export function Card({ variant = 'solid', dust, style, className, children, ...rest }: CardProps) {
+  const { register: registerDust, attributes } = useDustSurface<HTMLDivElement>('panel', {
+    dust,
+    style,
+    enabled: variant === 'glass',
+  })
   return (
     <div
       ref={registerDust}
-      data-dust={variant === 'glass' ? dustMaterial : undefined}
+      {...attributes}
       className={cx('rounded-2xl p-4 text-text', VARIANTS[variant], className)}
       {...rest}
     >

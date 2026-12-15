@@ -94,6 +94,56 @@ describe('Button', () => {
     expect(screen.getByRole('button')).toBeDisabled()
   })
 
+  it('adjusts emphasis, role, brightness and modal priority without restarting the gather', async () => {
+    const before = dustRegistry.surfaces().length
+    const view = render(
+      <Button style={{ width: 100 }} color="primary" dust={{ brightness: 0.84 }}>
+        Launch
+      </Button>,
+    )
+    await act(async () => {})
+    const button = screen.getByRole('button')
+    const record = dustRegistry.surfaces()[before]!
+    expect(record).toMatchObject({
+      emphasis: 'normal',
+      brightness: 0.84,
+      tone: 'primary',
+      primary: true,
+      aboveScrim: false,
+    })
+    expect(button.style.width).toBe('100px')
+    expect(button.style.getPropertyValue('--dust-brightness')).toBe('0.84')
+    view.rerender(
+      <Button
+        variant="outlined"
+        aboveScrim
+        color="neutral"
+        dust={{ emphasis: 'accent', color: 'tertiary', brightness: 7 }}
+      >
+        Launch
+      </Button>,
+    )
+    await act(async () => {})
+    expect(dustRegistry.surfaces()[before]).toBe(record)
+    expect(record).toMatchObject({
+      kind: 'button-outlined',
+      emphasis: 'accent',
+      brightness: 2,
+      tone: 'tertiary',
+      primary: false,
+      aboveScrim: true,
+    })
+    expect(button).toHaveClass('btn-c-neutral')
+    expect(button).toHaveAttribute('data-dust-emphasis', 'accent')
+    expect(button.style.getPropertyValue('--dust-hue')).toBe('var(--color-tertiary)')
+    expect(button).not.toHaveAttribute('dust')
+    expect(button).not.toHaveAttribute('aboveScrim')
+    view.rerender(<Button dust={{ brightness: Number.NaN }}>Launch</Button>)
+    expect(record).toMatchObject({ brightness: 1, emphasis: 'normal', aboveScrim: false })
+    view.rerender(<Button dust={{ brightness: -1 }}>Launch</Button>)
+    expect(record.brightness).toBe(0)
+  })
+
   it('wears its dust by appearance and says its role in the tone: a band, a ring, or nothing', async () => {
     const before = dustRegistry.surfaces().length
     render(
@@ -127,6 +177,26 @@ describe('Button', () => {
       { kind: 'button-outlined', tone: 'secondary', primary: false },
       { kind: 'button-outlined', tone: 'neutral', primary: false },
     ])
+  })
+})
+
+describe('Badge dust', () => {
+  it('registers only opted-in chips, retaining their theme role', async () => {
+    const before = dustRegistry.surfaces().length
+    render(
+      <>
+        <Badge>One</Badge>
+        <Badge variant="neutral">Two</Badge>
+        <Badge variant="success" dust={{ brightness: 0.85 }}>
+          Ready
+        </Badge>
+      </>,
+    )
+    await act(async () => {})
+    expect(dustRegistry.surfaces().slice(before)).toMatchObject([
+      { tone: 'success', brightness: 0.85, emphasis: 'normal' },
+    ])
+    expect(screen.getByText('One')).not.toHaveAttribute('data-dust')
   })
 })
 
@@ -256,6 +326,63 @@ describe('Tabs', () => {
 })
 
 describe('SegmentedControl', () => {
+  it('slides one dust surface with the selected radio and retires it on an unknown value', async () => {
+    const before = dustRegistry.surfaces().length
+    const props = {
+      ariaLabel: 'Sort',
+      items: [
+        { value: 'newest', label: 'Newest' },
+        { value: 'oldest', label: 'Oldest' },
+      ],
+      onValueChange: () => {},
+    }
+    const view = render(
+      <SegmentedControl {...props} value="newest" dust={{ color: 'secondary' }} />,
+    )
+    await act(async () => {})
+    const thumb = dustRegistry.surfaces()[before]
+    expect(thumb).toMatchObject({ tone: 'secondary', emphasis: 'normal' })
+    view.rerender(<SegmentedControl {...props} value="oldest" />)
+    await act(async () => {})
+    expect(dustRegistry.surfaces()[before]).toBe(thumb)
+    view.rerender(<SegmentedControl {...props} value="unknown" />)
+    await act(async () => {})
+    expect(dustRegistry.surfaces()).toHaveLength(before)
+  })
+
+  it.each([false, true])(
+    'clears the ground only while the selected thumb is on canvas (toggle %s)',
+    async (toggle) => {
+      const host = dustRegistry.attachHost()
+      const before = dustRegistry.surfaces().length
+      const view = render(
+        <SegmentedControl
+          toggle={toggle}
+          ariaLabel="Sort"
+          value="newest"
+          onValueChange={() => {}}
+          items={[
+            { value: 'newest', label: 'Newest' },
+            { value: 'oldest', label: 'Oldest' },
+          ]}
+        />,
+      )
+      const track = screen.getByRole(toggle ? 'switch' : 'radiogroup')
+      try {
+        await act(async () => {})
+        const record = dustRegistry.surfaces()[before]!
+        await act(async () => host.claim(record.id, true))
+        expect(track).toHaveAttribute('data-dust-track', 'canvas')
+        expect(track).not.toHaveClass('bg-surface')
+        expect(track.querySelector('.segment-thumb')).toHaveAttribute('data-dust', 'canvas')
+      } finally {
+        await act(async () => host.release())
+      }
+      expect(track).toHaveAttribute('data-dust-track', 'css')
+      view.unmount()
+    },
+  )
+
   it('exposes a radiogroup and moves selection with arrow keys', async () => {
     const user = userEvent.setup()
     function Controlled() {
@@ -323,6 +450,30 @@ describe('Checkbox', () => {
 })
 
 describe('Dialog', () => {
+  it('defaults to accent dust and hands its scrim over only when the host takes the dialog', async () => {
+    const before = dustRegistry.surfaces().length
+    const view = render(
+      <Dialog open title="Star" onClose={() => {}} closeLabel="Close">
+        Content
+      </Dialog>,
+    )
+    await act(async () => {})
+    const panel = screen.getByRole('dialog')
+    const record = dustRegistry.surfaces()[before]!
+    expect(record).toMatchObject({ scrim: true, emphasis: 'accent' })
+    expect(panel.previousElementSibling).toHaveClass('dust-modal-scrim')
+    const host = dustRegistry.attachHost()
+    try {
+      await act(async () => host.claim(record.id, true))
+      expect(panel.previousElementSibling).toHaveClass('dust-scrim')
+      expect(panel.previousElementSibling).not.toHaveClass('dust-modal-scrim')
+    } finally {
+      await act(async () => host.release())
+    }
+    expect(panel.previousElementSibling).toHaveClass('dust-modal-scrim')
+    view.unmount()
+  })
+
   it('traps focus, closes on Escape, and restores focus', async () => {
     const user = userEvent.setup()
     function Host() {
@@ -891,6 +1042,22 @@ describe('ObscuredText', () => {
 })
 
 describe('Toast', () => {
+  it('passes the semantic colour to the particles without a second border', async () => {
+    const before = dustRegistry.surfaces().length
+    render(
+      <Toast open variant="warning" onOpenChange={() => {}}>
+        Careful
+      </Toast>,
+    )
+    await act(async () => {})
+    expect(dustRegistry.surfaces()[before]).toMatchObject({
+      tone: 'warning',
+      emphasis: 'normal',
+      aboveScrim: true,
+    })
+    expect(screen.getByRole('alert')).not.toHaveClass('border-warning')
+  })
+
   it('uses an assertive alert for danger and auto-dismisses', () => {
     vi.useFakeTimers()
     try {
@@ -962,6 +1129,9 @@ describe('Tooltip', () => {
     const tip = screen.getByRole('tooltip')
     expect(trigger).toHaveAttribute('aria-describedby', `help-description ${tip.id}`)
     expect(tip).toHaveTextContent('More info')
+    expect(dustRegistry.surfaces().find((surface) => surface.kind === 'tooltip')).toMatchObject({
+      aboveScrim: true,
+    })
   })
 
   it('dismisses on Escape and waits for fresh focus inside a dialog', async () => {

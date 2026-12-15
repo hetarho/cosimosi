@@ -1,6 +1,6 @@
 import { StrictMode, useState } from 'react'
 import { act, render } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
 import { dustRegistry } from './dust-registry.ts'
 import { useDustHostAnnouncement, useDustSurface } from './use-dust-surface.ts'
@@ -39,6 +39,62 @@ describe('useDustSurface', () => {
     view.unmount()
     await flush()
     expect(dustRegistry.surfaces()).toHaveLength(before)
+  })
+
+  it('releases every subscription and claim as the same node switches material', async () => {
+    const host = dustRegistry.attachHost()
+    const before = dustRegistry.surfaces().length
+    const subscribe = dustRegistry.subscribe
+    const active = new Set<() => void>()
+    const listener = vi.spyOn(dustRegistry, 'subscribe').mockImplementation((callback) => {
+      active.add(callback)
+      const stop = subscribe(callback)
+      return () => {
+        active.delete(callback)
+        stop()
+      }
+    })
+    function Toggle({ enabled }: { enabled: boolean }) {
+      const { register, attributes } = useDustSurface<HTMLButtonElement>('button-outlined', {
+        enabled,
+      })
+      return <button ref={register} {...attributes} type="button" />
+    }
+    const view = render(
+      <StrictMode>
+        <Toggle enabled={false} />
+      </StrictMode>,
+    )
+    try {
+      for (let i = 0; i < 12; i++) {
+        view.rerender(
+          <StrictMode>
+            <Toggle enabled />
+          </StrictMode>,
+        )
+        await flush()
+        expect(active.size).toBe(1)
+        const added = dustRegistry.surfaces().slice(before)
+        expect(added).toHaveLength(1)
+        const { id } = added[0]!
+        await act(async () => host.claim(id, true))
+        view.rerender(
+          <StrictMode>
+            <Toggle enabled={false} />
+          </StrictMode>,
+        )
+        await flush()
+        expect(active.size).toBe(0)
+        expect(dustRegistry.drawn(id)).toBe(false)
+        expect(dustRegistry.surfaces()).toHaveLength(before)
+      }
+    } finally {
+      view.unmount()
+      await flush()
+      listener.mockRestore()
+      host.release()
+    }
+    expect(active.size).toBe(0)
   })
 
   it('wears the canvas form from the first frame when a host exists', async () => {

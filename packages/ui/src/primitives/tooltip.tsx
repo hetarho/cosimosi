@@ -14,10 +14,10 @@ import {
 import { createPortal } from 'react-dom'
 
 import { cx } from '../lib/cx.ts'
-import { useDustSurface } from '../material/use-dust-surface.ts'
+import { useDustSurface, type DustProps } from '../material/use-dust-surface.ts'
 import type { TooltipOwnProps } from './types.ts'
 
-export type TooltipProps = TooltipOwnProps
+export type TooltipProps = DustProps & TooltipOwnProps
 
 /** The gap between the trigger and the tip, in px — the `mt-2` the tip used to carry itself. */
 const GAP = 8
@@ -38,6 +38,7 @@ const HOVER_BRIDGE: Record<NonNullable<TooltipProps['side']>, CSSProperties> = {
 }
 
 export function Tooltip({
+  dust,
   content,
   side = 'top',
   align = 'center',
@@ -54,8 +55,12 @@ export function Tooltip({
   const anchorRef = useRef<HTMLSpanElement>(null)
   const tooltipRef = useRef<HTMLSpanElement>(null)
   const tooltipId = useId()
-  const { register: registerDust, material: dustMaterial } =
-    useDustSurface<HTMLSpanElement>('tooltip')
+  const { register: registerDust, attributes } = useDustSurface<HTMLSpanElement>('tooltip', {
+    dust,
+    // The portal lives above the dialog even when its trigger is inside one.
+    aboveScrim: true,
+    enabled: open && !!position,
+  })
 
   // Direction stays the CALLER's to state — nothing here flips a side or hunts for room. Measuring
   // is only how a stated side becomes pixels once the tip no longer lives beside its trigger.
@@ -222,7 +227,7 @@ export function Tooltip({
             >
               <span
                 ref={registerDust}
-                data-dust={dustMaterial}
+                {...attributes}
                 className={cx(
                   'tooltip-surface block rounded-lg px-2.5 py-1.5 text-sm text-text',
                   wrap ? 'text-left' : 'whitespace-nowrap',

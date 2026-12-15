@@ -70,7 +70,12 @@ describe('SequenceSpotlight (web)', () => {
       expect(ring.getAttribute('aria-hidden')).toBe('true')
       // The dust keeps the one tuned beat.
       const cue = dustRegistry.surfaces().find((surface) => surface.kind === 'cue')!
-      expect(cue.pulseMs).toBe(VALUES.sequence.highlightPulseMs)
+      expect(cue).toMatchObject({
+        pulseMs: VALUES.sequence.highlightPulseMs,
+        emphasis: 'accent',
+        tone: 'primary',
+        brightness: 1.1,
+      })
 
       // Nothing on that canvas for it to circle: the CSS ring is the highlight, exactly as before.
       act(() => host.claim(cue.id, false))
