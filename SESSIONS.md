@@ -165,6 +165,7 @@
 - 261215 decided ideation/cosmic-chrome: where the original sketches survive after conversion → the FORMAT procedure removes spec/ideation/cosmic-chrome/, the approved prototype stays on ab/cosmic-chrome/c and sketch/cosmic-chrome at 1195d3cb and the html sketches in git history (alt: keep the folder in spec/)
 - 261215 decided T360: T360 runs on codex/gpt-6.1-terra@ultra instead of claude/opus@high: the last unit there ended it unfinished with no commit or newly checked acceptance (alt: the same route again)
 - 261215 decided T368: gate failure on a63bf5e1 was Docker Desktop VM disk I/O errors (corrupt blob read for pgvector image), not code: restarted Docker Desktop gracefully via docker desktop restart and verified image run, bind mount, db:migrate and test:api; alt: park for the user to reset Docker Desktop data (destructive) or edit db.mjs to retry pulls (behavior change, out of scope). go-check host path hardcodes localhost:5432 while dgl loops publish 52436: flagged by observe, not changed
+- 261215 decided T365: how a sky recipe is measured without a GPU → a hand-written pure profile beside each TSL builder, named by its SKY_EFFECTS row (`profile`), over pure domain/emotion/finish counterparts and a uint32-exact MaterialX noise port; a builder edit must edit its profile (alt: a CPU interpreter of the TSL node graph, rejected for now: it must emulate three's Fn/If/assign builder internals | GPU readback, rejected: no browser before production)
 
 ## unlanded
 | id | tag | branch | commit | at |
