@@ -1,9 +1,20 @@
 import { float, fract, smoothstep } from 'three/tsl'
 
-import { skyCells, skyDir } from './sky-domain.ts'
+import { skyAngleOf, skyCells, skyDir } from './sky-domain.ts'
 import { emotionAnchors, emotionField } from './sky-emotion.ts'
-import { markSize, skyFinish, skyQuantize, skyRing } from './sky-finish.ts'
+import {
+  markSize,
+  skyFinish,
+  skyQuantize,
+  skyQuantizeOf,
+  skyRing,
+  skyRingOf,
+  smoothstepOf,
+} from './sky-finish.ts'
 import { floatAcc, skySeconds, vec3Acc, type SkyNodeArgs } from './sky-node.ts'
+import { worleyOf } from './sky-noise.ts'
+import { emotionProfile, skyFinishOf, type SkyProfileArgs } from './sky-profile.ts'
+import type { SkyProfile } from './sky-sampling.ts'
 
 // PixelBlast — a field of pixel cells, pulsing in rings that expand from each feeling.
 //
@@ -60,4 +71,30 @@ export function pixelBlastSkyNode({ gradient, time, count, weights, headroom }: 
   }
 
   return skyFinish(col.mul(0.9), { contrast: 1.05, grain: 0.02, headroom })
+}
+
+/** `pixelBlastSkyNode` on plain numbers, for CPU sampling (VIS-53). */
+export function pixelBlastSkyProfile({ stops, headroom }: SkyProfileArgs): SkyProfile {
+  const emotion = emotionProfile(stops)
+  return (dir, seconds) => {
+    const cell = worleyOf([dir[0] * CELL_SCALE, dir[1] * CELL_SCALE, dir[2] * CELL_SCALE]).f1
+    const dot = skyQuantizeOf(smoothstepOf(0.55, 0.12, cell), DOT_STEPS)
+    const col: [number, number, number] = [0, 0, 0]
+    emotion.anchors.forEach((anchor, i) => {
+      const width = RING_GAP * markSize(emotion.weights[i], { min: WIDTH_MIN, max: WIDTH_MAX })
+      const angle = skyAngleOf(dir, anchor)
+      let pulse = 0
+      for (let r = 0; r < RINGS; r++) {
+        const phase = seconds * 0.12 + r / RINGS
+        pulse += skyRingOf(angle, (phase - Math.floor(phase)) * RING_GAP * RINGS, width)
+      }
+      const hue = emotion.colorOf(i)
+      for (let k = 0; k < 3; k++) col[k] += hue[k] * pulse * dot
+    })
+    return skyFinishOf([col[0] * 0.9, col[1] * 0.9, col[2] * 0.9], dir, {
+      contrast: 1.05,
+      grain: 0.02,
+      headroom,
+    })
+  }
 }

@@ -1,9 +1,20 @@
 import { atan, cos, exp, float, fwidth, length, sin, vec2, vec3 } from 'three/tsl'
 
-import { skyBand, skyCloud, skyDir, skyLocal2D, type SkyAnchor } from './sky-domain.ts'
+import {
+  skyBand,
+  skyBandOf,
+  skyCloud,
+  skyDir,
+  skyLocal2D,
+  skyLocal2DOf,
+  type SkyAnchor,
+} from './sky-domain.ts'
 import { emotionField } from './sky-emotion.ts'
-import { skyFinish } from './sky-finish.ts'
+import { skyFinish, smoothstepOf } from './sky-finish.ts'
 import { skySeconds, type SkyNodeArgs } from './sky-node.ts'
+import { fbm01Of } from './sky-noise.ts'
+import { emotionProfile, fwidthOf, skyFinishOf, type SkyProfileArgs } from './sky-profile.ts'
+import type { SkyProfile } from './sky-sampling.ts'
 
 const SOURCE: SkyAnchor = [-0.46, 0.09, -Math.sqrt(1 - 0.46 ** 2 - 0.09 ** 2)]
 
@@ -95,4 +106,91 @@ export function prismaticBurstSkyNode({ gradient, time, count, weights, headroom
     .mul(range)
     .add(float(0.022))
   return skyFinish(emotion.color.mul(light), { contrast: 1.01, grain: 0.003, headroom })
+}
+
+function burstFrameOf(dir: SkyAnchor, t: number) {
+  const [px, y] = skyLocal2DOf(dir, SOURCE)
+  const x = -px
+  const radius = Math.hypot(dir[0] - SOURCE[0], dir[1] - SOURCE[1], dir[2] - SOURCE[2])
+  const angle = Math.atan2(y, x * x + y * y < 1e-10 ? 1 : x)
+  const frame: SkyAnchor = [dir[0] + t * 0.027, dir[1], dir[2]]
+  const dust = fbm01Of([frame[0] * 4.1, frame[1] * 4.1, frame[2] * 4.1], { octaves: 2 })
+  const grains: SkyAnchor = [
+    frame[0] + 0.45 * y + dust * 0.17 + 1.7,
+    frame[1] + 1.6 * y + dust * 0.17 - 2.8,
+    frame[2] + 0.24 * y + dust * 0.17 + 0.4,
+  ]
+  const silt = fbm01Of([grains[0] * 13.5, grains[1] * 13.5, grains[2] * 13.5], { octaves: 2 })
+  const scatter = smoothstepOf(0.25, 0.75, dust * 0.42 + silt * 0.58)
+  const bend = (Math.sin(radius * 3.2 - t) * 0.042 + (dust - 0.5) * 0.019) * radius
+  const az = angle + bend
+  const phase = az * 17 + Math.sin(az * 3 - t * 0.25) * 2.5
+  const beating = Math.sin(az * 4 + radius * 3.1 - t * 0.17)
+  const finePhase = az * 69 + beating * 4.1 + Math.sin(phase) * 1.4
+  return { x, y, radius, scatter, az, phase, beating, finePhase }
+}
+
+/** `prismaticBurstSkyNode` on plain numbers, for CPU sampling (VIS-53). */
+export function prismaticBurstSkyProfile({ stops, headroom }: SkyProfileArgs): SkyProfile {
+  const emotion = emotionProfile(stops)
+  return (dir, seconds) => {
+    const t = seconds * 0.13
+    const { x, y, radius, scatter, az, phase, beating, finePhase } = burstFrameOf(dir, t)
+    const facing = skyBandOf(dir, SOURCE)
+    const lobe = smoothstepOf(0.54, 0.97, Math.cos(az + 0.25))
+    const fringeLight = smoothstepOf(0.79, 1, Math.cos(az - 0.52))
+    const range = Math.exp(radius * radius * -0.72) * smoothstepOf(-0.9, 0.67, facing)
+    const stripe = Math.cos(phase) * 0.5 + 0.5
+    const mainOrder = stripe ** 9 * 1.36 + stripe ** 1.5 * 0.25
+    const groups = Math.cos(az * 5 + radius * 1.7 + 1.2) * 0.5 + 0.5
+    const reach = Math.cos(az * 9 + 0.8) * 1.12 + 1.16
+    const dustWindow = smoothstepOf(0.14, 0.71, scatter)
+    const fansInDust = Math.exp(-(radius * radius * reach)) * (scatter * dustWindow * 2 + 0.16)
+    const fan = mainOrder * (groups * groups * 2.35 + 0.26) * lobe * fansInDust
+    const split = smoothstepOf(0.13, 0.95, radius) * 0.92
+    const strongLine = (Math.cos(finePhase - split) * 0.5 + 0.5) ** 20
+    const echoLine = (Math.cos(finePhase + split) * 0.5 + 0.5) ** 24
+    const resolved =
+      1 -
+      smoothstepOf(
+        0.55,
+        2.4,
+        fwidthOf(dir, (n) => burstFrameOf(n, t).finePhase),
+      )
+    const hairline = (strongLine + echoLine * 0.44) * resolved
+    const fine =
+      hairline *
+      (fringeLight + lobe * groups * 0.26) *
+      (beating * 0.34 + 0.66) *
+      smoothstepOf(0.035, 0.2, radius)
+    const axis = x * 0.96 + y * 0.28
+    const edge = y * 0.96 - x * 0.28 - axis * axis * 0.82
+    const slit = Math.hypot(axis * 0.63, edge * 2.2)
+    const lamp = Math.exp(slit * -36) * 6.4
+    const caustic = Math.exp(Math.abs(edge) * -150) * Math.exp(Math.abs(axis + 0.02) * -18) * 3.4
+    const nearDust = Math.exp(radius * -4.4) * 0.1
+    const open = smoothstepOf(0.024, 0.12, radius)
+    const bladeWidth = radius * 0.009 + 0.0023
+    const bladeDist = (y - x * 0.115 - x * x * 0.025) / bladeWidth
+    const blade =
+      Math.exp(-(bladeDist * bladeDist)) *
+      smoothstepOf(-0.008, 0.05, x) *
+      Math.exp(radius * -0.62) *
+      (scatter * 0.86 + 0.42)
+    const light =
+      ((fan + fine * (scatter * 0.61 + 0.66)) * open * 2.08 +
+        blade * 1.5 +
+        lobe * scatter * 0.06 +
+        lamp +
+        caustic +
+        nearDust) *
+        range +
+      0.022
+    const color = emotion.at(dir, 2.8).color
+    return skyFinishOf([color[0] * light, color[1] * light, color[2] * light], dir, {
+      contrast: 1.01,
+      grain: 0.003,
+      headroom,
+    })
+  }
 }

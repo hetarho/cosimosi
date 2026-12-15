@@ -1,9 +1,17 @@
 import { cos, exp2, float, Fn, fwidth, If, sin, varying, vec3, vec4 } from 'three/tsl'
 
-import { skyBand, skyDir, skyTangentFrame, type SkyAnchor } from './sky-domain.ts'
+import { skyBand, skyBandOf, skyDir, skyTangentFrame, type SkyAnchor } from './sky-domain.ts'
 import { emotionField } from './sky-emotion.ts'
-import { markSize, skyChromaHeadroom } from './sky-finish.ts'
+import { markSize, skyChromaHeadroom, skyChromaHeadroomOf, smoothstepOf } from './sky-finish.ts'
 import { filmGrain, skySeconds, type SkyNodeArgs } from './sky-node.ts'
+import {
+  emotionProfile,
+  filmGrainOf,
+  fwidthOf,
+  pixelNeighbours,
+  type SkyProfileArgs,
+} from './sky-profile.ts'
+import type { SkyProfile } from './sky-sampling.ts'
 
 // Floating Lines — fine contours open and close around currents on the sphere.
 // Each feeling owns a tilted family. Weight sets the width and number of its lines.
@@ -122,4 +130,99 @@ export function floatingLinesSkyNode({ gradient, time, count, weights, headroom 
     }
     return skyChromaHeadroom(light.mul(filmGrain(0.018).add(1)), headroom)
   })(clock)
+}
+
+type Family = ReturnType<typeof contourAxes>
+
+function linesFieldOf(dir: SkyAnchor, t: number, first: Family, family: Family, i: number) {
+  const sweep = skyBandOf(dir, first.along)
+  const heading = skyBandOf(dir, first.anchor)
+  const driftPhase = sweep * 3.4 + heading * 1.4 - t * 0.39
+  const fanPhase = sweep * 3 + heading * 1.41 - t * 0.29
+  const seed = i * 2.17
+  const c = Math.cos(seed)
+  const s = Math.sin(seed)
+  const tide = Math.sin(driftPhase) * c + Math.cos(driftPhase) * s
+  const opening = (Math.cos(fanPhase) * c - Math.sin(fanPhase) * s) * 0.5 + 0.5
+  const across = skyBandOf(dir, family.across)
+  const along = skyBandOf(dir, family.along)
+  const facing = skyBandOf(dir, family.anchor)
+  const hand = i % 2 === 0 ? 1 : -1
+  const cx = hand * (-0.2 + Math.sin(i * 2.43) * 0.08)
+  const cy = 0.28 + Math.cos(i * 1.73) * 0.13
+  const u = across - cx
+  const v = along - cy + across * hand * 0.36
+  const back = 1 - facing
+  const height = 2 ** (u * u * -11 - v * v * 6.2 - back * back * 2.8)
+  const atAnchor = 2 ** (-cx * cx * 11 - cy * cy * 6.2)
+  const rise = Math.sin(t * 0.23 + i * 2.17) * 0.048 + 0.5
+  const lift = (height - facing * atAnchor) * rise * hand
+  const bend = along * (tide * 0.28 + facing * 0.18)
+  const level = across + lift - bend
+  const gap = opening * opening * 0.102 + height * 0.042 + 0.009
+  return { tide, along, facing, level, gap, seed }
+}
+
+/** `floatingLinesSkyNode` on plain numbers, for CPU sampling (VIS-53). */
+export function floatingLinesSkyProfile({ stops, headroom }: SkyProfileArgs): SkyProfile {
+  const emotion = emotionProfile(stops)
+  const families = emotion.anchors.map(contourAxes)
+  return (dir, seconds) => {
+    const t = seconds * 0.22
+    const [dx, dy] = pixelNeighbours(dir)
+    const pixelAngle = Math.max(
+      Math.hypot(
+        Math.abs(dx[0] - dir[0]) + Math.abs(dy[0] - dir[0]),
+        Math.abs(dx[1] - dir[1]) + Math.abs(dy[1] - dir[1]),
+        Math.abs(dx[2] - dir[2]) + Math.abs(dy[2] - dir[2]),
+      ),
+      0.00001,
+    )
+    const light: [number, number, number] = [0, 0, 0]
+    families.forEach((family, i) => {
+      const share = emotion.weights[i]
+      const strands = Math.max(
+        STRANDS_MIN,
+        Math.round(markSize(share, { min: STRANDS_MIN / STRANDS_MAX, max: 1 }) * STRANDS_MAX),
+      )
+      const half = (strands - 1) / 2
+      const width = STRAND_CORE * markSize(share, { min: 0.55, max: 1 })
+      const field = (d: SkyAnchor) => linesFieldOf(d, t, families[0], family, i)
+      const { tide, along, facing, level, gap, seed } = field(dir)
+      const levelWidth = fwidthOf(dir, (d) => field(d).level)
+      const slope = Math.max(0.015, Math.min(4, levelWidth / pixelAngle))
+      const footprint = Math.max(levelWidth + fwidthOf(dir, (d) => field(d).gap) * half, 0.00001)
+      const outerOffset = gap * (half + 0.53) * (1 + 0.115 * half)
+      const support = slope * width * 6 + footprint * 3
+      if (!(facing > -0.51 && Math.abs(level) < outerOffset + support)) return
+      let distance = 4
+      for (let j = 0; j < strands; j++) {
+        const lane = j - half
+        const rake = lane + 0.34 * Math.sin(j * 2.38 + 0.62) - 0.19
+        const offset = gap * rake * (tide * 0.115 * lane + 1)
+        distance = Math.min(distance, Math.abs(level - offset))
+      }
+      const lane = Math.max(-half - 0.53, Math.min(half + 0.53, level / gap))
+      const strand = lane + half
+      const nib = Math.cos(strand * 2.18) * 0.04 + 0.196
+      const core = slope * width * nib
+      const spread = Math.sqrt((footprint * 0.44) ** 2 + core * core)
+      const u = distance / spread
+      const square = u * u
+      const ink = core / spread / (square * (square * 0.16 + 0.87) + 1)
+      const run = along * 4.2 + facing * 1.6 + tide * 0.67
+      const pen = smoothstepOf(-0.87, 0.33, Math.sin(run * 1.25 + seed + lane * 1.12 - t * 0.23))
+      const grainPhase = along * 119 + facing * 73 + tide * 9 + strand * 2.1
+      const dry = 1 - smoothstepOf(0.23, 0.93, Math.sin(grainPhase)) * (1 - pen) * 0.69
+      const tail = 1 - smoothstepOf(0.68, 1, distance / support)
+      const stroke = ink * (pen * 1.62 + 0.38) * dry * tail
+      const reach = smoothstepOf(-0.38, 0.75, facing + tide * 0.13)
+      const density = tide * 0.13 + 0.85
+      const amount = stroke * reach * density * smoothstepOf(0.055, 0.28, slope)
+      const hue = emotion.colorOf(i)
+      for (let k = 0; k < 3; k++) light[k] += hue[k] * amount
+    })
+    const lift = filmGrainOf(dir, 0.018) + 1
+    return skyChromaHeadroomOf([light[0] * lift, light[1] * lift, light[2] * lift], headroom)
+  }
 }

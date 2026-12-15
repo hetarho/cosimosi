@@ -1,10 +1,13 @@
 import { cos, exp, float, fwidth, sin, varying, vec3 } from 'three/tsl'
 
 import { fbm, gnoise } from '../../shader-art/noise'
-import { skyBand, skyDir, skyDrift } from './sky-domain.ts'
+import { skyBand, skyBandOf, skyDir, skyDrift, type SkyAnchor } from './sky-domain.ts'
 import { emotionField } from './sky-emotion.ts'
-import { skyChromaHeadroom } from './sky-finish.ts'
+import { skyChromaHeadroom, skyChromaHeadroomOf, smoothstepOf } from './sky-finish.ts'
 import { filmGrain, floatAcc, skySeconds, type SkyNodeArgs } from './sky-node.ts'
+import { fbmOf, gnoiseOf, type Vec3 } from './sky-noise.ts'
+import { emotionProfile, filmGrainOf, fwidthOf, type SkyProfileArgs } from './sky-profile.ts'
+import type { SkyProfile } from './sky-sampling.ts'
 
 // Iridescence — an oil-slick sheen rolling across the sky.
 //
@@ -84,4 +87,54 @@ export function iridescenceSkyNode({ gradient, time, count, weights, headroom }:
   const light = body.add(edge).add(0.009)
   const emotion = emotionField({ gradient, count, weights, dir, sharpness: 2.45 })
   return skyChromaHeadroom(emotion.color.mul(light.mul(filmGrain(0.035).add(1))), headroom)
+}
+
+function filmCoordinateOf(p: Vec3): number {
+  return gnoiseOf(p) * 2 + fbmOf([p[0] * 2, p[1] * 2, p[2] * 2], { octaves: 2 })
+}
+
+function filmOf(dir: SkyAnchor, t: number) {
+  const drifted: Vec3 = [
+    dir[0] * FIELD_SCALE,
+    dir[1] * FIELD_SCALE,
+    dir[2] * FIELD_SCALE + t * 0.05,
+  ]
+  const px = filmCoordinateOf(drifted)
+  const py = filmCoordinateOf([drifted[0] + 11.3, drifted[1] + 4.7, drifted[2] + 2.1])
+  let a = 0
+  let d = t * -0.5
+  for (let i = 0; i < TAPS; i++) {
+    a += Math.cos(i - d - a * px)
+    d += Math.sin(py * i + a)
+  }
+  d += t * 0.5
+  const fold = Math.sin(a * 0.8 + d * 0.65)
+  const tilt = skyBandOf(dir, [0.4, 0.59, 0.13])
+  const depth = px * 0.43 + py * 0.22 + tilt * 0.37 + fold * 0.09
+  return { px, py, a, d, fold, tilt, depth }
+}
+
+/** `iridescenceSkyNode` on plain numbers, for CPU sampling (VIS-53). */
+export function iridescenceSkyProfile({ stops, headroom }: SkyProfileArgs): SkyProfile {
+  const emotion = emotionProfile(stops)
+  return (dir, seconds) => {
+    const t = seconds * SPEED
+    const { px, py, a, d, fold, tilt, depth } = filmOf(dir, t)
+    const film = smoothstepOf(-0.035, 0.26, depth)
+    const sheen = Math.cos(px * d + py * a * 0.65) * 0.5 + 0.5
+    const shoulder = Math.exp((depth - 0.18) ** 2 * -26)
+    const grazing = Math.cos(py * 2.5 + tilt * 3.4 + fold * 0.33) * 0.5 + 0.5
+    const reflection = Math.cos(depth * 13 + py * 1.6 + fold * 0.16) * 0.5 + 0.5
+    const body = film * (shoulder * (sheen * 0.58 + 0.2) + reflection * 0.19 + 0.043)
+    const footprint = fwidthOf(dir, (n) => filmOf(n, t).depth) * 0.5
+    const gap = grazing * 0.077 + 0.049
+    const w = footprint + 0.027
+    const rim = Math.exp(-Math.abs(depth - 0.034) / w) * (0.027 / w)
+    const echoWidth = footprint + 0.014
+    const fringe = Math.exp(-Math.abs(depth + gap) / echoWidth) * (0.014 / echoWidth)
+    const edge = rim * (grazing * grazing * 6.2 + 1.38) + fringe * (grazing * 2.3 + 0.54)
+    const light = (body + edge + 0.009) * (filmGrainOf(dir, 0.035) + 1)
+    const color = emotion.at(dir, 2.45).color
+    return skyChromaHeadroomOf([color[0] * light, color[1] * light, color[2] * light], headroom)
+  }
 }

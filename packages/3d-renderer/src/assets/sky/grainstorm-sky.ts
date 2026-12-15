@@ -1,10 +1,13 @@
 import { float, normalize, sin, smoothstep, vec3 } from 'three/tsl'
 
 import { gnoise } from '../../shader-art/noise'
-import { skyCloud, skyDir, skySpin, type SkyFrameSpin } from './sky-domain.ts'
+import { skyCloud, skyDir, skySpin, skySpinOf, type SkyFrameSpin } from './sky-domain.ts'
 import { emotionField } from './sky-emotion.ts'
-import { skyFinish, skyVoid } from './sky-finish.ts'
+import { skyFinish, skyVoid, skyVoidOf, smoothstepOf } from './sky-finish.ts'
 import { filmGrain, skySeconds, type SkyNodeArgs } from './sky-node.ts'
+import { fbm01Of, gnoiseOf, type Vec3 } from './sky-noise.ts'
+import { emotionProfile, filmGrainOf, skyFinishOf, type SkyProfileArgs } from './sky-profile.ts'
+import type { SkyProfile } from './sky-sampling.ts'
 
 // Grainstorm — the same marble as Grainient, printed instead of lit: the grain is the surface, not a
 // whisper over it, and the colour is pushed until it survives the grain.
@@ -73,4 +76,37 @@ export function grainstormSkyNode({ gradient, time, count, weights, headroom }: 
   const printed = skyVoid(emotion.color.add(tooth), coverage).add(filmGrain(GRAIN * 0.5))
 
   return skyFinish(printed, { contrast: CONTRAST, grain: GRAIN, headroom })
+}
+
+/** `grainstormSkyNode` on plain numbers, for CPU sampling (VIS-53). */
+export function grainstormSkyProfile({ stops, headroom }: SkyProfileArgs): SkyProfile {
+  const emotion = emotionProfile(stops)
+  return (dir, seconds) => {
+    const t = seconds * CLOCK
+    const s = skySpinOf(dir, seconds, GRAINSTORM_SPIN.axis, GRAINSTORM_SPIN.rate)
+    const p: Vec3 = [s[0] * 1.8, s[1] * 1.8, s[2] * 1.8]
+    const swirl = gnoiseOf(p)
+    const warped: Vec3 = [
+      p[0] + Math.sin(p[1] * 3 + t) * 0.25 + swirl * 0.4,
+      p[1] + Math.sin(p[2] * 3.5 + t) * 0.3 + swirl * 0.3,
+      p[2] + Math.sin(p[0] * 2.5 - t) * 0.25,
+    ]
+    const n = Math.hypot(...warped) || 1
+    const direction: Vec3 = [warped[0] / n, warped[1] / n, warped[2] / n]
+    const color = emotion.at(direction, SHARPNESS).color
+    const cloud = fbm01Of([direction[0] * 1.15, direction[1] * 1.15, direction[2] * 1.15], {
+      octaves: 3,
+    })
+    const coverage = smoothstepOf(PRINT_FLOOR, PRINT_FULL, cloud)
+    const tooth =
+      gnoiseOf([warped[0] * TOOTH_SCALE, warped[1] * TOOTH_SCALE, warped[2] * TOOTH_SCALE]) *
+      TOOTH_AMOUNT
+    const grain = filmGrainOf(dir, GRAIN * 0.5)
+    const printed = skyVoidOf([color[0] + tooth, color[1] + tooth, color[2] + tooth], coverage)
+    return skyFinishOf([printed[0] + grain, printed[1] + grain, printed[2] + grain], dir, {
+      contrast: CONTRAST,
+      grain: GRAIN,
+      headroom,
+    })
+  }
 }

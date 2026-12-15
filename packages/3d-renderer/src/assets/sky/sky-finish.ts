@@ -105,7 +105,9 @@ export function skyVoid(color: unknown, structure: unknown, coverage = 1) {
 
 type Rgb = readonly [number, number, number]
 
-function smoothstepOf(edge0: number, edge1: number, x: number): number {
+/** GLSL `smoothstep` on plain numbers, reversed edges included. */
+
+export function smoothstepOf(edge0: number, edge1: number, x: number): number {
   const t = Math.max(0, Math.min(1, (x - edge0) / (edge1 - edge0)))
   return t * t * (3 - 2 * t)
 }
@@ -142,4 +144,10 @@ export function skyChromaHeadroomOf(color: Rgb, ceiling = 1): [number, number, n
   const peak = Math.max(...light)
   const scale = 1 / (peak / Math.max(0.05, Math.min(1, ceiling)) + 1)
   return [light[0] * scale, light[1] * scale, light[2] * scale]
+}
+
+/** `skyVoid` on a plain colour. */
+export function skyVoidOf(color: Rgb, structure: number, coverage = 1): [number, number, number] {
+  const amount = Math.min(Math.max(structure, 0), 1) * coverage
+  return [color[0] * amount, color[1] * amount, color[2] * amount]
 }

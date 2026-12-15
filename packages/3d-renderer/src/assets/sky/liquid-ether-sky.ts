@@ -2,10 +2,13 @@ import { float, pow, smoothstep, vec3 } from 'three/tsl'
 
 import { domainWarp } from '../../shader-art/field'
 import { fbm01 } from '../../shader-art/noise'
-import { skyDir, skySpin, type SkyFrameSpin } from './sky-domain.ts'
+import { skyDir, skySpin, skySpinOf, type SkyFrameSpin } from './sky-domain.ts'
 import { emotionField } from './sky-emotion.ts'
-import { skyFinish, skyVoid } from './sky-finish.ts'
+import { skyFinish, skyVoid, skyVoidOf, smoothstepOf } from './sky-finish.ts'
 import { skySeconds, type SkyNodeArgs } from './sky-node.ts'
+import { fbm01Of, fbmOf, type Vec3 } from './sky-noise.ts'
+import { emotionProfile, skyFinishOf, type SkyProfileArgs } from './sky-profile.ts'
+import type { SkyProfile } from './sky-sampling.ts'
 
 // LiquidEther — dye smeared through slow water, marbling. The look is a fluid sim's; the structure
 // here is a time-advected domain warp, which wraps the whole sphere and needs no render targets.
@@ -74,4 +77,31 @@ export function liquidEtherSkyNode({ gradient, time, count, weights, headroom }:
   const sheen = pow(fbm01(warped.mul(2)), 3).mul(0.4)
   const dye = emotion.color.add(emotion.color.mul(sheen))
   return skyFinish(skyVoid(dye, presence), { contrast: 1.08, grain: 0.02, headroom })
+}
+
+/** `domainWarp` on a plain point. */
+function domainWarpOf(p: Vec3, amount: number, octaves: number): Vec3 {
+  const wx = fbmOf(p, { octaves })
+  const wy = fbmOf([p[0] + 5.2, p[1] + 1.3, p[2] + 2.7], { octaves })
+  const wz = fbmOf([p[0] + 1.7, p[1] + 9.2, p[2] + 3.1], { octaves })
+  return [p[0] + wx * amount, p[1] + wy * amount, p[2] + wz * amount]
+}
+
+/** `liquidEtherSkyNode` on plain numbers, for CPU sampling (VIS-53). */
+export function liquidEtherSkyProfile({ stops, headroom }: SkyProfileArgs): SkyProfile {
+  const emotion = emotionProfile(stops)
+  return (dir, seconds) => {
+    const t = seconds * CLOCK
+    const s = skySpinOf(dir, seconds, LIQUID_ETHER_SPIN.axis, LIQUID_ETHER_SPIN.rate)
+    const warped = domainWarpOf([s[0] * 2.4, s[1] * 2.4, s[2] * 2.4 + t], 1.2, 4)
+    const anchored: Vec3 = [warped[0], warped[1], warped[2] - t]
+    const n = Math.hypot(...anchored) || 1
+    const body = fbm01Of([warped[0] * 0.5, warped[1] * 0.5, warped[2] * 0.5])
+    const swirl = fbm01Of([warped[0] + 3.1, warped[1] + 1.7, warped[2]])
+    const presence = smoothstepOf(DYE_ONSET, DYE_FULL, body * 0.7 + swirl * 0.3)
+    const color = emotion.at([anchored[0] / n, anchored[1] / n, anchored[2] / n], 1.8).color
+    const sheen = fbm01Of([warped[0] * 2, warped[1] * 2, warped[2] * 2]) ** 3 * 0.4
+    const dye: Vec3 = [color[0] * (1 + sheen), color[1] * (1 + sheen), color[2] * (1 + sheen)]
+    return skyFinishOf(skyVoidOf(dye, presence), dir, { contrast: 1.08, grain: 0.02, headroom })
+  }
 }
