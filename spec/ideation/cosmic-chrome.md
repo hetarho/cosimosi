@@ -23,6 +23,7 @@
 - [?] nebula at stage 3, second look: the light around a surface wavers slowly ← the owner asked for an undulating animation if it proves feasible (261215): "가능하면 일렁거리는 애니매이션도"; it runs on the variant b prototype without moving the light off its surface, and awaits the owner's look
 - [o] dust at stage 3, second look: fields and the controls like them must read as fields in a still frame; drawn by sparse points alone they are hard to see ← the owner (261215): "인풋이나 이런게 잘 안보이네"
 - [o] dust at stage 3, second look: the tour's control highlight (`SequenceSpotlight`, ONB-2) is drawn with dust instead of a border ← the owner (261215): "tutorial에서 border로 강조표시하는것도 입자로 하이라이팅 해줘"
+- [o] dust at stage 3, third look: a `contained` control has no filled face; inside its ring of dust a solid slab reads as a plate set into the material ← the owner on the round-3 prototype (261215), over a capture of the dialog's `contained` button: "bg를 없애줘"
 - [?] what a renderer-drawn material becomes on mobile (RN): the same pass, or a static stand-in
 
 ## shape
