@@ -158,6 +158,7 @@
 - 261214 parked ARCH-47 T222: gusta 0.21 update audit: the task tier runs past a minute (recorded composite runs average 85–303 s; measured once each: `pnpm lint` 38 s, `pnpm test:guards` 66 s, `pnpm gates:affected` 102 s), which the framework resolves by moving checks over a minute to the batch gate. Not applied: `pnpm check:api` could not be timed while Docker Desktop was down on the authoring machine, and the change rewrites ARCH-47 and the task-tier acceptance of T222. Recommended once per-check timings exist: move the conditional gates (`pnpm gates:affected`) to the batch gate, where `pnpm check` already runs them
 - 261214 parked T346 T347: gusta 0.21 forbids an implementing session from starting a browser, even for evidence, while both tasks ask the unit for real-render measurements in Chrome. Before either resumes, re-plan that acceptance as an observation owned by the host or the owner, or have the owner supply the measurements
 - 261215 decided UI-65: what the dust material becomes on mobile → native keeps its current RN primitives, no pass and no stand-in until a mobile decision (alt: the same pass on the native renderer | a static dotted stand-in)
+- 261215 decided UI-67: how routes without a universe canvas get dust → one shared viewport-fixed transparent host above the content, points only, face stays CSS (alt: a canvas behind the page with a transparent ground | a canvas per page)
 
 ## unlanded
 | id | tag | branch | commit | at |
