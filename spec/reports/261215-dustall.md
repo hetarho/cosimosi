@@ -1,5 +1,5 @@
 # REPORT 261215-dustall
-> mode:autopilot | host:ihaelam-ui-MacBookPro.local | from:2026-12-15T14:07:52.541Z | to:- | push:main
+> mode:autopilot | host:ihaelam-ui-MacBookPro.local | from:2026-12-15T14:07:52.541Z | to:2026-12-15T14:20:40.668Z | push:main
 
 ## done
 - planning T360 T361 T362 T363 T364 T365 T366 T367: completed · claude (8d12db56dab0)
@@ -165,6 +165,8 @@
 - 261214 parked T346 T347: gusta 0.21 forbids an implementing session from starting a browser, even for evidence, while both tasks ask the unit for real-render measurements in Chrome. Before either resumes, re-plan that acceptance as an observation owned by the host or the owner, or have the owner supply the measurements
 
 ## checks
+- time: 13m — planning 12m/1, failed 0m/2, gate 0m, CI 0m, host 1m; slowest T360 T361 T362 T363 T364 T365 T366 T367 12m; input 2.7M tokens, cache read 91%
 
 ## next
-- continue remaining work
+- loop stopped: session-failures
+- verification: 0 rounds, 0 failed; pending repair: -; code pushed: false
