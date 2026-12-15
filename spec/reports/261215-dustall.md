@@ -165,8 +165,13 @@
 - 261214 parked T346 T347: gusta 0.21 forbids an implementing session from starting a browser, even for evidence, while both tasks ask the unit for real-render measurements in Chrome. Before either resumes, re-plan that acceptance as an observation owned by the host or the owner, or have the owner supply the measurements
 
 ## checks
-- time: 13m — planning 12m/1, failed 0m/2, gate 0m, CI 0m, host 1m; slowest T360 T361 T362 T363 T364 T365 T366 T367 12m; input 2.7M tokens, cache read 91%
+- shared gate pnpm check: fail (/Users/ihaelam/project/cosimosi/.git/gusta/v1/logs/check-f278b3f6-4a37-4788-ab5e-ef29e585ed3f.log)
+- shared integration: integration-failed (a63bf5e10a69cc96b9c360916eb4117d14d6db34); full verification is not repeated automatically.
+- time: 17m — planning 12m/1, failed 0m/2, gate 0m, CI 0m, host 5m; slowest T360 T361 T362 T363 T364 T365 T366 T367 12m; input 2.7M tokens, cache read 91%
 
 ## next
-- loop stopped: session-failures
-- verification: 0 rounds, 0 failed; pending repair: -; code pushed: false
+- loop stopped: gate-failed — 최종 관문이 실패해 수리 태스크를 큐에 넣었습니다 — continuation.kind가 run이면 continuation.command로 새 단위 세션에 맡기세요
+- verification: 1 rounds, 1 failed; pending repair: T368; code pushed: false
+- priority task: T368
+- landing waits: integration-failed (gate d96099df-7c47-4600-ba51-ce31de2a4eb0) — The host queued T368 for a fresh unit. Follow continuation to resume within the original deadline.
+- session branch on origin: gusta-session-start-dustall-d3df6e5d at a63bf5e10a69cc96b9c360916eb4117d14d6db34
