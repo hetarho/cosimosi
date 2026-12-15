@@ -1,6 +1,6 @@
 # ARCH architecture
 
-> r8 | system shape, stack, placement and dependency rules, conventions, quality gates, test policy and verification tiers that every change follows
+> r9 | system shape, stack, placement and dependency rules, conventions, quality gates, test policy and verification tiers that every change follows
 
 ## decisions
 - ARCH-1 [o] cosimosi is one pnpm workspace of peer apps, shared packages and one RPC contract; each app builds and ships on its own
@@ -379,6 +379,11 @@
   - ordinary enqueue keeps terminal deduplication, and cleanup keeps its existing retention policy; recovery neither deletes a trigger first nor changes the stored identity/target format →=AI-33 →=AI-38
   - the producer derives due-ness from its own canonical source fact; queue infrastructure owns only envelopes and lease fences, with no account rule or kind switch in its SQL →=ACCT-22 →!ARCH-8
 
+- ARCH-54 [o] the dust chrome seam: `@cosimosi/ui` owns the surface registry (`material/dust-registry.ts`, `material/use-dust-surface.ts`) and mirrors the renderer's port type instead of importing it; `@cosimosi/3d-renderer` owns the pass (`layers/dust-chrome.ts`, `layers/DustChromeLayer.tsx`) and declares `DustChromeSource`; the two halves are composed only at the web app boundary, where a canvas host hands `dustRegistry` to `DustChromeLayer` and TypeScript checks they agree ← the design system never imports the renderer and `three` never leaves it →!ARCH-25
+  - `@cosimosi/ui` exports `dustRegistry` and `useDustSurface` for the one wearer that is app chrome and not a primitive, a cue (the guide highlight); no other app code registers a surface by hand →=UI-65
+  - the shared host for routes without a viewport canvas is a web widget (`widgets/dust-chrome-host`) mounted once in the root layout →=UI-67
+  - the arithmetic half is unit-tested without a GPU; the draw half and every host are pinned by lifecycle tests beside them →~VIS-23
+
 ## flow
 - change: edit → task tier(`pnpm lint`, affected typecheck, tests and gates) → commit(pre-commit hook: `lint-staged`) → batch `pnpm check` on the final candidate → push → CI `pnpm check`
 - request: client transport(cache policy, request-id interceptor) → mux(CORS, request-id middleware) → interceptor chain → handler(proto→domain) → use-case(consumer-owned ports) → pg adapter(row↔domain) → Postgres
@@ -387,6 +392,7 @@
 - ARCH owns no `values.yaml` group
 
 ## chg
+- r9 261215 ARCH-54+ dust chrome seam (registry in `@cosimosi/ui`, pass in `@cosimosi/3d-renderer`, composed at the web app boundary)
 - r8 261202 ARCH-47✎ no declared worktree prepare command→prepare `pnpm install --frozen-lockfile --prefer-offline` in every gusta-created worktree
 - r7 261202 ARCH-3✎ +product stage and support keys ; ARCH-47✎ conditional gates guidance-only→`pnpm gates:affected`, pre-commit hook lint-staged+lint+web build→lint-staged only, +CI keeps full `pnpm check` until a browser E2E ; constraints - placement skills line
 - r6 261108 ARCH-53+ explicit typed completed user-trigger recovery; ordinary enqueue, identity, safety stops and retention unchanged

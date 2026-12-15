@@ -12,15 +12,10 @@
 - brief: domain  # task brief scope: domain = whole cited domains, cited = cited decisions only
 - always: ARCH-3 ARCH-4 ARCH-7 ARCH-8 ARCH-21 ARCH-23 ARCH-28 ARCH-32 ARCH-36 ARCH-38 ARCH-39 ARCH-47 ARCH-48 INV  # global rules every task brief includes: decision IDs or domains, - = none
 
-## ideation
-| id | st |
-|---|---|
-| cosmic-chrome | open@261214 |
-
 ## ssot
 | id | rev | tasked | pending | [?] |
 | ------ | --- | ------ | ------- | --- |
-| ARCH | 8 | 8 | - | 0 |
+| ARCH | 9 | 9 | - | 0 |
 | PROD | 2 | 2 | - | 0 |
 | INV | 1 | 1 | - | 0 |
 | SCI | 1 | 1 | - | 0 |
@@ -43,11 +38,11 @@
 | MKT | 3 | 3 | - | 0 |
 | DEMO | 5 | 1 | DEMO-14✎ DEMO-22✎ DEMO-25✎ DEMO-26✎ DEMO-27✎ DEMO-29✎ DEMO-31✎ | 0 |
 | ONB | 4 | 4 | - | 1 |
-| VIS | 3 | 3 | - | 0 |
+| VIS | 4 | 4 | - | 0 |
 | ACCT | 4 | 4 | - | 1 |
 | AUTH | 3 | 3 | - | 0 |
 | CLIENT | 3 | 3 | - | 0 |
-| UI | 4 | 4 | - | 2 |
+| UI | 5 | 5 | - | 2 |
 | ERR | 3 | 3 | - | 0 |
 | OBS | 1 | 1 | - | 0 |
 | AI | 4 | 4 | - | 1 |
@@ -107,6 +102,14 @@
 | T222 | LLM calls go through one OpenRouter adapter behind an evidence gate | AI ADMIN | T306 T307 | blocked@261103 |
 | T346 | Restore the glow star cores lost to the occlusion fix | ARCH | T344 | blocked@261213 |
 | T347 | Multisample the web scene pass where it is measured to fit | ARCH | T342 | blocked@261213 |
+| T360 | Land the approved dust chrome (variant c) onto main | UI VIS ARCH | - | todo |
+| T361 | Shared transparent dust host for routes without a viewport canvas | UI VIS ARCH | T360 | todo |
+| T362 | Universe-route chrome wears the dust material | UI | T360 | todo |
+| T363 | Public-route chrome wears the dust material | UI VIS | T360 | todo |
+| T364 | Finish the dust chrome's first impression in real flows | UI VIS | T360 | todo |
+| T365 | Finish the sky recipes | VIS | - | todo |
+| T366 | Finish the star backdrop, nebula, latent field and band fog | VIS | - | todo |
+| T367 | Account, archive, admin and design chrome wear the dust material, with the coverage guard | UI | T361 | todo |
 
 ## work
 | id | workers | total | done | remaining | running | review | blocked | updated | history |
@@ -118,4 +121,5 @@
 | gfxlib | 2 | 11 | 9 | 2 | 0 | 0 | 0 | 2026-12-13T14:29:52.838Z | [history](work/gfxlib.json) |
 
 ## next
+- gusta-implement-task T360
 - inspect work board for remaining tasks

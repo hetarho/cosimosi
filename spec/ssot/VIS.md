@@ -1,6 +1,6 @@
 # VIS visual expression
 
-> r3 | how the memory universe is drawn and moved through: the 3D scene, what each visual channel means, the emergent layout, the sky and backdrop, and the rendering substrate web and mobile share
+> r4 | how the memory universe is drawn and moved through: the 3D scene, what each visual channel means, the emergent layout, the sky and backdrop, and the rendering substrate web and mobile share
 
 ## decisions
 - VIS-0 [o] the universe page is a rendered 3D space: memories float in it as shader-built 3D bodies, the viewer moves through it with standard 3D navigation (zoom, rotate, pan), and the two z-layers read as its depth →~VIS-9
@@ -151,10 +151,10 @@
 - VIS-28 [o] web renders at open-beta fidelity and mobile at MVP fidelity from the same source: mobile may lower instance counts, tessellation and post cost, never fork a body or a projection →=ARCH
   - budgets are values keys taken as platform bundles: `UNIVERSE_BACKDROP.web` / `.mobile` (star-field count and radius with the latent tessellation), the latent count, `nebula.field_resolution_mobile`
   - `UniverseSceneLayers` requires the bundle with no default, so a host cannot wear the web budget on a phone; standalone mobile benches pass the mobile bundle too
-- VIS-29 [o] the scene's layer order is load-bearing and the same on every universe surface: enclosing sky, star backdrop, nebula colour field, latent field, bodies, band fog, gist bodies, awaken flares, then `PostFX` last
+- VIS-29 [o] the scene's layer order is load-bearing and the same on every universe surface: enclosing sky, star backdrop, nebula colour field, latent field, bodies, band fog, gist bodies, awaken flares, then `PostFX` last; over the composed frame the dust chrome pass draws the page's chrome, outside the scene →!VIS-52
   - the sky draws at renderOrder −3, testing depth without writing it, so it fails behind already-drawn stars
   - the nebula (−2) and the latent field (−1) neither test nor write depth, so every real body draws over them
-  - `PostFX` takes over the render loop, so it mounts last
+  - `PostFX` takes over the render loop, so it mounts last among scene layers; `DustChromeLayer` is declared before it and draws after it by frame priority
 - VIS-30 [o] instanced layers size to the live count and never draw empty: one `InstancedMesh` or one batched ribbon per body kind, kept `visible = false` until it has an instance ← a 0-count geometry inside the post pass builds an invalid bind group and wedges the WebGPU device
   - no fixed-capacity buckets
   - a clean frame recomposes nothing: `InstancedNodeLayer` rewrites matrices when the coordinate version or array, scale channels, slot window, scale, animation revision or committed position mapper changes (`instance-frame-gate.ts`); brightness-only changes upload their attribute without rewriting matrices
@@ -296,6 +296,18 @@
   - a bench spends no live state: the latent binding takes its consumed set explicitly and the awaken specimen restores what it found
   - the emotion count on a bench is a review convenience, not a property of any sky
 
+- VIS-52 [o] the dust chrome pass: `DustChromeLayer` draws the design system's registered surfaces (→!UI-65) as instanced point quads plus one soft body quad per surface, in canvas pixel space after bloom and tone mapping, not tone-mapped and without depth ← chrome stays sharp and unbloomed, and a screen-space pass moves with the viewport, not with the head
+  - one fixed point pool (`DUST_CHROME_CEILING`) for every surface, allotted by kind, rim length and importance with a floor per surface; a crowded screen thins the dust and never grows the pool
+  - a viewport host alone darkens the sky under a scrim surface and thins the dust behind it; a specimen canvas inside a page leaves the scrim to the DOM →=UI-50
+  - the arithmetic (`layers/dust-chrome.ts`) imports no `three` and no DOM and runs in a unit test; the draw (`DustChromeLayer.tsx`) only uploads and submits
+  - the pool and the GPU buffers are reused across open and close; a parked host (hidden tab, inactive canvas) steps nothing; disposal releases geometry, materials and the host registration ← repeated open and close must not leak
+  - cost is read from `dustChromeStats` (points, bodies, step and submit ms); the pass adds no render target and no post pass
+  - it names no colour: palette values arrive from the registry →~UI-32
+- VIS-53 [o] each visible artwork is finished on its own terms: the sky recipes, the star backdrop, the nebula, the latent field and the band fog each read as a distinct thing in depth, light, space, form, motion and colour harmony, and finishing changes render parameters and the artwork's own shader only →!VIS-10
+  - no new pass, render target, draw-call kind or per-frame allocation; instance ceilings, sky headroom and the bloom threshold stay →=VIS-35 →=VIS-39 →=VIS-43
+  - evidence is non-browser: pure sampling of recipes, ramps and fields (coverage, luminance headroom, hue spread, depth distribution, motion amplitude) pinned in unit tests beside the artwork, with the before and after values recorded; a live look is a sign-off round on `/design` (→=VIS-51), never the gate
+  - star-body luminance is a separate restoration target and stays as it is until that lands →~VIS-32
+
 ## flow
 - read: `GetUniverse` → stores(content unchanged: keep refs | changed: replace) → graph → sim bridge(worker | inline) → coordinate buffer(version moved | not) → layers read per frame
 - launch: `new_neuron_ids` → awaken pick(near recent neuron | random) → flare → optimistic star at zero scale → refetch → emergent position
@@ -309,6 +321,7 @@
 - the demo draws the same layers and projections over its own fixtures →~DEMO-30
 
 ## chg
+- r4 261215 VIS-29✎ `PostFX` last→`PostFX` last among scene layers, then the dust chrome pass over the composed frame ; VIS-52+ dust chrome pass ; VIS-53+ artwork finishing rule
 - r3 261108 VIS-30✎ blanket mapper opt-out→default/animating opt-out plus existing explicit-settled skip; matrix input list→includes committed mapper changes
 
 - r2 261102 VIS-13✎ continuous residual solver work→deterministic quiet-interval sleep with graph/reheat wakeup; active motion and rendering animations preserved
