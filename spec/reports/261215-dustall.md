@@ -10,6 +10,7 @@
 - task T366: completed · claude/opus@high (cd71e62c1adf)
 - task T360: completed · claude/opus@high → claude/opus@xhigh (cfe569d6a1c6)
 - task T361: completed · claude/opus@high (a23a695338dc)
+- task T369: completed · claude (0c82c84ee8e6)
 
 ## decided
 - 261109 decided T250 T251 T252 T253 T254 T255 T256 T257 T258 T259 T260 T261 T262 T263 T264 T265 T266 T267: local13 six-hour run integrated 18 independently reviewed tasks for landing, demo and post-signup tour UX; final pnpm check passes 4a1789fd in 190s; 26 owner options parked in review/landing-tutorial-ux-261109 with a decision page linked from reports/261109-local13
@@ -180,6 +181,7 @@
 - shared gate pnpm check: fail (/Users/ihaelam/project/cosimosi/.git/gusta/v1/logs/check-f278b3f6-4a37-4788-ab5e-ef29e585ed3f.log)
 - shared integration: integration-failed (a63bf5e10a69cc96b9c360916eb4117d14d6db34); full verification is not repeated automatically.
 - time: 17m — planning 12m/1, failed 0m/2, gate 0m, CI 0m, host 5m; slowest T360 T361 T362 T363 T364 T365 T366 T367 12m; input 2.7M tokens, cache read 91%
+- phase gate 1 7cec3e8c: fail (/Users/ihaelam/project/cosimosi/.git/gusta/v1/logs/check-ea8ba145-554c-4325-8b2b-3431672e9c9a.log)
 
 ## next
 - loop stopped: gate-failed — 최종 관문이 실패해 수리 태스크를 큐에 넣었습니다 — continuation.kind가 run이면 continuation.command로 새 단위 세션에 맡기세요
