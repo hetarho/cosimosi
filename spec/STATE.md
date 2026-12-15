@@ -104,7 +104,6 @@
 | T347 | Multisample the web scene pass where it is measured to fit | ARCH | T342 | blocked@261213 |
 | T362 | Universe-route chrome wears the dust material | UI | T360 | todo |
 | T363 | Public-route chrome wears the dust material | UI VIS | T360 | todo |
-| T367 | Account, archive, admin and design chrome wear the dust material, with the coverage guard | UI | T361 | todo |
 
 ## work
 | id | workers | total | done | remaining | running | review | blocked | updated | history |
@@ -116,6 +115,5 @@
 | gfxlib | 2 | 11 | 9 | 2 | 0 | 0 | 0 | 2026-12-13T14:29:52.838Z | [history](work/gfxlib.json) |
 
 ## next
-- gusta-implement-task T367
 - gusta-implement-task T362 T363
 - inspect work board for remaining tasks
