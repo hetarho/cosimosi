@@ -1,9 +1,9 @@
 # UI 2D UI design
-> r4 | the 2D chrome of web and mobile: the criteria a surface is judged against, the design-review protocol, the design-system mechanism (`@cosimosi/ui`, tokens, primitives, accessibility) and the visual language it carries
+> r5 | the 2D chrome of web and mobile: the criteria a surface is judged against, the design-review protocol, the design-system mechanism (`@cosimosi/ui`, tokens, primitives, accessibility) and the visual language it carries
 
 ## decisions
 - UI-1 [o] the product is a universe you look into: 2D chrome exists to let the user read and act without covering it, under three commitments
-  - the scene stays visible: chrome floating over the universe is glass, chrome carrying text the user must read is opaque; neither is a style choice
+  - the scene stays visible: chrome floating over the universe is dust (a dark reading face bounded by gathered points →!UI-65), chrome carrying text the user must read is opaque; neither is a style choice
   - colour means something or is absent: a hue is a role or an emotion projected from the domain, never decoration
   - nothing announces itself: motion confirms, emphasis is the smallest amount that works; the interface is quiet so the universe is not
   - UI owns DOM and React Native chrome; bodies, sky and the emotion palette values →=VIS
@@ -36,8 +36,8 @@
   - contrast: WCAG 2.x AA is the conformance floor and the only claim (checked by the token gate →=UI-29); dark pairs are also designed with APCA (Lc 75+ body, Lc 60 other content text, Lc 45 headlines), never the reverse
   - the scene may be black, a text surface may not: text surfaces sit at `#121212`-class lightness and elevation is a lighter step ← white on black blooms, hardest on astigmatic readers
   - de-emphasized text on a tinted ground keeps its hue: hold OKLCH H, lower L and C (convention)
-  - text-bearing glass declares a contrast floor (minimum tint opacity and rim) against the brightest state the scene behind it can reach, never a typical sky
-  - every surface and control keeps a real border (transparent when the look demands), so `forced-colors: active` still draws an edge once glass and shadows are stripped
+  - a text-bearing dust surface declares a contrast floor (a `depth`-class face at a minimum opacity) against the brightest state the scene behind it can reach, never a typical sky
+  - every surface and control keeps a real border (transparent when the look demands), so `forced-colors: active` still draws an edge once dust, shadows and canvas drawing are stripped; the same CSS form (`data-dust='css'`) is what a lost GPU device and a page with no running host show →~UI-65
 - UI-8 [o] one decision per moment: a step that asks two questions is two steps compressed into a worse one (Hick, research)
   - complexity is conserved: what the system does not absorb, the user does (Tesler, canon)
   - chunk into grouped, labelled structure; "seven items" is not a cap (research)
@@ -204,25 +204,23 @@
   - altitudes: inside a control 2–3, inside a panel 4–5, between panels 6–8, between page sections the section rhythm (a heading, a rule, then its content)
   - hierarchy channels, each used only when the one before is not enough: position → size → weight → colour → surface → border; a border is the last resort
   - a group of controls reads left to right by decreasing emphasis: the committing action last on the right, the way out beside it as `text`
-- UI-42 [o] two materials, opaque and glass, share one depth model, and both cast the theme's `depth` colour
+- UI-42 [o] two materials, opaque and dust, share one depth model, and both cast the theme's `depth` colour
   | material | class | for |
   |---|---|---|
   | opaque surface | `card-surface`, `Card` `solid` | content that must stay readable: lists, forms, panels |
-  | glass, ambient | `glass-subtle` | HUD chrome that sits on the universe permanently |
-  | glass, panel | `glass`, `Card` `glass` | a floating panel over the scene |
-  | glass, focused | `glass-strong` | dialogs and popovers, the surface that interrupts |
+  | dust, reading | `dust-surface`, `Card` `glass`, `Dialog`, `Sheet`, `Menu` | a floating panel or popover over the scene: a near-black face, points on the rim →!UI-65 |
+  | dust, control | `btn-contained`, `btn-outlined`, `field-surface`, `toast-surface`, `tooltip-surface`, `badge`, `segment-thumb` | a control or a small notice: a thin seam of points, a face only where text needs one |
+  | dust, cue | `cue` | a ring of points round another surface, pointing it out →=ONB-2 |
   | bloom | `bloom-soft` | an element that reads as a light source, not a surface |
-  - glass is for chrome over the universe, never for a content page ← on a flat ground glass is a translucent grey box
-  - small numerous controls (buttons, chips, fields) get the glass look without `backdrop-filter`, because real blur costs a GPU pass each and seams on hover
+  - dust is for chrome over the universe, never for a content page ← on a flat ground a floating pane reads as a translucent grey box
+  - nothing refracts or blurs the scene: no `backdrop-filter` on any surface ← refraction and blur barely read over the emotion-gradient sky and cost a GPU pass each
   - shadow steps encode distance, not importance: `sm` resting, `md` a panel, `lg` a floating surface
-- UI-43 [o] glass is a CSS material only; chrome never renders glass through WebGL or a canvas ← refraction and blur barely read over the emotion-gradient sky, so a WebGL glass layer costs far more than it shows
-  - `.glass-subtle`, `.glass`, `.glass-strong` in `base.css`'s `@layer components`: theme-tinted fill, `backdrop-filter` blur and saturate, specular rim, depth shadow
-  - where `backdrop-filter` is unsupported, the `@supports not` fallback raises the fill so text stays readable
-  - glass tuning happens inside this CSS material; a WebGL or canvas glass for chrome is not proposed again
+- UI-43 [x] glass is a CSS-only material and chrome is never drawn through WebGL or a canvas
 - UI-44 [o] `Button` is two independent axes: appearance (`contained`, `outlined`, `text`) carries emphasis, colour (`primary`, `secondary`, `tertiary`, `neutral`, `danger`) carries meaning; any appearance composes with any colour, so no screen needs a one-off button
   - one `contained` button per group; everything else is outlined or text
-  - contained is a filled liquid-glass lens in CSS (role tint, directional specular rim, gloss, coloured glow); outlined is a rim plus a soft glow ring; text is a bare label that blooms on hover
-  - an outlined control's rim and halo are drawn in its ink, never its fill colour (a `neutral` fill tint would glow as a dark smudge)
+  - contained and outlined are the same dust material with no filled face (→!UI-65): the label's weight and colour carry the difference, a `contained` label in the role's own colour; text is a bare label that takes a soft borderless wash on hover ← a glossy capsule with a highlight and a rim reads as dated
+  - a control's dust is drawn in its role tone; the `dust` prop adjusts the dust alone (`color` a theme role, `brightness` 0–2, `emphasis` `normal` or `accent`) and the label keeps its role and contrast
+  - `normal` is every button's default, the universe's start action and start-over included; `accent` is spent once, on the screen's committing action or the tour cue →~UI-3
   - every icon control over the universe is round, borderless and lit only by a shadow, a dark halo hugging the strokes: no rim, no plate ← over a live sky a bordered circle reads as a hole punched in the universe, and a column of them as a widget tray
   - the transparent border every control keeps for `forced-colors` stays: it is structure, not look →~UI-7
   - parity gap: the mobile HUD toolbar and the universe view toggle still use `IconButton variant="outlined"`, where web uses round `text` controls in a `drop-shadow` column
@@ -234,7 +232,7 @@
   - a three-cell grid, never `justify-between`, so the title stays centred while the controls beside it change width
   - the title names where the reader is: on the account home, the open tab rather than the account in general →~ACCT-9
   - surfaces: the diary archive, with its list/calendar switch on the right →~DIARY-18, and the account home, whose right cell stays empty because nothing belongs opposite the way out
-- UI-47 [o] fields are recessed wells (carved inner shadow, hairline rim, the scene faintly readable through); colour never enters the fill, validation rides the border and the focus ring
+- UI-47 [o] fields are dust surfaces with a `well` face a step lighter than `depth` and a rim of points dense enough to read in a still frame (→!UI-65); colour never enters the fill, validation recolours the rim (`danger`, `success`) and the keyboard focus ring stays CSS
   - a bounded choice among fields is a picker in the same well, because the affordance says the set is closed (a mood is a picker, not a free field); a chip row that would sprawl on a small screen collapses into one
   - the web picker is a real `<select>`, inheriting the platform menu, keyboard, type-ahead and assistive behaviour; RN opens a modal option list that changes nothing on dismiss and marks the current value
   - among buttons (a toolbar) the bounded choice is a `Menu` behind a `Button` that shows what it holds, its accessible name the field's name plus the held choice ← a recessed well on a row of buttons is the one borrowed object on the line
@@ -244,10 +242,11 @@
   - the held choice is a sliding thumb, an `aria-hidden` sibling of the radios and never a wrapper, because ink weight alone cannot say which is held; no label is measured, and reduced motion lands it instantly
   - consumer: the diary archive's list/calendar switch →~DIARY-24
 - UI-49 [o] badges, toggles and alerts light from rim and glow, never from a solid slab of accent
-  - badges are outline-first (colour in the rim, the text and an optional dot, the fill a whisper); over the raw universe they raise their fill (`data-on-scene`) so small text keeps its contrast
+  - badges are outline-first (colour in the rim, the text and an optional dot, the fill a whisper); where a host draws them the rim is points (`data-dust='canvas'` →!UI-65), and over the raw universe they raise their fill (`data-on-scene`) so small text keeps its contrast
   - a switch commits immediately, a checkbox waits for the form
   - the inline alert is the `Alert` primitive (a rim, a whisper of fill, plain ink), never a recipe a screen writes out ← the same news must not read four ways in four slices
-- UI-50 [o] overlays: a tooltip explains, a toast reports, a dialog interrupts; all three are glass, portalled, and return focus where they found it
+- UI-50 [o] overlays: a tooltip explains, a toast reports, a dialog interrupts; all three are dust surfaces (→!UI-65), portalled, and return focus where they found it
+  - a `Dialog`'s face is near-black (`depth`) and what is behind it dims strongly: the viewport host darkens the sky and thins every other surface's dust while it is open, and a DOM scrim (`dust-modal-scrim`) does the same where no host draws it
   - a `Dialog` is bounded by the viewport and scrolls its own body, so it never pushes its actions past the bottom edge
   - it is a centred modal at `md` and above and a bottom sheet below (`ui.sheet_breakpoint_rem`): the breakpoint changes where it sits, never what it promises (same scrim, focus trap and Escape); the bottom form adds a swipe-down exit (`lib/use-sheet-drag.ts`)
   - every bottom-anchored surface adds its control room on top of the safe-area inset: web `calc(env(safe-area-inset-bottom) + …)`, RN two spacing steps
@@ -324,6 +323,28 @@
 - UI-64 [o] the native launcher shows the existing lavender faceted Cosimosi mark on a midnight navy tile
   - iOS uses an opaque app icon in the AppIcon asset catalog; Android uses matching square and round launcher resources at each supported density
 
+- UI-65 [o] the dust material: a web surface over the universe is drawn by the renderer as points, never by a CSS edge or a translucent pane ← a drawn line or a pane reads as a window laid over the scene; points are what the universe is made of
+  - the face is a dark reading body (`depth`), the boundary a seam of points thickest on the rim; the surface has no border, rim or box-shadow of its own
+  - kinds: `panel`, `popover` (reading surfaces), `field`, `button-contained`, `button-outlined`, `toast`, `tooltip` (controls), `cue` (a ring round another surface); points per kind come from one shared pool →=VIS-52
+  - `normal` emphasis settles into a seam one or two pixels wide that reads almost as a line; `accent` fans into one wide band; a cue is always `accent`
+  - one choreography for every surface: scattered → gathering → settled → scattering; a surface the viewer has seen whole is never taken apart to be gathered again, and a surface pressed open from another takes over the first one's points
+  - the DOM content arrives as the dust settles and goes before it scatters (`--dust-content`, `data-dust-phase`)
+  - mechanism: a `@cosimosi/ui` primitive registers its element in `dustRegistry` while mounted; a canvas host reads the registry every frame, measures the elements and reports back (seam →=ARCH-54, pass →=VIS-52)
+  - reduced motion seats every surface instantly; `forced-colors`, a lost GPU device, a tab with no running host and a browser without WebGPU or WebGL2 wear the CSS form (`data-dust='css'`): depth face, dotted hairline, no `backdrop-filter`
+  - the renderer names no colour: palette values come from the registry, from theme roles →~UI-32
+  - mobile (React Native) keeps its current primitives: no dust pass and no stand-in on native
+- UI-66 [o] every interactive web surface with a boundary wears the dust material through a `@cosimosi/ui` primitive, on every route: universe, demo, landing, login and signup, account, archive, admin, design ← a stroke imitating the seam beside a real one reads as two kinds of thing →~UI-4
+  - covered: rimmed buttons and icon-button variants, fields and selects, cards floating over the scene, dialogs, sheets, menus, toasts, tooltips, badges, segmented controls, HUD panels and per-screen custom controls
+  - no app slice draws a border, ring or box-shadow of its own on such a surface; the primitive wears the material and owns the CSS form
+  - exceptions: plain text and labels; deliberately borderless controls (round icon controls →=UI-44, the way back →=UI-45, `text` buttons); the keyboard focus ring, which stays CSS →=UI-9; hairline separators between list rows (`border` role →=UI-33); opaque content surfaces (`card-surface`, `Card` `solid`); the CSS form where no host runs →~UI-65
+  - a surface a host draws carries no second edge: its CSS border is declared but transparent while `data-dust='canvas'` →~UI-7
+  - guard: a unit test over the web app's source lists every interactive element carrying a border, ring or shadow utility outside the exceptions and fails on a new one
+- UI-67 [o] a route without a viewport universe canvas mounts one shared transparent dust host, fixed to the viewport, that draws only the dust pass ← the material is the same on every page or it is the theme of one page
+  - one host per document: a canvas that covers the viewport (universe, demo, the empty sky on login and signup, the landing backdrop, a design bench that fills the viewport) announces itself and draws the page's chrome, and the shared host stays unmounted while one runs; a specimen canvas inside a page draws its own surfaces only
+  - it sits above the page content with no pointer events and draws points only; the face stays the primitive's CSS `depth` face ← an opaque page ground would hide a canvas behind it, and the dust belongs on the rim, not over the text
+  - it follows scroll and resize because surfaces are measured in viewport pixels every frame; a surface behind an open `Dialog` is drawn thinned, the dim itself being the DOM scrim →=UI-50
+  - a hidden tab parks it (→=VIS-24), a route with no registered surface steps and draws nothing, a lost device or no WebGPU and WebGL2 hands every surface its CSS form, and unmounting disposes device, buffers and listeners
+
 ## flow
 - design change: decide in the language → express in `packages/ui` (`tokens.ts` → `pnpm gen:tokens`, primitives, `base.css`) → render on `/design` → review round(score every dimension, log every note) → (any Needs-work or Blocking: fix → round | all Meets: sign-off)
 
@@ -332,6 +353,7 @@
 - every string reaches a primitive through props from `packages/i18n`; no copy lives in `packages/ui` →=CLIENT
 
 ## chg
+- r5 261215 UI-1✎ floating chrome glass→dust ; UI-7✎ glass contrast floor→dust face floor ; UI-42✎ opaque+glass→opaque+dust, no backdrop-filter ; UI-43- CSS-only glass ban ; UI-44✎ lens and rim→one dust material, no filled face, `dust` prop ; UI-47✎ recessed well→dust field with `well` face ; UI-49✎ badge rim→points under a host ; UI-50✎ overlays glass→dust, near-black dialog ; UI-65+ dust material ; UI-66+ coverage ; UI-67+ shared host
 - r4 261202 UI-53✎ trigger-only hover and held Escape→hoverable and dismissible web tooltips
 - r3 261202 UI-57✎ Phosphor→shared Cosimosi control glyphs, UI-64+ native launcher artwork
 - r2 261103 UI-30- the background seam (tone + accent store and `useBackground`), unused by both apps
