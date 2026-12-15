@@ -165,6 +165,7 @@
 | T358 | work | gusta-session-self-improve-matc-66671d5f | 03972d5e21fe | 2026-12-14T18:13Z |
 
 ## log
+- 261215 ab cosmic-chrome: keep c as sketch/cosmic-chrome — C uses only points for its edges, with adjustable spread, tone and brightness over a near-black dia…
 - 261214 cosmic-chrome B a2784762 C 4cdf799f locally reviewed and applied to separate prototypes. No product merge or variant push. Report 261215-chromeux.
 - 261214 T356 T357 T358 integrated
 - 261214 T359 integrated
@@ -184,4 +185,3 @@
 - 261212 32 of 32 integrated at 58eb6d7c. T341 79dab560 reviewed by codex-rvw1 80b01b5b. Verify cumulative stills and camera sequence hashes after the lifecycle-only correction. Timings remain scoped to c2d0bea8 and separate density controls.
 - 261212 T341 integrated
 - 261212 Fixed 72 visits plus 8 independent timing controls at c2d0bea8. F6 program increase now corrected in T341 worker 1fb678ade. F7 240/240 matched camera frames at c2d0bea8. Account control reproduced concurrent fake-only failures, no backend modified.
-- 261212 gusta-create-task review/deepgl-session-261212 F8 -> T341. Same-shader program retention control only.
