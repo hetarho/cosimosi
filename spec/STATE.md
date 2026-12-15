@@ -102,7 +102,6 @@
 | T222 | LLM calls go through one OpenRouter adapter behind an evidence gate | AI ADMIN | T306 T307 | blocked@261103 |
 | T346 | Restore the glow star cores lost to the occlusion fix | ARCH | T344 | blocked@261213 |
 | T347 | Multisample the web scene pass where it is measured to fit | ARCH | T342 | blocked@261213 |
-| T360 | Land the approved dust chrome (variant c) onto main | UI VIS ARCH | - | doing@261215.dustall |
 | T361 | Shared transparent dust host for routes without a viewport canvas | UI VIS ARCH | T360 | todo |
 | T362 | Universe-route chrome wears the dust material | UI | T360 | todo |
 | T363 | Public-route chrome wears the dust material | UI VIS | T360 | todo |
@@ -119,5 +118,5 @@
 | gfxlib | 2 | 11 | 9 | 2 | 0 | 0 | 0 | 2026-12-13T14:29:52.838Z | [history](work/gfxlib.json) |
 
 ## next
-- gusta-implement-task T360
+- gusta-implement-task T361 T362 T363
 - inspect work board for remaining tasks
