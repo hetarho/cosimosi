@@ -29,9 +29,10 @@ import { memoryStarChannels } from '@cosimosi/universe-render'
 import type { EpisodicMemory } from '@cosimosi/memory'
 import { SHOWCASE_UNIVERSE_TIME, starFormsShowcaseScene } from '@cosimosi/universe/showcase'
 import { UNIVERSE_CAMERA_ENVELOPE, universeEmotionSlices } from '@cosimosi/universe/scene'
-import { Switch, cx, useReducedMotion } from '@cosimosi/ui'
+import { Switch, useReducedMotion } from '@cosimosi/ui'
 
 import { ShowcaseCanvas } from './ShowcaseCanvas.tsx'
+import { ChoiceChip } from './showcase-shell.tsx'
 import { T } from '../lib/showcase-copy.ts'
 
 /**
@@ -82,22 +83,15 @@ function BenchRow<Item extends { readonly key: string; readonly label: string }>
         {items.map((item, index) => {
           const selected = item.key === activeKey
           return (
-            <button
+            <ChoiceChip
               key={item.key}
-              type="button"
-              onClick={() => onPick(item.key)}
-              aria-pressed={selected}
+              selected={selected}
+              onSelect={() => onPick(item.key)}
               title={blurbOf(item)}
-              className={cx(
-                'rounded-full border px-3 py-1 text-xs font-medium transition-colors',
-                selected
-                  ? 'border-primary text-text'
-                  : 'border-border text-text-subtle hover:border-text-subtle hover:text-text',
-              )}
             >
               <span className="mr-1.5 tabular-nums opacity-60">{index + 1}</span>
               {item.label}
-            </button>
+            </ChoiceChip>
           )
         })}
       </div>
@@ -138,7 +132,7 @@ export function BackdropPanel() {
           <Switch checked={animate} onCheckedChange={setAnimate} label={T.statesMotionLabel} />
         </div>
 
-        <div className="aspect-4/3 overflow-hidden rounded-2xl border border-border bg-bg">
+        <div className="card-surface aspect-4/3 overflow-hidden rounded-2xl">
           <BackdropStage mote={mote.key} field={field.key} sky={sky} animate={animate} />
         </div>
 

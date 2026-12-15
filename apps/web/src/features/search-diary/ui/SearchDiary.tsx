@@ -2,7 +2,7 @@ import { useId } from 'react'
 
 import type { GetDiariesInput } from '@cosimosi/api-client'
 import { VALUES } from '@cosimosi/config'
-import { MOODS, moodColor } from '@cosimosi/emotion'
+import { MOODS } from '@cosimosi/emotion'
 import { DIARY_MEMORY_COUNT_ALL } from '@cosimosi/memory'
 import { useDiaryConditions, type DiaryConditionsUpdate } from '@cosimosi/universe/react'
 import {
@@ -178,31 +178,21 @@ export function SearchDiary({
               const selected = conditions.moods.includes(mood)
               return (
                 <li key={mood}>
-                  <button
-                    type="button"
+                  {/* A chosen chip is LIT — its seam in the primary tone and its dot at full colour —
+                      while an unchosen one is a quiet neutral outline holding a dimmed dot. Choosing
+                      nothing is what shows everything, so the resting state has to read as off; a row
+                      of thirteen fully-lit dots read as thirteen switches already thrown. */}
+                  <Button
+                    variant="outlined"
+                    size="sm"
+                    color={selected ? 'primary' : 'neutral'}
+                    dust={selected ? { emphasis: 'accent' } : undefined}
                     aria-pressed={selected}
                     onClick={() => conditions.toggleMood(mood)}
-                    // A chosen chip is LIT — its own feeling's colour on the rim and in a halo around
-                    // it — while an unchosen one is a quiet outline holding a dimmed dot. Choosing
-                    // nothing is what shows everything, so the resting state has to read as off; a
-                    // row of thirteen fully-lit dots read as thirteen switches already thrown.
-                    style={
-                      selected
-                        ? {
-                            borderColor: moodColor(mood),
-                            boxShadow: `0 0 10px -2px ${moodColor(mood)}`,
-                          }
-                        : undefined
-                    }
-                    className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs transition ${
-                      selected
-                        ? 'bg-surface-raised font-medium text-text'
-                        : 'border-border text-text-muted hover:text-text'
-                    }`}
                   >
                     <MoodDot mood={mood} size="sm" muted={!selected} />
                     {moodLabel(mood)}
-                  </button>
+                  </Button>
                 </li>
               )
             })}

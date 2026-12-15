@@ -112,15 +112,18 @@ export function DiaryCalendar({
                         })
                       : m.calendar_day_unmarked_hint({ date: cell.date })
                   }
-                  className="flex flex-col items-center gap-1 rounded-lg py-1.5 text-sm text-text hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                  /* UI-66: borderless day, the focus ring stays CSS */ className="flex flex-col items-center gap-1 rounded-lg py-1.5 text-sm text-text hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
                 >
                   {day}
                   {mark.mood ? (
                     <MoodDot mood={mark.mood} size="sm" />
                   ) : (
-                    // A written day holding no live mood: a border-token outline, never NEUTRAL's hue —
+                    // A written day holding no live mood: a `border`-role outline, never NEUTRAL's hue —
                     // asserting a colour here would claim a feeling the writer never recorded ([M3][X4]).
-                    <span aria-hidden className="h-2 w-2 rounded-full border border-border" />
+                    <span
+                      aria-hidden
+                      /* UI-66: a plain hollow mark */ className="h-2 w-2 rounded-full border border-border"
+                    />
                   )}
                 </button>
               )

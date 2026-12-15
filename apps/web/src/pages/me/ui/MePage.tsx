@@ -97,14 +97,17 @@ export function MePage({ activeTab, onTabChange, onExit }: MePageProps) {
 // are here, the invitation they can hand out, the tour they can watch again — and then, at the foot,
 // the account itself. The account rows sit LAST and behind a separating rule: signing out and leaving
 // are the two things on this page a stray press must not reach, so distance is what protects them
-// ([U9]). Withdrawal keeps its own confirmation and its export offer regardless.
+// ([U9]). Withdrawal keeps its own confirmation and its export offer regardless. The rule is a
+// hairline separator on the `border` role, which UI-66 leaves as it is.
 function ProfileTab({ onExit }: MeTabBodyProps) {
   return (
     <div className="flex flex-col gap-4">
       <AccountProfile />
       <InviteLink />
       <ReplayOnboarding onExit={onExit} />
-      <div className="mt-2 flex flex-col gap-6 border-t border-border pt-6">
+      <div
+        /* UI-66: hairline separator */ className="mt-2 flex flex-col gap-6 border-t border-border pt-6"
+      >
         <AccountSection />
         <WithdrawAccount exportOffer={<ExportDiaries />} />
       </div>

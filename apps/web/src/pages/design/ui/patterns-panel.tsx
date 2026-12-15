@@ -5,6 +5,7 @@ import {
   ProposedMemoryList,
   type ProposedMemoryView,
 } from '../../../entities/episodic-memory/index.ts'
+import { DustPatternSpecimen, DustStatesSpecimen } from './dust-forms.tsx'
 import { ChevronIcon, EllipsisIcon, StarIcon } from './showcase-icons.tsx'
 import { T } from '../lib/showcase-copy.ts'
 import { LitBackdrop, Section, Specimen, Stage } from './showcase-shell.tsx'
@@ -14,7 +15,7 @@ import { LitBackdrop, Section, Specimen, Stage } from './showcase-shell.tsx'
  *
  * A catalogue proves each control is consistent with itself; only a composed screen shows whether
  * the language holds at page altitude — whether hierarchy survives, whether density is right, and
- * whether glass still reads once real content sits on it. These are static mocks built from the
+ * whether dust still reads once real content sits on it. These are static mocks built from the
  * same primitives as the product, deliberately not wired to the domain: this page is about how the
  * chrome looks, and a live read would only make it slower to open and harder to reproduce.
  *
@@ -125,14 +126,18 @@ function WritingSection() {
             <Button leadingIcon={<StarIcon />}>{T.writingSplit}</Button>
           </div>
 
-          <div className="flex flex-col gap-3 border-t border-border pt-5">
+          <div
+            /* UI-66: hairline separator */ className="flex flex-col gap-3 border-t border-border pt-5"
+          >
             <span className="text-xs font-semibold uppercase tracking-wide text-text-subtle">
               {T.writingProposed}
             </span>
             <ProposedMemoryList memories={PROPOSED} />
             {/* The shipped footer: decreasing emphasis left to right, the committing action last and
                 the way out beside it as text. One contained button in the group. */}
-            <div className="flex flex-wrap items-center justify-end gap-3 border-t border-border pt-4">
+            <div
+              /* UI-66: hairline separator */ className="flex flex-wrap items-center justify-end gap-3 border-t border-border pt-4"
+            >
               <Button variant="text" color="neutral">
                 {T.writingBack}
               </Button>
@@ -169,7 +174,9 @@ function DetailSection() {
 
           <p className="text-sm leading-6 text-text-muted">{T.detailBody}</p>
 
-          <div className="flex flex-col gap-2 border-t border-border pt-4">
+          <div
+            /* UI-66: hairline separator */ className="flex flex-col gap-2 border-t border-border pt-4"
+          >
             <StrengthMeter value={memory.strength} />
             <span className="text-xs text-text-subtle">{T.detailRecalled}</span>
           </div>
@@ -208,6 +215,7 @@ function HudSection() {
           </div>
         </div>
       </LitBackdrop>
+      <DustPatternSpecimen />
     </Section>
   )
 }
@@ -217,7 +225,9 @@ function ListSection() {
   return (
     <Section id="list" title={T.listTitle} blurb={T.listBlurb}>
       <div className="card-surface overflow-hidden rounded-2xl">
-        <header className="flex items-center justify-between gap-3 border-b border-border px-5 py-3">
+        <header
+          /* UI-66: hairline separator */ className="flex items-center justify-between gap-3 border-b border-border px-5 py-3"
+        >
           <div className="flex items-center gap-3">
             <IconButton
               size="sm"
@@ -251,10 +261,7 @@ function ListSection() {
 
           <div className="grid gap-3">
             {DEMO_MEMORIES.map((memory) => (
-              <article
-                key={memory.id}
-                className="flex flex-col gap-3 rounded-2xl border border-border p-4"
-              >
+              <article key={memory.id} className="card-surface flex flex-col gap-3 rounded-2xl p-4">
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex min-w-0 flex-col gap-1.5">
                     <div className="flex flex-wrap items-center gap-2">
@@ -272,7 +279,9 @@ function ListSection() {
                   />
                 </div>
                 <p className="line-clamp-2 text-sm leading-6 text-text-muted">{memory.excerpt}</p>
-                <div className="flex items-center justify-between gap-3 border-t border-border pt-3">
+                <div
+                  /* UI-66: hairline separator */ className="flex items-center justify-between gap-3 border-t border-border pt-3"
+                >
                   <span className="text-xs text-text-subtle">
                     {memory.recalled ?? T.detailRecalled}
                   </span>
@@ -321,6 +330,7 @@ function StatesSection() {
           </Card>
         </Specimen>
       </div>
+      <DustStatesSpecimen />
     </Section>
   )
 }

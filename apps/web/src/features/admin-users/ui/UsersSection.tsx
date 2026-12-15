@@ -9,7 +9,7 @@ import {
   type AdminUser,
 } from '@cosimosi/api-client'
 import { VALUES } from '@cosimosi/config'
-import { Badge, Button, TextField } from '@cosimosi/ui'
+import { Badge, Button, Card, TextField } from '@cosimosi/ui'
 
 import { useErrorToast } from '@cosimosi/errors/react'
 import { m } from '../../../shared/i18n/index.ts'
@@ -177,7 +177,7 @@ function UserRow({
   }
 
   return (
-    <div className="flex flex-col gap-3 rounded-xl border border-border p-4">
+    <Card className="flex flex-col gap-3 rounded-xl">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="text-sm font-semibold text-text">{user.email || user.userId}</span>
         <div className="flex flex-wrap items-center gap-2">
@@ -248,6 +248,6 @@ function UserRow({
           </Button>
         )}
       </div>
-    </div>
+    </Card>
   )
 }

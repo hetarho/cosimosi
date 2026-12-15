@@ -106,10 +106,10 @@ function ThemeSection() {
       <Specimen label={T.roleName} note={T.roleValue}>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {roles.map((role) => (
-            <div key={role} className="flex items-center gap-3 rounded-xl border border-border p-2">
+            <div key={role} className="card-surface flex items-center gap-3 rounded-xl p-2">
               <span
                 aria-hidden
-                className="size-10 shrink-0 rounded-lg border border-border"
+                /* UI-66: a colour specimen, not a control */ className="size-10 shrink-0 rounded-lg border border-border"
                 style={{ backgroundColor: `var(--color-${role})` }}
               />
               <span className="flex min-w-0 flex-col">
@@ -135,7 +135,7 @@ function ContrastSection() {
           return (
             <div
               key={`${fg}-${bg}`}
-              className="flex items-center justify-between gap-3 rounded-xl border border-border px-4 py-3"
+              className="card-surface flex items-center justify-between gap-3 rounded-xl px-4 py-3"
               style={{ backgroundColor: `var(--color-${bg})` }}
             >
               <span className="min-w-0 truncate text-sm" style={{ color: `var(--color-${fg})` }}>
@@ -202,7 +202,7 @@ function SpacingSection() {
             <div key={step} className="flex flex-col items-center gap-2">
               <span
                 aria-hidden
-                className="size-16 border border-border bg-surface-raised"
+                /* UI-66: a radius specimen, not a control */ className="size-16 border border-border bg-surface-raised"
                 style={{ borderRadius: tokens.radius[step] }}
               />
               <code className="text-xs text-text-subtle">{step}</code>
@@ -241,17 +241,17 @@ function ElevationSection() {
               <span className="text-sm text-text-muted">{T.cardSolidBody}</span>
             </Card>
             <Card variant="glass" className="flex flex-col gap-1">
-              <span className="text-sm font-semibold">{T.cardGlassTitle}</span>
-              <span className="text-sm text-text-muted">{T.cardGlassBody}</span>
+              <span className="text-sm font-semibold">{T.cardPanelTitle}</span>
+              <span className="text-sm text-text-muted">{T.cardPanelBody}</span>
             </Card>
           </div>
           <div className="grid gap-3 sm:grid-cols-3">
             <div className="glass-subtle rounded-xl p-3 text-xs text-text-muted">
-              {T.glassSubtle}
+              {T.dustSubtle}
             </div>
-            <div className="glass rounded-xl p-3 text-xs text-text-muted">{T.glassDefault}</div>
+            <div className="glass rounded-xl p-3 text-xs text-text-muted">{T.dustDefault}</div>
             <div className="glass-strong rounded-xl p-3 text-xs text-text-muted">
-              {T.glassStrong}
+              {T.dustStrong}
             </div>
           </div>
         </LitBackdrop>

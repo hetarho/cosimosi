@@ -64,7 +64,7 @@ function ShowcaseNav() {
             <a
               key={section.id}
               href={`#${section.id}`}
-              className="rounded-md px-2 py-1 text-sm text-text-muted transition-colors hover:bg-surface hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+              /* UI-66: borderless link, the focus ring stays CSS */ className="rounded-md px-2 py-1 text-sm text-text-muted transition-colors hover:bg-surface hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             >
               {section.label}
             </a>

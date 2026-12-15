@@ -13,7 +13,7 @@ import {
   type SkyEffectKey,
 } from '@cosimosi/3d-renderer'
 import { MAX_SHOWCASE_EMOTIONS, showcaseEmotions } from '@cosimosi/emotion'
-import { cx, useReducedMotion } from '@cosimosi/ui'
+import { useReducedMotion } from '@cosimosi/ui'
 
 import { AmbientPanel } from './ambient-panel.tsx'
 import { BackdropPanel } from './backdrop-panel.tsx'
@@ -21,14 +21,14 @@ import { GistShapePanel } from './gist-forms-panel.tsx'
 import { NebulaDemoPanel } from './nebula-panel.tsx'
 import { ShowcaseCanvas } from './ShowcaseCanvas.tsx'
 import { StatesPanel } from './states-panel.tsx'
-import { Section } from './showcase-shell.tsx'
+import { ChoiceChip, Section } from './showcase-shell.tsx'
 import { StarShapePanel } from './star-forms-panel.tsx'
 import { T } from '../lib/showcase-copy.ts'
 
 /**
  * The 3D half of the design language, on the same page as the chrome.
  *
- * The rubric asks whether the chrome and the scene look like one product — whether the glass is lit by
+ * The rubric asks whether the chrome and the scene look like one product — whether the dust is lit by
  * the sky it floats on — and that question cannot be answered from two separate surfaces. So the bodies,
  * the skies and the colour field are reviewed here, a scroll away from the buttons and the panels they
  * have to live with, against the real renderer rather than an approximation of it.
@@ -97,7 +97,7 @@ function SkyStage() {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="h-96 overflow-hidden rounded-2xl border border-border">
+      <div className="h-96 card-surface overflow-hidden rounded-2xl">
         <ShowcaseCanvas
           dpr={[1, VALUES.rendering.maxPixelRatio]}
           fov={skin.camera.fov}
@@ -113,22 +113,15 @@ function SkyStage() {
         {SKY_EFFECTS.map((entry, index) => {
           const selected = entry.key === effectKey
           return (
-            <button
+            <ChoiceChip
               key={entry.key}
-              type="button"
-              onClick={() => setEffectKey(entry.key)}
-              aria-pressed={selected}
+              selected={selected}
+              onSelect={() => setEffectKey(entry.key)}
               title={entry.blurb}
-              className={cx(
-                'rounded-full border px-3 py-1 text-xs font-medium transition-colors',
-                selected
-                  ? 'border-primary text-text'
-                  : 'border-border text-text-subtle hover:border-text-subtle hover:text-text',
-              )}
             >
               <span className="mr-1.5 tabular-nums opacity-60">{index + 1}</span>
               {entry.label}
-            </button>
+            </ChoiceChip>
           )
         })}
       </div>
@@ -141,20 +134,9 @@ function SkyStage() {
         {EMOTION_COUNTS.map((n) => {
           const selected = n === count
           return (
-            <button
-              key={n}
-              type="button"
-              onClick={() => setCount(n)}
-              aria-pressed={selected}
-              className={cx(
-                'inline-flex size-7 items-center justify-center rounded-full border text-xs font-medium tabular-nums transition-colors',
-                selected
-                  ? 'border-primary text-text'
-                  : 'border-border text-text-subtle hover:border-text-subtle hover:text-text',
-              )}
-            >
+            <ChoiceChip key={n} selected={selected} onSelect={() => setCount(n)}>
               {n}
-            </button>
+            </ChoiceChip>
           )
         })}
       </div>

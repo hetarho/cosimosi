@@ -9,7 +9,7 @@ import {
   createListProviderKeysQueryOptions,
   type ProviderKey,
 } from '@cosimosi/api-client'
-import { Badge, Button, TextField } from '@cosimosi/ui'
+import { Badge, Button, Card, TextField } from '@cosimosi/ui'
 
 import { useErrorToast } from '@cosimosi/errors/react'
 import { m } from '../../../shared/i18n/index.ts'
@@ -63,7 +63,7 @@ function ProviderKeyRow({ provider, onChanged }: { provider: ProviderKey; onChan
   }
 
   return (
-    <div className="flex flex-col gap-3 rounded-xl border border-border p-4">
+    <Card className="flex flex-col gap-3 rounded-xl">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <span className="text-sm font-semibold text-text">{provider.provider}</span>
@@ -122,7 +122,7 @@ function ProviderKeyRow({ provider, onChanged }: { provider: ProviderKey; onChan
           {m.admin_provider_clear()}
         </Button>
       </div>
-    </div>
+    </Card>
   )
 }
 

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 
-import { cx } from '@cosimosi/ui'
+import { Button, cx } from '@cosimosi/ui'
 
 import { T } from '../lib/showcase-copy.ts'
 
@@ -27,7 +27,9 @@ export function Section({
 }) {
   return (
     <section id={id} aria-labelledby={`${id}-heading`} className="scroll-mt-8">
-      <div className="flex flex-col gap-2 border-b border-border pb-4">
+      <div
+        /* UI-66: hairline separator */ className="flex flex-col gap-2 border-b border-border pb-4"
+      >
         <h2 id={`${id}-heading`} className="text-2xl font-semibold tracking-tight text-text">
           {title}
         </h2>
@@ -59,6 +61,35 @@ export function Specimen({
   )
 }
 
+/**
+ * A held choice among specimens (a sky recipe, a star form, a size): an outlined dust button whose
+ * tone says which one is held, so the picker is built of the same material it reviews.
+ */
+export function ChoiceChip({
+  selected,
+  onSelect,
+  title,
+  children,
+}: {
+  selected: boolean
+  onSelect: () => void
+  title?: string
+  children: ReactNode
+}) {
+  return (
+    <Button
+      variant="outlined"
+      size="sm"
+      color={selected ? 'primary' : 'neutral'}
+      aria-pressed={selected}
+      title={title}
+      onClick={onSelect}
+    >
+      {children}
+    </Button>
+  )
+}
+
 /** The neutral stage a specimen sits on — opaque, so a control is judged on its own material. */
 export function Stage({ children, className }: { children: ReactNode; className?: string }) {
   return (
@@ -69,14 +100,14 @@ export function Stage({ children, className }: { children: ReactNode; className?
 }
 
 /**
- * A lit ground for the glass specimens. Glass is only judgeable over something busy — on a flat
+ * A lit ground for the dust specimens. Dust is only judgeable over something busy — on a flat
  * panel every weight looks identical — so this lays soft blurred pools of the theme's own accents
  * behind the content. It is a review stage, not a stand-in for the 3D universe, which is reviewed
  * against the real renderer rather than against an approximation of it.
  */
 export function LitBackdrop({ children }: { children: ReactNode }) {
   return (
-    <div className="relative isolate overflow-hidden rounded-2xl border border-border bg-bg p-5">
+    <div className="card-surface relative isolate overflow-hidden rounded-2xl p-5">
       <span
         aria-hidden
         className="pointer-events-none absolute -left-10 -top-16 -z-10 size-64 rounded-full bg-primary opacity-30 blur-3xl"

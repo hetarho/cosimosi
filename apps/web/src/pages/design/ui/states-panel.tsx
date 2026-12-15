@@ -120,7 +120,7 @@ export function StatesPanel() {
 
 function Stage({ children }: { children: React.ReactNode }) {
   return (
-    <div className="h-96 overflow-hidden rounded-2xl border border-border">
+    <div className="h-96 card-surface overflow-hidden rounded-2xl">
       <SkinProvider defaultSkin={resolveActiveSkin(VALUES.rendering.activeSkin)}>
         {children}
       </SkinProvider>

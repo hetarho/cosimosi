@@ -23,6 +23,7 @@ import {
   type ControlSize,
 } from '@cosimosi/ui'
 
+import { DustPrimitivesSpecimen } from './dust-forms.tsx'
 import { DustFieldStage, DustStage } from './dust-stage.tsx'
 import { EllipsisIcon, InfoIcon, StarIcon } from './showcase-icons.tsx'
 import { T } from '../lib/showcase-copy.ts'
@@ -369,7 +370,7 @@ function OverlaySection() {
       </Stage>
 
       {/* The two overlays that only exist over something busy, so they are reviewed over something
-          busy: a popover's rows have to answer a pointer ON the glass they sit in, and a held tip has
+          busy: a popover's rows have to answer a pointer ON the dust they sit in, and a held tip has
           to stay legible against whatever is behind it. */}
       <div className="grid gap-4 sm:grid-cols-2">
         <Specimen label={T.menuLabel} note={T.menuNote}>
@@ -417,6 +418,7 @@ function OverlaySection() {
           a surface wears without a canvas, this shows the points. */}
       <DustStage />
       <DustFieldStage />
+      <DustPrimitivesSpecimen />
 
       <Toast open={toastOpen} onOpenChange={setToastOpen} variant="success" durationMs={2400}>
         {T.toastBody}

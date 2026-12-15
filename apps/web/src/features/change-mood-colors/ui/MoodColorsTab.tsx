@@ -10,7 +10,7 @@ import {
   moodColorRows,
   useMoodColorEditor,
 } from '@cosimosi/emotion/react'
-import { Alert, Card } from '@cosimosi/ui'
+import { Alert, Button, Card } from '@cosimosi/ui'
 
 import { m, moodLabel } from '../../../shared/i18n/index.ts'
 import { MoodColorDialog } from './MoodColorDialog.tsx'
@@ -50,12 +50,13 @@ export function MoodColorsTab() {
       <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3">
         {MOODS.map((mood) => (
           <li key={mood}>
-            <button
-              type="button"
+            <Button
+              variant="outlined"
+              color="neutral"
               aria-label={m.palette_swatch_label({ mood: moodLabel(mood) })}
               disabled={query.isPending || editor.savingMood !== undefined}
               onClick={() => setEditing(mood)}
-              className="flex w-full items-center gap-3 rounded-lg border border-border px-3 py-2.5 text-left text-sm text-text hover:border-text disabled:opacity-60"
+              className="w-full justify-start! text-left"
             >
               <span
                 aria-hidden="true"
@@ -63,7 +64,7 @@ export function MoodColorsTab() {
                 style={{ backgroundColor: editor.colorFor(mood) }}
               />
               <span className="truncate">{moodLabel(mood)}</span>
-            </button>
+            </Button>
           </li>
         ))}
       </ul>

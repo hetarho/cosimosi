@@ -231,7 +231,7 @@ export function DiaryList({
                   lane === columns - 1 ? undefined : `${String(VALUES.diaryReader.rowGapPx)}px`,
               }}
             >
-              <div className="h-full rounded-md border border-border bg-surface">
+              <div className="card-surface h-full rounded-md">
                 <button
                   type="button"
                   aria-haspopup="dialog"

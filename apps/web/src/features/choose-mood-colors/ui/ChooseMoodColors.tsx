@@ -138,9 +138,10 @@ function MoodPresets({
           const detail = moodColorPresetDetail(preset)
           const title = moodColorPresetTitle(preset)
           return (
-            <button
+            <Button
               key={preset.kind === 'POPULAR' ? preset.color : preset.kind}
-              type="button"
+              variant="outlined"
+              color={preset.kind !== 'RANDOM' && preset.color === current ? 'primary' : 'neutral'}
               aria-label={title}
               aria-description={m.palette_preset_label()}
               aria-pressed={preset.kind !== 'RANDOM' && preset.color === current}
@@ -148,7 +149,7 @@ function MoodPresets({
               onClick={() =>
                 onChoose(preset.kind === 'RANDOM' ? randomMoodColor(mood) : preset.color)
               }
-              className="flex min-h-24 flex-col items-center justify-center gap-1 rounded-lg border border-border px-2 py-2 text-center text-xs text-text-muted aria-pressed:border-text disabled:opacity-60"
+              className="h-auto! min-h-24 flex-col py-2 text-center text-xs"
             >
               <span
                 aria-hidden="true"
@@ -161,7 +162,7 @@ function MoodPresets({
               />
               <span className="font-medium text-text">{title}</span>
               {detail ? <span>{detail}</span> : null}
-            </button>
+            </Button>
           )
         })}
       </div>

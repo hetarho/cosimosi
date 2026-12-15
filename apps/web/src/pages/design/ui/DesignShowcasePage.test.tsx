@@ -5,6 +5,8 @@ import { describe, expect, it, vi } from 'vitest'
 import * as renderer from '@cosimosi/3d-renderer'
 import { defaultThemeKey, themes } from '@cosimosi/ui'
 
+// `?raw`: the copy is judged as written, comments included.
+import copySource from '../lib/showcase-copy.ts?raw'
 import { SHOWCASE_SECTION_IDS } from '../lib/showcase-sections.ts'
 import { DesignShowcasePage } from './DesignShowcasePage.tsx'
 
@@ -21,18 +23,28 @@ describe('design showcase', () => {
     expect(missing).toEqual([])
   })
 
-  it('mounts all eleven previews parked until their own boxes report visibility', () => {
+  it('mounts all fourteen previews parked until their own boxes report visibility', () => {
     // Server rendering runs no effects, so a supported observer has yet to report a single box.
     vi.stubGlobal('IntersectionObserver', class {})
     const canvas = vi.spyOn(renderer, 'UniverseCanvas')
     try {
       renderToString(createElement(DesignShowcasePage))
-      expect(canvas.mock.calls).toHaveLength(11)
+      expect(canvas.mock.calls).toHaveLength(14)
       for (const [props] of canvas.mock.calls) expect(props.active).toBe(false)
     } finally {
       canvas.mockRestore()
       vi.unstubAllGlobals()
     }
+  })
+
+  it('shows the dust specimens in both forms in the Primitives, States and Patterns panels', () => {
+    // One canvas-form and one css-form column per panel: primitives, the states row, the patterns row.
+    expect(html.match(/data-dust-form="canvas"/g)).toHaveLength(3)
+    expect(html.match(/data-dust-form="css"/g)).toHaveLength(3)
+  })
+
+  it('carries no glass vocabulary in the review copy', () => {
+    expect(copySource).not.toMatch(/glass/i)
   })
 
   it('names the active theme from the registry rather than a literal', () => {

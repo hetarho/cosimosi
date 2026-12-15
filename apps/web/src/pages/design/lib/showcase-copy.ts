@@ -59,11 +59,12 @@ export const T = {
   elevationSurfaces: 'Surfaces',
   cardSolidTitle: 'Solid',
   cardSolidBody: 'Content surface — lists, panels, forms. Opaque, so text never fights the scene.',
-  cardGlassTitle: 'Glass',
-  cardGlassBody: 'Floating chrome. The lit edge and the blur come from the theme, not from white.',
-  glassSubtle: 'dust · ambient HUD (lighter body)',
-  glassDefault: 'dust · panels',
-  glassStrong: 'dust · dialogs',
+  cardPanelTitle: 'Dust panel',
+  cardPanelBody:
+    'Floating chrome. A near-black reading face bounded by points; the face comes from the theme, not from white.',
+  dustSubtle: 'dust · ambient HUD (lighter body)',
+  dustDefault: 'dust · panels',
+  dustStrong: 'dust · dialogs',
 
   motionTitle: 'Motion',
   motionBlurb:
@@ -168,6 +169,13 @@ export const T = {
   dustStageReopen: 'Gather it back',
   dustStageLend: 'Lend',
   dustStageReturn: 'Give it back',
+  dustFormCanvas: 'Canvas form',
+  dustFormCss: 'CSS form',
+  dustFormsNote:
+    'The same markup twice: points drawn by a canvas host on the left, and the dotted hairline a surface wears with no host on the right.',
+  dustFormsPrimitivesLabel: 'Every primitive, in both forms',
+  dustFormsStatesLabel: 'States, in both forms',
+  dustFormsPatternsLabel: 'A composed panel, in both forms',
   dustFieldsLabel: 'Fields on the live sky',
   dustFieldsNote:
     'The same controls inside a panel and straight on the sky, on the grounds a surface is designed against: the bare night, a sky with its clouds, and the brightest tone a sky can reach. Switch the form to see what each wears without a canvas.',
@@ -341,7 +349,7 @@ export const T = {
     },
     lens: {
       name: 'Lens',
-      detail: 'Light caught in glass: wider than it is tall, and fading out at both ends.',
+      detail: 'Light caught in a lens: wider than it is tall, and fading out at both ends.',
     },
   },
   statesTitle3D: 'States',

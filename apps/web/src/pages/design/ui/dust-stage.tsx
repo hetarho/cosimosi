@@ -111,7 +111,7 @@ export function DustStage() {
           />
         </label>
       </div>
-      <div className="relative h-96 overflow-hidden rounded-2xl border border-border">
+      <div className="relative h-96 card-surface overflow-hidden rounded-2xl">
         <div className="absolute inset-0">
           <SkinProvider defaultSkin={resolveActiveSkin(VALUES.rendering.activeSkin)}>
             <DustStageCanvas />
@@ -280,7 +280,7 @@ export function DustFieldStage() {
           onValueChange={(next) => setSet(next as FieldSet)}
         />
       </div>
-      <div className="relative overflow-hidden rounded-2xl border border-border">
+      <div className="relative card-surface overflow-hidden rounded-2xl">
         <div className="absolute inset-0">
           <SkinProvider defaultSkin={resolveActiveSkin(VALUES.rendering.activeSkin)}>
             <DustFieldCanvas ground={ground} form={form} />
@@ -309,7 +309,7 @@ export function DustFieldStage() {
 }
 
 /** One of each: the fields in the states a still frame has to tell apart, then the quiet controls. */
-function DustFieldSet() {
+export function DustFieldSet() {
   const [choice, setChoice] = useState<string>(FIELD_SELECT_ITEMS[0].value)
   const [segment, setSegment] = useState<string>(FIELD_SELECT_ITEMS[0].value)
   return (
@@ -369,7 +369,7 @@ function DustFieldSet() {
 }
 
 /** Appearance × role, then the states a still frame has to show, then the icon-only controls. */
-function DustButtonSet() {
+export function DustButtonSet() {
   return (
     <>
       {BUTTON_APPEARANCES.map((variant) => (

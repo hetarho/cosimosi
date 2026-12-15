@@ -12,6 +12,7 @@ import { VALUES } from '@cosimosi/config'
 
 import { ErrorToastContext } from '@cosimosi/errors/react'
 import { defaultLocale, m, setActiveLocale } from '../../../shared/i18n/index.ts'
+import { attachDrawingHost, expectDustSeated } from '../../../shared/testing/index.ts'
 import { UsersSection } from './UsersSection.tsx'
 
 const queryClients = new Set<QueryClient>()
@@ -26,6 +27,22 @@ afterEach(() => {
 })
 
 describe('UsersSection', () => {
+  it('draws its controls as dust under a host and leaves its opaque user rows plain (UI-66)', async () => {
+    const release = attachDrawingHost()
+    try {
+      renderSection()
+      await screen.findByLabelText(m.admin_users_grant_amount())
+      await act(async () => {})
+      expect(document.querySelector('.card-surface')).not.toBeNull()
+      expect(screen.getByLabelText(m.admin_users_grant_amount()).getAttribute('data-dust')).toBe(
+        'canvas',
+      )
+      expectDustSeated(document.body, 2)
+    } finally {
+      release()
+    }
+  })
+
   it('rejects non-integer spellings and out-of-range amounts before minting a grant id', async () => {
     const grants: GrantInput[] = []
     renderSection({ grantStardust: (request) => grants.push(request) })

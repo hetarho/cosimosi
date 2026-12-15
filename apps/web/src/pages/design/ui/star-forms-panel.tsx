@@ -26,9 +26,10 @@ import {
   buildContributors,
   universeEmotionSlices,
 } from '@cosimosi/universe/scene'
-import { Switch, cx, useReducedMotion } from '@cosimosi/ui'
+import { Switch, useReducedMotion } from '@cosimosi/ui'
 
 import { ShowcaseCanvas } from './ShowcaseCanvas.tsx'
+import { ChoiceChip } from './showcase-shell.tsx'
 import { m, moodLabel } from '../../../shared/i18n/index.ts'
 
 /**
@@ -151,22 +152,15 @@ export function StarShapePanel() {
             {STAR_SHAPES.map((entry, index) => {
               const copy = STAR_SHAPE_COPY[entry.key]
               return (
-                <button
+                <ChoiceChip
                   key={entry.key}
-                  type="button"
-                  onClick={() => setShape(entry.key)}
-                  aria-pressed={entry.key === active.key}
+                  selected={entry.key === active.key}
+                  onSelect={() => setShape(entry.key)}
                   title={copy.description()}
-                  className={cx(
-                    'rounded-full border px-3 py-1 text-xs font-medium transition-colors',
-                    entry.key === active.key
-                      ? 'border-primary text-text'
-                      : 'border-border text-text-subtle hover:border-text-subtle hover:text-text',
-                  )}
                 >
                   <span className="mr-1.5 tabular-nums opacity-60">{index + 1}</span>
                   {copy.name()}
-                </button>
+                </ChoiceChip>
               )
             })}
           </div>
@@ -179,20 +173,13 @@ export function StarShapePanel() {
               {m.test_harness_star_shape_size()}
             </span>
             {SIZE_PRESETS.map((preset) => (
-              <button
+              <ChoiceChip
                 key={preset}
-                type="button"
-                onClick={() => setSizeScale(preset)}
-                aria-pressed={preset === sizeScale}
-                className={cx(
-                  'inline-flex size-7 items-center justify-center rounded-full border text-xs font-medium tabular-nums transition-colors',
-                  preset === sizeScale
-                    ? 'border-primary text-text'
-                    : 'border-border text-text-subtle hover:border-text-subtle hover:text-text',
-                )}
+                selected={preset === sizeScale}
+                onSelect={() => setSizeScale(preset)}
               >
                 {preset}×
-              </button>
+              </ChoiceChip>
             ))}
           </div>
           <Switch
@@ -202,7 +189,7 @@ export function StarShapePanel() {
           />
         </section>
 
-        <div className="aspect-4/3 overflow-hidden rounded-2xl border border-border bg-bg">
+        <div className="card-surface aspect-4/3 overflow-hidden rounded-2xl">
           <StarShapeCanvas shape={active.key} sizeScale={sizeScale} nebula={nebula} />
         </div>
 

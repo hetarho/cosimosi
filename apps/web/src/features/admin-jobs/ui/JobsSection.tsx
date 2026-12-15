@@ -2,6 +2,7 @@ import { useTransport } from '@connectrpc/connect-query'
 import { useQuery } from '@tanstack/react-query'
 
 import { createGetJobHealthQueryOptions } from '@cosimosi/api-client'
+import { Card } from '@cosimosi/ui'
 
 import { m } from '../../../shared/i18n/index.ts'
 
@@ -30,10 +31,10 @@ export function JobsSection() {
   return (
     <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
       {stats.map(([label, value]) => (
-        <div key={label} className="flex flex-col gap-1 rounded-xl border border-border p-4">
+        <Card key={label} className="flex flex-col gap-1 rounded-xl">
           <span className="text-xs text-text-muted">{label}</span>
           <span className="text-2xl font-semibold text-text">{String(value)}</span>
-        </div>
+        </Card>
       ))}
     </div>
   )

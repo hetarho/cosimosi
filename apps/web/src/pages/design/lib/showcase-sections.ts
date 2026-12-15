@@ -49,7 +49,7 @@ export const SHOWCASE_GROUPS: readonly ShowcaseGroup[] = [
   },
   {
     // The 3D half of the language. It sits in the same showcase as the chrome because the two are
-    // reviewed against each other — "is the glass lit by the sky it floats on" is a rubric dimension,
+    // reviewed against each other — "is the dust lit by the sky it floats on" is a rubric dimension,
     // and it cannot be answered from two separate surfaces.
     label: T.groupUniverse,
     sections: [

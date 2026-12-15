@@ -2,6 +2,7 @@ import { useTransport } from '@connectrpc/connect-query'
 import { useQuery } from '@tanstack/react-query'
 
 import { AICapability, createGetAIUsageQueryOptions } from '@cosimosi/api-client'
+import { Card } from '@cosimosi/ui'
 
 import { m } from '../../../shared/i18n/index.ts'
 
@@ -25,10 +26,7 @@ export function UsageSection() {
     <div className="flex flex-col gap-4">
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         {(data?.capabilities ?? []).map((usage) => (
-          <div
-            key={usage.capability}
-            className="flex flex-col gap-1 rounded-xl border border-border p-4"
-          >
+          <Card key={usage.capability} className="flex flex-col gap-1 rounded-xl">
             <span className="text-xs text-text-muted">{label(usage.capability)}</span>
             <span className="text-2xl font-semibold text-text">
               {String(usage.callsToday)}
@@ -37,7 +35,7 @@ export function UsageSection() {
                 {String(usage.dailyCap)} {m.admin_usage_cap()}
               </span>
             </span>
-          </div>
+          </Card>
         ))}
       </div>
       <p className="text-xs text-text-muted">

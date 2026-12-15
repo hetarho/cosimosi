@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 
 import { moodColor, type Mood } from '@cosimosi/emotion'
 import type { Diary, DiarySplitMember } from '@cosimosi/memory'
+import { Badge } from '@cosimosi/ui'
 
 import { m, moodLabel } from '../../../shared/i18n/index.ts'
 
@@ -38,18 +39,17 @@ function DiaryChips({ members }: { members: readonly DiarySplitMember[] }) {
   return (
     <ul className="flex flex-wrap gap-2">
       {members.map((member) => (
-        <li
-          key={member.episodicMemoryId}
-          className="inline-flex items-center gap-1.5 rounded-full border border-border px-2.5 py-1"
-        >
-          <span
-            aria-hidden
-            className="h-2 w-2 rounded-full"
-            style={{ backgroundColor: moodColor(member.mood as Mood) }}
-          />
-          <span className="text-xs text-text" title={moodLabel(member.mood)}>
-            {member.name}
-          </span>
+        <li key={member.episodicMemoryId}>
+          <Badge>
+            <span
+              aria-hidden
+              className="h-2 w-2 rounded-full"
+              style={{ backgroundColor: moodColor(member.mood as Mood) }}
+            />
+            <span className="text-text" title={moodLabel(member.mood)}>
+              {member.name}
+            </span>
+          </Badge>
         </li>
       ))}
     </ul>

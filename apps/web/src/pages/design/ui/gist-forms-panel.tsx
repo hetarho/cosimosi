@@ -30,9 +30,10 @@ import {
   type GistShowcaseScene,
 } from '@cosimosi/universe/showcase'
 import { UNIVERSE_CAMERA_ENVELOPE, universeEmotionSlices } from '@cosimosi/universe/scene'
-import { Switch, cx, useReducedMotion } from '@cosimosi/ui'
+import { Switch, useReducedMotion } from '@cosimosi/ui'
 
 import { ShowcaseCanvas } from './ShowcaseCanvas.tsx'
+import { ChoiceChip } from './showcase-shell.tsx'
 import { T } from '../lib/showcase-copy.ts'
 
 /**
@@ -66,22 +67,15 @@ export function GistShapePanel() {
           {GIST_SHAPES.map((shape, index) => {
             const selected = shape.key === active.key
             return (
-              <button
+              <ChoiceChip
                 key={shape.key}
-                type="button"
-                onClick={() => setShapeKey(shape.key)}
-                aria-pressed={selected}
+                selected={selected}
+                onSelect={() => setShapeKey(shape.key)}
                 title={T.gistForms[shape.key].detail}
-                className={cx(
-                  'rounded-full border px-3 py-1 text-xs font-medium transition-colors',
-                  selected
-                    ? 'border-primary text-text'
-                    : 'border-border text-text-subtle hover:border-text-subtle hover:text-text',
-                )}
               >
                 <span className="mr-1.5 tabular-nums opacity-60">{index + 1}</span>
                 {T.gistForms[shape.key].name}
-              </button>
+              </ChoiceChip>
             )
           })}
         </div>
@@ -91,7 +85,7 @@ export function GistShapePanel() {
           <Switch checked={animate} onCheckedChange={setAnimate} label={T.statesMotionLabel} />
         </div>
 
-        <div className="aspect-4/3 overflow-hidden rounded-2xl border border-border bg-bg">
+        <div className="card-surface aspect-4/3 overflow-hidden rounded-2xl">
           <GistShapeStage shape={active.key} stars={stars} animate={animate} />
         </div>
 

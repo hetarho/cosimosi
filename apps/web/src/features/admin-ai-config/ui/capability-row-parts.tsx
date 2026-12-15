@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 
 import type { ProviderKey } from '@cosimosi/api-client'
-import { Badge, Button, Select } from '@cosimosi/ui'
+import { Badge, Button, Card, Select } from '@cosimosi/ui'
 
 import { m } from '../../../shared/i18n/index.ts'
 
@@ -24,7 +24,7 @@ export function CapabilityRowFrame({
   children: ReactNode
 }) {
   return (
-    <div className="flex flex-col gap-3 rounded-xl border border-border p-4">
+    <Card className="flex flex-col gap-3 rounded-xl">
       <div className="flex items-center justify-between">
         <span className="text-sm font-semibold text-text">{label}</span>
         <Badge variant="neutral">
@@ -32,7 +32,7 @@ export function CapabilityRowFrame({
         </Badge>
       </div>
       {children}
-    </div>
+    </Card>
   )
 }
 

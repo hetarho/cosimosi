@@ -211,14 +211,15 @@ function PresetButton({
   const title = moodColorPresetTitle(preset)
 
   return (
-    <button
-      type="button"
+    <Button
+      variant="outlined"
+      color={selected ? 'primary' : 'neutral'}
       aria-label={title}
       aria-description={m.palette_preset_label()}
       aria-pressed={selected}
       disabled={disabled}
       onClick={() => (preset.kind === 'RANDOM' ? onRandom() : onChoose(preset.color))}
-      className="flex min-h-24 flex-col items-center justify-center gap-1.5 rounded-lg border border-border px-2 py-3 text-center text-xs text-text-muted aria-pressed:border-text disabled:opacity-60"
+      className="h-auto! min-h-24 flex-col py-3 text-center text-xs"
     >
       <span
         aria-hidden="true"
@@ -229,6 +230,6 @@ function PresetButton({
       />
       <span className="font-medium text-text">{title}</span>
       {detail ? <span>{detail}</span> : null}
-    </button>
+    </Button>
   )
 }

@@ -58,7 +58,7 @@ export function AmbientPanel() {
     <Specimen label={T.ambientLabel} note={T.ambientNote}>
       <div className="flex flex-col gap-3">
         <Switch checked={animate} onCheckedChange={setAnimate} label={T.statesMotionLabel} />
-        <div className="h-96 overflow-hidden rounded-2xl border border-border">
+        <div className="h-96 card-surface overflow-hidden rounded-2xl">
           <SkinProvider defaultSkin={resolveActiveSkin(VALUES.rendering.activeSkin)}>
             <AmbientCanvas scene={scene} animate={animate} />
           </SkinProvider>
