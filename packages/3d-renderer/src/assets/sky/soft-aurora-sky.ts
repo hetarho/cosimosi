@@ -1,10 +1,13 @@
 import { atan, cos, exp, float, sin, varying, vec3 } from 'three/tsl'
 
 import { gnoise } from '../../shader-art/noise.ts'
-import { skyBand, skyDir, skyTangentFrame, type SkyAnchor } from './sky-domain.ts'
+import { skyBand, skyBandOf, skyDir, skyTangentFrame, type SkyAnchor } from './sky-domain.ts'
 import { emotionField } from './sky-emotion.ts'
-import { skyChromaHeadroom } from './sky-finish.ts'
+import { skyChromaHeadroom, skyChromaHeadroomOf, smoothstepOf } from './sky-finish.ts'
 import { filmGrain, skySeconds, type SkyNodeArgs } from './sky-node.ts'
+import { gnoiseOf } from './sky-noise.ts'
+import { emotionProfile, filmGrainOf, type SkyProfileArgs } from './sky-profile.ts'
+import type { SkyProfile } from './sky-sampling.ts'
 
 const NEAR_POLE: SkyAnchor = [0.22, 0.97, 0.1]
 const FAR_POLE: SkyAnchor = [-0.22, 0.96, 0.18]
@@ -82,4 +85,62 @@ export function softAuroraSkyNode({ gradient, time, count, weights, headroom }: 
   const far = curtain(dir, t.add(1.7), FAR_POLE, 0.12, 5, 148)
   const light = front.add(far.mul(0.61)).add(0.012).mul(filmGrain(0.04).add(1))
   return skyChromaHeadroom(emotion.color.mul(light), headroom)
+}
+
+function curtainOf(
+  dir: SkyAnchor,
+  t: number,
+  pole: SkyAnchor,
+  level: number,
+  folds: number,
+  stripes: number,
+): number {
+  const basis = skyTangentFrame(pole)
+  const along = skyBandOf(dir, basis.tangent)
+  const depth = skyBandOf(dir, basis.bitangent)
+  const latitude = skyBandOf(dir, pole)
+  const noise = gnoiseOf([dir[0] * 1.7, dir[1] * 1.7, dir[2] * 1.7 + t])
+  const arc = Math.atan2(depth, along * along + depth * depth < 1e-10 ? 1 : along)
+  const sweep = arc * 2 + t * 0.2
+  const pleatPhase = arc * folds + Math.sin(sweep) * 2 + noise * 1.4
+  const pleat = Math.cos(pleatPhase) * 0.5 + 0.5
+  const hemLevel =
+    Math.sin(sweep) * 0.105 +
+    Math.sin(pleatPhase) * 0.073 +
+    Math.sin(pleatPhase * 2 + 0.7) * 0.025 +
+    noise * 0.082
+  const height = latitude - level - hemLevel
+  const rake = Math.sin(pleatPhase) * 7 + 9
+  const rayPhase =
+    arc * stripes +
+    Math.sin(arc * 5 + t * 0.21) * 13 +
+    Math.sin(pleatPhase * 2) * 3.3 +
+    height * rake +
+    noise * 1.2
+  const yarn = Math.cos(rayPhase) * 0.5 + 0.5
+  const fine = Math.cos(arc * (stripes * 2 + 7) + pleatPhase + height * 16) * 0.5 + 0.5
+  const threads = yarn ** 2 * 0.52 + fine * 0.17 + 0.31
+  const reach = (pleat * 0.23 + noise * 0.038 + 0.12) * (threads * 0.74 + 0.52)
+  const veil =
+    Math.exp((Math.max(height, 0) / reach) ** 1.22 * -1.42) * smoothstepOf(-0.014, 0.035, height)
+  const hemWidth = pleat * 0.021 + 0.016
+  const hem = Math.exp(Math.abs(height / hemWidth) * -1.12)
+  const opening = smoothstepOf(0.08, 0.75, Math.cos(arc * 3 + noise * 2.5 - t * 0.15) * 0.5 + 0.5)
+  const polarFade = 1 - smoothstepOf(0.68, 0.97, Math.abs(latitude))
+  const facing = pleat * pleat * 2.35 + 1.15
+  const silk = hem * facing * (yarn * 0.22 + 0.88)
+  return (silk + veil * threads * 2.2) * (opening * 0.93 + 0.07) * polarFade
+}
+
+/** `softAuroraSkyNode` on plain numbers, for CPU sampling (VIS-53). */
+export function softAuroraSkyProfile({ stops, headroom }: SkyProfileArgs): SkyProfile {
+  const emotion = emotionProfile(stops)
+  return (dir, seconds) => {
+    const t = seconds * 0.24
+    const front = curtainOf(dir, t, NEAR_POLE, -0.19, 7, 105)
+    const far = curtainOf(dir, t + 1.7, FAR_POLE, 0.12, 5, 148)
+    const light = (front + far * 0.61 + 0.012) * (filmGrainOf(dir, 0.04) + 1)
+    const color = emotion.at(dir, 1.7).color
+    return skyChromaHeadroomOf([color[0] * light, color[1] * light, color[2] * light], headroom)
+  }
 }

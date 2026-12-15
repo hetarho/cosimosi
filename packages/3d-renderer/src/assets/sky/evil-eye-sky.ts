@@ -1,9 +1,12 @@
 import { atan, cos, dFdx, dFdy, exp, float, Fn, If, mix, sin, vec2 } from 'three/tsl'
 
-import { skyBand, skyDir, skyLocal2D } from './sky-domain.ts'
+import { skyBand, skyBandOf, skyDir, skyLocal2D, skyLocal2DOf } from './sky-domain.ts'
 import { emotionField, emotionRadius } from './sky-emotion.ts'
-import { markSize, skyChromaHeadroom } from './sky-finish.ts'
+import { markSize, skyChromaHeadroom, skyChromaHeadroomOf, smoothstepOf } from './sky-finish.ts'
 import { filmGrain, skySeconds, valueNoise, type SkyNodeArgs } from './sky-node.ts'
+import { valueNoiseOf } from './sky-noise.ts'
+import { emotionProfile, filmGrainOf, pixelNeighbours, type SkyProfileArgs } from './sky-profile.ts'
+import type { SkyProfile } from './sky-sampling.ts'
 
 const EYE_OF_TERRITORY = 0.62
 const EYE_MIN = 0.18
@@ -183,4 +186,127 @@ export function evilEyeSkyNode({ gradient, time, count, weights, headroom }: Sky
     }
     return skyChromaHeadroom(light.mul(filmGrain(0.02).add(1)), headroom)
   })(clock)
+}
+
+function combOf(phase: number, footprint: number): number {
+  const variance = footprint * footprint * 0.38 + 1
+  const crest = Math.exp(((1 - Math.cos(phase)) * -4.8) / variance) / Math.sqrt(variance)
+  const m = smoothstepOf(1.7, 3.3, footprint)
+  return crest * (1 - m) + 0.19 * m
+}
+
+function occultationOf(qx: number, qy: number, t: number, patchPixel: number, i: number): number {
+  const r = Math.hypot(qx, qy)
+  const angle = Math.atan2(qy, r < 1e-5 ? 1 : qx) + i * 2.17
+  const dx = qx / Math.max(r, 0.0001)
+  const dy = qy / Math.max(r, 0.0001)
+  const sx = i * 2.37 + 1.3
+  const sy = i * 5.71 - 0.7
+  const magnetic = valueNoiseOf(dx * 3.4 + sx + t * 0.09, dy * 3.4 + sy)
+  const wisps = valueNoiseOf(dx * 11.2 + sx + r * 2.1, dy * 11.2 + sy + r * 2.1)
+  const gas = valueNoiseOf(qx * 7.9 + sx, qy * 7.9 + sy + t * 0.16)
+  const axis = qx * 0.94 + qy * 0.342
+  const cross = qy * 0.94 - qx * 0.342
+  const pupil = Math.hypot(axis * 1.21, cross * 0.89) - 0.29
+  const open = smoothstepOf(-0.004, 0.022, pupil)
+  const depth = Math.max(pupil, 0)
+  const activity = magnetic * 0.81 + Math.cos(angle * 3 + 0.85) * 0.19
+  const active = smoothstepOf(0.24, 0.68, activity)
+  const reach = magnetic * 0.19 + wisps * 0.04 + 0.51
+  const fold = Math.sin(angle * 7 + Math.sin(angle * 3) * 0.96 + depth * 3.2)
+  const edge = r - reach - fold * 0.047 - (gas - 0.5) * 0.065
+  const broad = angle * 46 + Math.sin(angle * 9) * 1.75 + fold * 2.4 + gas * 1.3
+  const lace =
+    angle * 166 + Math.sin(angle * 17) * 2.9 + fold * 3.1 + Math.sin(broad) * 1.35 + gas * 8
+  const angularPixel = patchPixel / Math.max(r, 0.06)
+  const narrow = combOf(lace, angularPixel * 190)
+  const ridges = combOf(broad, angularPixel * 57)
+  const intermediate = angle * 79 + fold * 2.8 + gas * 5 + Math.sin(angle * 13 - depth * 7) * 2.15
+  const secondary = combOf(intermediate, angularPixel * 95)
+  const flow = smoothstepOf(0.16, 0.8, wisps) * 1.7 + 0.22
+  const innerEdge = 1 - smoothstepOf(-0.085, 0.028, edge)
+  const weave = Math.sin(angle * 29 + Math.sin(angle * 6) * 3 + gas * 2.4) * 0.5 + 0.5
+  const lobule = Math.cos(angle * 24 + wisps * 6 + fold * 1.05) * 0.5 + 0.5
+  const pocketRadius = depth - (weave * 0.082 + 0.086)
+  const pocketWall = Math.abs(pocketRadius) - (lobule * 0.038 + 0.005)
+  const crypts =
+    (1 - smoothstepOf(-0.014, 0.01, pocketWall)) *
+    lobule *
+    lobule *
+    smoothstepOf(0.2, 0.8, magnetic)
+  const fibresInLight = Math.cos(angle - 0.59) * 0.23 + 0.85
+  const collarette = depth - (wisps * 0.1 + fold * 0.017 + 0.07)
+  const strand =
+    Math.exp(Math.abs(collarette) * -106) * smoothstepOf(0.45, 0.76, gas) * 0.78 +
+    Math.exp(Math.abs(pocketWall) * -158) * crypts * 0.48
+  const iris =
+    ((narrow * 2.5 + secondary * 1.3 + ridges * 0.15 + gas * 0.22) *
+      flow *
+      Math.exp(depth * -3) *
+      (1 - crypts * 0.78) *
+      fibresInLight +
+      strand) *
+    open *
+    innerEdge
+  const grazing = Math.cos(angle - 0.43) * 0.5 + 0.5
+  const rim =
+    Math.exp(Math.abs(pupil) * -107) *
+    (wisps ** 3 * 3.9 + 0.23) *
+    (active * 2.4 + (grazing * 0.95 + 0.14))
+  const penumbra = Math.exp(Math.abs(pupil) * -20) * (grazing * 0.26 + 0.018)
+  const window = smoothstepOf(0.25, 0.62, activity + (wisps - 0.5) * 0.48)
+  const wind =
+    angle * 19 + Math.sin(angle * 5) * 2.5 + magnetic * 2.55 + fold * 1.22 + edge * 5.9 + gas * 2.8
+  const cusp = (Math.cos(wind) * 0.5 + 0.5) ** 3
+  const tongue = cusp * (wisps * 0.085 + 0.026) * (active * 0.85 + 0.3)
+  const frontDistance = edge - tongue
+  const front = Math.exp(Math.abs(frontDistance) * -108) * (wisps * 1.5 + 0.48)
+  const outer = Math.exp(Math.abs(frontDistance - 0.021) * -141) * (gas * 0.93)
+  const veil = Math.exp(Math.abs(frontDistance) * -24) * (gas * 0.41)
+  const sparks = (front + outer + veil) * window * 2.5
+  const flameLength = active * wisps * 0.18 + 0.032
+  const filament =
+    Math.exp(-((Math.max(frontDistance, 0) / flameLength) ** 2)) *
+    smoothstepOf(-0.05, 0.001, frontDistance) *
+    window *
+    (cusp * 0.78 + 0.12) *
+    (narrow * 0.62 + secondary * 0.63 + ridges * 0.45)
+  return (
+    (iris + rim + penumbra + sparks + filament) *
+    smoothstepOf(0.06, 0.14, r) *
+    (1 - smoothstepOf(0.97, CORONA_REACH, r))
+  )
+}
+
+/** `evilEyeSkyNode` on plain numbers, for CPU sampling (VIS-53). */
+export function evilEyeSkyProfile({ stops, headroom }: SkyProfileArgs): SkyProfile {
+  const emotion = emotionProfile(stops)
+  return (dir, seconds) => {
+    const t = seconds * 0.3
+    const ambient = emotion.at(dir, 1.7).color
+    const light: [number, number, number] = [
+      ambient[0] * 0.013,
+      ambient[1] * 0.013,
+      ambient[2] * 0.013,
+    ]
+    const [dx, dy] = pixelNeighbours(dir)
+    const pixel = Math.max(
+      Math.hypot(dx[0] - dir[0], dx[1] - dir[1], dx[2] - dir[2]),
+      Math.hypot(dy[0] - dir[0], dy[1] - dir[1], dy[2] - dir[2]),
+    )
+    emotion.anchors.forEach((anchor, i) => {
+      const share = emotion.weights[i]
+      const radius = Math.min(
+        EYE_MAX,
+        Math.max(EYE_MIN, emotionRadius(share) * EYE_OF_TERRITORY * markSize(share, { min: 0.5 })),
+      )
+      if (!(skyBandOf(dir, anchor) > Math.sqrt(1 - (CORONA_REACH * radius) ** 2))) return
+      const [qx, qy] = skyLocal2DOf(dir, anchor, 1 / radius)
+      const amount = occultationOf(qx, qy, t, pixel / radius, i)
+      const hue = emotion.colorOf(i)
+      for (let k = 0; k < 3; k++) light[k] += hue[k] * amount
+    })
+    const lift = filmGrainOf(dir, 0.02) + 1
+    return skyChromaHeadroomOf([light[0] * lift, light[1] * lift, light[2] * lift], headroom)
+  }
 }

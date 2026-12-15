@@ -2,19 +2,21 @@ import { RENDERING } from '../../tuning.ts'
 
 import type { SkyFrameSpin } from './sky-domain.ts'
 import { sampleRamp, type SkyNodeArgs, type SkyNodeBuilder } from './sky-node.ts'
+import type { SkyProfileArgs } from './sky-profile.ts'
+import type { SkyProfile } from './sky-sampling.ts'
 
-import { evilEyeSkyNode } from './evil-eye-sky.ts'
-import { ferrofluidSkyNode } from './ferrofluid-sky.ts'
-import { floatingLinesSkyNode } from './floating-lines-sky.ts'
-import { GRAINIENT_SPIN, grainientSkyNode } from './grainient-sky.ts'
-import { GRAINSTORM_SPIN, grainstormSkyNode } from './grainstorm-sky.ts'
-import { iridescenceSkyNode } from './iridescence-sky.ts'
-import { lightfallSkyNode } from './lightfall-sky.ts'
-import { LIQUID_ETHER_SPIN, liquidEtherSkyNode } from './liquid-ether-sky.ts'
-import { pixelBlastSkyNode } from './pixel-blast-sky.ts'
-import { plasmaWaveSkyNode } from './plasma-wave-sky.ts'
-import { prismaticBurstSkyNode } from './prismatic-burst-sky.ts'
-import { softAuroraSkyNode } from './soft-aurora-sky.ts'
+import { evilEyeSkyNode, evilEyeSkyProfile } from './evil-eye-sky.ts'
+import { ferrofluidSkyNode, ferrofluidSkyProfile } from './ferrofluid-sky.ts'
+import { floatingLinesSkyNode, floatingLinesSkyProfile } from './floating-lines-sky.ts'
+import { GRAINIENT_SPIN, grainientSkyNode, grainientSkyProfile } from './grainient-sky.ts'
+import { GRAINSTORM_SPIN, grainstormSkyNode, grainstormSkyProfile } from './grainstorm-sky.ts'
+import { iridescenceSkyNode, iridescenceSkyProfile } from './iridescence-sky.ts'
+import { lightfallSkyNode, lightfallSkyProfile } from './lightfall-sky.ts'
+import { LIQUID_ETHER_SPIN, liquidEtherSkyNode, liquidEtherSkyProfile } from './liquid-ether-sky.ts'
+import { pixelBlastSkyNode, pixelBlastSkyProfile } from './pixel-blast-sky.ts'
+import { plasmaWaveSkyNode, plasmaWaveSkyProfile } from './plasma-wave-sky.ts'
+import { prismaticBurstSkyNode, prismaticBurstSkyProfile } from './prismatic-burst-sky.ts'
+import { softAuroraSkyNode, softAuroraSkyProfile } from './soft-aurora-sky.ts'
 
 // The catalogue of backdrops a universe can wear. Each is a RECIPE — an arrangement of the four sky
 // axes (domain · field · emotion · finish) — and the catalogue grows by arranging them differently, not
@@ -43,6 +45,8 @@ export interface SkyEffect {
   readonly blurb: string
   /** The TSL colour-node builder. */
   readonly build: SkyNodeBuilder
+  /** The builder's terms on plain numbers, so the recipe can be measured without a GPU (VIS-53). */
+  readonly profile: (args: SkyProfileArgs) => SkyProfile
   /** Effect-specific alpha: dense fills are clearer; sparse marks retain more presence. */
   readonly opacity: number
   /** The ceiling this recipe holds itself under, so light added on top of it stays coloured. */
@@ -69,6 +73,7 @@ export const SKY_EFFECTS = registerSkyEffects(
     label: 'Grainient',
     blurb: 'A warped, grain-lit gradient — one feeling, marbled across the whole sky.',
     build: grainientSkyNode,
+    profile: grainientSkyProfile,
     opacity: RENDERING.emotionSkyOpacity.grainient,
     headroom: RENDERING.emotionSkyHeadroom.grainient,
     spin: GRAINIENT_SPIN,
@@ -78,6 +83,7 @@ export const SKY_EFFECTS = registerSkyEffects(
     label: 'Grainstorm',
     blurb: 'The same marble, printed — grain you can feel, and colour pushed until it survives it.',
     build: grainstormSkyNode,
+    profile: grainstormSkyProfile,
     opacity: RENDERING.emotionSkyOpacity.grainstorm,
     headroom: RENDERING.emotionSkyHeadroom.grainstorm,
     spin: GRAINSTORM_SPIN,
@@ -87,6 +93,7 @@ export const SKY_EFFECTS = registerSkyEffects(
     label: 'Iridescence',
     blurb: 'An oil-slick shimmer rolling through every emotion in turn.',
     build: iridescenceSkyNode,
+    profile: iridescenceSkyProfile,
     opacity: RENDERING.emotionSkyOpacity.iridescence,
     headroom: RENDERING.emotionSkyHeadroom.iridescence,
   },
@@ -95,6 +102,7 @@ export const SKY_EFFECTS = registerSkyEffects(
     label: 'Soft Aurora',
     blurb: 'Two hanging curtains of light, each its own feeling.',
     build: softAuroraSkyNode,
+    profile: softAuroraSkyProfile,
     opacity: RENDERING.emotionSkyOpacity.soft_aurora,
     headroom: RENDERING.emotionSkyHeadroom.soft_aurora,
   },
@@ -103,6 +111,7 @@ export const SKY_EFFECTS = registerSkyEffects(
     label: 'Liquid Ether',
     blurb: 'Emotions smeared like dye in slow water, marbling together.',
     build: liquidEtherSkyNode,
+    profile: liquidEtherSkyProfile,
     opacity: RENDERING.emotionSkyOpacity.liquid_ether,
     headroom: RENDERING.emotionSkyHeadroom.liquid_ether,
     spin: LIQUID_ETHER_SPIN,
@@ -112,6 +121,7 @@ export const SKY_EFFECTS = registerSkyEffects(
     label: 'Prismatic Burst',
     blurb: 'Rays streaming outward, sweeping the palette along their length.',
     build: prismaticBurstSkyNode,
+    profile: prismaticBurstSkyProfile,
     opacity: RENDERING.emotionSkyOpacity.prismatic_burst,
     headroom: RENDERING.emotionSkyHeadroom.prismatic_burst,
   },
@@ -120,6 +130,7 @@ export const SKY_EFFECTS = registerSkyEffects(
     label: 'Plasma Wave',
     blurb: 'Neon tubes weaving and crossing around the sky — each ring rides the whole palette.',
     build: plasmaWaveSkyNode,
+    profile: plasmaWaveSkyProfile,
     opacity: RENDERING.emotionSkyOpacity.plasma_wave,
     headroom: RENDERING.emotionSkyHeadroom.plasma_wave,
   },
@@ -128,6 +139,7 @@ export const SKY_EFFECTS = registerSkyEffects(
     label: 'Ferrofluid',
     blurb: 'Magnetic ridges rising and merging, lit at the crests in bands of feeling.',
     build: ferrofluidSkyNode,
+    profile: ferrofluidSkyProfile,
     opacity: RENDERING.emotionSkyOpacity.ferrofluid,
     headroom: RENDERING.emotionSkyHeadroom.ferrofluid,
   },
@@ -137,6 +149,7 @@ export const SKY_EFFECTS = registerSkyEffects(
     blurb:
       'Glowing filaments threading the sky — a bundle per emotion, thicker the more it weighs.',
     build: floatingLinesSkyNode,
+    profile: floatingLinesSkyProfile,
     opacity: RENDERING.emotionSkyOpacity.floating_lines,
     headroom: RENDERING.emotionSkyHeadroom.floating_lines,
   },
@@ -145,6 +158,7 @@ export const SKY_EFFECTS = registerSkyEffects(
     label: 'Evil Eye',
     blurb: 'Ocular flames — one eye per emotion, each in its own place, sized by its own weight.',
     build: evilEyeSkyNode,
+    profile: evilEyeSkyProfile,
     opacity: RENDERING.emotionSkyOpacity.evil_eye,
     headroom: RENDERING.emotionSkyHeadroom.evil_eye,
   },
@@ -153,6 +167,7 @@ export const SKY_EFFECTS = registerSkyEffects(
     label: 'Lightfall',
     blurb: 'Rays of light falling, each carrying its own feeling downward.',
     build: lightfallSkyNode,
+    profile: lightfallSkyProfile,
     opacity: RENDERING.emotionSkyOpacity.lightfall,
     headroom: RENDERING.emotionSkyHeadroom.lightfall,
   },
@@ -161,6 +176,7 @@ export const SKY_EFFECTS = registerSkyEffects(
     label: 'Pixel Blast',
     blurb: 'Pixel dots pulsing in blast rings that roll through the palette.',
     build: pixelBlastSkyNode,
+    profile: pixelBlastSkyProfile,
     opacity: RENDERING.emotionSkyOpacity.pixel_blast,
     headroom: RENDERING.emotionSkyHeadroom.pixel_blast,
   },

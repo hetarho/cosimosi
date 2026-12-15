@@ -16,10 +16,12 @@ import {
   vec4,
 } from 'three/tsl'
 
-import { skyDir, skyTangentFrame } from './sky-domain.ts'
+import { skyBandOf, skyDir, skyTangentFrame, type SkyAnchor } from './sky-domain.ts'
 import { emotionField } from './sky-emotion.ts'
-import { markSize, skyChromaHeadroom } from './sky-finish.ts'
+import { markSize, skyChromaHeadroom, skyChromaHeadroomOf, smoothstepOf } from './sky-finish.ts'
 import { skySeconds, type SkyNodeArgs } from './sky-node.ts'
+import { emotionProfile, pixelNeighbours, type SkyProfileArgs } from './sky-profile.ts'
+import type { SkyProfile } from './sky-sampling.ts'
 
 const CORE_TIGHT_MAX = 58
 const CORE_TIGHT_MIN = 30
@@ -186,4 +188,123 @@ export function plasmaWaveSkyNode({ gradient, time, count, weights, headroom }: 
     }
     return skyChromaHeadroom(light, headroom)
   })(sharedTime)
+}
+
+function strandOf(distance: number, pixel: number, sharpness: number): number {
+  const variance = pixel * pixel * sharpness * 0.25 + 1
+  return Math.exp((distance * distance * -sharpness) / variance) / Math.sqrt(variance)
+}
+
+function dischargeOf(az: number, x: number, t: number, i: number, footprint: number): number {
+  const phase = az * 3 - t * 0.4 + i * 0.83 + Math.sin(az * 2 + t * 0.19) * 0.28
+  const chargePhase = Math.cos(phase)
+  const surge = smoothstepOf(0.16, 0.985, chargePhase)
+  const knot = (chargePhase * 0.5 + 0.5) ** 120
+  const tail = smoothstepOf(0.64, 0.97, Math.cos(phase - 0.39))
+  const kick = Math.max(Math.sin(phase), 0) * tail
+  const packet = az * 13 - t * 0.68 + Math.sin(az * 5 + i) * 1.75
+  const pinch = (Math.cos(packet + 0.51) * 0.5 + 0.5) ** 7 * surge
+  const twist = packet + Math.sin(phase * 3) * 0.75
+  const ripple = Math.sin(twist)
+  const fine = Math.sin(az * 43 + t * 0.7 + ripple * 1.8)
+  const d = x - (ripple * 0.29 + fine * 0.18) * (surge * 1.1 + 0.065)
+  const constriction = knot * 1.4 + 1
+  const core =
+    strandOf(d * constriction, footprint * constriction, 78) *
+    (surge * 1.2 + pinch * 4.4 + knot * 13 + 0.66)
+  const gas = Math.exp(d * d * -3.6) * (surge * 0.27 + pinch * 0.79 + 0.085)
+  const span = (surge * 1.55 + 0.045) * (1 - pinch * 0.78)
+  const branchA = d - (ripple * 0.82 + 0.51) * span
+  const branchB = d + Math.sin(twist + 0.84) * span * 0.69
+  const front = Math.cos(twist) * 0.5 + 0.5
+  const filaments =
+    (strandOf(branchA, footprint, 75) * (front * 1.45 + 0.51) +
+      strandOf(branchB, footprint, 100) * ((1 - front) * 0.88 + 0.15)) *
+    surge
+  const wall = d - Math.sin(phase + 0.72) * (surge * 0.55 + 0.69)
+  const sheath =
+    Math.exp(wall * wall * -18) * (surge * 0.28 + 0.05) +
+    Math.exp(x * x * -0.82) * (surge * 0.09 + 0.039)
+  const flare = Math.exp(d * d * -4.3) * (knot * 2.9) + Math.exp(d * d * -0.65) * (knot * 0.25)
+  const jet = d - kick * 4.9 * (fine * 0.22 + ripple * 0.24 + 1)
+  const backJet = d + kick * 2.15 * (fine * 0.14 + 1)
+  const jets =
+    (strandOf(jet, footprint, 69) * 2.85 + strandOf(backJet, footprint, 83) * 0.86) *
+    tail *
+    smoothstepOf(0.015, 0.22, Math.sin(phase))
+  return (
+    (core + gas + filaments + sheath + flare + jets) *
+    (1 - smoothstepOf(4, OUTER_RADIUS, Math.abs(x)))
+  )
+}
+
+/** `plasmaWaveSkyNode` on plain numbers, for CPU sampling (VIS-53). */
+export function plasmaWaveSkyProfile({ stops, headroom }: SkyProfileArgs): SkyProfile {
+  const emotion = emotionProfile(stops)
+  return (dir, seconds) => {
+    const ambient = emotion.at(dir, 1.5).color
+    const light: [number, number, number] = [
+      ambient[0] * 0.009,
+      ambient[1] * 0.009,
+      ambient[2] * 0.009,
+    ]
+    const [dx, dy] = pixelNeighbours(dir)
+    const pixel = Math.max(
+      Math.hypot(dx[0] - dir[0], dx[1] - dir[1], dx[2] - dir[2]),
+      Math.hypot(dy[0] - dir[0], dy[1] - dir[1], dy[2] - dir[2]),
+    )
+    emotion.anchors.forEach((seed, i) => {
+      const frame = skyTangentFrame(seed)
+      const spin = seconds * (0.066 + i * 0.003) + (0.52 + i * 2.41)
+      const tilt = Math.sin(seconds * 0.09 + i * 0.91) * 0.1 + 0.98
+      const radial = [0, 1, 2].map(
+        (k) => frame.tangent[k] * Math.cos(spin) + frame.bitangent[k] * Math.sin(spin),
+      ) as unknown as SkyAnchor
+      const axis = [0, 1, 2].map(
+        (k) => seed[k] * Math.cos(tilt) + radial[k] * Math.sin(tilt),
+      ) as unknown as SkyAnchor
+      const tangent = [0, 1, 2].map(
+        (k) => radial[k] * Math.cos(tilt) - seed[k] * Math.sin(tilt),
+      ) as unknown as SkyAnchor
+      const binormal: SkyAnchor = [
+        seed[1] * radial[2] - seed[2] * radial[1],
+        seed[2] * radial[0] - seed[0] * radial[2],
+        seed[0] * radial[1] - seed[1] * radial[0],
+      ]
+      const thirdPhase = seconds * 0.23 + i * 1.42
+      const secondPhase = seconds * -0.17 + i * 0.53
+      const fifthPhase = seconds * 0.13 + i * 1.74
+      const target = Math.max(
+        0.15,
+        Math.min(
+          0.78,
+          Math.cos(tilt) +
+            Math.sin(seconds * 0.3 + i * 1.26) * 0.051 -
+            Math.sin(thirdPhase) * THIRD_BEND +
+            Math.sin(secondPhase) * SECOND_BEND -
+            Math.sin(fifthPhase) * FIFTH_BEND,
+        ),
+      )
+      const axisHeight = skyBandOf(dir, axis)
+      const latitude = axisHeight - target
+      const tight =
+        CORE_TIGHT_MAX -
+        (CORE_TIGHT_MAX - CORE_TIGHT_MIN) * markSize(emotion.weights[i], { min: 0 })
+      if (!(Math.abs(latitude) < MAX_BEND + OUTER_RADIUS / tight)) return
+      const tx = skyBandOf(dir, tangent)
+      const ty = skyBandOf(dir, binormal)
+      const az = Math.atan2(ty, Math.abs(tx) + Math.abs(ty) < 0.00001 ? 1 : tx)
+      const bend =
+        Math.sin(az * 3 + thirdPhase) * THIRD_BEND +
+        Math.sin(az * 2 + secondPhase) * SECOND_BEND +
+        Math.sin(az * 5 + fifthPhase) * FIFTH_BEND
+      const bendFade = 1 - smoothstepOf(0.82, 0.97, Math.abs(axisHeight))
+      const x = (latitude + bend * bendFade) * tight
+      if (!(Math.abs(x) < OUTER_RADIUS)) return
+      const emission = dischargeOf(az, x, seconds, i, pixel * tight)
+      const hue = emotion.colorOf(i)
+      for (let k = 0; k < 3; k++) light[k] += hue[k] * emission
+    })
+    return skyChromaHeadroomOf(light, headroom)
+  }
 }

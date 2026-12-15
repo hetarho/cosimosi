@@ -152,3 +152,81 @@ export function worleyOf(p: Vec3, jitter = 1): { f1: number; f2: number } {
   }
   return { f1, f2 }
 }
+
+function smooth(edge0: number, edge1: number, x: number): number {
+  const t = Math.max(0, Math.min(1, (x - edge0) / (edge1 - edge0)))
+  return t * t * (3 - 2 * t)
+}
+
+/** `cloudVolumeDensity` (`shader-art/volume.ts`) on a plain point. */
+export function cloudVolumeDensityOf(p: Vec3): number {
+  const broad = fbm01Of([p[0] * 0.78, p[1] * 0.78, p[2] * 0.78], { octaves: 2 })
+  const folded = fbm01Of(
+    [p[0] * 2.1 + broad * 1.3, p[1] * 2.1 + broad * 0.7, p[2] * 2.1 + broad * 1.7],
+    { octaves: 2 },
+  )
+  const billow = smooth(0.28, 0.72, broad)
+  const filament = (1 - Math.abs(folded * 2 - 1)) ** 5
+  return billow * 0.72 + filament * 0.28
+}
+
+/** `volumeLayers` (`shader-art/volume.ts`) on a plain ray. */
+export function volumeLayersOf(origin: Vec3, direction: Vec3, extent: number, dustScale = 1) {
+  const DUST_SAMPLES = 2
+  const DEPTH_SAMPLES = 5
+  let radiance = 0
+  let transmission = 1
+  let nearTransmission = transmission
+  let nearRadiance = radiance
+  for (let step = 0; step < DEPTH_SAMPLES; step++) {
+    const along = extent * ((step + 0.5) / DEPTH_SAMPLES)
+    const point: Vec3 = [
+      origin[0] + direction[0] * along,
+      origin[1] + direction[1] * along,
+      origin[2] + direction[2] * along,
+    ]
+    const scale = step < DUST_SAMPLES && dustScale !== 1 ? dustScale : 1
+    const place: Vec3 = [point[0] * scale, point[1] * scale, point[2] * scale]
+    const density = cloudVolumeDensityOf(place)
+    const facingLight = gnoiseOf([place[0] - 0.65, place[1] + 0.4, place[2] + 0.8]) * 0.5 + 0.5
+    const light = Math.max(density - facingLight, 0) * 2.4 + 0.72
+    const extinction = density * 0.24
+    radiance += transmission * extinction * light
+    transmission *= 1 - extinction
+    if (step + 1 === DUST_SAMPLES) {
+      nearTransmission = transmission
+      nearRadiance = radiance
+    }
+  }
+  return {
+    transmission: nearTransmission,
+    distant: (radiance - nearRadiance) * 2.4,
+    total: radiance * 2.4,
+  }
+}
+
+function fract(x: number): number {
+  return x - Math.floor(x)
+}
+
+/** `hash21` (`sky-node.ts`) on a plain 2D point. */
+export function hash21Of(x: number, y: number): number {
+  return fract(Math.sin(x * 127.1 + y * 311.7) * 43758.5453)
+}
+
+/** `valueNoise` (`sky-node.ts`) on a plain 2D point. */
+export function valueNoiseOf(x: number, y: number): number {
+  const ix = Math.floor(x)
+  const iy = Math.floor(y)
+  const fx = x - ix
+  const fy = y - iy
+  const ux = fx * fx * (3 - fx * 2)
+  const uy = fy * fy * (3 - fy * 2)
+  const a = hash21Of(ix, iy)
+  const b = hash21Of(ix + 1, iy)
+  const c = hash21Of(ix, iy + 1)
+  const d = hash21Of(ix + 1, iy + 1)
+  const x1 = a + (b - a) * ux
+  const x2 = c + (d - c) * ux
+  return x1 + (x2 - x1) * uy
+}
