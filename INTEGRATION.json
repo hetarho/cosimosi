@@ -271,7 +271,50 @@
       "verificationCommands": []
     }
   },
-  "gate": null,
+  "gate": {
+    "token": "a63bd5be-6a77-4e38-90fe-0570aeea4634",
+    "owner": "update-0222",
+    "ownerId": "374f61001df26ef464d9a4c0",
+    "agentExpiry": "exclude",
+    "via": "merge",
+    "executor": {
+      "host": "DESKTOP-VKPLS8P",
+      "pid": 25049
+    },
+    "phase": "preparing",
+    "land": "main",
+    "base": "61f578e6c05532512335497654f9f7024482bd6a",
+    "cohort": [
+      {
+        "id": "374f61001df26ef464d9a4c0",
+        "tag": "update-0222",
+        "host": "DESKTOP-VKPLS8P",
+        "device": "DESKTOP-VKPLS8P",
+        "branch": "gusta-update-0.22.2",
+        "head": "82f756594f63738ddd9785aa8278b91303547b0f",
+        "agentChecks": [],
+        "verificationCommands": [],
+        "publication": "merge"
+      }
+    ],
+    "deferred": [
+      {
+        "id": "dbab216760330a3efd05a6ad",
+        "tag": "gfxlib",
+        "host": "ihaelam-ui-MacBookPro",
+        "branch": "gusta-session-self-improve-gfxlib-624ec393",
+        "status": "paused",
+        "at": "2026-12-13T14:50:51.818Z",
+        "reason": "session-ended"
+      }
+    ],
+    "at": "2026-12-15T08:32:36.654Z",
+    "deadline": "2026-12-15T09:32:25.685Z",
+    "candidate": null,
+    "checks": [],
+    "agentChecks": [],
+    "rounds": []
+  },
   "history": [
     {
       "token": "d20f2f42-ebd5-4a40-b04c-df739d2fbe1a",
