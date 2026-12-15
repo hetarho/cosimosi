@@ -138,4 +138,24 @@ describe('useDustSurface', () => {
     view.unmount()
     await flush()
   })
+
+  it('registers a control with its role as its tone, and follows the role without registering again', async () => {
+    function Action({ tone }: { tone: 'primary' | 'danger' }) {
+      const { register } = useDustSurface<HTMLButtonElement>('button-contained', { tone })
+      return <button type="button" ref={register} />
+    }
+    const before = dustRegistry.surfaces().length
+    const view = render(<Action tone="danger" />)
+    await flush()
+    const [record] = dustRegistry.surfaces().slice(before)
+    expect(record?.tone).toBe('danger')
+    view.rerender(<Action tone="primary" />)
+    await flush()
+    const after = dustRegistry.surfaces().slice(before)
+    expect(after).toHaveLength(1)
+    expect(after[0]?.id).toBe(record!.id)
+    expect(after[0]?.tone).toBe('primary')
+    view.unmount()
+    await flush()
+  })
 })

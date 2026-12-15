@@ -338,6 +338,40 @@ describe('dust registry', () => {
     for (const tint of dust) expect(tint).toMatch(/^#[0-9a-f]{6}$/)
     expect(dust[0]).not.toBe(glint)
   })
+
+  it('carries a button\u2019s role as its tone, and follows the role when it changes', () => {
+    const registry = createDustRegistry()
+    const plain = registry.add(boxed('button'), 'button-outlined')
+    const toned = registry.add(boxed('button'), 'button-contained', { tone: 'danger' })
+    const tone = (id: number) => registry.surfaces().find((s) => s.id === id)?.tone
+    expect(tone(plain.id)).toBeNull()
+    expect(tone(toned.id)).toBe('danger')
+    // A role is a state of the control, not part of what it is: the surface is not re-added.
+    toned.setTone('neutral')
+    expect(tone(toned.id)).toBe('neutral')
+    toned.setTone(null)
+    expect(tone(toned.id)).toBeNull()
+  })
+
+  it('names a tone for every role beside the primary, and keeps the neutral one quieter than the dust', () => {
+    const { dust, secondary, tertiary, neutral, danger } = createDustRegistry().palette()
+    for (const tone of [secondary, tertiary, neutral, danger]) {
+      expect(tone).toMatch(/^#[0-9a-f]{6}$/)
+      expect(dust).not.toContain(tone)
+    }
+    const luminance = (hex: string) => {
+      const linear = (at: number) => {
+        const v = parseInt(hex.slice(at, at + 2), 16) / 255
+        return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4
+      }
+      return 0.2126 * linear(1) + 0.7152 * linear(3) + 0.0722 * linear(5)
+    }
+    // Neutral has no hue to name. It is about as light as the dust a primary rim is made of —
+    // light enough that its ring reads 3:1 on the dark, never so light that the quiet role
+    // outshines the main action.
+    expect(luminance(neutral)).toBeGreaterThan(luminance(danger))
+    expect(luminance(neutral)).toBeLessThanOrEqual(luminance(dust[1]!) + 0.02)
+  })
 })
 
 /**
@@ -377,5 +411,35 @@ describe('dust material CSS', () => {
       /pointer-events:\s*none/,
     )
     expect(rule("[data-dust-phase='scattering']")).toBe('')
+  })
+
+  it('fills the face of no button: the body under a label is the depth, never the role colour', () => {
+    for (const selector of ['.btn-contained', '.btn-outlined']) {
+      const body = /background-color:\s*([^;]+);/.exec(rule(selector))?.[1] ?? ''
+      expect(body).toMatch(/var\(--color-depth\)/)
+      expect(body).not.toMatch(/--btn-(c|ink|band)\b/)
+    }
+    expect(rule('.btn-text')).toMatch(/background-color:\s*transparent/)
+    // On a ground that is opaque and its own colour even that dark is given up, or it would be
+    // a plate there: a solid card turns the body and the seat off for what stands on it.
+    expect(rule('.card-surface')).toMatch(/--btn-body:\s*transparent/)
+    expect(rule('.card-surface')).toMatch(/--btn-seat:\s*transparent/)
+    expect(rule('.btn-contained')).toMatch(/background-color:\s*var\(--btn-body,/)
+    expect(rule('.btn-outlined')).toMatch(/background-color:\s*var\(--btn-body,/)
+    expect(rule('.btn-text')).toMatch(/--seat:\s*var\(--btn-seat, var\(--color-depth\)\)/)
+    // The band of a contained control is its edge, two pixels of it, in the role's tone.
+    expect(rule('.btn-contained')).toMatch(/border:\s*1px solid var\(--band\)/)
+    expect(rule('.btn-contained')).toMatch(/inset 0 0 0 1px var\(--band\)/)
+  })
+
+  it('hands body, ring and band to the canvas while keeping a real edge declared for forced colours', () => {
+    const canvas = rule(".btn-outlined[data-dust='canvas'], .btn-contained[data-dust='canvas']")
+    expect(canvas).toMatch(/background-color:\s*transparent/)
+    expect(canvas).toMatch(/border-color:\s*transparent/)
+    expect(canvas).toMatch(/box-shadow:\s*none/)
+    expect(canvas).not.toMatch(/border:\s*(none|0)/)
+    // A text label has no body to stand on, so it carries its own seat and a declared edge.
+    expect(rule('.btn-text')).toMatch(/border:\s*1px dotted transparent/)
+    expect(rule('.btn-text')).toMatch(/text-shadow:[^;]*var\(--seat\)/)
   })
 })

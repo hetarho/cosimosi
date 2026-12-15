@@ -45,6 +45,7 @@ export {
   type DustSurfaceMeasure,
   type DustSurfaceRecord,
   type DustSurfaceRect,
+  type DustSurfaceTone,
 } from './material/dust-registry.ts'
 export {
   useDustHostAnnouncement,

@@ -27,6 +27,13 @@ export type DustChromeKind =
   | 'button-outlined'
   | 'cue'
 
+/**
+ * The role a control's colour names. A button says what it is for in the tone of its seated rim —
+ * there is no filled face to carry it — so the registry passes the role through and the palette
+ * gives each one its colour. `primary` is the dust's own colour.
+ */
+export type DustChromeTone = 'primary' | 'secondary' | 'tertiary' | 'neutral' | 'danger'
+
 /** Where a surface is in the one choreography every surface shares. */
 export type DustChromePhase = 'scattered' | 'gathering' | 'settled' | 'scattering'
 
@@ -81,6 +88,8 @@ export interface DustChromeSurface {
   readonly originId: number | null
   /** A cue's pulse period in ms, named by whoever owns the cue. Left out, the default. */
   readonly pulseMs?: number | null
+  /** A button's role. Left out, the rim keeps the dust's own colour. */
+  readonly tone?: DustChromeTone | null
   /** The surface's current box and state, or `null` while it has none (not yet laid out,
    *  detached, hidden, inert). */
   measure(): DustChromeMeasure | null
@@ -100,9 +109,13 @@ export interface DustChromePalette {
    *  surface it sits in. Left out, a field's face is the depth like every other body. */
   readonly well?: string
   /** The tones a field's rim takes when its value is refused or accepted. Left out, the rim keeps
-   *  the dust's own colour in every state. */
+   *  the dust's own colour in every state. `danger` is also the tone of a button in that role. */
   readonly danger?: string
   readonly success?: string
+  /** The tones of the other button roles; `primary` is the dust itself. */
+  readonly secondary?: string
+  readonly tertiary?: string
+  readonly neutral?: string
 }
 
 /** A canvas host's grip on the registry: which surfaces it is drawing right now. A host is
@@ -145,7 +158,9 @@ const ALLOTMENT: Record<DustChromeKind, Allotment> = {
   toast: { perPx: 0.8, min: 120, max: 420, weight: 40 },
   field: { perPx: 0.45, min: 32, max: 180, weight: 30 },
   'button-outlined': { perPx: 0.7, min: 48, max: 260, weight: 25 },
-  'button-contained': { perPx: 0.3, min: 20, max: 90, weight: 20 },
+  // Less loose dust than an outlined control has: a contained one is the same dust PACKED DOWN,
+  // most of it in the seated band, and what is left over hugs that band (see `PACKED_BAND`).
+  'button-contained': { perPx: 0.55, min: 32, max: 200, weight: 28 },
   tooltip: { perPx: 0.45, min: 28, max: 96, weight: 15 },
   // The one thing on screen that says "here": twice an outlined control's density, in a band half
   // as wide, so it is plainly the strongest edge around the control it circles.
@@ -186,6 +201,9 @@ interface BodyLook {
   readonly rimHalf: number
   /** How much more the bottom edge of the rim carries. */
   readonly baseline: number
+  /** The rim is packed: its grains closed up into a band at rest, lifted toward the glint, with
+   *  the loose dust held tight against it. The highest emphasis a control has. */
+  readonly packed?: boolean
 }
 
 const BODY: Record<DustChromeKind, BodyLook> = {
@@ -198,9 +216,10 @@ const BODY: Record<DustChromeKind, BodyLook> = {
   // 0.86 of the well over the brightest ground an emotion can give the sky keeps a placeholder
   // (`text-subtle`) above 4.5:1; at the old 0.55 it read 3.3:1 there (round 3 audit).
   field: { alpha: 0.86, feather: 5, well: true, margin: 2, rim: 0.9, rimHalf: 0.85, baseline: 0.4 },
-  // Dark enough that a label in the role colour keeps 4.5:1 over that same ground.
+  // Dark enough that a label in the role colour keeps 4.5:1 over that same ground, read off the
+  // glyphs' own pixels and not the nominal ink (at 0.76 the two darkest inks read 4.4:1 there).
   'button-outlined': {
-    alpha: 0.76,
+    alpha: 0.8,
     feather: 6,
     well: false,
     margin: 1.5,
@@ -208,15 +227,21 @@ const BODY: Record<DustChromeKind, BodyLook> = {
     rimHalf: 0.65,
     baseline: 0,
   },
-  // Contained keeps its bright CSS body; the renderer adds only the points at its edge.
+  // The three appearances of a button are one material at three densities. Text is bare. Outlined
+  // (above) is a loose ring: a thin rim with gaps between its grains and dust drifting wide of it.
+  // Contained is that ring packed down: a band twice as wide, its grains closed up, at full
+  // strength and lifted toward the glint, in the role's own tone. No face is filled — the body is
+  // the same dark an outlined control stands on, which is nothing at all over a dialog and is what
+  // keeps the label readable over a bright sky.
   'button-contained': {
-    alpha: 0,
-    feather: 0,
+    alpha: 0.8,
+    feather: 6,
     well: false,
-    margin: 0,
-    rim: 0,
-    rimHalf: 0,
+    margin: 1.5,
+    rim: 1,
+    rimHalf: 1.4,
     baseline: 0,
+    packed: true,
   },
   // Points and nothing else: a cue is drawn over whatever it circles and must not shade it.
   cue: { alpha: 0, feather: 0, well: false, margin: 0, rim: 0, rimHalf: 0, baseline: 0 },
@@ -237,6 +262,31 @@ const RIM_FOCUS_WIDTH = 0.55
 const RIM_FOCUS_LIFT = 0.6
 /** A disabled control keeps a trace of its rim and face. */
 const RIM_DISABLED = 0.4
+/** A role's tone is the theme's own colour, darker than the dust a primary rim is made of (which
+ *  is already lifted toward the specular), so a rim in one is lifted this far to read as much. */
+const RIM_ROLE_LIFT = 0.16
+/** A packed rim: how closely its grains match at rest, and how far its colour is lifted toward
+ *  the glint — further for the screen's primary action, so that one is the brightest band there
+ *  is. Under the pointer it lifts and widens a little more; pressed, it closes into a solid line
+ *  of the tone itself, narrower, as if pushed in. */
+const RIM_GRAIN_PACKED = 0.88
+const RIM_PACKED_LIFT = RIM_ROLE_LIFT
+const RIM_PACKED_LIFT_PRIMARY = 0.34
+const RIM_PACKED_HOVER_WIDTH = 0.14
+const RIM_PACKED_PRESSED_WIDTH = 0.82
+/** How wide a packed surface's loose dust spreads, against an ordinary band, and the furthest out
+ *  one of its points may sit (px) — short of where a cue stands round it. */
+const PACKED_BAND = 0.5
+const PACKED_OUTWARD_LIMIT = 4
+/** A packed control with a cue round it steps back: the ring is the one signal there, and the
+ *  band inside it must not outshine it. The band keeps this much of its strength, gives up its
+ *  lift, narrows, and closes its grains into an even line, so that the whole of it, and not only
+ *  its strongest grain, still clears 3:1 in the darkest tone; its loose dust dims as well. It
+ *  eases with the cue's own gather, so the band goes down as the ring comes up and returns as it
+ *  leaves. */
+const RIM_CUED_STRENGTH = 0.58
+const RIM_CUED_WIDTH = 0.72
+const PACKED_CUED_POINTS = 0.5
 
 /** One body's seated rim this frame: its colour is picked by `tone`, lifted by `lift` toward the
  *  glint. Pure, so the states a still frame has to tell apart are checked in a unit test. */
@@ -245,7 +295,7 @@ export interface DustRim {
   readonly half: number
   readonly baseline: number
   readonly grain: number
-  readonly tone: 'dust' | 'danger' | 'success'
+  readonly tone: 'dust' | 'danger' | 'success' | 'secondary' | 'tertiary' | 'neutral'
   readonly lift: number
 }
 
@@ -266,23 +316,47 @@ export function dustRim(
     disabled: boolean
     invalid: boolean
     valid: boolean
+    /** A button's role, whether it is being pressed, and whether it is the primary action. */
+    tone?: DustChromeTone | null
+    pressed?: boolean
+    primary?: boolean
+    /** How far a cue has formed round the surface, 0..1. */
+    cued?: number
   },
 ): DustRim {
   const look = BODY[kind]
   if (look.rim <= 0) return NO_RIM
-  const tone = state.invalid ? 'danger' : state.valid ? 'success' : 'dust'
+  const role = state.tone && state.tone !== 'primary' ? state.tone : 'dust'
+  const tone = state.invalid ? 'danger' : state.valid ? 'success' : role
   const present =
     state.seated * (1 - 0.6 * state.dim) * (1 - state.cover) * (state.disabled ? RIM_DISABLED : 1)
   const strength = Math.min(1, look.rim + (1 - look.rim) * Math.max(state.focus, 0.5 * state.hover))
-  const grainAtRest = tone === 'dust' ? RIM_GRAIN : RIM_GRAIN_TONED
+  const packed = look.packed === true
+  const pressed = packed && state.pressed === true
+  const grainAtRest = packed ? RIM_GRAIN_PACKED : tone === 'dust' ? RIM_GRAIN : RIM_GRAIN_TONED
+  const grain = grainAtRest + (Math.max(RIM_GRAIN_FOCUSED, grainAtRest) - grainAtRest) * state.focus
+  const cued = packed ? (state.cued ?? 0) : 0
+  // A tone a value's validity gives a field is left as it is: only a role's tone is lifted.
+  const atRest = packed
+    ? (state.primary ? RIM_PACKED_LIFT_PRIMARY : RIM_PACKED_LIFT) * (1 - cued)
+    : tone === role && role !== 'dust'
+      ? RIM_ROLE_LIFT
+      : 0
+  const width =
+    (1 + RIM_FOCUS_WIDTH * state.focus) *
+    (packed ? 1 + RIM_PACKED_HOVER_WIDTH * state.hover : 1) *
+    (pressed ? RIM_PACKED_PRESSED_WIDTH : 1) *
+    (1 - (1 - RIM_CUED_WIDTH) * cued)
   return {
-    alpha: strength * present,
-    half: look.rimHalf * (1 + RIM_FOCUS_WIDTH * state.focus),
+    alpha: strength * present * (1 - (1 - RIM_CUED_STRENGTH) * cued),
+    half: look.rimHalf * width,
     baseline: look.baseline,
-    grain: grainAtRest + (RIM_GRAIN_FOCUSED - grainAtRest) * state.focus,
+    grain: pressed ? 1 : grain + (1 - grain) * cued,
     tone,
     // A toned rim keeps its tone under focus, or the state it reports would wash out.
-    lift: (tone === 'dust' ? RIM_FOCUS_LIFT : 0.25) * state.focus + 0.15 * state.hover,
+    lift: pressed
+      ? 0
+      : atRest + (tone === 'dust' ? RIM_FOCUS_LIFT : 0.25) * state.focus + 0.15 * state.hover,
   }
 }
 
@@ -565,6 +639,8 @@ export interface DustFrameSurface {
   readonly originId?: number | null
   /** A cue's pulse period in ms. */
   readonly pulseMs?: number | null
+  /** A button's role, for the tone of its rim. */
+  readonly tone?: DustChromeTone | null
 }
 
 export interface DustFrameView {
@@ -582,6 +658,9 @@ export interface DustChromeColors {
   glint: Rgb
   danger: Rgb | null
   success: Rgb | null
+  secondary: Rgb | null
+  tertiary: Rgb | null
+  neutral: Rgb | null
 }
 
 export interface DustPointer {
@@ -705,8 +784,13 @@ export class DustChromeSim {
     glint: [1, 1, 1],
     danger: null,
     success: null,
+    secondary: null,
+    tertiary: null,
+    neutral: null,
   }
   private lastNow: number | null = null
+  /** The surfaces a cue stands round this frame, by how far the ring has formed (0..1). */
+  private readonly cued = new Map<number, number>()
   /** Where the last cue stood and how far its points had drifted, for the next one to come from. */
   private lastCue: {
     readonly id: number
@@ -794,7 +878,8 @@ export class DustChromeSim {
   }
 
   /** The colours the bodies and their seated rims are drawn in, as 0..1 channels in the output
-   *  encoding: a field's face, the rim's dust, the glint it lifts toward, and the two tones. */
+   *  encoding: a field's face, the rim's dust, the glint it lifts toward, and the tones a rim
+   *  takes for a refused or accepted value or for a button's role. */
   setChromeColors(colors: Partial<DustChromeColors>) {
     Object.assign(this.colors, colors)
   }
@@ -832,6 +917,13 @@ export class DustChromeSim {
     this.lastNow = now
     this.advance(surfaces, now, dt, reducedMotion)
     this.reconcile(surfaces, now, reducedMotion)
+    // Which surfaces have a cue round them, and how far each ring has formed.
+    this.cued.clear()
+    for (const surface of surfaces) {
+      if (surface.kind !== 'cue' || surface.parentId === null) continue
+      const formed = smooth(this.stateOf(surface).gather)
+      this.cued.set(surface.parentId, Math.max(this.cued.get(surface.parentId) ?? 0, formed))
+    }
     this.composePoints(surfaces, now, reducedMotion, pointer)
     this.composeBodies(surfaces, reducedMotion, view)
     this.rememberCue(surfaces, now)
@@ -1350,8 +1442,11 @@ export class DustChromeSim {
           : 0
       const turn = isCue ? state.orbit : 0
       const sizeScale = isCue ? CUE_RADIUS : 1
+      // A packed surface holds its loose dust against its band, and short of a cue round it.
+      const isPacked = BODY[surface.kind].packed === true
       const bandScale =
         (isCue ? CUE_BAND * (1 + CUE_PULSE_BAND * pulse) : 1 + breathe) *
+        (isPacked ? PACKED_BAND : 1) *
         (1 - 0.35 * state.hover) *
         (1 - 0.3 * state.focus) *
         (1 + 1.0 * state.dim)
@@ -1361,7 +1456,8 @@ export class DustChromeSim {
         (1 + 0.2 * state.focus) *
         (1 - 0.6 * state.dim) *
         (1 - state.cover) *
-        (surface.disabled ? 0.4 : 1)
+        (surface.disabled ? 0.4 : 1) *
+        (isPacked ? 1 - PACKED_CUED_POINTS * (this.cued.get(surface.id) ?? 0) : 1)
       const ripple =
         !reducedMotion && state.pressedAt !== null && now - state.pressedAt < RIPPLE_MS
           ? (now - state.pressedAt) / RIPPLE_MS
@@ -1380,7 +1476,11 @@ export class DustChromeSim {
         const nx = sample.nx
         const ny = sample.ny
         const banded = this.seatOffset[slot]! * bandScale
-        const offset = isCue ? Math.max(CUE_INWARD_LIMIT, banded) : banded
+        const offset = isCue
+          ? Math.max(CUE_INWARD_LIMIT, banded)
+          : isPacked
+            ? Math.min(PACKED_OUTWARD_LIMIT, banded)
+            : banded
         let seatX = sample.x + nx * offset
         let seatY = sample.y + ny * offset
         let radius = this.radius[slot]! * sizeScale * (1 + 0.5 * state.dim)
@@ -1559,9 +1659,7 @@ export class DustChromeSim {
       out[base + 10] = tint[2]
       out[base + 11] = alpha
       out[base + 12] = feather
-      const tone =
-        (rim.tone === 'danger' ? colors.danger : rim.tone === 'success' ? colors.success : null) ??
-        colors.rim
+      const tone = (rim.tone === 'dust' ? null : colors[rim.tone]) ?? colors.rim
       out[base + 13] = tone[0] + (colors.glint[0] - tone[0]) * rim.lift
       out[base + 14] = tone[1] + (colors.glint[1] - tone[1]) * rim.lift
       out[base + 15] = tone[2] + (colors.glint[2] - tone[2]) * rim.lift
@@ -1617,6 +1715,10 @@ export class DustChromeSim {
         disabled: surface.disabled,
         invalid: surface.invalid === true,
         valid: surface.valid === true,
+        tone: surface.tone,
+        pressed: surface.pressed,
+        primary: surface.primary,
+        cued: this.cued.get(surface.id) ?? 0,
       })
       write(
         surface.rect,
@@ -1783,6 +1885,7 @@ export class DustChromeRoster {
         valid: measured?.valid ?? false,
         arrived: surface.arrived,
         originId: surface.originId,
+        tone: surface.tone ?? null,
       }
       last.set(surface.id, item)
       list.push(item)

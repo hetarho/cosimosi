@@ -149,6 +149,7 @@ function DustStageCanvas() {
 
 type FieldGround = 'night' | 'sky' | 'brightest'
 type FieldForm = 'dust' | 'css'
+type FieldSet = 'fields' | 'buttons'
 
 const FIELD_GROUNDS = [
   { value: 'night', label: T.dustFieldsGroundNight },
@@ -160,6 +161,14 @@ const FIELD_FORMS = [
   { value: 'dust', label: T.dustFieldsFormDust },
   { value: 'css', label: T.dustFieldsFormCss },
 ] as const satisfies readonly { value: FieldForm; label: string }[]
+
+const FIELD_SETS = [
+  { value: 'fields', label: T.dustFieldsSetFields },
+  { value: 'buttons', label: T.dustFieldsSetButtons },
+] as const satisfies readonly { value: FieldSet; label: string }[]
+
+const BUTTON_APPEARANCES = ['contained', 'outlined', 'text'] as const
+const BUTTON_COLORS = ['primary', 'secondary', 'tertiary', 'neutral', 'danger'] as const
 
 const FIELD_SELECT_ITEMS = [
   { value: 'one', label: T.dustFieldsSegmentOne },
@@ -176,10 +185,17 @@ const FIELD_SELECT_ITEMS = [
  * the brightest tone an emotion can give the sky, which no real cloud reaches. The form switch
  * takes the canvas host away, so the CSS form the same controls wear without one can be judged on
  * the same ground.
+ *
+ * The set switch puts the buttons there instead: the three appearances in the five roles, which
+ * are one material at three densities and have to be told apart, and read, on the same grounds.
+ * One set at a time, because both at once would ask for more dust than the pool holds and the
+ * specimen would show a crowded screen's thinned rims rather than the material.
  */
 export function DustFieldStage() {
   const [ground, setGround] = useState<FieldGround>('sky')
   const [form, setForm] = useState<FieldForm>('dust')
+  const [set, setSet] = useState<FieldSet>('fields')
+  const controls = set === 'fields' ? <DustFieldSet /> : <DustButtonSet />
   return (
     <Specimen label={T.dustFieldsLabel} note={T.dustFieldsNote}>
       <div className="flex flex-wrap items-center gap-3">
@@ -195,6 +211,12 @@ export function DustFieldStage() {
           value={form}
           onValueChange={(next) => setForm(next as FieldForm)}
         />
+        <SegmentedControl
+          ariaLabel={T.dustFieldsSet}
+          items={FIELD_SETS}
+          value={set}
+          onValueChange={(next) => setSet(next as FieldSet)}
+        />
       </div>
       <div className="relative overflow-hidden rounded-2xl border border-border">
         <div className="absolute inset-0">
@@ -209,14 +231,14 @@ export function DustFieldStage() {
             aria-label={T.dustFieldsInPanel}
             className="pointer-events-auto flex flex-col gap-5 p-5"
           >
-            <DustFieldSet />
+            {controls}
           </Card>
           <div
             role="group"
             aria-label={T.dustFieldsOnSky}
             className="pointer-events-auto flex flex-col gap-5 p-5"
           >
-            <DustFieldSet />
+            {controls}
           </div>
         </div>
       </div>
@@ -265,6 +287,60 @@ function DustFieldSet() {
         <Button variant="text" color="neutral" size="sm">
           {T.dustFieldsText}
         </Button>
+        <IconButton
+          variant="outlined"
+          color="neutral"
+          size="sm"
+          label={T.dustFieldsIconOutlined}
+          icon={<StarIcon />}
+        />
+        <IconButton
+          variant="text"
+          color="neutral"
+          size="sm"
+          label={T.dustFieldsIconText}
+          icon={<StarIcon />}
+        />
+      </div>
+    </>
+  )
+}
+
+/** Appearance × role, then the states a still frame has to show, then the icon-only controls. */
+function DustButtonSet() {
+  return (
+    <>
+      {BUTTON_APPEARANCES.map((variant) => (
+        <div key={variant} className="flex flex-wrap items-center gap-3">
+          {BUTTON_COLORS.map((color) => (
+            <Button key={color} variant={variant} color={color} size="sm">
+              {color}
+            </Button>
+          ))}
+        </div>
+      ))}
+      <div className="flex flex-wrap items-center gap-3">
+        <Button size="sm" disabled>
+          {T.stateDisabled}
+        </Button>
+        <Button size="sm" loading>
+          {T.stateLoading}
+        </Button>
+        <Button variant="text" size="sm" disabled>
+          {T.stateDisabled}
+        </Button>
+      </div>
+      <div className="flex flex-wrap items-center gap-3">
+        {BUTTON_APPEARANCES.map((variant) => (
+          <IconButton
+            key={variant}
+            variant={variant}
+            color="primary"
+            size="sm"
+            label={`${variant} primary`}
+            icon={<StarIcon />}
+          />
+        ))}
         <IconButton
           variant="outlined"
           color="neutral"

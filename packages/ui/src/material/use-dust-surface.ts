@@ -9,7 +9,12 @@ import {
   type RefObject,
 } from 'react'
 
-import { dustRegistry, type DustSurfaceHandle, type DustSurfaceKind } from './dust-registry.ts'
+import {
+  dustRegistry,
+  type DustSurfaceHandle,
+  type DustSurfaceKind,
+  type DustSurfaceTone,
+} from './dust-registry.ts'
 
 export interface DustSurfaceOptions {
   /** The surface is on its way out (its presence hold is in the leaving phase). */
@@ -22,6 +27,8 @@ export interface DustSurfaceOptions {
   readonly enabled?: boolean
   /** A cue's pulse period in ms: the tuned value its owner already pulses its CSS ring at. */
   readonly pulseMs?: number
+  /** A button's role: the tone its rim is drawn in. It may change while the button is mounted. */
+  readonly tone?: DustSurfaceTone
   /**
    * A ref of the surface's own to fill with the same node, so a component that already holds its
    * element (for a focus trap, a drag) composes the two without an inline ref — an inline ref is
@@ -58,6 +65,7 @@ export interface DustSurface<T extends Element> {
  * tick (StrictMode's double effects, a re-attached ref) is folded into nothing, so the surface
  * keeps its id and its place in the choreography. `kind`, `scrim`, `primary` and `pulseMs` are read
  * once, at registration — they describe what the surface IS, not a state it moves through.
+ * `leaving` and `tone` are states, and follow their props.
  *
  * Callers destructure the result (`const { register, material } = …`): the React lint reads
  * whatever lands on a `ref` prop as a ref box, and would then refuse every other property read
@@ -71,13 +79,14 @@ export function useDustSurface<T extends Element>(
     primary = false,
     enabled = true,
     pulseMs,
+    tone,
     attachRef,
   }: DustSurfaceOptions = {},
 ): DustSurface<T> {
   const [identity] = useState(() => ({ kind, scrim, primary, pulseMs }))
   const node = useRef<T | null>(null)
   const handle = useRef<DustSurfaceHandle | null>(null)
-  const wanted = useRef({ leaving, enabled })
+  const wanted = useRef({ leaving, enabled, tone })
   const scheduled = useRef(false)
 
   // Bring the registry in line with the refs — once per tick, after every attach and detach of
@@ -99,9 +108,11 @@ export function useDustSurface<T extends Element>(
           scrim: identity.scrim,
           primary: identity.primary,
           pulseMs: identity.pulseMs,
+          tone: wanted.current.tone,
         })
       }
       handle.current?.setLeaving(wanted.current.leaving)
+      handle.current?.setTone(wanted.current.tone ?? null)
     })
   }, [identity])
 
@@ -122,12 +133,14 @@ export function useDustSurface<T extends Element>(
   )
 
   useEffect(() => {
-    wanted.current = { leaving, enabled }
+    wanted.current = { leaving, enabled, tone }
     // The leave is a state change, not a registration: apply it at once so the scatter starts on
-    // this frame rather than the next tick's.
-    if (handle.current && wanted.current.enabled) handle.current.setLeaving(leaving)
-    else sync()
-  }, [leaving, enabled, sync])
+    // this frame rather than the next tick's. The tone goes with it.
+    if (handle.current && wanted.current.enabled) {
+      handle.current.setLeaving(leaving)
+      handle.current.setTone(tone ?? null)
+    } else sync()
+  }, [leaving, enabled, tone, sync])
 
   // The last word on unmount, in case the ref cleanup did not run (a detached tree).
   useEffect(

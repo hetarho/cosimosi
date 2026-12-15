@@ -24,6 +24,7 @@ import { Toast } from './toast.tsx'
 import { Tooltip } from './tooltip.tsx'
 import { VisuallyHidden } from './visually-hidden.tsx'
 import { SHEET_GESTURE } from '../lib/sheet-geometry.ts'
+import { dustRegistry } from '../material/dust-registry.ts'
 
 afterEach(cleanup)
 afterEach(() => vi.unstubAllGlobals())
@@ -91,6 +92,41 @@ describe('Button', () => {
       </Button>,
     )
     expect(screen.getByRole('button')).toBeDisabled()
+  })
+
+  it('wears its dust by appearance and says its role in the tone: a band, a ring, or nothing', async () => {
+    const before = dustRegistry.surfaces().length
+    render(
+      <>
+        <Button variant="contained" color="primary">
+          Launch
+        </Button>
+        <Button variant="contained" color="danger">
+          Delete
+        </Button>
+        <Button variant="outlined" color="secondary">
+          Later
+        </Button>
+        <Button variant="text" color="neutral">
+          Cancel
+        </Button>
+        <IconButton variant="outlined" color="neutral" label="Back" icon={<BackIcon />} />
+        <IconButton variant="text" color="neutral" label="More" icon={<BackIcon />} />
+      </>,
+    )
+    await act(async () => {})
+    // Text is bare: it registers nothing, so a toolbar of text buttons costs no dust.
+    expect(
+      dustRegistry
+        .surfaces()
+        .slice(before)
+        .map(({ kind, tone, primary }) => ({ kind, tone, primary })),
+    ).toEqual([
+      { kind: 'button-contained', tone: 'primary', primary: true },
+      { kind: 'button-contained', tone: 'danger', primary: false },
+      { kind: 'button-outlined', tone: 'secondary', primary: false },
+      { kind: 'button-outlined', tone: 'neutral', primary: false },
+    ])
   })
 })
 

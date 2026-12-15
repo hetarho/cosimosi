@@ -358,6 +358,9 @@ export function DustChromeLayer({
       glint: channels(palette.glint),
       danger: palette.danger ? channels(palette.danger) : null,
       success: palette.success ? channels(palette.success) : null,
+      secondary: palette.secondary ? channels(palette.secondary) : null,
+      tertiary: palette.tertiary ? channels(palette.tertiary) : null,
+      neutral: palette.neutral ? channels(palette.neutral) : null,
     })
     resources.glint.value.set(...channels(palette.glint))
     const tintArray = resources.pointGeometry.getAttribute(TINT_ATTRIBUTE) as THREE.BufferAttribute

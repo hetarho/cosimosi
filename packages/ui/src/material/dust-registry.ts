@@ -60,6 +60,12 @@ export type DustSurfaceKind =
   | 'button-outlined'
   | 'cue'
 
+/**
+ * The role a button's colour names. No appearance fills its face, so the role is said by the
+ * seated rim: a host draws it in the role's tone, and `primary` is the dust's own colour.
+ */
+export type DustSurfaceTone = 'primary' | 'secondary' | 'tertiary' | 'neutral' | 'danger'
+
 export type DustPhase = 'scattered' | 'gathering' | 'settled' | 'scattering'
 
 export interface DustSurfaceRect {
@@ -102,6 +108,8 @@ export interface DustSurfaceRecord {
   readonly originId: number | null
   /** A cue's pulse period in ms, as its owner named it. */
   readonly pulseMs: number | null
+  /** A button's role, for the tone of its rim; `null` for everything else. */
+  readonly tone: DustSurfaceTone | null
   measure(): DustSurfaceMeasure | null
   report(readout: DustReadout): void
 }
@@ -111,6 +119,8 @@ export interface DustSurfaceHandle {
   readonly element: Element
   /** The surface has started to go; the points scatter from here. Reopening clears it. */
   setLeaving(leaving: boolean): void
+  /** The button's role changed while it was mounted (a `color` prop that follows state). */
+  setTone(tone: DustSurfaceTone | null): void
   remove(): void
 }
 
@@ -125,9 +135,16 @@ export interface DustPalette {
   readonly glint: string
   /** The face of a field: a step lighter than the depth every other body is made of. */
   readonly well: string
-  /** The tones a field's rim takes when its value is refused or accepted. */
+  /** The tones a field's rim takes when its value is refused or accepted; `danger` is also the
+   *  tone of a button in that role. */
   readonly danger: string
   readonly success: string
+  /** The tones of the other button roles. Neutral has no hue to name: it is the tone between the
+   *  raised surface and the text, about as light as the dust — so its rim reads as well, and the
+   *  quiet role never outshines the primary one. */
+  readonly secondary: string
+  readonly tertiary: string
+  readonly neutral: string
 }
 
 export interface DustRegistration {
@@ -135,6 +152,8 @@ export interface DustRegistration {
   readonly primary?: boolean
   /** A cue's pulse period in ms. */
   readonly pulseMs?: number
+  /** A button's role. */
+  readonly tone?: DustSurfaceTone | null
 }
 
 export interface DustRegistry {
@@ -190,6 +209,7 @@ interface Mutable {
   arrived: boolean
   originId: number | null
   readonly pulseMs: number | null
+  tone: DustSurfaceTone | null
   measure(): DustSurfaceMeasure | null
   report(readout: DustReadout): void
 }
@@ -520,6 +540,13 @@ export function createDustRegistry(): DustRegistry {
         ),
         danger: oklchToRnColor(tokens.color.danger),
         success: oklchToRnColor(tokens.color.success),
+        secondary: oklchToRnColor(tokens.color.secondary),
+        tertiary: oklchToRnColor(tokens.color.tertiary),
+        neutral: mixHex(
+          oklchToRnColor(tokens.color['surface-raised']),
+          oklchToRnColor(tokens.color.text),
+          0.52,
+        ),
       }
       return palette
     },
@@ -606,6 +633,7 @@ export function createDustRegistry(): DustRegistry {
           arrived: false,
           originId: null,
           pulseMs: options.pulseMs ?? null,
+          tone: options.tone ?? null,
           measure: () => measureEntry(entry),
           report: (readout) => reportEntry(entry, readout),
         },
@@ -625,6 +653,10 @@ export function createDustRegistry(): DustRegistry {
           if (leaving === record.leaving) return
           record.leaving = leaving
           notify()
+        },
+        // Read by the host on its next frame; nothing a subscriber decides depends on it.
+        setTone(tone) {
+          entry.record.tone = tone
         },
         remove() {
           if (!entries.delete(id)) return

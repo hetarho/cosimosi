@@ -249,124 +249,162 @@
 }
 
 /* ── Buttons — two axes: appearance × colour ────────────────────────────────────
- * APPEARANCE (emphasis) is the skin: `.btn-contained` (a dense, bright body), `.btn-outlined` (a ring
- * of dust, no fill), `.btn-text` (a bare label, faint tint on hover). COLOUR is a var carrier:
- * `.btn-c-{primary|secondary|tertiary|neutral|danger}` sets `--btn-c` (the role colour), `--btn-fg`
- * (the ink that reads on a body of that colour) and `--btn-ink` (the text + ring colour for
- * outlined/text). Every appearance reads those vars, so ANY appearance composes with ANY colour,
- * and both reskin with [data-theme].
+ * APPEARANCE (emphasis) is one material at three densities, and none of them fills its face:
+ * `.btn-text` is a bare label — under the pointer the first dust gathers round it and the glyphs
+ * light; `.btn-outlined` is a loose ring of dust; `.btn-contained` is that ring packed down into a
+ * band — wider, closed up, at full strength, lifted toward the specular, the label lit to match.
+ * COLOUR is a var carrier: `.btn-c-{primary|secondary|tertiary|neutral|danger}` sets `--btn-c`
+ * (the role colour), `--btn-ink` (the label and ring colour of outlined and text) and `--btn-band`
+ * (the tone a contained band is packed from). Every appearance reads those vars, so ANY appearance
+ * composes with ANY colour, and both reskin with [data-theme].
  *
- * Contained is the one surface in the dust language that is BRIGHT: the role colour lifted toward
- * the specular, its ink the role's own foreground token, and a soft halo of the role colour around
- * it. The canvas gathers a few points at its edge; the CSS form keeps a faint lit rim.
- * Outlined is a ring of points: with a canvas behind it the ring is the renderer's, without one it
- * is a dotted border in the ink colour.
+ * With a canvas behind them the ring and the band are the renderer's: grains seated on the
+ * boundary in the role's tone, with loose dust round them — drifting wide of an outlined control,
+ * held tight against a contained one. Without one the ring is a dotted border and the band a solid
+ * one. Either way a contained control is told from an outlined one in a still frame by the width
+ * and the closeness of its edge, not by a plate behind its label.
+ *
+ * The body under an outlined or a contained label is the dark a dust surface is made of, not the
+ * role colour: over a dialog it is nothing at all, and over a bright sky it is what keeps the
+ * label above 4.5:1. A text label has no body, so it is seated on a dark halo that hugs its
+ * glyphs instead. Both are there for the sky's sake. A ground that is opaque and its own colour —
+ * a solid card — turns them off for what stands on it (`--btn-body`, `--btn-seat`), because on
+ * that ground the dark would be the one thing this material is not: a plate behind the label.
  */
 @layer components {
   .btn-c-primary {
     --btn-c: var(--color-primary);
-    --btn-fg: var(--color-primary-foreground);
     --btn-ink: var(--color-primary);
+    /* The dust itself: the primary lifted toward the specular, as the renderer's rim is. The
+       screen's main action carries the brightest band there is, and the widest halo. */
+    --btn-band: color-mix(in oklab, var(--color-primary) 70%, var(--color-specular));
+    --btn-glow: 78%;
   }
   .btn-c-secondary {
     --btn-c: var(--color-secondary);
-    --btn-fg: var(--color-secondary-foreground);
     --btn-ink: var(--color-secondary);
+    --btn-band: var(--color-secondary);
   }
   .btn-c-tertiary {
     --btn-c: var(--color-tertiary);
-    --btn-fg: var(--color-tertiary-foreground);
     --btn-ink: var(--color-tertiary);
+    --btn-band: var(--color-tertiary);
   }
   .btn-c-danger {
     --btn-c: var(--color-danger);
-    --btn-fg: var(--color-danger-foreground);
     --btn-ink: var(--color-danger);
+    --btn-band: var(--color-danger);
   }
-  /* Neutral — the quiet surface colour: a raised-surface body with the plain text colour as ink,
-     and a ring in the near-specular text colour rather than an accent. */
+  /* Neutral — the quiet one: the plain text colour as ink, and no hue to name, so its band is
+     the tone between the raised surface and the text (the registry's `neutral`). */
   .btn-c-neutral {
     --btn-c: var(--color-surface-raised);
-    --btn-fg: var(--color-text);
     --btn-ink: var(--color-text);
+    --btn-band: color-mix(in oklab, var(--color-surface-raised) 35%, var(--color-text));
   }
 
-  /* Contained — a dense, bright body. The fill is the role colour pulled a little toward the
-     specular so it reads as lit dust packed solid; the ink is the role's foreground token, which
-     is what keeps it AA on that body. */
+  /* Contained — dust packed into a band. The band is two pixels of the tone lifted toward the
+     specular (a border and an inset line: the second pixel costs no layout), with the tone's halo
+     outside it and a soft dark seat under that, so the edge of the body never reads as a plate's.
+     The label is the ink lifted the same way: brighter than an outlined label of the same role,
+     and 4.5:1 with room over on the body. */
   .btn-contained {
-    color: var(--btn-fg);
-    background-color: color-mix(in oklab, var(--btn-c) 86%, var(--color-specular));
-    border: 1px solid color-mix(in oklab, var(--color-specular) 28%, transparent);
+    --band: color-mix(in oklab, var(--btn-band) 84%, var(--color-specular));
+    --seat: color-mix(in oklab, var(--btn-seat, var(--color-depth)) 50%, transparent);
+    color: color-mix(in oklab, var(--btn-ink) 45%, var(--color-specular));
+    background-color: var(--btn-body, color-mix(in oklab, var(--color-depth) 80%, transparent));
+    border: 1px solid var(--band);
     box-shadow:
-      0 0 18px -2px color-mix(in oklab, var(--btn-c) 55%, transparent),
-      0 1px 1px -0.5px color-mix(in oklab, var(--color-depth) 38%, transparent);
+      inset 0 0 0 1px var(--band),
+      0 0 14px -2px color-mix(in oklab, var(--btn-band) var(--btn-glow, 52%), transparent),
+      0 0 10px 2px var(--seat);
   }
   .btn-contained:hover,
   .state-hover .btn-contained {
-    background-color: color-mix(in oklab, var(--btn-c) 72%, var(--color-specular));
+    --band: color-mix(in oklab, var(--btn-band) 66%, var(--color-specular));
     box-shadow:
-      0 0 24px -2px color-mix(in oklab, var(--btn-c) 70%, transparent),
-      0 1px 1px -0.5px color-mix(in oklab, var(--color-depth) 38%, transparent);
+      inset 0 0 0 1px var(--band),
+      0 0 20px -2px color-mix(in oklab, var(--btn-band) 74%, transparent),
+      0 0 10px 2px var(--seat);
   }
+  /* Pressed: pushed in — one pixel of the tone itself, the halo drawn close. */
   .btn-contained:active,
   .state-pressed .btn-contained {
-    background-color: color-mix(in oklab, var(--btn-c) 92%, var(--color-depth));
+    --band: var(--btn-band);
     box-shadow:
-      inset 0 1px 3px 0 color-mix(in oklab, var(--color-depth) 30%, transparent),
-      0 0 10px -3px color-mix(in oklab, var(--btn-c) 50%, transparent);
+      0 0 8px -3px color-mix(in oklab, var(--btn-band) 46%, transparent),
+      0 0 10px 2px var(--seat);
   }
 
-  /* Outlined — a ring of dust, no fill. The CSS ring is a dotted border in the ink colour; when
+  /* Outlined — a loose ring of dust. The CSS ring is a dotted border in the ink colour; when
      the canvas draws the ring the border goes transparent and the points take over. The dark body
      behind the label is the renderer's as well, so the CSS form carries one of its own — as dark
-     as the renderer's (0.76), which is what keeps a label in the role colour above 4.5:1 over the
-     brightest ground a sky can reach (at 0.30 it read 2:1 there, round 3 audit). */
+     as the renderer's (0.8), which is what keeps a label in the role colour above 4.5:1 over the
+     brightest ground a sky can reach (at 0.30 it read 2:1 there, round 3 audit). The dots are
+     strong enough to read 3:1 on a card's own ground as well, where they have no body under
+     them. */
   .btn-outlined {
-    background-color: color-mix(in oklab, var(--color-depth) 76%, transparent);
+    background-color: var(--btn-body, color-mix(in oklab, var(--color-depth) 80%, transparent));
     color: var(--btn-ink);
-    border: 1.5px dotted color-mix(in oklab, var(--btn-ink) 62%, transparent);
+    border: 1.5px dotted color-mix(in oklab, var(--btn-ink) 80%, transparent);
     box-shadow: 0 0 12px -3px color-mix(in oklab, var(--btn-ink) 30%, transparent);
   }
   .btn-outlined:hover,
   .state-hover .btn-outlined {
-    background-color: color-mix(in oklab, var(--color-depth) 84%, transparent);
-    border-color: color-mix(in oklab, var(--btn-ink) 80%, transparent);
+    background-color: var(--btn-body, color-mix(in oklab, var(--color-depth) 84%, transparent));
+    border-color: var(--btn-ink);
     box-shadow: 0 0 14px -2px color-mix(in oklab, var(--btn-ink) 45%, transparent);
   }
   .btn-outlined:active,
   .state-pressed .btn-outlined {
     box-shadow: 0 0 8px -3px color-mix(in oklab, var(--btn-ink) 40%, transparent);
   }
-  .btn-outlined[data-dust='canvas'] {
+  /* With a canvas the body, the ring and the band are all the renderer's. The border stays
+     declared, transparent, so `forced-colors` still has a real edge to paint (UI-7). */
+  .btn-outlined[data-dust='canvas'],
+  .btn-contained[data-dust='canvas'] {
     background-color: transparent;
     border-color: transparent;
     box-shadow: none;
   }
-  /* The bright body is CSS in both forms; the canvas only adds the points at its edge. */
-  .btn-contained[data-dust='canvas'] {
-    border-color: transparent;
-  }
 
-  /* Text — bare label, faint tint on hover; toolbars/tab strips of these cost nothing.
+  /* Text — a bare label; toolbars and tab strips of these cost nothing.
      The border is DECLARED and transparent rather than absent: under `forced-colors: active` the
      browser strips fills, shadows and blur, and a control whose edge existed only as a fill would
      vanish — a real border gives the OS palette something to draw (UI-7). It costs no
-     layout, since every control here is border-box and fixed-size. */
+     layout, since every control here is border-box and fixed-size. It is dotted because it is
+     where the dust shows first (hover, below).
+     The seat: a halo of the depth hugging the glyphs. Over a dialog it is nothing; over a bright
+     sky it is the dark an outlined label has behind it, drawn only where the glyphs are. An icon
+     is an SVG, which no text-shadow reaches, so it takes the same seat as a drop-shadow. */
   .btn-text {
     background-image: none;
     background-color: transparent;
-    border: 1px solid transparent;
+    border: 1px dotted transparent;
     box-shadow: none;
+    --seat: var(--btn-seat, var(--color-depth));
     color: var(--btn-ink);
+    text-shadow:
+      0 0 1px var(--seat),
+      0 0 2px var(--seat),
+      0 0 3px var(--seat),
+      0 0 3px var(--seat),
+      0 0 5px var(--seat),
+      0 0 5px var(--seat),
+      0 0 8px var(--seat),
+      0 0 12px color-mix(in oklab, var(--seat) 70%, transparent);
   }
-  /* Hover lights the label like neon: a soft drop-shadow bloom emitted from the text glyphs (the bg
-     stays a near-transparent whisper). drop-shadow (not text-shadow) so it eases in via the button's
-     existing `transition` — and it hugs the glyphs since the fill is transparent. Neutral's --btn-c is
-     the quiet surface colour, so its bloom is intentionally faint. */
+  .btn-text svg {
+    filter: drop-shadow(0 0 1px var(--seat)) drop-shadow(0 0 2px var(--seat))
+      drop-shadow(0 0 3px var(--seat)) drop-shadow(0 0 5px var(--seat));
+  }
+  /* Hover: the first dust gathers — a faint dotted ring in the ink — and the label lights like
+     neon: a soft drop-shadow bloom emitted from the glyphs. drop-shadow (not text-shadow) so it
+     eases in via the button's existing `transition`. Neutral's --btn-c is the quiet surface
+     colour, so its bloom is intentionally faint. */
   .btn-text:hover,
   .state-hover .btn-text {
-    background-color: color-mix(in oklab, var(--btn-c) 6%, transparent);
+    border-color: color-mix(in oklab, var(--btn-ink) 46%, transparent);
     filter: drop-shadow(0 0 6px color-mix(in oklab, var(--btn-c) 60%, transparent))
       drop-shadow(0 0 14px color-mix(in oklab, var(--btn-c) 32%, transparent));
   }
@@ -379,6 +417,10 @@
  */
 @layer components {
   .card-surface {
+    /* An opaque ground of its own colour: a button standing on it takes no dark of its own
+       behind its label (see Buttons). */
+    --btn-body: transparent;
+    --btn-seat: transparent;
     background-color: var(--color-surface);
     border: 1px solid color-mix(in oklab, var(--color-specular) 8%, transparent);
     box-shadow:
