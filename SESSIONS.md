@@ -163,6 +163,7 @@
 - 261215 decided VIS-53: how artwork finishing is evidenced without a browser → pure sampling tests of recipes, ramps and fields with before and after values, plus an owner sign-off round on /design (alt: a headless render harness in CI | skip finishing until E2E exists)
 - 261215 decided VIS-53: which WebGL artworks the finish pass takes → the sky recipes, the star backdrop, the nebula, the latent field and the band fog; star bodies stay as they are while T346 is blocked (alt: include star cores | sky only)
 - 261215 decided ideation/cosmic-chrome: where the original sketches survive after conversion → the FORMAT procedure removes spec/ideation/cosmic-chrome/, the approved prototype stays on ab/cosmic-chrome/c and sketch/cosmic-chrome at 1195d3cb and the html sketches in git history (alt: keep the folder in spec/)
+- 261215 decided T360: T360 runs on codex/gpt-6.1-terra@ultra instead of claude/opus@high: the last unit there ended it unfinished with no commit or newly checked acceptance (alt: the same route again)
 
 ## unlanded
 | id | tag | branch | commit | at |
