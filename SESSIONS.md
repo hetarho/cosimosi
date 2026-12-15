@@ -4,7 +4,7 @@
 ## active
 | tag | host | mode | since | at | doing | branch | commit | session |
 |---|---|---|---|---|---|---|---|---|
-| dustall | ihaelam-ui-MacBookPro | autopilot | 2026-12-15T14:26Z | 2026-12-15T15:34Z | T362 | gusta-session-start-dustall-d3df6e5d | 7b3f26955d72 | a974d379ba25757ed78f5039 |
+| dustall | ihaelam-ui-MacBookPro | autopilot | 2026-12-15T14:26Z | 2026-12-15T15:41Z | - | gusta-session-start-dustall-d3df6e5d | ffb92f47dca0 | a974d379ba25757ed78f5039 |
 
 ## inbox
 - 261109 decided T250 T251 T252 T253 T254 T255 T256 T257 T258 T259 T260 T261 T262 T263 T264 T265 T266 T267: local13 six-hour run integrated 18 independently reviewed tasks for landing, demo and post-signup tour UX; final pnpm check passes 4a1789fd in 190s; 26 owner options parked in review/landing-tutorial-ux-261109 with a decision page linked from reports/261109-local13
@@ -193,8 +193,10 @@
 | T369 | dustall | gusta-session-start-dustall-d3df6e5d | a5d1f810988b | 2026-12-15T15:12Z |
 | T364 | dustall | gusta-session-start-dustall-d3df6e5d | 064c76d642b6 | 2026-12-15T15:24Z |
 | T367 | dustall | gusta-session-start-dustall-d3df6e5d | 14920faec904 | 2026-12-15T15:34Z |
+| T362 | dustall | gusta-session-start-dustall-d3df6e5d | ffb92f47dca0 | 2026-12-15T15:41Z |
 
 ## log
+- 261215 T362 done
 - 261215 T367 done
 - 261215 T364 done
 - 261215 sketch space-brain stage 3: variants a (nebula) and b (web) served side by side, awaiting the owner pick; plan-push pending (integration-frozen)
@@ -214,4 +216,3 @@
 - 261214 T359 integrated
 - 261214 T353 T354 T355 integrated
 - 261214 gusta-create-task review/nebula-261215 review/dust-261215 start. Local prototype follow-up only, B and C on separate session branches. Scouts nebula_scout and dust_scout completed.
-- 261214 sketch cosmic-chrome start
