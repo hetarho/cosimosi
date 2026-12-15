@@ -4,6 +4,7 @@
 ## done
 - planning T360 T361 T362 T363 T364 T365 T366 T367: completed · claude (8d12db56dab0)
 - session T360: failed · claude/opus@high (3b60d4b2683b)
+- session T360: failed · claude/opus@high → codex/gpt-6.1-terra@ultra (40e404de70b2)
 
 ## decided
 - 261109 decided T250 T251 T252 T253 T254 T255 T256 T257 T258 T259 T260 T261 T262 T263 T264 T265 T266 T267: local13 six-hour run integrated 18 independently reviewed tasks for landing, demo and post-signup tour UX; final pnpm check passes 4a1789fd in 190s; 26 owner options parked in review/landing-tutorial-ux-261109 with a decision page linked from reports/261109-local13
@@ -130,6 +131,7 @@
 - 261215 decided VIS-53: how artwork finishing is evidenced without a browser → pure sampling tests of recipes, ramps and fields with before and after values, plus an owner sign-off round on /design (alt: a headless render harness in CI | skip finishing until E2E exists)
 - 261215 decided VIS-53: which WebGL artworks the finish pass takes → the sky recipes, the star backdrop, the nebula, the latent field and the band fog; star bodies stay as they are while T346 is blocked (alt: include star cores | sky only)
 - 261215 decided ideation/cosmic-chrome: where the original sketches survive after conversion → the FORMAT procedure removes spec/ideation/cosmic-chrome/, the approved prototype stays on ab/cosmic-chrome/c and sketch/cosmic-chrome at 1195d3cb and the html sketches in git history (alt: keep the folder in spec/)
+- 261215 decided T360: T360 runs on codex/gpt-6.1-terra@ultra instead of claude/opus@high: the last unit there ended it unfinished with no commit or newly checked acceptance (alt: the same route again)
 
 ## parked
 - 261109 parked VIS-46 WRITE-3 ONB-18: on phones the first launched memories sit off-screen under the tour caption (F39, decide with F10/F29), and the revisit caption says a star keeps what you wrote instead of naming fading and recall (F40)
