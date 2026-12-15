@@ -4,7 +4,7 @@
 ## active
 | tag | host | mode | since | at | doing | branch | commit | session |
 |---|---|---|---|---|---|---|---|---|
-| dustall | ihaelam-ui-MacBookPro | autopilot | 2026-12-15T14:26Z | 2026-12-15T14:55Z | T360 | gusta-session-start-dustall-d3df6e5d | 7cec3e8ce3e3 | a974d379ba25757ed78f5039 |
+| dustall | ihaelam-ui-MacBookPro | autopilot | 2026-12-15T14:26Z | 2026-12-15T15:00Z | - | gusta-session-start-dustall-d3df6e5d | 8ebac2162023 | a974d379ba25757ed78f5039 |
 
 ## inbox
 - 261109 decided T250 T251 T252 T253 T254 T255 T256 T257 T258 T259 T260 T261 T262 T263 T264 T265 T266 T267: local13 six-hour run integrated 18 independently reviewed tasks for landing, demo and post-signup tour UX; final pnpm check passes 4a1789fd in 190s; 26 owner options parked in review/landing-tutorial-ux-261109 with a decision page linked from reports/261109-local13
@@ -184,8 +184,10 @@
 | T368 | dustall | gusta-session-start-dustall-d3df6e5d | 17633f29b6e8 | 2026-12-15T14:33Z |
 | T365 | dustall | gusta-session-start-dustall-d3df6e5d | cf303752ba2b | 2026-12-15T14:47Z |
 | T366 | dustall | gusta-session-start-dustall-d3df6e5d | d70bc0845dc6 | 2026-12-15T14:55Z |
+| T360 | dustall | gusta-session-start-dustall-d3df6e5d | 8ebac2162023 | 2026-12-15T15:00Z |
 
 ## log
+- 261215 T360 done
 - 261215 T366 done
 - 261215 T365 done
 - 261215 T368 done
@@ -205,4 +207,3 @@
 - 261213 T350 integrated
 - 261213 T349 integrated
 - 261213 T348 integrated
-- 261213 T344 integrated
