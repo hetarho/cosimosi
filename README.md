@@ -11,7 +11,7 @@
 | 문서                                 | 내용                                                                                                  |
 | ------------------------------------ | ----------------------------------------------------------------------------------------------------- |
 | [spec/STATE.md](spec/STATE.md)       | **지금 어디까지** — 도메인별 SSOT 개정(rev) 현황, 남은 태스크, 다음 할 일                             |
-| [spec/SETTINGS.md](spec/SETTINGS.md) | **실행 설정** — land·push·배포·버전 등 gusta CLI 동작값 (`/gusta-preference`)                         |
+| [spec/SETTINGS.md](spec/SETTINGS.md) | **실행 설정** — land·push·배포·버전 등 gusta CLI 동작값 (`/gusta preference`)                         |
 | [spec/FORMAT.md](spec/FORMAT.md)     | **표기 규칙** — 결정 ID(`TWINK-4`), 문서 골격, 상태 규칙. 코드의 `[G4]` 같은 옛 규칙 ID 대응표도 여기 |
 | [spec/ssot/](spec/ssot/)             | **무엇을 / 왜 / 어떻게** — 도메인별 SSOT. 제품 `PROD`, 불변식 `INV`, 용어 `UL`, 아키텍처 `ARCH` 등    |
 | [spec/tasks/](spec/tasks/)           | **남은 일** — 태스크. `tasks/done/`은 완료 이력(옛 plan·job·change 원문 포함, 현재 규칙의 근거 아님)  |
@@ -104,13 +104,15 @@ cosimosi/
 
 ## 개발 방식 (spec-driven)
 
-[GUSTA](https://github.com/hetarho/gusta) 스킬로 진행한다. 브랜치·push·배포·버전 동작은
-[spec/SETTINGS.md](spec/SETTINGS.md)가 정한다(`/gusta-preference`로 보고 바꾼다).
+[GUSTA](https://github.com/hetarho/gusta) 스킬로 진행한다. 진입점은 `/gusta <요청>`이다(Codex는 `$gusta <요청>`):
+요청에 맞는 스킬을 골라 주고, `/gusta sketch`처럼 이름을 붙이면 그 스킬을 바로 실행하며, 인자 없이 `/gusta`만 부르면
+남은 작업을 이어서 한다. 대상 없이 맡기는 자율 개선은 `/gusta-yammy`(Codex는 `$gusta-yammy`)로 따로 부른다.
+브랜치·push·배포·버전 동작은 [spec/SETTINGS.md](spec/SETTINGS.md)가 정한다(`/gusta preference`로 보고 바꾼다).
 
-1. **기획** — `/gusta-sketch` 하나로 한다: 말로 정하기 → 와이어프레임 보고 고르기 → 코드로 만들어 비교 → 문서화.
+1. **기획** — `/gusta sketch` 하나로 한다: 말로 정하기 → 와이어프레임 보고 고르기 → 코드로 만들어 비교 → 문서화.
    필요 없는 단계는 건너뛴다. SSOT 개정(rev+1, `## chg`)과 태스크(`spec/tasks/T###`)까지 만든다.
-2. **구현** — `/gusta-start`가 남은 태스크를 전용 worktree·하위 브랜치에서 구현·검증하고 공동 통합으로 land에 반영한다.
-   화면을 보면서 바로 고치는 일은 `/gusta-design-mode`.
+2. **구현** — `/gusta start`가 남은 태스크를 전용 worktree·하위 브랜치에서 구현·검증하고 공동 통합으로 land에 반영한다.
+   화면을 보면서 바로 고치는 일은 `/gusta design-mode`.
 3. **커밋** — 규칙은 ARCH-38(제목 `type(scope): English title`), 코드·주석 언어는 ARCH-36이 정한다.
 
 ## 비-목표
