@@ -2,10 +2,12 @@ import { useMemo, useRef } from 'react'
 
 import { VALUES } from '@cosimosi/config'
 import {
+  DustChromeLayer,
   SkinProvider,
   SkySphere,
   UniverseCanvas,
   resolveActiveSkin,
+  useDustViewportHost,
   useSkin,
   type GradientStop,
 } from '@cosimosi/3d-renderer'
@@ -13,7 +15,7 @@ import { moodColor } from '@cosimosi/emotion'
 import { ObservedErrorBoundary } from '@cosimosi/observability/react'
 import { UNIVERSE_ARRIVAL_CAMERA_POSITION, generateLatentField } from '@cosimosi/universe/scene'
 import { LatentStarField } from '@cosimosi/universe-render'
-import { useReducedMotion } from '@cosimosi/ui'
+import { dustRegistry, useDustHostAnnouncement, useReducedMotion } from '@cosimosi/ui'
 
 import { useDocumentVisible } from '../../../shared/lib/document-visibility.ts'
 import { EMPTY_SKY_MOODS, EMPTY_SKY_RATE, EMPTY_SKY_WEIGHTS } from '../config/illustration.ts'
@@ -22,8 +24,8 @@ import { EMPTY_SKY_MOODS, EMPTY_SKY_RATE, EMPTY_SKY_WEIGHTS } from '../config/il
 const POSTER = '/landing-hero.png'
 
 // The universe with nothing in it yet — the emotion sky, and the field the first memory will be drawn
-// from. Exactly two layers, and the omissions are deliberate. No episodic layer, no cell body, no
-// filament, no colour field, no camera controls, no sim bridge and no frame pump: this is not
+// from. Exactly two scene layers, and the omissions are deliberate (the chrome's dust pass draws over
+// the finished frame, outside the scene). No episodic layer, no cell body, no filament, no colour field, no camera controls, no sim bridge and no frame pump: this is not
 // navigable, and a page a stranger passes through is not where the frame budget the demo needs one
 // click later should go.
 //
@@ -37,6 +39,10 @@ function EmptySkyCanvas() {
   // A ground stays mounted for the page's whole life, so a hidden tab parks its loop rather than
   // leaving the device to idle at full rate.
   const documentVisible = useDocumentVisible()
+  // Every place this sky is mounted pins it over the whole viewport, so it draws the page's chrome
+  // (UI-67): it says so before its renderer is up, and the shared host stays away while it is here.
+  useDustHostAnnouncement(documentVisible)
+  useDustViewportHost()
 
   const stops = useMemo<readonly GradientStop[]>(
     () =>
@@ -71,6 +77,8 @@ function EmptySkyCanvas() {
       cameraPosition={UNIVERSE_ARRIVAL_CAMERA_POSITION}
       active={documentVisible}
     >
+      {/* The page's chrome as dust, over the composed sky (VIS-29, VIS-52). */}
+      <DustChromeLayer source={dustRegistry} reducedMotion={reducedMotion} />
       <SkySphere stops={stops} reducedMotion={reducedMotion} rateRef={rateRef} />
       <LatentStarField field={field} reducedMotion={reducedMotion} />
     </UniverseCanvas>

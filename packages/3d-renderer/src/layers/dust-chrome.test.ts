@@ -400,6 +400,46 @@ describe('DustChromeSim', () => {
     expect(spread(sim, hud.rect, true).alpha).toBeGreaterThan(restingHud.alpha * 0.85)
   })
 
+  it('points only: no body or scrim quad, the chrome behind a modal still thins, and the pool holds', () => {
+    const hud = open(1, { x: 1000, y: 20, width: 160, height: 40, radii: [8, 8, 8, 8] })
+    const modal = open(3, panel, { scrim: true })
+    const inside = open(
+      4,
+      { x: 150, y: 300, width: 120, height: 36, radii: [8, 8, 8, 8] },
+      {
+        parentId: 3,
+      },
+    )
+    // Enough chrome to overrun the pool, so the ceiling is what decides.
+    const crowd = Array.from({ length: 40 }, (_, i) =>
+      open(10 + i, {
+        x: 20 + (i % 8) * 150,
+        y: 420 + Math.floor(i / 8) * 70,
+        width: 140,
+        height: 60,
+        radii: [8, 8, 8, 8],
+      }),
+    )
+    const full = new DustChromeSim(DUST_CHROME_CEILING, 3)
+    const sparse = new DustChromeSim(DUST_CHROME_CEILING, 3, { pointsOnly: true })
+    expect(sparse.pointsOnly).toBe(true)
+    for (const sim of [full, sparse]) run(sim, [hud, ...crowd], 0, 1200)
+    for (const sim of [full, sparse]) run(sim, [hud, ...crowd, modal, inside], 1216, 3200)
+
+    expect(full.bodyCount).toBeGreaterThan(0)
+    expect(sparse.bodyCount).toBe(0)
+    // The thinning behind the modal is the same as under a viewport host's full pass.
+    const perimeter = rimPerimeter(hud.rect)
+    expect(sparse.heldBy(1)).toBeLessThanOrEqual(
+      dustRequest('panel', perimeter, { dimmed: true }).request,
+    )
+    expect(sparse.heldBy(1)).toBeLessThan(dustRequest('panel', perimeter).request)
+    expect(sparse.heldBy(1)).toBe(full.heldBy(1))
+    expect(sparse.heldBy(4)).toBe(full.heldBy(4))
+    expect(sparse.slotsInUse).toBeLessThanOrEqual(DUST_CHROME_CEILING)
+    expect(sparse.pointCount).toBeLessThanOrEqual(DUST_CHROME_CEILING)
+  })
+
   it('tightens and brightens a hovered control and thins a disabled one', () => {
     const rect = { x: 300, y: 600, width: 200, height: 48, radii: [8, 8, 8, 8] } as const
     const rest = new DustChromeSim(DUST_CHROME_CEILING, 4)

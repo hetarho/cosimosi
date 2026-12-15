@@ -130,6 +130,11 @@ export { PostFX, type BloomParams } from './layers/PostFX.tsx'
 // the port its registry satisfies.
 export { DustChromeLayer, type DustChromeLayerProps } from './layers/DustChromeLayer.tsx'
 export {
+  dustViewportHosts,
+  useDustViewportHost,
+  type DustViewportHosts,
+} from './layers/dust-viewport-hosts.ts'
+export {
   type DustChromeHost,
   type DustChromeKind,
   type DustChromeMeasure,

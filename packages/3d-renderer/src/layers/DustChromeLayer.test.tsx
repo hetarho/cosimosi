@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { DustChromeLayer, dustChromeStats } from './DustChromeLayer.tsx'
 import { DUST_BODY_STRIDE, DUST_POINT_STRIDE, type DustChromeSurface } from './dust-chrome.ts'
+import { dustViewportHosts } from './dust-viewport-hosts.ts'
 
 // Real simulation, scene, TSL graph and buffers. The host port and device submission are stubbed
 // so the lifecycle can be exercised without a graphics context.
@@ -16,6 +17,7 @@ const canvas = vi.hoisted(() => ({
   gl: {
     domElement: { getBoundingClientRect: vi.fn() },
     render: vi.fn<(scene: THREE.Scene, camera: THREE.Camera) => void>(),
+    clear: vi.fn(),
     toneMapping: 4,
     outputColorSpace: 'srgb',
     autoClear: true,
@@ -262,5 +264,47 @@ describe('DustChromeLayer', () => {
     })
     expect(() => canvas.frame()).toThrow('submission failed')
     expect(canvas.gl).toMatchObject({ autoClear: true, outputColorSpace: 'srgb', toneMapping: 4 })
+  })
+
+  it('points only: draws no body, holds no viewport place, and a parked canvas steps nothing', () => {
+    const source = registry()
+    const view = render(<DustChromeLayer source={source} pointsOnly />)
+    expect(dustViewportHosts.present()).toBe(false)
+    // The canvas is this pass's alone, so each frame clears it before drawing.
+    let clearedFirst = false
+    canvas.gl.render.mockImplementationOnce(() => {
+      clearedFirst = canvas.gl.autoClear
+    })
+    canvas.frame()
+    expect(clearedFirst).toBe(true)
+    expect(canvas.gl.autoClear).toBe(true)
+    const { bodies, points } = meshes()
+    expect(bodies.visible).toBe(false)
+    expect(bodies.geometry.instanceCount).toBe(0)
+    expect(points.visible).toBe(true)
+    expect(dustChromeStats.bodies).toBe(0)
+
+    // A hidden tab parks the canvas: the host lets go of the registry and no frame steps the sim.
+    canvas.frameloop = 'never'
+    view.rerender(<DustChromeLayer source={source} pointsOnly reducedMotion={false} />)
+    const before = { ...dustChromeStats }
+    const clock = vi.spyOn(performance, 'now').mockReturnValue(before.stepMs + 5000)
+    canvas.gl.render.mockClear()
+    canvas.frame()
+    expect(dustChromeStats).toEqual(before)
+    expect(canvas.gl.render).not.toHaveBeenCalled()
+    clock.mockRestore()
+  })
+
+  it('a full viewport pass holds its place from mount, parked or not, and lets go on unmount', () => {
+    canvas.frameloop = 'never'
+    const view = render(<DustChromeLayer source={registry()} />)
+    expect(dustViewportHosts.present()).toBe(true)
+    view.unmount()
+    expect(dustViewportHosts.present()).toBe(false)
+
+    const specimen = render(<DustChromeLayer source={registry()} coversViewport={false} />)
+    expect(dustViewportHosts.present()).toBe(false)
+    specimen.unmount()
   })
 })

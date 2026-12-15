@@ -12,6 +12,7 @@ import {
   DustChromeSim,
   type DustChromeSource,
 } from './dust-chrome.ts'
+import { dustViewportHosts } from './dust-viewport-hosts.ts'
 
 export interface DustChromeLayerProps {
   /** The design system's surface registry, handed in at the web app boundary. */
@@ -23,6 +24,13 @@ export interface DustChromeLayerProps {
    * the scrim to the DOM.
    */
   readonly coversViewport?: boolean
+  /**
+   * Draw the points alone: no body quad under a surface and no scrim quad over the page. The
+   * shared host above a page's content draws this way, since the face and the dim there are the
+   * DOM's (UI-67). A viewport canvas that draws the full pass holds its place in
+   * `dustViewportHosts` while mounted; a points-only one never does.
+   */
+  readonly pointsOnly?: boolean
 }
 
 /** What the pass cost on the last frame, for a diagnostics readout; the layer writes it, no one
@@ -147,8 +155,8 @@ function prefix(buffer: THREE.InstancedBufferAttribute | THREE.InstancedInterlea
   }
 }
 
-function createPass(source: DustChromeSource) {
-  const sim = new DustChromeSim()
+function createPass(source: DustChromeSource, pointsOnly: boolean) {
+  const sim = new DustChromeSim(undefined, undefined, { pointsOnly })
   const palette = source.palette()
   const glint = channels(palette.glint)
   const dust = palette.dust.length > 0 ? palette.dust.map(channels) : [glint]
@@ -209,6 +217,9 @@ function createPass(source: DustChromeSource) {
   let tintCount = 0
   return {
     sim,
+    pointsOnly,
+    /** Something from an earlier frame is still on a canvas only this pass clears. */
+    painted: false,
     roster: new DustChromeRoster(),
     gatherOf: (id: number) => sim.readout(id)?.gather ?? null,
     box: { left: 0, top: 0, width: 0, height: 0 },
@@ -236,7 +247,9 @@ function createPass(source: DustChromeSource) {
       try {
         renderer.toneMapping = THREE.NoToneMapping
         renderer.outputColorSpace = THREE.LinearSRGBColorSpace
-        renderer.autoClear = false
+        // Over a scene the pass blends onto the finished frame. Points only, the canvas is the
+        // pass's alone and nothing else clears it, so each frame starts from transparent.
+        renderer.autoClear = pointsOnly
         renderer.render(scene, camera)
       } finally {
         renderer.toneMapping = toneMapping
@@ -290,6 +303,7 @@ export function DustChromeLayer({
   source,
   reducedMotion = false,
   coversViewport = true,
+  pointsOnly = false,
 }: DustChromeLayerProps) {
   const renderer = useThree((state) => state.gl) as unknown as THREE.WebGPURenderer
   const size = useThree((state) => state.size)
@@ -305,7 +319,13 @@ export function DustChromeLayer({
       pass.current?.dispose()
       pass.current = null
     },
-    [renderer, source],
+    [renderer, source, pointsOnly],
+  )
+
+  // Held from mount, running or parked: a viewport canvas behind a hidden tab still owns the page.
+  useLayoutEffect(
+    () => (coversViewport && !pointsOnly ? dustViewportHosts.hold() : undefined),
+    [coversViewport, pointsOnly],
   )
 
   useLayoutEffect(() => {
@@ -357,7 +377,7 @@ export function DustChromeLayer({
     // Process the final empty frame to release ghost slots before idling.
     if (!live.length && !pass.current?.active) return
     const now = performance.now()
-    const stage = (pass.current ??= createPass(source))
+    const stage = (pass.current ??= createPass(source, pointsOnly))
     const { sim, roster, box, pointer } = stage
     // The native canvas shim has no DOM declarations; a canvas without a box sits at the origin
     // and is as large as the renderer says. The box is read live rather than taken from the
@@ -395,10 +415,15 @@ export function DustChromeLayer({
 
     if (sim.pointCount === 0 && sim.bodyCount === 0) {
       dustChromeStats.submitMs = 0
+      if (stage.pointsOnly && stage.painted) {
+        renderer.clear()
+        stage.painted = false
+      }
       return
     }
 
     stage.draw(renderer)
+    stage.painted = stage.pointsOnly
     dustChromeStats.submitMs = performance.now() - stepped
   }, 2)
 

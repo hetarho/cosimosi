@@ -664,8 +664,20 @@ export class DustChromeSim {
     readonly at: number
   } | null = null
 
-  constructor(capacity = DUST_CHROME_CEILING, seed = 7) {
+  /**
+   * Points only: no body quad and no scrim quad. The shared host above a page draws this way,
+   * because there the reading face and the dim are the DOM's own (UI-67); a surface behind a
+   * scrim surface is still thinned and dimmed exactly as under a viewport host.
+   */
+  readonly pointsOnly: boolean
+
+  constructor(
+    capacity = DUST_CHROME_CEILING,
+    seed = 7,
+    options: { readonly pointsOnly?: boolean } = {},
+  ) {
     this.capacity = capacity
+    this.pointsOnly = options.pointsOnly ?? false
     this.points = new Float32Array(capacity * DUST_POINT_STRIDE)
     this.soft = new Float32Array(capacity)
     this.bodies = new Float32Array(MAX_BODIES * DUST_BODY_STRIDE)
@@ -786,7 +798,8 @@ export class DustChromeSim {
       this.cued.set(surface.parentId, Math.max(this.cued.get(surface.parentId) ?? 0, formed))
     }
     this.composePoints(surfaces, now, reducedMotion, pointer)
-    this.composeBodies(surfaces, byId, reducedMotion, view)
+    if (this.pointsOnly) this.bodyCount = 0
+    else this.composeBodies(surfaces, byId, reducedMotion, view)
     this.rememberCue(surfaces, now)
   }
 
