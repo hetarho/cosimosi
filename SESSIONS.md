@@ -160,6 +160,7 @@
 - 261215 decided UI-65: what the dust material becomes on mobile → native keeps its current RN primitives, no pass and no stand-in until a mobile decision (alt: the same pass on the native renderer | a static dotted stand-in)
 - 261215 decided UI-67: how routes without a universe canvas get dust → one shared viewport-fixed transparent host above the content, points only, face stays CSS (alt: a canvas behind the page with a transparent ground | a canvas per page)
 - 261215 decided UI-66: which bordered UI stays out of the dust material → plain text, round icon controls and the way back, text buttons, the CSS focus ring, list-row hairlines, opaque content cards, and the CSS form where no host runs (alt: dust on icon controls too | dust on focus rings)
+- 261215 decided VIS-53: how artwork finishing is evidenced without a browser → pure sampling tests of recipes, ramps and fields with before and after values, plus an owner sign-off round on /design (alt: a headless render harness in CI | skip finishing until E2E exists)
 
 ## unlanded
 | id | tag | branch | commit | at |
