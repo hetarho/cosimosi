@@ -137,6 +137,57 @@ export function skySpin(dir: unknown, seconds: unknown, axis: SkyAnchor, rate = 
     .add(axisNode.mul(dot(axisNode, d)).mul(float(1).sub(c)))
 }
 
+// ── Pure counterparts (CPU sampling) ─────────────────────────────────────────────────────────
+//
+// The same domains on plain numbers, so a recipe's structure can be sampled in a unit test without a
+// GPU (VIS-53). Each mirrors the node builder above it term for term; a change to one is a change to
+// both.
+
+/** `skyBand` on a plain direction. */
+export function skyBandOf(dir: SkyAnchor, axis: SkyAnchor): number {
+  return dir[0] * axis[0] + dir[1] * axis[1] + dir[2] * axis[2]
+}
+
+/** `skyAngleTo` on a plain direction. */
+export function skyAngleOf(dir: SkyAnchor, anchor: SkyAnchor): number {
+  return Math.acos(Math.max(-1, Math.min(1, skyBandOf(dir, anchor))))
+}
+
+/** `skyLocal2D` on a plain direction. */
+export function skyLocal2DOf(dir: SkyAnchor, anchor: SkyAnchor, scale = 1): [number, number] {
+  const { tangent, bitangent } = skyTangentFrame(anchor)
+  return [skyBandOf(dir, tangent) * scale, skyBandOf(dir, bitangent) * scale]
+}
+
+/** `skySpin` on a plain direction. */
+export function skySpinOf(dir: SkyAnchor, seconds: number, axis: SkyAnchor, rate = 0.1): SkyAnchor {
+  const a = unit(axis)
+  const angle = seconds * rate
+  const c = Math.cos(angle)
+  const s = Math.sin(angle)
+  const k = cross3(a, dir)
+  const along = skyBandOf(a, dir) * (1 - c)
+  return [
+    dir[0] * c + k[0] * s + a[0] * along,
+    dir[1] * c + k[1] * s + a[1] * along,
+    dir[2] * c + k[2] * s + a[2] * along,
+  ]
+}
+
+/** A fixed, near-uniform set of `count` sphere directions (Fibonacci lattice, offset off the poles)
+ *  — the sample a recipe's coverage, headroom and motion are measured over. */
+export function skySampleDirections(count = 4096): SkyAnchor[] {
+  const golden = Math.PI * (3 - Math.sqrt(5))
+  const out: SkyAnchor[] = []
+  for (let i = 0; i < count; i++) {
+    const y = 1 - (2 * (i + 0.5)) / count
+    const radius = Math.sqrt(Math.max(0, 1 - y * y))
+    const theta = golden * i
+    out.push([Math.cos(theta) * radius, y, Math.sin(theta) * radius])
+  }
+  return out
+}
+
 // ── JS vector helpers (build-time only) ──────────────────────────────────────────────────────
 
 function cross3(a: SkyAnchor, b: SkyAnchor): SkyAnchor {

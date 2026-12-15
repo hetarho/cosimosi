@@ -92,52 +92,74 @@ function toRgb(color: string | number): [number, number, number] {
   return [(int >> 16) & 0xff, (int >> 8) & 0xff, int & 0xff]
 }
 
+/** Each stop's colour after the palette exposure, as sRGB bytes. */
+function exposedColors(stops: readonly GradientStop[]): [number, number, number][] {
+  // The palette is a full-frame light source and is bloomed with the rest of the scene, so it carries
+  // one exposure ceiling. It is the SAME ceiling for every emotion — weight buys area, never depth —
+  // and it does not tighten with the count, which would collapse a many-emotion sky toward the night.
+  const paletteExposure = RENDERING.emotionSkyExposure
+  return stops.map((s) => {
+    const c = toRgb(s.color)
+    return [
+      NIGHT_BASE[0] + (c[0] - NIGHT_BASE[0]) * paletteExposure,
+      NIGHT_BASE[1] + (c[1] - NIGHT_BASE[1]) * paletteExposure,
+      NIGHT_BASE[2] + (c[2] - NIGHT_BASE[2]) * paletteExposure,
+    ]
+  })
+}
+
+function rampColorAt(
+  rgb: readonly (readonly [number, number, number])[],
+  centers: readonly number[],
+  t: number,
+): [number, number, number] {
+  let [r, g, b] = NIGHT_BASE as [number, number, number]
+  if (rgb.length === 1) {
+    ;[r, g, b] = rgb[0] ?? [r, g, b]
+  } else if (rgb.length > 1) {
+    if (t <= (centers[0] ?? 0)) {
+      ;[r, g, b] = rgb[0] ?? [r, g, b]
+    } else if (t >= (centers[centers.length - 1] ?? 1)) {
+      ;[r, g, b] = rgb[rgb.length - 1] ?? [r, g, b]
+    } else {
+      let i = 0
+      while (i < centers.length - 1 && t > (centers[i + 1] ?? 1)) i++
+      const c0 = rgb[i] ?? [r, g, b]
+      const c1 = rgb[i + 1] ?? c0
+      const span = Math.max((centers[i + 1] ?? 1) - (centers[i] ?? 0), 1e-4)
+      const f = (t - (centers[i] ?? 0)) / span
+      const s = f * f * (3 - 2 * f) // smoothstep
+      r = c0[0] + (c1[0] - c0[0]) * s
+      g = c0[1] + (c1[1] - c0[1]) * s
+      b = c0[2] + (c1[2] - c0[2]) * s
+    }
+  }
+  return [r, g, b]
+}
+
+/** The ramp's colour at `t` ∈ [0, 1] as sRGB in [0, 1], without a texture — the pure counterpart of
+ *  `sampleRamp` for CPU sampling (VIS-53). Ignores the edge-texel pins, which only move a band that is
+ *  narrower than a texel. */
+export function emotionRampColorOf(
+  stops: readonly GradientStop[],
+  t: number,
+): [number, number, number] {
+  const [r, g, b] = rampColorAt(exposedColors(stops), emotionRampCenters(stops), t)
+  return [r / 255, g / 255, b / 255]
+}
+
 /** Fill the ramp bytes from the emotion stops (weight-sized bands, priority-deep colors, smooth blend). */
 export function updateEmotionGradientTexture(
   texture: THREE.DataTexture,
   stops: readonly GradientStop[],
 ): void {
   const data = texture.image.data as Uint8ClampedArray | Uint8Array
-  // The palette is a full-frame light source and is bloomed with the rest of the scene, so it carries
-  // one exposure ceiling. It is the SAME ceiling for every emotion — weight buys area, never depth —
-  // and it does not tighten with the count, which would collapse a many-emotion sky toward the night.
-  const paletteExposure = RENDERING.emotionSkyExposure
-
-  const rgb = stops.map((s) => {
-    const c = toRgb(s.color)
-    return [
-      NIGHT_BASE[0] + (c[0] - NIGHT_BASE[0]) * paletteExposure,
-      NIGHT_BASE[1] + (c[1] - NIGHT_BASE[1]) * paletteExposure,
-      NIGHT_BASE[2] + (c[2] - NIGHT_BASE[2]) * paletteExposure,
-    ] as [number, number, number]
-  })
-
+  const rgb = exposedColors(stops)
   const shares = normalizedShares(stops)
   const centers = bandCenters(shares)
 
   for (let x = 0; x < GRADIENT_WIDTH; x++) {
-    const t = (x + 0.5) / GRADIENT_WIDTH
-    let [r, g, b] = NIGHT_BASE as [number, number, number]
-    if (rgb.length === 1) {
-      ;[r, g, b] = rgb[0] ?? [r, g, b]
-    } else if (rgb.length > 1) {
-      if (t <= (centers[0] ?? 0)) {
-        ;[r, g, b] = rgb[0] ?? [r, g, b]
-      } else if (t >= (centers[centers.length - 1] ?? 1)) {
-        ;[r, g, b] = rgb[rgb.length - 1] ?? [r, g, b]
-      } else {
-        let i = 0
-        while (i < centers.length - 1 && t > (centers[i + 1] ?? 1)) i++
-        const c0 = rgb[i] ?? [r, g, b]
-        const c1 = rgb[i + 1] ?? c0
-        const span = Math.max((centers[i + 1] ?? 1) - (centers[i] ?? 0), 1e-4)
-        const f = (t - (centers[i] ?? 0)) / span
-        const s = f * f * (3 - 2 * f) // smoothstep
-        r = c0[0] + (c1[0] - c0[0]) * s
-        g = c0[1] + (c1[1] - c0[1]) * s
-        b = c0[2] + (c1[2] - c0[2]) * s
-      }
-    }
+    const [r, g, b] = rampColorAt(rgb, centers, (x + 0.5) / GRADIENT_WIDTH)
     const o = x * 4
     data[o] = Math.round(r)
     data[o + 1] = Math.round(g)

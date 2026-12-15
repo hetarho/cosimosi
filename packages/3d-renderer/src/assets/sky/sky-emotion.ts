@@ -3,7 +3,7 @@ import type { Texture } from 'three/webgpu'
 
 import { asFloatNode, asVec3Node } from '../../tsl.ts'
 import { bandCenters, rampPins } from './emotion-gradient.ts'
-import { skyAngleTo, skyDir, type SkyAnchor } from './sky-domain.ts'
+import { skyAngleOf, skyAngleTo, skyDir, type SkyAnchor } from './sky-domain.ts'
 import { sampleRamp } from './sky-node.ts'
 
 // EMOTION — the third of the four axes a sky recipe composes (domain · field · emotion · finish),
@@ -129,10 +129,7 @@ export function emotionField({
   const point = dir === undefined ? skyDir() : asVec3Node(dir)
 
   const angles = anchors.map((anchor) => asFloatNode(skyAngleTo(point, anchor)).add(0))
-  const centers = bandCenters(shares)
-  for (const { index, center } of rampPins(weights.length === total ? weights : shares)) {
-    centers[index] = center
-  }
+  const centers = emotionCenters(weights, total)
   const colors = centers.map((t) => asVec3Node(sampleRamp(gradient, float(t))).add(0))
 
   // Influence: a feeling's own weight, divided by how far this point is outside its territory. The
@@ -166,6 +163,38 @@ export function emotionField({
     color: blended,
     presence: strongest,
   }
+}
+
+/** Where on the ramp each feeling's own colour sits: its band's centre, or the texel it is pinned to
+ *  when the band is narrower than the ramp's last texels. */
+export function emotionCenters(weights: readonly number[], count: number): number[] {
+  const total = Math.max(1, count)
+  const shares = normalize(weights, total)
+  const centers = bandCenters(shares)
+  for (const { index, center } of rampPins(weights.length === total ? weights : shares)) {
+    centers[index] = center
+  }
+  return centers
+}
+
+/** The partition `emotionField` draws, on a plain direction (no GPU): each feeling's share of the
+ *  point, summing to 1, and the presence of the strongest. Mirrors the influence term above. */
+export function emotionSharesOf(
+  dir: SkyAnchor,
+  weights: readonly number[],
+  count: number,
+  sharpness = 2,
+): { shares: number[]; presence: number } {
+  const total = Math.max(1, count)
+  const normalized = normalize(weights, total)
+  const anchors = emotionAnchors(total)
+  const influence = anchors.map((anchor, i) => {
+    const reach = Math.max(emotionRadius(normalized[i] ?? 0), ANGLE_FLOOR)
+    return (normalized[i] ?? 0) / (skyAngleOf(dir, anchor) / reach + ANGLE_FLOOR) ** sharpness
+  })
+  const sum = influence.reduce((a, b) => a + b, 0)
+  const shares = influence.map((value) => (sum > 0 ? value / sum : 1 / total))
+  return { shares, presence: Math.max(...shares) }
 }
 
 function clampIndex(index: number, total: number): number {

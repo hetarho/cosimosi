@@ -97,3 +97,49 @@ export function skyVoid(color: unknown, structure: unknown, coverage = 1) {
   const amount = min(max(asFloatNode(structure), float(0)), float(1)).mul(coverage)
   return asVec3Node(color).mul(amount)
 }
+
+// ── Pure counterparts (CPU sampling) ─────────────────────────────────────────────────────────
+//
+// The finish on plain numbers, so a recipe's light can be sampled without a GPU (VIS-53). Each mirrors
+// the node builder of the same name, term for term.
+
+type Rgb = readonly [number, number, number]
+
+function smoothstepOf(edge0: number, edge1: number, x: number): number {
+  const t = Math.max(0, Math.min(1, (x - edge0) / (edge1 - edge0)))
+  return t * t * (3 - 2 * t)
+}
+
+/** `skyBandLine` on a plain value. */
+export function skyBandLineOf(value: number, levels = 7, width = 0.08): number {
+  const scaled = value * levels
+  const distance = Math.abs(scaled - Math.floor(scaled) - 0.5) * 2
+  return smoothstepOf(1, 1 - Math.max(width, 1e-3), distance)
+}
+
+/** `skyRing` on a plain distance. */
+export function skyRingOf(distance: number, radius: number, width = 0.1): number {
+  const half = Math.max(width, 1e-3) * 0.5
+  return smoothstepOf(half, half * 0.15, Math.abs(distance - radius))
+}
+
+/** `skyQuantize` on a plain value. */
+export function skyQuantizeOf(value: number, steps = 8): number {
+  const n = Math.max(1, Math.round(steps))
+  return Math.floor(Math.max(0, Math.min(1, value)) * n) / n
+}
+
+/** `skyHeadroom` on a plain colour. */
+export function skyHeadroomOf(color: Rgb, ceiling: number): [number, number, number] {
+  const cap = Math.max(0.05, Math.min(1, ceiling))
+  const roll = (c: number) => Math.max(c, 0) / (Math.max(c, 0) / cap + 1)
+  return [roll(color[0]), roll(color[1]), roll(color[2])]
+}
+
+/** `skyChromaHeadroom` on a plain colour. */
+export function skyChromaHeadroomOf(color: Rgb, ceiling = 1): [number, number, number] {
+  const light = color.map((c) => Math.max(c, 0))
+  const peak = Math.max(...light)
+  const scale = 1 / (peak / Math.max(0.05, Math.min(1, ceiling)) + 1)
+  return [light[0] * scale, light[1] * scale, light[2] * scale]
+}
