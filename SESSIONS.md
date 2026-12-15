@@ -162,6 +162,7 @@
 - 261215 decided UI-66: which bordered UI stays out of the dust material → plain text, round icon controls and the way back, text buttons, the CSS focus ring, list-row hairlines, opaque content cards, and the CSS form where no host runs (alt: dust on icon controls too | dust on focus rings)
 - 261215 decided VIS-53: how artwork finishing is evidenced without a browser → pure sampling tests of recipes, ramps and fields with before and after values, plus an owner sign-off round on /design (alt: a headless render harness in CI | skip finishing until E2E exists)
 - 261215 decided VIS-53: which WebGL artworks the finish pass takes → the sky recipes, the star backdrop, the nebula, the latent field and the band fog; star bodies stay as they are while T346 is blocked (alt: include star cores | sky only)
+- 261215 decided ideation/cosmic-chrome: where the original sketches survive after conversion → the FORMAT procedure removes spec/ideation/cosmic-chrome/, the approved prototype stays on ab/cosmic-chrome/c and sketch/cosmic-chrome at 1195d3cb and the html sketches in git history (alt: keep the folder in spec/)
 
 ## unlanded
 | id | tag | branch | commit | at |
