@@ -1,5 +1,5 @@
 # REPORT 261215-dustall
-> mode:autopilot | host:ihaelam-ui-MacBookPro.local | from:2026-12-15T14:07:52.541Z | to:- | push:main
+> mode:autopilot | host:ihaelam-ui-MacBookPro.local | from:2026-12-15T14:07:52.541Z | to:2026-12-15T15:47:53.543Z | push:main
 
 ## done
 - planning T360 T361 T362 T363 T364 T365 T366 T367: completed · claude (8d12db56dab0)
@@ -187,14 +187,13 @@
 ## checks
 - shared gate pnpm check: fail (/Users/ihaelam/project/cosimosi/.git/gusta/v1/logs/check-f278b3f6-4a37-4788-ab5e-ef29e585ed3f.log)
 - shared integration: integration-failed (a63bf5e10a69cc96b9c360916eb4117d14d6db34); full verification is not repeated automatically.
-- time: 17m — planning 12m/1, failed 0m/2, gate 0m, CI 0m, host 5m; slowest T360 T361 T362 T363 T364 T365 T366 T367 12m; input 2.7M tokens, cache read 91%
 - phase gate 1 7cec3e8c: fail (/Users/ihaelam/project/cosimosi/.git/gusta/v1/logs/check-ea8ba145-554c-4325-8b2b-3431672e9c9a.log)
 - phase gate 2 3ec47061: pass (-)
 - phase gate 3 142f1c82: pass (-)
+- time: 1h21m — implementation 1h19m/11 (model 1h08m, task checks 11m), gate 0m, CI 0m, host 2m, phase gates 16m/3 (beside units); slowest T365 14m; input 69.6M tokens, cache read 98%
+- task checks: 11 runs, 11m
 
 ## next
-- loop stopped: gate-failed — 최종 관문이 실패해 수리 태스크를 큐에 넣었습니다 — continuation.kind가 run이면 continuation.command로 새 단위 세션에 맡기세요
-- verification: 1 rounds, 1 failed; pending repair: T368; code pushed: false
-- priority task: T368
-- landing waits: integration-failed (gate d96099df-7c47-4600-ba51-ce31de2a4eb0) — The host queued T368 for a fresh unit. Follow continuation to resume within the original deadline.
-- session branch on origin: gusta-session-start-dustall-d3df6e5d at a63bf5e10a69cc96b9c360916eb4117d14d6db34
+- loop stopped: scope-done
+- verification: 0 rounds, 0 failed; pending repair: -; code pushed: false
+- session branch on origin: gusta-session-start-dustall-d3df6e5d at 2682321238830b80559367e269d66f238ad16169
