@@ -18,6 +18,10 @@
 - [o] nebula at stage 3: the drawn cloud must stay locked to its Dialog and controls; it is often out of place against them ← the owner (261215)
 - [o] dust at stage 3: the concept fits the product; what is left is the choreography's correctness, since a surface often shows up already settled, then scatters and gathers again ← the owner (261215)
 - [?] dust at stage 3: motes travel between surfaces, so when acting on one control brings up another, the first one's motes move to the next instead of each scattering and gathering alone ← the owner asked for it if it proves feasible (261215); under check on the prototype
+- [o] nebula at stage 3, second look: a glossy capsule with a highlight and a rim still reads as dated; `contained` takes the soft borderless wash the `text` button shows on hover, like a gradient ← the owner on the reworked prototype (261215): "여전히 올드한데 차라리 text버튼에 호버했을떄를 기본 container버튼으로 하면 어떨까 그라디언트처럼"
+- [o] nebula at stage 3, second look: no strong borders; the boundary is carried by the light behind a surface and not by a drawn line ← the owner (261215): "테두리가 강하게 있지 않게"
+- [?] nebula at stage 3, second look: the light around a surface wavers slowly ← the owner asked for an undulating animation if it proves feasible (261215): "가능하면 일렁거리는 애니매이션도"
+- [o] dust at stage 3, second look: fields and the controls like them must read as fields in a still frame; drawn by sparse points alone they are hard to see ← the owner (261215): "인풋이나 이런게 잘 안보이네"
 - [?] what a renderer-drawn material becomes on mobile (RN): the same pass, or a static stand-in
 
 ## shape
