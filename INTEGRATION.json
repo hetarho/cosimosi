@@ -299,189 +299,191 @@
       "branch": "gusta-session-start-dustall-d3df6e5d",
       "head": "a63bf5e10a69cc96b9c360916eb4117d14d6db34",
       "land": "main",
-      "status": "ready",
+      "status": "landed",
       "at": "2026-12-15T14:20:54.844Z",
       "agentChecks": [],
-      "verificationCommands": []
+      "verificationCommands": [],
+      "landed": "a8bc5ea47df39cd6403bfa5c3519256f00cedde9"
     }
   },
-  "gate": {
-    "token": "d96099df-7c47-4600-ba51-ce31de2a4eb0",
-    "owner": "dustall",
-    "ownerId": "a974d379ba25757ed78f5039",
-    "agentExpiry": "exclude",
-    "via": "merge",
-    "executor": {
-      "host": "ihaelam-ui-MacBookPro.local",
-      "pid": 72586
-    },
-    "phase": "verified",
-    "land": "main",
-    "base": "31d26afb2256efc42ca2cb2207dd86b77914e729",
-    "cohort": [
-      {
-        "id": "a974d379ba25757ed78f5039",
-        "tag": "dustall",
-        "host": "ihaelam-ui-MacBookPro",
-        "device": "ihaelam-ui-MacBookPro",
-        "branch": "gusta-session-start-dustall-d3df6e5d",
-        "head": "a63bf5e10a69cc96b9c360916eb4117d14d6db34",
-        "agentChecks": [],
-        "verificationCommands": [],
-        "publication": "merge"
-      }
-    ],
-    "deferred": [
-      {
-        "id": "dbab216760330a3efd05a6ad",
-        "tag": "gfxlib",
-        "host": "ihaelam-ui-MacBookPro",
-        "branch": "gusta-session-self-improve-gfxlib-624ec393",
-        "status": "paused",
-        "at": "2026-12-13T14:50:51.818Z",
-        "reason": "session-ended"
-      }
-    ],
-    "at": "2026-12-15T14:20:59.506Z",
-    "deadline": "2026-12-16T01:57:00+09:00",
-    "candidate": "a8bc5ea47df39cd6403bfa5c3519256f00cedde9",
-    "checks": [
-      {
-        "command": "pnpm check",
-        "schemaVersion": 1,
-        "ok": true,
-        "exitCode": 0,
-        "cached": false,
-        "timedOut": false,
-        "cancelled": false,
-        "stale": false,
-        "ms": 217763,
-        "scope": {
-          "TIER": "batch",
-          "DIFF_BASE": "31d26afb2256efc42ca2cb2207dd86b77914e729",
-          "TASK": "",
-          "TASKS": ""
-        },
-        "stage": "beta",
-        "commit": "a8bc5ea47df39cd6403bfa5c3519256f00cedde9",
-        "tree": "1ac17e511ffca4f5d365dc4b6e320746378d1ff7",
-        "log": "/Users/ihaelam/project/cosimosi/.git/gusta/v1/logs/check-1124adb7-5eef-4e36-90da-e340b5158b01.log",
-        "tail": [
-          "  ✓ wrote 47 token(s) + 1 theme block(s) to packages/ui/src/theme.gen.css",
-          "",
-          "▶ codegen",
-          "  · buf generate (proto → Go·TS)",
-          "  ✓ buf 완료",
-          "  · sqlc generate (apps/api/db schema+queries → Go)",
-          "  ✓ sqlc 완료",
-          "  ✓ generated outputs are fresh"
-        ],
-        "failedTests": [],
-        "cleanup": {
-          "scope": "process-group",
-          "signalled": false,
-          "escalated": false
-        }
-      }
-    ],
-    "agentChecks": [],
-    "rounds": [
-      {
-        "candidate": "a63bf5e10a69cc96b9c360916eb4117d14d6db34",
-        "checks": [
-          {
-            "command": "pnpm check",
-            "schemaVersion": 1,
-            "ok": false,
-            "exitCode": 1,
-            "cached": false,
-            "timedOut": false,
-            "cancelled": false,
-            "stale": false,
-            "ms": 218997,
-            "scope": {
-              "TIER": "batch",
-              "DIFF_BASE": "31d26afb2256efc42ca2cb2207dd86b77914e729",
-              "TASK": "",
-              "TASKS": ""
-            },
-            "stage": "beta",
-            "commit": "a63bf5e10a69cc96b9c360916eb4117d14d6db34",
-            "tree": "be6f283bd80f4707847a71787cd28fd54f74466d",
-            "log": "/Users/ihaelam/project/cosimosi/.git/gusta/v1/logs/check-f278b3f6-4a37-4788-ab5e-ef29e585ed3f.log",
-            "tail": [
-              "",
-              "✗ 'docker compose up -d --wait postgres' 가 코드 1 로 실패했어요.",
-              " ELIFECYCLE  Command failed with exit code 1.",
-              "",
-              "✗ 'pnpm db:migrate' 가 코드 1 로 실패했어요.",
-              " ELIFECYCLE  Command failed with exit code 1.",
-              " ELIFECYCLE  Test failed. See above for more details.",
-              " ELIFECYCLE  Command failed with exit code 1."
-            ],
-            "failedTests": [],
-            "failure": "unclassified",
-            "cleanup": {
-              "scope": "process-group",
-              "signalled": false,
-              "escalated": false
-            }
-          }
-        ],
-        "at": "2026-12-15T14:24:58.392Z"
-      },
-      {
-        "candidate": "a8bc5ea47df39cd6403bfa5c3519256f00cedde9",
-        "checks": [
-          {
-            "command": "pnpm check",
-            "schemaVersion": 1,
-            "ok": true,
-            "exitCode": 0,
-            "cached": false,
-            "timedOut": false,
-            "cancelled": false,
-            "stale": false,
-            "ms": 217763,
-            "scope": {
-              "TIER": "batch",
-              "DIFF_BASE": "31d26afb2256efc42ca2cb2207dd86b77914e729",
-              "TASK": "",
-              "TASKS": ""
-            },
-            "stage": "beta",
-            "commit": "a8bc5ea47df39cd6403bfa5c3519256f00cedde9",
-            "tree": "1ac17e511ffca4f5d365dc4b6e320746378d1ff7",
-            "log": "/Users/ihaelam/project/cosimosi/.git/gusta/v1/logs/check-1124adb7-5eef-4e36-90da-e340b5158b01.log",
-            "tail": [
-              "  ✓ wrote 47 token(s) + 1 theme block(s) to packages/ui/src/theme.gen.css",
-              "",
-              "▶ codegen",
-              "  · buf generate (proto → Go·TS)",
-              "  ✓ buf 완료",
-              "  · sqlc generate (apps/api/db schema+queries → Go)",
-              "  ✓ sqlc 완료",
-              "  ✓ generated outputs are fresh"
-            ],
-            "failedTests": [],
-            "cleanup": {
-              "scope": "process-group",
-              "signalled": false,
-              "escalated": false
-            }
-          }
-        ],
-        "at": "2026-12-15T15:51:45.329Z"
-      }
-    ],
-    "path": "/Users/ihaelam/project/.gusta-worktrees/cosimosi-8f1613ce/integration-d96099df-7c47-4600-ba51-ce31de2a4eb0",
-    "branch": "integration/d96099df-7c47-4600-ba51-ce31de2a4eb0",
-    "version": {
-      "skipped": "bookkeeping-only"
-    },
-    "ciCommands": []
-  },
+  "gate": null,
   "history": [
+    {
+      "token": "d96099df-7c47-4600-ba51-ce31de2a4eb0",
+      "owner": "dustall",
+      "ownerId": "a974d379ba25757ed78f5039",
+      "agentExpiry": "exclude",
+      "via": "merge",
+      "executor": {
+        "host": "ihaelam-ui-MacBookPro.local",
+        "pid": 72586
+      },
+      "phase": "landed",
+      "land": "main",
+      "base": "31d26afb2256efc42ca2cb2207dd86b77914e729",
+      "cohort": [
+        {
+          "id": "a974d379ba25757ed78f5039",
+          "tag": "dustall",
+          "host": "ihaelam-ui-MacBookPro",
+          "device": "ihaelam-ui-MacBookPro",
+          "branch": "gusta-session-start-dustall-d3df6e5d",
+          "head": "a63bf5e10a69cc96b9c360916eb4117d14d6db34",
+          "agentChecks": [],
+          "verificationCommands": [],
+          "publication": "merge"
+        }
+      ],
+      "deferred": [
+        {
+          "id": "dbab216760330a3efd05a6ad",
+          "tag": "gfxlib",
+          "host": "ihaelam-ui-MacBookPro",
+          "branch": "gusta-session-self-improve-gfxlib-624ec393",
+          "status": "paused",
+          "at": "2026-12-13T14:50:51.818Z",
+          "reason": "session-ended"
+        }
+      ],
+      "at": "2026-12-15T15:51:49.478Z",
+      "deadline": "2026-12-16T01:57:00+09:00",
+      "candidate": "a8bc5ea47df39cd6403bfa5c3519256f00cedde9",
+      "checks": [
+        {
+          "command": "pnpm check",
+          "schemaVersion": 1,
+          "ok": true,
+          "exitCode": 0,
+          "cached": false,
+          "timedOut": false,
+          "cancelled": false,
+          "stale": false,
+          "ms": 217763,
+          "scope": {
+            "TIER": "batch",
+            "DIFF_BASE": "31d26afb2256efc42ca2cb2207dd86b77914e729",
+            "TASK": "",
+            "TASKS": ""
+          },
+          "stage": "beta",
+          "commit": "a8bc5ea47df39cd6403bfa5c3519256f00cedde9",
+          "tree": "1ac17e511ffca4f5d365dc4b6e320746378d1ff7",
+          "log": "/Users/ihaelam/project/cosimosi/.git/gusta/v1/logs/check-1124adb7-5eef-4e36-90da-e340b5158b01.log",
+          "tail": [
+            "  ✓ wrote 47 token(s) + 1 theme block(s) to packages/ui/src/theme.gen.css",
+            "",
+            "▶ codegen",
+            "  · buf generate (proto → Go·TS)",
+            "  ✓ buf 완료",
+            "  · sqlc generate (apps/api/db schema+queries → Go)",
+            "  ✓ sqlc 완료",
+            "  ✓ generated outputs are fresh"
+          ],
+          "failedTests": [],
+          "cleanup": {
+            "scope": "process-group",
+            "signalled": false,
+            "escalated": false
+          }
+        }
+      ],
+      "agentChecks": [],
+      "rounds": [
+        {
+          "candidate": "a63bf5e10a69cc96b9c360916eb4117d14d6db34",
+          "checks": [
+            {
+              "command": "pnpm check",
+              "schemaVersion": 1,
+              "ok": false,
+              "exitCode": 1,
+              "cached": false,
+              "timedOut": false,
+              "cancelled": false,
+              "stale": false,
+              "ms": 218997,
+              "scope": {
+                "TIER": "batch",
+                "DIFF_BASE": "31d26afb2256efc42ca2cb2207dd86b77914e729",
+                "TASK": "",
+                "TASKS": ""
+              },
+              "stage": "beta",
+              "commit": "a63bf5e10a69cc96b9c360916eb4117d14d6db34",
+              "tree": "be6f283bd80f4707847a71787cd28fd54f74466d",
+              "log": "/Users/ihaelam/project/cosimosi/.git/gusta/v1/logs/check-f278b3f6-4a37-4788-ab5e-ef29e585ed3f.log",
+              "tail": [
+                "",
+                "✗ 'docker compose up -d --wait postgres' 가 코드 1 로 실패했어요.",
+                " ELIFECYCLE  Command failed with exit code 1.",
+                "",
+                "✗ 'pnpm db:migrate' 가 코드 1 로 실패했어요.",
+                " ELIFECYCLE  Command failed with exit code 1.",
+                " ELIFECYCLE  Test failed. See above for more details.",
+                " ELIFECYCLE  Command failed with exit code 1."
+              ],
+              "failedTests": [],
+              "failure": "unclassified",
+              "cleanup": {
+                "scope": "process-group",
+                "signalled": false,
+                "escalated": false
+              }
+            }
+          ],
+          "at": "2026-12-15T14:24:58.392Z"
+        },
+        {
+          "candidate": "a8bc5ea47df39cd6403bfa5c3519256f00cedde9",
+          "checks": [
+            {
+              "command": "pnpm check",
+              "schemaVersion": 1,
+              "ok": true,
+              "exitCode": 0,
+              "cached": false,
+              "timedOut": false,
+              "cancelled": false,
+              "stale": false,
+              "ms": 217763,
+              "scope": {
+                "TIER": "batch",
+                "DIFF_BASE": "31d26afb2256efc42ca2cb2207dd86b77914e729",
+                "TASK": "",
+                "TASKS": ""
+              },
+              "stage": "beta",
+              "commit": "a8bc5ea47df39cd6403bfa5c3519256f00cedde9",
+              "tree": "1ac17e511ffca4f5d365dc4b6e320746378d1ff7",
+              "log": "/Users/ihaelam/project/cosimosi/.git/gusta/v1/logs/check-1124adb7-5eef-4e36-90da-e340b5158b01.log",
+              "tail": [
+                "  ✓ wrote 47 token(s) + 1 theme block(s) to packages/ui/src/theme.gen.css",
+                "",
+                "▶ codegen",
+                "  · buf generate (proto → Go·TS)",
+                "  ✓ buf 완료",
+                "  · sqlc generate (apps/api/db schema+queries → Go)",
+                "  ✓ sqlc 완료",
+                "  ✓ generated outputs are fresh"
+              ],
+              "failedTests": [],
+              "cleanup": {
+                "scope": "process-group",
+                "signalled": false,
+                "escalated": false
+              }
+            }
+          ],
+          "at": "2026-12-15T15:51:45.329Z"
+        }
+      ],
+      "path": "/Users/ihaelam/project/.gusta-worktrees/cosimosi-8f1613ce/integration-d96099df-7c47-4600-ba51-ce31de2a4eb0",
+      "branch": "integration/d96099df-7c47-4600-ba51-ce31de2a4eb0",
+      "version": {
+        "skipped": "bookkeeping-only"
+      },
+      "ciCommands": []
+    },
     {
       "token": "a63bd5be-6a77-4e38-90fe-0570aeea4634",
       "owner": "update-0222",
