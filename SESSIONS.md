@@ -161,6 +161,7 @@
 - 261215 decided UI-67: how routes without a universe canvas get dust → one shared viewport-fixed transparent host above the content, points only, face stays CSS (alt: a canvas behind the page with a transparent ground | a canvas per page)
 - 261215 decided UI-66: which bordered UI stays out of the dust material → plain text, round icon controls and the way back, text buttons, the CSS focus ring, list-row hairlines, opaque content cards, and the CSS form where no host runs (alt: dust on icon controls too | dust on focus rings)
 - 261215 decided VIS-53: how artwork finishing is evidenced without a browser → pure sampling tests of recipes, ramps and fields with before and after values, plus an owner sign-off round on /design (alt: a headless render harness in CI | skip finishing until E2E exists)
+- 261215 decided VIS-53: which WebGL artworks the finish pass takes → the sky recipes, the star backdrop, the nebula, the latent field and the band fog; star bodies stay as they are while T346 is blocked (alt: include star cores | sky only)
 
 ## unlanded
 | id | tag | branch | commit | at |
