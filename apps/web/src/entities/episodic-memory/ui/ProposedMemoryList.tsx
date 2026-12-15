@@ -23,17 +23,14 @@ export interface ProposedMemoryListProps {
 // color / strength / time is shown — the editable surface is name / emotion / passage / membership
 // ([W4a][I3]).
 //
-// Visual language: rimmed, unfilled rows — the sheet they sit in is glass, and a second opaque
-// surface inside it would kill the material (§5). The name carries the hierarchy, the passage reads
+// Visual language: unfilled rows parted by hairlines — the sheet they sit in is dust, and a second
+// opaque surface inside it would kill the material (§5). The name carries the hierarchy, the passage reads
 // as secondary copy, and the emotion arrives as a chip from the entity layer (§2.3).
 export function ProposedMemoryList({ memories }: ProposedMemoryListProps) {
   return (
-    <ul className="flex flex-col gap-3">
+    <ul className="flex flex-col divide-y divide-border">
       {memories.map((memory) => (
-        <li
-          key={memory.id}
-          className="flex flex-col gap-2 rounded-xl border border-border px-4 py-3"
-        >
+        <li key={memory.id} className="flex flex-col gap-2 py-3 first:pt-0 last:pb-0">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="min-w-0 truncate text-base font-semibold text-text">{memory.name}</p>
             <MoodChip mood={memory.mood} />

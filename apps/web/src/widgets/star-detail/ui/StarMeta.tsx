@@ -7,6 +7,8 @@ import { StarPreview } from '@cosimosi/universe-render'
 import { EpisodicMemoryMeta } from '../../../entities/episodic-memory/index.ts'
 import { NeuronMeta } from '../../../entities/neuron/index.ts'
 
+const FRAME_RIM = 'border border-border' // UI-66 scope: a non-interactive specimen window; the rim keeps the sky's edge readable
+
 // The selected star's meta: an episodic (big) star shows its preview and its readings, a neuron
 // (small) star its facts only. The switch and the preview are the panel's; each noun's readings are
 // its entity's.
@@ -40,7 +42,7 @@ export function StarMeta({
           `aria-hidden` and clips, so the action rides a positioned wrapper OUTSIDE it: a focusable
           control inside a hidden subtree is unreachable, and one inside the clip is cut off. */}
       <div className="relative">
-        <div aria-hidden className="h-44 w-full overflow-hidden rounded-xl border border-border">
+        <div aria-hidden className={`h-44 w-full overflow-hidden rounded-xl ${FRAME_RIM}`}>
           <StarPreview
             memory={memory}
             universeTime={universeTime}

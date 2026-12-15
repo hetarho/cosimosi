@@ -2,6 +2,8 @@ import { LedgerEntryKind, LedgerEntryReason, type LedgerEntry } from '@cosimosi/
 
 import { m } from '../../../shared/i18n/index.ts'
 
+const ROW_RULE = 'border-b border-border last:border-b-0' // UI-66 exception: a hairline between list rows
+
 // The reason→copy map is a TOTAL Record over the generated enum, so a reason added to the contract
 // without copy fails typecheck rather than rendering blank. Two entries are load-bearing:
 //
@@ -50,7 +52,7 @@ export function LedgerEntryRow({ entry }: { entry: LedgerEntry }) {
   const label = REASON_LABEL[entry.reason] ?? m.me_stardust_reason_unknown
 
   return (
-    <li className="flex items-baseline justify-between gap-3 border-b border-border py-2 last:border-b-0">
+    <li className={`flex items-baseline justify-between gap-3 py-2 ${ROW_RULE}`}>
       <span className="text-sm text-text">{label()}</span>
       {/* One baseline, one reading: the amount, and the parenthetical breakdown of it a step smaller
           and a step quieter, so the eye takes the total first and the split only if it wants it. */}

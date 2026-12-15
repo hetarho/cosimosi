@@ -1,5 +1,7 @@
 import { todayRefillMarker } from '@cosimosi/twinkle'
 
+import { Card } from '@cosimosi/ui'
+
 import { m } from '../../../shared/i18n/index.ts'
 
 // The daily SMALL refill, stated once at the head of the history. Its own component, taking NO
@@ -14,12 +16,12 @@ export function TwinkleRefillMarker() {
   const marker = todayRefillMarker()
 
   return (
-    <div className="flex flex-col gap-0.5 rounded-md border border-dashed border-border bg-surface/60 px-3 py-2">
+    <Card variant="solid" className="flex flex-col gap-0.5 px-3 py-2">
       <div className="flex items-baseline justify-between gap-3">
         <span className="text-sm text-text">{m.me_stardust_refill_marker()}</span>
         <span className="text-sm text-text tabular-nums">{`+${String(marker.amount)}`}</span>
       </div>
       <span className="text-xs text-text-muted">{m.me_stardust_refill_note()}</span>
-    </div>
+    </Card>
   )
 }

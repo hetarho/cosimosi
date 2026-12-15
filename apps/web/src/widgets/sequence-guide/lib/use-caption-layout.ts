@@ -39,7 +39,7 @@ export function useCaptionLayout({
   readonly anchorRect: SequenceRect | null
   readonly onRemeasure: () => void
 }) {
-  const ref = useRef<HTMLParagraphElement>(null)
+  const ref = useRef<HTMLDivElement>(null)
   const key = JSON.stringify([text, preferred, viewport, right, anchorRect])
   const [layout, setLayout] = useState<{ key: string; position: CaptionPosition } | null>(null)
   // The surfaces the placed line was measured among. The line is visible only while `layout`

@@ -30,6 +30,8 @@ import { UniverseCanvasWidget } from '../../../widgets/universe-canvas/index.ts'
 import { UniverseTimeOverlay } from '../../../widgets/universe-time/index.ts'
 import { WritingFlowSheet } from '../../../widgets/writing-flow/index.ts'
 
+const HUD_HALO = 'drop-shadow-md' // UI-66 exception: round icon controls (UI-44) are lit by a halo hugging the strokes, not by a rim
+
 // Contains a renderer/read failure to the canvas area (mirror of the mobile screen's
 // boundary) — without it a throw here would unmount the whole app to the root fallback.
 function UniverseCanvasFallback({ resetErrorBoundary }: ObservedErrorBoundaryFallbackProps) {
@@ -118,7 +120,7 @@ export function UniversePage({ onOpenDiary, onOpenMe, onOpenAchievements }: Univ
                 pointer-events-auto so they stay tappable over the non-interactive HUD. */}
             {/* No rim and no plate: over a live sky a bordered circle reads as a hole punched in the
                 universe, and three of them read as a widget tray. What gives a fill-less glyph its
-                ground is `drop-shadow-md` — a dark halo hugging the strokes, the way the balance above
+                ground is the HUD halo — a dark halo hugging the strokes, the way the balance above
                 takes its legibility — so the controls are round, borderless, and lit only by that
                 shadow. Each still carries its name in `label` and a tooltip, which §8 makes mandatory
                 the moment an icon stands without one.
@@ -126,7 +128,7 @@ export function UniversePage({ onOpenDiary, onOpenMe, onOpenAchievements }: Univ
                 plate the drawing IS the whole control, and at body-text size it read as a mark
                 printed on the sky rather than as something to press. The box is the touch target and
                 is deliberately unchanged. */}
-            <div className="pointer-events-auto flex flex-col gap-2 drop-shadow-md">
+            <div className={`pointer-events-auto flex flex-col gap-2 ${HUD_HALO}`}>
               <Tooltip content={m.universe_home_settings()} side="left">
                 <IconButton
                   variant="text"

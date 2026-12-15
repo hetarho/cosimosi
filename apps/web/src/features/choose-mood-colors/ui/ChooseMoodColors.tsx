@@ -37,6 +37,8 @@ import { RANDOM_MOOD_COLOR_SWATCH } from '../../../entities/emotion/index.ts'
 
 const EMPTY_ROWS: readonly MoodColorRow[] = []
 
+const SWATCH_RIM = 'border border-border' // UI-66 scope: a colour specimen, not an interactive surface; its rim keeps a dark mood legible on a dark ground
+
 export function ChooseMoodColors({ onContinue }: { onContinue: () => void }) {
   const queryClient = useQueryClient()
   const editor = useMoodColorEditor(EMPTY_ROWS)
@@ -124,11 +126,11 @@ function MoodPresets({
   const presets = query.data ?? moodColorPresets(mood, [])
 
   return (
-    <Card className="flex flex-col gap-3 bg-surface/90 backdrop-blur">
+    <Card variant="glass" className="flex flex-col gap-3">
       <div className="flex items-center gap-3">
         <span
           aria-hidden="true"
-          className="size-5 rounded-full border border-border"
+          className={`size-5 rounded-full ${SWATCH_RIM}`}
           style={{ backgroundColor: current }}
         />
         <h2 className="font-medium">{moodLabel(mood)}</h2>
@@ -153,7 +155,7 @@ function MoodPresets({
             >
               <span
                 aria-hidden="true"
-                className="size-7 rounded-full border border-border"
+                className={`size-7 rounded-full ${SWATCH_RIM}`}
                 style={
                   preset.kind === 'RANDOM'
                     ? RANDOM_MOOD_COLOR_SWATCH

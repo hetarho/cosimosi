@@ -27,6 +27,8 @@ import {
 import { RANDOM_MOOD_COLOR_SWATCH } from '../../../entities/emotion/index.ts'
 import { MoodColorPicker } from './MoodColorPicker.tsx'
 
+const SWATCH_RIM = 'border border-border' // UI-66 scope: a colour specimen, not an interactive surface; its rim keeps a dark mood legible on a dark ground
+
 export interface MoodColorDialogProps {
   mood: Mood
   /** The colour this feeling wears now — what the dialog opens on and what Cancel returns to. */
@@ -223,7 +225,7 @@ function PresetButton({
     >
       <span
         aria-hidden="true"
-        className="size-8 rounded-full border border-border"
+        className={`size-8 rounded-full ${SWATCH_RIM}`}
         style={
           preset.kind === 'RANDOM' ? RANDOM_MOOD_COLOR_SWATCH : { backgroundColor: preset.color }
         }

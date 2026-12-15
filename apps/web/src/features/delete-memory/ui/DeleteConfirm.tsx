@@ -1,4 +1,4 @@
-import { Button } from '@cosimosi/ui'
+import { Badge, Button, Card } from '@cosimosi/ui'
 
 import { m } from '../../../shared/i18n/index.ts'
 
@@ -33,11 +33,8 @@ export function DeleteConfirm({
         {affectedNames.length > 0 ? (
           <ul className="flex flex-wrap gap-2">
             {affectedNames.map((name, index) => (
-              <li
-                key={`${name}-${index}`}
-                className="inline-flex rounded-full border border-border px-2.5 py-1 text-xs text-text"
-              >
-                {name}
+              <li key={`${name}-${index}`}>
+                <Badge>{name}</Badge>
               </li>
             ))}
           </ul>
@@ -48,13 +45,13 @@ export function DeleteConfirm({
 
       <p className="text-sm text-text-muted">{m.deletion_delete_kept_shared()}</p>
 
-      <div className="flex flex-col gap-1 rounded-md border border-border bg-surface/60 p-3">
+      <Card variant="solid" className="flex flex-col gap-1 px-3 py-3">
         <p className="text-sm text-text">
           {m.deletion_delete_restore_reassurance({ days: retentionDays })}
         </p>
         <p className="text-sm text-text-muted">{m.deletion_delete_export_reassurance()}</p>
         <p className="text-sm text-text-muted">{m.deletion_delete_permanent_after_window()}</p>
-      </div>
+      </Card>
 
       {error && <p className="text-sm text-danger">{m.deletion_delete_error()}</p>}
 

@@ -1,6 +1,6 @@
 import { spendCostLabel, type PendingSpend } from '@cosimosi/twinkle'
 import { useSpendQuote } from '@cosimosi/twinkle/react'
-import { Button } from '@cosimosi/ui'
+import { Button, Card } from '@cosimosi/ui'
 
 import { m } from '../../../shared/i18n/index.ts'
 
@@ -26,27 +26,27 @@ export function SpendCostDisplay({
 
   if (query.isError) {
     return (
-      <div className="flex flex-col gap-3 rounded-md border border-border bg-surface p-3">
+      <Card variant="solid" className="flex flex-col gap-3 px-3 py-3">
         <p className="text-sm text-text-muted">{m.twinkle_cost_error()}</p>
         <div className="flex justify-end">
           <Button color="neutral" size="sm" onClick={onCancel}>
             {m.twinkle_cost_cancel()}
           </Button>
         </div>
-      </div>
+      </Card>
     )
   }
 
   if (!quote) {
     return (
-      <p className="rounded-md border border-border bg-surface p-3 text-sm text-text-muted">
-        {m.twinkle_cost_loading()}
-      </p>
+      <Card variant="solid" className="px-3 py-3">
+        <p className="text-sm text-text-muted">{m.twinkle_cost_loading()}</p>
+      </Card>
     )
   }
 
   return (
-    <div className="flex flex-col gap-3 rounded-md border border-border bg-surface p-3">
+    <Card variant="solid" className="flex flex-col gap-3 px-3 py-3">
       <div className="flex items-baseline justify-between gap-3">
         <span className="text-sm text-text-muted">{spendCostLabel(pending.kind, m)}</span>
         <span className="text-base font-medium text-text tabular-nums">{String(quote.cost)}</span>
@@ -78,6 +78,6 @@ export function SpendCostDisplay({
           </div>
         </>
       )}
-    </div>
+    </Card>
   )
 }

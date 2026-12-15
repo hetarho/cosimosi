@@ -15,6 +15,8 @@ import { Alert, Button, Card } from '@cosimosi/ui'
 import { m, moodLabel } from '../../../shared/i18n/index.ts'
 import { MoodColorDialog } from './MoodColorDialog.tsx'
 
+const SWATCH_RIM = 'border border-border' // UI-66 scope: a colour specimen, not an interactive surface; its rim keeps a dark mood legible on a dark ground
+
 /** The thirteen colours as they stand. Choosing happens in the dialog, one feeling at a time. */
 export function MoodColorsTab() {
   const transport = useTransport()
@@ -60,7 +62,7 @@ export function MoodColorsTab() {
             >
               <span
                 aria-hidden="true"
-                className="size-5 shrink-0 rounded-full border border-border"
+                className={`size-5 shrink-0 rounded-full ${SWATCH_RIM}`}
                 style={{ backgroundColor: editor.colorFor(mood) }}
               />
               <span className="truncate">{moodLabel(mood)}</span>

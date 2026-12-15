@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react'
 
 import { VALUES } from '@cosimosi/config'
-import { Button, Dialog } from '@cosimosi/ui'
+import { Button, Card, Dialog } from '@cosimosi/ui'
 import { remainingRestoreDays, useReleasedGroupsStore } from '@cosimosi/universe'
 
 import { m } from '../../../shared/i18n/index.ts'
@@ -70,31 +70,30 @@ export function RestoreSection() {
             const remaining = remainingRestoreDays(group.deletedAt, retentionDays)
             const busy = pendingId === group.diaryId
             return (
-              <li
-                key={group.diaryId}
-                className="flex items-center justify-between gap-3 rounded-md border border-border px-3 py-2"
-              >
-                <div className="flex flex-col gap-0.5">
-                  <span className="text-sm text-text">
-                    {m.deletion_restore_group_summary({ count: group.episodicMemoryIds.length })}
-                  </span>
-                  <span className="text-xs text-text-muted">
-                    {remaining <= 0
-                      ? m.deletion_restore_window_today()
-                      : m.deletion_restore_window_remaining({ days: remaining })}
-                  </span>
-                  {errorId === group.diaryId && (
-                    <span className="text-xs text-danger">{m.deletion_restore_error()}</span>
-                  )}
-                </div>
-                <Button
-                  color="neutral"
-                  size="sm"
-                  onClick={() => onRestore(group.diaryId)}
-                  disabled={busy}
-                >
-                  {busy ? m.deletion_restoring() : m.deletion_restore_action()}
-                </Button>
+              <li key={group.diaryId}>
+                <Card variant="solid" className="flex items-center justify-between gap-3 px-3 py-2">
+                  <div className="flex flex-col gap-0.5">
+                    <span className="text-sm text-text">
+                      {m.deletion_restore_group_summary({ count: group.episodicMemoryIds.length })}
+                    </span>
+                    <span className="text-xs text-text-muted">
+                      {remaining <= 0
+                        ? m.deletion_restore_window_today()
+                        : m.deletion_restore_window_remaining({ days: remaining })}
+                    </span>
+                    {errorId === group.diaryId && (
+                      <span className="text-xs text-danger">{m.deletion_restore_error()}</span>
+                    )}
+                  </div>
+                  <Button
+                    color="neutral"
+                    size="sm"
+                    onClick={() => onRestore(group.diaryId)}
+                    disabled={busy}
+                  >
+                    {busy ? m.deletion_restoring() : m.deletion_restore_action()}
+                  </Button>
+                </Card>
               </li>
             )
           })}

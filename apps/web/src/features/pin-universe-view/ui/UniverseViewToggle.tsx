@@ -10,6 +10,8 @@ import { useUniverseViewStore } from '@cosimosi/universe'
 
 import { m } from '../../../shared/i18n/index.ts'
 
+const HUD_HALO = 'drop-shadow-md' // UI-66 exception: bare text and round icon controls (UI-44) are lit by a halo hugging the glyphs, not by a surface edge
+
 export interface UniverseViewToggleProps {
   /** Web-only affordance sizing; a labelled chip on the sky wants the small cut by default. */
   size?: ButtonProps['size']
@@ -37,7 +39,7 @@ export interface UniverseViewToggleProps {
 // tip repeating what is printed on the control is a tip that teaches nothing. What a viewer cannot
 // see is what the other way of holding the universe would let them do.
 //
-// Borderless and pill-shaped like the rest of the HUD's controls: its ground is the `drop-shadow-md`
+// Borderless and pill-shaped like the rest of the HUD's controls: its ground is the halo
 // hugging the glyph and the word, not a rim — over a live sky a bordered chip reads as a hole cut in
 // the universe.
 export function UniverseViewToggle({ size = 'sm' }: UniverseViewToggleProps) {
@@ -48,7 +50,7 @@ export function UniverseViewToggle({ size = 'sm' }: UniverseViewToggleProps) {
   const consequence = pinned ? m.universe_view_free_hint() : m.universe_view_pin_hint()
 
   return (
-    <div className="pointer-events-auto drop-shadow-md">
+    <div className={`pointer-events-auto ${HUD_HALO}`}>
       <Tooltip content={consequence} side="bottom" align="start" wrap>
         <Button
           variant="text"

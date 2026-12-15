@@ -106,14 +106,15 @@ export function MoodColorPicker({ value, onChange, disabled }: MoodColorPickerPr
 
 // The track is the preview: every position is painted the colour it selects.
 const SLIDER =
-  'h-4 w-full cursor-pointer appearance-none rounded-full border border-border bg-transparent ' +
+  'h-4 w-full cursor-pointer appearance-none rounded-full bg-transparent ' +
   'disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-none ' +
-  'focus-visible:ring-2 focus-visible:ring-focus-ring ' +
+  'border border-border ' + // UI-66 exception: a native range input, no primitive owns its track
+  'focus-visible:ring-2 focus-visible:ring-focus-ring ' + // UI-9 exception: the keyboard focus ring
   '[&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:size-5 ' +
-  '[&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-2 ' +
-  '[&::-webkit-slider-thumb]:border-text [&::-webkit-slider-thumb]:bg-surface ' +
-  '[&::-moz-range-thumb]:size-5 [&::-moz-range-thumb]:rounded-full ' +
-  '[&::-moz-range-thumb]:border-2 [&::-moz-range-thumb]:border-text [&::-moz-range-thumb]:bg-surface'
+  '[&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-surface ' +
+  '[&::-moz-range-thumb]:size-5 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:bg-surface ' +
+  '[&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-text ' + // UI-66 exception: the native thumb
+  '[&::-moz-range-thumb]:border-2 [&::-moz-range-thumb]:border-text' // UI-66 exception: the native thumb
 
 function trackGradient(stops: number, at: (fraction: number) => OkLch): CSSProperties {
   const colors = Array.from({ length: stops + 1 }, (_, index) =>

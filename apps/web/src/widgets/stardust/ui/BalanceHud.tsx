@@ -3,6 +3,9 @@ import type { ReactNode } from 'react'
 import { TwinkleBalance } from '../../../entities/twinkle/index.ts'
 import { m } from '../../../shared/i18n/index.ts'
 
+const HUD_HALO = 'drop-shadow-md' // UI-66 exception: bare figures are lit by a halo hugging the glyphs, not by a surface edge
+const HUD_FOCUS = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring' // UI-9 exception: the keyboard focus ring
+
 function BalanceHudFrame({
   className,
   onOpenDetail,
@@ -48,7 +51,7 @@ export function BalanceHud({ onOpenDetail }: { readonly onOpenDetail?: () => voi
     <>
       <BalanceHudFrame
         onOpenDetail={onOpenDetail}
-        className="pointer-events-auto hidden items-center gap-4 rounded-md py-1.5 pl-1 pr-1 drop-shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring sm:flex"
+        className={`pointer-events-auto hidden items-center gap-4 rounded-md py-1.5 pl-1 pr-1 ${HUD_HALO} ${HUD_FOCUS} sm:flex`}
       >
         <TwinkleBalance form="inline" />
       </BalanceHudFrame>
@@ -57,7 +60,7 @@ export function BalanceHud({ onOpenDetail }: { readonly onOpenDetail?: () => voi
           line: a labelled row is wider than the corner it would have to fit in and would run into it. */}
       <BalanceHudFrame
         onOpenDetail={onOpenDetail}
-        className="pointer-events-auto flex flex-col items-end gap-0.5 rounded-md px-1 py-1.5 drop-shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring sm:hidden"
+        className={`pointer-events-auto flex flex-col items-end gap-0.5 rounded-md px-1 py-1.5 ${HUD_HALO} ${HUD_FOCUS} sm:hidden`}
       >
         <TwinkleBalance form="stacked" />
       </BalanceHudFrame>

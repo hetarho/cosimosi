@@ -5,6 +5,8 @@ import { EarnGuideSections } from '../../../features/earn-twinkle/index.ts'
 import { TwinkleBalance } from '../../../entities/twinkle/index.ts'
 import { m } from '../../../shared/i18n/index.ts'
 
+const SECTION_RULE = 'border-t border-border pt-6' // UI-66 exception: a hairline separator, not a surface edge
+
 // widgets/stardust ui ([G2][G3]): everything 별가루 is, on one surface — what is held, how to come by
 // more of it, and how it gathers on its own. It is what the balance reading in the corner opens.
 //
@@ -39,11 +41,11 @@ export function TwinkleDetailSheet({
           <TwinkleBalance form="list" />
         </section>
 
-        <div className="border-t border-border pt-6">
+        <div className={SECTION_RULE}>
           <ChargeTwinkleAction />
         </div>
 
-        <section className="flex flex-col gap-3 border-t border-border pt-6">
+        <section className={`flex flex-col gap-3 ${SECTION_RULE}`}>
           <h3 className="text-base font-medium text-text">{m.twinkle_earn_title()}</h3>
           <EarnGuideSections onOpenAchievements={onOpenAchievements} />
         </section>

@@ -1,6 +1,8 @@
 import { useUniverseClockStore } from '@cosimosi/universe'
 import { m } from '../../../shared/i18n/index.ts'
 
+const HUD_HALO = 'drop-shadow-md' // UI-66 exception: bare text and round icon controls (UI-44) are lit by a halo hugging the glyphs, not by a surface edge
+
 export interface UniverseTimeHudProps {
   /** While the acceleration plays, the widget hands in the sweeping date; the store value resumes after. */
   overrideTime?: string | null
@@ -17,7 +19,7 @@ export function UniverseTimeHud({ overrideTime = null }: UniverseTimeHudProps) {
   const currentUniverseTime = useUniverseClockStore((state) => state.currentUniverseTime)
   const shown = overrideTime ?? currentUniverseTime
   return (
-    <div className="pointer-events-none flex items-baseline gap-2 drop-shadow-md">
+    <div className={`pointer-events-none flex items-baseline gap-2 ${HUD_HALO}`}>
       <span className="text-xs text-text-muted">{m.universe_time_hud_label()}</span>
       {shown ? (
         <span className="text-sm tabular-nums text-text">{shown}</span>

@@ -1,5 +1,7 @@
 import { ornamentCost, type Ornament } from '@cosimosi/store'
 import { ornamentName } from '@cosimosi/store/i18n'
+import { Button } from '@cosimosi/ui'
+
 import { m } from '../../../shared/i18n/index.ts'
 
 // features/preview-ornament ui: one catalog row. What it shows about ownership is a price or its
@@ -27,13 +29,14 @@ export function OrnamentRow({
       {/* The live choice takes the design system's selected treatment (`.item-selected`, the held
           form of the text button's highlight) rather than a one-step background change, which was not
           findable at a glance over a moving universe. */}
-      <button
-        type="button"
+      <Button
+        variant="text"
+        color="neutral"
         aria-current={applied ? 'true' : undefined}
         disabled={disabled}
         onClick={() => onPreview(ornament)}
-        className={`flex w-full items-baseline justify-between gap-3 rounded-md px-3 py-2 text-left text-sm transition hover:bg-surface-hover disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${
-          applied ? 'item-selected font-medium' : 'text-text-muted'
+        className={`h-auto! w-full justify-between! gap-3 px-3 py-2 text-left text-sm ${
+          applied ? 'item-selected font-medium' : 'font-normal text-text-muted'
         }`}
       >
         <span className="truncate">{ornamentName(ornament.id)}</span>
@@ -45,7 +48,7 @@ export function OrnamentRow({
           {cost.kind === 'price' ? m.store_price_amount({ amount: cost.amount }) : null}
           {cost.kind === 'condition' ? m.store_condition_locked() : null}
         </span>
-      </button>
+      </Button>
     </li>
   )
 }

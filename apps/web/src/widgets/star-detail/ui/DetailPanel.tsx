@@ -25,6 +25,8 @@ import { useProvenanceQuery } from '@cosimosi/memory/react'
 import { m } from '../../../shared/i18n/index.ts'
 import { GistViewSheet } from './GistViewSheet.tsx'
 
+const FOOT_RULE = 'border-t border-border pt-5' // UI-66 exception: a hairline separator, not a surface edge
+
 type NavigationActorRef = ActorRefFrom<typeof universeNavigationMachine>
 
 /** What the panel shows for one selection: its own accessible name and its body. */
@@ -224,7 +226,7 @@ export function DetailPanel({
               {selection.kind === 'episodic' && (
                 <>
                   <CurrentMemoryText spans={currentDecaySpans(selection.memory, universeTime)} />
-                  <div className="flex justify-end border-t border-border pt-5">
+                  <div className={`flex justify-end ${FOOT_RULE}`}>
                     <Button
                       color="primary"
                       size="md"

@@ -2,7 +2,7 @@ import type { CSSProperties, Ref } from 'react'
 import { motion } from 'motion/react'
 
 import type { CaptionPosition, SequenceCaption as CaptionAccessor } from '@cosimosi/sequence'
-import { cx, useReducedMotion } from '@cosimosi/ui'
+import { Card, cx, useReducedMotion } from '@cosimosi/ui'
 
 /** The reading height the placement resolver budgets for this line — what it reserves when it works
  *  out whether the band fits above a sheet or clear of a control. The band itself hugs its content. */
@@ -29,7 +29,7 @@ export function SequenceCaption({
   caption: CaptionAccessor
   position: CaptionPosition
   rightInset?: number
-  measureRef?: Ref<HTMLParagraphElement>
+  measureRef?: Ref<HTMLDivElement>
   ready?: boolean
 }) {
   const reducedMotion = useReducedMotion()
@@ -57,19 +57,26 @@ export function SequenceCaption({
           visibility: ready ? 'visible' : 'hidden',
         }}
       >
-        {/* `text-base` rather than `sm`: this line is the run's one guaranteed channel, and it has
-            to carry from the middle of a page whose everything-else is deliberately dimmed. Short
-            display copy, so Korean breaks between words and the lines balance (UI-6). */}
-        <motion.p
-          ref={measureRef}
-          key={text}
-          initial={reducedMotion ? false : { opacity: 0, y: 6 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.2, ease: 'easeOut' }}
-          className="max-w-lg rounded-lg border border-primary/20 bg-surface-raised/90 px-5 py-3.5 text-center text-base leading-relaxed break-keep wrap-break-word text-balance text-text shadow-lg"
-        >
-          {text}
-        </motion.p>
+        {/* The measured box is the dust card, so the placement resolver budgets for exactly what is
+            drawn. The card wears the material above the modal layer (`aboveScrim`, like the skip), so
+            the line stays whole over the dialog it points at; only the text fades between steps, and
+            the surface keeps its seat. `text-base` rather than `sm`: this line is the run's one
+            guaranteed channel, and it has to carry from the middle of a page whose everything-else is
+            deliberately dimmed. Short display copy, so Korean breaks between words and the lines
+            balance (UI-6). */}
+        <div ref={measureRef} className="max-w-lg">
+          <Card variant="glass" aboveScrim className="px-5 py-3.5 text-center">
+            <motion.p
+              key={text}
+              className="text-base leading-relaxed break-keep wrap-break-word text-balance"
+              initial={reducedMotion ? false : { opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.2, ease: 'easeOut' }}
+            >
+              {text}
+            </motion.p>
+          </Card>
+        </div>
       </div>
     </div>
   )
