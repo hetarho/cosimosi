@@ -192,6 +192,7 @@
 | T369 | dustall | gusta-session-start-dustall-d3df6e5d | a5d1f810988b | 2026-12-15T15:12Z |
 
 ## log
+- 261215 sketch space-brain stage 3: variants a (nebula) and b (web) served side by side, awaiting the owner pick; plan-push pending (integration-frozen)
 - 261215 T369 done
 - 261215 T361 done
 - 261215 T360 done
@@ -211,4 +212,3 @@
 - 261214 sketch cosmic-chrome start
 - 261213 T351 integrated
 - 261213 T352 integrated
-- 261213 T350 integrated
