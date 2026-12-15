@@ -24,6 +24,8 @@
 - [o] dust at stage 3, second look: fields and the controls like them must read as fields in a still frame; drawn by sparse points alone they are hard to see ← the owner (261215): "인풋이나 이런게 잘 안보이네"
 - [o] dust at stage 3, second look: the tour's control highlight (`SequenceSpotlight`, ONB-2) is drawn with dust instead of a border ← the owner (261215): "tutorial에서 border로 강조표시하는것도 입자로 하이라이팅 해줘"
 - [o] dust at stage 3, third look: a `contained` control has no filled face; inside its ring of dust a solid slab reads as a plate set into the material ← the owner on the round-3 prototype (261215), over a capture of the dialog's `contained` button: "bg를 없애줘"
+- [o] dust at stage 3, third look: every ordinary button is of the same material as the surfaces and fields, or takes another treatment that is beautiful beside them; the tour highlight stays as it is ← the owner (261215): "강조표시는 강조대로 하고 일반 버튼들도 파티클 ui랑 잘 맞춰줘 아니면 다른 방식으로 아름답게 하던가"
+- [o] nebula at stage 3, third look: the waver is far too slight to see; it should shimmer the way heat haze does ← the owner on the round-3 prototype (261215): "더 일렁이게해줘 아지랑이처럼 지금은 너무 적어"
 - [?] what a renderer-drawn material becomes on mobile (RN): the same pass, or a static stand-in
 
 ## shape
