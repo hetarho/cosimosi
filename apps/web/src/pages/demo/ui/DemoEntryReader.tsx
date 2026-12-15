@@ -1,6 +1,6 @@
 import { moodColor, type Mood } from '@cosimosi/emotion'
 import type { Diary } from '@cosimosi/memory'
-import { Dialog } from '@cosimosi/ui'
+import { Badge, Dialog } from '@cosimosi/ui'
 
 import { m, moodLabel } from '../../../shared/i18n/index.ts'
 
@@ -26,18 +26,15 @@ export function DemoEntryReader({ diary, onClose }: DemoEntryReaderProps) {
         <p className="text-sm leading-relaxed whitespace-pre-wrap text-text">{diary.body}</p>
         <ul className="flex flex-wrap gap-2">
           {diary.memories.map((member) => (
-            <li
-              key={member.episodicMemoryId}
-              className="inline-flex items-center gap-1.5 rounded-full border border-border px-2.5 py-1"
-            >
-              <span
-                aria-hidden
-                className="h-2 w-2 rounded-full"
-                style={{ backgroundColor: moodColor(member.mood as Mood) }}
-              />
-              <span className="text-xs text-text" title={moodLabel(member.mood)}>
+            <li key={member.episodicMemoryId} title={moodLabel(member.mood)}>
+              <Badge variant="neutral">
+                <span
+                  aria-hidden
+                  className="badge-dot"
+                  style={{ backgroundColor: moodColor(member.mood as Mood) }}
+                />
                 {member.name}
-              </span>
+              </Badge>
             </li>
           ))}
         </ul>

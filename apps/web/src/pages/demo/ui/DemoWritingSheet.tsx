@@ -127,12 +127,9 @@ export function DemoWritingSheet({
           </>
         ) : (
           <>
-            <ul className="flex flex-col gap-3">
+            <ul className="flex flex-col divide-y divide-border">
               {memories.map((memory) => (
-                <li
-                  key={memory.id}
-                  className="flex flex-col gap-2 rounded-xl border border-border px-4 py-3"
-                >
+                <li key={memory.id} className="flex flex-col gap-2 py-3 first:pt-0 last:pb-0">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <p className="min-w-0 truncate text-base font-semibold text-text">
                       {memory.name}

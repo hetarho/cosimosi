@@ -10,6 +10,7 @@ import {
 } from '@cosimosi/universe'
 
 import { m } from '../../../shared/i18n/index.ts'
+import { HUD_HALO } from '../config/surface-classes.ts'
 
 // pages/demo ui: the demo-local presentation of universe time passing — the product's
 // `UniverseTimeOverlay` stays on the never-mount list (it is wired to the advance-announcement and
@@ -79,7 +80,7 @@ export function DemoTimeAdvance({ interval, onTick, onDone }: DemoTimeAdvancePro
 // on the glyphs instead of a panel under them.
 export function DemoTimeHud({ date }: { readonly date: string }) {
   return (
-    <div className="pointer-events-none flex items-baseline gap-2 drop-shadow-md">
+    <div className={`pointer-events-none flex items-baseline gap-2 ${HUD_HALO}`}>
       <span className="text-xs text-text-muted">{m.demo_time_hud_label()}</span>
       <span className="text-sm tabular-nums text-text">{date}</span>
     </div>

@@ -4,6 +4,9 @@ import { Card } from '@cosimosi/ui'
 
 import { m } from '../../../../shared/i18n/index.ts'
 import { LANDING_THEORY_CARDS } from '../../config/theory-cards.ts'
+import { LandingTextLink } from '../LandingTextLink.tsx'
+
+const SPECIMEN_RIM = 'h-auto w-full max-w-md rounded-xl border border-border' // UI-66 scope: a decorative picture, not an interactive surface
 
 // Where the ideas come from, in the register a non-specialist reads. Five strands, one paragraph each.
 //
@@ -35,7 +38,7 @@ export function LandingTheory() {
           height={800}
           loading="lazy"
           decoding="async"
-          className="h-auto w-full max-w-md rounded-xl border border-border"
+          className={SPECIMEN_RIM}
         />
       </div>
       <ul className="flex flex-col gap-6">
@@ -50,13 +53,12 @@ export function LandingTheory() {
                 </h3>
                 <p className="max-w-measure text-sm leading-6 text-text-muted">{card.body()}</p>
                 {/* The Worker serves the blog as static HTML, so this link uses native navigation. */}
-                <a
+                <LandingTextLink
                   href={card.blogAnchor}
                   aria-labelledby={`${linkLabelId} ${titleId}`}
-                  className="self-start rounded-sm py-1.5 text-xs text-primary underline underline-offset-4 hover:text-text focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
                 >
                   <span id={linkLabelId}>{m.landing_theory_card_link()}</span>
-                </a>
+                </LandingTextLink>
               </Card>
             </li>
           )

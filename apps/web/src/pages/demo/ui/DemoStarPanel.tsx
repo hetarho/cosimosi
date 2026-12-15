@@ -10,6 +10,7 @@ import { StarPreview } from '@cosimosi/universe-render'
 
 import { SequenceAnchor } from '../../../features/highlight-next-control/index.ts'
 import { m, moodLabel } from '../../../shared/i18n/index.ts'
+import { FRAME_RIM } from '../config/surface-classes.ts'
 import type { DemoAnchor } from '../model/anchors.ts'
 import { isDemoAnchorInteractive, type DemoRunPhase } from '../model/run-machine.ts'
 
@@ -118,7 +119,7 @@ export function DemoStarPanel({
           ) : null}
         </section>
         {/* Rounded and clipped so the sky the star sits in reads as a window, not a hole. */}
-        <div aria-hidden className="h-32 w-full overflow-hidden rounded-xl border border-border">
+        <div aria-hidden className={`h-32 w-full overflow-hidden rounded-xl ${FRAME_RIM}`}>
           <StarPreview
             memory={memory}
             universeTime={universeTime}

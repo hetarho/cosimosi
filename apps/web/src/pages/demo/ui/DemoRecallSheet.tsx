@@ -6,6 +6,7 @@ import { StarPreview } from '@cosimosi/universe-render'
 
 import { SequenceAnchor } from '../../../features/highlight-next-control/index.ts'
 import { m } from '../../../shared/i18n/index.ts'
+import { FRAME_RIM } from '../config/surface-classes.ts'
 import type { DemoAnchor } from '../model/anchors.ts'
 
 export interface DemoRecallSheetProps {
@@ -92,10 +93,7 @@ export function DemoRecallSheet({
                   return (
                     <section key={item.label} className="flex flex-col gap-2">
                       <h3 className="text-sm font-semibold text-text">{item.label}</h3>
-                      <div
-                        className="h-28 overflow-hidden rounded-xl border border-border"
-                        aria-hidden
-                      >
+                      <div className={`h-28 overflow-hidden rounded-xl ${FRAME_RIM}`} aria-hidden>
                         <StarPreview
                           memory={item.memory}
                           universeTime={universeTime}

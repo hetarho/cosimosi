@@ -2,6 +2,7 @@ import { Button, DecorateIcon, ICON_SIZE_LG, IconButton, Tooltip, cx } from '@co
 
 import { SequenceAnchor } from '../../../features/highlight-next-control/index.ts'
 import { m } from '../../../shared/i18n/index.ts'
+import { HUD_HALO } from '../config/surface-classes.ts'
 import type { DemoAnchor } from '../model/anchors.ts'
 import { isDemoAnchorInteractive, type DemoRunPhase } from '../model/run-machine.ts'
 import { DemoTimeHud } from './DemoTimePassing.tsx'
@@ -102,7 +103,7 @@ export function DemoHud({
               still carries its name in `label` and a tooltip. */}
           <div
             className={cx(
-              'pointer-events-auto drop-shadow-md transition-opacity motion-reduce:transition-none',
+              `pointer-events-auto ${HUD_HALO} transition-opacity motion-reduce:transition-none`,
               behindModal,
             )}
           >

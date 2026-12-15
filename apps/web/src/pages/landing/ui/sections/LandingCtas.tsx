@@ -41,9 +41,11 @@ function DemoCta({ onTryDemo }: Pick<LandingSectionProps, 'onTryDemo'>) {
   return <DemoButton label={m.landing_cta_demo()} onTryDemo={onTryDemo} />
 }
 
+// The page's one committing action, so the one `accent` dust band (UI-44): every other control on the
+// page, the demo asks included, stays `normal`.
 function SignUpCta({ onSignUp }: Pick<LandingSectionProps, 'onSignUp'>) {
   return (
-    <Button color="primary" size="lg" onClick={onSignUp}>
+    <Button color="primary" size="lg" dust={{ emphasis: 'accent' }} onClick={onSignUp}>
       {m.landing_cta_signup()}
     </Button>
   )

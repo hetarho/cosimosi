@@ -1,6 +1,6 @@
-import { useRef } from 'react'
+import type { MouseEvent } from 'react'
 
-import { useReducedMotion } from '@cosimosi/ui'
+import { DropdownIcon, IconButton, cx, useReducedMotion } from '@cosimosi/ui'
 
 import { m } from '../../../shared/i18n/index.ts'
 
@@ -11,15 +11,15 @@ import { m } from '../../../shared/i18n/index.ts'
  * that section is the top of the next one, and the cue needs no target handed to it. That keeps it
  * droppable into any screen-sized section without the page threading a ref to each place it appears.
  *
- * A real button, not a decorated div: it moves the viewport, so it has to be reachable by keyboard and
- * has to say what it does. Under reduced motion, the jump scrolls instantly.
+ * A round, borderless icon control (UI-44): it sits over the live sky, where a rimmed circle would read
+ * as a hole punched in it. A real button, not a decorated div: it moves the viewport, so it has to be
+ * reachable by keyboard and has to say what it does. Under reduced motion, the jump scrolls instantly.
  */
 export function LandingScrollCue({ className }: { readonly className?: string }) {
-  const ref = useRef<HTMLButtonElement>(null)
   const reducedMotion = useReducedMotion()
 
-  const goDown = () => {
-    const screen = ref.current?.closest('section')
+  const goDown = (event: MouseEvent<HTMLButtonElement>) => {
+    const screen = event.currentTarget.closest('section')
     if (!screen) return
     window.scrollTo({
       top: screen.getBoundingClientRect().bottom + window.scrollY,
@@ -28,25 +28,13 @@ export function LandingScrollCue({ className }: { readonly className?: string })
   }
 
   return (
-    <button
-      ref={ref}
-      type="button"
+    <IconButton
+      variant="text"
+      color="neutral"
+      className={cx('absolute bottom-8 left-1/2 -translate-x-1/2 rounded-full', className)}
+      label={m.landing_scroll_cue()}
+      icon={<DropdownIcon />}
       onClick={goDown}
-      aria-label={m.landing_scroll_cue()}
-      className={
-        'absolute bottom-8 left-1/2 -translate-x-1/2 rounded-full p-2 text-text-subtle transition-colors hover:text-text focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg' +
-        (className === undefined ? '' : ` ${className}`)
-      }
-    >
-      <svg aria-hidden width="16" height="16" viewBox="0 0 16 16" fill="none">
-        <path
-          d="M3 6l5 5 5-5"
-          stroke="currentColor"
-          strokeWidth="1.5"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </svg>
-    </button>
+    />
   )
 }

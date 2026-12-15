@@ -9,6 +9,7 @@ import {
   differentDecorationExample,
   type DecorationTourStage,
 } from '../model/decoration-tour.ts'
+import { ROW_BUTTON } from '../config/surface-classes.ts'
 import type { DemoAnchor } from '../model/anchors.ts'
 import { isDemoAnchorInteractive, type DemoRunPhase } from '../model/run-machine.ts'
 import {
@@ -281,10 +282,7 @@ function DemoOrnamentRow({
         aria-current={applied ? 'true' : undefined}
         disabled={disabled}
         onClick={onApply}
-        className={cx(
-          'flex w-full items-baseline justify-between gap-3 rounded-md px-3 py-2 text-left text-sm hover:bg-surface-hover disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring',
-          applied ? 'bg-surface-hover text-text' : 'text-text-muted',
-        )}
+        className={cx(ROW_BUTTON, applied ? 'bg-surface-hover text-text' : 'text-text-muted')}
       >
         <span className="truncate">{label}</span>
         <span className="shrink-0 text-xs tabular-nums text-text-muted">

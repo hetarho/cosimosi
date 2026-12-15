@@ -2,7 +2,7 @@ import { useMemo, useState, type ReactNode } from 'react'
 import { AnimatePresence, MotionConfig, motion } from 'motion/react'
 
 import { moodColor } from '@cosimosi/emotion'
-import { Badge, Button, ObscuredText } from '@cosimosi/ui'
+import { Badge, Button, Card, ObscuredText } from '@cosimosi/ui'
 
 import { m, moodLabel, useActiveLocale } from '../../../../shared/i18n/index.ts'
 import {
@@ -25,6 +25,8 @@ import type { LandingSectionProps } from '../../model/sections.ts'
 import { LandingScrollCue } from '../LandingScrollCue.tsx'
 import { LandingWalkthroughScene } from '../LandingWalkthroughScene.tsx'
 import { WalkthroughDemoCta } from './LandingCtas.tsx'
+
+const CAPTION_HALO = 'pointer-events-none absolute inset-x-6 bottom-4 text-center drop-shadow-md' // UI-66 exception: bare text on the scene is lit by a halo hugging the glyphs, not by a surface edge
 
 /**
  * The page's argument, walked instead of read: one authored diary goes through the product's whole
@@ -324,35 +326,38 @@ function WalkthroughSplit({ content }: { content: WalkthroughContent }) {
   return (
     <ul className="flex size-full flex-col gap-2">
       {content.splitScenes.map((scene, index) => (
-        <motion.li
-          key={scene.name}
-          className="flex min-h-0 flex-1 flex-col justify-center gap-1.5 rounded-xl border border-border bg-bg/30 px-4 py-2.5 sm:px-5"
-          {...sceneMotion(index)}
-        >
-          <div className="flex items-center gap-2">
-            <span
-              aria-hidden
-              className="size-2 shrink-0 rounded-full"
-              style={{ backgroundColor: moodColor(scene.mood) }}
-            />
-            <span className="truncate text-sm font-medium text-text sm:text-base">
-              {scene.name}
-            </span>
-            <span className="ml-auto shrink-0 text-xs text-text-muted">
-              {moodLabel(scene.mood)}
-            </span>
-          </div>
-          <p className="hidden text-sm leading-6 text-text-muted sm:line-clamp-2">{scene.text}</p>
-          {/* The same primitive the product's own split review renders neuron names with
+        <motion.li key={scene.name} className="flex min-h-0 flex-1" {...sceneMotion(index)}>
+          {/* A card floating over the scene is dust (UI-66): the host draws its rim as points, so
+              the card carries no border of its own. */}
+          <Card
+            variant="glass"
+            className="flex size-full min-h-0 flex-col justify-center gap-1.5 rounded-xl px-4 py-2.5 sm:px-5"
+          >
+            <div className="flex items-center gap-2">
+              <span
+                aria-hidden
+                className="size-2 shrink-0 rounded-full"
+                style={{ backgroundColor: moodColor(scene.mood) }}
+              />
+              <span className="truncate text-sm font-medium text-text sm:text-base">
+                {scene.name}
+              </span>
+              <span className="ml-auto shrink-0 text-xs text-text-muted">
+                {moodLabel(scene.mood)}
+              </span>
+            </div>
+            <p className="hidden text-sm leading-6 text-text-muted sm:line-clamp-2">{scene.text}</p>
+            {/* The same primitive the product's own split review renders neuron names with
               (entities/episodic-memory NeuronChips) — the stage claims to show the shipped facts,
               so the chips must be the shipped chip. */}
-          <div className="flex flex-wrap gap-1.5">
-            {scene.neurons.map((neuron) => (
-              <Badge key={neuron} variant="neutral">
-                {neuron}
-              </Badge>
-            ))}
-          </div>
+            <div className="flex flex-wrap gap-1.5">
+              {scene.neurons.map((neuron) => (
+                <Badge key={neuron} variant="neutral">
+                  {neuron}
+                </Badge>
+              ))}
+            </div>
+          </Card>
         </motion.li>
       ))}
     </ul>
@@ -377,9 +382,9 @@ function WalkthroughUniverse({ facts }: { facts: WalkthroughSceneFacts }) {
         {facts.focusText === null || facts.focusSpans === null ? null : (
           <motion.div
             key={facts.focusText}
-            // drop-shadow-md is the ground: a label directly on the live scene takes its legibility
-            // from a dark halo, not from weight — the same treatment the on-scene HUDs carry.
-            className="pointer-events-none absolute inset-x-6 bottom-4 text-center drop-shadow-md"
+            // The halo is the ground: a label directly on the live scene takes its legibility from a
+            // dark shadow hugging the glyphs, not from weight — the same treatment the on-scene HUDs carry.
+            className={CAPTION_HALO}
             {...CAPTION_MOTION}
           >
             <ObscuredText
