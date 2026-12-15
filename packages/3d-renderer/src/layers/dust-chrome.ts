@@ -198,10 +198,15 @@ const SCRIM_ALPHA = 0.88
 /** Stride in turns along the perimeter. Each new point splits a long gap, so even a partial
  *  allotment wraps the whole shape. Growing or shrinking a surface preserves existing seats. */
 const SEAT_STEP = (Math.sqrt(5) - 1) * 0.5
-/** Standard deviation in px, before hover and motion. A few points stray farther than the core. */
-const NORMAL_BAND = 0.28
-const ACCENT_BAND = 2.6
+/** Standard deviation in px, before hover and motion: a normal seam never spreads wider than
+ *  `NORMAL_BAND`, an accent's band settles at about `ACCENT_BAND`. A few points stray farther. */
+export const NORMAL_BAND = 0.28
+/** Where inside its bound a normal seam is seated, so its strays never carry it past. */
+const NORMAL_SEAT = 0.85
+export const ACCENT_BAND = 2.6
 const ACCENT_STRAY = 7
+/** The share of motes on the long tail. */
+const STRAY_SHARE = 0.2
 
 function accented(surface: DustFrameSurface): boolean {
   return (
@@ -385,8 +390,7 @@ export function dustEnterMs(perimeter: number): number {
 export function dustLeaveMs(perimeter: number): number {
   return dustEnterMs(perimeter) * 0.55
 }
-/** Under reduced motion nothing travels: the points fade in seated and fade out in place. */
-const REDUCED_ENTER_MS = 220
+/** Under reduced motion nothing travels: a surface is seated at once and fades out in place. */
 const REDUCED_LEAVE_MS = 160
 /** How far apart, as a share of the gather, the points start their flights. */
 const STAGGER = 0.45
@@ -709,9 +713,12 @@ export class DustChromeSim {
       const v = random()
       return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v)
     }
+    // One bell-shaped offset, narrow for most motes, with a long tail on a few. Scaled to unit
+    // spread over the whole mix, so a band's constant is the standard deviation it settles into.
+    const stray = ACCENT_STRAY / ACCENT_BAND
+    const unit = 1 / Math.sqrt(1 - STRAY_SHARE + STRAY_SHARE * stray * stray)
     for (let i = 0; i < capacity; i++) {
-      // One bell-shaped offset, narrow for most motes, with a long tail on a few.
-      this.seatOffset[i] = gaussian() * (random() < 0.2 ? ACCENT_STRAY / ACCENT_BAND : 1)
+      this.seatOffset[i] = gaussian() * (random() < STRAY_SHARE ? stray : 1) * unit
       // Many fine motes, some middling, a few bright glints.
       const size = random()
       if (size < 0.82) {
@@ -753,6 +760,11 @@ export class DustChromeSim {
   setChromeColors(colors: Partial<DustChromeColors>) {
     Object.assign(this.colors, colors)
     for (const state of this.states.values()) state.tint = null
+  }
+
+  /** Surfaces the sim still tracks, open or scattering (for tests and budget readouts). */
+  get surfaceCount(): number {
+    return this.states.size
   }
 
   /** Slots currently held by a surface (for tests and budget readouts). */
@@ -887,7 +899,7 @@ export class DustChromeSim {
 
     for (const surface of surfaces) {
       const state = this.stateOf(surface)
-      const enter = reducedMotion ? REDUCED_ENTER_MS : state.enterMs
+      const enter = state.enterMs
       const leave = reducedMotion ? REDUCED_LEAVE_MS : state.leaveMs
       const before = state.gather
       // A cue waits for the surface it circles: its own gather does not start until that
@@ -900,9 +912,14 @@ export class DustChromeSim {
         surface.leaving &&
         !reducedMotion &&
         (state.leavingSince === null || now - state.leavingSince < CUE_LINGER_MS)
-      state.gather = clamp01(
-        before + (surface.leaving ? (lingering ? 0 : -dt / leave) : waiting ? 0 : dt / enter),
-      )
+      // Under reduced motion every surface is seated on the frame it is first seen, and fades
+      // out in place when it goes.
+      state.gather =
+        reducedMotion && !surface.leaving
+          ? 1
+          : clamp01(
+              before + (surface.leaving ? (lingering ? 0 : -dt / leave) : waiting ? 0 : dt / enter),
+            )
       state.phase = surface.leaving
         ? state.gather <= 0
           ? 'scattered'
@@ -1367,7 +1384,9 @@ export class DustChromeSim {
         ? Math.min(2, Math.max(0, surface.brightness!))
         : 1
       // The whole band breathes slowly; hover and focus tighten it; a modal in front loosens it.
-      const breathe = reducedMotion ? 0 : 0.07 * Math.sin(seconds * 2.8 + state.seed * 6.28)
+      // A normal seam stays a near-line: only an accent's band breathes.
+      const breathe =
+        reducedMotion || !accent ? 0 : 0.07 * Math.sin(seconds * 2.8 + state.seed * 6.28)
       // A cue swaps the breathing for its own pulse, in a wider, brighter band of larger points
       // that drift round the rim. Under reduced motion it holds still at its resting strength.
       const isCue = surface.kind === 'cue'
@@ -1376,7 +1395,8 @@ export class DustChromeSim {
           ? Math.sin((now / Math.max(1, surface.pulseMs ?? CUE_PULSE_MS)) * Math.PI * 2)
           : 0
       const turn = isCue ? state.orbit : 0
-      const width = accent ? ACCENT_BAND - (ACCENT_BAND - NORMAL_BAND) * cued : NORMAL_BAND
+      const seam = NORMAL_BAND * NORMAL_SEAT
+      const width = accent ? ACCENT_BAND - (ACCENT_BAND - seam) * cued : seam
       const bandScale =
         width *
         (isCue ? CUE_BAND * (1 + CUE_PULSE_BAND * pulse) : 1 + breathe) *
@@ -1430,7 +1450,9 @@ export class DustChromeSim {
         const ny = sample.ny
         const banded = this.seatOffset[slot]! * bandScale
         // Fold the tails back outwards so they never pile up in a second line at the limit.
-        const offset = Math.min(outward, banded < inward ? 2 * inward - banded : banded)
+        // Both limits reflect, and a tail past twice the band is held at the reflection.
+        const folded = banded < inward ? 2 * inward - banded : banded
+        const offset = folded > outward ? Math.max(inward, 2 * outward - folded) : folded
         let seatX = sample.x + nx * offset
         let seatY = sample.y + ny * offset
         let radius = this.radius[slot]! * sizeScale
@@ -1471,7 +1493,8 @@ export class DustChromeSim {
             const wave = Math.sin(sample.x * 0.018 + sample.y * 0.013 + seconds * 0.72 + phase)
             const along = wave * drift
             const shimmer = Math.sin(seconds * this.rate[slot]! * 6.28 + phase)
-            const across = shimmer * drift * 0.7 + push
+            // Only a loose band shimmers across the rim; a normal seam keeps to its line.
+            const across = shimmer * drift * 0.7 * looseness + push
             seatX += (nx * across - ny * along) * settled
             seatY += (ny * across + nx * along) * settled
             // The fine edge keeps most of its light. Accent glints breathe together.

@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest'
 
 import {
+  ACCENT_BAND,
   DUST_BODY_STRIDE,
   DUST_CHROME_CEILING,
   DUST_POINT_STRIDE,
   DustChromeRoster,
   DustChromeSim,
+  NORMAL_BAND,
   allotDust,
   dustEnterMs,
   dustLeaveMs,
@@ -1529,5 +1531,279 @@ describe('DustChromeRoster', () => {
     const { list, claims } = frame(other, [going, ring], 16)
     expect(cueOf(list, 2)).toMatchObject({ leaving: true, rect: ringBox(rect) })
     expect(claims.get(2)).not.toBe(false)
+  })
+})
+
+describe('first impression', () => {
+  const surfaceOf = (
+    id: number,
+    kind: DustFrameSurface['kind'],
+    rect: DustChromeRect,
+    extra: Partial<DustFrameSurface> = {},
+  ): DustFrameSurface => ({
+    id,
+    kind,
+    scrim: false,
+    primary: false,
+    parentId: null,
+    leaving: false,
+    rect,
+    hovered: false,
+    pressed: false,
+    focused: false,
+    disabled: false,
+    ...extra,
+  })
+  const settle = (
+    sim: DustChromeSim,
+    surfaces: readonly DustFrameSurface[],
+    from: number,
+    to: number,
+    reduced = false,
+    frame = 16,
+  ) => {
+    for (let t = from; t <= to; t += frame) sim.step(surfaces, t, reduced, view)
+  }
+  /** Signed offsets from `rect`'s rim of every drawn point inside `slots` (all points without). */
+  const offsets = (sim: DustChromeSim, rect: DustChromeRect, near = 40) => {
+    const out: number[] = []
+    for (let slot = 0; slot < sim.pointCount; slot++) {
+      const base = slot * DUST_POINT_STRIDE
+      if (sim.points[base + 2]! === 0 || sim.points[base + 3]! === 0) continue
+      const d = signedDistance(rect, sim.points[base]!, sim.points[base + 1]!)
+      if (Math.abs(d) <= near) out.push(d)
+    }
+    return out
+  }
+  const stats = (values: readonly number[]) => {
+    const n = values.length
+    const mean = values.reduce((s, v) => s + v, 0) / n
+    const sd = Math.sqrt(values.reduce((s, v) => s + (v - mean) ** 2, 0) / n)
+    const sorted = [...values].sort((a, b) => a - b)
+    const at = (q: number) => sorted[Math.min(n - 1, Math.floor(q * n))]!
+    return { n, mean, sd, at, sorted }
+  }
+
+  const button: DustChromeRect = { x: 200, y: 300, width: 120, height: 40, radii: [10, 10, 10, 10] }
+  /** One-pixel bins across the central 95% of `values`: none empty, and one peak. */
+  const contiguous = (values: readonly number[]) => {
+    const { at } = stats(values)
+    const lo = Math.floor(at(0.025))
+    const hi = Math.floor(at(0.975))
+    const bins = Array.from({ length: hi - lo + 1 }, () => 0)
+    for (const v of values) if (v >= lo && v < hi + 1) bins[Math.floor(v) - lo]!++
+    const peak = bins.indexOf(Math.max(...bins))
+    // A dip: a bin under a third of the fullest bins on both sides of it, the trace of two bands.
+    // A second band is a cluster, so a side of a few stray points is noise, not a band.
+    let dips = 0
+    for (let i = 1; i < bins.length - 1; i++) {
+      const side = Math.min(Math.max(...bins.slice(0, i)), Math.max(...bins.slice(i + 1)))
+      if (side >= 8 && bins[i]! < side / 3) dips++
+    }
+    return { empty: bins.filter((b) => b === 0).length, dips, peak, bins }
+  }
+
+  it('settles a normal seam into a near-line and an accent or a cue into one wide band', () => {
+    for (const seed of [1, 3, 7, 11, 19]) {
+      const sim = new DustChromeSim(DUST_CHROME_CEILING, seed)
+      settle(sim, [surfaceOf(1, 'button-outlined', button, { emphasis: 'normal' })], 0, 3000)
+      expect(sim.readout(1)?.phase).toBe('settled')
+      const normal = stats(offsets(sim, button))
+      expect(normal.sd).toBeLessThanOrEqual(NORMAL_BAND)
+      expect(
+        normal.sorted.filter((v) => Math.abs(v) <= 1).length / normal.n,
+      ).toBeGreaterThanOrEqual(0.95)
+
+      const wide = new DustChromeSim(DUST_CHROME_CEILING, seed)
+      settle(wide, [surfaceOf(1, 'button-outlined', button, { emphasis: 'accent' })], 0, 3000)
+      const accent = offsets(wide, button)
+      const shape = contiguous(accent)
+      expect(shape.empty).toBe(0)
+      expect(shape.dips).toBe(0)
+      const { at } = stats(accent)
+      // The central 68% of the band, a bell's ±1σ, spans at least `ACCENT_BAND`.
+      expect(at(0.84) - at(0.16)).toBeGreaterThanOrEqual(ACCENT_BAND)
+    }
+
+    const ring: DustChromeRect = { x: 192, y: 292, width: 136, height: 56, radii: [12, 12, 12, 12] }
+    const sim = new DustChromeSim()
+    const target = surfaceOf(1, 'button-contained', button)
+    settle(sim, [target, surfaceOf(2, 'cue', ring, { parentId: 1 })], 0, 4000)
+    expect(sim.readout(2)?.phase).toBe('settled')
+    const cue: number[] = []
+    for (let slot = 0; slot < sim.pointCount; slot++) {
+      const base = slot * DUST_POINT_STRIDE
+      if (sim.points[base + 3]! === 0) continue
+      if (signedDistance(button, sim.points[base]!, sim.points[base + 1]!) < 3) continue
+      cue.push(signedDistance(ring, sim.points[base]!, sim.points[base + 1]!))
+    }
+    expect(contiguous(cue).empty).toBe(0)
+    expect(contiguous(cue).dips).toBe(0)
+    const { at } = stats(cue)
+    expect(at(0.84) - at(0.16)).toBeGreaterThanOrEqual(ACCENT_BAND)
+  })
+
+  it('gives a 320×44 field points closer than 2 px apart', () => {
+    const field: DustChromeRect = {
+      x: 100,
+      y: 200,
+      width: 320,
+      height: 44,
+      radii: [10, 10, 10, 10],
+    }
+    const sim = new DustChromeSim()
+    settle(sim, [surfaceOf(1, 'field', field)], 0, 3000)
+    const perimeter = rimPerimeter(field)
+    expect(perimeter / sim.heldBy(1)).toBeLessThan(2)
+  })
+
+  /** The worst screen the product shows: the demo's HUD, a writing dialog, a tour cue, a toast. */
+  const worstScreen = () => {
+    const hud = Array.from({ length: 6 }, (_, i) =>
+      surfaceOf(1 + i, 'button-outlined', {
+        x: 1180,
+        y: 120 + i * 56,
+        width: 44,
+        height: 44,
+        radii: [22, 22, 22, 22],
+      }),
+    )
+    const dialog = surfaceOf(
+      10,
+      'panel',
+      { x: 340, y: 120, width: 600, height: 520, radii: [16, 16, 16, 16] },
+      {
+        scrim: true,
+        emphasis: 'accent',
+      },
+    )
+    const body = surfaceOf(
+      11,
+      'field',
+      { x: 372, y: 200, width: 536, height: 220, radii: [10, 10, 10, 10] },
+      { parentId: 10 },
+    )
+    const date = surfaceOf(
+      12,
+      'field',
+      { x: 372, y: 440, width: 320, height: 44, radii: [10, 10, 10, 10] },
+      { parentId: 10 },
+    )
+    const cancel = surfaceOf(
+      13,
+      'button-outlined',
+      { x: 640, y: 576, width: 120, height: 44, radii: [10, 10, 10, 10] },
+      { parentId: 10 },
+    )
+    const split = surfaceOf(
+      14,
+      'button-contained',
+      { x: 776, y: 576, width: 132, height: 44, radii: [10, 10, 10, 10] },
+      { parentId: 10, emphasis: 'accent' },
+    )
+    const cue = surfaceOf(
+      15,
+      'cue',
+      { x: 768, y: 568, width: 148, height: 60, radii: [14, 14, 14, 14] },
+      { parentId: 14 },
+    )
+    const toast = surfaceOf(16, 'toast', {
+      x: 440,
+      y: 700,
+      width: 400,
+      height: 56,
+      radii: [12, 12, 12, 12],
+    })
+    return [...hud, dialog, body, date, cancel, split, cue, toast]
+  }
+
+  it('fits the worst screen in the pool, every surface at or above its floor, inside the frame budget', () => {
+    const screen = worstScreen()
+    const sim = new DustChromeSim()
+    settle(sim, screen, 0, 4000)
+    expect(sim.slotsInUse).toBeLessThanOrEqual(DUST_CHROME_CEILING)
+    for (const surface of screen) {
+      const behind = surface.parentId === null && !surface.scrim && surface.kind !== 'toast'
+      const floor = dustRequest(surface.kind, rimPerimeter(surface.rect), {
+        primary: surface.kind === 'cue' || surface.emphasis === 'accent',
+        dimmed: behind,
+      }).min
+      expect(sim.heldBy(surface.id), `surface ${surface.id}`).toBeGreaterThanOrEqual(floor)
+    }
+    // The dialog's short field still reads in a still frame.
+    expect(rimPerimeter(screen[8]!.rect) / sim.heldBy(12)).toBeLessThan(2)
+
+    const times: number[] = []
+    for (let frame = 0; frame < 600; frame++) {
+      const t = 4016 + frame * 16
+      const start = performance.now()
+      sim.step(screen, t, false, view, { x: 700 + (frame % 40), y: 590 })
+      times.push(performance.now() - start)
+    }
+    times.sort((a, b) => a - b)
+    const median = times[300]!
+    const p95 = times[570]!
+    console.info(
+      `worst screen step: median ${median.toFixed(3)} ms, p95 ${p95.toFixed(3)} ms, ${sim.slotsInUse} points`,
+    )
+    expect(median).toBeLessThan(1.5)
+  })
+
+  it('returns to rest after a hundred open-close cycles of a dialog, allocating no typed array', () => {
+    const sim = new DustChromeSim()
+    const hud = surfaceOf(1, 'button-outlined', button)
+    const dialog = worstScreen().slice(6, 11)
+    const going = dialog.map((s) => ({ ...s, leaving: true }))
+    // Frames of 48 ms: the sim caps a step at 50, so each cycle still runs its whole gather and scatter.
+    const cycle = (t: number) => {
+      settle(sim, [hud, ...dialog], t, t + 1600, false, 48)
+      settle(sim, [hud, ...going], t + 1648, t + 2600, false, 48)
+      settle(sim, [hud], t + 2648, t + 2700, false, 48)
+      return t + 2748
+    }
+    settle(sim, [hud], 0, 1500)
+    const rest = { slots: sim.slotsInUse, bodies: sim.bodyCount, surfaces: sim.surfaceCount }
+    let t = cycle(1516)
+
+    const constructed = { count: 0 }
+    const originals = { Float32Array, Float64Array, Uint8Array }
+    const counting = <T extends object>(ctor: T): T =>
+      new Proxy(ctor, {
+        construct(target, args, newTarget) {
+          constructed.count++
+          return Reflect.construct(target as never, args, newTarget)
+        },
+      })
+    globalThis.Float32Array = counting(originals.Float32Array)
+    globalThis.Float64Array = counting(originals.Float64Array)
+    globalThis.Uint8Array = counting(originals.Uint8Array)
+    try {
+      for (let i = 0; i < 100; i++) t = cycle(t)
+    } finally {
+      Object.assign(globalThis, originals)
+    }
+    expect(constructed.count).toBe(0)
+    expect({ slots: sim.slotsInUse, bodies: sim.bodyCount, surfaces: sim.surfaceCount }).toEqual(
+      rest,
+    )
+  })
+
+  it('seats every surface on the first frame under reduced motion', () => {
+    const screen = worstScreen()
+    const sim = new DustChromeSim()
+    sim.step(screen, 0, true, view)
+    for (const surface of screen) {
+      expect(sim.readout(surface.id, true), `surface ${surface.id}`).toMatchObject({
+        phase: 'settled',
+        gather: 1,
+      })
+    }
+    sim.step(
+      screen.map((s) => ({ ...s, leaving: true })),
+      16,
+      true,
+      view,
+    )
+    for (const surface of screen) expect(sim.readout(surface.id, true)?.phase).toBe('scattering')
   })
 })

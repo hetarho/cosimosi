@@ -475,6 +475,12 @@ describe('dust material CSS', () => {
     )
   })
 
+  it('runs no CSS animation on a surface the canvas draws, over any utility', () => {
+    expect(rule("[data-dust='canvas']")).toMatch(/animation:\s*none\s*!important/)
+    // Every animation the sheet declares is one the canvas form stands down, by the rule above.
+    expect(css).not.toMatch(/\[data-dust='canvas'\][^{]*\{[^}]*animation:\s*(?!none)[a-z]/)
+  })
+
   it('plays no entrance on a surface a host has already had', () => {
     expect(rule('[data-dust-phase].dialog-enter, [data-dust-phase].sheet-enter')).toMatch(
       /animation:\s*none/,

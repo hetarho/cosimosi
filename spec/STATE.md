@@ -104,7 +104,7 @@
 | T347 | Multisample the web scene pass where it is measured to fit | ARCH | T342 | blocked@261213 |
 | T362 | Universe-route chrome wears the dust material | UI | T360 | todo |
 | T363 | Public-route chrome wears the dust material | UI VIS | T360 | todo |
-| T364 | Finish the dust chrome's first impression in real flows | UI VIS | T360 | todo |
+| T364 | Finish the dust chrome's first impression in real flows | UI VIS | T360 | doing@261215.dustall |
 | T367 | Account, archive, admin and design chrome wear the dust material, with the coverage guard | UI | T361 | todo |
 
 ## work

@@ -245,13 +245,16 @@
     box-shadow: 0 0 14px 3px color-mix(in oklab, var(--color-depth) 45%, transparent);
   }
   /* The canvas is drawing this one: the renderer owns the body and the points, and the content
-     rides on the phase the host reports. */
+     rides on the phase the host reports. No CSS animation runs on it, an entrance class or an
+     `animate-*` utility alike: the gather is the only motion, and a second one would fight the
+     opacity the host writes. Important, so a utility in a later layer cannot bring one back. */
   [data-dust='canvas'] {
     background-color: transparent;
     border-color: transparent;
     outline-color: transparent;
     box-shadow: none;
     opacity: var(--dust-content, 0);
+    animation: none !important;
   }
   /* On takeover the CSS ground and edge leave in the same frame. The default transition
      utility otherwise holds onto them and interpolates the host's content ramp a second time. */

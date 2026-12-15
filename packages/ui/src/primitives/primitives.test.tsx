@@ -1,3 +1,7 @@
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+
+import { encodeLinear, linearRgbToHex } from '@cosimosi/color'
 import { useState } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
@@ -25,6 +29,11 @@ import { Tooltip } from './tooltip.tsx'
 import { VisuallyHidden } from './visually-hidden.tsx'
 import { SHEET_GESTURE } from '../lib/sheet-geometry.ts'
 import { dustRegistry } from '../material/dust-registry.ts'
+import { contrastRatio, parseHex, relativeLuminance, WCAG_AA_TEXT } from '../a11y/contrast.ts'
+import { oklchToLinearRgb, parseOklch } from '../lib/oklch.ts'
+import { themes } from '../palette.ts'
+// The demo sky's emotion set; `@cosimosi/ui` takes no runtime dependency on the emotion package.
+import { MAX_SHOWCASE_EMOTIONS, showcaseEmotions } from '../../../emotion/src/slices.ts'
 
 afterEach(cleanup)
 afterEach(() => vi.unstubAllGlobals())
@@ -450,6 +459,72 @@ describe('Checkbox', () => {
 })
 
 describe('Dialog', () => {
+  it('reads over the brightest sky: a near-black face over a deep scrim clears AA', async () => {
+    const view = render(
+      <Dialog open title="Star" onClose={() => {}} closeLabel="Close">
+        Content
+      </Dialog>,
+    )
+    await act(async () => {})
+    const panel = screen.getByRole('dialog')
+    expect(panel).toHaveClass('dust-surface')
+    expect(panel).toHaveAttribute('aria-modal', 'true')
+    expect(panel.previousElementSibling).toHaveClass('dust-modal-scrim')
+    view.unmount()
+
+    const css = readFileSync(join(process.cwd(), 'src', 'base.css'), 'utf8')
+    const depthShare = (selector: string) => {
+      const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/,\s*/g, ',\\s*')
+      const body = new RegExp(`(?:^|[}/])\\s*${escaped}\\s*\\{([^}]*)\\}`, 'm').exec(css)?.[1] ?? ''
+      const fill = /background-color:\s*([^;]+);/.exec(body)?.[1] ?? ''
+      if (/^var\(--color-depth\)$/.test(fill.trim())) return 1
+      const share = /var\(--color-depth\)\s+(\d+)%/.exec(fill)?.[1]
+      return share === undefined ? 0 : Number(share) / 100
+    }
+    // The face every reading dust surface wears, and the opaque one a modal wears without a host.
+    const face = depthShare(
+      '.dust-surface, .toast-surface, .tooltip-surface, .glass-subtle, .glass, .glass-strong',
+    )
+    expect(face).toBeGreaterThanOrEqual(0.9)
+    expect(depthShare(".dust-surface[aria-modal='true'][data-dust='css']")).toBe(1)
+    const scrim = depthShare('.dust-modal-scrim')
+    expect(scrim).toBeGreaterThanOrEqual(0.8)
+
+    /** Encoded sRGB, 0–1 per channel, as the browser composites it. */
+    const srgb = (color: string): [number, number, number] => {
+      const lch = parseOklch(color)
+      if (lch) {
+        const { r, g, b } = oklchToLinearRgb(lch)
+        return [r, g, b].map((v) => encodeLinear(Math.min(1, Math.max(0, v)))) as [
+          number,
+          number,
+          number,
+        ]
+      }
+      const { r, g, b } = parseHex(color)
+      return [r / 255, g / 255, b / 255]
+    }
+    const over = (top: string, alpha: number, ground: [number, number, number]) =>
+      srgb(top).map((v, i) => alpha * v + (1 - alpha) * ground[i]!) as [number, number, number]
+    const hex = (c: [number, number, number]) =>
+      linearRgbToHex(
+        c.map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)) as [
+          number,
+          number,
+          number,
+        ],
+      )
+
+    const sky = showcaseEmotions(MAX_SHOWCASE_EMOTIONS)
+      .map((slice) => slice.color)
+      .sort((a, b) => relativeLuminance(b) - relativeLuminance(a))[0]!
+    for (const theme of Object.values(themes)) {
+      const { depth, text } = theme.palette
+      const ground = over(depth, face, over(depth, scrim, srgb(sky)))
+      expect(contrastRatio(text, hex(ground))).toBeGreaterThanOrEqual(WCAG_AA_TEXT)
+    }
+  })
+
   it('defaults to accent dust and hands its scrim over only when the host takes the dialog', async () => {
     const before = dustRegistry.surfaces().length
     const view = render(
