@@ -11,9 +11,10 @@ import {
 } from 'react'
 
 import { cx } from '../lib/cx.ts'
+import { useDustSurface, type DustProps } from '../material/use-dust-surface.ts'
 import type { MenuOwnProps } from './types.ts'
 
-export type MenuProps = MenuOwnProps
+export type MenuProps = DustProps & MenuOwnProps
 
 // Placement is stated, never measured — the same stance `Tooltip` takes. A menu is wider than the
 // icon that opens it, so the composition site is the only place that knows which way there is room.
@@ -49,12 +50,24 @@ const ITEM_TONE = {
  * the tree's root, so the trap's own listener on an ancestor node would already have run and closed
  * the dialog by the time a synthetic handler could stop anything.
  */
-export function Menu({ items, trigger, ariaLabel, side = 'bottom', align = 'end' }: MenuProps) {
+export function Menu({
+  dust,
+  items,
+  trigger,
+  ariaLabel,
+  side = 'bottom',
+  align = 'end',
+}: MenuProps) {
   const [open, setOpen] = useState(false)
   const menuId = useId()
   const wrapperRef = useRef<HTMLSpanElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
   const itemRefs = useRef<(HTMLButtonElement | null)[]>([])
+  const { register: registerDust, attributes } = useDustSurface<HTMLDivElement>('popover', {
+    dust,
+    enabled: open,
+    attachRef: panelRef,
+  })
 
   // Every way out puts the keyboard back on the trigger, because the item holding focus is about to
   // stop existing: whatever the list closes on — a choice or Escape — focus would otherwise land on
@@ -143,12 +156,13 @@ export function Menu({ items, trigger, ariaLabel, side = 'bottom', align = 'end'
       {triggerControl}
       {open ? (
         <div
-          ref={panelRef}
+          ref={registerDust}
+          {...attributes}
           role="menu"
           id={menuId}
           aria-label={ariaLabel}
           className={cx(
-            'glass-strong absolute z-[var(--z-dropdown)] flex min-w-44 flex-col rounded-xl p-1',
+            'dust-surface absolute z-[var(--z-dropdown)] flex min-w-44 flex-col rounded-xl p-1',
             SIDE[side],
             ALIGN[align],
           )}

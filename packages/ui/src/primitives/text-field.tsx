@@ -1,9 +1,12 @@
 import { useId, type InputHTMLAttributes } from 'react'
 
 import { cx } from '../lib/cx.ts'
+import { useDustSurface, type DustProps } from '../material/use-dust-surface.ts'
 import type { ControlSize, FieldOwnProps } from './types.ts'
 
-export type TextFieldProps = FieldOwnProps & Omit<InputHTMLAttributes<HTMLInputElement>, 'size'>
+export type TextFieldProps = DustProps &
+  FieldOwnProps &
+  Omit<InputHTMLAttributes<HTMLInputElement>, 'size'>
 
 const CONTROL_BASE =
   'field-surface w-full rounded-lg text-text placeholder:text-text-subtle transition ' +
@@ -21,6 +24,8 @@ export function TextField({
   error,
   size = 'md',
   id,
+  dust,
+  style,
   className,
   ...rest
 }: TextFieldProps) {
@@ -29,6 +34,10 @@ export function TextField({
   const descriptionId = description ? `${fieldId}-description` : undefined
   const errorId = error ? `${fieldId}-error` : undefined
   const describedBy = cx(descriptionId, errorId) || undefined
+  const { register: registerDust, attributes } = useDustSurface<HTMLInputElement>('field', {
+    dust,
+    style,
+  })
 
   return (
     <div className="flex flex-col gap-1.5">
@@ -38,6 +47,8 @@ export function TextField({
         </label>
       ) : null}
       <input
+        ref={registerDust}
+        {...attributes}
         id={fieldId}
         className={cx(CONTROL_BASE, CONTROL_SIZES[size], className)}
         aria-invalid={error ? true : undefined}

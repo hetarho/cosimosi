@@ -1,9 +1,10 @@
 import { useId } from 'react'
 
 import { cx } from '../lib/cx.ts'
+import { useDustSurface, type DustProps } from '../material/use-dust-surface.ts'
 import type { ControlSize, FieldOwnProps, SelectOwnProps } from './types.ts'
 
-export type SelectProps = FieldOwnProps & SelectOwnProps & { className?: string }
+export type SelectProps = DustProps & FieldOwnProps & SelectOwnProps & { className?: string }
 
 // A real <select>. The platform menu, keyboard interaction, type-ahead, mobile-web wheel and every
 // assistive-tech affordance come free and correct; a div-with-listbox-role would re-implement all of it
@@ -20,6 +21,7 @@ const CONTROL_SIZES: Record<ControlSize, string> = {
 }
 
 export function Select({
+  dust,
   items,
   value,
   onValueChange,
@@ -37,6 +39,9 @@ export function Select({
   // One aria-describedby carrying both, in reading order — two attributes would let a reader hear only
   // the description and miss why the field is invalid.
   const describedBy = cx(descriptionId, errorId) || undefined
+  const { register: registerDust, attributes } = useDustSurface<HTMLSelectElement>('field', {
+    dust,
+  })
 
   return (
     <div className="flex flex-col gap-1.5">
@@ -46,6 +51,8 @@ export function Select({
         </label>
       ) : null}
       <select
+        ref={registerDust}
+        {...attributes}
         id={fieldId}
         value={value}
         onChange={(event) => onValueChange(event.target.value)}

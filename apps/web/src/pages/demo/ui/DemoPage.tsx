@@ -445,6 +445,11 @@ function DemoRun({ onSignUp, onReset }: { onSignUp: () => void; onReset: () => v
               ? m.demo_beat_ornament_shape
               : m.demo_beat_ornament_finish
         : (run.step?.caption ?? null)
+  const modalOpen =
+    (sheetOpen && !!writing) ||
+    !!selectedMemory ||
+    (!!recallMemoryId && !sceneRevealing) ||
+    !!readingDiary
   const shownCaption = sceneRevealing ? null : beatCaption
   const captionText = shownCaption?.() ?? null
 
@@ -529,6 +534,7 @@ function DemoRun({ onSignUp, onReset }: { onSignUp: () => void; onReset: () => v
       {/* The HUD in the home screen's own arrangement — one layer, one DOM order, no breakpoint
           duplicating a control, so no anchor id ever registers twice. */}
       <DemoHud
+        modalOpen={modalOpen}
         rightInset={surfaceLayout.right}
         writeObscured={
           surfaceLayout.bottom !== null || sheetOpen || !!recallMemoryId || !!readingDiaryId
@@ -615,13 +621,7 @@ function DemoRun({ onSignUp, onReset }: { onSignUp: () => void; onReset: () => v
                 }
               : undefined
         }
-        lifted={
-          sceneRevealing ||
-          (sheetOpen && !!writing) ||
-          !!selectedMemory ||
-          !!recallMemoryId ||
-          !!readingDiary
-        }
+        lifted={sceneRevealing || modalOpen}
       />
 
       {/* Nothing here says where the line goes: the guide reads the screen itself, so a sheet this

@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { act, cleanup, render as mount, waitFor } from '@testing-library/react'
 
 import { CAPTION_EDGE_INSET_PX, CAPTION_EYELINE, CAPTION_SURFACE_GAP_PX } from '@cosimosi/sequence'
-import { SURFACE_PANEL_ATTR } from '@cosimosi/ui'
+import { SURFACE_PANEL_ATTR, dustRegistry } from '@cosimosi/ui'
 
 import { defaultLocale, m, setActiveLocale } from '../../../shared/i18n/index.ts'
 
@@ -84,6 +84,12 @@ describe('SequenceGuide (web)', () => {
     expect(html).toContain('aria-live="polite"')
     expect(html).toContain(m.sequence_skip_action())
     expect(html).toContain(m.sequence_progress({ current: 3, total: 10 }))
+  })
+
+  it('keeps the guide skip above the same scrim that dims the page controls', async () => {
+    await mountGuide({ anchorRect: null })
+    const skip = dustRegistry.surfaces().find((item) => item.kind === 'button-contained')
+    expect(skip).toMatchObject({ aboveScrim: true, emphasis: 'normal' })
   })
 
   it('keeps the skip on a step with no highlight at all (A7/A10)', () => {

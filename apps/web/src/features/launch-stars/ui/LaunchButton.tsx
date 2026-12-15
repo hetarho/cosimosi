@@ -29,7 +29,13 @@ export function LaunchButton({ pastDated, busy, onLaunch }: LaunchButtonProps) {
         <Alert variant="warning" live="status">
           {m.writing_flow_past_date_notice()}
         </Alert>
-        <Button color="primary" className="self-end" disabled={busy} onClick={onLaunch}>
+        <Button
+          color="primary"
+          dust={{ emphasis: 'accent' }}
+          className="self-end"
+          disabled={busy}
+          onClick={onLaunch}
+        >
           {m.writing_flow_past_date_confirm()}
         </Button>
       </div>
@@ -39,6 +45,7 @@ export function LaunchButton({ pastDated, busy, onLaunch }: LaunchButtonProps) {
   return (
     <Button
       color="primary"
+      dust={{ emphasis: 'accent' }}
       disabled={busy}
       onClick={() => (pastDated ? setConfirming(true) : onLaunch())}
     >

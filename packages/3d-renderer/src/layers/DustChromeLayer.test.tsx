@@ -1,0 +1,266 @@
+// @vitest-environment jsdom
+import { StrictMode } from 'react'
+import { cleanup, render } from '@testing-library/react'
+import * as THREE from 'three/webgpu'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+import { DustChromeLayer, dustChromeStats } from './DustChromeLayer.tsx'
+import { DUST_BODY_STRIDE, DUST_POINT_STRIDE, type DustChromeSurface } from './dust-chrome.ts'
+
+// Real simulation, scene, TSL graph and buffers. The host port and device submission are stubbed
+// so the lifecycle can be exercised without a graphics context.
+const canvas = vi.hoisted(() => ({
+  frameloop: 'always',
+  frame: () => {},
+  size: { width: 640, height: 480 },
+  gl: {
+    domElement: { getBoundingClientRect: vi.fn() },
+    render: vi.fn<(scene: THREE.Scene, camera: THREE.Camera) => void>(),
+    toneMapping: 4,
+    outputColorSpace: 'srgb',
+    autoClear: true,
+  },
+}))
+vi.mock('@react-three/fiber', () => ({
+  useThree: (select: (state: typeof canvas) => unknown) => select(canvas),
+  useFrame: (frame: () => void) => {
+    canvas.frame = frame
+  },
+}))
+
+beforeEach(() => {
+  canvas.frameloop = 'always'
+  canvas.gl.render.mockReset()
+  canvas.gl.domElement.getBoundingClientRect.mockClear()
+})
+afterEach(() => {
+  cleanup()
+  vi.restoreAllMocks()
+})
+
+function registry() {
+  const button = {
+    id: 1,
+    kind: 'button-contained',
+    primary: false,
+    scrim: false,
+    parentId: null,
+    leaving: false,
+    arrived: true,
+    originId: null,
+    tone: 'primary' as DustChromeSurface['tone'],
+    measure: () => ({
+      rect: { x: 100, y: 120, width: 120, height: 32, radii: [8, 8, 8, 8] },
+      hovered: false,
+      pressed: false,
+      focused: false,
+      disabled: false,
+    }),
+    report: vi.fn(),
+  } satisfies DustChromeSurface
+  const live: DustChromeSurface[] = [button]
+  return {
+    button,
+    live,
+    surfaces: () => live,
+    attachHost: vi.fn(() => ({ claim: vi.fn(), release: vi.fn() })),
+    palette: vi.fn(() => ({
+      depth: '#010203',
+      dust: ['#4466ee'],
+      glint: '#ffffff',
+      warning: '#ffaa33',
+    })),
+  }
+}
+
+function meshes() {
+  const [scene, camera] = canvas.gl.render.mock.lastCall!
+  expect(scene.children).toHaveLength(2)
+  const [bodies, points] = scene.children as THREE.Mesh<
+    THREE.InstancedBufferGeometry,
+    THREE.NodeMaterial
+  >[]
+  return { scene, camera, bodies, points }
+}
+
+describe('DustChromeLayer', () => {
+  it.each([true, false])(
+    'builds the body and point shaders offline (forceWebGL %s)',
+    (forceWebGL) => {
+      render(<DustChromeLayer source={registry()} />)
+      canvas.frame()
+      const { scene, camera } = meshes()
+      // The builders only need configuration. Never initialise a renderer, acquire a device or start
+      // an animation loop (even renderer.dispose() would call setAnimationLoop on this Three release).
+      const renderer = new THREE.WebGPURenderer({
+        forceWebGL,
+        canvas: document.createElement('canvas'),
+      })
+      const Builder = forceWebGL ? THREE.GLSLNodeBuilder : THREE.WGSLNodeBuilder
+      for (const mesh of scene.children) {
+        // Three's public typings omit the build step and generated sources.
+        const builder = new Builder(mesh, renderer) as THREE.NodeBuilder & {
+          scene: THREE.Scene
+          camera: THREE.Camera
+          build(): void
+          vertexShader: string
+          fragmentShader: string
+        }
+        builder.scene = scene
+        builder.camera = camera
+        builder.build()
+        expect(builder.vertexShader).toContain(
+          mesh.renderOrder === 0 ? 'dustBodyFalloff' : 'dustTint',
+        )
+        expect(builder.fragmentShader).toContain('smoothstep')
+      }
+    },
+  )
+
+  it('uploads one live prefix per buffer and changes the point tint in place only when needed', () => {
+    const source = registry()
+    render(<DustChromeLayer source={source} />)
+    canvas.frame()
+    const { points, bodies } = meshes()
+    expect(points.material.forceSinglePass).toBe(true)
+    expect(bodies.material.forceSinglePass).toBe(true)
+    const body = bodies.geometry
+    const rect = body.getAttribute('dustBodyRect') as THREE.InterleavedBufferAttribute
+    expect(rect.data).toBeInstanceOf(THREE.InstancedInterleavedBuffer)
+    expect(rect.data.stride).toBe(DUST_BODY_STRIDE)
+    expect(rect.data.updateRanges).toEqual([
+      { start: 0, count: body.instanceCount * DUST_BODY_STRIDE },
+    ])
+    expect(body.getAttribute('dustBodyRim')).toBeUndefined()
+    const falloff = body.getAttribute('dustBodyFalloff') as THREE.InterleavedBufferAttribute
+    expect(falloff.data).toBe(rect.data)
+    expect(falloff.offset + falloff.itemSize).toBe(DUST_BODY_STRIDE)
+    expect(rect.getX(0)).toBe(100)
+    const coords = points.geometry.getAttribute('dustPoint') as THREE.InstancedBufferAttribute
+    const tint = points.geometry.getAttribute('dustTint') as THREE.InstancedBufferAttribute
+    const count = points.geometry.instanceCount
+    expect(count).toBeGreaterThan(0)
+    expect(count).toBeLessThan(coords.count)
+    const initialVersion = tint.version
+    const initialTint = tint.array.slice(0, count * 3)
+    for (let i = 0; i < 16; i++) canvas.frame()
+    expect(coords.updateRanges).toEqual([{ start: 0, count: count * DUST_POINT_STRIDE }])
+    expect(tint.version).toBe(initialVersion)
+    expect(tint.usage).not.toBe(THREE.DynamicDrawUsage)
+    source.button.tone = 'warning'
+    canvas.frame()
+    expect(tint.version).toBe(initialVersion + 1)
+    expect(tint.updateRanges).toEqual([{ start: 0, count: count * 3 }])
+    expect(tint.array.slice(0, count * 3)).not.toEqual(initialTint)
+    const glow = points.geometry.getAttribute('dustGlow')
+    const mote = glow.array.indexOf(0)
+    expect(mote).toBeGreaterThanOrEqual(0)
+    expect(mote).toBeLessThan(count)
+    expect(tint.getX(mote)).toBeGreaterThan(tint.getZ(mote))
+    expect(source.palette).toHaveBeenCalledTimes(1)
+  })
+
+  it('parks and resumes repeatedly with a single set of buffers and no dangling input listeners or hosts', () => {
+    const on = vi.spyOn(window, 'addEventListener')
+    const off = vi.spyOn(window, 'removeEventListener')
+    const enter = vi.spyOn(document, 'addEventListener')
+    const leave = vi.spyOn(document, 'removeEventListener')
+    const source = registry()
+    const layer = () => (
+      <StrictMode>
+        <DustChromeLayer source={source} coversViewport={false} />
+      </StrictMode>
+    )
+    canvas.frameloop = 'never'
+    const view = render(layer())
+    canvas.frame()
+    expect(source.attachHost).not.toHaveBeenCalled()
+    expect(source.palette).not.toHaveBeenCalled()
+    canvas.frameloop = 'always'
+    view.rerender(layer())
+    canvas.frame()
+    const { scene, points, bodies } = meshes()
+    const disposals = [points.geometry, points.material, bodies.geometry, bodies.material].map(
+      (resource) => vi.spyOn(resource, 'dispose'),
+    )
+    for (let i = 0; i < 12; i++) {
+      const calls = canvas.gl.render.mock.calls.length
+      canvas.frameloop = 'never'
+      view.rerender(layer())
+      canvas.frame()
+      expect(canvas.gl.render).toHaveBeenCalledTimes(calls)
+      expect(source.attachHost.mock.results.at(-1)!.value.release).toHaveBeenCalledTimes(1)
+      canvas.frameloop = 'always'
+      view.rerender(layer())
+      canvas.frame()
+      expect(meshes().scene).toBe(scene)
+    }
+    expect(source.palette).toHaveBeenCalledTimes(1)
+    for (const dispose of disposals) expect(dispose).not.toHaveBeenCalled()
+    view.unmount()
+    for (const dispose of disposals) expect(dispose).toHaveBeenCalledTimes(1)
+    for (const { value } of source.attachHost.mock.results)
+      expect(value.release).toHaveBeenCalledTimes(1)
+    expect(scene.children).toHaveLength(0)
+    for (const type of ['pointermove', 'pointerdown', 'blur']) {
+      const bound = on.mock.calls.filter(([name]) => name === type).map(([, listener]) => listener)
+      expect(bound.length).toBeGreaterThan(0)
+      expect(
+        off.mock.calls.filter(([name]) => name === type).map(([, listener]) => listener),
+      ).toEqual(bound)
+    }
+    const bound = enter.mock.calls
+      .filter(([name]) => name === 'pointerleave')
+      .map(([, listener]) => listener)
+    expect(bound.length).toBeGreaterThan(0)
+    expect(
+      leave.mock.calls.filter(([name]) => name === 'pointerleave').map(([, listener]) => listener),
+    ).toEqual(bound)
+  })
+
+  it('drops a previous registry even if the next one recycles the same surface id', () => {
+    const previous = registry()
+    const next = registry()
+    const view = render(<DustChromeLayer source={previous} />)
+    canvas.frame()
+    const { scene } = meshes()
+    view.rerender(<DustChromeLayer source={next} />)
+    canvas.frame()
+    expect(previous.attachHost.mock.results[0]!.value.release).toHaveBeenCalledTimes(1)
+    expect(scene.children).toHaveLength(0)
+    expect(meshes().scene).not.toBe(scene)
+    expect(previous.button.report).toHaveBeenCalledTimes(1)
+    expect(next.button.report).toHaveBeenCalledTimes(1)
+  })
+
+  it('drains scatter before going idle, then skips all further measurement and uploads', () => {
+    const source = registry()
+    const clock = vi.spyOn(performance, 'now').mockReturnValue(100)
+    render(<DustChromeLayer source={source} />)
+    canvas.frame()
+    source.live.length = 0
+    clock.mockReturnValue(200)
+    canvas.frame()
+    expect(dustChromeStats.slots).toBeGreaterThan(0)
+    clock.mockReturnValue(3000)
+    canvas.frame()
+    expect(dustChromeStats.slots).toBe(0)
+    canvas.gl.domElement.getBoundingClientRect.mockClear()
+    canvas.gl.render.mockClear()
+    for (let i = 0; i < 10; i++) canvas.frame()
+    expect(canvas.gl.domElement.getBoundingClientRect).not.toHaveBeenCalled()
+    expect(canvas.gl.render).not.toHaveBeenCalled()
+  })
+
+  it('restores the shared renderer on a failed submission', () => {
+    render(<DustChromeLayer source={registry()} />)
+    canvas.gl.render.mockImplementationOnce(() => {
+      expect(canvas.gl.autoClear).toBe(false)
+      expect(canvas.gl.outputColorSpace).toBe(THREE.LinearSRGBColorSpace)
+      expect(canvas.gl.toneMapping).toBe(THREE.NoToneMapping)
+      throw new Error('submission failed')
+    })
+    expect(() => canvas.frame()).toThrow('submission failed')
+    expect(canvas.gl).toMatchObject({ autoClear: true, outputColorSpace: 'srgb', toneMapping: 4 })
+  })
+})

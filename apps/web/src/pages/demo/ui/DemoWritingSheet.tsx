@@ -71,6 +71,7 @@ export function DemoWritingSheet({
             <SequenceAnchor id="launch-action">
               <Button
                 color="primary"
+                dust={{ emphasis: 'accent' }}
                 onClick={onLaunch}
                 disabled={!isDemoAnchorInteractive(phase, 'launch-action')}
               >
@@ -91,6 +92,7 @@ export function DemoWritingSheet({
             <SequenceAnchor id="split-action">
               <Button
                 color="primary"
+                dust={{ emphasis: 'accent' }}
                 onClick={onRevealSplit}
                 disabled={!isDemoAnchorInteractive(phase, 'split-action')}
               >

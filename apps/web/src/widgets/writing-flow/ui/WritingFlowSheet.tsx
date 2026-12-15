@@ -143,13 +143,12 @@ export function WritingFlowSheet() {
 
   return (
     <>
-      {/* The one action the home screen is for, so it is the biggest control on it — but outlined
-          rather than filled: a border and its glow ring hold the emphasis without putting an opaque
-          slab over the universe the screen exists to show (design-language §2.3). */}
+      {/* The writing action carries the widest band of dust on the home screen. */}
       <Button
         variant="outlined"
         color="primary"
         size="lg"
+        dust={{ emphasis: 'accent' }}
         className="pointer-events-auto"
         onClick={open}
       >
@@ -163,7 +162,12 @@ export function WritingFlowSheet() {
         footer={
           status === 'writing' ? (
             <div ref={splitRow} className="flex justify-end">
-              <Button color="primary" disabled={body.trim().length === 0} onClick={runSplit}>
+              <Button
+                color="primary"
+                dust={{ emphasis: 'accent' }}
+                disabled={body.trim().length === 0}
+                onClick={runSplit}
+              >
                 {m.writing_flow_split_action()}
               </Button>
             </div>

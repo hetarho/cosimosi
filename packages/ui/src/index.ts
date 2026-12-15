@@ -27,6 +27,33 @@ export {
   WCAG_AA_LARGE,
 } from './a11y/contrast.ts'
 export { useReducedMotion } from './a11y/use-reduced-motion.ts'
+
+// The dust material's seam: the registry a canvas host reads each frame, wired at the web app
+// boundary. Surfaces wear the material through the package's own primitives; `useDustSurface` is
+// exported for the one wearer that is not a surface of this package — a CUE, the ring app chrome
+// draws round a control to point it out (a guided run's highlight).
+export {
+  dustRegistry,
+  type DustAppearance,
+  type DustRegistry,
+  type DustHost,
+  type DustPalette,
+  type DustPhase,
+  type DustReadout,
+  type DustRegistration,
+  type DustSurfaceHandle,
+  type DustSurfaceKind,
+  type DustSurfaceMeasure,
+  type DustSurfaceRecord,
+  type DustSurfaceRect,
+  type DustSurfaceTone,
+} from './material/dust-registry.ts'
+export {
+  useDustHostAnnouncement,
+  useDustSurface,
+  type DustSurface,
+  type DustSurfaceOptions,
+} from './material/use-dust-surface.ts'
 export { useFocusTrap, type FocusTrapOptions } from './a11y/use-focus-trap.ts'
 export { usePresence, type Presence, type PresencePhase } from './a11y/use-presence.ts'
 

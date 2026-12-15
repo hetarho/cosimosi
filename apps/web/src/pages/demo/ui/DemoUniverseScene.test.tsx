@@ -91,6 +91,29 @@ function frameDriver(deviceRatio: number) {
   }
 }
 
+it('parks the scene and its dust when the tab is hidden and resumes the same canvas', () => {
+  const visibility = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('visible')
+  try {
+    const view = render(<DemoUniverseScene {...props} />)
+    const node = view.container.querySelector('canvas')
+    expect(canvas().active).toBe(true)
+    for (const state of ['hidden', 'visible', 'hidden', 'visible'] as const) {
+      visibility.mockReturnValue(state)
+      act(() => {
+        document.dispatchEvent(new Event('visibilitychange'))
+      })
+      expect(canvas().active).toBe(state === 'visible')
+      expect(view.container.querySelector('canvas')).toBe(node)
+    }
+    view.unmount()
+    visibility.mockClear()
+    document.dispatchEvent(new Event('visibilitychange'))
+    expect(visibility).not.toHaveBeenCalled()
+  } finally {
+    visibility.mockRestore()
+  }
+})
+
 describe('demo adaptive resolution', () => {
   it('renders only on a sustained step and retains the cap, camera and taste across clock updates', () => {
     const view = render(<DemoUniverseScene {...props} />)

@@ -9,6 +9,7 @@ import { DemoTimeHud } from './DemoTimePassing.tsx'
 export interface DemoHudProps {
   readonly phase: DemoRunPhase
   readonly rightInset?: number
+  readonly modalOpen: boolean
   readonly writeObscured?: boolean
   /** The clock the HUD shows — the sweep's sampled date while a jump plays. */
   readonly displayTime: string
@@ -40,6 +41,7 @@ export interface DemoHudProps {
 export function DemoHud({
   phase,
   rightInset = 0,
+  modalOpen,
   writeObscured = false,
   displayTime,
   onDraw,
@@ -48,6 +50,9 @@ export function DemoHud({
   onSignUp,
   onReset,
 }: DemoHudProps) {
+  // The renderer dims particle surfaces. Match that dim on the clock and bare controls,
+  // which share the same sky but have no particles of their own.
+  const behindModal = modalOpen && 'opacity-20'
   const open = (anchor: DemoAnchor) => isDemoAnchorInteractive(phase, anchor)
 
   return (
@@ -61,7 +66,12 @@ export function DemoHud({
             controls that move it, so pushing time reads as acting on the reading right above. On a
             phone the pair keeps left: the sequence chrome's always-visible skip owns the top edge's
             right half, and a centred reading would run under it. */}
-        <div className="absolute left-0 top-0 flex flex-col items-start gap-2 sm:left-1/2 sm:w-max sm:-translate-x-1/2 sm:items-center">
+        <div
+          className={cx(
+            'absolute left-0 top-0 flex flex-col items-start gap-2 transition-opacity motion-reduce:transition-none sm:left-1/2 sm:w-max sm:-translate-x-1/2 sm:items-center',
+            behindModal,
+          )}
+        >
           <DemoTimeHud date={displayTime} />
           <div className="pointer-events-auto flex gap-1.5">
             <TimeJump
@@ -90,7 +100,12 @@ export function DemoHud({
           {/* No rim and no plate: over a live sky a bordered circle reads as a hole punched in the
               universe. A fill-less glyph takes its ground from `drop-shadow-md`, and each control
               still carries its name in `label` and a tooltip. */}
-          <div className="pointer-events-auto drop-shadow-md">
+          <div
+            className={cx(
+              'pointer-events-auto drop-shadow-md transition-opacity motion-reduce:transition-none',
+              behindModal,
+            )}
+          >
             <SequenceAnchor id={'decorate-action' satisfies DemoAnchor}>
               <Tooltip content={m.store_open_action()} side="left">
                 <IconButton
@@ -109,10 +124,15 @@ export function DemoHud({
               destination — the closing caption names the corner and the visitor goes when they feel
               like it ([Z3]-10, [Z7]). */}
           <div className="pointer-events-auto flex flex-wrap items-center justify-end gap-2">
-            <Button color="primary" size="sm" onClick={onSignUp}>
+            <Button color="primary" size="sm" dust={{ emphasis: 'normal' }} onClick={onSignUp}>
               {m.demo_signup_action()}
             </Button>
-            <Button color="neutral" size="sm" onClick={onReset}>
+            <Button
+              color="neutral"
+              size="sm"
+              dust={{ emphasis: 'normal', brightness: 0.9 }}
+              onClick={onReset}
+            >
               {m.demo_reset_action()}
             </Button>
           </div>
@@ -133,6 +153,7 @@ export function DemoHud({
             variant="outlined"
             color="primary"
             size="lg"
+            dust={{ emphasis: 'accent' }}
             onClick={onDraw}
             disabled={!open('write-action')}
           >

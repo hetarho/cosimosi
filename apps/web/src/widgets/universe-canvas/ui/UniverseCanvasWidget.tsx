@@ -3,13 +3,14 @@ import { useMemo, useState } from 'react'
 import { VALUES } from '@cosimosi/config'
 import {
   ADAPTIVE_DPR_FLOOR,
+  DustChromeLayer,
   SkinProvider,
   UniverseCanvas,
   resolveActiveSkin,
   useSkin,
 } from '@cosimosi/3d-renderer'
 import { useObservabilityFacade } from '@cosimosi/observability/react'
-import { useReducedMotion } from '@cosimosi/ui'
+import { dustRegistry, useDustHostAnnouncement, useReducedMotion } from '@cosimosi/ui'
 import { UNIVERSE_ARRIVAL_CAMERA_POSITION } from '@cosimosi/universe/scene'
 import {
   UNIVERSE_BACKDROP,
@@ -18,6 +19,7 @@ import {
   type UniverseNavigationActorRef,
 } from '@cosimosi/universe-render'
 
+import { useDocumentVisible } from '../../../shared/lib/document-visibility.ts'
 import { diagnosticsSurfaceFlag } from '../../../shared/config/index.ts'
 import { createSimWorkerSpawner } from '../lib/sim-worker-spawner.ts'
 import { PERF_HUD_AVAILABLE, UniversePerfHud } from './UniversePerfHud.tsx'
@@ -32,6 +34,11 @@ function UniverseCanvasHost({
 }) {
   const { skin } = useSkin()
   const reducedMotion = useReducedMotion()
+  // The renderer below starts asynchronously, and this canvas will draw the page's chrome: say so
+  // before the first paint, so the chrome waits for its gather instead of painting whole in CSS
+  // and being taken over a moment later.
+  const visible = useDocumentVisible()
+  useDustHostAnnouncement(visible)
   const observability = useObservabilityFacade()
   // Memoized because the bridge is keyed on this identity: a fresh spawner per render would rebuild
   // the sim on every render.
@@ -58,11 +65,16 @@ function UniverseCanvasHost({
   return (
     <div className="relative h-full w-full">
       <UniverseCanvas
+        active={visible}
         dpr={dpr}
         fov={skin.camera.fov}
         clearColor={skin.sky.night}
         cameraPosition={UNIVERSE_ARRIVAL_CAMERA_POSITION}
       >
+        {/* The chrome's dust — the design system's registry meets the renderer here, at the web
+            boundary. The scene's PostFX stays the last layer; this one draws after it, over the
+            composed frame, by its own frame priority. */}
+        <DustChromeLayer source={dustRegistry} reducedMotion={reducedMotion} />
         <UniverseSceneLayers
           scene={scene}
           bloom={skin.bloom}

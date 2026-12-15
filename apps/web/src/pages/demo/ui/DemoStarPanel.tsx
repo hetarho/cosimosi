@@ -89,6 +89,7 @@ export function DemoStarPanel({
             <Button
               color="primary"
               size="sm"
+              dust={{ emphasis: 'accent' }}
               onClick={onRecall}
               disabled={!isDemoAnchorInteractive(phase, 'recall-action', isRecallTarget)}
             >
