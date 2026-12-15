@@ -244,10 +244,15 @@
       "branch": "gusta-update-0.21.0",
       "head": "4c50319c2d71a79ab3f9bd4b23883f409a4f1e7c",
       "land": "main",
-      "status": "ready",
-      "at": "2026-12-14T22:15:30.698Z",
+      "status": "withdrawn",
+      "at": "2026-12-15T08:31:38.831Z",
       "agentChecks": [],
-      "verificationCommands": []
+      "verificationCommands": [],
+      "reason": "superseded: the 0.20.0 -> 0.22.2 update on gusta-update-0.22.2 (WSL) redoes this install and migration and carries its README change; its gate d20f2f42 was abandoned for a Docker failure on the gate host",
+      "withdrawn": {
+        "at": "2026-12-15T08:31:38.831Z",
+        "from": "ready"
+      }
     }
   },
   "gate": null,
