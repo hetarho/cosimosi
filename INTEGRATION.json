@@ -323,7 +323,59 @@
       "verificationCommands": []
     }
   },
-  "gate": null,
+  "gate": {
+    "token": "069f9caf-9631-4fac-a570-5e5c8a15a37a",
+    "owner": "gupdate",
+    "ownerId": "d585395b4f83e87434bf6e85",
+    "agentExpiry": "exclude",
+    "via": "merge",
+    "executor": {
+      "host": "DESKTOP-VKPLS8P",
+      "pid": 219389
+    },
+    "phase": "preparing",
+    "land": "main",
+    "base": "a8bc5ea47df39cd6403bfa5c3519256f00cedde9",
+    "cohort": [
+      {
+        "id": "d585395b4f83e87434bf6e85",
+        "tag": "gupdate",
+        "host": "DESKTOP-VKPLS8P",
+        "device": "DESKTOP-VKPLS8P",
+        "branch": "gusta-update-0.22.3",
+        "head": "486bee7fd10b26621e1e11195a9b9ad956adc0d7",
+        "agentChecks": [],
+        "verificationCommands": [],
+        "publication": "merge"
+      }
+    ],
+    "deferred": [
+      {
+        "id": "dbab216760330a3efd05a6ad",
+        "tag": "gfxlib",
+        "host": "ihaelam-ui-MacBookPro",
+        "branch": "gusta-session-self-improve-gfxlib-624ec393",
+        "status": "paused",
+        "at": "2026-12-13T14:50:51.818Z",
+        "reason": "session-ended"
+      },
+      {
+        "id": "a974d379ba25757ed78f5039",
+        "tag": "dustall",
+        "host": "ihaelam-ui-MacBookPro",
+        "branch": "gusta-session-start-dustall-d3df6e5d",
+        "status": "paused",
+        "at": "2026-12-15T16:03:01.121Z",
+        "reason": "session-ended"
+      }
+    ],
+    "at": "2026-12-15T23:57:57.850Z",
+    "deadline": "2026-12-16T00:57:22.643Z",
+    "candidate": null,
+    "checks": [],
+    "agentChecks": [],
+    "rounds": []
+  },
   "history": [
     {
       "token": "d96099df-7c47-4600-ba51-ce31de2a4eb0",
