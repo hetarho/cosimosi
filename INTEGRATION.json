@@ -287,6 +287,22 @@
       "agentChecks": [],
       "verificationCommands": [],
       "reason": "stop-file"
+    },
+    "a974d379ba25757ed78f5039": {
+      "id": "a974d379ba25757ed78f5039",
+      "owner": "4be268eb-e756-4aa7-84ea-4c0b12b8dff7",
+      "tag": "dustall",
+      "kind": "start",
+      "publication": "merge",
+      "host": "ihaelam-ui-MacBookPro",
+      "device": "ihaelam-ui-MacBookPro",
+      "branch": "gusta-session-start-dustall-d3df6e5d",
+      "head": "e658ac2b8f4a0bc6b7bda8270b973ac2deff9aa2",
+      "land": "main",
+      "status": "working",
+      "at": "2026-12-15T14:07:20.407Z",
+      "agentChecks": [],
+      "verificationCommands": []
     }
   },
   "gate": null,
