@@ -1,5 +1,5 @@
 # REPORT 261216-dustlux
-> mode:autopilot | host:DESKTOP-VKPLS8P | from:2026-12-16T00:48:02.562Z | to:- | push:main
+> mode:autopilot | host:DESKTOP-VKPLS8P | from:2026-12-16T00:48:02.562Z | to:2026-12-16T02:11:39.788Z | push:main
 
 ## done
 - planning T370 T371 T372 T373 T374: completed · claude (ae168b244565)
@@ -195,12 +195,11 @@
 ## checks
 - shared gate pnpm check: fail (/home/hrlee/project/cosymosy/.git/gusta/v1/logs/check-2668d698-8580-46b3-a38c-f2aaf3a8dd82.log)
 - shared integration: integration-failed (4ee34506d72fbbdf9483ead407fb4b7bb7415f08); full verification is not repeated automatically.
-- time: 20m — planning 10m/1, failed 0m/2, gate 0m, CI 0m, host 10m; slowest T370 T371 T372 T373 T374 10m; input 9.4M tokens, cache read 98%
 - phase gate 1 023756a4: pass (-)
+- time: 1h02m — implementation 58m/9 (model 42m, task checks 15m), gate 0m, CI 0m, host 4m, phase gates 7m/1 (beside units); slowest T372 12m; input 20.2M tokens, cache read 97%
+- task checks: 10 runs, 15m; avg over 60s: `pnpm lint && pnpm typecheck:affected && pnpm test:affected && pnpm gates:affected` avg 99s ×5, `sh -c 'pnpm lint && pnpm typecheck:affected && pnpm test:affected && pnpm gates:affected'` avg 93s ×4 — suggested for the batch gate (inbox)
 
 ## next
-- loop stopped: gate-failed — 최종 관문이 실패해 수리 태스크를 큐에 넣었습니다 — continuation.kind가 run이면 continuation.command로 새 단위 세션에 맡기세요
-- verification: 1 rounds, 1 failed; pending repair: T375; code pushed: false
-- priority task: T375
-- landing waits: integration-failed (gate 5e8ee466-1f3f-4098-8137-3eb385ffd015) — The host queued T375 for a fresh unit. Follow continuation to resume within the original deadline.
-- session branch on origin: gusta-session-start-dustlux-4942df4b at 4ee34506d72fbbdf9483ead407fb4b7bb7415f08
+- loop stopped: scope-done
+- verification: 0 rounds, 0 failed; pending repair: -; code pushed: false
+- session branch on origin: gusta-session-start-dustlux-4942df4b at 05adebf9a98d597c0f14655a163c7e2d6c2f236c
