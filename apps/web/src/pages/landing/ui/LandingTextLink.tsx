@@ -8,8 +8,7 @@ const TEXT_LINK =
 
 /**
  * The page's "read on" affordance: a plain native anchor, because the blog is Worker-served static
- * HTML outside this router. The two places that offer it (the theory cards and the blog line) read as
- * one thing because they are one thing.
+ * HTML outside this router (MKT-22).
  */
 export function LandingTextLink({
   className,

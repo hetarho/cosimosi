@@ -39,9 +39,7 @@ function landingMessages(locale: (typeof CATALOGUES)[number]): Record<string, st
 //
 // Adding a sentence here is a public-copy decision, not a test fix.
 const REVIEWED_DENIALS: readonly string[] = [
-  "It is a diary, not a model of anyone's brain, and you never need to know any of this to use it.",
   "It is a diary, not a model of anyone's brain.",
-  '이것은 일기이고, 누군가의 뇌를 재현한 모형이 아닙니다.',
   '이것은 일기이지 누군가의 뇌를 재현한 모형이 아니에요.',
 ]
 
@@ -169,6 +167,21 @@ describe('landing copy honesty', () => {
     }
   })
 
+  it('keeps only reviewed denials that a catalogue still says', () => {
+    // An entry whose sentence left every catalogue would keep its exemption for nothing, and a later
+    // re-voicing of that sentence would pass unreviewed (MKT-10).
+    const sentences = new Set(
+      CATALOGUES.flatMap((locale) =>
+        Object.values(landingMessages(locale)).flatMap((text) =>
+          normalize(text)
+            .split(/(?<=[.!?])\s+|(?<=[다요][.!?])\s*/)
+            .filter((sentence) => sentence.length > 0),
+        ),
+      ),
+    )
+    expect(REVIEWED_DENIALS.filter((entry) => !sentences.has(normalize(entry)))).toEqual([])
+  })
+
   it('carries the same landing keys in both catalogues', () => {
     // A key present in one language only is a sentence nobody reviewed in the other.
     expect(Object.keys(landingMessages('ko')).sort()).toEqual(
@@ -198,7 +211,7 @@ describe('landing copy honesty', () => {
     const brain = FORBIDDEN[0].patterns
     expect(claimingSentences('It is a diary, not a model of anyone’s brain.', brain)).toEqual([])
     expect(
-      claimingSentences('이것은 일기이고, 누군가의 뇌를 재현한 모형이 아닙니다.', brain),
+      claimingSentences('이것은 일기이지 누군가의 뇌를 재현한 모형이 아니에요.', brain),
     ).toEqual([])
     expect(claimingSentences('뇌처럼 작동합니다.', brain)).toHaveLength(1)
   })

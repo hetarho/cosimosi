@@ -65,15 +65,8 @@ describe('the landing page is the header chrome and the experience', () => {
     fireEvent.click(button(m.landing_locale_ko()))
     expect(props.onSelectLocale).toHaveBeenCalledWith('ko')
 
-    for (const retired of [
-      m.landing_theory_title(),
-      m.landing_blog_title(),
-      m.landing_closing_title(),
-      m.landing_hero_title(),
-    ]) {
-      expect(screen.queryByText(retired)).toBeNull()
-    }
-    expect(screen.queryByRole('button', { name: m.landing_scroll_cue() })).toBeNull()
+    // One screen, one focus: no second heading stands beside the act's caption.
+    expect(screen.getAllByRole('heading')).toHaveLength(1)
 
     expect(heading().textContent).toBe(m.landing_exp_choose_title())
     expect(screen.getByText(m.landing_exp_choose_body())).toBeTruthy()

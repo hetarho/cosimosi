@@ -63,7 +63,7 @@
   - all five classes, citation shapes included: a DOI (`10.<digits>/`), "et al.", a parenthesized author-year
   - the scan is per sentence, and the only exemption is the exact-sentence allowlist `REVIEWED_DENIALS` (apostrophes and whitespace normalized), never a negation rule: no negation rule can close "Not just a diary — it works like your brain"
   - adding an entry is a public-copy decision, not a test fix; a change that re-voices a reviewed denial updates `REVIEWED_DENIALS` in the same change
-  - gap: no test checks that each entry still appears in a catalogue, so a retired sentence keeps its exemption until removed by hand
+  - every entry must still appear as a sentence in a catalogue, so a retired sentence loses its exemption with the copy
   - it also asserts identical `landing_*` key sets in `en` and `ko`, the positive framing present (the invitation's research line matches "inspired by" or `영감`), and one deliberate offender per class that must fail
   - `lint-public-copy.mjs` does not scan the landing: this test is the landing's gate →~MKT-9
 - MKT-11 [o] no public sentence links a repository-internal path; where the requirement↔evidence mapping needs naming, it is named in prose ← a repo path is not a URL a reader can open, and on the deployed origin a relative one resolves against the app
