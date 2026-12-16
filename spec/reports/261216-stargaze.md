@@ -1,5 +1,5 @@
 # REPORT 261216-stargaze
-> mode:autopilot | host:DESKTOP-VKPLS8P | from:2026-12-16T02:40:43.115Z | to:- | push:main
+> mode:autopilot | host:DESKTOP-VKPLS8P | from:2026-12-16T02:40:43.115Z | to:2026-12-16T04:13:35.552Z | push:main
 
 ## done
 - planning T376 T377 T378 T379 T380 T381 T382: completed · claude (3814dbf0f43b)
@@ -201,6 +201,11 @@
 
 ## checks
 - phase gate 1 e276b377: pass (-)
+- phase gate 2 690bfa36: cancelled (-)
+- time: 1h33m — planning 14m/1, implementation 1h15m/8 (model 42m, task checks 33m), gate 0m, CI 0m, host 5m, phase gates 21m/2 (beside units); slowest T376 T377 T378 T379 T380 T381 T382 14m; input 67.9M tokens, cache read 97%
+- task checks: 17 runs, 33m; avg over 60s: `sh -c 'pnpm lint && pnpm typecheck:affected && pnpm test:affected && pnpm gates:affected'` avg 117s ×17 — suggested for the batch gate (inbox)
 
 ## next
-- continue remaining work
+- loop stopped: scope-done
+- verification: 0 rounds, 0 failed; pending repair: -; code pushed: false
+- session branch on origin: gusta-session-start-stargaze-3f0524d9 at 1091bc82cb718ccc1d832129c978df5197f5f72e
