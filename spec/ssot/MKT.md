@@ -1,8 +1,8 @@
 # MKT marketing & blog
-> r5 | the public funnel's own surfaces (the landing page at `/about`, the blog at `/blog/`) and the honesty rules every public sentence obeys
+> r6 | the public funnel's own surfaces (the landing page at `/about`, the blog at `/blog/`) and the honesty rules every public sentence obeys
 
 ## decisions
-- MKT-1 [o] the landing is one hands-on experience on one screen, never a scroll of sections: the visitor acts the product's arc on one continuous night sky, one focus at a time →=MKT-17
+- MKT-1 [o] the landing is a guided explanation on one screen. A single diary example illustrates how the product works, one idea at a time. The interactive universe belongs to the demo →=MKT-17
   - the page holds the header chrome (→=MKT-16) and the experience, nothing else: no theory cards, no blog section, no closing block and no scroll cue
   - nothing beyond the experience and the header: no newsletter capture, no pricing page, no marketing or analytics stack beyond the app-wide web observability provider →=OBS
   - guard: `EXPERIENCE_ACTS` (`pages/landing/model/experience.ts`) is a fixed-length literal tuple restated by `satisfies`, and an exhaustive `Record<ExperienceActId, …>` in `ui/` is the only render path for an act's copy and controls: dropping, reordering, duplicating or adding an act fails `tsc`
@@ -93,26 +93,24 @@
 - MKT-17 [o] the experience is four acts on one sky, each opened by one deliberate action of the visitor's, ending in the colour-mirror definition →!MOOD-5
   | act | what is on screen | the visitor's one action |
   |---|---|---|
-  | `choose` | one sentence saying what cosimosi is, and three short authored days, over the sky holding a few dim earlier memories | pick a day → `born` |
-  | `born` | the picked day split into its scenes, each risen as a new star in its mood's colour, with its name | touch a new star → `linked` |
-  | `linked` | the touched memory's neurons wake as cell-stars; the one it shares with a dim earlier memory lights, and that memory comes forward with its eroded text; the caption names the shared neuron | recall the earlier memory → `recalled` |
-  | `recalled` | the earlier memory brightens and its text returns changed, its feeling's share of the sky widens, and one sentence states that the colour mirrors the feelings you return to, not their average; the invitation follows | demo, signup, another day, or the research link |
-  - the first act says what the product is before asking anything: a diary whose scenes rise as memory stars, connect through what they share and colour the sky by what you return to; the three days are its only controls
-  - each act has one focus and one visible cue naming the action; a caption is one or two short sentences, never a paragraph about a feature
-  - the three day choices shine in the sky from arrival, each with its day name. The cue asks for a choice without suggesting that text can be entered
-  - the chosen day opens into distinct, visibly named stars. On finding a link, bring the selected scene and the earlier memory forward on either side of the shared cell. Highlight the earlier memory as the one action and retain the pair after recall
+  | `choose` | explain what the diary is and how shared details let people find old entries without remembering dates. Show an example immediately | see how this entry becomes stars → `born` |
+  | `born` | explain the proposed split and the writer's edits. Show the scene names, feeling colours and a corresponding passage | follow this scene → `linked` |
+  | `linked` | name the common person, place or thing. Show both named memories, why they connect and what fading does to the older memory | bring the older memory back → `recalled` |
+  | `recalled` | show the changed words, reassure the reader that the original entry stays intact and explain why the feelings they revisit have more colour in their sky | demo, signup, another example, or the research link |
+  - the definition and each explanation remain readable without interaction. No instruction to write, hunt for a star or manipulate a universe. The example teaches the idea in the heading
+  - every step has a named action beside the example and a default path. Changing the example or inspecting a different scene is optional and keeps the current explanation in view
   - every new star of every authored day shares at least one neuron with an earlier memory, so any star the visitor touches finds a link
   - the link is told by the shared neuron's name, never by similar feelings or time →!UI-60; the two stars get no line of their own, both hang from the shared cell-star →!VIS-6
   - fading shows only as the found memory's state (dim, words eroded); playing with time is the demo's →~DEMO-3
   - the definition is told here and in the demo, never by an affordance over the universe screen's sky →=MOOD-5
 - MKT-18 [o] the experience moves only when the visitor acts, and every act can be undone: no wheel, scroll, swipe, key repeat or timer advances or skips an act ← a visitor carried past a scene by a scroll never learns what it was
   - content: `config/experience-content.ts` holds three authored days in both locales, each with a precomputed split (scene names, moods, neurons) and the earlier memories it links to, with their eroded and reconsolidated texts; every run of a day tells the same story
-  - inputs: pick a day, touch a star, recall, back and restart; no free text, no mood picker, no time slider
-  - the state is `{ act, day, star }`; `back` is the exact inverse of the last act, so going back never shows a state going forward would not; restart returns to `choose` with nothing picked
+  - inputs: read on, change example, inspect a scene, recall, back and restart. Begin with the first day and first scene. Keep the selected example and scene when stepping back
+  - the narrative state is `{ act, day, star }`. Local example and scene selections illustrate it. Restart returns to the introduction
   - the page is the viewport (`h-dvh`) and does not scroll; on a viewport too short for an act's focus only that column scrolls, and scrolling it never changes the act
   - acts push no history entry: the browser's back leaves `/about`, the in-page `back` steps one act
-  - a luminous target and its visible name make one button over each actionable slot. Hover and keyboard focus brighten it and preview the day or scene without advancing. Touch needs only one press. Keep the targets and names on the poster too
-  - the experience's own controls are text buttons (→=UI-44) apart from the day choices and the invitation's asks; `back` is hidden at `choose`, restart shows only at `recalled`
+  - a luminous target and its visible name make one button over each inspectable scene. Its text is available without hover. Keep names on the poster too
+  - the experience's own controls are text buttons (→=UI-44) apart from the forward action and the invitation's asks; `back` is hidden at `choose`, restart shows only at `recalled`
   - nothing the visitor does is stored or sent: the experience reads only its authored content →=MKT-23
 - MKT-19 [o] the experience's visuals are the shipped behaviour, never an animation of it: every derived fact goes through production functions, with no local formula
   - memories are real `EpisodicMemory` values built by the shipped rules: base strength from `arousalToInitialStrength` and the seed from the words
@@ -143,7 +141,7 @@
   - `BrandMark` is the trademark, not a star: no GPU context and no domain read; the door shows it large, the landing only as the header lockup
   - the widget is shared with the sign-in door so both public surfaces show the same night →=ACCT; neither page imports the other
 - MKT-21 [o] the experience is one screen whose parts never compete: the sky fills the viewport, the act's focus sits in one band, and the header chrome stays quiet
-  - layout: centre the interactive sky above a single band for the act's caption, cue and secondary controls. Keep the header, targets and words in separate space even in landscape
+  - layout: give the definition and example the centre on arrival. Keep a smaller diagram above the explanation where it helps. Keep the header, targets and words in separate space even in landscape
   - legibility: bare text over the sky sits on a soft edgeless shade (no pane →=UI-66); day and scene choices belong to the sky, the invitation's asks are dust-material controls →=UI-65
   - motion confirms the action the visitor just took and then rests (→=UI-56): the split, the rise, the neuron waking and the recall each play once on the act that caused them; timings come from the design tokens (`lib/step-motion.ts`), under `MotionConfig reducedMotion="user"`
   - reduced motion swaps each act's state in at once over the poster sky with the dot stand-ins →=MKT-20
@@ -236,7 +234,7 @@
   - `pages/blog-not-found` has a `ui` segment only and needs no steiger exemption
 
 ## flow
-- visitor: search, blog or the door's side door → `/about`(choose a day → born → touch a star: linked → recall: recalled → invitation(`/demo` | `/signup` | `/blog/` | another day)); header sign-in → `/login` from any act
+- visitor: search, blog or the door's side door → `/about`(read the diary example → born → follow a scene: linked → recall: recalled → invitation(`/demo` | `/signup` | `/blog/` | another day)); header sign-in → `/login` from any act
 - reader: `/blog/` index(strand groups) → `/blog/<slug>/`(essay → citations → same-strand posts → `/demo` | `/about`); a miss under `/blog/**` → `/blog/$` not-found → `/blog/`
 - release: `build:blog` → `build:web`(empties `apps/web/dist`) → `stage-blog.mjs`(asserts `blog/index.html` and `blog/_astro/`) → one Worker serves the app and `/blog/`
 
@@ -245,6 +243,7 @@
 - no surface in this domain reads or writes product data: the landing cannot obtain a transport →=MKT-23, and the blog depends on no product package →=MKT-34
 
 ## chg
+- r6 261216 MKT-1✎ MKT-17✎ MKT-18✎ game-like choices→a guided explanation with a ready example and named next actions ; MKT-21✎ stars first→copy first
 - r5 261216 MKT-17✎ MKT-18✎ bare hit areas→visible day and memory targets with previews ; MKT-20✎ +explicit scene submission before dust, soft poster colours ; MKT-21✎ +centred sky stage and caption
 - r4 261216 MKT-1✎ scrolled sections→one hands-on screen ; MKT-17✎ MKT-18✎ six watched steps and pager→four acted acts with a shared-neuron link ; MKT-2✎ MKT-22✎ landing theory cards→blog only ; MKT-3✎ demo twice→once ; MKT-20✎ +sky alive from first paint ; MKT-21✎ two screens then a document→one screen ; MKT-8✎ MKT-10✎ MKT-15✎ MKT-16✎ MKT-19✎ MKT-35✎ follow
 - r3 261202 MKT-21✎ text-only theory introduction→diary-to-star artwork, hover-only link underline→visible underline with strand names, bouncing cue→still cue

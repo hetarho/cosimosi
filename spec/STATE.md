@@ -35,7 +35,7 @@
 | SOCIAL | 1 | 1 | - | 0 |
 | TWINK | 4 | 4 | - | 0 |
 | ACH    | 2   | 2      | -       | 0   |
-| MKT | 5 | 5 | - | 0 |
+| MKT | 6 | 6 | - | 0 |
 | DEMO | 5 | 1 | DEMO-14✎ DEMO-22✎ DEMO-25✎ DEMO-26✎ DEMO-27✎ DEMO-29✎ DEMO-31✎ | 0 |
 | ONB | 4 | 4 | - | 1 |
 | VIS | 4 | 4 | - | 0 |
@@ -102,7 +102,7 @@
 | T222 | LLM calls go through one OpenRouter adapter behind an evidence gate | AI ADMIN | T306 T307 | blocked@261103 |
 | T346 | Restore the glow star cores lost to the occlusion fix | ARCH | T344 | blocked@261213 |
 | T347 | Multisample the web scene pass where it is measured to fit | ARCH | T342 | blocked@261213 |
-| T383 | Render the public sky before dust and make its memory stars tangible | MKT UI | - | todo |
+| T383 | Render the public sky before dust and make its memory stars tangible | MKT UI | - | doing@261216.skyflow |
 
 ## work
 | id | workers | total | done | remaining | running | review | blocked | updated | history |
