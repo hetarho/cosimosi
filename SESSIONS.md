@@ -188,6 +188,7 @@
 - 261216 suggest ARCH-47: move task check `sh -c 'pnpm lint && pnpm typecheck:affected && pnpm test:affected && pnpm gates:affected'` to the final gate (ARCH batch): it averaged 93s over 4 runs
 - 261216 decided MKT-17 T379 T381: /about experience shape? chose four acted acts on one sky (pick one of three authored days -> its scenes rise as stars -> touch a star: the shared neuron finds one dim earlier memory -> recall it: colour-mirror definition, then the invitation); kept the recall act so MOOD-5 stays told on the landing; alternatives: three acts ending at the link (needs MOOD-5 moved to the demo only), visitor-written diary (excluded: no input storage); values keys keep their landing.walkthrough_* names
 - 261216 decided MKT-2 MKT-22 T382: landing theory tier? retired the five lay theory cards and the blog section; the invitation carries one research line (inspired-by framing plus the diary-not-a-brain denial) with a /blog/ link, the blog keeps the strand pillars; alternative: cards after the experience, rejected because it brings back the document scroll the owner asked to remove
+- 261216 decided MKT-3 MKT-18 T381: ways out of /about? demo offered once, at the invitation, before signup; header sign-in is the exit from any act; in-page back steps one act and acts push no history entry, so the browser back leaves the page; alternative: a skip-to-demo link in every act, rejected as a second ask competing with the one focus
 
 ## unlanded
 | id | tag | branch | commit | at |
