@@ -4,7 +4,7 @@
 ## active
 | tag | host | mode | since | at | doing | branch | commit | session |
 |---|---|---|---|---|---|---|---|---|
-| stargaze | DESKTOP-VKPLS8P | autopilot | 2026-12-16T02:41Z | 2026-12-16T03:04Z | T376 | gusta-session-start-stargaze-3f0524d9 | e44d216c2cb8 | 7fd99579ddeb6c2f2b7ae605 |
+| stargaze | DESKTOP-VKPLS8P | autopilot | 2026-12-16T02:41Z | 2026-12-16T03:04Z | - | gusta-session-start-stargaze-3f0524d9 | e44d216c2cb8 | 7fd99579ddeb6c2f2b7ae605 |
 
 ## inbox
 - 261109 decided T250 T251 T252 T253 T254 T255 T256 T257 T258 T259 T260 T261 T262 T263 T264 T265 T266 T267: local13 six-hour run integrated 18 independently reviewed tasks for landing, demo and post-signup tour UX; final pnpm check passes 4a1789fd in 190s; 26 owner options parked in review/landing-tutorial-ux-261109 with a decision page linked from reports/261109-local13
@@ -203,8 +203,10 @@
 | T356 | work | gusta-session-self-improve-matc-66671d5f | 03972d5e21fe | 2026-12-14T18:13Z |
 | T357 | work | gusta-session-self-improve-matc-66671d5f | 03972d5e21fe | 2026-12-14T18:13Z |
 | T358 | work | gusta-session-self-improve-matc-66671d5f | 03972d5e21fe | 2026-12-14T18:13Z |
+| T376 | stargaze | gusta-session-start-stargaze-3f0524d9 | e44d216c2cb8 | 2026-12-16T03:04Z |
 
 ## log
+- 261216 T376 done
 - 261216 gusta-update-ssot UI r7 MKT r4 (+MOOD r2 PROD r3 ACCT r5 SCI r2 FORGET r3 reference follow-ups, no code impact); gusta-create-task T376-T382
 - 261216 gusta-update-ssot UI MKT start (stargaze request: text hover dust, door sky motion, /about immersive rewrite)
 - 261216 T374 done
@@ -224,4 +226,3 @@
 - 261215 T361 done
 - 261215 T360 done
 - 261215 T366 done
-- 261215 T365 done
