@@ -334,8 +334,8 @@
       "branch": "gusta-session-start-dustlux-4942df4b",
       "head": "4ee34506d72fbbdf9483ead407fb4b7bb7415f08",
       "land": "main",
-      "status": "working",
-      "at": "2026-12-16T01:00:13.532Z",
+      "status": "ready",
+      "at": "2026-12-16T01:00:24.039Z",
       "agentChecks": [],
       "verificationCommands": []
     }
