@@ -208,13 +208,6 @@
 | T356 | work | gusta-session-self-improve-matc-66671d5f | 03972d5e21fe | 2026-12-14T18:13Z |
 | T357 | work | gusta-session-self-improve-matc-66671d5f | 03972d5e21fe | 2026-12-14T18:13Z |
 | T358 | work | gusta-session-self-improve-matc-66671d5f | 03972d5e21fe | 2026-12-14T18:13Z |
-| T376 | stargaze | gusta-session-start-stargaze-3f0524d9 | e44d216c2cb8 | 2026-12-16T03:04Z |
-| T377 | stargaze | gusta-session-start-stargaze-3f0524d9 | 082529bcb83c | 2026-12-16T03:15Z |
-| T378 | stargaze | gusta-session-start-stargaze-3f0524d9 | 9a9a9a8c5533 | 2026-12-16T03:27Z |
-| T379 | stargaze | gusta-session-start-stargaze-3f0524d9 | e276b377be5b | 2026-12-16T03:36Z |
-| T380 | stargaze | gusta-session-start-stargaze-3f0524d9 | 5ef58a5c4ec3 | 2026-12-16T03:46Z |
-| T381 | stargaze | gusta-session-start-stargaze-3f0524d9 | 39f494d33a65 | 2026-12-16T03:59Z |
-| T382 | stargaze | gusta-session-start-stargaze-3f0524d9 | 690bfa36b1a1 | 2026-12-16T04:13Z |
 
 ## log
 - 261216 T382 done
