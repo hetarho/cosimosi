@@ -32,6 +32,7 @@ vi.mock('@cosimosi/3d-renderer', async (importOriginal) => {
       return null
     },
     DustChromeLayer: () => null,
+    PostFX: () => null,
     useDustViewportHost: () => undefined,
     SkySphere: (props: Record<string, unknown>) => {
       stub.sky.push(props)
@@ -83,7 +84,14 @@ beforeEach(() => {
 
 afterEach(() => cleanup())
 
-function renderAct(state: State, handlers = { onTouchScene: vi.fn(), onRecallLinked: vi.fn() }) {
+function renderAct(
+  state: State,
+  handlers = {
+    selectedScene: 0,
+    onSelectScene: vi.fn(),
+    onRecallLinked: vi.fn(),
+  },
+) {
   const facts = experienceFacts(content, state)
   const view = render(<ExperienceScene act={state.act} facts={facts} {...handlers} />)
   return { facts, view, handlers }
@@ -134,7 +142,7 @@ describe('ExperienceScene', () => {
     }
   })
 
-  it('stages the earlier memories in the same slots in every act', () => {
+  it('brings only the linked memory forward out of the earlier memories', () => {
     const slots = ACTS.map((state) => {
       cleanup()
       renderAct(state)
@@ -142,7 +150,10 @@ describe('ExperienceScene', () => {
         .memories.slice(0, content.earlier.length)
         .map((memory) => [dotAt(memory.id)?.left, dotAt(memory.id)?.top])
     })
-    for (const each of slots) expect(each).toEqual(slots[0])
+    expect(slots[1]).toEqual(slots[0])
+    expect(slots[2].slice(1)).toEqual(slots[0].slice(1))
+    expect(slots[2][0]).not.toEqual(slots[0][0])
+    expect(slots[3]).toEqual(slots[2])
     expect(new Set(slots[0].map((slot) => slot.join())).size).toBe(content.earlier.length)
   })
 
@@ -158,7 +169,7 @@ describe('ExperienceScene', () => {
       expect(button.style.left).toBe(dotAt(memory.id)?.left)
       expect(button.style.top).toBe(dotAt(memory.id)?.top)
       act(() => button.click())
-      expect(handlers.onTouchScene).toHaveBeenLastCalledWith(index)
+      expect(handlers.onSelectScene).toHaveBeenLastCalledWith(index)
     })
 
     const canvas = screen.getByTestId('sky-canvas')
@@ -173,7 +184,8 @@ describe('ExperienceScene', () => {
     const link = facts.linked
     expect(link).not.toBeNull()
     if (link === null) return
-    const button = screen.getByRole('button', { name: facts.earlierTexts[link.earlierIndex] })
+    const button = screen.getByRole('button', { name: facts.memories[link.earlierIndex].name })
+    expect(button.getAttribute('aria-description')).toBe(facts.earlierTexts[link.earlierIndex])
     expect(screen.getAllByRole('button')).toHaveLength(1)
     const earlier = facts.memories[link.earlierIndex]
     expect(button.style.left).toBe(dotAt(earlier.id)?.left)
@@ -182,11 +194,19 @@ describe('ExperienceScene', () => {
     // The cell-star's dot stands between the two stars it joins.
     expect(dotAt('cell-star')).toBeDefined()
 
-    for (const state of [INITIAL_EXPERIENCE_STATE, recalled]) {
-      cleanup()
-      renderAct(state)
-      expect(screen.queryAllByRole('button')).toHaveLength(0)
-    }
+    cleanup()
+    renderAct(recalled)
+    expect(screen.queryAllByRole('button')).toHaveLength(0)
+  })
+
+  it('softly blends every feeling in the opening without a GPU', () => {
+    motion.reduced = true
+    const { facts } = renderAct(INITIAL_EXPERIENCE_STATE)
+    const wash = document.querySelector<HTMLElement>('[data-sky-wash]')?.style.backgroundImage
+    expect(wash?.match(/radial-gradient/g)).toHaveLength(facts.skyStops.length)
+    expect(wash?.match(/transparent/g)).toHaveLength(facts.skyStops.length)
+    expect(wash).not.toContain('linear-gradient')
+    expect(screen.queryAllByRole('button')).toHaveLength(0)
   })
 
   it('draws the dot stand-in under reduced motion with no canvas and no transition', () => {
@@ -208,7 +228,11 @@ describe('ExperienceScene', () => {
   })
 
   it('plays the rise, the wake and the growth once per act the visitor caused, then rests', () => {
-    const handlers = { onTouchScene: vi.fn(), onRecallLinked: vi.fn() }
+    const handlers = {
+      selectedScene: 0,
+      onSelectScene: vi.fn(),
+      onRecallLinked: vi.fn(),
+    }
     const first = experienceFacts(content, INITIAL_EXPERIENCE_STATE)
     const view = render(<ExperienceScene act="choose" facts={first} {...handlers} />)
     const settledAt = (layer: Record<string, unknown> | undefined) => [
@@ -231,17 +255,29 @@ describe('ExperienceScene', () => {
     const second = experienceFacts(content, born)
     view.rerender(<ExperienceScene act="born" facts={second} {...handlers} />)
     const rising = lastLayer('shader')
+    if (!rising) throw new Error('the picked day has no star layer')
+    const positions = (rising.positions as { current: Float32Array }).current
+    const split = () => [...positions.slice(content.earlier.length * 3)]
+    const start = split()
+    expect(start.slice(0, 3)).toEqual(start.slice(3))
     const scales = settledAt(rising)
     expect(scales.slice(content.earlier.length).every((scale) => scale === 0)).toBe(true)
     expect(scales.slice(0, content.earlier.length)).toEqual(
       target(second).slice(0, content.earlier.length),
     )
+    act(() => lastFrame()?.(0.08))
+    const midway = split()
+    expect(midway).not.toEqual(start)
     act(() => lastFrame()?.(10))
+    const end = split()
+    expect(end).not.toEqual(midway)
+    expect(end.slice(0, 3)).not.toEqual(end.slice(3))
     expect(settledAt(rising)).toEqual(target(second))
     const afterRise = revisionOf(rising)
     expect(afterRise).toBeGreaterThan(0)
     act(() => lastFrame()?.(1))
     expect(revisionOf(rising)).toBe(afterRise)
+    expect(split()).toEqual(end)
 
     // A host recomputing equal facts does not replay it.
     view.rerender(

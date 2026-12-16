@@ -1,0 +1,231 @@
+/* The projection in sky-stage.ts addresses the centre of each light. Changing the number
+   of lines in its name never moves its anchor. */
+.sky-target,
+.sky-cell {
+  --light-size: clamp(3rem, 7vmin, 4rem);
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(31%, 14rem);
+  translate: -50% calc(var(--light-size) / -2);
+  text-align: center;
+  color: var(--color-text);
+}
+
+.sky-light {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--light-size);
+  height: var(--light-size);
+  isolation: isolate;
+}
+
+/* Feathered light beyond the crisp core. The glow never sits on the lettering. */
+.sky-light::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  width: 240%;
+  aspect-ratio: 1;
+  background: radial-gradient(
+    circle,
+    var(--color-specular),
+    currentColor 5%,
+    color-mix(in oklab, currentColor 30%, transparent) 22%,
+    color-mix(in oklab, currentColor 7%, transparent) 48%,
+    transparent 69%
+  );
+  opacity: 0.78;
+  pointer-events: none;
+}
+
+.sky-spark {
+  display: block;
+  width: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 0 5px currentColor);
+}
+
+.sky-satellites {
+  transform-origin: center;
+}
+
+.sky-name {
+  position: relative;
+  max-width: 100%;
+  font-size: clamp(0.875rem, 1.3vw, 1.125rem);
+  font-weight: 600;
+  line-height: 1.45;
+  text-wrap: balance;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  text-shadow:
+    0 1px 3px var(--color-depth),
+    0 0 12px var(--color-depth);
+}
+
+.sky-name::before {
+  content: '';
+  position: absolute;
+  inset: -0.4rem -0.75rem;
+  z-index: -1;
+  background: var(--color-depth);
+  opacity: 0.66;
+  filter: blur(12px);
+  pointer-events: none;
+}
+
+div.sky-target:not([data-recalled='true']) .sky-light {
+  scale: 0.6;
+}
+
+div.sky-target .sky-satellites {
+  visibility: hidden;
+}
+
+.sky-cell svg {
+  width: 100%;
+  height: var(--light-size);
+  color: var(--color-text);
+  overflow: visible;
+}
+
+.sky-cell::before {
+  content: '';
+  position: absolute;
+  top: calc(var(--light-size) / 2);
+  translate: 0 -50%;
+  width: 0.625rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--color-specular);
+  box-shadow:
+    0 0 8px var(--color-text),
+    0 0 24px 6px var(--color-primary);
+}
+
+.sky-cell .sky-name {
+  max-width: 40%;
+  font-size: 0.875rem;
+  font-weight: 400;
+  color: var(--color-text-muted);
+}
+
+button.sky-target:is(:hover, :focus-visible) .sky-light::before {
+  scale: 1.32;
+  opacity: 1;
+}
+
+button.sky-target:is(:hover, :focus-visible) .sky-satellites {
+  transform: rotate(38deg) scale(1.22);
+}
+
+button.sky-target:is(:hover, :focus-visible) .sky-spark {
+  scale: 1.2;
+}
+
+button.sky-target:active .sky-spark {
+  scale: 0.84;
+}
+
+[data-experience-band] {
+  top: max(40%, 13rem);
+  text-shadow: 0 1px 5px var(--color-depth);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sky-spark,
+  .sky-satellites,
+  .sky-light::before {
+    transition:
+      scale var(--duration-base) var(--ease-emphasized),
+      transform var(--duration-slow) var(--ease-standard),
+      opacity var(--duration-base) var(--ease-standard);
+  }
+  .sky-light {
+    animation: follow-choice var(--duration-base) cubic-bezier(0.333, 0, 0.667, 1);
+  }
+  [data-recalled='true'] .sky-light::before {
+    animation: recall-light var(--duration-slow) var(--ease-standard);
+  }
+  .sky-name,
+  .sky-cell svg,
+  .sky-cell::before {
+    animation: light-arrives var(--duration-slow) var(--ease-standard);
+  }
+}
+
+@keyframes light-arrives {
+  from {
+    opacity: 0;
+    transform: scale(0.25);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+@keyframes follow-choice {
+  from {
+    opacity: 0.25;
+    transform: translate(var(--travel-x), var(--travel-y)) scale(0.5);
+  }
+  to {
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
+  }
+}
+
+@keyframes recall-light {
+  from {
+    opacity: 1;
+    scale: 0.55;
+  }
+  60% {
+    opacity: 1;
+    scale: 2;
+  }
+  to {
+    opacity: 0.78;
+    scale: 1;
+  }
+}
+
+[data-experience-band='choose'] {
+  top: 4.5rem;
+}
+
+[data-experience-band='choose'] > div {
+  margin-block: auto;
+  gap: clamp(1rem, 3vh, 1.75rem);
+}
+
+[data-experience-band='choose'] h1 {
+  font-size: clamp(1.875rem, 4.4vw, 3.25rem);
+  line-height: 1.2;
+}
+
+[data-experience-band] figure {
+  text-shadow: 0 1px 4px var(--color-depth);
+}
+
+.sky-target[aria-pressed='false']:not(:hover, :focus-visible) .sky-light {
+  scale: 0.75;
+  opacity: 0.72;
+}
+
+.sky-target[aria-pressed='true'] .sky-name {
+  color: var(--color-specular);
+}
+
+@media (max-height: 46rem) {
+  [data-experience-band] > div {
+    gap: 0.5rem;
+  }
+}

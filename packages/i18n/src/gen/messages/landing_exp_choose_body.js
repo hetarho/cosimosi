@@ -6,17 +6,17 @@ import { getLocale, experimentalStaticLocale } from '../runtime.js';
 /** @typedef {{}} Landing_Exp_Choose_BodyInputs */
 
 const en_landing_exp_choose_body = /** @type {(inputs: Landing_Exp_Choose_BodyInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Each scene you write rises as a star. Entries that share a person, a place or an idea hang from the same point, and the sky settles into the feelings you keep returning to.`)
+	return /** @type {LocalizedString} */ (`Each scene you write becomes a star. People and places connect the stars, so one memory can lead you to another even when you’ve forgotten the date.`)
 };
 
 const ko_landing_exp_choose_body = /** @type {(inputs: Landing_Exp_Choose_BodyInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`적어 둔 장면은 하나씩 별이 되어 떠올라요. 같은 사람, 같은 장소, 같은 생각이 담긴 기억은 같은 점에 매달리고, 하늘은 내가 자주 돌아보는 감정의 색으로 물들어요.`)
+	return /** @type {LocalizedString} */ (`일기를 쓰면 장면마다 별이 떠요. 같은 사람이나 장소가 담긴 별들이 이어져서, 날짜를 잊어도 한 기억을 따라 다른 날을 만날 수 있어요.`)
 };
 
 /**
 * | output |
 * | --- |
-* | "Each scene you write rises as a star. Entries that share a person, a place or an idea hang from the same point, and the sky settles into the feelings you kee..." |
+* | "Each scene you write becomes a star. People and places connect the stars, so one memory can lead you to another even when you’ve forgotten the date." |
 *
 * @param {Landing_Exp_Choose_BodyInputs} inputs
 * @param {{ locale?: "en" | "ko" }} options

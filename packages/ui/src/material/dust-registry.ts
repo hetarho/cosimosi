@@ -101,6 +101,8 @@ export interface DustSurfaceRect {
 
 export interface DustSurfaceMeasure {
   readonly rect: DustSurfaceRect
+  /** A plain text button can stretch across a form while its centred label stays short. */
+  readonly labelWidth?: number
   readonly hovered: boolean
   readonly pressed: boolean
   readonly focused: boolean
@@ -234,6 +236,7 @@ interface Entry {
   readonly record: Mutable
   readonly element: Element
   radii: [number, number, number, number]
+  labelWidth?: number
   radiiWidth: number
   radiiHeight: number
   parentRevision: number
@@ -596,11 +599,22 @@ export function createDustRegistry(): DustRegistry {
     }
     // Only a field reports a validation state; two attribute reads, and none for the rest.
     const field = entry.record.kind === 'field'
+    const hovered = matches(element, ':hover')
+    const focused = matches(element, ':focus-visible, :focus-within')
+    // Only measure a lit label. Keep its last width while the departing cloud fades, and
+    // leave the full control rectangle intact for hit testing, modal coverage and cues.
+    if (entry.record.kind === 'button-text' && (hovered || focused)) {
+      const label = element.firstElementChild
+      entry.labelWidth = label?.hasAttribute('data-dust-label')
+        ? label.getBoundingClientRect().width
+        : undefined
+    }
     return {
       rect,
-      hovered: matches(element, ':hover'),
+      labelWidth: entry.labelWidth,
+      hovered,
       pressed: matches(element, ':active'),
-      focused: matches(element, ':focus-visible, :focus-within'),
+      focused,
       disabled: matches(element, ':disabled, [aria-disabled="true"]'),
       invalid: field && element.getAttribute('aria-invalid') === 'true',
       valid: field && element.getAttribute('data-valid') === 'true',

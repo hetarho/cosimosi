@@ -6,17 +6,17 @@ import { getLocale, experimentalStaticLocale } from '../runtime.js';
 /** @typedef {{}} Landing_Exp_Linked_CueInputs */
 
 const en_landing_exp_linked_cue = /** @type {(inputs: Landing_Exp_Linked_CueInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`That memory has grown dim and lost some words. Touch it to recall it.`)
+	return /** @type {LocalizedString} */ (`Recall this memory`)
 };
 
 const ko_landing_exp_linked_cue = /** @type {(inputs: Landing_Exp_Linked_CueInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`그 기억은 흐려졌고 글자도 몇 개 잃었어요. 눌러서 다시 떠올려 보세요.`)
+	return /** @type {LocalizedString} */ (`흐릿한 기억 다시 떠올리기`)
 };
 
 /**
 * | output |
 * | --- |
-* | "That memory has grown dim and lost some words. Touch it to recall it." |
+* | "Recall this memory" |
 *
 * @param {Landing_Exp_Linked_CueInputs} inputs
 * @param {{ locale?: "en" | "ko" }} options

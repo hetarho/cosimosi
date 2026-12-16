@@ -3,6 +3,7 @@ import { useMemo, useRef, type ReactNode } from 'react'
 import { VALUES } from '@cosimosi/config'
 import {
   DustChromeLayer,
+  PostFX,
   SkinProvider,
   SkySphere,
   UniverseCanvas,
@@ -126,6 +127,9 @@ function EmptySkyCanvas({
         driftScale={EMPTY_SKY_LATENT_DRIFT}
       />
       {children}
+      {/* Dust renders at priority 2, which disables Fiber's automatic scene render. Submit the
+          whole sky at priority 1 even when the door has no additional bodies (VIS-29). */}
+      <PostFX bloom={skin.bloom} />
     </UniverseCanvas>
   )
 }

@@ -6,17 +6,17 @@ import { getLocale, experimentalStaticLocale } from '../runtime.js';
 /** @typedef {{}} Landing_Exp_Days_LabelInputs */
 
 const en_landing_exp_days_label = /** @type {(inputs: Landing_Exp_Days_LabelInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Days to write down`)
+	return /** @type {LocalizedString} */ (`Change example`)
 };
 
 const ko_landing_exp_days_label = /** @type {(inputs: Landing_Exp_Days_LabelInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`적어 볼 하루`)
+	return /** @type {LocalizedString} */ (`다른 예시 보기`)
 };
 
 /**
 * | output |
 * | --- |
-* | "Days to write down" |
+* | "Change example" |
 *
 * @param {Landing_Exp_Days_LabelInputs} inputs
 * @param {{ locale?: "en" | "ko" }} options

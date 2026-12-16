@@ -59,7 +59,15 @@ export function Button({
       {...rest}
     >
       {loading ? <Spinner /> : leadingIcon}
-      {children}
+      {variant === 'text' &&
+      typeof children === 'string' &&
+      !loading &&
+      !leadingIcon &&
+      !trailingIcon ? (
+        <span data-dust-label>{children}</span>
+      ) : (
+        children
+      )}
       {loading ? null : trailingIcon}
     </button>
   )

@@ -6,17 +6,17 @@ import { getLocale, experimentalStaticLocale } from '../runtime.js';
 /** @typedef {{}} Landing_Exp_Choose_CueInputs */
 
 const en_landing_exp_choose_cue = /** @type {(inputs: Landing_Exp_Choose_CueInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Pick one of these days to write down.`)
+	return /** @type {LocalizedString} */ (`See how this entry becomes stars`)
 };
 
 const ko_landing_exp_choose_cue = /** @type {(inputs: Landing_Exp_Choose_CueInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`아래 하루 중 하나를 골라 적어 보세요.`)
+	return /** @type {LocalizedString} */ (`이 일기가 별이 되는 과정 보기`)
 };
 
 /**
 * | output |
 * | --- |
-* | "Pick one of these days to write down." |
+* | "See how this entry becomes stars" |
 *
 * @param {Landing_Exp_Choose_CueInputs} inputs
 * @param {{ locale?: "en" | "ko" }} options

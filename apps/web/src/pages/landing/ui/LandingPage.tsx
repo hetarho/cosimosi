@@ -37,7 +37,7 @@ export function LandingPage({
     <main data-landing-root className="relative h-dvh overflow-hidden text-text">
       {/* The header is chrome (MKT-16): the lockup, the language switch and the way back in for someone
           who already has an account, and nothing that competes with the experience's first sentence. */}
-      <header className="absolute inset-x-0 top-0 z-20 flex items-center justify-between px-6 py-4">
+      <header className="absolute inset-x-0 top-0 z-20 flex items-center justify-between px-2 py-4 md:px-6">
         {/* Mark then wordmark, as one lockup. The mark is ornamental to assistive technology because
             the wordmark beside it already names the product. */}
         <div className="flex items-center gap-2">

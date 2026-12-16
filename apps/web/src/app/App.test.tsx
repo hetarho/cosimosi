@@ -11,7 +11,7 @@ import {
 import type { SessionStatus } from '@cosimosi/auth'
 import { resetUserState } from '@cosimosi/auth/user-state'
 import { setClientCacheData } from '@cosimosi/client-cache'
-import { defaultLocale, setActiveLocale } from '../shared/i18n/index.ts'
+import { defaultLocale, m, setActiveLocale } from '../shared/i18n/index.ts'
 import { createObservabilityFacade } from '@cosimosi/observability'
 
 import { createTestHarnessFakes } from '../shared/testing/index.ts'
@@ -202,7 +202,7 @@ describe('web auth gate', () => {
       expect(html).toContain('For now, Google is the only way in.')
       expect(html).toMatch(/type="password"[^>]*disabled=""/)
       // The marketing page is NOT what `/` resolves to any more; it has its own address.
-      expect(html).not.toContain('cosimosi is a diary you can look up at.')
+      expect(html).not.toContain(m.landing_exp_choose_title({}, { locale: 'en' }))
     } finally {
       fakes.dispose()
       observability.dispose()
@@ -317,8 +317,8 @@ describe('web auth gate', () => {
         )
         // The experience's first act: the sentence saying what the product is, and its one cue (the
         // later acts are pinned by pages/landing's own tests).
-        expect(html).toContain('cosimosi is a diary you can look up at.')
-        expect(html).toContain('Pick one of these days to write down.')
+        expect(html).toContain(m.landing_exp_choose_title({}, { locale: 'en' }))
+        expect(html).toContain(m.landing_exp_choose_cue({}, { locale: 'en' }))
         // No credential form: the page offers the way in — the header's quiet sign-in link — but never
         // a password field of its own.
         expect(html).not.toContain('type="password"')

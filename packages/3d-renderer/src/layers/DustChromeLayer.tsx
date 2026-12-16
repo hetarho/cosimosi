@@ -115,19 +115,20 @@ function overlayMaterial(): THREE.NodeMaterial {
  * while it is still in flight, which is what reads as the dust sharpening as it gathers. A seated
  * point's radius, softness and alpha already carry the band's depth (`BAND_DEPTH`), so the shader
  * draws a stray out on the sky side larger and softer with no extra input. Under the
- * core sits its seat, a `depth` disc `DUST_SEAT.reach` px wider, composited in the same fragment so
+ * core sits its seat, a `depth` disc with a per-point reach, composited in the same fragment so
  * the seam reads as a light core on a dark ring over any sky (UI-65). A glint carries a wider,
  * fainter halo on top of both.
  */
 function pointMaterial(viewport: ViewportUniform, depth: ColorUniform): THREE.NodeMaterial {
   const material = overlayMaterial()
   const point = varying(asVec4Node(attribute(POINT_ATTRIBUTE, 'vec4')))
-  const soft = varying(asFloatNode(attribute(SOFT_ATTRIBUTE, 'float')))
+  const falloff = varying(asVec2Node(attribute(SOFT_ATTRIBUTE, 'vec2')))
+  const soft = falloff.x
   const tint = varying(asVec3Node(attribute(TINT_ATTRIBUTE, 'vec3')))
   const glow = varying(asFloatNode(attribute(GLOW_ATTRIBUTE, 'float')))
   const radius = point.z
   const haloReach = radius.mul(2).add(1.5).mul(glow)
-  const seatEdge = radius.add(DUST_SEAT.reach)
+  const seatEdge = radius.add(falloff.y)
   // Core, seat and halo overlap. Empty slots inside the active range collapse to a degenerate quad.
   const half = select(point.w.greaterThan(0), seatEdge.add(soft).max(haloReach), 0)
   const offset = varying(positionGeometry.xy.mul(half))
@@ -230,7 +231,7 @@ function createPass(source: DustChromeSource, pointsOnly: boolean) {
   depth.value.set(...depthChannels)
   const pointGeometry = instancedQuad()
   const pointAttribute = new THREE.InstancedBufferAttribute(sim.points, DUST_POINT_STRIDE)
-  const softAttribute = new THREE.InstancedBufferAttribute(sim.soft, 1)
+  const softAttribute = new THREE.InstancedBufferAttribute(sim.falloff, 2)
   const tintAttribute = new THREE.InstancedBufferAttribute(sim.tints, 3)
   pointAttribute.setUsage(THREE.DynamicDrawUsage)
   softAttribute.setUsage(THREE.DynamicDrawUsage)
@@ -284,7 +285,7 @@ function createPass(source: DustChromeSource, pointsOnly: boolean) {
       points.visible = sim.pointCount > 0
       if (points.visible) {
         uploadPoints(sim.pointCount * DUST_POINT_STRIDE)
-        uploadSoft(sim.pointCount)
+        uploadSoft(sim.pointCount * 2)
         if (sim.tintVersion !== tintVersion || sim.pointCount > tintCount) {
           uploadTint(sim.pointCount * 3)
           tintVersion = sim.tintVersion

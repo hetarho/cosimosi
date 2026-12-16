@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { m, moodLabel, setActiveLocale } from '../../../shared/i18n/index.ts'
@@ -70,8 +70,8 @@ describe('the landing page is the header chrome and the experience', () => {
 
     expect(heading().textContent).toBe(m.landing_exp_choose_title())
     expect(screen.getByText(m.landing_exp_choose_body())).toBeTruthy()
-    const days = within(screen.getByRole('group', { name: m.landing_exp_days_label() }))
-    expect(days.getAllByRole('button')).toHaveLength(3)
+    expect(screen.getByText(experienceContent('en').days[0].diaryText)).toBeTruthy()
+    expect(button(m.landing_exp_choose_cue())).toBeTruthy()
     expect(screen.queryByRole('button', { name: m.landing_exp_back() })).toBeNull()
     expect(screen.queryByRole('button', { name: m.landing_cta_demo() })).toBeNull()
     expect(screen.queryByRole('button', { name: m.landing_cta_signup() })).toBeNull()
@@ -85,9 +85,13 @@ describe('walking one day', () => {
       it(`walks ${locale} day ${dayIndex} forward and back`, () => {
         setActiveLocale(locale)
         render(<LandingPage {...props} locale={locale} />)
+        const opening = currentScreen()
+        for (let index = 0; index < dayIndex; index++)
+          fireEvent.click(button(m.landing_exp_days_label()))
+        expect(screen.getByText(day.diaryText)).toBeTruthy()
         const choose = currentScreen()
 
-        fireEvent.click(button(day.label))
+        fireEvent.click(button(m.landing_exp_choose_cue()))
         expect(heading().textContent).toBe(m.landing_exp_born_title())
         for (const scene of day.scenes) {
           expect(button([scene.name, moodLabel(scene.mood)].join(', '))).toBeTruthy()
@@ -95,12 +99,16 @@ describe('walking one day', () => {
         const born = currentScreen()
         fireEvent.click(button(m.landing_exp_back()))
         expect(currentScreen()).toEqual(choose)
-        fireEvent.click(button(day.label))
+        fireEvent.click(button(m.landing_exp_choose_cue()))
         expect(currentScreen()).toEqual(born)
 
         const bornState = pickDay(INITIAL_EXPERIENCE_STATE, dayIndex)
         day.scenes.forEach((scene, sceneIndex) => {
           fireEvent.click(button([scene.name, moodLabel(scene.mood)].join(', ')))
+          expect(screen.getByText(scene.text)).toBeTruthy()
+          expect(heading().textContent).toBe(m.landing_exp_born_title())
+          const selected = currentScreen()
+          fireEvent.click(button(m.landing_exp_born_cue()))
           const facts = experienceFacts(content, touchScene(bornState, sceneIndex))
           const earlierIndex = content.earlier.findIndex(
             (earlier) => sharedNeurons(scene.neurons, earlier.neurons).length > 0,
@@ -112,15 +120,19 @@ describe('walking one day', () => {
           // The earlier memory's button reads its words as they now stand: eroded.
           const eroded = facts.earlierTexts[earlierIndex]
           expect(eroded).not.toBe(content.earlier[earlierIndex].text)
-          expect(button(eroded)).toBeTruthy()
+          const recallName = content.earlier[earlierIndex].name
+          expect(button(recallName).getAttribute('aria-description')).toBe(eroded)
+          expect(button(recallName).textContent).toContain(recallName)
+          expect(screen.getByText(scene.name)).toBeTruthy()
+          expect(screen.getByText(content.neuronLabels[shared])).toBeTruthy()
 
           if (sceneIndex < day.scenes.length - 1) {
             fireEvent.click(button(m.landing_exp_back()))
-            expect(currentScreen()).toEqual(born)
+            expect(currentScreen()).toEqual(selected)
             return
           }
           const linked = currentScreen()
-          fireEvent.click(button(eroded))
+          fireEvent.click(button(recallName))
           expect(heading().textContent).toBe(m.landing_exp_recalled_title())
           expect(screen.getByText(m.landing_exp_definition())).toBeTruthy()
           expect(screen.getByText(content.earlier[earlierIndex].reconsolidatedText)).toBeTruthy()
@@ -144,11 +156,11 @@ describe('walking one day', () => {
 
           fireEvent.click(button(m.landing_exp_back()))
           expect(currentScreen()).toEqual(linked)
-          fireEvent.click(button(eroded))
+          fireEvent.click(button(recallName))
           expect(currentScreen()).toEqual(recalled)
 
           fireEvent.click(button(m.landing_exp_restart()))
-          expect(currentScreen()).toEqual(choose)
+          expect(currentScreen()).toEqual(opening)
         })
       })
     })
@@ -156,6 +168,26 @@ describe('walking one day', () => {
 })
 
 describe('only the visitor moves the experience', () => {
+  it.each(['ko', 'en'] as const)(
+    'explains every step in %s without picking an example or touching any star',
+    (locale) => {
+      setActiveLocale(locale)
+      render(<LandingPage {...props} locale={locale} />)
+      for (const [explanation, next] of [
+        [m.landing_exp_choose_body(), m.landing_exp_choose_cue()],
+        [m.landing_exp_born_body(), m.landing_exp_born_cue()],
+        [m.landing_exp_linked_body(), m.landing_exp_linked_cue()],
+      ]) {
+        expect(screen.getByText(explanation)).toBeTruthy()
+        expect(document.querySelector('blockquote')?.textContent).toBeTruthy()
+        fireEvent.click(button(next))
+      }
+      expect(screen.getByText(m.landing_exp_recalled_body())).toBeTruthy()
+      expect(screen.getByText(m.landing_exp_definition())).toBeTruthy()
+      expect(button(m.landing_cta_demo())).toBeTruthy()
+    },
+  )
+
   it('ignores timers, wheel, scroll and paging keys, and pushes no history entry', () => {
     vi.useFakeTimers()
     const push = vi.spyOn(window.history, 'pushState')
@@ -166,8 +198,10 @@ describe('only the visitor moves the experience', () => {
     expect(root.classList.contains('h-dvh')).toBe(true)
     expect(root.classList.contains('overflow-hidden')).toBe(true)
 
-    const content = experienceContent('en')
-    for (const step of [() => undefined, () => fireEvent.click(button(content.days[0].label))]) {
+    for (const step of [
+      () => undefined,
+      () => fireEvent.click(button(m.landing_exp_choose_cue())),
+    ]) {
       step()
       const before = heading().textContent
       fireEvent.wheel(root, { deltaY: 400 })
@@ -196,8 +230,7 @@ describe('assistive technology and keyboard', () => {
     expect(live[0]?.textContent).toBe('')
     expect(document.activeElement).not.toBe(heading())
 
-    const content = experienceContent('en')
-    fireEvent.click(button(content.days[1].label))
+    fireEvent.click(button(m.landing_exp_choose_cue()))
     expect(document.activeElement).toBe(heading())
     expect(heading().tabIndex).toBe(-1)
     expect(live[0]?.textContent).toBe(m.landing_exp_born_title())
@@ -207,24 +240,19 @@ describe('assistive technology and keyboard', () => {
     expect(live[0]?.textContent).toBe(m.landing_exp_choose_title())
   })
 
-  it('makes every action a focus-ringed button, the experience controls text apart from the days and asks', () => {
+  it('keeps named stars keyboard accessible and marks the scene being explained', () => {
     render(<LandingPage {...props} />)
     const content = experienceContent('en')
     const day = content.days[0]
-    const days = screen
-      .getAllByRole('button')
-      .filter((control) => content.days.some((entry) => entry.label === control.textContent))
-    for (const control of days) expect(control.classList.contains('btn-outlined')).toBe(true)
-
-    fireEvent.click(button(day.label))
-    fireEvent.click(button([day.scenes[0].name, moodLabel(day.scenes[0].mood)].join(', ')))
-    fireEvent.click(
-      screen
-        .getAllByRole('button')
-        .find(
-          (control) => control.getAttribute('aria-label') !== null && !control.textContent,
-        ) as HTMLElement,
-    )
+    fireEvent.click(button(m.landing_exp_choose_cue()))
+    day.scenes.forEach((scene, index) => {
+      const control = button([scene.name, moodLabel(scene.mood)].join(', '))
+      expect(control.querySelector('svg')).not.toBeNull()
+      expect(control.className).toContain('focus-visible:ring')
+      expect(control.getAttribute('aria-pressed')).toBe(String(index === 0))
+    })
+    fireEvent.click(button(m.landing_exp_born_cue()))
+    fireEvent.click(button(content.earlier[0].name))
 
     for (const control of screen.getAllByRole('button')) {
       expect(control.tagName).toBe('BUTTON')
@@ -239,12 +267,9 @@ describe('assistive technology and keyboard', () => {
 describe('the experience wears the dust material', () => {
   it('seats the asks and spends one accent band, on the signup', () => {
     render(<LandingPage {...props} />)
-    const content = experienceContent('en')
-    const day = content.days[2]
-    fireEvent.click(button(day.label))
-    fireEvent.click(button([day.scenes[0].name, moodLabel(day.scenes[0].mood)].join(', ')))
-    const facts = experienceFacts(content, touchScene(pickDay(INITIAL_EXPERIENCE_STATE, 2), 0))
-    fireEvent.click(button(facts.earlierTexts[facts.linked?.earlierIndex ?? 0]))
+    fireEvent.click(button(m.landing_exp_choose_cue()))
+    fireEvent.click(button(m.landing_exp_born_cue()))
+    fireEvent.click(button(m.landing_exp_linked_cue()))
 
     const demo = button(m.landing_cta_demo())
     const signup = button(m.landing_cta_signup())

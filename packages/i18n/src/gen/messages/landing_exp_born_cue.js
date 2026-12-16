@@ -6,17 +6,17 @@ import { getLocale, experimentalStaticLocale } from '../runtime.js';
 /** @typedef {{}} Landing_Exp_Born_CueInputs */
 
 const en_landing_exp_born_cue = /** @type {(inputs: Landing_Exp_Born_CueInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Touch one of the new stars.`)
+	return /** @type {LocalizedString} */ (`Find a connected memory`)
 };
 
 const ko_landing_exp_born_cue = /** @type {(inputs: Landing_Exp_Born_CueInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`새로 뜬 별 하나를 눌러 보세요.`)
+	return /** @type {LocalizedString} */ (`이 장면과 이어진 기억 보기`)
 };
 
 /**
 * | output |
 * | --- |
-* | "Touch one of the new stars." |
+* | "Find a connected memory" |
 *
 * @param {Landing_Exp_Born_CueInputs} inputs
 * @param {{ locale?: "en" | "ko" }} options

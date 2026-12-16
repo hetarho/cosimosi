@@ -10,7 +10,6 @@ import {
   createStarShapeBodySource,
   resolveActiveSkin,
   starInstanceChannels,
-  type CoordinateBufferRef,
   type InstanceAnimationRevisionRef,
   type InstanceChannels,
 } from '@cosimosi/3d-renderer'
@@ -27,41 +26,10 @@ import type { EpisodicMemory } from '@cosimosi/memory'
 
 import { moodLabel } from '../../../shared/i18n/index.ts'
 import { EmptySky } from '../../../widgets/empty-sky/index.ts'
+import { choiceSlot, memorySlot, percent, type StageSize, type StagedSlot } from './sky-stage.ts'
 import { STAGE_MOTION } from '../lib/step-motion.ts'
 import type { ExperienceActId, ExperienceFacts } from '../model/experience.ts'
-
-// A staged slot: where a body stands on the visitor's screen, as percentages of the scene box (left,
-// top), and how far in front of the camera it stands. The world position is derived from these and
-// the box's live aspect, so the drawn body, its poster dot and its button share one place at any size,
-// and every slot stays inside the frame down to a phone-width stage. A handful of memories has no
-// force simulation to emerge positions from, so they are staged; the content authors none (INV-5).
-interface StagedSlot {
-  readonly at: readonly [left: number, top: number]
-  readonly depth: number
-}
-
-// The earlier memories stand farther back, round the edge of the upper sky; the picked day's new
-// memories rise nearer, in the middle. Every pair sits at least 15% apart across or 18% apart down,
-// which keeps 44 px buttons from overlapping on a 360 px wide stage (UI-9). The stars keep to the
-// upper part of the sky, leaving the lower part to the act's words (MKT-21).
-const EARLIER_SLOTS: readonly StagedSlot[] = [
-  { at: [14, 20], depth: 62 },
-  { at: [86, 18], depth: 60 },
-  { at: [24, 50], depth: 58 },
-  { at: [76, 52], depth: 64 },
-  { at: [50, 12], depth: 66 },
-]
-const NEW_SLOTS: readonly StagedSlot[] = [
-  { at: [34, 30], depth: 46 },
-  { at: [66, 30], depth: 44 },
-  { at: [50, 44], depth: 48 },
-]
-
-function slotOf(index: number, earlierCount: number): StagedSlot {
-  return index < earlierCount
-    ? EARLIER_SLOTS[index % EARLIER_SLOTS.length]
-    : NEW_SLOTS[(index - earlierCount) % NEW_SLOTS.length]
-}
+import { SharedCell, StarTarget } from './StarTarget.tsx'
 
 // The shared neuron's cell-star stands between the two stars that hang from it: a render-side
 // midpoint, never an authored coordinate (INV-5).
@@ -118,28 +86,28 @@ const MOTION_SECONDS =
   (STAGE_MOTION.transition as { readonly duration?: number }).duration ??
   Number.parseFloat(tokens.duration.base) / 1000
 
-interface StagedScales {
-  readonly scales: Float32Array
+interface StagedValues {
+  readonly values: Float32Array
   readonly revision: InstanceAnimationRevisionRef
   /** Advance by `dt` seconds; a settled set writes nothing and leaves its revision still. */
   readonly step: (dt: number) => void
 }
 
-function stagedScales(from: readonly number[], to: readonly number[]): StagedScales {
-  const scales = Float32Array.from(from)
+function stagedValues(from: readonly number[], to: readonly number[]): StagedValues {
+  const values = Float32Array.from(from)
   const revision = { current: 0 }
   let elapsed = 0
   let settled = from.every((value, index) => value === to[index])
   return {
-    scales,
+    values,
     revision,
     step(dt) {
       if (settled) return
       elapsed += Math.max(0, dt)
       const t = MOTION_SECONDS > 0 ? Math.min(1, elapsed / MOTION_SECONDS) : 1
       const eased = t * t * (3 - 2 * t)
-      for (let index = 0; index < scales.length; index++) {
-        scales[index] = from[index] + (to[index] - from[index]) * eased
+      for (let index = 0; index < values.length; index++) {
+        values[index] = from[index] + (to[index] - from[index]) * eased
       }
       revision.current++
       settled = t >= 1
@@ -154,19 +122,38 @@ interface ExperienceDrawing {
   readonly stars: readonly {
     readonly memory: EpisodicMemory
     readonly slot: StagedSlot
+    readonly origin: StagedSlot
     readonly channel: StarChannels
     readonly size: number
   }[]
   readonly cellStar: { readonly slot: StagedSlot; readonly size: number } | null
 }
 
-function experienceDrawing(act: ExperienceActId, facts: ExperienceFacts): ExperienceDrawing {
+function experienceDrawing(
+  act: ExperienceActId,
+  facts: ExperienceFacts,
+  size: StageSize,
+  previous?: ExperienceDrawing,
+  daySlot?: StagedSlot,
+): ExperienceDrawing {
   const earlierCount = facts.earlierTexts.length
   const stars = facts.memories.map((memory, index) => {
     const channel = starChannels(memory, facts.universeTime)
+    const slot = memorySlot(
+      size,
+      index,
+      earlierCount,
+      facts.memories.length - earlierCount,
+      facts.touched,
+      facts.linked?.earlierIndex,
+    )
+    // Use the same origin for the physical body and its light. An entry splits from the centre
+    // of the illustration. An existing memory travels from its last visible position.
+    const last = previous?.stars[index]
     return {
       memory,
-      slot: slotOf(index, earlierCount),
+      slot,
+      origin: last?.memory.id === memory.id ? last.slot : (daySlot ?? slot),
       channel,
       size: channel.size * STAR_GROUP_SCALE,
     }
@@ -177,10 +164,7 @@ function experienceDrawing(act: ExperienceActId, facts: ExperienceFacts): Experi
   const cellStar =
     wakes && facts.linked !== null && facts.touched !== null
       ? {
-          slot: midpointSlot(
-            slotOf(facts.touched, earlierCount),
-            slotOf(facts.linked.earlierIndex, earlierCount),
-          ),
+          slot: midpointSlot(stars[facts.touched].slot, stars[facts.linked.earlierIndex].slot),
           size: cellStarChannels().size * STAR_GROUP_SCALE,
         }
       : null
@@ -196,7 +180,7 @@ function drawnSizes(drawing: ExperienceDrawing): ReadonlyMap<string, number> {
 // One act is one picture: the act, who is on the sky and what has been recalled. A host that
 // recomputes equal facts every render does not replay the motion.
 function drawingSignature(act: ExperienceActId, facts: ExperienceFacts): string {
-  return [act, facts.touched, ...facts.memories.map((memory) => memory.id)].join('|')
+  return [act, facts.touched, ...facts.memories.map((memory) => memory.seed)].join('|')
 }
 
 /**
@@ -205,42 +189,48 @@ function drawingSignature(act: ExperienceActId, facts: ExperienceFacts): string 
  * nothing, the recalled memory grows from its faded size). The first act a visitor meets appears as
  * it is, and equal facts recomputed by a host keep the drawing they already have.
  */
-function useActDrawing(act: ExperienceActId, facts: ExperienceFacts) {
-  const signature = drawingSignature(act, facts)
+function useActDrawing(
+  act: ExperienceActId,
+  facts: ExperienceFacts,
+  size: StageSize,
+  daySlot?: StagedSlot,
+) {
+  const signature = [drawingSignature(act, facts), size.width, size.height].join('|')
   const [held, setHeld] = useState(() => {
-    const drawing = experienceDrawing(act, facts)
-    return { signature, drawing, previous: drawnSizes(drawing) }
+    const drawing = experienceDrawing(act, facts, size)
+    return { signature, act, drawing, previous: drawnSizes(drawing) }
   })
-  if (held.signature !== signature) {
-    const drawing = experienceDrawing(act, facts)
-    setHeld({ signature, drawing, previous: drawnSizes(held.drawing) })
-  }
-  return held.signature === signature
-    ? held
-    : { drawing: experienceDrawing(act, facts), previous: drawnSizes(held.drawing) }
+  if (held.signature === signature) return held
+  const drawing = experienceDrawing(
+    act,
+    facts,
+    size,
+    held.act === act ? undefined : held.drawing,
+    held.act === 'choose' ? daySlot : undefined,
+  )
+  const next = { signature, act, drawing, previous: drawnSizes(held.drawing) }
+  setHeld(next)
+  return next
 }
 
-const DEFAULT_ASPECT = 16 / 9
+const DEFAULT_SIZE = { width: 1280, height: 720 }
 
 // The scene box's width over its height, so the staged slots land at the same screen percentages the
 // buttons and the stand-in use. Without an observer (a test DOM) the box reads as a wide screen.
-function useBoxAspect(box: RefObject<HTMLDivElement | null>) {
-  const [aspect, setAspect] = useState(DEFAULT_ASPECT)
+function useBoxSize(box: RefObject<HTMLDivElement | null>) {
+  const [size, setSize] = useState(DEFAULT_SIZE)
   useEffect(() => {
     const element = box.current
     if (!element || typeof ResizeObserver === 'undefined') return
     const observer = new ResizeObserver((entries) => {
       const rect = entries[0]?.contentRect
-      if (rect && rect.width > 0 && rect.height > 0) setAspect(rect.width / rect.height)
+      if (rect && rect.width > 0 && rect.height > 0)
+        setSize({ width: rect.width, height: rect.height })
     })
     observer.observe(element)
     return () => observer.disconnect()
   }, [box])
-  return aspect
-}
-
-function positionsOf(slots: readonly StagedSlot[], aspect: number): CoordinateBufferRef {
-  return { current: Float32Array.from(slots.flatMap((slot) => slotWorldPosition(slot, aspect))) }
+  return size
 }
 
 // The staged stars and the shared cell-star as scene layers inside the sky's canvas. Every visual
@@ -263,7 +253,7 @@ function ExperienceLayers({
 
   const stars = useMemo(
     () =>
-      stagedScales(
+      stagedValues(
         drawing.stars.map((star) => previous.get(star.memory.id) ?? 0),
         drawing.stars.map((star) => star.size),
       ),
@@ -272,30 +262,34 @@ function ExperienceLayers({
   const channels = useMemo<InstanceChannels>(
     () =>
       starInstanceChannels({
-        scales: stars.scales,
+        scales: stars.values,
         tint: Float32Array.from(drawing.stars.flatMap((star) => star.channel.color)),
         brightness: Float32Array.from(drawing.stars.map((star) => star.channel.brightness)),
         seed: Float32Array.from(drawing.stars.map((star) => star.channel.seed)),
       }),
     [drawing, stars],
   )
-  const starPositions = useMemo(
+  const travel = useMemo(
     () =>
-      positionsOf(
-        drawing.stars.map((star) => star.slot),
-        aspect,
+      stagedValues(
+        drawing.stars.flatMap(({ origin }) => slotWorldPosition(origin, aspect)),
+        drawing.stars.flatMap(({ slot }) => slotWorldPosition(slot, aspect)),
       ),
     [drawing, aspect],
   )
+  const starPositions = useMemo(() => ({ current: travel.values }), [travel])
 
   const cellStar = drawing.cellStar
   const cell = useMemo(
     () =>
-      cellStar === null ? null : stagedScales([previous.get(CELL_STAR_KEY) ?? 0], [cellStar.size]),
+      cellStar === null ? null : stagedValues([previous.get(CELL_STAR_KEY) ?? 0], [cellStar.size]),
     [cellStar, previous],
   )
   const cellPositions = useMemo(
-    () => (cellStar === null ? null : positionsOf([cellStar.slot], aspect)),
+    () =>
+      cellStar === null
+        ? null
+        : { current: Float32Array.from(slotWorldPosition(cellStar.slot, aspect)) },
     [cellStar, aspect],
   )
 
@@ -303,6 +297,7 @@ function ExperienceLayers({
     <>
       <FrameTick
         onFrame={(dt) => {
+          travel.step(dt)
           stars.step(dt)
           cell?.step(dt)
         }}
@@ -326,7 +321,7 @@ function ExperienceLayers({
           kind="primitive"
           count={1}
           positions={cellPositions}
-          channels={{ scales: cell.scales }}
+          channels={{ scales: cell.values }}
           animationRevision={cell.revision}
         />
       )}
@@ -334,20 +329,19 @@ function ExperienceLayers({
   )
 }
 
-const percent = (slot: StagedSlot) => ({ left: `${slot.at[0]}%`, top: `${slot.at[1]}%` })
-
-// The slices as hard CSS gradient bands, each holding its normalized share of the width: the same
-// weights the sky's ramp reads, so the recall's widening is a visible fact on the stand-in too.
+// Distribute soft pools around the night. Radius grows with the square root of a feeling's
+// share so its area follows the weight, without any stop ending at a hard boundary.
 function posterSkyGradient(skyStops: readonly EmotionSlice[]): string | null {
   if (skyStops.length === 0) return null
-  const bands: string[] = []
-  let at = 0
-  for (const stop of skyStops) {
-    const from = at
-    at += stop.weight * 100
-    bands.push(`${stop.color} ${from.toFixed(2)}% ${at.toFixed(2)}%`)
-  }
-  return `linear-gradient(105deg, ${bands.join(', ')})`
+  return skyStops
+    .map(({ color, weight }, index) => {
+      const angle = (index / skyStops.length) * Math.PI * 2
+      const x = 50 + 38 * Math.cos(angle)
+      const y = 44 + 32 * Math.sin(angle)
+      const radius = 110 * Math.sqrt(weight)
+      return `radial-gradient(ellipse ${radius}% ${radius * 1.4}% at ${x}% ${y}%, ${color}, transparent 100%)`
+    })
+    .join(', ')
 }
 
 // The stand-in before WebGPU, under reduced motion and after a failure: one mood-coloured dot per
@@ -373,7 +367,11 @@ function ExperiencePoster({
   return (
     <div className="absolute inset-0">
       {gradient === null ? null : (
-        <div className="absolute inset-0 opacity-35" style={{ background: gradient }} />
+        <div
+          data-sky-wash
+          className="absolute inset-0 opacity-25"
+          style={{ background: gradient }}
+        />
       )}
       {drawing.stars.map(({ memory, slot, channel }) => {
         const color = moodColor(memory.emotion.mood)
@@ -381,7 +379,7 @@ function ExperiencePoster({
           <div
             key={memory.id}
             data-experience-dot={memory.id}
-            className="absolute size-6 -translate-x-1/2 -translate-y-1/2 rounded-full blur-xs transition-opacity"
+            className="absolute size-2 -translate-x-1/2 -translate-y-1/2 rounded-full motion-safe:transition-opacity"
             style={{
               ...percent(slot),
               backgroundColor: color,
@@ -406,16 +404,11 @@ function ExperiencePoster({
 export interface ExperienceSceneProps {
   readonly act: ExperienceActId
   readonly facts: ExperienceFacts
-  /** A new star was touched at `born`; the index is the scene's within the picked day. */
-  readonly onTouchScene: (scene: number) => void
+  readonly selectedScene: number
+  readonly onSelectScene: (scene: number) => void
   /** The found earlier memory was touched at `linked`. */
   readonly onRecallLinked: () => void
 }
-
-const STAR_BUTTON_CLASS =
-  'pointer-events-auto absolute size-11 -translate-x-1/2 -translate-y-1/2 rounded-full ' +
-  // UI-66 exception: the star itself is the drawing; only the keyboard focus ring is CSS (UI-9).
-  'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-focus-ring'
 
 /**
  * The experience's night: the empty sky widget with the act's memories drawn into its own canvas
@@ -427,14 +420,19 @@ const STAR_BUTTON_CLASS =
 export function ExperienceScene({
   act,
   facts,
-  onTouchScene,
+  selectedScene,
+  onSelectScene,
   onRecallLinked,
 }: ExperienceSceneProps) {
   const box = useRef<HTMLDivElement | null>(null)
-  const aspect = useBoxAspect(box)
+  const size = useBoxSize(box)
+  const aspect = size.width / size.height
   const reducedMotion = useReducedMotion()
-  const { drawing, previous } = useActDrawing(act, facts)
+  const daySlot = choiceSlot(size, 0, 1)
+  const { drawing, previous } = useActDrawing(act, facts, size, daySlot)
   const earlierCount = facts.earlierTexts.length
+  const current = facts.touched === null ? null : drawing.stars[facts.touched]
+  const found = facts.linked === null ? null : drawing.stars[facts.linked.earlierIndex]
 
   return (
     <div ref={box} className="relative size-full">
@@ -453,29 +451,47 @@ export function ExperienceScene({
           <ExperienceLayers drawing={drawing} previous={previous} aspect={aspect} />
         </EmptySky>
       </div>
-      <div className="pointer-events-none absolute inset-0">
+      <div key={act} className="pointer-events-none absolute inset-0">
         {act === 'born'
           ? drawing.stars
               .slice(earlierCount)
-              .map(({ memory, slot }, scene) => (
-                <button
+              .map(({ memory, slot, origin }, scene) => (
+                <StarTarget
                   key={memory.id}
-                  type="button"
-                  className={STAR_BUTTON_CLASS}
-                  style={percent(slot)}
-                  aria-label={[memory.name, moodLabel(memory.emotion.mood)].join(', ')}
-                  onClick={() => onTouchScene(scene)}
+                  slot={slot}
+                  origin={origin}
+                  name={memory.name}
+                  detail={moodLabel(memory.emotion.mood)}
+                  description={memory.currentText}
+                  color={moodColor(memory.emotion.mood)}
+                  selected={selectedScene === scene}
+                  onPress={() => onSelectScene(scene)}
                 />
               ))
           : null}
-        {act === 'linked' && facts.linked !== null ? (
-          <button
-            type="button"
-            className={STAR_BUTTON_CLASS}
-            style={percent(slotOf(facts.linked.earlierIndex, earlierCount))}
-            aria-label={facts.earlierTexts[facts.linked.earlierIndex]}
-            onClick={onRecallLinked}
-          />
+        {current && found && facts.linked && drawing.cellStar ? (
+          <>
+            <SharedCell
+              slot={drawing.cellStar.slot}
+              label={facts.linked.neuron.label}
+              reach={found.slot.at[0] - drawing.cellStar.slot.at[0]}
+            />
+            <StarTarget
+              slot={current.slot}
+              origin={current.origin}
+              name={current.memory.name}
+              color={moodColor(current.memory.emotion.mood)}
+            />
+            <StarTarget
+              slot={found.slot}
+              origin={found.origin}
+              recalled={act === 'recalled'}
+              name={found.memory.name}
+              description={facts.earlierTexts[facts.linked.earlierIndex]}
+              color={moodColor(found.memory.emotion.mood)}
+              onPress={act === 'linked' ? onRecallLinked : undefined}
+            />
+          </>
         ) : null}
       </div>
     </div>

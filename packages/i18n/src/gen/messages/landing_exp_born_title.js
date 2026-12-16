@@ -6,17 +6,17 @@ import { getLocale, experimentalStaticLocale } from '../runtime.js';
 /** @typedef {{}} Landing_Exp_Born_TitleInputs */
 
 const en_landing_exp_born_title = /** @type {(inputs: Landing_Exp_Born_TitleInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`The day came apart into its scenes, and each rose as a star in the colour of its feeling.`)
+	return /** @type {LocalizedString} */ (`Each scene becomes a star.`)
 };
 
 const ko_landing_exp_born_title = /** @type {(inputs: Landing_Exp_Born_TitleInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`하루가 장면별로 나뉘었고, 장면마다 그 감정의 색을 띤 별로 떠올랐어요.`)
+	return /** @type {LocalizedString} */ (`한 장면이 별 하나가 돼요.`)
 };
 
 /**
 * | output |
 * | --- |
-* | "The day came apart into its scenes, and each rose as a star in the colour of its feeling." |
+* | "Each scene becomes a star." |
 *
 * @param {Landing_Exp_Born_TitleInputs} inputs
 * @param {{ locale?: "en" | "ko" }} options

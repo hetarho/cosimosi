@@ -18,7 +18,7 @@
  * travel to the next place instead of scattering here and gathering there.
  *
  * A `button-text` is a bare label: no seam, no body, no lift, and no points at rest. Hovered or
- * focused, it gathers a sparse cloud of motes round the label's box, each drifting on its own,
+ * focused, it gathers a dense cloud of motes round the label's box, each drifting on its own,
  * clear of the glyphs and parting around the pointer, and the cloud drifts off when the hand
  * leaves (UI-44, UI-65).
  */
@@ -66,6 +66,7 @@ export interface DustChromeRect {
 /** A surface's box this frame, with the interaction state its dust answers to. */
 export interface DustChromeMeasure {
   readonly rect: DustChromeRect
+  readonly labelWidth?: number
   readonly hovered: boolean
   readonly pressed: boolean
   readonly focused: boolean
@@ -184,33 +185,44 @@ const ALLOTMENT: Record<DustChromeKind, Allotment> = {
   'button-contained': { perPx: 0.9, min: 64, max: 460, weight: 28 },
   tooltip: { perPx: 0.8, min: 32, max: 260, weight: 15 },
   // No floor: at rest a text control holds nothing, so a toolbar of them costs no points.
-  'button-text': { perPx: 0.1, min: 0, max: 40, weight: 20 },
+  'button-text': { perPx: 0.6, min: 0, max: 208, weight: 20 },
   cue: { perPx: 1.4, min: 160, max: 640, weight: 60 },
 }
 
-/** The most motes a text control's cloud ever holds: sparse, never a seam. */
+/** The most motes a text control's cloud ever holds. */
 export const TEXT_CLOUD_MAX = ALLOTMENT['button-text'].max
 /** The clear margin in px between the label's box and the nearest mote: no mote crosses the
  *  glyphs, the pointer's parting included. */
-export const TEXT_CLOUD_GAP = 3
+export const TEXT_CLOUD_GAP = 0.75
 /** Px of outward offset per unit of a mote's seat offset: the cloud's spread, far wider than a
  *  normal seam's `NORMAL_BAND`, so it reads as motes and never as a line. */
 const TEXT_CLOUD_SPREAD = 4
 /** The farthest a mote sits from the box, in px. */
-const TEXT_CLOUD_REACH = 16
+const TEXT_CLOUD_REACH = 8.5
 /** How far a mote is scattered along the rim from its even seat, in px per unit of its turn. */
-const TEXT_CLOUD_JITTER = 7
+const TEXT_CLOUD_JITTER = 3.5
 /** Each mote's own wander, in px along and across the rim. */
-const TEXT_CLOUD_WANDER = 2.4
+const TEXT_CLOUD_WANDER = 1.5
 /** How far out a mote comes in from, and drifts off to, in px. */
 const TEXT_CLOUD_DRIFT = 10
 /** How long the cloud takes to gather on hover or focus, and to drift off when the hand leaves. */
-const TEXT_CLOUD_IN_MS = 220
+const TEXT_CLOUD_IN_MS = 180
 const TEXT_CLOUD_OUT_MS = 420
 /** How far the pointer pushes a mote at its closest, in px: the motes part around the hand. */
-const TEXT_CLOUD_PART = 9
+const TEXT_CLOUD_PART = 1.35
 /** The share of the band's depth a cloud mote wears: the farther ones larger and dimmer. */
 const TEXT_CLOUD_DEPTH = 0.5
+// The dark seats of neighbouring motes must stay distinct as they gather near a label.
+const TEXT_SEAT_REACH = 0.55
+
+/** Cap plain labels at the small Button's two 12px side paddings, including in a full-width
+ * form. Icon buttons and compound labels keep their measured geometry. */
+function cloudBox(surface: DustFrameSurface): DustChromeRect {
+  const { labelWidth, rect } = surface
+  if (surface.kind !== 'button-text' || !labelWidth || labelWidth + 24 >= rect.width) return rect
+  const width = labelWidth + 24
+  return { ...rect, x: rect.x + (rect.width - width) / 2, width }
+}
 
 /** Extra points for the wider accent band. The cue's request already includes its own boost. */
 const PRIMARY_BOOST = 1.4
@@ -619,6 +631,7 @@ export interface DustFrameSurface extends DustAppearance {
   readonly parentId: number | null
   readonly leaving: boolean
   readonly rect: DustChromeRect
+  readonly labelWidth?: number
   readonly hovered: boolean
   readonly pressed: boolean
   readonly focused: boolean
@@ -743,8 +756,8 @@ export class DustChromeSim {
   readonly capacity: number
   /** Per slot: x, y, radius, alpha. */
   readonly points: Float32Array
-  /** Per slot: how soft the sprite's edge is (px) — wide while scattered, tight when seated. */
-  readonly soft: Float32Array
+  /** Interleaved edge softness and dark seat reach (px). Both travel in the same upload. */
+  readonly falloff: Float32Array
   /** RGB by slot. Upload only when roles, ownership or hand-off colours change. */
   readonly tints: Float32Array
   tintVersion = 0
@@ -821,7 +834,7 @@ export class DustChromeSim {
     this.capacity = capacity
     this.pointsOnly = options.pointsOnly ?? false
     this.points = new Float32Array(capacity * DUST_POINT_STRIDE)
-    this.soft = new Float32Array(capacity)
+    this.falloff = new Float32Array(capacity * 2)
     this.bodies = new Float32Array(MAX_BODIES * DUST_BODY_STRIDE)
     this.seatT = new Float32Array(capacity)
     this.seatOffset = new Float32Array(capacity)
@@ -1194,7 +1207,7 @@ export class DustChromeSim {
       const state = this.stateOf(surface)
       open.push(surface)
       requests.push(
-        dustRequest(surface.kind, rimPerimeter(surface.rect), {
+        dustRequest(surface.kind, rimPerimeter(cloudBox(surface)), {
           primary: accented(surface),
           dimmed: state.behindModal,
           // The surface that interrupts, and everything inside it, outranks the chrome behind.
@@ -1761,7 +1774,8 @@ export class DustChromeSim {
               )
               x += dx * shift + nx * correction
               y += dy * shift + ny * correction
-              alpha *= 1 + 0.36 * k
+              alpha *= 1 + 0.55 * k
+              radius *= 1 + 0.15 * k
             }
           }
         }
@@ -1782,7 +1796,8 @@ export class DustChromeSim {
         this.points[base + 2] = radius
         // Cross-fade the actual edge to the guide. Retain the face, label and DOM focus ring.
         this.points[base + 3] = brightness === 0 ? 0 : Math.min(1, alpha) * (1 - cued)
-        this.soft[slot] = soft
+        this.falloff[slot * 2] = soft
+        this.falloff[slot * 2 + 1] = DUST_SEAT.reach
       }
     }
     this.pointCount = highest + 1
@@ -1806,7 +1821,18 @@ export class DustChromeSim {
   ): number {
     const sample: RimSample = { x: 0, y: 0, nx: 0, ny: 0 }
     const seconds = now / 1000
-    const { rect } = surface
+    // Button measures its hit area. Bring the seats into the padding so the motes reach the
+    // label. Round icon buttons have equal padding on both axes. Keep their circle concentric.
+    const hit = cloudBox(surface)
+    const insetY = Math.min(7, hit.height * 0.19, hit.width * 0.19)
+    const insetX = Math.min(9, insetY + Math.max(0, hit.width - hit.height) * 0.1)
+    const rect = {
+      radii: hit.radii,
+      x: hit.x + insetX,
+      y: hit.y + insetY,
+      width: hit.width - insetX * 2,
+      height: hit.height - insetY * 2,
+    }
     const radii = clampedRadii(rect)
     const perimeter = Math.max(1, perimeterOf(rect, radii))
     const brightness = Number.isFinite(surface.brightness)
@@ -1846,8 +1872,10 @@ export class DustChromeSim {
       let y = sample.y + ny * across + nx * along
       let alpha = this.alpha[slot]! * alphaScale * present
       let radius = this.radius[slot]!
-      let soft = 0.7 + 1.6 * (1 - present)
+      let soft = 0.52 + 1.6 * (1 - present)
       if (!this.glint[slot]) {
+        radius *= 0.82
+        alpha *= 0.73 + 0.27 * this.stagger[slot]!
         const k = TEXT_CLOUD_DEPTH * bandDepth(seated)
         radius *= 1 + BAND_DEPTH.outside.radius * k
         soft *= 1 + BAND_DEPTH.outside.soft * k
@@ -1866,7 +1894,8 @@ export class DustChromeSim {
           const correction = Math.max(0, TEXT_CLOUD_GAP - out)
           x += dx * shift + nx * correction
           y += dy * shift + ny * correction
-          alpha *= 1 + 0.36 * k
+          alpha *= 1 + 0.55 * k
+          radius *= 1 + 0.15 * k
         }
       }
       if (
@@ -1882,7 +1911,8 @@ export class DustChromeSim {
       this.points[base + 1] = y
       this.points[base + 2] = radius
       this.points[base + 3] = brightness === 0 ? 0 : Math.min(1, alpha)
-      this.soft[slot] = soft
+      this.falloff[slot * 2] = soft
+      this.falloff[slot * 2 + 1] = TEXT_SEAT_REACH
     }
     return highest
   }
@@ -2129,6 +2159,7 @@ export class DustChromeRoster {
         parentId: surface.parentId,
         leaving: surface.leaving,
         rect,
+        labelWidth: measured ? measured.labelWidth : was?.labelWidth,
         hovered: measured?.hovered ?? false,
         pressed: measured?.pressed ?? false,
         focused: measured?.focused ?? false,

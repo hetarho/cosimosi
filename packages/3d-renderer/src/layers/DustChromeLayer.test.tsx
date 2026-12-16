@@ -6,11 +6,15 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { DustChromeLayer, dustChromeStats } from './DustChromeLayer.tsx'
 import { DUST_BODY_STRIDE, DUST_POINT_STRIDE, type DustChromeSurface } from './dust-chrome.ts'
+import { PostFX } from './PostFX.tsx'
 import { dustViewportHosts } from './dust-viewport-hosts.ts'
 
 // Real simulation, scene, TSL graph and buffers. The host port and device submission are stubbed
 // so the lifecycle can be exercised without a graphics context.
 const canvas = vi.hoisted(() => ({
+  scene: null as THREE.Scene | null,
+  camera: null as THREE.Camera | null,
+  passes: [] as { priority: number; frame: () => void }[],
   frameloop: 'always',
   frame: () => {},
   size: { width: 640, height: 480 },
@@ -25,13 +29,17 @@ const canvas = vi.hoisted(() => ({
 }))
 vi.mock('@react-three/fiber', () => ({
   useThree: (select: (state: typeof canvas) => unknown) => select(canvas),
-  useFrame: (frame: () => void) => {
+  useFrame: (frame: () => void, priority: number) => {
+    canvas.passes.push({ priority, frame })
     canvas.frame = frame
   },
 }))
 
 beforeEach(() => {
   canvas.frameloop = 'always'
+  canvas.scene = new THREE.Scene()
+  canvas.camera = new THREE.PerspectiveCamera()
+  canvas.passes = []
   canvas.gl.render.mockReset()
   canvas.gl.domElement.getBoundingClientRect.mockClear()
 })
@@ -86,6 +94,27 @@ function meshes() {
 }
 
 describe('DustChromeLayer', () => {
+  it('submits the scene on every frame before overlaying dust when Fiber yields rendering', () => {
+    const calls: string[] = []
+    vi.spyOn(THREE.RenderPipeline.prototype, 'render').mockImplementation(() => {
+      calls.push('sky')
+    })
+    canvas.gl.render.mockImplementation(() => {
+      calls.push('dust')
+    })
+    render(
+      <>
+        <DustChromeLayer source={registry()} />
+        <PostFX bloom={{ strength: 1, radius: 0.5, threshold: 1 }} />
+      </>,
+    )
+    // Positive priorities disable Fiber's default render. Run only the registered passes.
+    const passes = canvas.passes.sort((a, b) => a.priority - b.priority)
+    expect(passes.map(({ priority }) => priority)).toEqual([1, 2])
+    for (let i = 0; i < 3; i++) for (const pass of passes) pass.frame()
+    expect(calls).toEqual(['sky', 'dust', 'sky', 'dust', 'sky', 'dust'])
+  })
+
   it.each([true, false])(
     'builds the body and point shaders offline (forceWebGL %s)',
     (forceWebGL) => {

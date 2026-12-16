@@ -200,6 +200,26 @@ describe('a text control answers the hand in dust (UI-44, UI-65)', () => {
     expect(dustKindOf('text')).toBe('button-text')
   })
 
+  it('measures the lit text separately from its full-width hit area and retains it for departure', async () => {
+    const before = dustRegistry.surfaces().length
+    render(<Button variant="text">Create account</Button>)
+    await act(async () => {})
+    const button = screen.getByRole('button')
+    const label = screen.getByText('Create account')
+    button.getBoundingClientRect = () => new DOMRect(0, 0, 336, 40)
+    const measure = vi
+      .spyOn(label, 'getBoundingClientRect')
+      .mockReturnValue(new DOMRect(128, 8, 80, 24))
+    const record = dustRegistry.surfaces()[before]!
+    record.measure()
+    expect(measure).not.toHaveBeenCalled()
+    button.focus()
+    expect(record.measure()).toMatchObject({ rect: { width: 336 }, labelWidth: 80 })
+    button.blur()
+    expect(record.measure()?.labelWidth).toBe(80)
+    expect(measure).toHaveBeenCalledTimes(1)
+  })
+
   it('registers a text Button and a text IconButton as button-text and never holds back the label', async () => {
     const before = dustRegistry.surfaces().length
     // A host announced but not yet drawing: a surface nobody has seen waits in the canvas form.

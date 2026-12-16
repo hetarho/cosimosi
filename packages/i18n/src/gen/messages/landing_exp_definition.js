@@ -6,17 +6,17 @@ import { getLocale, experimentalStaticLocale } from '../runtime.js';
 /** @typedef {{}} Landing_Exp_DefinitionInputs */
 
 const en_landing_exp_definition = /** @type {(inputs: Landing_Exp_DefinitionInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`The colour of the sky mirrors the feelings you keep returning to, not their average.`)
+	return /** @type {LocalizedString} */ (`The colours show which feelings you return to most often, not an average of everything you felt.`)
 };
 
 const ko_landing_exp_definition = /** @type {(inputs: Landing_Exp_DefinitionInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`하늘의 색은 감정의 평균이 아니라 내가 자주 돌아보는 감정을 비춰요.`)
+	return /** @type {LocalizedString} */ (`하늘의 색은 모든 감정의 평균이 아니라 내가 자주 돌아보는 감정을 보여줘요.`)
 };
 
 /**
 * | output |
 * | --- |
-* | "The colour of the sky mirrors the feelings you keep returning to, not their average." |
+* | "The colours show which feelings you return to most often, not an average of everything you felt." |
 *
 * @param {Landing_Exp_DefinitionInputs} inputs
 * @param {{ locale?: "en" | "ko" }} options

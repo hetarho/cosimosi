@@ -1287,6 +1287,9 @@ describe('DustChromeSim', () => {
   // ── Text controls ─────────────────────────────────────────────────────────────────────────────
 
   const label: DustChromeRect = { x: 400, y: 300, width: 96, height: 32, radii: [6, 6, 6, 6] }
+  // The label is smaller than its hit target. The small Button has 12px horizontal padding
+  // and 14px type. Protect a little extra room for the glyphs and the motes' own radii.
+  const ink: DustChromeRect = { x: 410, y: 307, width: 76, height: 18, radii: [3, 3, 3, 3] }
   const text = (id: number, extra: Partial<DustFrameSurface> = {}) =>
     open(id, label, { kind: 'button-text', ...extra })
   /** The drawn motes of a sim that holds only one surface: position and alpha by slot. */
@@ -1302,7 +1305,7 @@ describe('DustChromeSim', () => {
   const inside = (rect: DustChromeRect, x: number, y: number) =>
     x >= rect.x && x <= rect.x + rect.width && y >= rect.y && y <= rect.y + rect.height
 
-  it('holds no points on a text control at rest, and a sparse cloud clear of its label on hover or focus', () => {
+  it('holds no points on a text control at rest, and a dense cloud in its padding on hover or focus', () => {
     const rest = new DustChromeSim()
     run(rest, [text(1)], 0, 1500)
     expect(rest.heldBy(1)).toBe(0)
@@ -1314,7 +1317,7 @@ describe('DustChromeSim', () => {
       const sim = new DustChromeSim()
       run(sim, [text(1, state)], 0, 1500)
       const held = sim.heldBy(1)
-      expect(held).toBeGreaterThan(4)
+      expect(held).toBeGreaterThan(140)
       expect(held).toBeLessThanOrEqual(TEXT_CLOUD_MAX)
       expect(held).toBeLessThanOrEqual(sim.capacity)
       expect(held).toBe(dustRequest('button-text', rimPerimeter(label), { lit: true }).request)
@@ -1322,11 +1325,12 @@ describe('DustChromeSim', () => {
       expect(drawn.length).toBe(held)
       let sum = 0
       let sumSq = 0
-      for (const { x, y, alpha } of drawn) {
+      for (const { slot, x, y, alpha } of drawn) {
         expect(alpha).toBeGreaterThan(0)
+        expect(sim.falloff[slot * 2 + 1]).toBeGreaterThan(0)
+        expect(sim.falloff[slot * 2 + 1]).toBeLessThan(DUST_SEAT.reach / 2)
         // Never on the glyphs: every mote keeps its gap off the label's box.
-        expect(inside(label, x, y)).toBe(false)
-        const away = signedDistance(label, x, y)
+        const away = signedDistance(ink, x, y)
         expect(away).toBeGreaterThanOrEqual(TEXT_CLOUD_GAP - 1e-6)
         sum += away
         sumSq += away * away
@@ -1335,12 +1339,24 @@ describe('DustChromeSim', () => {
       const mean = sum / drawn.length
       const deviation = Math.sqrt(sumSq / drawn.length - mean * mean)
       expect(deviation).toBeGreaterThan(NORMAL_BAND * 4)
+      expect(drawn.filter(({ x, y }) => inside(label, x, y)).length).toBeGreaterThan(held * 0.75)
     }
 
     // A disabled control under the pointer does not answer it.
     const disabled = new DustChromeSim()
     run(disabled, [text(1, { hovered: true, disabled: true })], 0, 1500)
     expect(disabled.heldBy(1)).toBe(0)
+  })
+
+  it('keeps the full-width sign-up switch cloud over its centred text', () => {
+    const sim = new DustChromeSim()
+    const full = { ...label, width: 336, height: 40 }
+    const center = full.x + full.width / 2
+    run(sim, [text(1, { rect: full, labelWidth: 80, hovered: true })], 0, 1500)
+    const drawn = motes(sim)
+    expect(drawn.length).toBeGreaterThan(140)
+    expect(Math.max(...drawn.map(({ x }) => Math.abs(x - center)))).toBeLessThan(58)
+    expect(full.width).toBe(336)
   })
 
   it('drifts each mote on its own, parts the cloud around the pointer, and drifts it off when the hand leaves', () => {
@@ -1373,9 +1389,12 @@ describe('DustChromeSim', () => {
         near++
         const p = pushed[i]!
         expect(Math.hypot(p.x - pointer.x, p.y - pointer.y)).toBeGreaterThan(d)
-        expect(signedDistance(label, p.x, p.y)).toBeGreaterThanOrEqual(TEXT_CLOUD_GAP - 1e-6)
+        expect(signedDistance(ink, p.x, p.y)).toBeGreaterThanOrEqual(TEXT_CLOUD_GAP - 1e-6)
       })
       expect(near).toBeGreaterThan(0)
+      expect(pushed.filter(({ x, y }) => inside(label, x, y)).length).toBeGreaterThan(
+        pushed.length * 0.7,
+      )
     }
 
     // The hand leaves: the cloud drifts outward as it fades, then gives every mote back.
@@ -2158,7 +2177,7 @@ describe('band depth', () => {
         out.push({
           offset: signedDistance(rect, x, y),
           radius: sim.points[base + 2]!,
-          soft: sim.soft[slot]!,
+          soft: sim.falloff[slot * 2]!,
           alpha,
           glint: sim.glint[slot] === 1,
         })
@@ -2279,10 +2298,10 @@ describe('band depth', () => {
       for (const [slot, s] of side) {
         if (sim.points[slot * DUST_POINT_STRIDE + 3]! === 0) continue
         if (s > 0) {
-          outside += sim.soft[slot]!
+          outside += sim.falloff[slot * 2]!
           no++
         } else if (s < 0) {
-          inside += sim.soft[slot]!
+          inside += sim.falloff[slot * 2]!
           ni++
         }
       }

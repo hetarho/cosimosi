@@ -13,6 +13,7 @@ const layer = vi.hoisted(() => ({ claim: true, props: null as Record<string, unk
 const viewport = vi.hoisted(() => ({ held: 0 }))
 // What the two scene layers are handed, and whether the canvas throws while it renders.
 const scene = vi.hoisted(() => ({
+  bloom: { strength: 0.5, radius: 0.3, threshold: 1 },
   sky: null as Record<string, unknown> | null,
   field: null as Record<string, unknown> | null,
   throwOnRender: false,
@@ -43,6 +44,10 @@ vi.mock('@cosimosi/3d-renderer', () => ({
       }
     }, [])
   },
+  PostFX: ({ bloom }: { bloom: unknown }) => {
+    expect(bloom).toBe(scene.bloom)
+    return <i data-testid="scene-pass" />
+  },
   SkySphere: (props: Record<string, unknown>) => {
     scene.sky = props
     return null
@@ -57,7 +62,7 @@ vi.mock('@cosimosi/3d-renderer', () => ({
     )
   },
   resolveActiveSkin: () => 'default',
-  useSkin: () => ({ skin: { camera: { fov: 50 }, sky: { night: 0 } } }),
+  useSkin: () => ({ skin: { camera: { fov: 50 }, sky: { night: 0 }, bloom: scene.bloom } }),
 }))
 
 vi.mock('@cosimosi/universe-render', () => ({
@@ -189,7 +194,7 @@ describe('EmptySky', () => {
     render(<EmptySky />)
     const canvas = screen.getByTestId('empty-sky-canvas')
     expect(poster()?.compareDocumentPosition(canvas)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
-    expect(canvas.childElementCount).toBe(0)
+    expect(canvas.lastElementChild).toBe(screen.getByTestId('scene-pass'))
     expect(scene.sky?.facing).toBeUndefined()
   })
 
@@ -207,6 +212,9 @@ describe('EmptySky', () => {
     expect(screen.getAllByTestId('empty-sky-canvas')).toHaveLength(1)
     expect(screen.getByTestId('empty-sky-canvas').contains(screen.getByTestId('scene-layer'))).toBe(
       true,
+    )
+    expect(screen.getByTestId('empty-sky-canvas').lastElementChild).toBe(
+      screen.getByTestId('scene-pass'),
     )
     expect(announce).toHaveBeenCalledTimes(1)
     expect(viewport.held).toBe(1)
