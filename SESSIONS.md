@@ -181,6 +181,7 @@
 - 261216 decided T370: T370 runs on codex/gpt-6.1-terra@ultra instead of claude/opus@high: the last unit there ended it unfinished with no commit or newly checked acceptance (alt: the same route again)
 - 261216 decided T370: T370 runs on claude/opus@xhigh instead of claude/opus@high, codex/gpt-6.1-terra@ultra: the last unit there ended it unfinished with no commit or newly checked acceptance (alt: the same route again)
 - 261216 decided T370: T370 UI-50 UI-67: the impl notes say the dialog dim on shared-host routes stays the DOM .dust-modal-scrim, but Dialog swaps to the transparent .dust-scrim whenever its material is canvas, and a points-only pass draws no scrim quad, so those routes had no dim at all. Should T370 restore it? -> yes, in base.css only: .dust-scrim:has(+ [data-dust-face='css']) paints the same depth 88% as .dust-modal-scrim, pinned in the Dialog contrast test (alt: change dialog.tsx to read the face, outside touches | leave the dim to a later task)
+- 261216 decided T370: T370 split unit: should the unfinished T370 be narrowed into follow-up tasks? → no split, close it: the implementation and all three test acceptances landed at 4afa34c0 and 2c333d30, and the task tier passed on the tree of 2c333d30 (log check-43f16d0b, 148 s), so only the close was left (alt: split into follow-up tasks with no remaining acceptance)
 
 ## unlanded
 | id | tag | branch | commit | at |
