@@ -186,6 +186,7 @@
 - 261216 decided T373 UI-65: T373 band depth: how to keep glints the brightest once the inner edge brightens → glint rest alpha 0.85 to 1 (accent glint mean was 0.668, below every mote bucket even before), and depth is offset/(|offset|+3) on the seated px offset so a normal seam keeps its line (alt: no inner brightening, which leaves the inner buckets inside the twinkle-shimmer noise | exempt glints from the accent pulse)
 - 261216 suggest ARCH-47: move task check `pnpm lint && pnpm typecheck:affected && pnpm test:affected && pnpm gates:affected` to the final gate (ARCH batch): it averaged 99s over 5 runs
 - 261216 suggest ARCH-47: move task check `sh -c 'pnpm lint && pnpm typecheck:affected && pnpm test:affected && pnpm gates:affected'` to the final gate (ARCH batch): it averaged 93s over 4 runs
+- 261216 decided MKT-17 T379 T381: /about experience shape? chose four acted acts on one sky (pick one of three authored days -> its scenes rise as stars -> touch a star: the shared neuron finds one dim earlier memory -> recall it: colour-mirror definition, then the invitation); kept the recall act so MOOD-5 stays told on the landing; alternatives: three acts ending at the link (needs MOOD-5 moved to the demo only), visitor-written diary (excluded: no input storage); values keys keep their landing.walkthrough_* names
 
 ## unlanded
 | id | tag | branch | commit | at |
