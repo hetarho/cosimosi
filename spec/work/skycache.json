@@ -1,0 +1,382 @@
+{
+  "schemaVersion": 1,
+  "snapshotAt": "2026-12-16T08:08:35.732Z",
+  "sourceCommit": "26d211643ce9325d2f9bfcdb60e251a644450732",
+  "group": {
+    "id": "skycache",
+    "branch": "yammy/lowsky16/1",
+    "status": "active",
+    "createdAt": "2026-12-16T07:46:04.366Z",
+    "limits": {
+      "workers": 2,
+      "reviewers": 1,
+      "maxPending": 8
+    },
+    "ready": {
+      "commit": "26d211643ce9325d2f9bfcdb60e251a644450732",
+      "at": "2026-12-16T08:08:35.210Z",
+      "verified": false,
+      "owner": {
+        "tag": "lowsky16",
+        "branch": "yammy/lowsky16/1"
+      },
+      "checks": [
+        "pnpm check"
+      ],
+      "agentChecks": []
+    },
+    "integration": {
+      "reason": "owning-session-working",
+      "candidate": null,
+      "verified": false,
+      "scope": null
+    },
+    "push": null,
+    "review": "all",
+    "taskScope": [
+      "T384"
+    ]
+  },
+  "summary": {
+    "total": 1,
+    "completed": 1,
+    "remaining": 0,
+    "running": 0,
+    "review": 0,
+    "blocked": 0,
+    "unassigned": 0
+  },
+  "tasks": [],
+  "attempts": [
+    {
+      "id": "ba664fca-c81a-41ea-93b6-f4b35ba4d514",
+      "group": "skycache",
+      "taskId": "T384",
+      "tasks": [
+        "T384"
+      ],
+      "lane": null,
+      "owner": "sky_scout",
+      "contributors": [
+        "sky_scout"
+      ],
+      "status": "integrated",
+      "reason": null,
+      "createdAt": "2026-12-16T07:46:08.647Z",
+      "startCommit": "c777dfca7c0ab4d31d62b55ce656eeecc5e11205",
+      "verifiedCommit": "0f8d42acb573ad4a1537a1c2ff4f4fbbda9bd1c8",
+      "submittedBase": "c777dfca7c0ab4d31d62b55ce656eeecc5e11205",
+      "submissionId": "2fa3fd16-21e0-4268-9f88-e92f5dcb5f07",
+      "submittedAt": "2026-12-16T08:04:43.619Z",
+      "integratedCommit": "26d211643ce9325d2f9bfcdb60e251a644450732",
+      "integratedAt": "2026-12-16T08:08:31.369Z",
+      "risk": null,
+      "review": {
+        "id": "53a4a423-777b-4051-970c-bcf5b986d9ed",
+        "owner": "frame_scout",
+        "status": "approved",
+        "verdict": "approved",
+        "summary": "T384 at 0f8d42acb573ad4a1537a1c2ff4f4fbbda9bd1c8 meets the acceptance criteria. Independent bounds checks confirmed 17 safe lookups and nine original hash evaluations. The four production source digests match the measured candidate. Recalculating the seven paired runs per resolution confirmed GPU median reductions of 13.25% at 1080p and 35.26% at UHD, with all 72 scene and output hash pairs identical. Scope, texture ownership, disposal, shader coverage and affected verification passed review. No blocking findings.",
+        "findings": [],
+        "commit": "0f8d42acb573ad4a1537a1c2ff4f4fbbda9bd1c8",
+        "baseCommit": "c777dfca7c0ab4d31d62b55ce656eeecc5e11205",
+        "submissionId": "2fa3fd16-21e0-4268-9f88-e92f5dcb5f07",
+        "createdAt": "2026-12-16T08:04:47.454Z",
+        "finishedAt": "2026-12-16T08:06:41.309Z"
+      },
+      "steps": [
+        {
+          "taskId": "T384",
+          "commit": "0f8d42acb573ad4a1537a1c2ff4f4fbbda9bd1c8",
+          "at": "2026-12-16T08:04:43.614Z",
+          "verification": [
+            {
+              "command": "pnpm lint && pnpm typecheck:affected && pnpm test:affected && pnpm gates:affected",
+              "startedAt": "2026-12-16T08:01:53.577Z",
+              "finishedAt": "2026-12-16T08:04:43.538Z"
+            }
+          ]
+        }
+      ],
+      "verification": [
+        {
+          "command": "pnpm lint && pnpm typecheck:affected && pnpm test:affected && pnpm gates:affected",
+          "startedAt": "2026-12-16T08:01:53.577Z",
+          "finishedAt": "2026-12-16T08:04:43.538Z"
+        }
+      ],
+      "integrationVerification": [
+        {
+          "command": "pnpm gates:affected",
+          "startedAt": "2026-12-16T08:06:49.564Z",
+          "finishedAt": "2026-12-16T08:08:31.164Z"
+        }
+      ]
+    }
+  ],
+  "history": [
+    {
+      "sequence": 1,
+      "at": "2026-12-16T07:46:04.381Z",
+      "type": "group",
+      "group": "skycache",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "skycache",
+        "branch": "yammy/lowsky16/1",
+        "status": "preparing",
+        "createdAt": "2026-12-16T07:46:04.366Z",
+        "limits": {
+          "workers": 2,
+          "reviewers": 1,
+          "maxPending": 8
+        },
+        "push": null,
+        "review": "all",
+        "taskScope": [
+          "T384"
+        ]
+      }
+    },
+    {
+      "sequence": 2,
+      "at": "2026-12-16T07:46:04.399Z",
+      "type": "group",
+      "group": "skycache",
+      "previousStatus": "preparing",
+      "status": "active",
+      "changes": {
+        "status": "active"
+      }
+    },
+    {
+      "sequence": 3,
+      "at": "2026-12-16T07:46:08.648Z",
+      "type": "attempt",
+      "group": "skycache",
+      "attemptId": "ba664fca-c81a-41ea-93b6-f4b35ba4d514",
+      "taskId": "T384",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "ba664fca-c81a-41ea-93b6-f4b35ba4d514",
+        "group": "skycache",
+        "taskId": "T384",
+        "tasks": [
+          "T384"
+        ],
+        "lane": null,
+        "owner": "sky_scout",
+        "contributors": [
+          "sky_scout"
+        ],
+        "status": "preparing",
+        "createdAt": "2026-12-16T07:46:08.647Z",
+        "startCommit": "c777dfca7c0ab4d31d62b55ce656eeecc5e11205"
+      }
+    },
+    {
+      "sequence": 4,
+      "at": "2026-12-16T07:46:12.559Z",
+      "type": "attempt",
+      "group": "skycache",
+      "attemptId": "ba664fca-c81a-41ea-93b6-f4b35ba4d514",
+      "taskId": "T384",
+      "previousStatus": "preparing",
+      "status": "doing",
+      "changes": {
+        "status": "doing"
+      }
+    },
+    {
+      "sequence": 5,
+      "at": "2026-12-16T07:48:27.909Z",
+      "type": "attempt",
+      "group": "skycache",
+      "attemptId": "ba664fca-c81a-41ea-93b6-f4b35ba4d514",
+      "taskId": "T384",
+      "previousStatus": "doing",
+      "status": "doing",
+      "changes": {
+        "reason": null
+      }
+    },
+    {
+      "sequence": 6,
+      "at": "2026-12-16T08:01:53.503Z",
+      "type": "attempt",
+      "group": "skycache",
+      "attemptId": "ba664fca-c81a-41ea-93b6-f4b35ba4d514",
+      "taskId": "T384",
+      "previousStatus": "doing",
+      "status": "verifying",
+      "changes": {
+        "status": "verifying"
+      }
+    },
+    {
+      "sequence": 7,
+      "at": "2026-12-16T08:04:43.619Z",
+      "type": "attempt",
+      "group": "skycache",
+      "attemptId": "ba664fca-c81a-41ea-93b6-f4b35ba4d514",
+      "taskId": "T384",
+      "previousStatus": "verifying",
+      "status": "ready",
+      "changes": {
+        "status": "ready",
+        "verifiedCommit": "0f8d42acb573ad4a1537a1c2ff4f4fbbda9bd1c8",
+        "submittedBase": "c777dfca7c0ab4d31d62b55ce656eeecc5e11205",
+        "submissionId": "2fa3fd16-21e0-4268-9f88-e92f5dcb5f07",
+        "submittedAt": "2026-12-16T08:04:43.619Z",
+        "risk": null,
+        "steps": [
+          {
+            "taskId": "T384",
+            "commit": "0f8d42acb573ad4a1537a1c2ff4f4fbbda9bd1c8",
+            "at": "2026-12-16T08:04:43.614Z",
+            "verification": [
+              {
+                "command": "pnpm lint && pnpm typecheck:affected && pnpm test:affected && pnpm gates:affected",
+                "startedAt": "2026-12-16T08:01:53.577Z",
+                "finishedAt": "2026-12-16T08:04:43.538Z"
+              }
+            ]
+          }
+        ],
+        "verification": [
+          {
+            "command": "pnpm lint && pnpm typecheck:affected && pnpm test:affected && pnpm gates:affected",
+            "startedAt": "2026-12-16T08:01:53.577Z",
+            "finishedAt": "2026-12-16T08:04:43.538Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 8,
+      "at": "2026-12-16T08:04:47.454Z",
+      "type": "attempt",
+      "group": "skycache",
+      "attemptId": "ba664fca-c81a-41ea-93b6-f4b35ba4d514",
+      "taskId": "T384",
+      "previousStatus": "ready",
+      "status": "reviewing",
+      "changes": {
+        "status": "reviewing",
+        "review": {
+          "id": "53a4a423-777b-4051-970c-bcf5b986d9ed",
+          "owner": "frame_scout",
+          "status": "reviewing",
+          "commit": "0f8d42acb573ad4a1537a1c2ff4f4fbbda9bd1c8",
+          "baseCommit": "c777dfca7c0ab4d31d62b55ce656eeecc5e11205",
+          "submissionId": "2fa3fd16-21e0-4268-9f88-e92f5dcb5f07",
+          "createdAt": "2026-12-16T08:04:47.454Z"
+        }
+      }
+    },
+    {
+      "sequence": 9,
+      "at": "2026-12-16T08:06:41.309Z",
+      "type": "attempt",
+      "group": "skycache",
+      "attemptId": "ba664fca-c81a-41ea-93b6-f4b35ba4d514",
+      "taskId": "T384",
+      "previousStatus": "reviewing",
+      "status": "approved",
+      "changes": {
+        "status": "approved",
+        "review": {
+          "id": "53a4a423-777b-4051-970c-bcf5b986d9ed",
+          "owner": "frame_scout",
+          "status": "approved",
+          "verdict": "approved",
+          "summary": "T384 at 0f8d42acb573ad4a1537a1c2ff4f4fbbda9bd1c8 meets the acceptance criteria. Independent bounds checks confirmed 17 safe lookups and nine original hash evaluations. The four production source digests match the measured candidate. Recalculating the seven paired runs per resolution confirmed GPU median reductions of 13.25% at 1080p and 35.26% at UHD, with all 72 scene and output hash pairs identical. Scope, texture ownership, disposal, shader coverage and affected verification passed review. No blocking findings.",
+          "findings": [],
+          "commit": "0f8d42acb573ad4a1537a1c2ff4f4fbbda9bd1c8",
+          "baseCommit": "c777dfca7c0ab4d31d62b55ce656eeecc5e11205",
+          "submissionId": "2fa3fd16-21e0-4268-9f88-e92f5dcb5f07",
+          "createdAt": "2026-12-16T08:04:47.454Z",
+          "finishedAt": "2026-12-16T08:06:41.309Z"
+        }
+      }
+    },
+    {
+      "sequence": 10,
+      "at": "2026-12-16T08:06:44.875Z",
+      "type": "attempt",
+      "group": "skycache",
+      "attemptId": "ba664fca-c81a-41ea-93b6-f4b35ba4d514",
+      "taskId": "T384",
+      "previousStatus": "approved",
+      "status": "integrating",
+      "changes": {
+        "status": "integrating"
+      }
+    },
+    {
+      "sequence": 11,
+      "at": "2026-12-16T08:08:31.298Z",
+      "type": "attempt",
+      "group": "skycache",
+      "attemptId": "ba664fca-c81a-41ea-93b6-f4b35ba4d514",
+      "taskId": "T384",
+      "previousStatus": "integrating",
+      "status": "integrating",
+      "changes": {
+        "integrationVerification": [
+          {
+            "command": "pnpm gates:affected",
+            "startedAt": "2026-12-16T08:06:49.564Z",
+            "finishedAt": "2026-12-16T08:08:31.164Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 12,
+      "at": "2026-12-16T08:08:31.369Z",
+      "type": "attempt",
+      "group": "skycache",
+      "attemptId": "ba664fca-c81a-41ea-93b6-f4b35ba4d514",
+      "taskId": "T384",
+      "previousStatus": "integrating",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "integratedCommit": "26d211643ce9325d2f9bfcdb60e251a644450732",
+        "integratedAt": "2026-12-16T08:08:31.369Z"
+      }
+    },
+    {
+      "sequence": 13,
+      "at": "2026-12-16T08:08:35.213Z",
+      "type": "group",
+      "group": "skycache",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "ready": {
+          "commit": "26d211643ce9325d2f9bfcdb60e251a644450732",
+          "at": "2026-12-16T08:08:35.210Z",
+          "verified": false,
+          "owner": {
+            "tag": "lowsky16",
+            "branch": "yammy/lowsky16/1"
+          },
+          "checks": [
+            "pnpm check"
+          ],
+          "agentChecks": []
+        },
+        "integration": {
+          "reason": "owning-session-working",
+          "candidate": null,
+          "verified": false,
+          "scope": null
+        }
+      }
+    }
+  ]
+}

@@ -48,7 +48,7 @@ function seed(len: number): number {
   return (0xdeadbeef + (len << 2) + 13) >>> 0
 }
 
-function hash3(x: number, y: number, z: number): number {
+export function hash3(x: number, y: number, z: number): number {
   const s = seed(3)
   return bjfinal(s + (x >>> 0), s + (y >>> 0), s + (z >>> 0))
 }
@@ -67,7 +67,7 @@ function fade(t: number): number {
   return t * t * t * (t * (t * 6 - 15) + 10)
 }
 
-function gradient(hash: number, x: number, y: number, z: number): number {
+export function gradient(hash: number, x: number, y: number, z: number): number {
   const h = hash & 15
   const u = h < 8 ? x : y
   const v = h < 4 ? y : h === 12 || h === 14 ? x : z

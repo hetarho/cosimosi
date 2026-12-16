@@ -1,7 +1,9 @@
 import { float, normalize, sin, vec3 } from 'three/tsl'
+import type { Node, Texture } from 'three/webgpu'
 
 import { gnoise } from '../../shader-art/noise.ts'
-import { volumeLayers } from '../../shader-art/volume.ts'
+import { CLOUD_COORDINATES, volumeLayers } from '../../shader-art/volume.ts'
+import { noiseWithin, type NoiseBounds } from './gradient-lattice.ts'
 import {
   skyBand,
   skyBandOf,
@@ -24,15 +26,59 @@ const CLOCK = 0.25
 /** The turn that carries Grainient's marble past the viewer, 0.15 radians per second of its clock. */
 export const GRAINIENT_SPIN: SkyFrameSpin = { axis: [0.25, 1, 0.2], rate: 0.15 * CLOCK }
 
-function grainientFrame(time: SkyNodeArgs['time']) {
+const SWIRL_RADIUS = 1.8
+const POLE: SkyAnchor = [0.63, 0.71, 0.31]
+const RADIAL = 6.6
+const COMPRESSION = 10.2
+const OFFSET: SkyAnchor = [1.4, -0.8, 2.1]
+const EXTENT = 3.2
+const DUST_SCALE = 3.4
+
+// A normalized gas direction d contributes ((RADIAL + along) I + COMPRESSION ppᵀ) d.
+// The 2-norm of each row bounds that coordinate for every direction and time.
+// Both coefficients are positive, so the last sample in each group bounds the rest.
+function cloudNoise(ramp: Texture, end: number, scale: number) {
+  const { depthSamples, broadScale, foldedScale, fold, light } = CLOUD_COORDINATES
+  const radial = RADIAL + EXTENT * ((end - 0.5) / depthSamples)
+  const reach = POLE.map((component, axis) =>
+    Math.hypot(...POLE.map((p, j) => (j === axis ? radial : 0) + COMPRESSION * component * p)),
+  )
+  const lo = (i: number) => (OFFSET[i] - reach[i]) * scale
+  const hi = (i: number) => (OFFSET[i] + reach[i]) * scale
+  const octaves = (bounds: NoiseBounds) => {
+    const first = noiseWithin(ramp, bounds)
+    // Keep the stock two-octave fBm if the first octave already exceeds the table.
+    if (first === gnoise) return undefined
+    const second = noiseWithin(ramp, (i) => {
+      const [a, b] = bounds(i)
+      return [2 * a, 2 * b]
+    })
+    return (point: Node<'vec3'>) =>
+      first(point)
+        .add(second(point.mul(2)).mul(0.5))
+        .mul(0.5)
+        .add(0.5)
+  }
+  return {
+    broad: octaves((i) => [lo(i) * broadScale, hi(i) * broadScale]),
+    // Every gradient adds two signed fractions. A convex blend times 0.982
+    // stays within ±2, so the remapped two-octave warp stays within [-1, 2].
+    folded: octaves((i) => [lo(i) * foldedScale - fold[i], hi(i) * foldedScale + 2 * fold[i]]),
+    light: noiseWithin(ramp, (i) => [lo(i) + light[i], hi(i) + light[i]]),
+  }
+}
+
+function grainientFrame(time: SkyNodeArgs['time'], noise: typeof gnoise) {
   const t = skySeconds(time, CLOCK)
   // The frame moves by ROTATION, because it feeds a normalize below: a translating frame accumulates
   // until every fragment normalizes to the drift axis and the marble dies to one value (skyDrift's
   // contract). The spin carries the marble past the viewer forever; the sines and the swirl churn it.
-  const p = skySpin(skyDir(), skySeconds(time), GRAINIENT_SPIN.axis, GRAINIENT_SPIN.rate).mul(1.8)
+  const p = skySpin(skyDir(), skySeconds(time), GRAINIENT_SPIN.axis, GRAINIENT_SPIN.rate).mul(
+    SWIRL_RADIUS,
+  )
 
   // The signature organic turn: one noise sample bends the sample frame, three sines fold it.
-  const swirl = gnoise(p)
+  const swirl = noise(p)
   const warped = vec3(
     p.x.add(sin(p.y.mul(3).add(t)).mul(0.25)).add(swirl.mul(0.4)),
     p.y.add(sin(p.z.mul(3.5).add(t)).mul(0.3)).add(swirl.mul(0.3)),
@@ -43,16 +89,21 @@ function grainientFrame(time: SkyNodeArgs['time']) {
 
 /** A rotating galactic arm, with a fine dust screen silhouetted against the far clouds. */
 export function grainientSkyNode({ gradient, time, count, weights, headroom }: SkyNodeArgs) {
-  const { direction, gasDirection, swirl } = grainientFrame(time)
+  const noise = noiseWithin(gradient, () => [-SWIRL_RADIUS, SWIRL_RADIUS])
+  const { direction, gasDirection, swirl } = grainientFrame(time, noise)
   const emotion = emotionField({ gradient, count, weights, dir: direction, sharpness: 2.05 })
   // The gas is compressed across the plane of the arm. This stretches the existing depth
   // samples into fibres along the bank, with broad folds still carried by the rotating marble.
-  const pole = [0.63, 0.71, 0.31] as const
-  const latitude = skyBand(direction, pole)
-  const gas = gasDirection.mul(6.6).add(vec3(...pole).mul(skyBand(gasDirection, pole).mul(10.2)))
+  const latitude = skyBand(direction, POLE)
+  const gas = gasDirection
+    .mul(RADIAL)
+    .add(vec3(...POLE).mul(skyBand(gasDirection, POLE).mul(COMPRESSION)))
   // Share the origin across all five samples. The foreground carries finer detail.
-  const origin = gas.add(vec3(1.4, -0.8, 2.1)).toVar()
-  const { transmission, distant, total } = volumeLayers(origin, gasDirection, 3.2, 3.4)
+  const origin = gas.add(vec3(...OFFSET)).toVar()
+  const { transmission, distant, total } = volumeLayers(origin, gasDirection, EXTENT, DUST_SCALE, {
+    dust: cloudNoise(gradient, CLOUD_COORDINATES.dustSamples, DUST_SCALE),
+    distant: cloudNoise(gradient, CLOUD_COORDINATES.depthSamples, 1),
+  })
   const dust = transmission.oneMinus()
   const fold = latitude.add(0.18)
   const arm = float(1).sub(fold.abs().smoothstep(0.045, 0.46))
@@ -96,7 +147,7 @@ function unit3(v: Vec3): Vec3 {
 function grainientFrameOf(dir: SkyAnchor, seconds: number) {
   const t = seconds * CLOCK
   const s = skySpinOf(dir, seconds, GRAINIENT_SPIN.axis, GRAINIENT_SPIN.rate)
-  const p: Vec3 = [s[0] * 1.8, s[1] * 1.8, s[2] * 1.8]
+  const p: Vec3 = [s[0] * SWIRL_RADIUS, s[1] * SWIRL_RADIUS, s[2] * SWIRL_RADIUS]
   const swirl = gnoiseOf(p)
   const warped: Vec3 = [
     p[0] + Math.sin(p[1] * 3 + t) * 0.25 + swirl * 0.4,
@@ -110,18 +161,16 @@ function grainientFrameOf(dir: SkyAnchor, seconds: number) {
   }
 }
 
-const GRAINIENT_POLE: SkyAnchor = [0.63, 0.71, 0.31]
-
 function grainientGasOf(dir: SkyAnchor, seconds: number) {
   const { direction, gasDirection, swirl } = grainientFrameOf(dir, seconds)
-  const latitude = skyBandOf(direction, GRAINIENT_POLE)
-  const lift = skyBandOf(gasDirection, GRAINIENT_POLE) * 10.2
+  const latitude = skyBandOf(direction, POLE)
+  const lift = skyBandOf(gasDirection, POLE) * COMPRESSION
   const origin: Vec3 = [
-    gasDirection[0] * 6.6 + GRAINIENT_POLE[0] * lift + 1.4,
-    gasDirection[1] * 6.6 + GRAINIENT_POLE[1] * lift - 0.8,
-    gasDirection[2] * 6.6 + GRAINIENT_POLE[2] * lift + 2.1,
+    gasDirection[0] * RADIAL + POLE[0] * lift + OFFSET[0],
+    gasDirection[1] * RADIAL + POLE[1] * lift + OFFSET[1],
+    gasDirection[2] * RADIAL + POLE[2] * lift + OFFSET[2],
   ]
-  const layers = volumeLayersOf(origin, gasDirection, 3.2, 3.4)
+  const layers = volumeLayersOf(origin, gasDirection, EXTENT, DUST_SCALE)
   const fold = latitude + 0.18
   const dustDepth = 1 - layers.transmission + (1 - smoothstepOf(0.01, 0.115, Math.abs(fold))) * 0.13
   return { direction, gasDirection, swirl, fold, dustDepth, ...layers }
