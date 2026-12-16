@@ -368,7 +368,7 @@
       "host": "DESKTOP-VKPLS8P",
       "pid": 364586
     },
-    "phase": "checking",
+    "phase": "verified",
     "land": "main",
     "base": "7fee6644492ddc8bc7b416b3457d8811de1853ce",
     "cohort": [
@@ -416,16 +416,99 @@
     "at": "2026-12-16T04:14:25.648Z",
     "deadline": "2026-12-16T10:40:43.117Z",
     "candidate": "2aaedf3e222ceb11610160a5b9bbb6d14740fc30",
-    "checks": [],
+    "checks": [
+      {
+        "command": "pnpm check",
+        "schemaVersion": 1,
+        "ok": true,
+        "exitCode": 0,
+        "cached": false,
+        "timedOut": false,
+        "cancelled": false,
+        "stale": false,
+        "ms": 402683,
+        "scope": {
+          "TIER": "batch",
+          "DIFF_BASE": "7fee6644492ddc8bc7b416b3457d8811de1853ce",
+          "TASK": "",
+          "TASKS": ""
+        },
+        "stage": "beta",
+        "commit": "2aaedf3e222ceb11610160a5b9bbb6d14740fc30",
+        "tree": "9da381b22d64c3a9e18294e2ffe54674bd507547",
+        "log": "/home/hrlee/project/cosymosy/.git/gusta/v1/logs/check-7e938f3e-6305-4e73-81cf-411acf754267.log",
+        "tail": [
+          "  ✓ wrote 47 token(s) + 1 theme block(s) to packages/ui/src/theme.gen.css",
+          "",
+          "▶ codegen",
+          "  · buf generate (proto → Go·TS)",
+          "  ✓ buf 완료",
+          "  · sqlc generate (apps/api/db schema+queries → Go)",
+          "  ✓ sqlc 완료",
+          "  ✓ generated outputs are fresh"
+        ],
+        "failedTests": [],
+        "cleanup": {
+          "scope": "process-group",
+          "signalled": false,
+          "escalated": false
+        }
+      }
+    ],
     "agentChecks": [],
-    "rounds": [],
+    "rounds": [
+      {
+        "candidate": "2aaedf3e222ceb11610160a5b9bbb6d14740fc30",
+        "checks": [
+          {
+            "command": "pnpm check",
+            "schemaVersion": 1,
+            "ok": true,
+            "exitCode": 0,
+            "cached": false,
+            "timedOut": false,
+            "cancelled": false,
+            "stale": false,
+            "ms": 402683,
+            "scope": {
+              "TIER": "batch",
+              "DIFF_BASE": "7fee6644492ddc8bc7b416b3457d8811de1853ce",
+              "TASK": "",
+              "TASKS": ""
+            },
+            "stage": "beta",
+            "commit": "2aaedf3e222ceb11610160a5b9bbb6d14740fc30",
+            "tree": "9da381b22d64c3a9e18294e2ffe54674bd507547",
+            "log": "/home/hrlee/project/cosymosy/.git/gusta/v1/logs/check-7e938f3e-6305-4e73-81cf-411acf754267.log",
+            "tail": [
+              "  ✓ wrote 47 token(s) + 1 theme block(s) to packages/ui/src/theme.gen.css",
+              "",
+              "▶ codegen",
+              "  · buf generate (proto → Go·TS)",
+              "  ✓ buf 완료",
+              "  · sqlc generate (apps/api/db schema+queries → Go)",
+              "  ✓ sqlc 완료",
+              "  ✓ generated outputs are fresh"
+            ],
+            "failedTests": [],
+            "cleanup": {
+              "scope": "process-group",
+              "signalled": false,
+              "escalated": false
+            }
+          }
+        ],
+        "at": "2026-12-16T04:21:36.190Z"
+      }
+    ],
     "path": "/home/hrlee/project/.gusta-worktrees/cosymosy-374cf989/integration-0b0a84fc-79f9-4646-9af1-7024f1263dae",
     "branch": "integration/0b0a84fc-79f9-4646-9af1-7024f1263dae",
     "version": {
       "level": "minor",
       "from": "0.3.0",
       "to": "0.4.0"
-    }
+    },
+    "ciCommands": []
   },
   "history": [
     {
