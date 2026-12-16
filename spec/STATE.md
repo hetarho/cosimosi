@@ -102,7 +102,6 @@
 | T222 | LLM calls go through one OpenRouter adapter behind an evidence gate | AI ADMIN | T306 T307 | blocked@261103 |
 | T346 | Restore the glow star cores lost to the occlusion fix | ARCH | T344 | blocked@261213 |
 | T347 | Multisample the web scene pass where it is measured to fit | ARCH | T342 | blocked@261213 |
-| T378 | The door's sky visibly moves from first paint, with no input | MKT | - | todo |
 | T379 | The about experience's acts, state and three authored days, derived through production rules | MKT | - | todo |
 | T380 | Draw the experience's stars, the shared cell-star and the recall into the empty sky's own canvas | MKT | T378 T379 | todo |
 | T381 | `/about` becomes the hands-on experience: one screen, one focus, advanced only by the visitor | MKT | T379 T380 | todo |
@@ -118,4 +117,4 @@
 | gfxlib | 2 | 11 | 9 | 2 | 0 | 0 | 0 | 2026-12-13T14:29:52.838Z | [history](work/gfxlib.json) |
 
 ## next
-- gusta-implement-task T378 T379
+- gusta-implement-task T379
