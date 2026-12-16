@@ -4,7 +4,7 @@
 ## active
 | tag | host | mode | since | at | doing | branch | commit | session |
 |---|---|---|---|---|---|---|---|---|
-| stargaze | DESKTOP-VKPLS8P | autopilot | 2026-12-16T02:41Z | 2026-12-16T03:22Z | T378 | gusta-session-start-stargaze-3f0524d9 | 74d2323c7793 | 7fd99579ddeb6c2f2b7ae605 |
+| stargaze | DESKTOP-VKPLS8P | autopilot | 2026-12-16T02:41Z | 2026-12-16T03:27Z | T378 | gusta-session-start-stargaze-3f0524d9 | 9a9a9a8c5533 | 7fd99579ddeb6c2f2b7ae605 |
 
 ## inbox
 - 261109 decided T250 T251 T252 T253 T254 T255 T256 T257 T258 T259 T260 T261 T262 T263 T264 T265 T266 T267: local13 six-hour run integrated 18 independently reviewed tasks for landing, demo and post-signup tour UX; final pnpm check passes 4a1789fd in 190s; 26 owner options parked in review/landing-tutorial-ux-261109 with a decision page linked from reports/261109-local13
