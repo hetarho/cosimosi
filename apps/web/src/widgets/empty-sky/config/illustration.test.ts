@@ -1,5 +1,3 @@
-import { readFileSync } from 'node:fs'
-
 import { describe, expect, it } from 'vitest'
 
 import { DEFAULT_SKY_EFFECT, resolveSkyEffect } from '@cosimosi/3d-renderer'
@@ -11,13 +9,16 @@ import {
   EMPTY_SKY_RATE,
   EMPTY_SKY_WEIGHTS,
 } from './illustration.ts'
+// `?raw`: the module is judged as written, through the same bundler the app uses.
+import illustrationSource from './illustration.ts?raw'
 
 // The empty sky's canvas looks down -Z (no camera controls, MKT-20), so the frame centre sits on -Z.
 const VIEW: readonly [number, number, number] = [0, 0, -1]
 
 /** Radians per real second the wash turns past the frame centre at the public pace. */
 function washTurnAtFrameCentre(): number {
-  const spin = resolveSkyEffect(DEFAULT_SKY_EFFECT).spin
+  const effect = resolveSkyEffect(DEFAULT_SKY_EFFECT)
+  const spin = 'spin' in effect ? effect.spin : undefined
   if (spin === undefined) return 0
   const [x, y, z] = spin.axis
   const length = Math.hypot(x, y, z)
@@ -49,8 +50,7 @@ describe('the public pace', () => {
     // The ramp is authored content: every mood it names carries an authored weight.
     for (const mood of EMPTY_SKY_MOODS) expect(EMPTY_SKY_WEIGHTS[mood]).toBeGreaterThan(0)
     // The pace cannot read a memory, a strength or a decay: the module's only import is a type.
-    const source = readFileSync(new URL('./illustration.ts', import.meta.url), 'utf8')
-    const imports = source.split('\n').filter((line) => /^import\b/.test(line))
+    const imports = illustrationSource.split('\n').filter((line) => /^import\b/.test(line))
     expect(imports).toEqual(["import type { Mood } from '@cosimosi/emotion'"])
   })
 })
