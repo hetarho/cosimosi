@@ -180,6 +180,7 @@
 - 261216 decided UI-49 T371 T372: alert rim and body lift (UI-49, UI-65 r6) → Alert always registers as a small tooltip-kind dust surface in its role tone with a dotted CSS stipple, and every dust body casts the tokens.shadow step (control sm, panel md, popover/toast/tooltip/dialog lg) mirrored in the renderer; alt: keep a solid alert rim (a second material beside the points) or keep the 26px depth glow (no distance cue); reason: one material and UI-42 shadow steps encode distance
 - 261216 decided T370: T370 runs on codex/gpt-6.1-terra@ultra instead of claude/opus@high: the last unit there ended it unfinished with no commit or newly checked acceptance (alt: the same route again)
 - 261216 decided T370: T370 runs on claude/opus@xhigh instead of claude/opus@high, codex/gpt-6.1-terra@ultra: the last unit there ended it unfinished with no commit or newly checked acceptance (alt: the same route again)
+- 261216 decided T370: T370 UI-50 UI-67: the impl notes say the dialog dim on shared-host routes stays the DOM .dust-modal-scrim, but Dialog swaps to the transparent .dust-scrim whenever its material is canvas, and a points-only pass draws no scrim quad, so those routes had no dim at all. Should T370 restore it? -> yes, in base.css only: .dust-scrim:has(+ [data-dust-face='css']) paints the same depth 88% as .dust-modal-scrim, pinned in the Dialog contrast test (alt: change dialog.tsx to read the face, outside touches | leave the dim to a later task)
 
 ## unlanded
 | id | tag | branch | commit | at |
