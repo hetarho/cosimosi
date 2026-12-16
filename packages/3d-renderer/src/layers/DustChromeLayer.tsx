@@ -112,7 +112,9 @@ function overlayMaterial(): THREE.NodeMaterial {
 
 /**
  * One point: a disc whose edge falls off over `soft` pixels — a pixel or so when seated, several
- * while it is still in flight, which is what reads as the dust sharpening as it gathers. Under the
+ * while it is still in flight, which is what reads as the dust sharpening as it gathers. A seated
+ * point's radius, softness and alpha already carry the band's depth (`BAND_DEPTH`), so the shader
+ * draws a stray out on the sky side larger and softer with no extra input. Under the
  * core sits its seat, a `depth` disc `DUST_SEAT.reach` px wider, composited in the same fragment so
  * the seam reads as a light core on a dark ring over any sky (UI-65). A glint carries a wider,
  * fainter halo on top of both.

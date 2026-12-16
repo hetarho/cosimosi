@@ -241,6 +241,8 @@ export const DUST_SEAT = { reach: 1.5, alpha: 0.88 } as const
 const FINE_ALPHA_MIN = 0.55
 const FINE_ALPHA_SPAN = 0.3
 const TWINKLE_FLOOR = 0.72
+/** A glint's alpha at rest: above every mote's, the band's inner edge included. */
+const GLINT_ALPHA = 1
 /** The alpha of a typical settled fine mote: the middle of its range at the middle of its
  *  twinkle. The seam's contrast is judged at this core. */
 export const DUST_SETTLED_CORE_ALPHA =
@@ -259,6 +261,27 @@ export const ACCENT_BAND = 2.6
 const ACCENT_STRAY = 7
 /** The share of motes on the long tail. */
 const STRAY_SHARE = 0.2
+
+/**
+ * The band's depth (UI-65): a seated mote's look follows its signed offset from the rim, fine and
+ * sharp on the inner side, larger, softer and dimmer out on the sky side, so a band reads as
+ * gathered matter rather than a dotted line. The depth is `offset / (|offset| + reach)`, nil on
+ * the rim and nearing ±1 far from it, so a `normal` seam, seated within a pixel, keeps its line.
+ * `inside` and `outside` are the gains at full depth on each side; `gap` is the least ratio of the
+ * outside mean to the inside mean that a settled accent band or cue shows. Glints keep their own
+ * class and a point in flight its own softness: the depth arrives as the point seats.
+ */
+export const BAND_DEPTH = {
+  reach: 3,
+  inside: { radius: 0.4, soft: 0.6, alpha: 0.3 },
+  outside: { radius: 0.9, soft: 2, alpha: 0.7 },
+  gap: { radius: 1.25, soft: 1.5, alpha: 0.8 },
+} as const
+
+/** Signed depth in (-1, 1) of a seat `offset` px from the rim, negative inside it. */
+export function bandDepth(offset: number): number {
+  return offset / (Math.abs(offset) + BAND_DEPTH.reach)
+}
 
 function accented(surface: DustFrameSurface): boolean {
   return (
@@ -784,7 +807,7 @@ export class DustChromeSim {
         this.glint[i] = 0
       } else {
         this.radius[i] = 1.3 + random() * 0.6
-        this.alpha[i] = 0.85
+        this.alpha[i] = GLINT_ALPHA
         this.glint[i] = 1
       }
       // Where a point starts its flight: out past the rim, roughly along the normal but turned a
@@ -1513,6 +1536,8 @@ export class DustChromeSim {
         let soft = softAtRest
         let x: number
         let y: number
+        // The band's depth, from where the point sits across the rim. Glints keep their class.
+        const depth = this.glint[slot] ? 0 : bandDepth(offset)
 
         const arrival = this.arrival[slot]!
         // Taken up already whole: the point is at its seat from the first frame and only fades in.
@@ -1525,6 +1550,13 @@ export class DustChromeSim {
           x = seatX
           y = seatY
           alpha *= smooth(g)
+          // Seated at once, so the depth is whole from the first frame; nothing here moves.
+          if (depth !== 0) {
+            const gain = depth > 0 ? BAND_DEPTH.outside : BAND_DEPTH.inside
+            radius *= 1 + gain.radius * depth
+            soft *= 1 + gain.soft * depth
+            alpha *= 1 - gain.alpha * depth
+          }
         } else {
           // This point's own progress, staggered per point. An ordinary point rides the
           // surface's gather, capped by its own arrival if it joined a surface that was already
@@ -1537,6 +1569,16 @@ export class DustChromeSim {
             const late =
               arrival === IN_PLACE ? 1 : clamp01((now - this.assignedAt[slot]!) / LATE_JOIN_MS)
             raw = Math.min(late, clamp01((g - staggered) / (1 - STAGGER)))
+          }
+
+          // The depth arrives as the point seats: a scattered or gathering point keeps the look
+          // of its flight, and only a seated one wears where it sits across the rim.
+          if (depth !== 0 && raw > 0) {
+            const k = depth * smooth(raw)
+            const gain = k > 0 ? BAND_DEPTH.outside : BAND_DEPTH.inside
+            radius *= 1 + gain.radius * k
+            soft *= 1 + gain.soft * k
+            alpha *= 1 - gain.alpha * k
           }
 
           // Settled extras fade in over the last stretch, so nothing kicks in abruptly.

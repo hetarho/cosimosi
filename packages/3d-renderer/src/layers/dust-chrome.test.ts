@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import {
   ACCENT_BAND,
+  BAND_DEPTH,
   DUST_BODY_STRIDE,
   DUST_CHROME_CEILING,
   DUST_LIFT,
@@ -12,6 +13,7 @@ import {
   DustChromeSim,
   NORMAL_BAND,
   allotDust,
+  bandDepth,
   dustEnterMs,
   dustLiftOf,
   dustLeaveMs,
@@ -1881,5 +1883,233 @@ describe('first impression', () => {
       view,
     )
     for (const surface of screen) expect(sim.readout(surface.id, true)?.phase).toBe('scattering')
+  })
+})
+
+describe('band depth', () => {
+  const surfaceOf = (
+    id: number,
+    kind: DustFrameSurface['kind'],
+    rect: DustChromeRect,
+    extra: Partial<DustFrameSurface> = {},
+  ): DustFrameSurface => ({
+    id,
+    kind,
+    scrim: false,
+    primary: false,
+    parentId: null,
+    leaving: false,
+    rect,
+    hovered: false,
+    pressed: false,
+    focused: false,
+    disabled: false,
+    ...extra,
+  })
+  const button: DustChromeRect = { x: 200, y: 300, width: 120, height: 40, radii: [10, 10, 10, 10] }
+  const ring: DustChromeRect = { x: 192, y: 292, width: 136, height: 56, radii: [12, 12, 12, 12] }
+
+  interface Mote {
+    readonly offset: number
+    readonly radius: number
+    readonly soft: number
+    readonly alpha: number
+    readonly glint: boolean
+  }
+  /** Every drawn point of one surface: its signed offset from `rect`'s rim and how it looks. The
+   *  frames are read a little apart, so one twinkle phase does not decide a mean. */
+  const sample = (
+    sim: DustChromeSim,
+    surfaces: readonly DustFrameSurface[],
+    rect: DustChromeRect,
+    from: number,
+    keep: (x: number, y: number) => boolean = () => true,
+  ) => {
+    const out: Mote[] = []
+    for (let frame = 0; frame < 8; frame++) {
+      sim.step(surfaces, from + frame * 112, false, view)
+      for (let slot = 0; slot < sim.pointCount; slot++) {
+        const base = slot * DUST_POINT_STRIDE
+        const alpha = sim.points[base + 3]!
+        if (sim.points[base + 2]! === 0 || alpha === 0) continue
+        const x = sim.points[base]!
+        const y = sim.points[base + 1]!
+        if (!keep(x, y)) continue
+        out.push({
+          offset: signedDistance(rect, x, y),
+          radius: sim.points[base + 2]!,
+          soft: sim.soft[slot]!,
+          alpha,
+          glint: sim.glint[slot] === 1,
+        })
+      }
+    }
+    return out
+  }
+  const mean = (motes: readonly Mote[], key: 'radius' | 'soft' | 'alpha') =>
+    motes.reduce((s, m) => s + m[key], 0) / motes.length
+  /** Motes in four offset quartiles, inside to outside, with their means. */
+  const buckets = (motes: readonly Mote[]) => {
+    const sorted = motes.filter((m) => !m.glint).sort((a, b) => a.offset - b.offset)
+    return [0, 1, 2, 3].map((q) => {
+      const part = sorted.slice(
+        Math.floor((q * sorted.length) / 4),
+        Math.floor(((q + 1) * sorted.length) / 4),
+      )
+      return {
+        from: part[0]!.offset,
+        to: part[part.length - 1]!.offset,
+        radius: mean(part, 'radius'),
+        soft: mean(part, 'soft'),
+        alpha: mean(part, 'alpha'),
+        n: part.length,
+      }
+    })
+  }
+  const table = (name: string, rows: ReturnType<typeof buckets>, glints: readonly Mote[]) =>
+    console.info(
+      [
+        `${name}: offset px | radius | soft | alpha | n`,
+        ...rows.map(
+          (r) =>
+            `  ${r.from.toFixed(2)}..${r.to.toFixed(2)} | ${r.radius.toFixed(3)} | ${r.soft.toFixed(3)} | ${r.alpha.toFixed(3)} | ${r.n}`,
+        ),
+        `  glints | ${mean(glints, 'radius').toFixed(3)} | ${mean(glints, 'soft').toFixed(3)} | ${mean(glints, 'alpha').toFixed(3)} | ${glints.length}`,
+      ].join('\n'),
+    )
+
+  const accentBand = () => {
+    const sim = new DustChromeSim()
+    const surfaces = [surfaceOf(1, 'button-outlined', button, { emphasis: 'accent' })]
+    for (let t = 0; t <= 3000; t += 16) sim.step(surfaces, t, false, view)
+    return sample(sim, surfaces, button, 3016)
+  }
+  const cueBand = () => {
+    const sim = new DustChromeSim()
+    const surfaces = [
+      surfaceOf(1, 'button-contained', button),
+      surfaceOf(2, 'cue', ring, { parentId: 1 }),
+    ]
+    for (let t = 0; t <= 4000; t += 16) sim.step(surfaces, t, false, view)
+    return sample(sim, surfaces, ring, 4016, (x, y) => signedDistance(button, x, y) >= 3)
+  }
+
+  it('shapes an accent band and a cue: fine and sharp inside the rim, larger, softer and dimmer outside', () => {
+    // Recorded, four offset quartiles inside → outside, radius | soft | alpha:
+    //   accent  before 0.848 0.859 0.848 0.837 | 0.760 ×4 | 0.681 0.711 0.712 0.727
+    //           after  0.718 0.820 0.985 1.188 | 0.585 0.710 1.046 1.468 | 0.757 0.738 0.624 0.492
+    //   cue     before 1.047 1.090 1.061 1.071 | 0.760 ×4 | 0.851 0.864 0.854 0.891
+    //           after  0.892 1.051 1.304 1.606 | 0.591 0.733 1.152 1.610 | 0.906 0.870 0.727 0.587
+    // Outside / inside means after: accent 1.413 | 1.932 | 0.759, cue 1.492 | 2.090 | 0.749.
+    for (const [name, motes] of [
+      ['accent', accentBand()],
+      ['cue', cueBand()],
+    ] as const) {
+      const rows = buckets(motes)
+      const glints = motes.filter((m) => m.glint)
+      table(name, rows, glints)
+      const inside = motes.filter((m) => !m.glint && m.offset < 0)
+      const outside = motes.filter((m) => !m.glint && m.offset > 0)
+      expect(mean(outside, 'radius') / mean(inside, 'radius'), name).toBeGreaterThanOrEqual(
+        BAND_DEPTH.gap.radius,
+      )
+      expect(mean(outside, 'soft') / mean(inside, 'soft'), name).toBeGreaterThanOrEqual(
+        BAND_DEPTH.gap.soft,
+      )
+      expect(mean(outside, 'alpha') / mean(inside, 'alpha'), name).toBeLessThanOrEqual(
+        BAND_DEPTH.gap.alpha,
+      )
+      for (let b = 1; b < rows.length; b++) {
+        expect(rows[b]!.radius, `${name} radius ${b}`).toBeGreaterThan(rows[b - 1]!.radius)
+        expect(rows[b]!.soft, `${name} soft ${b}`).toBeGreaterThan(rows[b - 1]!.soft)
+        expect(rows[b]!.alpha, `${name} alpha ${b}`).toBeLessThan(rows[b - 1]!.alpha)
+      }
+
+      // Glints stay the brightest and largest points, at their own softness, halo flag kept.
+      expect(glints.length, name).toBeGreaterThan(0)
+      for (const row of rows) {
+        expect(mean(glints, 'alpha'), name).toBeGreaterThan(row.alpha)
+        expect(mean(glints, 'radius'), name).toBeGreaterThan(row.radius)
+      }
+      const rest = glints[0]!.soft
+      for (const glint of glints) expect(glint.soft).toBeCloseTo(rest, 6)
+    }
+  })
+
+  it('applies the depth as a point seats: in flight it keeps its own softness, and reduced motion keeps the depth', () => {
+    const surfaces = [surfaceOf(1, 'button-outlined', button, { emphasis: 'accent' })]
+    // Which side of the rim each slot is seated on, read once the band has settled.
+    const seated = new DustChromeSim()
+    for (let t = 0; t <= 3000; t += 16) seated.step(surfaces, t, false, view)
+    const side = new Map<number, number>()
+    for (let slot = 0; slot < seated.pointCount; slot++) {
+      const base = slot * DUST_POINT_STRIDE
+      if (seated.points[base + 3]! === 0 || seated.glint[slot]) continue
+      side.set(
+        slot,
+        Math.sign(signedDistance(button, seated.points[base]!, seated.points[base + 1]!)),
+      )
+    }
+    /** Mean softness of the slots seated outside over those seated inside. */
+    const softRatio = (sim: DustChromeSim) => {
+      let inside = 0
+      let outside = 0
+      let ni = 0
+      let no = 0
+      for (const [slot, s] of side) {
+        if (sim.points[slot * DUST_POINT_STRIDE + 3]! === 0) continue
+        if (s > 0) {
+          outside += sim.soft[slot]!
+          no++
+        } else if (s < 0) {
+          inside += sim.soft[slot]!
+          ni++
+        }
+      }
+      return outside / no / (inside / ni)
+    }
+
+    // Gathering: the same slots in flight wear one softness on either side of the rim.
+    const gathering = new DustChromeSim()
+    gathering.step(surfaces, 0, false, view)
+    gathering.step(surfaces, 32, false, view)
+    expect(gathering.readout(1)?.phase).toBe('gathering')
+    expect(Math.abs(softRatio(gathering) - 1)).toBeLessThan(0.01)
+
+    // Scattering: the depth leaves with the seat.
+    const leaving = [{ ...surfaces[0]!, leaving: true }]
+    for (let t = 3016; t <= 3016 + dustLeaveMs(rimPerimeter(button)) * 0.7; t += 16)
+      seated.step(leaving, t, false, view)
+    expect(seated.readout(1)?.phase).toBe('scattering')
+    // Recorded: 0.997 at 70% of the leave, against 1.93 seated.
+    expect(Math.abs(softRatio(seated) - 1)).toBeLessThan(0.05)
+
+    // Reduced motion seats at once and keeps the whole depth: nothing here moves.
+    const still = new DustChromeSim()
+    for (let t = 0; t <= 400; t += 16) still.step(surfaces, t, true, view)
+    expect(softRatio(still)).toBeGreaterThanOrEqual(BAND_DEPTH.gap.soft)
+    expect(bandDepth(0)).toBe(0)
+  })
+
+  it('leaves a normal seam a near-line whose light holds', () => {
+    // Mean point alpha, before 0.6157 and after 0.6148 (−0.15%).
+    const before = 0.6157
+    for (const seed of [1, 3, 7, 11, 19]) {
+      const sim = new DustChromeSim(DUST_CHROME_CEILING, seed)
+      const surfaces = [surfaceOf(1, 'button-outlined', button, { emphasis: 'normal' })]
+      for (let t = 0; t <= 3000; t += 16) sim.step(surfaces, t, false, view)
+      const motes = sample(sim, surfaces, button, 3016)
+      const offsets = motes.map((m) => m.offset)
+      const average = offsets.reduce((a, v) => a + v, 0) / offsets.length
+      const sd = Math.sqrt(offsets.reduce((a, v) => a + (v - average) ** 2, 0) / offsets.length)
+      expect(sd).toBeLessThanOrEqual(NORMAL_BAND)
+      expect(
+        offsets.filter((v) => Math.abs(v) <= 1).length / offsets.length,
+      ).toBeGreaterThanOrEqual(0.95)
+      if (seed === 7) {
+        console.info(`normal: mean alpha ${mean(motes, 'alpha').toFixed(4)} over ${motes.length}`)
+        expect(Math.abs(mean(motes, 'alpha') / before - 1)).toBeLessThanOrEqual(0.1)
+      }
+    }
   })
 })
