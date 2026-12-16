@@ -27,7 +27,8 @@
 - [x] tract: dust flowing along streamlines from a stem up into a canopy ← not kept by the owner at the stage-2 pick
 
 ## prototype
-- -
+- [?] a: nebula on the real renderer: a seeded brain-shaped dust field and a haze, lit from the live memories and gists, with gists sitting on the cortical dome and `BandFog` removed; merged with main f05fe035 and its named gaps closed at 8421d6b3 (glints bounded under the bloom threshold, dust escorting each memory, an awaken pool that never runs dry); the variant names VIS-7, VIS-9, VIS-48 and CONSOL-6 as the decisions it changes; not yet seen in a browser → ab/space-brain/a
+- [?] b: latent web on the real renderer: a seeded web of dust strands, knots and hairlines running past the lens, lit near the memories, the two layers kept and `BandFog` removed; merged with main f05fe035 and its named gaps closed at 454e6a4d (an awaken pool that reuses spent knots, a woken knot going dark at the handoff, hairline ends fading); the variant names VIS-7, VIS-9, VIS-29 and VIS-34 as the decisions it changes; not yet seen in a browser → ab/space-brain/b
 
 ## domains
 - [?] VIS: the latent field (VIS-7), its awaken (VIS-34), the two-store depth and `BandFog` (VIS-9), the lens band (VIS-15), the layer order (VIS-29), one owner per visual channel (VIS-31), the backdrop nesting and arrival camera (VIS-42, VIS-48)
@@ -42,3 +43,6 @@
 - whether the dust in the cortical dome counts as latent neurons or as plain decoration
 - the mobile instance budget for each kept direction
 - whether deep's curved, branching synapse lines are wanted on top of the kept direction: deep itself was not kept and the question was not put separately
+- which of a and b the owner keeps: both run side by side on current main, and neither has been looked at in a browser, so every claim about the look is still unobserved
+- the UL-25 rows the kept variant needs before its code lands: a proposes `brain-dust`, `brain-haze` and `cortical-dome`; b proposes `latent-web`
+- what becomes of `latent_star_*` and `gist_rise_layer_fog` in `values.yaml`, which neither variant reads
