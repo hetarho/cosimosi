@@ -659,7 +659,8 @@ describe('dust material under a points-only host', () => {
     expect(
       groundShare(cascaded(styled('field-surface', FORMS.pointsOnly), 'background-color')),
     ).toMatchObject({ ground: 'well' })
-    for (const extra of [{ 'aria-pressed': 'true' }, { 'data-on-scene': '' }]) {
+    const extras: Record<string, string>[] = [{ 'aria-pressed': 'true' }, { 'data-on-scene': '' }]
+    for (const extra of extras) {
       const css = cascaded(
         styled('badge badge-danger', { ...FORMS.css, ...extra }),
         'background-color',
