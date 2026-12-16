@@ -428,14 +428,18 @@ export interface RimSample {
   ny: number
 }
 
-function clampedRadii(rect: DustChromeRect): [number, number, number, number] {
+/** A seat's x, y and unit normal, all at the precision of sampleRim. */
+const RIM_STRIDE = 4
+
+type RimRadii = [number, number, number, number]
+
+function clampedRadii(rect: DustChromeRect, out: RimRadii = [0, 0, 0, 0]): RimRadii {
   const cap = Math.max(0, Math.min(rect.width, rect.height) / 2)
-  return [
-    Math.min(rect.radii[0], cap),
-    Math.min(rect.radii[1], cap),
-    Math.min(rect.radii[2], cap),
-    Math.min(rect.radii[3], cap),
-  ]
+  out[0] = Math.min(rect.radii[0], cap)
+  out[1] = Math.min(rect.radii[1], cap)
+  out[2] = Math.min(rect.radii[2], cap)
+  out[3] = Math.min(rect.radii[3], cap)
+  return out
 }
 
 /** The length of a rounded rectangle's boundary. */
@@ -474,7 +478,10 @@ function sampleRim(
   t: number,
   out: RimSample,
 ): RimSample {
-  const [tl, tr, br, bl] = radii
+  const tl = radii[0]
+  const tr = radii[1]
+  const br = radii[2]
+  const bl = radii[3]
   const { x, y, width: w, height: h } = rect
   let s = (t - Math.floor(t)) * perimeter
 
@@ -737,6 +744,13 @@ interface SurfaceState {
   /** Last palette choice written into the GPU buffer. Null invalidates a surface's tint. */
   tint: DustChromeTone | null
   tinted: number
+  /** Snapshot the geometry by value. Only stationary rims populate the slot cache. */
+  rimX: number
+  rimY: number
+  rimWidth: number
+  rimHeight: number
+  rimRadii: RimRadii
+  sampled: boolean
 }
 
 /** How a point reaches its seat. */
@@ -770,6 +784,7 @@ export class DustChromeSim {
 
   /** Fraction of a turn on the current surface, reassigned on hand-off. */
   private readonly seatT: Float32Array
+  private readonly rimSamples: Float64Array
   // Static per-slot traits, drawn once.
   private readonly seatOffset: Float32Array
   private readonly radius: Float32Array
@@ -837,6 +852,7 @@ export class DustChromeSim {
     this.falloff = new Float32Array(capacity * 2)
     this.bodies = new Float32Array(MAX_BODIES * DUST_BODY_STRIDE)
     this.seatT = new Float32Array(capacity)
+    this.rimSamples = new Float64Array(capacity * RIM_STRIDE)
     this.seatOffset = new Float32Array(capacity)
     this.radius = new Float32Array(capacity)
     this.alpha = new Float32Array(capacity)
@@ -1015,6 +1031,12 @@ export class DustChromeSim {
         stood: null,
         tint: null,
         tinted: 0,
+        rimX: 0,
+        rimY: 0,
+        rimWidth: 0,
+        rimHeight: 0,
+        rimRadii: [0, 0, 0, 0],
+        sampled: false,
       }
       this.states.set(surface.id, state)
     }
@@ -1434,6 +1456,12 @@ export class DustChromeSim {
     )
   }
 
+  /** Even an unchanged rim needs a new sample when a slot takes a different seat. */
+  private assignSeat(slot: number, index: number) {
+    this.seatT[slot] = (index * SEAT_STEP) % 1
+    this.rimSamples[slot * RIM_STRIDE] = NaN
+  }
+
   /** Move points from a surface that is going to one that is arriving. A point keeps its size,
    *  its colour and where it is; only its owner and its destination change. */
   private carry(from: number[], into: number[], count: number, at: number) {
@@ -1442,7 +1470,7 @@ export class DustChromeSim {
     for (let i = start; i < from.length; i++) {
       const slot = from[i]!
       const base = slot * DUST_POINT_STRIDE
-      this.seatT[slot] = (into.length * SEAT_STEP) % 1
+      this.assignSeat(slot, into.length)
       this.assignedAt[slot] = at
       this.arrival[slot] = FROM_SURFACE
       this.fromX[slot] = this.points[base]!
@@ -1464,7 +1492,7 @@ export class DustChromeSim {
     for (let n = 0; n < count; n++) {
       const slot = this.free.pop()
       if (slot === undefined) return
-      this.seatT[slot] = (into.length * SEAT_STEP) % 1
+      this.assignSeat(slot, into.length)
       sampleRim(rim, radii, perimeter, this.seatT[slot]! + turn, sample)
       const offset = this.seatOffset[slot]!
       this.assignedAt[slot] = at
@@ -1481,7 +1509,7 @@ export class DustChromeSim {
     for (let n = 0; n < count; n++) {
       const slot = this.free.pop()
       if (slot === undefined) return
-      this.seatT[slot] = (into.length * SEAT_STEP) % 1
+      this.assignSeat(slot, into.length)
       this.assignedAt[slot] = at
       this.arrival[slot] = arrival
       into.push(slot)
@@ -1559,8 +1587,6 @@ export class DustChromeSim {
         continue
       }
       const { rect } = surface
-      const radii = clampedRadii(rect)
-      const perimeter = perimeterOf(rect, radii)
       const g = state.gather
       const accent = accented(surface)
       const cued = this.cued.get(surface.id) ?? 0
@@ -1628,18 +1654,61 @@ export class DustChromeSim {
       const softAtRest = 0.56 + 0.2 * looseness + 1.2 * state.dim
       const clip = state.clip
 
+      // A cue's orbit moves its samples even on a stationary box. During scroll and
+      // resize wait for two equal boxes before spending the writes to fill the cache.
+      const [tl, tr, br, bl] = state.rimRadii
+      const radii = clampedRadii(rect, state.rimRadii)
+      const perimeter = perimeterOf(rect, radii)
+      const stable =
+        !isCue &&
+        state.rimX === rect.x &&
+        state.rimY === rect.y &&
+        state.rimWidth === rect.width &&
+        state.rimHeight === rect.height &&
+        tl === radii[0] &&
+        tr === radii[1] &&
+        br === radii[2] &&
+        bl === radii[3]
+      const reuse = stable && state.sampled
+      state.rimX = rect.x
+      state.rimY = rect.y
+      state.rimWidth = rect.width
+      state.rimHeight = rect.height
+      state.sampled = stable
+      const cache = this.rimSamples
+
       for (const slot of slots) {
         if (slot > highest) highest = slot
-        sampleRim(rect, radii, perimeter, this.seatT[slot]! + turn, sample)
-        const nx = sample.nx
-        const ny = sample.ny
+        const rim = slot * RIM_STRIDE
+        let rimX: number
+        let rimY: number
+        let nx: number
+        let ny: number
+        if (reuse && !Number.isNaN(cache[rim])) {
+          rimX = cache[rim]!
+          rimY = cache[rim + 1]!
+          nx = cache[rim + 2]!
+          ny = cache[rim + 3]!
+        } else {
+          sampleRim(rect, radii, perimeter, this.seatT[slot]! + turn, sample)
+          rimX = sample.x
+          rimY = sample.y
+          nx = sample.nx
+          ny = sample.ny
+          if (stable) {
+            cache[rim] = rimX
+            cache[rim + 1] = rimY
+            cache[rim + 2] = nx
+            cache[rim + 3] = ny
+          }
+        }
         const banded = this.seatOffset[slot]! * bandScale
         // Fold the tails back outwards so they never pile up in a second line at the limit.
         // Both limits reflect, and a tail past twice the band is held at the reflection.
         const folded = banded < inward ? 2 * inward - banded : banded
         const offset = folded > outward ? Math.max(inward, 2 * outward - folded) : folded
-        let seatX = sample.x + nx * offset
-        let seatY = sample.y + ny * offset
+        let seatX = rimX + nx * offset
+        let seatY = rimY + ny * offset
         let radius = this.radius[slot]! * sizeScale
         let alpha = this.alpha[slot]! * alphaScale
         let soft = softAtRest
@@ -1670,14 +1739,14 @@ export class DustChromeSim {
           // This point's own progress, staggered per point. An ordinary point rides the
           // surface's gather, capped by its own arrival if it joined a surface that was already
           // seated; a point handed over from another surface rides the hand-off's clock.
-          const staggered = this.stagger[slot]! * STAGGER
-          let raw: number
-          if (arrival === FROM_SURFACE) {
-            raw = clamp01((state.hand - staggered) / (1 - STAGGER))
-          } else {
-            const late =
-              arrival === IN_PLACE ? 1 : clamp01((now - this.assignedAt[slot]!) / LATE_JOIN_MS)
-            raw = Math.min(late, clamp01((g - staggered) / (1 - STAGGER)))
+          let raw = 1
+          if (arrival === FROM_SURFACE || g < 1 || now - this.assignedAt[slot]! < LATE_JOIN_MS) {
+            const staggered = this.stagger[slot]! * STAGGER
+            const progress = arrival === FROM_SURFACE ? state.hand : g
+            raw = clamp01((progress - staggered) / (1 - STAGGER))
+            if (arrival === FROM_HALO) {
+              raw = Math.min(raw, clamp01((now - this.assignedAt[slot]!) / LATE_JOIN_MS))
+            }
           }
 
           // The depth arrives as the point seats: a scattered or gathering point keeps the look
@@ -1691,10 +1760,10 @@ export class DustChromeSim {
           }
 
           // Settled extras fade in over the last stretch, so nothing kicks in abruptly.
-          const settled = smooth(clamp01((raw - 0.82) / 0.18))
+          const settled = raw === 1 ? 1 : smooth(clamp01((raw - 0.82) / 0.18))
           if (settled > 0) {
             const phase = this.phase[slot]!
-            const wave = Math.sin(sample.x * 0.018 + sample.y * 0.013 + seconds * 0.72 + phase)
+            const wave = Math.sin(rimX * 0.018 + rimY * 0.013 + seconds * 0.72 + phase)
             const along = wave * drift
             const shimmer = Math.sin(seconds * this.rate[slot]! * 6.28 + phase)
             // Only a loose band shimmers across the rim; a normal seam keeps to its line.
@@ -1770,7 +1839,7 @@ export class DustChromeSim {
               // Let the cursor part the dust, but never push it through the label or cue gap.
               const correction = Math.max(
                 0,
-                inward - (x - sample.x) * nx - (y - sample.y) * ny - normal * shift,
+                inward - (x - rimX) * nx - (y - rimY) * ny - normal * shift,
               )
               x += dx * shift + nx * correction
               y += dy * shift + ny * correction

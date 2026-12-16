@@ -1,0 +1,370 @@
+{
+  "schemaVersion": 1,
+  "snapshotAt": "2026-12-16T08:31:49.853Z",
+  "sourceCommit": "6f56928292f7b23604029eca752629749a5fe78e",
+  "group": {
+    "id": "dustseats",
+    "branch": "yammy/lowsky16/2",
+    "status": "active",
+    "createdAt": "2026-12-16T08:17:18.798Z",
+    "limits": {
+      "workers": 2,
+      "reviewers": 1,
+      "maxPending": 8
+    },
+    "ready": {
+      "commit": "6f56928292f7b23604029eca752629749a5fe78e",
+      "at": "2026-12-16T08:31:49.318Z",
+      "verified": false,
+      "owner": {
+        "tag": "lowsky16",
+        "branch": "yammy/lowsky16/2"
+      },
+      "checks": [
+        "pnpm check"
+      ],
+      "agentChecks": []
+    },
+    "integration": {
+      "reason": "owning-session-working",
+      "candidate": null,
+      "verified": false,
+      "scope": null
+    },
+    "push": null,
+    "review": "all",
+    "taskScope": [
+      "T385"
+    ]
+  },
+  "summary": {
+    "total": 1,
+    "completed": 1,
+    "remaining": 0,
+    "running": 0,
+    "review": 0,
+    "blocked": 0,
+    "unassigned": 0
+  },
+  "tasks": [],
+  "attempts": [
+    {
+      "id": "d3efa6fb-5964-4383-b7e3-55fcd1b03319",
+      "group": "dustseats",
+      "taskId": "T385",
+      "tasks": [
+        "T385"
+      ],
+      "lane": null,
+      "owner": "dust_scout",
+      "contributors": [
+        "dust_scout"
+      ],
+      "status": "integrated",
+      "reason": null,
+      "createdAt": "2026-12-16T08:17:20.180Z",
+      "startCommit": "695b42656c76f50dddfe4ee7702e0ed2b36e3542",
+      "verifiedCommit": "49685b0b14b1727a07a8dc9d2948b7f1adba913d",
+      "submittedBase": "695b42656c76f50dddfe4ee7702e0ed2b36e3542",
+      "submissionId": "d8dcc75e-8310-4cfa-b513-246fbf1be248",
+      "submittedAt": "2026-12-16T08:28:03.591Z",
+      "integratedCommit": "6f56928292f7b23604029eca752629749a5fe78e",
+      "integratedAt": "2026-12-16T08:31:44.880Z",
+      "risk": null,
+      "review": {
+        "id": "0f31a6cd-0374-43ab-8983-7e4ad5a57f5f",
+        "owner": "frame_scout",
+        "status": "approved",
+        "verdict": "approved",
+        "summary": "T385 at 49685b0b14b1727a07a8dc9d2948b7f1adba913d meets the acceptance criteria. The cache tracks all rim geometry by value, invalidates each reassigned slot, bypasses moving cues and preserves double precision and per-frame input. All 3,759 baseline frame hashes matched. Independent calculations confirmed nine of nine p50 wins in every case, with 24.39% lower idle login, 23.02% lower hover and 27.40% lower writing times. Every median p95 improved. Retained typed arrays grew by 192 KiB, within the 256 KiB limit. Scope and submitted verification passed review.",
+        "findings": [],
+        "commit": "49685b0b14b1727a07a8dc9d2948b7f1adba913d",
+        "baseCommit": "695b42656c76f50dddfe4ee7702e0ed2b36e3542",
+        "submissionId": "d8dcc75e-8310-4cfa-b513-246fbf1be248",
+        "createdAt": "2026-12-16T08:28:09.185Z",
+        "finishedAt": "2026-12-16T08:29:32.870Z"
+      },
+      "steps": [
+        {
+          "taskId": "T385",
+          "commit": "49685b0b14b1727a07a8dc9d2948b7f1adba913d",
+          "at": "2026-12-16T08:28:03.586Z",
+          "verification": [
+            {
+              "command": "pnpm lint && pnpm typecheck:affected && pnpm test:affected && pnpm gates:affected",
+              "startedAt": "2026-12-16T08:25:15.251Z",
+              "finishedAt": "2026-12-16T08:28:03.510Z"
+            }
+          ]
+        }
+      ],
+      "verification": [
+        {
+          "command": "pnpm lint && pnpm typecheck:affected && pnpm test:affected && pnpm gates:affected",
+          "startedAt": "2026-12-16T08:25:15.251Z",
+          "finishedAt": "2026-12-16T08:28:03.510Z"
+        }
+      ],
+      "integrationVerification": [
+        {
+          "command": "pnpm gates:affected",
+          "startedAt": "2026-12-16T08:29:38.455Z",
+          "finishedAt": "2026-12-16T08:31:44.730Z"
+        }
+      ]
+    }
+  ],
+  "history": [
+    {
+      "sequence": 14,
+      "at": "2026-12-16T08:17:18.818Z",
+      "type": "group",
+      "group": "dustseats",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "dustseats",
+        "branch": "yammy/lowsky16/2",
+        "status": "preparing",
+        "createdAt": "2026-12-16T08:17:18.798Z",
+        "limits": {
+          "workers": 2,
+          "reviewers": 1,
+          "maxPending": 8
+        },
+        "push": null,
+        "review": "all",
+        "taskScope": [
+          "T385"
+        ]
+      }
+    },
+    {
+      "sequence": 15,
+      "at": "2026-12-16T08:17:18.838Z",
+      "type": "group",
+      "group": "dustseats",
+      "previousStatus": "preparing",
+      "status": "active",
+      "changes": {
+        "status": "active"
+      }
+    },
+    {
+      "sequence": 16,
+      "at": "2026-12-16T08:17:20.180Z",
+      "type": "attempt",
+      "group": "dustseats",
+      "attemptId": "d3efa6fb-5964-4383-b7e3-55fcd1b03319",
+      "taskId": "T385",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "d3efa6fb-5964-4383-b7e3-55fcd1b03319",
+        "group": "dustseats",
+        "taskId": "T385",
+        "tasks": [
+          "T385"
+        ],
+        "lane": null,
+        "owner": "dust_scout",
+        "contributors": [
+          "dust_scout"
+        ],
+        "status": "preparing",
+        "createdAt": "2026-12-16T08:17:20.180Z",
+        "startCommit": "695b42656c76f50dddfe4ee7702e0ed2b36e3542"
+      }
+    },
+    {
+      "sequence": 17,
+      "at": "2026-12-16T08:17:23.567Z",
+      "type": "attempt",
+      "group": "dustseats",
+      "attemptId": "d3efa6fb-5964-4383-b7e3-55fcd1b03319",
+      "taskId": "T385",
+      "previousStatus": "preparing",
+      "status": "doing",
+      "changes": {
+        "status": "doing"
+      }
+    },
+    {
+      "sequence": 18,
+      "at": "2026-12-16T08:25:15.170Z",
+      "type": "attempt",
+      "group": "dustseats",
+      "attemptId": "d3efa6fb-5964-4383-b7e3-55fcd1b03319",
+      "taskId": "T385",
+      "previousStatus": "doing",
+      "status": "verifying",
+      "changes": {
+        "status": "verifying"
+      }
+    },
+    {
+      "sequence": 19,
+      "at": "2026-12-16T08:28:03.591Z",
+      "type": "attempt",
+      "group": "dustseats",
+      "attemptId": "d3efa6fb-5964-4383-b7e3-55fcd1b03319",
+      "taskId": "T385",
+      "previousStatus": "verifying",
+      "status": "ready",
+      "changes": {
+        "status": "ready",
+        "reason": null,
+        "verifiedCommit": "49685b0b14b1727a07a8dc9d2948b7f1adba913d",
+        "submittedBase": "695b42656c76f50dddfe4ee7702e0ed2b36e3542",
+        "submissionId": "d8dcc75e-8310-4cfa-b513-246fbf1be248",
+        "submittedAt": "2026-12-16T08:28:03.591Z",
+        "risk": null,
+        "steps": [
+          {
+            "taskId": "T385",
+            "commit": "49685b0b14b1727a07a8dc9d2948b7f1adba913d",
+            "at": "2026-12-16T08:28:03.586Z",
+            "verification": [
+              {
+                "command": "pnpm lint && pnpm typecheck:affected && pnpm test:affected && pnpm gates:affected",
+                "startedAt": "2026-12-16T08:25:15.251Z",
+                "finishedAt": "2026-12-16T08:28:03.510Z"
+              }
+            ]
+          }
+        ],
+        "verification": [
+          {
+            "command": "pnpm lint && pnpm typecheck:affected && pnpm test:affected && pnpm gates:affected",
+            "startedAt": "2026-12-16T08:25:15.251Z",
+            "finishedAt": "2026-12-16T08:28:03.510Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 20,
+      "at": "2026-12-16T08:28:09.185Z",
+      "type": "attempt",
+      "group": "dustseats",
+      "attemptId": "d3efa6fb-5964-4383-b7e3-55fcd1b03319",
+      "taskId": "T385",
+      "previousStatus": "ready",
+      "status": "reviewing",
+      "changes": {
+        "status": "reviewing",
+        "review": {
+          "id": "0f31a6cd-0374-43ab-8983-7e4ad5a57f5f",
+          "owner": "frame_scout",
+          "status": "reviewing",
+          "commit": "49685b0b14b1727a07a8dc9d2948b7f1adba913d",
+          "baseCommit": "695b42656c76f50dddfe4ee7702e0ed2b36e3542",
+          "submissionId": "d8dcc75e-8310-4cfa-b513-246fbf1be248",
+          "createdAt": "2026-12-16T08:28:09.185Z"
+        }
+      }
+    },
+    {
+      "sequence": 21,
+      "at": "2026-12-16T08:29:32.870Z",
+      "type": "attempt",
+      "group": "dustseats",
+      "attemptId": "d3efa6fb-5964-4383-b7e3-55fcd1b03319",
+      "taskId": "T385",
+      "previousStatus": "reviewing",
+      "status": "approved",
+      "changes": {
+        "status": "approved",
+        "review": {
+          "id": "0f31a6cd-0374-43ab-8983-7e4ad5a57f5f",
+          "owner": "frame_scout",
+          "status": "approved",
+          "verdict": "approved",
+          "summary": "T385 at 49685b0b14b1727a07a8dc9d2948b7f1adba913d meets the acceptance criteria. The cache tracks all rim geometry by value, invalidates each reassigned slot, bypasses moving cues and preserves double precision and per-frame input. All 3,759 baseline frame hashes matched. Independent calculations confirmed nine of nine p50 wins in every case, with 24.39% lower idle login, 23.02% lower hover and 27.40% lower writing times. Every median p95 improved. Retained typed arrays grew by 192 KiB, within the 256 KiB limit. Scope and submitted verification passed review.",
+          "findings": [],
+          "commit": "49685b0b14b1727a07a8dc9d2948b7f1adba913d",
+          "baseCommit": "695b42656c76f50dddfe4ee7702e0ed2b36e3542",
+          "submissionId": "d8dcc75e-8310-4cfa-b513-246fbf1be248",
+          "createdAt": "2026-12-16T08:28:09.185Z",
+          "finishedAt": "2026-12-16T08:29:32.870Z"
+        }
+      }
+    },
+    {
+      "sequence": 22,
+      "at": "2026-12-16T08:29:33.047Z",
+      "type": "attempt",
+      "group": "dustseats",
+      "attemptId": "d3efa6fb-5964-4383-b7e3-55fcd1b03319",
+      "taskId": "T385",
+      "previousStatus": "approved",
+      "status": "integrating",
+      "changes": {
+        "status": "integrating"
+      }
+    },
+    {
+      "sequence": 23,
+      "at": "2026-12-16T08:31:44.794Z",
+      "type": "attempt",
+      "group": "dustseats",
+      "attemptId": "d3efa6fb-5964-4383-b7e3-55fcd1b03319",
+      "taskId": "T385",
+      "previousStatus": "integrating",
+      "status": "integrating",
+      "changes": {
+        "integrationVerification": [
+          {
+            "command": "pnpm gates:affected",
+            "startedAt": "2026-12-16T08:29:38.455Z",
+            "finishedAt": "2026-12-16T08:31:44.730Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 24,
+      "at": "2026-12-16T08:31:44.880Z",
+      "type": "attempt",
+      "group": "dustseats",
+      "attemptId": "d3efa6fb-5964-4383-b7e3-55fcd1b03319",
+      "taskId": "T385",
+      "previousStatus": "integrating",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "integratedCommit": "6f56928292f7b23604029eca752629749a5fe78e",
+        "integratedAt": "2026-12-16T08:31:44.880Z"
+      }
+    },
+    {
+      "sequence": 25,
+      "at": "2026-12-16T08:31:49.320Z",
+      "type": "group",
+      "group": "dustseats",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "ready": {
+          "commit": "6f56928292f7b23604029eca752629749a5fe78e",
+          "at": "2026-12-16T08:31:49.318Z",
+          "verified": false,
+          "owner": {
+            "tag": "lowsky16",
+            "branch": "yammy/lowsky16/2"
+          },
+          "checks": [
+            "pnpm check"
+          ],
+          "agentChecks": []
+        },
+        "integration": {
+          "reason": "owning-session-working",
+          "candidate": null,
+          "verified": false,
+          "scope": null
+        }
+      }
+    }
+  ]
+}

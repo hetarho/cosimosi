@@ -274,6 +274,63 @@ describe('DustChromeSim', () => {
     expect(sim.readout(1, true)?.content).toBe(1)
   })
 
+  it('matches freshly sampled rims through motion, corner changes, pointer movement and cue orbits', () => {
+    const sim = new DustChromeSim(128)
+    const fresh = new DustChromeSim(128)
+    const radii: [number, number, number, number] = [12, 18, 5, 7]
+    const rect = { ...panel, radii }
+    let now = 0
+    const compare = (kind: DustChromeKind = 'panel') => {
+      const surface = open(1, rect, { kind, arrived: true })
+      // Both clocks and the point allotments match. Only the reference rim moves
+      // between comparisons, forcing a fresh sample on each frame we compare.
+      for (let frame = 0; frame < 4; frame++) {
+        now += 32
+        const pointer = { x: rect.x + (now % 260), y: rect.y + 4 }
+        sim.step([surface], now, false, view, pointer)
+        const other = frame === 3 ? surface : { ...surface, rect: { ...rect, x: rect.x + 1 } }
+        fresh.step([other], now, false, view, pointer)
+      }
+      expect(sim.points).toEqual(fresh.points)
+      expect(sim.falloff).toEqual(fresh.falloff)
+    }
+    compare()
+    compare()
+    rect.x += 0.125
+    compare()
+    rect.y -= 0.75
+    compare()
+    rect.width += 20
+    compare()
+    rect.height -= 10
+    compare()
+    for (const index of [0, 1, 2, 3] as const) {
+      radii[index] += 2.5
+      compare()
+    }
+    compare('cue')
+    compare('cue')
+    compare()
+  })
+
+  it('assigns fresh seats to slots joining a settled rim from another surface', () => {
+    const sim = new DustChromeSim(128)
+    const expected = new DustChromeSim(128)
+    const first = open(1)
+    const second = open(2, { ...panel, x: 700 })
+    run(sim, [first, second], 0, 1600)
+    expect(sim.heldBy(1)).toBe(64)
+    expect(sim.heldBy(2)).toBe(64)
+    sim.step([first], 1616, false, view)
+    expect(sim.heldBy(1)).toBe(128)
+    // New seats still join from the halo even though their owner is settled.
+    expect(spread(sim, panel).far).toBeGreaterThan(0)
+    run(sim, [first], 1632, 2400)
+    run(expected, [first], 0, 2400)
+    expect(sim.points).toEqual(expected.points)
+    expect(sim.falloff).toEqual(expected.falloff)
+  })
+
   it('keeps every surface on a crowded screen', () => {
     const sim = new DustChromeSim(100, 2)
     const a = open(1)
