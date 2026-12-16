@@ -16,6 +16,11 @@
  * "press this next"). It has no body and no content; it stands off the surface it circles, follows
  * it, arrives on the heels of its dust and goes with it, and when the cue moves on, its points
  * travel to the next place instead of scattering here and gathering there.
+ *
+ * A `button-text` is a bare label: no seam, no body, no lift, and no points at rest. Hovered or
+ * focused, it gathers a sparse cloud of motes round the label's box, each drifting on its own,
+ * clear of the glyphs and parting around the pointer, and the cloud drifts off when the hand
+ * leaves (UI-44, UI-65).
  */
 export type DustChromeKind =
   | 'panel'
@@ -25,6 +30,7 @@ export type DustChromeKind =
   | 'field'
   | 'button-contained'
   | 'button-outlined'
+  | 'button-text'
   | 'cue'
 
 /**
@@ -177,8 +183,34 @@ const ALLOTMENT: Record<DustChromeKind, Allotment> = {
   'button-outlined': { perPx: 0.85, min: 64, max: 460, weight: 25 },
   'button-contained': { perPx: 0.9, min: 64, max: 460, weight: 28 },
   tooltip: { perPx: 0.8, min: 32, max: 260, weight: 15 },
+  // No floor: at rest a text control holds nothing, so a toolbar of them costs no points.
+  'button-text': { perPx: 0.1, min: 0, max: 40, weight: 20 },
   cue: { perPx: 1.4, min: 160, max: 640, weight: 60 },
 }
+
+/** The most motes a text control's cloud ever holds: sparse, never a seam. */
+export const TEXT_CLOUD_MAX = ALLOTMENT['button-text'].max
+/** The clear margin in px between the label's box and the nearest mote: no mote crosses the
+ *  glyphs, the pointer's parting included. */
+export const TEXT_CLOUD_GAP = 3
+/** Px of outward offset per unit of a mote's seat offset: the cloud's spread, far wider than a
+ *  normal seam's `NORMAL_BAND`, so it reads as motes and never as a line. */
+const TEXT_CLOUD_SPREAD = 4
+/** The farthest a mote sits from the box, in px. */
+const TEXT_CLOUD_REACH = 16
+/** How far a mote is scattered along the rim from its even seat, in px per unit of its turn. */
+const TEXT_CLOUD_JITTER = 7
+/** Each mote's own wander, in px along and across the rim. */
+const TEXT_CLOUD_WANDER = 2.4
+/** How far out a mote comes in from, and drifts off to, in px. */
+const TEXT_CLOUD_DRIFT = 10
+/** How long the cloud takes to gather on hover or focus, and to drift off when the hand leaves. */
+const TEXT_CLOUD_IN_MS = 220
+const TEXT_CLOUD_OUT_MS = 420
+/** How far the pointer pushes a mote at its closest, in px: the motes part around the hand. */
+const TEXT_CLOUD_PART = 9
+/** The share of the band's depth a cloud mote wears: the farther ones larger and dimmer. */
+const TEXT_CLOUD_DEPTH = 0.5
 
 /** Extra points for the wider accent band. The cue's request already includes its own boost. */
 const PRIMARY_BOOST = 1.4
@@ -226,6 +258,7 @@ const BODY: Record<DustChromeKind, BodyLook> = {
   field: { alpha: 0.9, feather: 5, margin: 2, lift: 'sm' },
   'button-outlined': { alpha: 0.8, feather: 6, margin: 1.5, lift: 'sm' },
   'button-contained': { alpha: 0.8, feather: 6, margin: 1.5, lift: 'sm' },
+  'button-text': { alpha: 0, feather: 0, margin: 0, lift: null },
   cue: { alpha: 0, feather: 0, margin: 0, lift: null },
 }
 
@@ -303,13 +336,27 @@ export interface DustRequest {
   readonly weight: number
 }
 
-/** Points a surface of this kind and rim length asks for, with its floor and its importance. */
+/** Points a surface of this kind and rim length asks for, with its floor and its importance.
+ *  `lit` is whether a text control's cloud shows: without it a text control asks for nothing. */
 export function dustRequest(
   kind: DustChromeKind,
   perimeter: number,
-  options: { primary?: boolean; dimmed?: boolean; modal?: boolean; held?: boolean } = {},
+  options: {
+    primary?: boolean
+    dimmed?: boolean
+    modal?: boolean
+    held?: boolean
+    lit?: boolean
+  } = {},
 ): DustRequest {
   const { perPx, min, max, weight } = ALLOTMENT[kind]
+  if (kind === 'button-text') {
+    const share = options.dimmed ? DIMMED_SHARE : 1
+    const request = options.lit
+      ? Math.round(Math.min(max, Math.max(min, Math.round(perimeter * perPx))) * share)
+      : 0
+    return { request, min: 0, weight: weight + (options.modal ? 100 : 0) }
+  }
   const boost = options.primary && kind !== 'cue' ? PRIMARY_BOOST : 1
   // Held is denser, never larger than the kind allows: the cap stays the accent's cap.
   const hold = options.held && kind !== 'cue' ? HELD_BOOST : 1
@@ -646,6 +693,9 @@ interface SurfaceState {
   focus: number
   /** How held the control is (UI-68); apart from `this.held`, which is the slots it owns. */
   held: number
+  /** A text control's cloud, 0 gone … 1 gathered; linear in time, so it reaches 0 and the
+   *  control gives its motes back. */
+  cloud: number
   /** Stamps for the one-shot motions. */
   settledAt: number | null
   pressedAt: number | null
@@ -933,6 +983,7 @@ export class DustChromeSim {
         hover: 0,
         focus: 0,
         held: 0,
+        cloud: 0,
         settledAt: null,
         pressedAt: null,
         wasPressed: false,
@@ -1060,6 +1111,16 @@ export class DustChromeSim {
       state.held = reducedMotion
         ? heldTarget
         : state.held + (heldTarget - state.held) * Math.min(1, response)
+      if (surface.kind === 'button-text') {
+        // Read straight from the hand, not the eased hover: under reduced motion the cloud is
+        // there on the first frame and gone on the frame the hand leaves.
+        const lit = !surface.leaving && ((surface.hovered && !surface.disabled) || surface.focused)
+        state.cloud = reducedMotion
+          ? lit
+            ? 1
+            : 0
+          : clamp01(state.cloud + (lit ? dt / TEXT_CLOUD_IN_MS : -dt / TEXT_CLOUD_OUT_MS))
+      }
     }
   }
 
@@ -1139,6 +1200,7 @@ export class DustChromeSim {
           // The surface that interrupts, and everything inside it, outranks the chrome behind.
           modal: state.foreground,
           held: surface.held === true && !surface.disabled,
+          lit: state.cloud > 0,
         }),
       )
     }
@@ -1167,7 +1229,9 @@ export class DustChromeSim {
       const slots = this.held.get(surface.id)
       if (!slots) return
       const excess = slots.length - allotted[index]!
-      if (excess > (tight ? 0 : Math.max(3, slots.length * 0.08))) this.give(slots, excess)
+      // Nothing allotted is nothing held: a text control at rest keeps no stray mote.
+      const slack = tight || allotted[index] === 0 ? 0 : Math.max(3, slots.length * 0.08)
+      if (excess > slack) this.give(slots, excess)
     })
 
     // A surface drawn for the first time takes its dust from wherever it is to come from.
@@ -1219,6 +1283,11 @@ export class DustChromeSim {
     const unpaired: Arrival[] = []
     for (const arrival of arrivals) {
       const { surface, state, desired } = arrival
+      if (surface.kind === 'button-text') {
+        // A text control's cloud comes from nowhere and fades in on its own clock.
+        this.take(this.held.get(surface.id)!, desired, now)
+        continue
+      }
       if (state.gather >= 1) {
         // Taken up already whole.
         this.take(this.held.get(surface.id)!, desired, now, IN_PLACE)
@@ -1469,6 +1538,13 @@ export class DustChromeSim {
         continue
       }
       this.tintPoints(surface, state, slots)
+      if (surface.kind === 'button-text') {
+        highest = Math.max(
+          highest,
+          this.composeCloud(surface, state, slots, now, reducedMotion, pointer),
+        )
+        continue
+      }
       const { rect } = surface
       const radii = clampedRadii(rect)
       const perimeter = perimeterOf(rect, radii)
@@ -1710,6 +1786,105 @@ export class DustChromeSim {
       }
     }
     this.pointCount = highest + 1
+  }
+
+  /**
+   * A text control's cloud (UI-65): each mote is seated a few px out from the label's box, at an
+   * outward offset and a nudge along the rim of its own, and wanders on its own clock. It comes in
+   * from farther out as the cloud gathers and drifts back out as it goes. The pointer parts it,
+   * and no mote ever comes nearer the box than `TEXT_CLOUD_GAP`: the box is convex, so a point
+   * that far past the tangent at its seat is outside it. Under reduced motion it holds still and
+   * does not part. Returns the highest slot written.
+   */
+  private composeCloud(
+    surface: DustFrameSurface,
+    state: SurfaceState,
+    slots: readonly number[],
+    now: number,
+    reducedMotion: boolean,
+    pointer: DustPointer | null,
+  ): number {
+    const sample: RimSample = { x: 0, y: 0, nx: 0, ny: 0 }
+    const seconds = now / 1000
+    const { rect } = surface
+    const radii = clampedRadii(rect)
+    const perimeter = Math.max(1, perimeterOf(rect, radii))
+    const brightness = Number.isFinite(surface.brightness)
+      ? Math.min(2, Math.max(0, surface.brightness!))
+      : 1
+    const cued = this.cued.get(surface.id) ?? 0
+    const alphaScale =
+      brightness *
+      (1 - 0.85 * state.dim) *
+      (1 - state.cover) *
+      (surface.disabled ? 0.4 : 1) *
+      (1 - cued)
+    const clip = state.clip
+    let highest = -1
+    for (const slot of slots) {
+      if (slot > highest) highest = slot
+      const raw = reducedMotion
+        ? state.cloud
+        : clamp01((state.cloud - this.stagger[slot]! * STAGGER) / (1 - STAGGER))
+      const present = smooth(raw)
+      sampleRim(rect, radii, perimeter, this.seatT[slot]!, sample)
+      const { nx, ny } = sample
+      const spread = Math.abs(this.seatOffset[slot]!) * TEXT_CLOUD_SPREAD
+      const room = TEXT_CLOUD_REACH - TEXT_CLOUD_GAP
+      // Fold the long tail back inside the reach rather than piling it on the limit.
+      const seated = TEXT_CLOUD_GAP + (spread > room ? Math.max(0, 2 * room - spread) : spread)
+      let across = seated + TEXT_CLOUD_DRIFT * (1 - present)
+      let along = this.farTurn[slot]! * TEXT_CLOUD_JITTER
+      if (!reducedMotion) {
+        const phase = this.phase[slot]!
+        const rate = this.rate[slot]!
+        along += TEXT_CLOUD_WANDER * Math.sin(seconds * rate * 1.6 + phase)
+        across += TEXT_CLOUD_WANDER * 0.6 * Math.sin(seconds * rate * 1.2 + phase * 1.7)
+      }
+      across = Math.max(TEXT_CLOUD_GAP, across)
+      let x = sample.x + nx * across - ny * along
+      let y = sample.y + ny * across + nx * along
+      let alpha = this.alpha[slot]! * alphaScale * present
+      let radius = this.radius[slot]!
+      let soft = 0.7 + 1.6 * (1 - present)
+      if (!this.glint[slot]) {
+        const k = TEXT_CLOUD_DEPTH * bandDepth(seated)
+        radius *= 1 + BAND_DEPTH.outside.radius * k
+        soft *= 1 + BAND_DEPTH.outside.soft * k
+        alpha *= 1 - BAND_DEPTH.outside.alpha * k
+      }
+      if (!reducedMotion && pointer) {
+        const dx = x - pointer.x
+        const dy = y - pointer.y
+        const d2 = dx * dx + dy * dy
+        if (d2 < POINTER_RADIUS * POINTER_RADIUS && d2 > 0.000001) {
+          const dist = Math.sqrt(d2)
+          const k = (1 - dist / POINTER_RADIUS) ** 2 * present
+          const shift = (TEXT_CLOUD_PART * k) / dist
+          // Parted, but never pushed past the gap toward the glyphs.
+          const out = (x - sample.x) * nx + (y - sample.y) * ny + (dx * nx + dy * ny) * shift
+          const correction = Math.max(0, TEXT_CLOUD_GAP - out)
+          x += dx * shift + nx * correction
+          y += dy * shift + ny * correction
+          alpha *= 1 + 0.36 * k
+        }
+      }
+      if (
+        clip &&
+        x >= clip.x &&
+        x <= clip.x + clip.width &&
+        y >= clip.y &&
+        y <= clip.y + clip.height
+      )
+        alpha = 0
+      const base = slot * DUST_POINT_STRIDE
+      this.points[base] = x
+      this.points[base + 1] = y
+      this.points[base + 2] = radius
+      this.points[base + 3] = brightness === 0 ? 0 : Math.min(1, alpha)
+      this.soft[slot] = soft
+    }
+    return highest
   }
 
   private composeBodies(

@@ -55,6 +55,9 @@ import { tokens } from '../tokens.ts'
  * control on every side. A host that draws that control makes the ring of dust, has it follow the
  * control, and moves its points on to the next cue; with no such host the element keeps whatever
  * ring its own CSS draws.
+ *
+ * A `button-text` is a bare label: no seam and no body, and no points at rest. Hovered or focused,
+ * a host gathers a loose cloud of motes round it (UI-44, UI-65). Its label never waits for dust.
  */
 export type DustSurfaceKind =
   | 'panel'
@@ -64,6 +67,7 @@ export type DustSurfaceKind =
   | 'field'
   | 'button-contained'
   | 'button-outlined'
+  | 'button-text'
   | 'cue'
 
 /** Theme roles only. The renderer receives the matching palette values from this registry. */
@@ -301,7 +305,8 @@ function mixHex(a: string, b: string, t: number): string {
 const HELD_SELECTOR =
   "[aria-pressed='true'], [aria-selected='true'], [aria-checked='true'], [aria-current]:not([aria-current='false'])"
 
-/** Only a control can be held; a reading surface, a notice or a cue pays no read for it. */
+/** Only a seamed control can be held; a reading surface, a notice or a cue pays no read for it,
+ *  and a text control says held with the CSS `item-selected` wash, not in dust (UI-68). */
 const holdable = (kind: DustSurfaceKind) =>
   kind === 'button-contained' || kind === 'button-outlined' || kind === 'field'
 
@@ -507,8 +512,13 @@ export function createDustRegistry(): DustRegistry {
     }
   }
 
-  const writeReadout = (entry: Entry, phase: DustPhase, value: number) => {
+  const writeReadout = (entry: Entry, readPhase: DustPhase, readValue: number) => {
     const element = entry.element as Element & { style?: CSSStyleDeclaration }
+    // A text control's label is the whole control and its dust only answers the hand, so the
+    // label is present in every phase and host state, from registration on (UI-65).
+    const bare = entry.record.kind === 'button-text'
+    const phase = bare ? 'settled' : readPhase
+    const value = bare ? 1 : readValue
     const content = Math.round(value * 1000) / 1000
     if (content !== entry.lastContent) {
       entry.lastContent = content
@@ -733,6 +743,7 @@ export function createDustRegistry(): DustRegistry {
       snapshot = null
       revision++
       byElement.set(element, entry)
+      if (kind === 'button-text') writeReadout(entry, 'settled', 1)
       stampOrigin(entry, now)
       refresh(entry, now)
       listen(true)
@@ -753,6 +764,7 @@ export function createDustRegistry(): DustRegistry {
         },
         update(nextKind, next) {
           Object.assign(entry.record, appearanceOf(nextKind, next))
+          if (nextKind === 'button-text') writeReadout(entry, 'settled', 1)
         },
         remove() {
           if (!entries.delete(id)) return

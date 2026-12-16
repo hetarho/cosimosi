@@ -14,6 +14,8 @@ import {
   DustChromeRoster,
   DustChromeSim,
   NORMAL_BAND,
+  TEXT_CLOUD_GAP,
+  TEXT_CLOUD_MAX,
   allotDust,
   bandDepth,
   dustEnterMs,
@@ -521,6 +523,7 @@ describe('DustChromeSim', () => {
       popover: 'lg',
       toast: 'lg',
       tooltip: 'lg',
+      'button-text': null,
       cue: null,
     }
     for (const [kind, step] of Object.entries(steps) as [DustChromeKind, typeof steps.panel][]) {
@@ -537,17 +540,25 @@ describe('DustChromeSim', () => {
     }
 
     // Written into the body instance itself: no second quad per surface.
-    const kinds: DustChromeKind[] = ['field', 'panel', 'popover', 'toast', 'tooltip', 'cue']
+    const kinds: DustChromeKind[] = [
+      'field',
+      'panel',
+      'popover',
+      'toast',
+      'tooltip',
+      'button-text',
+      'cue',
+    ]
     const surfaces = kinds.map((kind, i) =>
       open(
         i + 1,
-        { x: 40 + i * 190, y: 300, width: 160, height: 60, radii: [8, 8, 8, 8] },
-        { kind },
+        { x: 20 + i * 170, y: 300, width: 160, height: 60, radii: [8, 8, 8, 8] },
+        { kind, hovered: kind === 'button-text' },
       ),
     )
     const sim = new DustChromeSim()
     run(sim, surfaces, 0, 1500)
-    expect(sim.bodyCount).toBe(kinds.length - 1)
+    expect(sim.bodyCount).toBe(kinds.length - 2)
     for (const surface of surfaces) {
       const seated = bodyAt(sim, surface.rect)
       const step = dustLiftOf(surface.kind, false)
@@ -1272,6 +1283,140 @@ describe('DustChromeSim', () => {
     const reference = new DustChromeSim()
     run(reference, [target], 0, 5000)
     expect(hold(sim, control)).toEqual(hold(reference, control))
+  })
+  // ── Text controls ─────────────────────────────────────────────────────────────────────────────
+
+  const label: DustChromeRect = { x: 400, y: 300, width: 96, height: 32, radii: [6, 6, 6, 6] }
+  const text = (id: number, extra: Partial<DustFrameSurface> = {}) =>
+    open(id, label, { kind: 'button-text', ...extra })
+  /** The drawn motes of a sim that holds only one surface: position and alpha by slot. */
+  const motes = (sim: DustChromeSim) => {
+    const out: { slot: number; x: number; y: number; alpha: number }[] = []
+    for (let slot = 0; slot < sim.pointCount; slot++) {
+      const i = slot * DUST_POINT_STRIDE
+      if (sim.points[i + 2]! === 0) continue
+      out.push({ slot, x: sim.points[i]!, y: sim.points[i + 1]!, alpha: sim.points[i + 3]! })
+    }
+    return out
+  }
+  const inside = (rect: DustChromeRect, x: number, y: number) =>
+    x >= rect.x && x <= rect.x + rect.width && y >= rect.y && y <= rect.y + rect.height
+
+  it('holds no points on a text control at rest, and a sparse cloud clear of its label on hover or focus', () => {
+    const rest = new DustChromeSim()
+    run(rest, [text(1)], 0, 1500)
+    expect(rest.heldBy(1)).toBe(0)
+    expect(motes(rest)).toEqual([])
+    expect(dustRequest('button-text', rimPerimeter(label)).request).toBe(0)
+    expect(dustRequest('button-text', rimPerimeter(label)).min).toBe(0)
+
+    for (const state of [{ hovered: true }, { focused: true }]) {
+      const sim = new DustChromeSim()
+      run(sim, [text(1, state)], 0, 1500)
+      const held = sim.heldBy(1)
+      expect(held).toBeGreaterThan(4)
+      expect(held).toBeLessThanOrEqual(TEXT_CLOUD_MAX)
+      expect(held).toBeLessThanOrEqual(sim.capacity)
+      expect(held).toBe(dustRequest('button-text', rimPerimeter(label), { lit: true }).request)
+      const drawn = motes(sim)
+      expect(drawn.length).toBe(held)
+      let sum = 0
+      let sumSq = 0
+      for (const { x, y, alpha } of drawn) {
+        expect(alpha).toBeGreaterThan(0)
+        // Never on the glyphs: every mote keeps its gap off the label's box.
+        expect(inside(label, x, y)).toBe(false)
+        const away = signedDistance(label, x, y)
+        expect(away).toBeGreaterThanOrEqual(TEXT_CLOUD_GAP - 1e-6)
+        sum += away
+        sumSq += away * away
+      }
+      // Motes, not a seam: the spread across the rim is far wider than a normal seam's band.
+      const mean = sum / drawn.length
+      const deviation = Math.sqrt(sumSq / drawn.length - mean * mean)
+      expect(deviation).toBeGreaterThan(NORMAL_BAND * 4)
+    }
+
+    // A disabled control under the pointer does not answer it.
+    const disabled = new DustChromeSim()
+    run(disabled, [text(1, { hovered: true, disabled: true })], 0, 1500)
+    expect(disabled.heldBy(1)).toBe(0)
+  })
+
+  it('drifts each mote on its own, parts the cloud around the pointer, and drifts it off when the hand leaves', () => {
+    const sim = new DustChromeSim()
+    const hovered = text(1, { hovered: true })
+    run(sim, [hovered], 0, 1500)
+    const before = motes(sim)
+    sim.step([hovered], 1516, false, view)
+    const after = motes(sim)
+    // Each drifts: the cloud moves between frames, and not as one rigid shift.
+    const moves = after.map((m, i) => Math.hypot(m.x - before[i]!.x, m.y - before[i]!.y))
+    expect(Math.max(...moves)).toBeGreaterThan(0)
+    expect(new Set(moves.map((m) => m.toFixed(4))).size).toBeGreaterThan(1)
+
+    // The pointer over the label parts the motes within its reach, frame after frame.
+    const pointer = { x: label.x + label.width / 2, y: label.y + label.height / 2 }
+    const free = new DustChromeSim()
+    const parted = new DustChromeSim()
+    run(free, [hovered], 0, 1500)
+    run(parted, [hovered], 0, 1500)
+    for (let t = 1516; t <= 1800; t += 16) {
+      free.step([hovered], t, false, view)
+      parted.step([hovered], t, false, view, pointer)
+      const loose = motes(free)
+      const pushed = motes(parted)
+      let near = 0
+      loose.forEach((m, i) => {
+        const d = Math.hypot(m.x - pointer.x, m.y - pointer.y)
+        if (d >= 110) return
+        near++
+        const p = pushed[i]!
+        expect(Math.hypot(p.x - pointer.x, p.y - pointer.y)).toBeGreaterThan(d)
+        expect(signedDistance(label, p.x, p.y)).toBeGreaterThanOrEqual(TEXT_CLOUD_GAP - 1e-6)
+      })
+      expect(near).toBeGreaterThan(0)
+    }
+
+    // The hand leaves: the cloud drifts outward as it fades, then gives every mote back.
+    const away = text(1)
+    const settledMean =
+      motes(sim).reduce((sum, m) => sum + signedDistance(label, m.x, m.y), 0) / motes(sim).length
+    run(sim, [away], 1532, 1700)
+    const going = motes(sim)
+    expect(going.length).toBeGreaterThan(0)
+    const goingMean =
+      going.reduce((sum, m) => sum + signedDistance(label, m.x, m.y), 0) / going.length
+    expect(goingMean).toBeGreaterThan(settledMean)
+    run(sim, [away], 1716, 2400)
+    expect(sim.heldBy(1)).toBe(0)
+    expect(motes(sim)).toEqual([])
+  })
+
+  it('shows a text control’s cloud still under reduced motion, and draws no body or lift for it', () => {
+    const sim = new DustChromeSim()
+    const hovered = text(1, { hovered: true })
+    sim.step([hovered], 0, true, view)
+    const first = motes(sim)
+    expect(first.length).toBeGreaterThan(0)
+    for (const mote of first) expect(mote.alpha).toBeGreaterThan(0)
+    // No drift between frames, and no parting around the pointer.
+    sim.step([hovered], 400, true, view)
+    expect(motes(sim)).toEqual(first)
+    sim.step([hovered], 800, true, view, { x: label.x + 10, y: label.y - 4 })
+    expect(motes(sim)).toEqual(first)
+    expect(sim.bodyCount).toBe(0)
+    // The hand leaves: gone on that frame.
+    sim.step([text(1)], 816, true, view)
+    expect(sim.heldBy(1)).toBe(0)
+
+    // Moving, hovered or not: a text control casts no body quad and no lift.
+    for (const extra of [{}, { hovered: true }, { focused: true }]) {
+      const moving = new DustChromeSim()
+      run(moving, [text(1, extra)], 0, 1500)
+      expect(moving.bodyCount).toBe(0)
+    }
+    expect(dustLiftOf('button-text', false)).toBeNull()
   })
 })
 

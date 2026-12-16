@@ -444,6 +444,93 @@ describe('dust registry', () => {
     }
   })
 
+  it('measures a text control like the other buttons, and never holds its label back for dust', () => {
+    vi.useFakeTimers()
+    const registry = createDustRegistry()
+    /** A control whose pointer and focus state the test sets: jsdom has no hover or focus. */
+    const control = (state: { hover?: boolean; active?: boolean; focus?: boolean }) => {
+      const element = boxed('button')
+      const own = element.matches.bind(element)
+      vi.spyOn(element, 'matches').mockImplementation(
+        (query: string) =>
+          (query.includes(':hover') && !!state.hover) ||
+          (query.includes(':active') && !!state.active) ||
+          (query.includes(':focus-visible') && !!state.focus) ||
+          own(query),
+      )
+      return element
+    }
+    const measureOf = (kind: 'button-text' | 'button-outlined', element: HTMLElement) => {
+      const handle = registry.add(element, kind)
+      const measure = registry
+        .surfaces()
+        .find((s) => s.id === handle.id)!
+        .measure()
+      handle.remove()
+      return measure
+    }
+    for (const state of [{}, { hover: true }, { focus: true }, { active: true, hover: true }]) {
+      const text = measureOf('button-text', control(state))
+      const outlined = measureOf('button-outlined', control(state))
+      expect(text).toMatchObject({
+        hovered: outlined!.hovered,
+        focused: outlined!.focused,
+        pressed: outlined!.pressed,
+        disabled: false,
+        held: false,
+      })
+    }
+    const disabled = control({})
+    disabled.setAttribute('disabled', '')
+    expect(measureOf('button-text', disabled)?.disabled).toBe(true)
+    // Held is the CSS wash on a text control (UI-68), never its dust.
+    const pressed = control({})
+    pressed.setAttribute('aria-pressed', 'true')
+    expect(measureOf('button-text', pressed)?.held).toBe(false)
+
+    // The label is whole from registration on: no host, a host, an announced host, any phase.
+    const present = (element: HTMLElement) => {
+      expect(element.style.getPropertyValue(DUST_CONTENT_PROPERTY)).toBe('1')
+      expect(element.getAttribute(DUST_PHASE_ATTRIBUTE)).toBe('settled')
+    }
+    const bare = boxed('button')
+    const alone = registry.add(bare, 'button-text')
+    present(bare)
+    const withdraw = registry.announceHost()
+    const announced = boxed('button')
+    registry.add(announced, 'button-text')
+    present(announced)
+    const host = registry.attachHost()
+    const hosted = boxed('button')
+    const taken = registry.add(hosted, 'button-text')
+    present(hosted)
+    host.claim(taken.id, true)
+    const record = registry.surfaces().find((s) => s.id === taken.id)!
+    for (const phase of ['scattered', 'gathering', 'settled', 'scattering'] as const) {
+      record.report({ phase, gather: 0, content: 0 })
+      present(hosted)
+    }
+    // Out of sight and back: the label still never waits.
+    hosted.checkVisibility = () => false
+    expect(record.measure()).toBeNull()
+    present(hosted)
+    hosted.checkVisibility = () => true
+    record.measure()
+    present(hosted)
+    vi.advanceTimersByTime(DUST_CUE_GRACE_MS)
+    present(hosted)
+    // A control that turns into a text control shows its label at once.
+    const turned = boxed('button')
+    const switched = registry.add(turned, 'button-outlined')
+    host.claim(switched.id, true)
+    expect(turned.style.getPropertyValue(DUST_CONTENT_PROPERTY)).not.toBe('1')
+    switched.update('button-text', {})
+    present(turned)
+    alone.remove()
+    host.release()
+    withdraw()
+  })
+
   it('writes the readout onto the element, and clears it on remove', () => {
     const registry = createDustRegistry()
     const element = document.createElement('div')
