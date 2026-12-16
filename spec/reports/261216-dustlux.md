@@ -6,6 +6,7 @@
 - session T370: failed · claude/opus@high (b4cdfdb81138)
 - session T370: failed · claude/opus@high → codex/gpt-6.1-terra@ultra (9b10dbc44986)
 - task T375: completed · claude (db256585e5c8)
+- task T370: continue · claude/opus@high → claude/opus@xhigh (4afa34c0178e)
 
 ## decided
 - 261109 decided T250 T251 T252 T253 T254 T255 T256 T257 T258 T259 T260 T261 T262 T263 T264 T265 T266 T267: local13 six-hour run integrated 18 independently reviewed tasks for landing, demo and post-signup tour UX; final pnpm check passes 4a1789fd in 190s; 26 owner options parked in review/landing-tutorial-ux-261109 with a decision page linked from reports/261109-local13
@@ -147,6 +148,8 @@
 - 261216 decided UI-68 T374: held state (UI-68) → the registry reads aria-pressed/selected/checked/current and the seam seats denser and brighter in its role tone, a text control uses item-selected; alt: a held prop per primitive (slices forget it) or accent emphasis per chosen chip (SearchDiary today, spends accent many times against UI-44); reason: the ARIA state is already set everywhere and is the one truth
 - 261216 decided UI-49 T371 T372: alert rim and body lift (UI-49, UI-65 r6) → Alert always registers as a small tooltip-kind dust surface in its role tone with a dotted CSS stipple, and every dust body casts the tokens.shadow step (control sm, panel md, popover/toast/tooltip/dialog lg) mirrored in the renderer; alt: keep a solid alert rim (a second material beside the points) or keep the 26px depth glow (no distance cue); reason: one material and UI-42 shadow steps encode distance
 - 261216 decided T370: T370 runs on codex/gpt-6.1-terra@ultra instead of claude/opus@high: the last unit there ended it unfinished with no commit or newly checked acceptance (alt: the same route again)
+- 261216 decided T370: T370 runs on claude/opus@xhigh instead of claude/opus@high, codex/gpt-6.1-terra@ultra: the last unit there ended it unfinished with no commit or newly checked acceptance (alt: the same route again)
+- 261216 decided T370: T370 UI-50 UI-67: the impl notes say the dialog dim on shared-host routes stays the DOM .dust-modal-scrim, but Dialog swaps to the transparent .dust-scrim whenever its material is canvas, and a points-only pass draws no scrim quad, so those routes had no dim at all. Should T370 restore it? -> yes, in base.css only: .dust-scrim:has(+ [data-dust-face='css']) paints the same depth 88% as .dust-modal-scrim, pinned in the Dialog contrast test (alt: change dialog.tsx to read the face, outside touches | leave the dim to a later task)
 
 ## parked
 - 261109 parked VIS-46 WRITE-3 ONB-18: on phones the first launched memories sit off-screen under the tour caption (F39, decide with F10/F29), and the revisit caption says a star keeps what you wrote instead of naming fading and recall (F40)
