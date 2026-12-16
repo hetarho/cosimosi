@@ -54,17 +54,20 @@ describe('the landing page wears the dust material', () => {
     }
   })
 
-  it('keeps the language switch and the scroll cue borderless, round and bare', () => {
+  it('keeps the language switch and the scroll cue borderless, round text controls', () => {
     render(<LandingPage {...props} />)
     const english = screen.getByRole('button', { name: m.landing_locale_en() })
-    expect(english.dataset.dust).toBeUndefined()
+    // Text controls answer the hand in dust and hold no points at rest (UI-44).
+    expect(english.classList.contains('btn-text')).toBe(true)
+    expect(english.dataset.dust).toBe('canvas')
     expect(english.getAttribute('aria-pressed')).toBe('true')
     fireEvent.click(screen.getByRole('button', { name: m.landing_locale_ko() }))
     expect(props.onSelectLocale).toHaveBeenCalledWith('ko')
     const cues = screen.getAllByRole('button', { name: m.landing_scroll_cue() })
     expect(cues.length).toBeGreaterThan(0)
     for (const cue of cues) {
-      expect(cue.dataset.dust).toBeUndefined()
+      expect(cue.classList.contains('btn-text')).toBe(true)
+      expect(cue.dataset.dust).toBe('canvas')
       expect(cue.className).toContain('rounded-full')
     }
   })

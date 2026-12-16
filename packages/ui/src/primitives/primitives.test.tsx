@@ -10,6 +10,7 @@ import userEvent from '@testing-library/user-event'
 import { Alert } from './alert.tsx'
 import { Badge } from './badge.tsx'
 import { Button } from './button.tsx'
+import { dustKindOf } from './button-styles.ts'
 import { Checkbox } from './checkbox.tsx'
 import { Dialog } from './dialog.tsx'
 import { Disclosure } from './disclosure.tsx'
@@ -153,7 +154,7 @@ describe('Button', () => {
     expect(record.brightness).toBe(0)
   })
 
-  it('wears its dust by appearance and says its role in the tone: a band, a ring, or nothing', async () => {
+  it('wears its dust by appearance and says its role in the tone: a band, a ring, or a cloud', async () => {
     const before = dustRegistry.surfaces().length
     render(
       <>
@@ -174,7 +175,8 @@ describe('Button', () => {
       </>,
     )
     await act(async () => {})
-    // Text is bare: it registers nothing, so a toolbar of text buttons costs no dust.
+    // Text is a bare label whose dust only answers the hand: it holds no points at rest, so a
+    // toolbar of text buttons costs nothing until one is hovered or focused.
     expect(
       dustRegistry
         .surfaces()
@@ -184,8 +186,75 @@ describe('Button', () => {
       { kind: 'button-contained', tone: 'primary', primary: true },
       { kind: 'button-contained', tone: 'danger', primary: false },
       { kind: 'button-outlined', tone: 'secondary', primary: false },
+      { kind: 'button-text', tone: 'neutral', primary: false },
       { kind: 'button-outlined', tone: 'neutral', primary: false },
+      { kind: 'button-text', tone: 'neutral', primary: false },
     ])
+  })
+})
+
+describe('a text control answers the hand in dust (UI-44, UI-65)', () => {
+  it('maps every appearance to its dust kind, text included', () => {
+    expect(dustKindOf('contained')).toBe('button-contained')
+    expect(dustKindOf('outlined')).toBe('button-outlined')
+    expect(dustKindOf('text')).toBe('button-text')
+  })
+
+  it('registers a text Button and a text IconButton as button-text and never holds back the label', async () => {
+    const before = dustRegistry.surfaces().length
+    // A host announced but not yet drawing: a surface nobody has seen waits in the canvas form.
+    const withdraw = dustRegistry.announceHost()
+    render(
+      <>
+        <Button variant="text" color="secondary">
+          About
+        </Button>
+        <IconButton variant="text" color="neutral" label="More" icon={<BackIcon />} />
+      </>,
+    )
+    await act(async () => {})
+    const records = dustRegistry.surfaces().slice(before)
+    expect(records.map(({ kind, tone }) => ({ kind, tone }))).toEqual([
+      { kind: 'button-text', tone: 'secondary' },
+      { kind: 'button-text', tone: 'neutral' },
+    ])
+    const controls = [
+      screen.getByRole('button', { name: 'About' }),
+      screen.getByRole('button', { name: 'More' }),
+    ]
+    // The label is whole in the form it wears: the CSS form leaves opacity alone, and the canvas
+    // form reads the content the registry wrote, which is whole for a text control.
+    const labelShown = (form: 'css' | 'canvas') => {
+      for (const control of controls) {
+        expect(control).toHaveAttribute('data-dust', form)
+        expect(control.style.getPropertyValue('--dust-content')).toBe('1')
+        const opacity = cascaded(control, 'opacity')
+        if (form === 'css') expect(opacity).toBeUndefined()
+        else expect(opacity).toBe('var(--dust-content, 1)')
+      }
+      expect(screen.getByText('About')).toBeVisible()
+    }
+    // The label does not wait with it.
+    try {
+      labelShown('canvas')
+    } finally {
+      await act(async () => withdraw())
+    }
+    // No host at all.
+    labelShown('css')
+
+    // A running host that claims them.
+    const host = dustRegistry.attachHost()
+    try {
+      await act(async () => {
+        for (const record of records) host.claim(record.id, true)
+      })
+      labelShown('canvas')
+      for (const control of controls) expect(control).toHaveAttribute('data-dust-phase', 'settled')
+    } finally {
+      await act(async () => host.release())
+    }
+    labelShown('css')
   })
 })
 
@@ -673,6 +742,139 @@ describe('a held control in the CSS form (UI-68)', () => {
     expect(before).toMatch(/radial-gradient\(circle, var\(--dust-ink\) var\(--dust-grain\)/)
     expect(before).toMatch(/var\(--dust-pitch\) var\(--dust-pitch\)/)
     expect(before).toMatch(/var\(--dust-pitch-fine\) var\(--dust-pitch-fine\)/)
+  })
+})
+
+/** Every leaf rule of a stylesheet, at any nesting depth (layers, media and supports alike). */
+function leafRules(css: string): { selectors: string[]; declarations: [string, string][] }[] {
+  const text = css.replace(/\/\*[\s\S]*?\*\//g, '')
+  const rules: { selectors: string[]; declarations: [string, string][] }[] = []
+  const stack: { prelude: string; start: number }[] = []
+  let mark = 0
+  for (let i = 0; i < text.length; i++) {
+    if (text[i] === '{') {
+      stack.push({ prelude: text.slice(mark, i).split(';').at(-1)!.trim(), start: i + 1 })
+      mark = i + 1
+    } else if (text[i] === '}') {
+      const block = stack.pop()!
+      const body = text.slice(block.start, i)
+      if (!block.prelude.startsWith('@') && !body.includes('{')) {
+        rules.push({
+          selectors: topLevel(block.prelude, ','),
+          declarations: topLevel(body, ';').map((declaration) => {
+            const colon = declaration.indexOf(':')
+            return [declaration.slice(0, colon).trim(), declaration.slice(colon + 1).trim()]
+          }),
+        })
+      }
+      mark = i + 1
+    }
+  }
+  return rules
+}
+
+/**
+ * The UI-66 guard: a hover or focus rule on `.btn-text` that draws a stroke or blurs the glyphs.
+ * The keyboard focus ring is the shared `FOCUS_RING` utilities, which live outside `base.css`.
+ */
+function textHandStrokes(css: string): string[] {
+  const found: string[] = []
+  for (const rule of leafRules(css)) {
+    const answering = rule.selectors.filter(
+      (selector) =>
+        selector.includes('.btn-text') &&
+        /:hover|:focus|\.state-hover|\.state-focus/.test(selector),
+    )
+    if (answering.length === 0) continue
+    for (const [name, value] of rule.declarations) {
+      const edge =
+        /^border(-(top|right|bottom|left|block|inline)(-(start|end))?)?(-color)?$/.test(name) &&
+        (name.endsWith('color') ? value : strokeColour(value)) !== 'transparent'
+      if (
+        edge ||
+        name.startsWith('outline') ||
+        name.startsWith('text-decoration') ||
+        name.startsWith('-webkit-text-stroke') ||
+        name === 'filter' ||
+        /drop-shadow\(|blur\(/.test(value)
+      ) {
+        found.push(`${answering.join(', ')} { ${name}: ${value} }`)
+      }
+    }
+  }
+  return found
+}
+
+describe('a text control in the stylesheet (UI-44, UI-66)', () => {
+  it('gives the label no stroke or blur on hover or focus, and fails on a dotted hover ring', () => {
+    expect(textHandStrokes(baseCss)).toEqual([])
+    const dottedRing = `@layer components {
+  .btn-text:hover,
+  .state-hover .btn-text {
+    border-color: color-mix(in oklab, var(--btn-ink) 46%, transparent);
+    filter: drop-shadow(0 0 6px color-mix(in oklab, var(--btn-c) 60%, transparent));
+  }
+}`
+    expect(textHandStrokes(baseCss + dottedRing)).toHaveLength(2)
+    for (const stroke of [
+      '.btn-text:focus-visible { outline: 1px dotted var(--btn-ink) }',
+      '.state-focus .btn-text { text-decoration: underline }',
+      ".btn-text[data-dust='css']:hover { -webkit-text-stroke: 1px var(--btn-ink) }",
+      '.btn-text:hover svg { filter: blur(1px) }',
+    ]) {
+      expect(textHandStrokes(`@layer components { ${stroke} }`), stroke).toHaveLength(1)
+    }
+    // At rest the edge stays, transparent and solid, for forced colours (UI-7).
+    const rest = styled('btn-text btn-c-primary', {})
+    expect(cascaded(rest, 'border-color')).toBe('transparent')
+    const declared = componentRules.find((rule) => rule.selectors.includes('.btn-text'))
+    expect(declared?.declarations.get('border')?.value).toBe('1px solid transparent')
+  })
+
+  it('stands in for the motes with a soft borderless wash in the role tone where no host draws them', () => {
+    const inState = (state: string, attributes: Record<string, string>) => {
+      const parent = document.createElement('div')
+      parent.className = state
+      const element = document.createElement('button')
+      element.className = 'btn-text btn-c-secondary'
+      for (const [name, value] of Object.entries(attributes)) element.setAttribute(name, value)
+      parent.append(element)
+      return element
+    }
+    for (const state of ['state-hover', 'state-focus']) {
+      const css = inState(state, FORMS.css)
+      expect(cascaded(css, 'background-color'), state).toMatch(
+        /^color-mix\(in oklab, var\(--dust-ink\) \d+%, transparent\)$/,
+      )
+      expect(cascaded(css, 'border-color'), state).toBe('transparent')
+      expect(cascaded(css, 'filter'), state).toBeUndefined()
+      // A host draws the cloud: the control adds no CSS edge, wash or glow of its own.
+      for (const form of [FORMS.bodies, FORMS.pointsOnly]) {
+        const drawn = inState(state, form)
+        expect(cascaded(drawn, 'background-color'), state).toBe('transparent')
+        expect(cascaded(drawn, 'border-color'), state).toBe('transparent')
+        expect(cascaded(drawn, 'box-shadow') ?? 'none', state).toBe('none')
+        expect(cascaded(drawn, 'filter'), state).toBeUndefined()
+      }
+    }
+    // The pointer and the keyboard take the same wash as the static specimens.
+    const wash = componentRules.find((rule) =>
+      rule.selectors.includes(".btn-text[data-dust='css']:is(:hover, :focus-visible)"),
+    )
+    expect(wash?.declarations.get('background-color')?.value).toMatch(/var\(--dust-ink\)/)
+  })
+
+  it('seats the label in a soft depth shade, never a traced 1px outline', () => {
+    const rule = componentRules.find((candidate) => candidate.selectors.includes('.btn-text'))
+    const layers = topLevel(rule?.declarations.get('text-shadow')?.value ?? '', ',')
+    // Eight layers of the depth, as dense as before, so the floor over a bright sky holds.
+    expect(layers).toHaveLength(8)
+    for (const layer of layers) {
+      const [x, y, blur] = layer.split(/\s+/).map((part) => Number.parseFloat(part))
+      expect([x, y], layer).toEqual([0, 0])
+      expect(blur, layer).toBeGreaterThanOrEqual(2)
+      expect(layer).toMatch(/var\(--seat\)/)
+    }
   })
 })
 

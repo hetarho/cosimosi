@@ -776,8 +776,9 @@ describe('dust material CSS', () => {
     )
     expect(body).toMatch(/background-color:\s*transparent/)
     expect(body).toMatch(/box-shadow:\s*none/)
-    // A text label has no body to stand on, so it carries its own seat and a declared edge.
-    expect(rule('.btn-text')).toMatch(/border:\s*1px dotted transparent/)
+    // A text label has no body to stand on, so it carries its own seat and a declared edge,
+    // solid: no dotted style remains on a control whose hand is answered by dust (UI-44).
+    expect(rule('.btn-text')).toMatch(/border:\s*1px solid transparent/)
     expect(rule('.btn-text')).toMatch(/text-shadow:[^;]*var\(--seat\)/)
   })
 })

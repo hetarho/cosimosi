@@ -6,13 +6,14 @@ export const FOCUS_RING =
   'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg'
 
 /**
- * Text is bare. Contained and outlined share the particle material and retain distinct label
- * weights. Either can carry normal or accent dust independently of the label colour.
+ * Every appearance is dust. Contained and outlined share the seam and retain distinct label
+ * weights; text is a bare label whose dust only answers the hand, a mote cloud while hovered or
+ * focused (UI-44, UI-65). Any of them can carry normal or accent dust independently of the label.
  */
-export function dustKindOf(variant: ButtonVariant): DustSurfaceKind | null {
+export function dustKindOf(variant: ButtonVariant): DustSurfaceKind {
   if (variant === 'contained') return 'button-contained'
   if (variant === 'outlined') return 'button-outlined'
-  return null
+  return 'button-text'
 }
 
 /**

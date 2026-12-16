@@ -433,25 +433,26 @@
      The border is DECLARED and transparent rather than absent: under `forced-colors: active` the
      browser strips fills, shadows and blur, and a control whose edge existed only as a fill would
      vanish — a real border gives the OS palette something to draw (UI-7). It costs no
-     layout, since every control here is border-box and fixed-size. It is dotted because it is
-     where the dust shows first (hover, below).
-     The seat: a halo of the depth hugging the glyphs. Over a dialog it is nothing; over a bright
-     sky it is the dark an outlined label has behind it, drawn only where the glyphs are. An icon
-     is an SVG, which no text-shadow reaches, so it takes the same seat as a drop-shadow. */
+     layout, since every control here is border-box and fixed-size. It is solid, never dotted, and
+     stays transparent on hover and focus: the hand is answered by dust, never by a stroke (UI-44).
+     The seat: a soft halo of the depth under the glyphs. Over a dialog it is nothing; over a bright
+     sky it is the dark an outlined label has behind it, drawn only where the glyphs are. Its
+     tightest layer is 2px, so the shade reads as a soft ground, not a traced outline. An icon is
+     an SVG, which no text-shadow reaches, so it takes the same seat as a drop-shadow. */
   .btn-text {
     background-image: none;
     background-color: transparent;
-    border: 1px dotted transparent;
+    border: 1px solid transparent;
     box-shadow: none;
     --seat: var(--btn-seat, var(--color-depth));
     color: var(--btn-ink);
     text-shadow:
-      0 0 1px var(--seat),
       0 0 2px var(--seat),
       0 0 3px var(--seat),
       0 0 3px var(--seat),
+      0 0 4px var(--seat),
       0 0 5px var(--seat),
-      0 0 5px var(--seat),
+      0 0 6px var(--seat),
       0 0 8px var(--seat),
       0 0 12px color-mix(in oklab, var(--seat) 70%, transparent);
   }
@@ -459,15 +460,19 @@
     filter: drop-shadow(0 0 1px var(--seat)) drop-shadow(0 0 2px var(--seat))
       drop-shadow(0 0 3px var(--seat)) drop-shadow(0 0 5px var(--seat));
   }
-  /* Hover: the first dust gathers — a faint dotted ring in the ink — and the label lights like
-     neon: a soft drop-shadow bloom emitted from the glyphs. drop-shadow (not text-shadow) so it
-     eases in via the button's existing `transition`. Neutral's --btn-c is the quiet surface
-     colour, so its bloom is intentionally faint. */
-  .btn-text:hover,
-  .state-hover .btn-text {
-    border-color: color-mix(in oklab, var(--btn-ink) 46%, transparent);
-    filter: drop-shadow(0 0 6px color-mix(in oklab, var(--btn-c) 60%, transparent))
-      drop-shadow(0 0 14px color-mix(in oklab, var(--btn-c) 32%, transparent));
+  /* Under a host the label is the whole control and is never held back for the gather: the mote
+     cloud only answers the hand (UI-65). The registry writes the content as whole from the moment
+     the control registers; the fallback covers the commit before it does. */
+  .btn-text[data-dust='canvas'] {
+    opacity: var(--dust-content, 1);
+  }
+  /* No host draws the motes: hovered or focused, a soft borderless wash in the role tone stands in
+     for them — the held wash's family (`item-selected`), lighter, with no edge and no filter, so
+     the glyphs stay as sharp as at rest. Under a host nothing here changes on hover. */
+  .btn-text[data-dust='css']:is(:hover, :focus-visible),
+  .state-hover .btn-text[data-dust='css'],
+  .state-focus .btn-text[data-dust='css'] {
+    background-color: color-mix(in oklab, var(--dust-ink) 12%, transparent);
   }
 }
 
@@ -958,14 +963,13 @@
 }
 
 /* ── Selected item ────────────────────────────────────────────────────────────
- * The held choice in a list of choices. It is `.btn-text:hover`'s language — the accent lighting the
- * glyphs from inside — but held rather than transient, because a list has to say which one is live
- * even while the pointer is somewhere else. A muted-ink row with a slightly different background was
- * not enough to find at a glance over a moving universe.
+ * The held choice in a list of choices: the accent lighting the label, held rather than transient,
+ * because a list has to say which one is live even while the pointer is somewhere else. A muted-ink
+ * row with a slightly different background was not enough to find at a glance over a moving
+ * universe. A text control's CSS hover wash is the lighter, transient member of this family.
  *
  * The accent is `color`, so anything inside without its own colour inherits it, and the bloom is a
- * filter on the whole item — the same reason `.btn-text` uses one: it hugs the glyphs and eases in on
- * the item's existing transition.
+ * filter on the whole item: it hugs the glyphs and eases in on the item's existing transition.
  */
 @layer components {
   .item-selected {

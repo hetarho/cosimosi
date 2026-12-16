@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from '@testing-library/react'
+import { act, cleanup, render, screen } from '@testing-library/react'
+import { dustRegistry } from '@cosimosi/ui'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { m, setActiveLocale } from '../../../shared/i18n/index.ts'
@@ -42,10 +43,39 @@ describe.each(['signIn', 'signUp'] as const)('the %s door wears the dust materia
     expectDustSeated(document.body, 5)
   })
 
-  it('keeps the side doors bare text', () => {
-    render(<LoginPage mode={mode} onTryDemo={() => undefined} onAbout={() => undefined} />)
-    for (const name of [m.login_try_demo(), m.login_about()]) {
-      expect(screen.getByRole('button', { name }).dataset.dust).toBeUndefined()
+  it('keeps the side doors and the mode switch text controls that answer the hand in dust', async () => {
+    const add = vi.spyOn(dustRegistry, 'add')
+    try {
+      render(
+        <LoginPage
+          mode={mode}
+          onModeChange={() => undefined}
+          onTryDemo={() => undefined}
+          onAbout={() => undefined}
+        />,
+      )
+      // The primitives register in a microtask after the commit.
+      await act(async () => {})
+      const kindOf = (element: Element) =>
+        add.mock.calls.findLast(([registered]) => registered === element)?.[1]
+      for (const name of [
+        m.login_try_demo(),
+        m.login_about(),
+        mode === 'signUp' ? m.signup_to_login() : m.login_to_signup(),
+      ]) {
+        const control = screen.getByRole('button', { name })
+        expect(control.classList.contains('btn-text'), name).toBe(true)
+        expect(kindOf(control), name).toBe('button-text')
+        expect(control.dataset.dust, name).toBe('canvas')
+        // The label never waits for the cloud.
+        expect(control.style.getPropertyValue('--dust-content'), name).toBe('1')
+        // Keyboard focus still lands on the control and shows the shared CSS ring (UI-9).
+        control.focus()
+        expect(document.activeElement === control, name).toBe(true)
+        expect(control.className, name).toContain('focus-visible:ring-2')
+      }
+    } finally {
+      add.mockRestore()
     }
   })
 })

@@ -35,16 +35,12 @@ export function IconButton({
   ...rest
 }: IconButtonProps) {
   const kind = dustKindOf(variant)
-  const { register: registerDust, attributes } = useDustSurface<HTMLButtonElement>(
-    kind ?? 'button-outlined',
-    {
-      dust,
-      style,
-      enabled: !!kind,
-      primary: kind === 'button-contained' && color === 'primary',
-      tone: color,
-    },
-  )
+  const { register: registerDust, attributes } = useDustSurface<HTMLButtonElement>(kind, {
+    dust,
+    style,
+    primary: kind === 'button-contained' && color === 'primary',
+    tone: color,
+  })
   return (
     <button
       ref={registerDust}

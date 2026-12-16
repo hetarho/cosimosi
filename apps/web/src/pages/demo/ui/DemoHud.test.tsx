@@ -37,7 +37,12 @@ it('keeps both exit actions compact, reserves the broad band for writing and rel
     expect(reset.dataset.dustEmphasis).toBe('normal')
     expect(write.dataset.dustEmphasis).toBe('accent')
     const registered = dustRegistry.surfaces().map((surface) => surface.id)
-    expect(registered).toHaveLength(3)
+    // The three actions above, and the HUD's text controls, whose dust only answers the hand.
+    const worn = [...document.querySelectorAll<HTMLElement>('[data-dust]')]
+    expect(registered).toHaveLength(worn.length)
+    const others = worn.filter((control) => ![signup, reset, write].includes(control))
+    expect(others).toHaveLength(worn.length - 3)
+    for (const control of others) expect(control.classList.contains('btn-text')).toBe(true)
     view.rerender(
       <StrictMode>
         <DemoHud {...props} modalOpen />
