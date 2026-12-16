@@ -25,6 +25,11 @@ export interface LatentStarFieldProps {
    * passes `rendering.latent_star_segments_mobile` alongside its own instance count (§3.5).
    */
   readonly segments?: number
+  /**
+   * Multiplies how far each mote wanders. The universe wears 1, its own pace; a public surface with
+   * a few seconds of a visitor's attention passes its public pace so the near layer reads as moving.
+   */
+  readonly driftScale?: number
 }
 
 // The gray latent-neuron background layer (visual entity, §3.1/§3.4): it projects NOTHING from
@@ -37,6 +42,7 @@ export function LatentStarField({
   sizeScale = 1,
   consumed,
   segments,
+  driftScale = 1,
 }: LatentStarFieldProps) {
   const liveConsumed = useLatentConsumedStore((state) => state.consumed)
   return (
@@ -45,7 +51,7 @@ export function LatentStarField({
       count={field.count}
       size={VALUES.rendering.latentStarSize * sizeScale}
       color={LATENT_STAR_COLOR}
-      drift={LATENT_STAR_DRIFT}
+      drift={LATENT_STAR_DRIFT * (Number.isFinite(driftScale) && driftScale > 0 ? driftScale : 1)}
       consumed={consumed === undefined ? liveConsumed : consumed}
       reducedMotion={reducedMotion}
       segments={segments}

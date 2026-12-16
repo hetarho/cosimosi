@@ -18,7 +18,12 @@ import { LatentStarField } from '@cosimosi/universe-render'
 import { dustRegistry, useDustHostAnnouncement, useReducedMotion } from '@cosimosi/ui'
 
 import { useDocumentVisible } from '../../../shared/lib/document-visibility.ts'
-import { EMPTY_SKY_MOODS, EMPTY_SKY_RATE, EMPTY_SKY_WEIGHTS } from '../config/illustration.ts'
+import {
+  EMPTY_SKY_LATENT_DRIFT,
+  EMPTY_SKY_MOODS,
+  EMPTY_SKY_RATE,
+  EMPTY_SKY_WEIGHTS,
+} from '../config/illustration.ts'
 
 // The committed raster of this same sky. It is an address, not a tuning value.
 const POSTER = '/landing-hero.png'
@@ -30,7 +35,7 @@ const POSTER = '/landing-hero.png'
 // click later should go.
 //
 // It is honest twice over. It is the same two layers a new account opens on — an illustrative palette
-// drifting at an illustrative pace (config/illustration.ts), and nothing invented beyond those two —
+// drifting at the public pace (config/illustration.ts), and nothing invented beyond those two —
 // and, because there is no coordinate source here at all, there is no position that any sentence could
 // mis-describe as anatomy.
 function EmptySkyCanvas() {
@@ -54,7 +59,8 @@ function EmptySkyCanvas() {
   )
 
   // The sky reads its rate every frame from a ref, because in the product a rAF loop writes it during
-  // a time acceleration. Here it is a constant nothing touches — the illustrative pace, held.
+  // a time acceleration. Here it is a constant nothing touches: the public pace, held. The loop runs
+  // from the first frame the renderer is ready with no input at all, so both layers move on arrival.
   const rateRef = useRef(EMPTY_SKY_RATE)
 
   const field = useMemo(
@@ -80,7 +86,11 @@ function EmptySkyCanvas() {
       {/* The page's chrome as dust, over the composed sky (VIS-29, VIS-52). */}
       <DustChromeLayer source={dustRegistry} reducedMotion={reducedMotion} />
       <SkySphere stops={stops} reducedMotion={reducedMotion} rateRef={rateRef} />
-      <LatentStarField field={field} reducedMotion={reducedMotion} />
+      <LatentStarField
+        field={field}
+        reducedMotion={reducedMotion}
+        driftScale={EMPTY_SKY_LATENT_DRIFT}
+      />
     </UniverseCanvas>
   )
 }
@@ -110,7 +120,7 @@ function EmptySkyPoster() {
  * The empty universe as a ground: the sky a public surface stands on before anyone has a session.
  *
  * It fills whatever box it is given, so a page decides where the sky is — the landing pins it behind
- * the whole scroll and veils it, the sign-in screen holds it still behind one screen — and this owns
+ * the whole scroll and veils it, the sign-in screen pins it behind one screen — and this owns
  * only what is drawn.
  */
 export function EmptySky() {

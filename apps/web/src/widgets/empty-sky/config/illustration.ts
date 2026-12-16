@@ -48,12 +48,39 @@ export const EMPTY_SKY_WEIGHTS: Readonly<Record<(typeof EMPTY_SKY_MOODS)[number]
 }
 
 /**
- * How much faster than the product's own sky this one runs — the sky's seconds uniform, multiplied.
+ * The public pace: how much faster than the product's own sky this one runs, the sky's seconds
+ * uniform multiplied.
  *
  * The product's pace is tuned for a place you live in, where the sky moving is something you notice
- * over a session. A public surface has one: a visitor is here for a few seconds, and at 1× the wash
- * is a still image to them. This is the ONLY thing the public surfaces accelerate, and it
- * accelerates a drift, not a mechanic — nothing about a memory, a strength or a decay is read from
- * this number.
+ * over a session. A public surface has one: a visitor is here for a few seconds, and at 1x the wash
+ * is a still image to them. The public pace is the ONLY thing the public surfaces accelerate (this
+ * rate and the latent field's reach below, two halves of one pace), and it accelerates a drift, not
+ * a mechanic: nothing about a memory, a strength or a decay is read from either number.
  */
 export const EMPTY_SKY_RATE = 2.5
+
+/**
+ * The other half of the public pace: how far the near latent points wander, as a multiple of the
+ * product's own reach. At 1x a point crosses a few pixels a second at the door's framing and, with
+ * its twinkle, reads as a fixed dot; at this multiple it drifts visibly within a few seconds while
+ * staying a slow wander rather than a swarm. The universe never wears it.
+ */
+export const EMPTY_SKY_LATENT_DRIFT = 3
+
+/**
+ * The floors the public pace is held to, so a later change cannot quietly slow the door back to a
+ * still image. Each is checked against the pace above by `illustration.test.ts`.
+ *
+ * - `washTurn`: radians per real second the wash turns past the frame centre (the default sky's own
+ *   spin, times `EMPTY_SKY_RATE`, times the sine between its axis and the view). At the floor a
+ *   wash feature crosses a tenth of a 55 degree frame in under two seconds: seen at once, read over.
+ * - `latentDrift`: the least multiple of the product's latent reach, so a typical point's peak speed
+ *   stays near eight pixels a second on a desktop-height viewport.
+ *
+ * `washTurnCeiling` keeps the wash slow enough to read over: past it the sky starts to pan.
+ */
+export const EMPTY_SKY_PACE_FLOOR = {
+  washTurn: 0.06,
+  washTurnCeiling: 0.2,
+  latentDrift: 2.5,
+} as const

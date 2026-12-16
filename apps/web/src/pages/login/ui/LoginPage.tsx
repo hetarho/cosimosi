@@ -226,18 +226,24 @@ function EntryScreen({
   return (
     <main className="relative flex min-h-dvh items-center justify-center px-6 py-16 text-text">
       {/* Pinned rather than laid out, so the sky is the same size whatever the form's mode costs in
-          height, and a viewport too short to hold the column scrolls the words over a still sky. */}
+          height, and a viewport too short to hold the column scrolls the words over a sky that
+          stays put. */}
       <div aria-hidden className="fixed inset-0">
         <EmptySky />
       </div>
-      {/* The hero's soft local floor, under the column only. The sky's brightest frame is what glass
-          has to survive (UI-7), and this is what the panel's tint is added to rather than
-          a hope about which night the visitor gets. */}
       <div
-        aria-hidden
-        className="pointer-events-none fixed left-1/2 top-1/2 h-104 w-208 max-w-[150vw] -translate-x-1/2 -translate-y-1/2 rounded-full bg-bg/35 blur-3xl"
-      />
-      <div className="relative z-10 flex w-full max-w-sm flex-col items-center gap-6">
+        data-door-column
+        className="relative z-10 flex w-full max-w-sm flex-col items-center gap-6"
+      >
+        {/* The reading shade, local to the column: the title, the card and the side doors, plus a soft
+            edge no wider than its own blur. The sky's brightest frame is what the words have to survive
+            (UI-7), so the shade and the card's dust face carry the contrast floor, never a dimmed sky:
+            the wash and the near points keep moving round and between the words (MKT-20). */}
+        <div
+          aria-hidden
+          data-door-shade
+          className="pointer-events-none absolute -inset-x-4 -inset-y-6 -z-10 rounded-[3rem] bg-bg/35 blur-2xl sm:-inset-x-10 sm:-inset-y-10"
+        />
         <div className="size-24 sm:size-28">
           <BrandMark />
         </div>

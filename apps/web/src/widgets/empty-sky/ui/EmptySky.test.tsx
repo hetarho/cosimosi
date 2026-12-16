@@ -2,7 +2,7 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, render, screen } from '@testing-library/react'
-import { useEffect, type ReactNode } from 'react'
+import { Component, useEffect, type ComponentType, type ReactNode } from 'react'
 
 import { Button, TextField, dustRegistry } from '@cosimosi/ui'
 
@@ -11,6 +11,12 @@ import { Button, TextField, dustRegistry } from '@cosimosi/ui'
 // claims or declines every surface the registry holds.
 const layer = vi.hoisted(() => ({ claim: true, props: null as Record<string, unknown> | null }))
 const viewport = vi.hoisted(() => ({ held: 0 }))
+// What the two scene layers are handed, and whether the canvas throws while it renders.
+const scene = vi.hoisted(() => ({
+  sky: null as Record<string, unknown> | null,
+  field: null as Record<string, unknown> | null,
+  throwOnRender: false,
+}))
 vi.mock('@cosimosi/3d-renderer', () => ({
   DustChromeLayer: (props: { source: typeof dustRegistry; coversViewport?: boolean }) => {
     layer.props = props
@@ -37,38 +43,88 @@ vi.mock('@cosimosi/3d-renderer', () => ({
       }
     }, [])
   },
-  SkySphere: () => null,
+  SkySphere: (props: Record<string, unknown>) => {
+    scene.sky = props
+    return null
+  },
   SkinProvider: ({ children }: { children: ReactNode }) => children,
-  UniverseCanvas: ({ active, children }: { active?: boolean; children?: ReactNode }) => (
-    <div data-testid="empty-sky-canvas" data-active={String(active ?? true)}>
-      {children}
-    </div>
-  ),
+  UniverseCanvas: ({ active, children }: { active?: boolean; children?: ReactNode }) => {
+    if (scene.throwOnRender) throw new Error('renderer threw while rendering')
+    return (
+      <div data-testid="empty-sky-canvas" data-active={String(active ?? true)}>
+        {children}
+      </div>
+    )
+  },
   resolveActiveSkin: () => 'default',
   useSkin: () => ({ skin: { camera: { fov: 50 }, sky: { night: 0 } } }),
 }))
 
-vi.mock('@cosimosi/universe-render', () => ({ LatentStarField: () => null }))
+vi.mock('@cosimosi/universe-render', () => ({
+  LatentStarField: (props: Record<string, unknown>) => {
+    scene.field = props
+    return null
+  },
+}))
 
+// A plain boundary with the observed one's shape: a throw below renders the fallback it was given.
 vi.mock('@cosimosi/observability/react', () => ({
-  ObservedErrorBoundary: ({ children }: { children: ReactNode }) => children,
+  ObservedErrorBoundary: class extends Component<
+    { children?: ReactNode; fallback: ComponentType },
+    { failed: boolean }
+  > {
+    override state = { failed: false }
+    static getDerivedStateFromError() {
+      return { failed: true }
+    }
+    override render() {
+      const Fallback = this.props.fallback
+      return this.state.failed ? <Fallback /> : this.props.children
+    }
+  },
 }))
 
 const { EmptySky } = await import('./EmptySky.tsx')
+const { EMPTY_SKY_LATENT_DRIFT, EMPTY_SKY_RATE } = await import('../config/illustration.ts')
 
 let visibility: DocumentVisibilityState = 'visible'
+let reducedMotion = false
 
 beforeEach(() => {
   layer.claim = true
   layer.props = null
+  scene.sky = null
+  scene.field = null
+  scene.throwOnRender = false
   visibility = 'visible'
+  reducedMotion = false
   vi.spyOn(document, 'visibilityState', 'get').mockImplementation(() => visibility)
+  // The design system caches the first query it builds, so the answer is read live from a getter.
+  vi.stubGlobal(
+    'matchMedia',
+    (query: string): MediaQueryList =>
+      ({
+        get matches() {
+          return query.includes('prefers-reduced-motion') && reducedMotion
+        },
+        media: query,
+        onchange: null,
+        addEventListener: () => undefined,
+        removeEventListener: () => undefined,
+        addListener: () => undefined,
+        removeListener: () => undefined,
+        dispatchEvent: () => false,
+      }) as MediaQueryList,
+  )
 })
 
 afterEach(() => {
   cleanup()
   vi.restoreAllMocks()
+  vi.unstubAllGlobals()
 })
+
+const poster = () => document.querySelector('img[src="/landing-hero.png"]')
 
 function setVisibility(next: DocumentVisibilityState) {
   act(() => {
@@ -78,6 +134,36 @@ function setVisibility(next: DocumentVisibilityState) {
 }
 
 describe('EmptySky', () => {
+  it('runs its loop from the first render with no input and moves both layers at the public pace', () => {
+    render(<EmptySky />)
+    // Active on the first commit: no pointer, key or visibility event was needed to start it.
+    expect(screen.getByTestId('empty-sky-canvas').getAttribute('data-active')).toBe('true')
+    expect(poster()).not.toBeNull()
+    // The wash reads the public rate from a ref every frame, and the near points their public reach.
+    expect((scene.sky?.rateRef as { current: number } | undefined)?.current).toBe(EMPTY_SKY_RATE)
+    expect(scene.sky?.reducedMotion).toBe(false)
+    expect(scene.field?.driftScale).toBe(EMPTY_SKY_LATENT_DRIFT)
+    expect(scene.field?.reducedMotion).toBe(false)
+  })
+
+  it('mounts only the poster under reduced motion, never the canvas', () => {
+    reducedMotion = true
+    render(<EmptySky />)
+    expect(poster()).not.toBeNull()
+    expect(screen.queryByTestId('empty-sky-canvas')).toBeNull()
+    expect(scene.sky).toBeNull()
+    expect(scene.field).toBeNull()
+  })
+
+  it('leaves the poster showing when the canvas throws while it renders', () => {
+    scene.throwOnRender = true
+    // React reports a caught render error to the console; the boundary is what is under test.
+    vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    render(<EmptySky />)
+    expect(screen.queryByTestId('empty-sky-canvas')).toBeNull()
+    expect(poster()).not.toBeNull()
+  })
+
   it('parks the sky while the document is hidden and resumes when it returns', () => {
     render(<EmptySky />)
     const canvas = () => screen.getByTestId('empty-sky-canvas').getAttribute('data-active')
