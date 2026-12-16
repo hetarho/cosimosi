@@ -387,8 +387,8 @@
       "branch": "gusta-session-start-c4d3cbef-717230f0",
       "head": "b6fe4e8cd85c84304094533be6a8e794b8e63d25",
       "land": "main",
-      "status": "working",
-      "at": "2026-12-16T09:25:35.448Z",
+      "status": "ready",
+      "at": "2026-12-16T09:25:47.172Z",
       "agentChecks": [],
       "verificationCommands": [
         "pnpm check"
