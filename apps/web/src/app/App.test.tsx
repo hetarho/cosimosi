@@ -202,7 +202,7 @@ describe('web auth gate', () => {
       expect(html).toContain('For now, Google is the only way in.')
       expect(html).toMatch(/type="password"[^>]*disabled=""/)
       // The marketing page is NOT what `/` resolves to any more; it has its own address.
-      expect(html).not.toContain('A diary that fills a universe')
+      expect(html).not.toContain('cosimosi is a diary you can look up at.')
     } finally {
       fakes.dispose()
       observability.dispose()
@@ -315,10 +315,10 @@ describe('web auth gate', () => {
             locale="en"
           />,
         )
-        // The landing's own headline, and the walkthrough that carries the page's argument (its [M5]
-        // closing step is pinned by pages/landing's own model tests).
-        expect(html).toContain('A diary that fills a universe')
-        expect(html).toContain('Step 1 of 6')
+        // The experience's first act: the sentence saying what the product is, and its one cue (the
+        // later acts are pinned by pages/landing's own tests).
+        expect(html).toContain('cosimosi is a diary you can look up at.')
+        expect(html).toContain('Pick one of these days to write down.')
         // No credential form: the page offers the way in — the header's quiet sign-in link — but never
         // a password field of its own.
         expect(html).not.toContain('type="password"')

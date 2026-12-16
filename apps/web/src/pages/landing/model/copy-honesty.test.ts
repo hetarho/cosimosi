@@ -40,6 +40,7 @@ function landingMessages(locale: (typeof CATALOGUES)[number]): Record<string, st
 // Adding a sentence here is a public-copy decision, not a test fix.
 const REVIEWED_DENIALS: readonly string[] = [
   "It is a diary, not a model of anyone's brain, and you never need to know any of this to use it.",
+  "It is a diary, not a model of anyone's brain.",
   '이것은 일기이고, 누군가의 뇌를 재현한 모형이 아닙니다.',
   '이것은 일기이지 누군가의 뇌를 재현한 모형이 아니에요.',
 ]
@@ -150,9 +151,22 @@ describe('landing copy honesty', () => {
   }
 
   it('says inspired-by rather than equivalence, in both locales', () => {
-    // The positive half of the rule: the framing has to be on the page, not merely un-violated.
-    expect(landingMessages('en').landing_theory_intro).toMatch(/inspired by/i)
-    expect(landingMessages('ko').landing_theory_intro).toMatch(/영감/)
+    // The positive half of the rule: the framing has to be on the page, not merely un-violated. The
+    // invitation's research line carries it, beside its denial (MKT-8, MKT-10).
+    expect(landingMessages('en').landing_exp_research).toMatch(/inspired by/i)
+    expect(landingMessages('ko').landing_exp_research).toMatch(/영감/)
+  })
+
+  it('carries the research line denial as a reviewed sentence, in both locales', () => {
+    for (const locale of CATALOGUES) {
+      const sentences = normalize(landingMessages(locale).landing_exp_research)
+        .split(/(?<=[.!?])\s+|(?<=[다요][.!?])\s*/)
+        .filter((sentence) => sentence.length > 0)
+      expect(
+        sentences.some((sentence) => reviewed.has(sentence)),
+        locale,
+      ).toBe(true)
+    }
   })
 
   it('carries the same landing keys in both catalogues', () => {
