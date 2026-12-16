@@ -1,5 +1,5 @@
 # MOOD emotion & colour
-> r1 | the one primary emotion each EpisodicMemory carries, the mood → colour projection that is its only colour, and the per-mood colour preference a user edits for free
+> r2 | the one primary emotion each EpisodicMemory carries, the mood → colour projection that is its only colour, and the per-mood colour preference a user edits for free
 
 ## decisions
 - MOOD-1 [o] every `EpisodicMemory` carries exactly one primary emotion, the value object `Emotion {mood, valence, arousal, intensity}`; it is a field of the memory, never an aggregate of its own
@@ -43,7 +43,7 @@
   - the weighting is a visualization output only: it changes pixels, never the force-sim, clustering, synapse strength or position →!MOOD-7
 - MOOD-5 [o] the universe's colour mirrors the feelings the user keeps re-reading, not the average of what they wrote: a recall raises a memory's strength and so its colour's share →~RECALL-3
   - a memory count per mood is never a colour weight: it would be exactly the average this rule denies →!MOOD-4
-  - telling the user is mandatory and is owned by the landing walkthrough's fixed last step (`landing_walk_mirror_*`) →=MKT-1 and the demo's colour beat (`demo_beat_color`) →=DEMO
+  - telling the user is mandatory and is owned by the landing experience's `recalled` act →~MKT-17 and the demo's colour beat (`demo_beat_color`) →=DEMO
   - the universe screen carries no device explaining this definition ← on the screen made for looking at the field, the explanation competes with the field
 - MOOD-6 [o] every emotion colour comes from one entry point, `moodColor(mood): Color` (`packages/emotion`), over one replaceable complete palette; rendering code is palette-agnostic →!INV-11
   - `setMoodPalette(palette)` swaps the whole table (asserted complete over the 13 moods) and `resetMoodPalette()` restores the authored default; nothing else writes the active palette
@@ -151,4 +151,5 @@
 - the demo applies palettes only in memory and never reaches `AccountService` →=DEMO
 
 ## chg
+- r2 261216 MOOD-5✎ telling owner: landing walkthrough last step→landing experience `recalled` act
 - r1 261102 initial

@@ -1,27 +1,19 @@
 # MKT marketing & blog
-> r3 | the public funnel's own surfaces (the landing page at `/about`, the blog at `/blog/`) and the honesty rules every public sentence obeys
+> r4 | the public funnel's own surfaces (the landing page at `/about`, the blog at `/blog/`) and the honesty rules every public sentence obeys
 
 ## decisions
-- MKT-1 [o] the landing page's sections run in one fixed order: `hero → walkthrough → theory → blog → closing-cta`
-  - `hero`: the headline over the empty universe →=MKT-20
-  - `walkthrough`: one diary walked through the product's arc, ending in the colour-mirror definition and closed by the first demo invitation →=MKT-17
-  - `theory`: five lay cards, one per research strand →=MKT-2
-  - `blog`: one restrained line to `/blog/` for the reader who wants depth; nothing else on the page competes with it
-  - `closing-cta`: the demo and signup pair →=MKT-3
-  - guard: `LANDING_SECTIONS` (`pages/landing/model/sections.ts`) is a fixed-length literal tuple restated by `satisfies`, and an exhaustive `Record<LandingSectionId, …>` in `ui/LandingPage.tsx` is the only render path: dropping, reordering, duplicating or adding a section fails `tsc`
-  - `model/sections.test.ts` pins the order and the retired ids `playground`, `feature-tour`, `mirror`, `demo-cta-top`, so none returns as a second render path
-  - the header is chrome, not a section →=MKT-16
-  - nothing beyond the sections and the header: no newsletter capture, no pricing page, no marketing or analytics stack beyond the app-wide web observability provider →=OBS
-- MKT-2 [o] theory has two tiers that never mix: a lay summary on the landing with no academic citation, and the papers and DOIs on the blog ← a user never needs neuroscience knowledge, and a page that cites will one day cite something the product does not implement
-  - landing tier: five cards, one lay paragraph per strand; `LandingTheoryCard` is `{ id, title, body, blogAnchor }` with no citation field, so a DOI can arrive only as prose, which the landing gate rejects →!MKT-10
-  - blog tier: the depth, with what was and was not taken from each paper; every post cites at least one source, enforced by the collection schema →=MKT-30
-  - the tiers share the five strand ids and nothing else →=MKT-22
-  - the requirement↔evidence mapping belongs to neither tier →=SCI
-- MKT-3 [o] the landing offers the demo twice, closing the walkthrough screen and in the closing block, and wherever the demo and the signup meet the demo comes first ← a stranger has no reason to trust a form yet, and the product only reads in motion
-  - `LandingClosing` hardcodes `DemoCta` then `SignUpCta` and exposes no ordering prop, so no call site can reverse them
-  - the first offer (`WalkthroughDemoCta`) is the last element of the walkthrough screen, not a section of its own; the hero carries no CTA
-  - both demo CTAs go to `/demo` and are outlined (the low-stakes side door); the signup CTA goes to `/signup` and is the filled primary; no CTA carries an explanatory note
-  - the two demo buttons share one appearance (`DemoButton`) and differ only in label: `landing_cta_demo_now` for the visitor who just watched the arc, `landing_cta_demo` for the colder reader at the foot
+- MKT-1 [o] the landing is one hands-on experience on one screen, never a scroll of sections: the visitor acts the product's arc on one continuous night sky, one focus at a time →=MKT-17
+  - the page holds the header chrome (→=MKT-16) and the experience, nothing else: no theory cards, no blog section, no closing block and no scroll cue
+  - nothing beyond the experience and the header: no newsletter capture, no pricing page, no marketing or analytics stack beyond the app-wide web observability provider →=OBS
+  - guard: `EXPERIENCE_ACTS` (`pages/landing/model/experience.ts`) is a fixed-length literal tuple restated by `satisfies`, and an exhaustive `Record<ExperienceActId, …>` in `ui/` is the only render path for an act's copy and controls: dropping, reordering, duplicating or adding an act fails `tsc`
+  - `model/experience.test.ts` pins the act order and the retired section ids `hero`, `walkthrough`, `theory`, `blog`, `closing-cta`, `playground`, `feature-tour`, `mirror`, `demo-cta-top`, so none returns as a second render path
+- MKT-2 [o] theory lives on the blog alone: the landing carries no lay theory tier and no academic citation, and links to `/blog/` once, at the invitation ← a user never needs neuroscience knowledge, and a page that cites will one day cite something the product does not implement
+  - the blog holds the depth, with what was and was not taken from each paper; every post cites at least one source, enforced by the collection schema →=MKT-30
+  - the requirement↔evidence mapping belongs to neither surface →=SCI
+- MKT-3 [o] the landing offers the demo once, at the experience's invitation, and wherever the demo and the signup meet the demo comes first ← a stranger has no reason to trust a form yet, and the product only reads in motion
+  - the invitation hardcodes the demo then the signup and exposes no ordering prop, so no call site can reverse them
+  - the demo goes to `/demo` as an outlined button; the signup goes to `/signup` as the screen's one `contained` button; no ask carries an explanatory note
+  - no ask appears before the invitation: the experience holds the visitor's attention until it ends, and the header's sign-in is the way out for a visitor who has already decided →=MKT-16
   - the same order holds on the other public surfaces: the blog post foot →~MKT-32 and the sign-in door's side doors, demo before `/about` (the door screen →=ACCT)
   - the demo ends by handing the visitor to signup →~DEMO-7
 - MKT-4 [o] the landing speaks Korean and English: the locale is detected from the browser on a first visit and switchable by hand in the page header
@@ -55,7 +47,7 @@
   - every public-copy change is reviewed against the classes before it ships; the mechanical gates (blog →=MKT-9, landing →=MKT-10) add to that review and never replace it
   - demo and store-listing copy have no mechanical gate, only the review →=DEMO
 - MKT-8 [o] a denial is not a claim: public copy says plainly what the product does not do, and every gate lets the denial through ← a rule that punished the disclaimer would push the copy into saying nothing, and silence reads as a quiet yes
-  - the landing carries the denial that this is a diary, not a model of anyone's brain (`landing_theory_intro`), beside the inspired-by framing
+  - the landing's invitation carries the denial that this is a diary, not a model of anyone's brain, beside the inspired-by framing and the one link to `/blog/`
   - where research describes a phenomenon the product deliberately does not simulate, the post says so; worked example: mood-congruent recall is real research, and the product does not act on the reader's current mood
   - a post about emotion separates what emotion does (valence → colour, arousal → strength and forgetting rate →=MOOD) from what it does not (it places no memory and forms or strengthens no link →=INV-3)
   - a post that discusses position states that the 3D coordinates are a visualization emerging from the relationship graph, never the brain's coordinates →=INV-5, and that the radius is connectedness, never emotion and never recency →=INV-7
@@ -72,7 +64,7 @@
   - the scan is per sentence, and the only exemption is the exact-sentence allowlist `REVIEWED_DENIALS` (apostrophes and whitespace normalized), never a negation rule: no negation rule can close "Not just a diary — it works like your brain"
   - adding an entry is a public-copy decision, not a test fix; a change that re-voices a reviewed denial updates `REVIEWED_DENIALS` in the same change
   - gap: no test checks that each entry still appears in a catalogue, so a retired sentence keeps its exemption until removed by hand
-  - it also asserts identical `landing_*` key sets in `en` and `ko`, the positive framing present (`landing_theory_intro` matches "inspired by" or `영감`), and one deliberate offender per class that must fail
+  - it also asserts identical `landing_*` key sets in `en` and `ko`, the positive framing present (the invitation's research line matches "inspired by" or `영감`), and one deliberate offender per class that must fail
   - `lint-public-copy.mjs` does not scan the landing: this test is the landing's gate →~MKT-9
 - MKT-11 [o] no public sentence links a repository-internal path; where the requirement↔evidence mapping needs naming, it is named in prose ← a repo path is not a URL a reader can open, and on the deployed origin a relative one resolves against the app
 - MKT-12 [o] the landing carries no meta-disclaimer such as "nothing is saved" or "this is an invented example" ← a marketing page is self-evidently one, and the honesty invariant forbids overclaiming, not confidence →~INV-12
@@ -92,70 +84,73 @@
 - MKT-15 [o] the landing lives at `/about`: a public route under `rootRoute` with no `beforeLoad` and no gate decision, so a signed-in visitor following a shared link reads it rather than being forwarded →=CLIENT
   - the origin root `/` is the sign-in door, not the landing →=ACCT; the landing is reached from the door's side door, from the blog and from search
   - `LandingRoute` (`app/routes`) supplies the destinations (`/demo`, `/signup`, `/login`) and the locale callback; `pages/landing` imports no router and no `app` module →~ARCH
-  - `LandingSectionProps` is closed to `onTryDemo` and `onSignUp`; `onSignIn` is a page-level prop, because a returning visitor is not being asked anything
+  - the experience's props are closed to `onTryDemo` and `onSignUp`; `onSignIn` is a page-level prop, because a returning visitor is not being asked anything
   - `/about` ships in the entry chunk, since a stranger lands on it cold →=CLIENT
 - MKT-16 [o] the landing header is chrome, not a section: the brand lockup, the locale switch and a sign-in link, and nothing that competes with the page's first sentence
   - lockup: the flat mark (`public/brand/symbol.svg`, `aria-hidden` because the wordmark already names the product) beside `landing_wordmark`
   - the sign-in link (`landing_sign_in`, to `/login`) is the quietest control the design system has (`variant="text"`, `color="neutral"`, `size="sm"`), never a third CTA: a filled button would spend the eye the hero needs on a visitor who has already decided
-  - it never moves into the closing block, where a third option beside the two asks would turn a two-way choice into a three-way one
-- MKT-17 [o] the walkthrough walks one authored diary through the product's whole arc on one canvas, in six fixed steps that end in the colour-mirror definition →!MOOD-5
-  | step | what the visitor watches |
-  |---|---|
-  | `split` | the diary splits into scenes, each with a name, a mood and neurons |
-  | `launch` | the scenes rise as stars: colour from the mood, form from the sentence |
-  | `color` | more days accumulate and the sky takes colour; there is no sky before this step |
-  | `fade` | time passes unrecalled: stars dim and sentences lose words, never vanish |
-  | `recall` | one dim star is recalled: brightness returns, and its text and form come back changed |
-  | `mirror` | repeated recall of that memory widens its feeling's share of the sky; `landing_walk_mirror_definition` then states that the colour mirrors the feelings you return to, not their average |
-  - guard: `WALKTHROUGH_STEPS` (`model/walkthrough.ts`) is a fixed six-member literal tuple restated by `satisfies`, mirror last: removing, reordering or adding a step fails `tsc`
-  - `WALKTHROUGH_STEP_COPY` is exhaustive over the steps; removing `landing_walk_mirror_definition` from a catalogue fails the build
-  - no connection or constellation beat: shared-neuron linking is the demo's to show →~DEMO-3
+  - it never moves into the invitation, where a third option beside the two asks would turn a two-way choice into a three-way one
+- MKT-17 [o] the experience is four acts on one sky, each opened by one deliberate action of the visitor's, ending in the colour-mirror definition →!MOOD-5
+  | act | what is on screen | the visitor's one action |
+  |---|---|---|
+  | `choose` | one sentence saying what cosimosi is, and three short authored days, over the sky holding a few dim earlier memories | pick a day → `born` |
+  | `born` | the picked day split into its scenes, each risen as a new star in its mood's colour, with its name | touch a new star → `linked` |
+  | `linked` | the touched memory's neurons wake as cell-stars; the one it shares with a dim earlier memory lights, and that memory comes forward with its eroded text; the caption names the shared neuron | recall the earlier memory → `recalled` |
+  | `recalled` | the earlier memory brightens and its text returns changed, its feeling's share of the sky widens, and one sentence states that the colour mirrors the feelings you return to, not their average; the invitation follows | demo, signup, another day, or the research link |
+  - the first act says what the product is before asking anything: a diary whose scenes rise as memory stars, connect through what they share and colour the sky by what you return to; the three days are its only controls
+  - each act has one focus and one visible cue naming the action; a caption is one or two short sentences, never a paragraph about a feature
+  - every new star of every authored day shares at least one neuron with an earlier memory, so any star the visitor touches finds a link
+  - the link is told by the shared neuron's name, never by similar feelings or time →!UI-60; the two stars get no line of their own, both hang from the shared cell-star →!VIS-6
+  - fading shows only as the found memory's state (dim, words eroded); playing with time is the demo's →~DEMO-3
   - the definition is told here and in the demo, never by an affordance over the universe screen's sky →=MOOD-5
-- MKT-18 [o] the walkthrough is hardcoded and advance-only: one authored diary in both locales with a precomputed split, so every run tells the same story ← the visitor is reading a story, not operating an app, and free play is the demo one click away
-  - content: `config/walkthrough-content.ts` (the diary, its split scenes with names, moods and neurons, the accumulation entries, the recall target and its reconsolidated reading)
-  - inputs: back, next, restart and the demo CTA only; no free text, no mood picker, no time slider
-  - each step is two presses of `next` (the change, then the move on); the state is `{ step, acted }`, and `retreatWalkthrough` is the exact inverse of the forward walk, so going back never shows a state going forward would not
-  - each caption is two sentences (what is about to happen, then what happened) and names no verb of its own: a caption naming the `별 쪼개기` button would name a control the screen does not have
-  - no per-step verb buttons: they offer a choice the story does not have and spend the filled primary on a pager
-  - the stage holds exactly one of `diary`, `scenes`, `universe`, derived from the scene facts: the written day is gone once split, because splitting consumes the entry
-  - controls are text buttons (`next` secondary, `back` neutral); `next` becomes the replay at the ending; restart is small chrome hidden at both ends
-- MKT-19 [o] the walkthrough's visuals are the shipped behaviour, never an animation of it: every derived fact goes through production functions, with no local formula
+- MKT-18 [o] the experience moves only when the visitor acts, and every act can be undone: no wheel, scroll, swipe, key repeat or timer advances or skips an act ← a visitor carried past a scene by a scroll never learns what it was
+  - content: `config/experience-content.ts` holds three authored days in both locales, each with a precomputed split (scene names, moods, neurons) and the earlier memories it links to, with their eroded and reconsolidated texts; every run of a day tells the same story
+  - inputs: pick a day, touch a star, recall, back and restart; no free text, no mood picker, no time slider
+  - the state is `{ act, day, star }`; `back` is the exact inverse of the last act, so going back never shows a state going forward would not; restart returns to `choose` with nothing picked
+  - the page is the viewport (`h-dvh`) and does not scroll; on a viewport too short for an act's focus only that column scrolls, and scrolling it never changes the act
+  - acts push no history entry: the browser's back leaves `/about`, the in-page `back` steps one act
+  - each star and the earlier memory is a real button over its slot, named by its scene name and mood, so touch, pointer, keyboard and assistive technology take one path; the canvas takes no input
+  - the experience's own controls are text buttons (→=UI-44) apart from the day choices and the invitation's asks; `back` is hidden at `choose`, restart shows only at `recalled`
+  - nothing the visitor does is stored or sent: the experience reads only its authored content →=MKT-23
+- MKT-19 [o] the experience's visuals are the shipped behaviour, never an animation of it: every derived fact goes through production functions, with no local formula
   - memories are real `EpisodicMemory` values built by the shipped rules: base strength from `arousalToInitialStrength` and the seed from the words
+  - a link is read, never drawn by hand: two memories are linked when their authored neuron sets intersect, and the shared neuron is that intersection →=LINK-2
   - every decay slot is precomputed up front with the production `decayStageText` (one per `forgetting.stage_word_removal_ratios` entry), the same texts the advance hook persists →~FORGET-9/11
   - the eroded text is read through `currentDecayText`, never invented →=FORGET-12
   - recall swaps in the authored reconsolidated text with a `reshape`d seed
   - the scene's universe time is fixture data (`WALKTHROUGH_EPOCH` plus day offsets), never a user's clock →~TIME-5
   - the sky is the shipped universe weighting (`universeEmotionSlices`), which is the mirror definition's own mechanism →=MOOD-5
   - tuning keys: `landing.walkthrough_fade_span_days`, `landing.walkthrough_mirror_recalls`
-  - the content authors no coordinate: stars stand in staged slots, since a handful of stars has no force simulation to emerge from →~INV-5
+  - the content authors no coordinate: stars and cell-stars stand in staged slots, since a handful of memories has no force simulation to emerge from →~INV-5
   - it consumes golden-parity-pinned functions read-only and defines or mirrors none →~ARCH
-  - a per-star dot poster stands in before WebGPU, under the same boundary posture as the hero →~MKT-20
-- MKT-20 [o] the hero is the empty universe a new account opens on: the brand mark, a headline and one paragraph over `widgets/empty-sky`, with no CTA and no navigation →~ACCT-2
-  - `widgets/empty-sky` mounts exactly two layers through `UniverseCanvas`: `SkySphere` fed an illustrative stop set (`moodColor`) and `LatentStarField`, capped at `rendering.max_pixel_ratio` →=VIS
-  - no episodic layer, filament, colour field, camera controls, simulation bridge or frame pump: the frame budget belongs to the demo one click later
-  - no coordinate source is mounted, so no position exists on the page for a sentence to mis-describe as anatomy →~MKT-7
+  - a per-star dot poster stands in before WebGPU, under the same boundary posture as the empty sky →~MKT-20
+- MKT-20 [o] the experience stands on the empty universe a new account opens on, `widgets/empty-sky`, the same night the sign-in door stands on →~ACCT-2
+  - the widget mounts exactly two layers of its own through `UniverseCanvas`: `SkySphere` fed an illustrative stop set (`moodColor`) and `LatentStarField`, capped at `rendering.max_pixel_ratio` →=VIS
+  - the experience draws its staged stars and cell-stars into that same canvas, so the sky is one continuous night and the page has one host →=UI-67; the door adds nothing to it
+  - no colour field, camera controls, simulation bridge or frame pump: the frame budget belongs to the demo one click later
+  - on the door no coordinate source is mounted, so no position exists for a sentence to mis-describe as anatomy →~MKT-7
+  - the sky is alive from first paint with no input: within its first seconds a visitor sees both the far wash and the near points move, at a pace slow enough to read over ← a still sky reads as a picture of the product, not the product
+    - nothing a page lays over the sky hides that motion: a reading shade stays local to the words it seats
+    - a hidden tab parks the loop and a return resumes it where it was →=VIS-24
   - poster first: `public/landing-hero.png` sits under the canvas as the first paint, so a slow init, missing WebGPU or a rejected init leaves it showing with nothing to detect
   - reduced motion never mounts the canvas; the error boundary renders nothing and has no `resetKeys`
   - the poster is decorative: `aria-hidden`, no alt text
   - the palette (`EMPTY_SKY_MOODS`, `EMPTY_SKY_WEIGHTS`) is invented presentation content and mood names never render; `EMPTY_SKY_RATE` speeds the drift alone, reads no memory, strength or decay, and is the only sped-up thing on a public screen
-  - `BrandMark` is the trademark, not a star: no GPU context and no domain read; it recedes on scroll through CSS variables written in a rAF
+  - `BrandMark` is the trademark, not a star: no GPU context and no domain read; the door shows it large, the landing only as the header lockup
   - the widget is shared with the sign-in door so both public surfaces show the same night →=ACCT; neither page imports the other
-- MKT-21 [o] the landing reads as two screens, then a document: the hero and the walkthrough each fill one viewport (`min-h-dvh`), and the page scrolls like a document from `theory` on
-  - the empty sky is pinned `fixed` behind the whole page and mounted once (`LandingBackdrop`), so scrolling never restarts the renderer
-  - one veil rises as the hero leaves and falls over the last half-viewport of the walkthrough's bottom edge, so the demo invitation is the last thing seen through the blur
-  - the walkthrough has no panel of its own: its controls sit on the veiled sky in three anchored bands (chrome at the top, the run in the middle, the invitation at the foot)
-  - the caption box is as tall as the longest caption, measured over every state in the visitor's language and width, never a hard-coded minimum height
-  - theory cards are glass (`Card variant="glass"`) because the sky moves behind them
-  - the theory introduction pairs its existing copy with a quiet editorial image of a diary becoming a memory star. The image is separate from the text, decorative, local, and lazy-loaded with intrinsic dimensions. It follows the copy on narrow screens and sits alongside it when both can read comfortably
-  - theory and blog links have a visible underline at rest. Each theory link's accessible name includes its strand title, and the scroll cue stays still until activated →~UI-11/56
-  - motion timings come from the design tokens (`lib/step-motion.ts`); the walkthrough runs under `MotionConfig reducedMotion="user"`
-  - the scroll cue is a real button (`landing_scroll_cue`) at the foot of the hero and of the walkthrough; reduced motion jumps instantly
-  - sections after the hero rise into place once, on first reach (`LandingReveal`); the hero never waits on an observer
-  - per-frame scroll values are written to CSS variables in a rAF, never through React state; their numbers are authored where read, never `values.yaml` keys
-- MKT-22 [o] the five research-strand ids are one contract across the landing and the blog: `engram`, `spatial-representation`, `synapse-time`, `reconstructive-recall`, `forgetting-accessibility`
-  - landing: `LandingTheoryId` and `LANDING_THEORY_CARDS`, each card linking to `/blog/#<id>`; `model/sections.test.ts` pins ids, order and anchors
+- MKT-21 [o] the experience is one screen whose parts never compete: the sky fills the viewport, the act's focus sits in one band, and the header chrome stays quiet
+  - layout: the stars stand in the upper part of the sky and the act's caption, cue and controls in one band below them on a phone, beside them where the width allows; nothing scrolls under anything
+  - legibility: bare text over the sky sits on a soft edgeless shade (no pane →=UI-66); the day choices and the invitation's asks are dust-material controls →=UI-65
+  - motion confirms the action the visitor just took and then rests (→=UI-56): the split, the rise, the neuron waking and the recall each play once on the act that caused them; timings come from the design tokens (`lib/step-motion.ts`), under `MotionConfig reducedMotion="user"`
+  - reduced motion swaps each act's state in at once over the poster sky with the dot stand-ins →=MKT-20
+  - assistive technology: an act change moves focus to the new act's caption heading and announces it once through a polite live region; a star reads its scene name and mood, the earlier memory its text as it now stands
+  - keyboard: every action is a button in reading order, with the focus ring →=UI-9
+  - touch: every star and control meets the hit-area floor and design target, on-scene targets included →=UI-9, and the slots keep stars apart on a phone-width stage
+  - every string is a `landing_*` key in both catalogues →=MKT-4
+  - per-frame values are written to CSS variables or refs in a rAF, never through React state; their numbers are authored where read, never `values.yaml` keys
+- MKT-22 [o] the five research-strand ids are the blog's pillar contract: `engram`, `spatial-representation`, `synapse-time`, `reconstructive-recall`, `forgetting-accessibility`
   - blog: the closed `PILLARS` enum, so an unknown pillar fails the blog build; the index emits one `id="<pillar>"` group heading per non-empty group
-  - the ids are duplicated across the build boundary, never shared through a package →=MKT-34
+  - the landing names no strand and links only to `/blog/` →=MKT-2
   - what each strand grounds →=SCI
   - links into the blog are plain anchors with an absolute path, never router `Link`s: `/blog/` is static HTML outside the SPA router, and a client navigation lands in the SPA fallback
 - MKT-23 [o] the landing and the empty sky cannot obtain a transport: `pages/landing` and `widgets/empty-sky` sit in the public-page import closure of `apps/web/eslint.config.js` ← the one thing the front door must be unable to do is read somebody's universe →~ACCT-1
@@ -231,21 +226,22 @@
   - `.astro` files have no Prettier parser here, so `format:check` skips them; the Markdown content is covered
   - `pnpm typecheck:blog` and `pnpm build:blog` gate the app inside `pnpm check`
 - MKT-35 [o] FE placement: the landing is the `pages/landing` slice plus the `widgets/empty-sky` widget; the blog is the app root `apps/blog`, outside FSD, plus the `pages/blog-not-found` slice in `apps/web` →=ARCH
-  - `pages/landing` segments: `model` the pure contracts and the copy gate (section tuple, walkthrough model), `ui` the section→component record and the scenes (a render concern, so `model` never imports `ui`), `config` the authored content, `lib` the scroll and motion helpers
-  - the sections, the walkthrough scene and the locale switch are single-reference, so no `features/` slice exists for them; the empty sky is a widget because the sign-in door stands on it and a page may not import another page
+  - `pages/landing` segments: `model` the pure contracts and the copy gate (act tuple, experience state), `ui` the act→view record and the scene (a render concern, so `model` never imports `ui`), `config` the authored days, `lib` the motion helpers
+  - the experience, its scene and the locale switch are single-reference, so no `features/` slice exists for them; the empty sky is a widget because the sign-in door stands on it and a page may not import another page
   - `apps/blog`: the schema in `src/content.config.ts`, posts in `src/content/posts/`, one shared `BaseLayout.astro` (head, header, footer, the one stylesheet) under `PostLayout.astro` (article chrome, citations, JSON-LD), endpoints in `src/pages/`, the one URL helper in `src/site.ts`
   - `pages/blog-not-found` has a `ui` segment only and needs no steiger exemption
 
 ## flow
-- visitor: search, blog or the door's side door → `/about`(hero → walkthrough(split → launch → color → fade → recall → mirror) → demo invitation) → theory cards(→ `/blog/#<pillar>`) → blog line → closing pair(`/demo` | `/signup`)
+- visitor: search, blog or the door's side door → `/about`(choose a day → born → touch a star: linked → recall: recalled → invitation(`/demo` | `/signup` | `/blog/` | another day)); header sign-in → `/login` from any act
 - reader: `/blog/` index(strand groups) → `/blog/<slug>/`(essay → citations → same-strand posts → `/demo` | `/about`); a miss under `/blog/**` → `/blog/$` not-found → `/blog/`
 - release: `build:blog` → `build:web`(empties `apps/web/dist`) → `stage-blog.mjs`(asserts `blog/index.html` and `blog/_astro/`) → one Worker serves the app and `/blog/`
 
 ## constraints
-- the landing owns two `values.yaml` keys, both for the walkthrough (`landing.walkthrough_fade_span_days`, `landing.walkthrough_mirror_recalls`), and the blog owns none; section, step and strand ids, copy, addresses, raster sizes, claim patterns, the empty-sky ramp and the scroll choreography are content or rule sets, never keys →~ARCH
+- the landing owns two `values.yaml` keys, both for the experience (`landing.walkthrough_fade_span_days`, `landing.walkthrough_mirror_recalls`), and the blog owns none; act and strand ids, copy, addresses, raster sizes, claim patterns, the empty-sky ramp and the motion choreography are content or rule sets, never keys →~ARCH
 - no surface in this domain reads or writes product data: the landing cannot obtain a transport →=MKT-23, and the blog depends on no product package →=MKT-34
 
 ## chg
+- r4 261216 MKT-1✎ scrolled sections→one hands-on screen ; MKT-17✎ MKT-18✎ six watched steps and pager→four acted acts with a shared-neuron link ; MKT-2✎ MKT-22✎ landing theory cards→blog only ; MKT-3✎ demo twice→once ; MKT-20✎ +sky alive from first paint ; MKT-21✎ two screens then a document→one screen ; MKT-8✎ MKT-10✎ MKT-15✎ MKT-16✎ MKT-19✎ MKT-35✎ follow
 - r3 261202 MKT-21✎ text-only theory introduction→diary-to-star artwork, hover-only link underline→visible underline with strand names, bouncing cue→still cue
 - r2 261202 MKT-24✎ live-sky share capture→generated brand illustration MKT-32✎ bare sky→generated blog illustration
 - r1 261102 initial
