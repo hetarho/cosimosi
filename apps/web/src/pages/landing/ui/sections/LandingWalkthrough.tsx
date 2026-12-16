@@ -308,10 +308,14 @@ function WalkthroughStage({
 function WalkthroughDiary({ content }: { content: WalkthroughContent }) {
   return (
     <div className="flex size-full items-center">
-      <div className="flex max-h-full w-full flex-col gap-3 overflow-y-auto rounded-xl bg-bg/40 p-6 sm:gap-4 sm:px-12 sm:py-8">
+      {/* A panel floating over the scene is dust (UI-66), as the split cards beside it are. */}
+      <Card
+        variant="glass"
+        className="flex max-h-full w-full flex-col gap-3 overflow-y-auto rounded-xl p-6 sm:gap-4 sm:px-12 sm:py-8"
+      >
         <p className="text-xs text-text-subtle">{m.landing_walk_diary_title()}</p>
         <p className="text-sm leading-6 text-text sm:text-lg sm:leading-9">{content.diaryText}</p>
-      </div>
+      </Card>
     </div>
   )
 }

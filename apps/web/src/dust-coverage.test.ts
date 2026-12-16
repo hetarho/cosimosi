@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest'
 
-// UI-66 guard: no interactive element in the web app draws a border, ring or shadow of its own. A
-// surface with a boundary wears the dust material through a `@cosimosi/ui` primitive; a stroke an app
-// slice adds beside the primitive's seam reads as two kinds of thing. ARCH-43: the scanner is proven
-// to fire on a fixture in this same file, and the allowlist is proven to spare only what it names.
+// UI-66 guard: no interactive element in the web app draws a border, ring or shadow of its own, and
+// no element is a translucent pane (a rounded block on a see-through ground). A surface with a
+// boundary wears the dust material through a `@cosimosi/ui` primitive; a stroke an app slice adds
+// beside the primitive's seam, or a pane standing in for a panel, reads as two kinds of thing.
+// ARCH-43: the scanner is proven to fire on a fixture in this same file, and the allowlist is proven
+// to spare only what it names.
 //
 // `?raw` rather than `node:fs`: this app is typed for the browser, and the scan reads through the same
 // bundler that resolves the tree.
@@ -19,6 +21,15 @@ const INTERACTIVE_ROLE = /\brole\s*=\s*(?:"|'|\{\s*['"])(?:button|dialog|menu)\b
 // any variant prefix. Group 1 is the variant chain, group 2 the utility.
 const BOUNDARY_UTILITY =
   /(?<![\w-])((?:[\w[\]&:>*=.-]+:)*)(border(?:-[\w[\]#./%-]+)?|ring(?:-[\w[\]#./%-]+)?|shadow(?:-(?:sm|md|lg|xl|2xl|inner))?)(?![\w[\]-])/g
+
+// A translucent ground: `bg-bg/40`, `bg-surface/80`, with any variant prefix. A rounded element
+// wearing one is a pane floating over what is behind it.
+const TRANSLUCENT_GROUND = /(?<![\w-])(?:[\w[\]&:>*=.-]+:)*bg-[a-z][\w-]*\/\d+(?![\w[\]-])/g
+const ROUNDED = /(?<![\w-])(?:[\w[\]&:>*=.-]+:)*rounded(?:-[\w[\]./%-]+)?(?![\w[\]-])/
+// Spared by rule (UI-66): a blurred dark vignette has no edge and is no pane, and an element that
+// takes no pointer events is a mask over the scene, not a surface the viewer reads.
+const SPARED_PANE =
+  /(?<![\w-])(?:[\w[\]&:>*=.-]+:)*(?:blur(?:-[\w[\]./%-]+)?|pointer-events-none)(?![\w[\]-])/
 
 // UI-66 exceptions the scanner understands without an allowlist line: the transparent border every
 // control keeps for forced-colors (UI-44), the keyboard focus ring (UI-9), and a ring offset.
@@ -110,14 +121,20 @@ const constantsReferenced = (source: string, tag: string): string => {
 
 const scanSource = (file: string, source: string): Violation[] => {
   const found: Violation[] = []
-  for (const open of source.matchAll(/<([a-z][a-z0-9]*)(?=[\s/>])/g)) {
+  for (const open of source.matchAll(/<([A-Za-z][A-Za-z0-9]*)(?=[\s/>])/g)) {
     const tag = openingTag(source, open.index)
     const interactive = INTERACTIVE_TAGS.has(open[1]!) || INTERACTIVE_ROLE.test(tag)
-    if (!interactive) continue
     // Comments inside the tag describe the control; only its class strings draw it.
     const worn = `${tag}\n${constantsReferenced(source, tag)}`
       .replace(/\/\*[\s\S]*?\*\//g, '')
       .replace(/(^|\s)\/\/[^\n]*/g, '$1')
+    const line = source.slice(0, open.index).split('\n').length
+    // A pane: rounded and translucent, interactive or not, unless it is a vignette or a mask.
+    if (ROUNDED.test(worn) && !SPARED_PANE.test(worn)) {
+      const grounds = [...worn.matchAll(TRANSLUCENT_GROUND)].map((m) => m[0])
+      if (grounds.length > 0) found.push({ file, line, tag, utilities: grounds })
+    }
+    if (!interactive) continue
     // A bare width (`border`, `border-2`, `border-t`) beside `border-transparent` is the forced-colors
     // seam, not a drawn edge.
     const seamOnly = /(?<![\w:-])border-transparent(?![\w-])/.test(worn)
@@ -129,12 +146,7 @@ const scanSource = (file: string, source: string): Violation[] => {
       utilities.push(`${variants}${utility}`)
     }
     if (utilities.length === 0) continue
-    found.push({
-      file,
-      line: source.slice(0, open.index).split('\n').length,
-      tag,
-      utilities,
-    })
+    found.push({ file, line, tag, utilities })
   }
   return found
 }
@@ -182,6 +194,12 @@ describe('dust coverage guard (UI-66)', () => {
       ['a bordered role=dialog', '<div role="dialog" className="shadow-lg" />'],
       ['a bordered role=menu', "<ul role='menu' className='border' />"],
       ['a variant-prefixed border', fixture('hover:border-text')],
+      ['a translucent rounded pane', '<div className="rounded-xl bg-bg/40 p-6" />'],
+      [
+        'a variant-prefixed translucent pane',
+        '<section className="sm:rounded-lg dark:bg-surface/80" />',
+      ],
+      ['a translucent pane on a primitive', '<Card className="rounded-xl bg-bg/40" />'],
       ['a conditional class string', "<button className={on ? 'border-primary' : 'text-text'} />"],
       [
         'a class held in a module constant',
@@ -200,6 +218,13 @@ describe('dust coverage guard (UI-66)', () => {
       ['a ring offset', fixture('focus-visible:ring-offset-2')],
       ['a non-interactive element', '<div className="rounded-xl border border-border p-4" />'],
       ['a primitive element', '<Card className="border border-border" />'],
+      ['a blurred vignette', '<div className="rounded-full bg-bg/35 blur-3xl" />'],
+      [
+        'a mask that takes no pointer',
+        '<div className="pointer-events-none rounded-lg bg-bg/65" />',
+      ],
+      ['an opaque rounded ground', '<div className="rounded-xl bg-surface p-4" />'],
+      ['a translucent ground with no rounding', '<div className="bg-bg/20" />'],
       ['a plain borderless control', fixture('rounded-md px-2 py-1 text-sm hover:bg-surface')],
     ])('stays quiet on %s', (_name, source) => {
       expect(scanSource('probe.tsx', source)).toEqual([])

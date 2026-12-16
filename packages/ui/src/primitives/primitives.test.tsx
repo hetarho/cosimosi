@@ -1398,6 +1398,57 @@ describe('Alert', () => {
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
     expect(screen.getByRole('status')).toHaveTextContent('Kept as a diary')
   })
+
+  it('registers one dust surface in the role tone of its variant', async () => {
+    const before = dustRegistry.surfaces().length
+    render(
+      <>
+        <Alert variant="info">Info</Alert>
+        <Alert variant="success">Success</Alert>
+        <Alert variant="warning">Warning</Alert>
+        <Alert variant="danger">Danger</Alert>
+      </>,
+    )
+    await act(async () => {})
+    expect(dustRegistry.surfaces().slice(before)).toMatchObject([
+      { kind: 'tooltip', tone: 'primary' },
+      { kind: 'tooltip', tone: 'success' },
+      { kind: 'tooltip', tone: 'warning' },
+      { kind: 'tooltip', tone: 'danger' },
+    ])
+  })
+
+  it('wears the CSS form without a host and the canvas form under one', async () => {
+    const before = dustRegistry.surfaces().length
+    render(<Alert variant="warning">Careful</Alert>)
+    await act(async () => {})
+    const alert = screen.getByRole('alert')
+    expect(alert).toHaveAttribute('data-dust', 'css')
+    const host = dustRegistry.attachHost()
+    try {
+      await act(async () => host.claim(dustRegistry.surfaces()[before]!.id, true))
+      expect(alert).toHaveAttribute('data-dust', 'canvas')
+    } finally {
+      await act(async () => host.release())
+    }
+    expect(alert).toHaveAttribute('data-dust', 'css')
+  })
+
+  it('draws its rim as a dotted stipple, and keeps the whisper fill under a transparent border over points', () => {
+    const css = readFileSync(join(process.cwd(), 'src', 'base.css'), 'utf8')
+    const rule = (selector: string) => {
+      const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+      return new RegExp(`(?:^|[}/])\\s*${escaped}\\s*\\{([^}]*)\\}`, 'm').exec(css)?.[1] ?? ''
+    }
+    expect(rule('.alert')).toMatch(/border:\s*1px dotted/)
+    expect(rule('.alert')).not.toMatch(/\bsolid\b/)
+    const form = styled('alert alert-danger', {
+      'data-dust': 'canvas',
+      'data-dust-phase': 'settled',
+    })
+    expect(cascaded(form, 'border-color')).toBe('transparent')
+    expect(cascaded(form, 'background-color')).toMatch(/var\(--alert-c\)\s+10%/)
+  })
 })
 
 describe('accessible-name fallbacks', () => {

@@ -69,3 +69,21 @@ describe('the landing page wears the dust material', () => {
     }
   })
 })
+
+describe('the walkthrough diary step wears the dust material', () => {
+  it('sets the written day in a glass card, with no translucent pane on the stage', async () => {
+    render(<LandingPage {...props} />)
+    const label = await screen.findByText(m.landing_walk_diary_title())
+    const entry = label.parentElement as HTMLElement
+    expect(entry.classList.contains('dust-surface')).toBe(true)
+    expect(entry.dataset.dust).toBe('canvas')
+    expectDustSeated(entry.parentElement as HTMLElement)
+
+    const stage = entry.closest('.absolute.inset-0') as HTMLElement
+    expect(stage).not.toBeNull()
+    const grounds = [stage, ...stage.querySelectorAll<HTMLElement>('*')].filter((element) =>
+      /(^|\s)(?:[\w-]+:)*bg-[\w-]+\/\d+(\s|$)/.test(element.getAttribute('class') ?? ''),
+    )
+    expect(grounds).toEqual([])
+  })
+})

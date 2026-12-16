@@ -653,15 +653,25 @@
  * The row that stays on the surface after the toast has gone — a failure the user still has to act
  * on, or a consequence being offered before they accept it. Same var-carrier shape as `.badge`: one
  * `--alert-c` drives the rim and a whisper of fill, and the copy stays plain ink, because a
- * paragraph tinted with a status colour is harder to read than the thing it warns about. No
- * backdrop-filter: an alert appears inside chrome that already has the material.
+ * paragraph tinted with a status colour is harder to read than the thing it warns about. The rim is
+ * dust in the role tone (a dotted stipple here, points under a host), never a solid line beside the
+ * points of the sheet it sits in. No backdrop-filter: an alert appears inside chrome that already
+ * has the material.
  */
 @layer components {
   .alert {
     --alert-c: var(--color-danger);
-    border: 1px solid color-mix(in oklab, var(--alert-c) 50%, transparent);
+    border: 1px dotted color-mix(in oklab, var(--alert-c) 70%, transparent);
     background-color: color-mix(in oklab, var(--alert-c) 10%, transparent);
     color: var(--color-text-muted);
+  }
+  /* The rim is points while a host draws the alert, so its CSS border is declared but transparent.
+     The whisper of fill stays the CSS's: the host draws no body that would carry it. */
+  .alert[data-dust='canvas'] {
+    border-color: transparent;
+  }
+  .alert[data-dust='canvas']:not([data-dust-face='css']) {
+    background-color: color-mix(in oklab, var(--alert-c) 10%, transparent);
   }
   .alert-info {
     --alert-c: var(--color-primary);
