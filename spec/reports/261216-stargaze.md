@@ -7,6 +7,7 @@
 - task T377: completed · claude/opus@high (6c1af56bc03b)
 - task T378: continue · claude/opus@high (45b67ee733db)
 - task T378: completed · claude/opus@high (7f14f34884a3)
+- task T379: completed · claude/opus@high (469c893ae26b)
 
 ## decided
 - 261109 decided T250 T251 T252 T253 T254 T255 T256 T257 T258 T259 T260 T261 T262 T263 T264 T265 T266 T267: local13 six-hour run integrated 18 independently reviewed tasks for landing, demo and post-signup tour UX; final pnpm check passes 4a1789fd in 190s; 26 owner options parked in review/landing-tutorial-ux-261109 with a decision page linked from reports/261109-local13
@@ -160,6 +161,7 @@
 - 261216 decided MKT-20 T378: door sky that looks still? rule: visible motion of the far wash and the near points within the first seconds, a reading shade local to the column, hidden tab parks, reduced motion and failure keep the still poster; fix shape left to diagnosis (likely the viewport-wide blur shade and the public pace), no camera motion; alternative: a slow camera drift, rejected as a camera control on a public page (MKT-20)
 - 261216 decided MKT-20 MKT-18 T380: experience rendering? stars and the shared cell-star draw into the empty sky widget canvas through a children slot (one sky, one dust host), and each touchable star is a real DOM button over its staged slot for touch, keyboard and screen readers; alternative: a second canvas over the backdrop like the old walkthrough, rejected as two skies on one screen
 - 261216 decided T377 UI-44: T377 no-host text hover: what is the soft wash? chose a background of the dust ink at 12 percent on hover and focus, no glow, no filter, no edge (alt: item-selected drop-shadow bloom, rejected because UI-66 forbids a blur filter on a hovered text label; a box-shadow halo, rejected as a second soft edge). The landing locale switch and scroll cue tests now expect button-text registration, edited outside touches because UI-44 r7 makes round icon controls answer in dust
+- 261216 decided T379: T379 state names vs the UL lint: the task fixed touchStar and the state field star, but pnpm lint:language (ARCH-4, UL-25) fails a rendering term in pages/landing/model → the model uses touchScene(state, scene) and ExperienceState { act, day, scene } (scene = index into the picked day's scenes); ui/ keeps "star" for what is drawn. T380/T381 should call touchScene; MKT-18's "the state is { act, day, star }" wants a gusta-update-ssot rename to scene (alt: widen the lint allowlist to pages/landing/model, rejected because ARCH-4 narrows allowlists only for false positives and a model segment is not a visual path)
 
 ## parked
 - 261109 parked VIS-46 WRITE-3 ONB-18: on phones the first launched memories sit off-screen under the tour caption (F39, decide with F10/F29), and the revisit caption says a star keeps what you wrote instead of naming fading and recall (F40)
