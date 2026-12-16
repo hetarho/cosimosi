@@ -8,6 +8,7 @@
 - task T375: completed · claude (db256585e5c8)
 - task T370: continue · claude/opus@high → claude/opus@xhigh (4afa34c0178e)
 - task T370: continue · claude/opus@high → claude/opus@xhigh (2c333d30ce2d)
+- task T370: completed · claude/opus@high → claude/opus@xhigh (c5912fc56193)
 
 ## decided
 - 261109 decided T250 T251 T252 T253 T254 T255 T256 T257 T258 T259 T260 T261 T262 T263 T264 T265 T266 T267: local13 six-hour run integrated 18 independently reviewed tasks for landing, demo and post-signup tour UX; final pnpm check passes 4a1789fd in 190s; 26 owner options parked in review/landing-tutorial-ux-261109 with a decision page linked from reports/261109-local13
@@ -151,6 +152,7 @@
 - 261216 decided T370: T370 runs on codex/gpt-6.1-terra@ultra instead of claude/opus@high: the last unit there ended it unfinished with no commit or newly checked acceptance (alt: the same route again)
 - 261216 decided T370: T370 runs on claude/opus@xhigh instead of claude/opus@high, codex/gpt-6.1-terra@ultra: the last unit there ended it unfinished with no commit or newly checked acceptance (alt: the same route again)
 - 261216 decided T370: T370 UI-50 UI-67: the impl notes say the dialog dim on shared-host routes stays the DOM .dust-modal-scrim, but Dialog swaps to the transparent .dust-scrim whenever its material is canvas, and a points-only pass draws no scrim quad, so those routes had no dim at all. Should T370 restore it? -> yes, in base.css only: .dust-scrim:has(+ [data-dust-face='css']) paints the same depth 88% as .dust-modal-scrim, pinned in the Dialog contrast test (alt: change dialog.tsx to read the face, outside touches | leave the dim to a later task)
+- 261216 decided T370: T370 split unit: should the unfinished T370 be narrowed into follow-up tasks? → no split, close it: the implementation and all three test acceptances landed at 4afa34c0 and 2c333d30, and the task tier passed on the tree of 2c333d30 (log check-43f16d0b, 148 s), so only the close was left (alt: split into follow-up tasks with no remaining acceptance)
 
 ## parked
 - 261109 parked VIS-46 WRITE-3 ONB-18: on phones the first launched memories sit off-screen under the tour caption (F39, decide with F10/F29), and the revisit caption says a star keeps what you wrote instead of naming fading and recall (F40)
