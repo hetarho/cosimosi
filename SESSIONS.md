@@ -4,7 +4,7 @@
 ## active
 | tag | host | mode | since | at | doing | branch | commit | session |
 |---|---|---|---|---|---|---|---|---|
-| dustlux | DESKTOP-VKPLS8P | autopilot | 2026-12-16T01:10Z | 2026-12-16T02:10Z | T374 | gusta-session-start-dustlux-4942df4b | c69b67ad44e5 | fe9e3f89d0c28d04fb4a2170 |
+| dustlux | DESKTOP-VKPLS8P | autopilot | 2026-12-16T01:10Z | 2026-12-16T02:10Z | - | gusta-session-start-dustlux-4942df4b | c69b67ad44e5 | fe9e3f89d0c28d04fb4a2170 |
 
 ## inbox
 - 261109 decided T250 T251 T252 T253 T254 T255 T256 T257 T258 T259 T260 T261 T262 T263 T264 T265 T266 T267: local13 six-hour run integrated 18 independently reviewed tasks for landing, demo and post-signup tour UX; final pnpm check passes 4a1789fd in 190s; 26 owner options parked in review/landing-tutorial-ux-261109 with a decision page linked from reports/261109-local13
@@ -200,8 +200,10 @@
 | T371 | dustlux | gusta-session-start-dustlux-4942df4b | bf7547499d57 | 2026-12-16T01:39Z |
 | T372 | dustlux | gusta-session-start-dustlux-4942df4b | 75833bbc | 2026-12-16T01:51Z |
 | T373 | dustlux | gusta-session-start-dustlux-4942df4b | 7b99ea5f2ca2 | 2026-12-16T02:00Z |
+| T374 | dustlux | gusta-session-start-dustlux-4942df4b | c69b67ad44e5 | 2026-12-16T02:10Z |
 
 ## log
+- 261216 T374 done
 - 261216 T373 done
 - 261216 T372 done
 - 261216 T371 done
@@ -221,4 +223,3 @@
 - 261215 T365 done
 - 261215 T368 done
 - 261215 sketch space-brain start
-- 261215 gusta-update-ssot UI r5 VIS r4 ARCH r9: dust chrome (variant c) adopted; gusta-create-task T360-T367 start
