@@ -352,11 +352,12 @@
       "branch": "gusta-session-start-stargaze-3f0524d9",
       "head": "306f1bdd550bb1eefcf022600b9da621b077e1e3",
       "land": "main",
-      "status": "working",
-      "at": "2026-12-16T04:22:20.350Z",
+      "status": "paused",
+      "at": "2026-12-16T04:22:27.373Z",
       "agentChecks": [],
       "verificationCommands": [],
-      "landed": "2aaedf3e222ceb11610160a5b9bbb6d14740fc30"
+      "landed": "2aaedf3e222ceb11610160a5b9bbb6d14740fc30",
+      "reason": "session-ended"
     }
   },
   "gate": null,
