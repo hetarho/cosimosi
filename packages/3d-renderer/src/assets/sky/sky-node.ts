@@ -2,7 +2,7 @@ import { acos, atan, clamp, cos, dot, float, fract, sin, texture, vec2, vec3 } f
 import type { Node, Texture } from 'three/webgpu'
 
 import { asFloatNode, asVec2Node } from '../../tsl'
-import { skyDir } from './sky-domain.ts'
+import { skyDir, type SkyAnchor } from './sky-domain.ts'
 
 // The contract every sky recipe is written against, plus the small shared arithmetic that has no home
 // on one of the four axes.
@@ -24,16 +24,27 @@ import { skyDir } from './sky-domain.ts'
 // point. Read the surface direction instead, through the domain primitives, which have no chart to
 // gather.
 
+/** The shader reads the current field. Only the owning sphere updates its uniforms. */
+interface LiveEmotionSlots {
+  readonly anchors: readonly SkyAnchor[]
+  readonly shares: readonly number[]
+  readonly radii: readonly number[]
+  readonly centers: readonly number[]
+  readonly slots: readonly {
+    readonly anchor: Node<'vec4'>
+    readonly band: Node<'vec2'>
+  }[]
+}
+
 export interface SkyNodeArgs {
   /** The emotion palette ramp (see `buildEmotionGradientTexture`). */
   readonly gradient: Texture
   /** Elapsed seconds as a fixed value or scalar TSL node. The host freezes its uniform under reduced motion. */
   readonly time: number | Parameters<typeof float>[0]
-  /** How many emotions the universe holds. Unrolled at build time — the material is rebuilt when the
-   *  count changes — so a recipe may loop over it in plain JS. */
+  /** Unrolled emotion count. A live Grainient palette unrolls its capacity. */
   readonly count: number
   /** Normalized emotion shares, primary-first, summing to 1 (parallel to the ramp's bands). */
-  readonly weights: readonly number[]
+  readonly weights: readonly number[] | LiveEmotionSlots
   /** The ceiling this sky holds itself under, leaving the rest of the range for the light added on top
    *  of it (stars, the nebula field, the bloom pass). Passed to `skyFinish`. */
   readonly headroom?: number

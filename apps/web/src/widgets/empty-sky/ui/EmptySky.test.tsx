@@ -196,6 +196,7 @@ describe('EmptySky', () => {
     expect(poster()?.compareDocumentPosition(canvas)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
     expect(canvas.lastElementChild).toBe(screen.getByTestId('scene-pass'))
     expect(scene.sky?.facing).toBeUndefined()
+    expect(scene.sky?.livePalette).toBe(false)
   })
 
   it('mounts children inside the same canvas, with one host announcement', () => {
@@ -220,6 +221,7 @@ describe('EmptySky', () => {
     expect(viewport.held).toBe(1)
     expect(scene.sky?.stops).toEqual([{ color: '#ffffff', weight: 1 }])
     expect(scene.sky?.facing).toBe(0)
+    expect(scene.sky?.livePalette).toBe(true)
     // The stand-in lies over the poster and under the canvas.
     const standIn = screen.getByTestId('stand-in')
     expect(poster()?.compareDocumentPosition(standIn)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)

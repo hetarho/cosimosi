@@ -117,6 +117,7 @@ function EmptySkyCanvas({
       <DustChromeLayer source={dustRegistry} reducedMotion={reducedMotion} />
       <SkySphere
         stops={stops}
+        livePalette={skyStops !== undefined}
         reducedMotion={reducedMotion}
         rateRef={rateRef}
         {...(skyFacing === undefined ? {} : { facing: skyFacing, facingLambda: SKY_TURN_LAMBDA })}

@@ -1,0 +1,423 @@
+{
+  "schemaVersion": 1,
+  "snapshotAt": "2026-12-16T09:04:24.440Z",
+  "sourceCommit": "c81b683cc94f9cb25961e5211359fe581fd2111f",
+  "group": {
+    "id": "guidesky",
+    "branch": "yammy/lowsky16/3",
+    "status": "active",
+    "createdAt": "2026-12-16T08:40:30.955Z",
+    "limits": {
+      "workers": 2,
+      "reviewers": 1,
+      "maxPending": 8
+    },
+    "ready": {
+      "commit": "c81b683cc94f9cb25961e5211359fe581fd2111f",
+      "at": "2026-12-16T09:04:23.964Z",
+      "verified": false,
+      "owner": {
+        "tag": "lowsky16",
+        "branch": "yammy/lowsky16/3"
+      },
+      "checks": [
+        "pnpm check"
+      ],
+      "agentChecks": []
+    },
+    "integration": {
+      "reason": "owning-session-working",
+      "candidate": null,
+      "verified": false,
+      "scope": null
+    },
+    "push": null,
+    "review": "all",
+    "taskScope": [
+      "T386"
+    ]
+  },
+  "summary": {
+    "total": 1,
+    "completed": 1,
+    "remaining": 0,
+    "running": 0,
+    "review": 0,
+    "blocked": 0,
+    "unassigned": 0
+  },
+  "tasks": [],
+  "attempts": [
+    {
+      "id": "6d09d67a-5d53-4d7c-9598-9aed566be067",
+      "group": "guidesky",
+      "taskId": "T386",
+      "tasks": [
+        "T386"
+      ],
+      "lane": null,
+      "owner": "sky_scout",
+      "contributors": [
+        "sky_scout"
+      ],
+      "status": "integrated",
+      "reason": null,
+      "createdAt": "2026-12-16T08:40:32.278Z",
+      "startCommit": "bfc832fcd324346443b21bbe5f947dc05c379bac",
+      "verifiedCommit": "052ba0c78f95915dd0a060330354a1c0602de810",
+      "submittedBase": "bfc832fcd324346443b21bbe5f947dc05c379bac",
+      "submissionId": "f6a547ce-be7f-45e8-9692-0d9c9cd7ec42",
+      "submittedAt": "2026-12-16T08:55:23.731Z",
+      "integratedCommit": "c81b683cc94f9cb25961e5211359fe581fd2111f",
+      "integratedAt": "2026-12-16T09:04:20.093Z",
+      "risk": null,
+      "review": {
+        "id": "35d228f0-293c-4bc1-bef2-eb0f2edd95e3",
+        "owner": "frame_scout",
+        "status": "approved",
+        "verdict": "approved",
+        "summary": "T386 at 052ba0c78f95915dd0a060330354a1c0602de810 meets the task criteria. Only the guide opts in. Per-sphere uniforms update at layout commit, retain the real palette and facing, and give unused slots zero influence. Ordinary, empty, overflow and other-effect paths remain intact. The corrected bundle matches the measured bundle byte for byte. Across five alternating pairs, the median total for 18 transitions fell from 10879.22 to 836.67 ms, pooled p95 from 1412.05 to 122.42 ms, and pipeline creations from 21 to 9. All five runs reproduced their respective 38 captures. Final rounding affected 25 of 35020800 pixels by at most one level per channel. Maximum scene deviation was 0.00012207. Scope, lifecycle, shader generation and affected checks passed review.",
+        "findings": [],
+        "commit": "052ba0c78f95915dd0a060330354a1c0602de810",
+        "baseCommit": "bfc832fcd324346443b21bbe5f947dc05c379bac",
+        "submissionId": "f6a547ce-be7f-45e8-9692-0d9c9cd7ec42",
+        "createdAt": "2026-12-16T08:55:28.224Z",
+        "finishedAt": "2026-12-16T09:02:34.939Z"
+      },
+      "steps": [
+        {
+          "taskId": "T386",
+          "commit": "052ba0c78f95915dd0a060330354a1c0602de810",
+          "at": "2026-12-16T08:55:23.725Z",
+          "verification": [
+            {
+              "command": "pnpm lint && pnpm typecheck:affected && pnpm test:affected && pnpm gates:affected",
+              "startedAt": "2026-12-16T08:52:34.948Z",
+              "finishedAt": "2026-12-16T08:55:23.641Z"
+            }
+          ]
+        }
+      ],
+      "verification": [
+        {
+          "command": "pnpm lint && pnpm typecheck:affected && pnpm test:affected && pnpm gates:affected",
+          "startedAt": "2026-12-16T08:52:34.948Z",
+          "finishedAt": "2026-12-16T08:55:23.641Z"
+        }
+      ],
+      "integrationVerification": [
+        {
+          "command": "pnpm gates:affected",
+          "startedAt": "2026-12-16T09:02:39.116Z",
+          "finishedAt": "2026-12-16T09:04:19.963Z"
+        }
+      ]
+    }
+  ],
+  "history": [
+    {
+      "sequence": 26,
+      "at": "2026-12-16T08:40:30.974Z",
+      "type": "group",
+      "group": "guidesky",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "guidesky",
+        "branch": "yammy/lowsky16/3",
+        "status": "preparing",
+        "createdAt": "2026-12-16T08:40:30.955Z",
+        "limits": {
+          "workers": 2,
+          "reviewers": 1,
+          "maxPending": 8
+        },
+        "push": null,
+        "review": "all",
+        "taskScope": [
+          "T386"
+        ]
+      }
+    },
+    {
+      "sequence": 27,
+      "at": "2026-12-16T08:40:30.994Z",
+      "type": "group",
+      "group": "guidesky",
+      "previousStatus": "preparing",
+      "status": "active",
+      "changes": {
+        "status": "active"
+      }
+    },
+    {
+      "sequence": 28,
+      "at": "2026-12-16T08:40:32.278Z",
+      "type": "attempt",
+      "group": "guidesky",
+      "attemptId": "6d09d67a-5d53-4d7c-9598-9aed566be067",
+      "taskId": "T386",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "6d09d67a-5d53-4d7c-9598-9aed566be067",
+        "group": "guidesky",
+        "taskId": "T386",
+        "tasks": [
+          "T386"
+        ],
+        "lane": null,
+        "owner": "sky_scout",
+        "contributors": [
+          "sky_scout"
+        ],
+        "status": "preparing",
+        "createdAt": "2026-12-16T08:40:32.278Z",
+        "startCommit": "bfc832fcd324346443b21bbe5f947dc05c379bac"
+      }
+    },
+    {
+      "sequence": 29,
+      "at": "2026-12-16T08:40:35.631Z",
+      "type": "attempt",
+      "group": "guidesky",
+      "attemptId": "6d09d67a-5d53-4d7c-9598-9aed566be067",
+      "taskId": "T386",
+      "previousStatus": "preparing",
+      "status": "doing",
+      "changes": {
+        "status": "doing"
+      }
+    },
+    {
+      "sequence": 30,
+      "at": "2026-12-16T08:47:52.349Z",
+      "type": "attempt",
+      "group": "guidesky",
+      "attemptId": "6d09d67a-5d53-4d7c-9598-9aed566be067",
+      "taskId": "T386",
+      "previousStatus": "doing",
+      "status": "doing",
+      "changes": {
+        "reason": null
+      }
+    },
+    {
+      "sequence": 31,
+      "at": "2026-12-16T08:48:19.523Z",
+      "type": "attempt",
+      "group": "guidesky",
+      "attemptId": "6d09d67a-5d53-4d7c-9598-9aed566be067",
+      "taskId": "T386",
+      "previousStatus": "doing",
+      "status": "verifying",
+      "changes": {
+        "status": "verifying"
+      }
+    },
+    {
+      "sequence": 32,
+      "at": "2026-12-16T08:49:51.868Z",
+      "type": "attempt",
+      "group": "guidesky",
+      "attemptId": "6d09d67a-5d53-4d7c-9598-9aed566be067",
+      "taskId": "T386",
+      "previousStatus": "verifying",
+      "status": "blocked",
+      "changes": {
+        "status": "blocked",
+        "reason": "검증 실패: pnpm lint && pnpm typecheck:affected && pnpm test:affected && pnpm gates:affected"
+      }
+    },
+    {
+      "sequence": 33,
+      "at": "2026-12-16T08:52:02.567Z",
+      "type": "attempt",
+      "group": "guidesky",
+      "attemptId": "6d09d67a-5d53-4d7c-9598-9aed566be067",
+      "taskId": "T386",
+      "previousStatus": "blocked",
+      "status": "doing",
+      "changes": {
+        "status": "doing",
+        "reason": null
+      }
+    },
+    {
+      "sequence": 34,
+      "at": "2026-12-16T08:52:34.870Z",
+      "type": "attempt",
+      "group": "guidesky",
+      "attemptId": "6d09d67a-5d53-4d7c-9598-9aed566be067",
+      "taskId": "T386",
+      "previousStatus": "doing",
+      "status": "verifying",
+      "changes": {
+        "status": "verifying"
+      }
+    },
+    {
+      "sequence": 35,
+      "at": "2026-12-16T08:55:23.731Z",
+      "type": "attempt",
+      "group": "guidesky",
+      "attemptId": "6d09d67a-5d53-4d7c-9598-9aed566be067",
+      "taskId": "T386",
+      "previousStatus": "verifying",
+      "status": "ready",
+      "changes": {
+        "status": "ready",
+        "verifiedCommit": "052ba0c78f95915dd0a060330354a1c0602de810",
+        "submittedBase": "bfc832fcd324346443b21bbe5f947dc05c379bac",
+        "submissionId": "f6a547ce-be7f-45e8-9692-0d9c9cd7ec42",
+        "submittedAt": "2026-12-16T08:55:23.731Z",
+        "risk": null,
+        "steps": [
+          {
+            "taskId": "T386",
+            "commit": "052ba0c78f95915dd0a060330354a1c0602de810",
+            "at": "2026-12-16T08:55:23.725Z",
+            "verification": [
+              {
+                "command": "pnpm lint && pnpm typecheck:affected && pnpm test:affected && pnpm gates:affected",
+                "startedAt": "2026-12-16T08:52:34.948Z",
+                "finishedAt": "2026-12-16T08:55:23.641Z"
+              }
+            ]
+          }
+        ],
+        "verification": [
+          {
+            "command": "pnpm lint && pnpm typecheck:affected && pnpm test:affected && pnpm gates:affected",
+            "startedAt": "2026-12-16T08:52:34.948Z",
+            "finishedAt": "2026-12-16T08:55:23.641Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 36,
+      "at": "2026-12-16T08:55:28.224Z",
+      "type": "attempt",
+      "group": "guidesky",
+      "attemptId": "6d09d67a-5d53-4d7c-9598-9aed566be067",
+      "taskId": "T386",
+      "previousStatus": "ready",
+      "status": "reviewing",
+      "changes": {
+        "status": "reviewing",
+        "review": {
+          "id": "35d228f0-293c-4bc1-bef2-eb0f2edd95e3",
+          "owner": "frame_scout",
+          "status": "reviewing",
+          "commit": "052ba0c78f95915dd0a060330354a1c0602de810",
+          "baseCommit": "bfc832fcd324346443b21bbe5f947dc05c379bac",
+          "submissionId": "f6a547ce-be7f-45e8-9692-0d9c9cd7ec42",
+          "createdAt": "2026-12-16T08:55:28.224Z"
+        }
+      }
+    },
+    {
+      "sequence": 37,
+      "at": "2026-12-16T09:02:34.939Z",
+      "type": "attempt",
+      "group": "guidesky",
+      "attemptId": "6d09d67a-5d53-4d7c-9598-9aed566be067",
+      "taskId": "T386",
+      "previousStatus": "reviewing",
+      "status": "approved",
+      "changes": {
+        "status": "approved",
+        "review": {
+          "id": "35d228f0-293c-4bc1-bef2-eb0f2edd95e3",
+          "owner": "frame_scout",
+          "status": "approved",
+          "verdict": "approved",
+          "summary": "T386 at 052ba0c78f95915dd0a060330354a1c0602de810 meets the task criteria. Only the guide opts in. Per-sphere uniforms update at layout commit, retain the real palette and facing, and give unused slots zero influence. Ordinary, empty, overflow and other-effect paths remain intact. The corrected bundle matches the measured bundle byte for byte. Across five alternating pairs, the median total for 18 transitions fell from 10879.22 to 836.67 ms, pooled p95 from 1412.05 to 122.42 ms, and pipeline creations from 21 to 9. All five runs reproduced their respective 38 captures. Final rounding affected 25 of 35020800 pixels by at most one level per channel. Maximum scene deviation was 0.00012207. Scope, lifecycle, shader generation and affected checks passed review.",
+          "findings": [],
+          "commit": "052ba0c78f95915dd0a060330354a1c0602de810",
+          "baseCommit": "bfc832fcd324346443b21bbe5f947dc05c379bac",
+          "submissionId": "f6a547ce-be7f-45e8-9692-0d9c9cd7ec42",
+          "createdAt": "2026-12-16T08:55:28.224Z",
+          "finishedAt": "2026-12-16T09:02:34.939Z"
+        }
+      }
+    },
+    {
+      "sequence": 38,
+      "at": "2026-12-16T09:02:35.103Z",
+      "type": "attempt",
+      "group": "guidesky",
+      "attemptId": "6d09d67a-5d53-4d7c-9598-9aed566be067",
+      "taskId": "T386",
+      "previousStatus": "approved",
+      "status": "integrating",
+      "changes": {
+        "status": "integrating"
+      }
+    },
+    {
+      "sequence": 39,
+      "at": "2026-12-16T09:04:20.017Z",
+      "type": "attempt",
+      "group": "guidesky",
+      "attemptId": "6d09d67a-5d53-4d7c-9598-9aed566be067",
+      "taskId": "T386",
+      "previousStatus": "integrating",
+      "status": "integrating",
+      "changes": {
+        "integrationVerification": [
+          {
+            "command": "pnpm gates:affected",
+            "startedAt": "2026-12-16T09:02:39.116Z",
+            "finishedAt": "2026-12-16T09:04:19.963Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 40,
+      "at": "2026-12-16T09:04:20.093Z",
+      "type": "attempt",
+      "group": "guidesky",
+      "attemptId": "6d09d67a-5d53-4d7c-9598-9aed566be067",
+      "taskId": "T386",
+      "previousStatus": "integrating",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "integratedCommit": "c81b683cc94f9cb25961e5211359fe581fd2111f",
+        "integratedAt": "2026-12-16T09:04:20.093Z"
+      }
+    },
+    {
+      "sequence": 41,
+      "at": "2026-12-16T09:04:23.965Z",
+      "type": "group",
+      "group": "guidesky",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "ready": {
+          "commit": "c81b683cc94f9cb25961e5211359fe581fd2111f",
+          "at": "2026-12-16T09:04:23.964Z",
+          "verified": false,
+          "owner": {
+            "tag": "lowsky16",
+            "branch": "yammy/lowsky16/3"
+          },
+          "checks": [
+            "pnpm check"
+          ],
+          "agentChecks": []
+        },
+        "integration": {
+          "reason": "owning-session-working",
+          "candidate": null,
+          "verified": false,
+          "scope": null
+        }
+      }
+    }
+  ]
+}

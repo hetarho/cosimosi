@@ -1,10 +1,10 @@
-import { float, vec3 } from 'three/tsl'
-import type { Texture } from 'three/webgpu'
+import { float, uniform, vec3 } from 'three/tsl'
+import { Vector2, Vector4, type Texture } from 'three/webgpu'
 
 import { asFloatNode, asVec3Node } from '../../tsl.ts'
 import { bandCenters, rampPins } from './emotion-gradient.ts'
 import { skyAngleOf, skyAngleTo, skyDir, type SkyAnchor } from './sky-domain.ts'
-import { sampleRamp } from './sky-node.ts'
+import { sampleRamp, type SkyNodeArgs } from './sky-node.ts'
 
 // EMOTION — the third of the four axes a sky recipe composes (domain · field · emotion · finish),
 // and the one that decides what a backdrop is FOR.
@@ -31,10 +31,10 @@ import { sampleRamp } from './sky-node.ts'
 export interface EmotionFieldArgs {
   /** The emotion palette ramp (see `buildEmotionGradientTexture`). */
   readonly gradient: Texture
-  /** How many emotions the universe holds — unrolled at build time. */
+  /** Unrolled emotion count. A live palette unrolls its capacity. */
   readonly count: number
   /** Normalized shares, primary-first, summing to 1 (parallel to the ramp's bands). */
-  readonly weights: readonly number[]
+  readonly weights: SkyNodeArgs['weights']
   /** The direction to evaluate at; defaults to the surface direction. */
   readonly dir?: unknown
   /**
@@ -115,6 +115,44 @@ export function emotionRadius(weight: number): number {
   return Math.acos(Math.max(-1, Math.min(1, 1 - 2 * Math.max(weight, 0))))
 }
 
+function emotionInputs(weights: readonly number[], count: number) {
+  const shares = normalize(weights, count)
+  return {
+    anchors: emotionAnchors(count),
+    shares,
+    radii: shares.map(emotionRadius),
+    centers: emotionCenters(weights, count),
+  }
+}
+
+// The guide changes the number of feelings as well as their weights. Unroll its largest
+// palette once, and update only the inputs of the same field at commit time.
+export const LIVE_EMOTION_CAPACITY = 6
+
+export function createLiveEmotionSlots() {
+  const slots = Array.from({ length: LIVE_EMOTION_CAPACITY }, () => ({
+    anchor: uniform(new Vector4(0, 0, -1, 0)), // xyz direction, w share
+    band: uniform(new Vector2(1, 0.5)), // reach and ramp coordinate
+  }))
+  const inputs = emotionInputs([], slots.length)
+
+  function update(weights: readonly number[]) {
+    const actual = emotionInputs(weights, weights.length)
+    // Pad only after computing the real lattice, normalized shares and pinned ramp positions.
+    // Unused slots have a finite reach and zero influence even when a palette shrinks.
+    slots.forEach((slot, i) => {
+      inputs.anchors[i] = actual.anchors[i] ?? [0, 0, -1]
+      inputs.shares[i] = actual.shares[i] ?? 0
+      inputs.radii[i] = actual.radii[i] ?? 0
+      inputs.centers[i] = actual.centers[i] ?? 0.5
+      slot.anchor.value.set(...inputs.anchors[i], inputs.shares[i])
+      slot.band.value.set(Math.max(inputs.radii[i], ANGLE_FLOOR), inputs.centers[i])
+    })
+  }
+
+  return { ...inputs, slots, update }
+}
+
 export function emotionField({
   gradient,
   count,
@@ -123,24 +161,25 @@ export function emotionField({
   sharpness = 2,
 }: EmotionFieldArgs): EmotionField {
   const total = Math.max(1, count)
-  const shares = normalize(weights, total)
-  const anchors = emotionAnchors(total)
-  const radii = shares.map(emotionRadius)
+  const live = 'slots' in weights
+  const slots = live ? weights.slots : undefined
+  const { shares, anchors, radii, centers } = live ? weights : emotionInputs(weights, total)
   const point = dir === undefined ? skyDir() : asVec3Node(dir)
 
-  const angles = anchors.map((anchor) => asFloatNode(skyAngleTo(point, anchor)).add(0))
-  const centers = emotionCenters(weights, total)
-  const colors = centers.map((t) => asVec3Node(sampleRamp(gradient, float(t))).add(0))
+  const angles = anchors.map((anchor, i) =>
+    asFloatNode(skyAngleTo(point, slots?.[i].anchor.xyz ?? anchor)).add(0),
+  )
+  const colors = centers.map((t, i) =>
+    asVec3Node(sampleRamp(gradient, slots?.[i].band.y ?? float(t))).add(0),
+  )
 
   // Influence: a feeling's own weight, divided by how far this point is outside its territory. The
   // radius normalizes the distance, so a wide territory reaches wide and a narrow one stays home —
   // that is where "weight buys area" actually happens.
   const influence = angles.map((angle, i) => {
-    const reach = Math.max(radii[i] ?? Math.PI, ANGLE_FLOOR)
+    const reach = slots?.[i].band.x ?? Math.max(radii[i] ?? Math.PI, ANGLE_FLOOR)
     const normalized = angle.div(reach).add(ANGLE_FLOOR)
-    return float(shares[i] ?? 0)
-      .div(normalized.pow(sharpness))
-      .add(0)
+    return (slots?.[i].anchor.w ?? float(shares[i] ?? 0)).div(normalized.pow(sharpness)).add(0)
   })
 
   let sum = influence[0]

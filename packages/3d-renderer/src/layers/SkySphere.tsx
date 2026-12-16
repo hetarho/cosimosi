@@ -10,7 +10,11 @@ import {
 } from '../assets/sky/emotion-gradient.ts'
 import type { SkyFrameSpin } from '../assets/sky/sky-domain.ts'
 import { DEFAULT_SKY_EFFECT, resolveSkyEffect, type SkyEffect } from '../assets/sky/sky-effects.ts'
-import { emotionAnchors } from '../assets/sky/sky-emotion.ts'
+import {
+  createLiveEmotionSlots,
+  emotionAnchors,
+  LIVE_EMOTION_CAPACITY,
+} from '../assets/sky/sky-emotion.ts'
 import type { SkyNodeArgs } from '../assets/sky/sky-node.ts'
 import { SKY_SPHERE_RADIUS } from '../backdrop-scale.ts'
 import { REDUCED_MOTION_FROZEN_TIME } from './reduced-motion.ts'
@@ -24,6 +28,8 @@ import { REDUCED_MOTION_FROZEN_TIME } from './reduced-motion.ts'
 export interface SkySphereProps {
   /** The universe's emotions (color + weight); reshapes the palette ramp. */
   readonly stops: readonly GradientStop[]
+  /** Reuse one Grainient shader for frequent small palette changes in the guide. */
+  readonly livePalette?: boolean
   /** Which effect shades the sphere (defaults to Grainient). A plain key rather than the narrow
    *  union, because the effect a universe wears arrives as an opaque decoration id from outside the
    *  renderer; resolution — including the fallback for a retired key — belongs here (§3.4). */
@@ -68,7 +74,7 @@ interface SkyMaterialOptions {
   readonly time: SkyNodeArgs['time']
   readonly effect: string
   readonly count: number
-  readonly weights: readonly number[]
+  readonly weights: SkyNodeArgs['weights']
   readonly opacity: number
   readonly headroom: number
 }
@@ -218,6 +224,7 @@ export function frameSkyFacing(
 
 export function SkySphere({
   stops,
+  livePalette = false,
   effect = DEFAULT_SKY_EFFECT,
   reducedMotion = false,
   opacity,
@@ -248,6 +255,17 @@ export function SkySphere({
   const weightsKey = skyWeightsKey(normalizeSkyWeights(stops))
   const weights = useMemo(() => weightsKey.split(',').map(Number), [weightsKey])
 
+  // Grainient uses the blended colour alone. Count-driven recipes and larger palettes
+  // keep their own full, unrolled structure. Commit the uniforms alongside the ramp.
+  const slotsEnabled =
+    livePalette && resolved.key === 'grainient' && count > 0 && count <= LIVE_EMOTION_CAPACITY
+  const live = useMemo(() => (slotsEnabled ? createLiveEmotionSlots() : null), [slotsEnabled])
+  const materialWeights = live ?? weights
+  const materialCount = live ? LIVE_EMOTION_CAPACITY : count
+  useLayoutEffect(() => {
+    live?.update(weights)
+  }, [live, weights])
+
   // A sphere owns only the registered recipes it visits for this set of shader inputs. Colours
   // are painted into the same texture, so changing only the colours keeps those materials valid.
   const palette = useMemo(
@@ -257,14 +275,14 @@ export function SkySphere({
         createSkyMaterial({
           gradient,
           time,
-          count,
-          weights,
+          count: materialCount,
+          weights: materialWeights,
           effect: recipe.key,
           opacity: opacity ?? recipe.opacity,
           headroom: recipe.headroom,
         }),
     }),
-    [gradient, time, count, weights, opacity],
+    [gradient, time, materialCount, materialWeights, opacity],
   )
   const material = useMemo(
     () => palette.materials.get(resolved) ?? palette.build(resolved),

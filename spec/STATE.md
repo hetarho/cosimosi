@@ -97,6 +97,7 @@
 | full-codebase-architecture-260815 | converted@260815 |
 | full-codebase-cross-platform-260825 | converted@260825 |
 | lowsky-rim-261216 | converted@261216 |
+| lowsky-guide-261216 | converted@261216 |
 
 ## tasks
 | id | title | ssot | dep | st |
@@ -115,6 +116,7 @@
 | gfxlib | 2 | 11 | 9 | 2 | 0 | 0 | 0 | 2026-12-13T14:29:52.838Z | [history](work/gfxlib.json) |
 | skycache | 2 | 1 | 1 | 0 | 0 | 0 | 0 | 2026-12-16T08:08:35.732Z | [history](work/skycache.json) |
 | dustseats | 2 | 1 | 1 | 0 | 0 | 0 | 0 | 2026-12-16T08:31:49.853Z | [history](work/dustseats.json) |
+| guidesky | 2 | 1 | 1 | 0 | 0 | 0 | 0 | 2026-12-16T09:04:24.440Z | [history](work/guidesky.json) |
 
 ## next
 - inspect work board for remaining tasks

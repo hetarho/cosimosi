@@ -11,6 +11,7 @@ import {
   vec2,
   vec3,
 } from 'three/tsl'
+import type { Node } from 'three/webgpu'
 
 import { fbm01, ridged, worley } from '../../shader-art/noise.ts'
 import { cellEdge } from '../../shader-art/pattern.ts'
@@ -32,6 +33,7 @@ import { asFloatNode, asVec3Node } from '../../tsl.ts'
 
 /** A unit direction on the sphere, as plain JS numbers (build-time constant). */
 export type SkyAnchor = readonly [number, number, number]
+type SkyAxis = SkyAnchor | Node<'vec3'>
 
 /** The seamless surface direction (unit vector, sphere centre → fragment) — every domain's input.
  *  Continuous everywhere: no wrap line, no pole pinch, and it turns with the camera. */
@@ -42,14 +44,14 @@ export function skyDir() {
 /** Signed band coordinate about an arbitrary axis: `dot(dir, axis)` in [-1, 1]. Iso-levels of this
  *  are great-circle bands, so a recipe gets stripes, curtains or layers with no seam and no pole —
  *  the axis chooses which way they lie. */
-export function skyBand(dir: unknown, axis: SkyAnchor) {
-  return dot(asVec3Node(dir), vec3(axis[0], axis[1], axis[2]))
+export function skyBand(dir: unknown, axis: SkyAxis) {
+  return dot(asVec3Node(dir), 'isNode' in axis ? axis : vec3(axis[0], axis[1], axis[2]))
 }
 
 /** Angular distance (0 at the anchor → π at its antipode) from a direction to an anchor. The natural
  *  domain for anything radial — rings, bursts, an iris — whose centre IS the anchor, so its one
  *  singular point is exactly where the pattern wants a centre. */
-export function skyAngleTo(dir: unknown, anchor: SkyAnchor) {
+export function skyAngleTo(dir: unknown, anchor: SkyAxis) {
   return acos(clamp(skyBand(dir, anchor), float(-1), float(1)))
 }
 
