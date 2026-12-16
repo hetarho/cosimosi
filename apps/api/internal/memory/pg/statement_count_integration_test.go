@@ -78,7 +78,7 @@ func openTracedMemoryPool(t *testing.T) (*pgxpool.Pool, *statementCounter) {
 
 // seedGraph writes, in a handful of set-based statements, `memories` memories born on day with a full
 // gist ladder and their gist timer at timerResetAt, two fresh neurons per memory wired by one
-// synapse, and the universe clock at clock.
+// synapse, and the universe clock at clock, then refreshes the planner statistics of what it wrote.
 func seedGraph(t *testing.T, ctx context.Context, pool *pgxpool.Pool, scope platform.UserScope, prefix string, memories int, day time.Time, timerResetAt time.Time, clock time.Time) {
 	t.Helper()
 	emotion, _ := memory.NewEmotion(memory.MoodNeutral)
@@ -117,6 +117,12 @@ func seedGraph(t *testing.T, ctx context.Context, pool *pgxpool.Pool, scope plat
 	}
 	if _, err := NewStore(pool).AdvanceUniverseClock(ctx, scope, clock); err != nil {
 		t.Fatalf("seed clock failed: %v", err)
+	}
+	// A bulk seed outruns autovacuum, so without this the counted run is planned on whatever an
+	// earlier autoanalyze saw: a per-user estimate of one row turns the consolidation joins into
+	// nested loops quadratic in the seeded graph, and the run's time depends on autovacuum timing.
+	if _, err := pool.Exec(ctx, `ANALYZE diaries, episodic_memories, neurons, neuron_activations, synapses, universe_state`); err != nil {
+		t.Fatalf("seed analyze failed: %v", err)
 	}
 }
 
