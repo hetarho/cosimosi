@@ -102,7 +102,6 @@
 | T222 | LLM calls go through one OpenRouter adapter behind an evidence gate | AI ADMIN | T306 T307 | blocked@261103 |
 | T346 | Restore the glow star cores lost to the occlusion fix | ARCH | T344 | blocked@261213 |
 | T347 | Multisample the web scene pass where it is measured to fit | ARCH | T342 | blocked@261213 |
-| T376 | Draw a text control's hover as a cloud of motes that part around the pointer | UI | - | todo |
 | T377 | Text buttons and round icon controls answer the hand in dust, not a dotted ring | UI | T376 | todo |
 | T378 | The door's sky visibly moves from first paint, with no input | MKT | - | todo |
 | T379 | The about experience's acts, state and three authored days, derived through production rules | MKT | - | todo |
@@ -120,4 +119,4 @@
 | gfxlib | 2 | 11 | 9 | 2 | 0 | 0 | 0 | 2026-12-13T14:29:52.838Z | [history](work/gfxlib.json) |
 
 ## next
-- gusta-implement-task T376
+- gusta-implement-task T377 T378 T379
