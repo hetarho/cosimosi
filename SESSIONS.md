@@ -4,7 +4,7 @@
 ## active
 | tag | host | mode | since | at | doing | branch | commit | session |
 |---|---|---|---|---|---|---|---|---|
-| skyflow | DESKTOP-VKPLS8P | pair | 2026-12-16T04:53Z | 2026-12-16T04:53Z | T383 | gusta-session-start-skyflow-c86f6827 | 43182258f83c | 66a5ab082a039e43c8dd2fdd |
+| skyflow | DESKTOP-VKPLS8P | pair | 2026-12-16T04:53Z | 2026-12-16T05:13Z | - | gusta-session-start-skyflow-c86f6827 | 42aa5707 | 66a5ab082a039e43c8dd2fdd |
 
 ## inbox
 - 261109 decided T250 T251 T252 T253 T254 T255 T256 T257 T258 T259 T260 T261 T262 T263 T264 T265 T266 T267: local13 six-hour run integrated 18 independently reviewed tasks for landing, demo and post-signup tour UX; final pnpm check passes 4a1789fd in 190s; 26 owner options parked in review/landing-tutorial-ux-261109 with a decision page linked from reports/261109-local13
@@ -208,8 +208,10 @@
 | T356 | work | gusta-session-self-improve-matc-66671d5f | 03972d5e21fe | 2026-12-14T18:13Z |
 | T357 | work | gusta-session-self-improve-matc-66671d5f | 03972d5e21fe | 2026-12-14T18:13Z |
 | T358 | work | gusta-session-self-improve-matc-66671d5f | 03972d5e21fe | 2026-12-14T18:13Z |
+| T383 | skyflow | gusta-session-start-skyflow-c86f6827 | 42aa5707 | 2026-12-16T05:13Z |
 
 ## log
+- 261216 T383 done
 - 261216 T382 done
 - 261216 T381 done
 - 261216 T380 done
@@ -229,4 +231,3 @@
 - 261216 gusta-update-ssot UI start (dustlux request: dust chrome legibility and finish)
 - 261215 T363 done
 - 261215 T362 done
-- 261215 T367 done
