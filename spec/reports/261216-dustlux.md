@@ -1,5 +1,5 @@
 # REPORT 261216-dustlux
-> mode:autopilot | host:DESKTOP-VKPLS8P | from:2026-12-16T00:48:02.562Z | to:2026-12-16T00:59:48.720Z | push:main
+> mode:autopilot | host:DESKTOP-VKPLS8P | from:2026-12-16T00:48:02.562Z | to:- | push:main
 
 ## done
 - planning T370 T371 T372 T373 T374: completed · claude (ae168b244565)
