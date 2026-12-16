@@ -1,6 +1,6 @@
 # ACCT account & access
 
-> r4 | who the user is to the product and how they come in, stay and leave: per-user isolation, the profile and its time zone, signup and invites, withdrawal, and the entry and my-page surfaces
+> r5 | who the user is to the product and how they come in, stay and leave: per-user isolation, the profile and its time zone, signup and invites, withdrawal, and the entry and my-page surfaces
 
 ## decisions
 - ACCT-1 [o] only an authenticated user reaches their own universe, and every product row is isolated per user by `user_id` →!AUTH
@@ -14,7 +14,7 @@
   - the first-run view is the empty sky over the latent field →~VIS-7
   - the demo's sample universe never reaches a real account →=DEMO
 - ACCT-3 [o] the universe is a navigable 3D space: camera movement, focus and flight →=VIS
-- ACCT-4 [o] the landing page is v2 scope: product introduction, theory summary and the demo CTA for signed-out visitors →=MKT
+- ACCT-4 [o] the landing page is v2 scope: a hands-on product introduction ending in the demo and signup calls for signed-out visitors →=MKT
   - on web it lives at `/about`; the first screen a signed-out visitor meets at `/` is the entry screen, which links to the demo and to `/about` →=ACCT-30
   - native has no marketing route →=MKT
 - ACCT-5 [o] two ways in, the closed `AuthProvider` set `GOOGLE | PASSWORD`, and one user may have both linked
@@ -314,6 +314,7 @@
 - reward numbers are Twinkle keys read here: `twinkle.earn_signup_bonus`, `twinkle.invite_reward_max_per_inviter`, `twinkle.earn_invite_inviter`, `twinkle.earn_invite_invitee` →=TWINK
 
 ## chg
+- r5 261216 ACCT-4✎ introduction, theory summary and demo CTA→hands-on introduction ending in the demo and signup calls
 
 - r4 261103 ACCT-12✎ `users` columns +`signup_settled_at` ; ACCT-21✎ settlement re-run after every launch→stops once completed (bonus applied and no settleable or a credited invite)
 - r3 261103 ACCT-6✎ ACCT-33✎ ACCT-34✎ ACCT-40✎ ACCT-42✎ FE account pieces `packages/auth`→`packages/account`

@@ -1,5 +1,5 @@
 # SCI neuroscience grounding
-> r1 | which memory-neuroscience finding each mechanism follows, what is simplified or still disputed, and what the product may claim about the brain
+> r2 | which memory-neuroscience finding each mechanism follows, what is simplified or still disputed, and what the product may claim about the brain
 
 ## decisions
 - SCI-1 [o] cosimosi is inspired by engram theory and honestly analogizes how the brain handles memory; it never implements or simulates it ← the appeal is an analogy that matches how memory works, not a merely plausible one
@@ -12,10 +12,10 @@
   | placing memories by their relations mirrors how the brain maps concepts →~SCI-3 | the 3D coordinates are the brain's real coordinates |
   | the five strands are the findings its rules were drawn from →~SCI-4 | any therapeutic, clinical or efficacy effect (letting go is symbolic →=DEL-7) |
   | a phenomenon it does not model, named as not modelled →~SCI-13 | a mechanic it does not have: emotion placing or linking memories, memories attracting each other, radius meaning recency |
-  - public wording, the two theory tiers and the copy lint →=MKT
+  - public wording, the blog as the one theory surface and the copy lint →=MKT
 - SCI-3 [o] relational placement is grounded, the coordinates are not: the brain maps concepts and relations the way it maps space, so placing memories by their relations is an honest representation, while the concrete 3D coordinates are an emergent visualization of the relation graph →=INV-5
   - sources: cognitive map (O'Keefe & Nadel 1978); grid-like coding of conceptual space (Constantinescu 2016, 10.1126/science.aaf0941)
-- SCI-4 [o] five strands ground the product; their ids are shared by the landing's theory cards and the blog's pillars →=MKT
+- SCI-4 [o] five strands ground the product; their ids are the blog's pillars →=MKT-22
   | id | finding | sources | product consequence |
   |---|---|---|---|
   | `engram` | a memory is a sparse, distributed ensemble of neurons | Josselyn & Tonegawa 2020 (10.1126/science.aaw4325) | an `EpisodicMemory` is a bundle of shared `Neuron`s →=INV |
@@ -103,4 +103,5 @@
 - a mechanism grounded in a model not listed here adds the model and its source here first
 
 ## chg
+- r2 261216 SCI-2✎ two theory tiers→blog as the one theory surface ; SCI-4✎ landing cards and blog pillars→blog pillars
 - r1 261102 initial

@@ -1,5 +1,5 @@
 # PROD product
-> r2 | what cosimosi is and for whom, its actors and pages, the core concepts and end-to-end flows, and what is in scope, deferred or excluded
+> r3 | what cosimosi is and for whom, its actors and pages, the core concepts and end-to-end flows, and what is in scope, deferred or excluded
 
 ## decisions
 - PROD-1 [o] cosimosi is a diary app whose diaries become a living 3D "memory universe": each diary splits into episodic memories (stars) built from neurons, and the universe changes by rules drawn from how memory works ← rules taken from memory science rather than invented ones make the changes both beautiful and true
@@ -13,7 +13,7 @@
   | written diaries are never read again | the memories are shown as a living universe: recall brightens them, neglect dims and abstracts them, and they link with one another |
   | old entries are hard to find in lists by date or title | memories are explored by meaning and context links (shared neurons), not by date, so discoveries cross time and place; the date-ordered archive stays secondary →=DIARY-2 |
 - PROD-3 [o] the goal: users enjoy writing their diary and see which emotions they keep returning to; the universe's colour mirrors the emotions recalled, never the average of those written →=MOOD-5
-  - this honest definition is the core of the product message: the landing walkthrough and the demo deliver it, never an overlay on the universe's sky →=MKT-17 →=DEMO
+  - this honest definition is the core of the product message: the landing experience and the demo deliver it, never an overlay on the universe's sky →=MKT-17 →=DEMO
 - PROD-4 [o] the target users are diarists interested in recording and looking back on their own lives; no neuroscience knowledge is needed, because the science runs only as internal rules →~MKT-2
 - PROD-5 [o] actors
   | actor | kind | acts | owner |
@@ -31,7 +31,7 @@
   |---|---|---|---|---|
   | door | `/`, `/login` | public | the way in: sign-in, with the demo and the landing as side doors; a signed-in visitor goes on to the universe | →=ACCT-30 →=AUTH |
   | signup | `/signup`, `/invite/$token` | public | the door in signup mode, asking only a nickname; an invite link is captured, then signup opens | →=ACCT-6 →=ACCT-8 |
-  | landing | `/about` | public | what the product is: the walkthrough, the lay theory, the demo and signup calls | →=MKT-15 |
+  | landing | `/about` | public | what the product is: a hands-on experience ending in the demo and signup calls | →=MKT-15 |
   | blog | `/blog/` | public | the theory in depth, with papers and DOIs; static, same origin | →=MKT-5 |
   | demo | `/demo` | public | a frontend-only sandbox on fixed fixtures | →=DEMO-1 |
   | universe | `/universe` | signed in | the home and core surface: 3D navigation, star detail, writing, recall, the decoration panel, the time HUD | →=VIS-0 →=WRITE-1 |
@@ -108,5 +108,6 @@
 - time: only looking → nothing changes; launch | recall → clock advance → forgetting and consolidation over the interval
 
 ## chg
+- r3 261216 PROD-3✎ landing walkthrough→landing experience ; pages table landing row: walkthrough and lay theory→hands-on experience
 - r2 261103 PROD-12✎ PROD-13✎ paid recall→free reconstruction and paid stored-text restoration
 - r1 261102 initial

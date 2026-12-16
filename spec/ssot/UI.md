@@ -1,5 +1,5 @@
 # UI 2D UI design
-> r6 | the 2D chrome of web and mobile: the criteria a surface is judged against, the design-review protocol, the design-system mechanism (`@cosimosi/ui`, tokens, primitives, accessibility) and the visual language it carries
+> r7 | the 2D chrome of web and mobile: the criteria a surface is judged against, the design-review protocol, the design-system mechanism (`@cosimosi/ui`, tokens, primitives, accessibility) and the visual language it carries
 
 ## decisions
 - UI-1 [o] the product is a universe you look into: 2D chrome exists to let the user read and act without covering it, under three commitments
@@ -218,7 +218,10 @@
 - UI-43 [x] glass is a CSS-only material and chrome is never drawn through WebGL or a canvas
 - UI-44 [o] `Button` is two independent axes: appearance (`contained`, `outlined`, `text`) carries emphasis, colour (`primary`, `secondary`, `tertiary`, `neutral`, `danger`) carries meaning; any appearance composes with any colour, so no screen needs a one-off button
   - one `contained` button per group; everything else is outlined or text
-  - contained and outlined are the same dust material with no filled face (→!UI-65): the label's weight and colour carry the difference, a `contained` label in the role's own colour; text is a bare label that takes a soft borderless wash on hover ← a glossy capsule with a highlight and a rim reads as dated
+  - contained and outlined are the same dust material with no filled face (→!UI-65): the label's weight and colour carry the difference, a `contained` label in the role's own colour; text is a bare label with no seam ← a glossy capsule with a highlight and a rim reads as dated
+  - a `text` control answers the hand in dust, never in a stroke: hovered or keyboard-focused, a loose scatter of motes in its role tone gathers round the label, each mote drifting on its own and parting around the pointer, and drifts off when the hand leaves (`button-text` →=UI-65); round icon controls answer the same way ← a dotted ring or a glow that blurs the glyphs only imitates the material
+    - no hover or focus state gives the label a border colour, outline, underline, text stroke or blur filter: the glyphs are as sharp hovered as at rest
+    - the label's seat stays a soft `depth` shade under the glyphs for contrast over a bright sky, never a traced outline round them →~UI-7
   - a control's dust is drawn in its role tone; the `dust` prop adjusts the dust alone (`color` a theme role, `brightness` 0–2, `emphasis` `normal` or `accent`) and the label keeps its role and contrast
   - `normal` is every button's default, the universe's start action and start-over included; `accent` is spent once, on the screen's committing action or the tour cue →~UI-3
   - every icon control over the universe is round, borderless and lit only by a shadow, a dark halo hugging the strokes: no rim, no plate ← over a live sky a bordered circle reads as a hole punched in the universe, and a column of them as a widget tray
@@ -326,7 +329,8 @@
 
 - UI-65 [o] the dust material: a web surface over the universe is drawn by the renderer as points, never by a CSS edge or a translucent pane ← a drawn line or a pane reads as a window laid over the scene; points are what the universe is made of
   - the face is a dark reading body (`depth`), the boundary a seam of points thickest on the rim; the surface has no border or rim of its own, and its one shadow is the lift below, a distance cue, never an edge
-  - kinds: `panel`, `popover` (reading surfaces), `field`, `button-contained`, `button-outlined`, `toast`, `tooltip` (controls), `cue` (a ring round another surface); points per kind come from one shared pool →=VIS-52
+  - kinds: `panel`, `popover` (reading surfaces), `field`, `button-contained`, `button-outlined`, `button-text`, `toast`, `tooltip` (controls), `cue` (a ring round another surface); points per kind come from one shared pool →=VIS-52
+  - `button-text` has no seam and no body: at rest it holds no points; hovered or focused it gathers a sparse cloud of motes round the label's box that never settles into a line and never crosses the glyphs; reduced motion shows the cloud still, with no drift and no parting →=UI-44
   - `normal` emphasis settles into a seam one or two pixels wide that reads almost as a line; `accent` fans into one wide band; a cue is always `accent`
   - one choreography for every surface: scattered → gathering → settled → scattering; a surface the viewer has seen whole is never taken apart to be gathered again, and a surface pressed open from another takes over the first one's points
   - the DOM content arrives as the dust settles and goes before it scatters (`--dust-content`, `data-dust-phase`)
@@ -338,6 +342,7 @@
   - the body lifts the surface off the sky with the theme's `depth` shadow at its distance step (a control `sm`, a panel `md`, a popover, toast, tooltip or dialog `lg` →=UI-42), in both forms
   - seat, depth and lift add no pass, draw call or point: they live in the point and body quads already drawn (→=VIS-52), and reduced motion keeps all three, since none of them moves
   - reduced motion seats every surface instantly; `forced-colors`, a lost GPU device, a tab with no running host and a browser without WebGPU or WebGL2 wear the CSS form (`data-dust='css'`): depth face, dotted hairline, no `backdrop-filter`
+    - a `text` control has no edge to stand in for: its CSS form on hover or focus is a soft borderless wash in its role tone, never a dotted hairline
   - the renderer names no colour: palette values come from the registry, from theme roles →~UI-32
   - mobile (React Native) keeps its current primitives: no dust pass and no stand-in on native
 - UI-66 [o] every interactive web surface with a boundary wears the dust material through a `@cosimosi/ui` primitive, on every route: universe, demo, landing, login and signup, account, archive, admin, design ← a stroke imitating the seam beside a real one reads as two kinds of thing →~UI-4
@@ -347,6 +352,7 @@
   - exceptions: plain text and labels; deliberately borderless controls (round icon controls →=UI-44, the way back →=UI-45, `text` buttons); the keyboard focus ring, which stays CSS →=UI-9; hairline separators between list rows (`border` role →=UI-33); opaque content surfaces (`card-surface`, `Card` `solid`); the CSS form where no host runs →~UI-65
   - a surface a host draws carries no second edge: its CSS border is declared but transparent while `data-dust='canvas'` →~UI-7
   - guard: a unit test over the web app's source lists every interactive element carrying a border, ring or shadow utility, and every translucent rounded pane, outside the exceptions, and fails on a new one
+  - guard: a static check over `base.css` fails on a hover or focus rule that gives `.btn-text` a border colour, outline, underline or blur filter
 - UI-67 [o] a route without a viewport universe canvas mounts one shared transparent dust host, fixed to the viewport, that draws only the dust pass ← the material is the same on every page or it is the theme of one page
   - one host per document: a canvas that covers the viewport (universe, demo, the empty sky on login and signup, the landing backdrop, a design bench that fills the viewport) announces itself and draws the page's chrome, and the shared host stays unmounted while one runs; a specimen canvas inside a page draws its own surfaces only
   - it sits above the page content with no pointer events and draws points only; the face stays the primitive's CSS `depth` face ← an opaque page ground would hide a canvas behind it, and the dust belongs on the rim, not over the text
@@ -368,6 +374,7 @@
 - every string reaches a primitive through props from `packages/i18n`; no copy lives in `packages/ui` →=CLIENT
 
 ## chg
+- r7 261216 UI-44✎ text hover dotted ring and blooming glyphs→dust motes that part around the pointer, sharp label ; UI-65✎ +`button-text` kind, text CSS form wash with no hairline ; UI-66✎ +static `.btn-text` hover guard
 - r6 261216 UI-49✎ alert rim→dust ; UI-65✎ +seat (3:1 over the brightest sky), +band depth, +lift shadow ; UI-66✎ +alerts and scene panels, +translucent pane guard ; UI-67✎ +points-only host keeps the CSS face ; UI-68+ held state
 - r5 261215 UI-1✎ floating chrome glass→dust ; UI-7✎ glass contrast floor→dust face floor ; UI-42✎ opaque+glass→opaque+dust, no backdrop-filter ; UI-43- CSS-only glass ban ; UI-44✎ lens and rim→one dust material, no filled face, `dust` prop ; UI-47✎ recessed well→dust field with `well` face ; UI-49✎ badge rim→points under a host ; UI-50✎ overlays glass→dust, near-black dialog ; UI-65+ dust material ; UI-66+ coverage ; UI-67+ shared host
 - r4 261202 UI-53✎ trigger-only hover and held Escape→hoverable and dismissible web tooltips

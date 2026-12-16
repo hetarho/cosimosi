@@ -1,5 +1,5 @@
 # FORGET forgetting
-> r2 | how an unrecalled memory dims and loses words in universe time, what that costs to recall, and how the loss is shown — access lost, never erased
+> r3 | how an unrecalled memory dims and loses words in universe time, what that costs to recall, and how the loss is shown — access lost, never erased
 
 ## decisions
 - FORGET-1 [o] an `EpisodicMemory` left unrecalled dims and loses words together: brightness and decay stage are read-time pure functions of one elapsed universe-day clock and one slow factor, so a dimmer star is never at a shallower stage →!TIME-10
@@ -104,9 +104,10 @@
 - `values.yaml` keys owned here: `forgetting.brightness_decay_per_day`, `forgetting.brightness_floor`, `forgetting.stage_interval_days`, `forgetting.stage_word_removal_ratios`, `forgetting.arousal_slow_coefficient`, `forgetting.connection_slow_coefficient`, `forgetting.cost_weight_floor`, `forgetting.cost_weight_cap`, `forgetting.cost_weight_curve`
 - read but owned elsewhere: `rendering.star_brightness_*` →=VIS, `reconsolidation.neighbor_*` →=RECALL, `twinkle.recall_*` →=TWINK
 - a script written without spaces between words (Chinese, Japanese) tokenizes as one word and never erodes; a per-language segmenter is a deferred refinement →~FORGET-9
-- every consumer judges forgetting with these functions and the same anchors, never a copy: recall pricing →=TWINK, the recovery achievement counter at the pre-recall stage →=ACH, the demo →=DEMO, the landing walkthrough →=MKT
+- every consumer judges forgetting with these functions and the same anchors, never a copy: recall pricing →=TWINK, the recovery achievement counter at the pre-recall stage →=ACH, the demo →=DEMO, the landing experience →=MKT
 - universe dates are zone-free: forgetting math never reads a time zone →=TIME-7
 
 ## chg
+- r3 261216 constraints✎ forgetting consumer: landing walkthrough→landing experience
 - r2 261103 FORGET-4✎ paid reconstruction and diary jump→free reconstruction/navigation with separate paid stored-text restoration
 - r1 261102 initial

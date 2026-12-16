@@ -16,9 +16,9 @@
 | id | rev | tasked | pending | [?] |
 | ------ | --- | ------ | ------- | --- |
 | ARCH | 9 | 9 | - | 0 |
-| PROD | 2 | 2 | - | 0 |
+| PROD | 3 | 3 | - | 0 |
 | INV | 1 | 1 | - | 0 |
-| SCI | 1 | 1 | - | 0 |
+| SCI | 2 | 2 | - | 0 |
 | UL | 2 | 2 | - | 0 |
 | MEM | 5 | 5 | - | 0 |
 | ENC | 1 | 1 | - | 0 |
@@ -26,23 +26,23 @@
 | WRITE | 1 | 1 | - | 0 |
 | TIME | 2 | 2 | - | 0 |
 | RECALL | 3 | 3 | - | 1 |
-| FORGET | 2 | 2 | - | 0 |
+| FORGET | 3 | 3 | - | 0 |
 | CONSOL | 1 | 1 | - | 0 |
-| MOOD | 1 | 1 | - | 0 |
+| MOOD | 2 | 2 | - | 0 |
 | DECOR | 1 | 1 | - | 0 |
 | DEL | 1 | 1 | - | 1 |
 | DIARY | 2 | 2 | - | 0 |
 | SOCIAL | 1 | 1 | - | 0 |
 | TWINK | 4 | 4 | - | 0 |
 | ACH    | 2   | 2      | -       | 0   |
-| MKT | 3 | 3 | - | 0 |
+| MKT | 4 | 4 | - | 0 |
 | DEMO | 5 | 1 | DEMO-14✎ DEMO-22✎ DEMO-25✎ DEMO-26✎ DEMO-27✎ DEMO-29✎ DEMO-31✎ | 0 |
 | ONB | 4 | 4 | - | 1 |
 | VIS | 4 | 4 | - | 0 |
-| ACCT | 4 | 4 | - | 1 |
+| ACCT | 5 | 5 | - | 1 |
 | AUTH | 3 | 3 | - | 0 |
 | CLIENT | 3 | 3 | - | 0 |
-| UI | 6 | 6 | - | 2 |
+| UI | 7 | 7 | - | 2 |
 | ERR | 3 | 3 | - | 0 |
 | OBS | 1 | 1 | - | 0 |
 | AI | 4 | 4 | - | 1 |
@@ -102,6 +102,13 @@
 | T222 | LLM calls go through one OpenRouter adapter behind an evidence gate | AI ADMIN | T306 T307 | blocked@261103 |
 | T346 | Restore the glow star cores lost to the occlusion fix | ARCH | T344 | blocked@261213 |
 | T347 | Multisample the web scene pass where it is measured to fit | ARCH | T342 | blocked@261213 |
+| T376 | Draw a text control's hover as a cloud of motes that part around the pointer | UI | - | todo |
+| T377 | Text buttons and round icon controls answer the hand in dust, not a dotted ring | UI | T376 | todo |
+| T378 | The door's sky visibly moves from first paint, with no input | MKT | - | todo |
+| T379 | The about experience's acts, state and three authored days, derived through production rules | MKT | - | todo |
+| T380 | Draw the experience's stars, the shared cell-star and the recall into the empty sky's own canvas | MKT | T378 T379 | todo |
+| T381 | `/about` becomes the hands-on experience: one screen, one focus, advanced only by the visitor | MKT | T379 T380 | todo |
+| T382 | Retire the scrolled landing: its sections, walkthrough, theory cards, scroll helpers and copy | MKT | T381 | todo |
 
 ## work
 | id | workers | total | done | remaining | running | review | blocked | updated | history |
@@ -113,4 +120,4 @@
 | gfxlib | 2 | 11 | 9 | 2 | 0 | 0 | 0 | 2026-12-13T14:29:52.838Z | [history](work/gfxlib.json) |
 
 ## next
-- no runnable task: resolve blocked, parked or deps
+- gusta-implement-task T376
