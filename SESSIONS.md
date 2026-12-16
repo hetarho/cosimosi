@@ -4,7 +4,7 @@
 ## active
 | tag | host | mode | since | at | doing | branch | commit | session |
 |---|---|---|---|---|---|---|---|---|
-| dustlux | DESKTOP-VKPLS8P | autopilot | 2026-12-16T01:10Z | 2026-12-16T01:39Z | T371 | gusta-session-start-dustlux-4942df4b | bf7547499d57 | fe9e3f89d0c28d04fb4a2170 |
+| dustlux | DESKTOP-VKPLS8P | autopilot | 2026-12-16T01:10Z | 2026-12-16T01:39Z | - | gusta-session-start-dustlux-4942df4b | bf7547499d57 | fe9e3f89d0c28d04fb4a2170 |
 
 ## inbox
 - 261109 decided T250 T251 T252 T253 T254 T255 T256 T257 T258 T259 T260 T261 T262 T263 T264 T265 T266 T267: local13 six-hour run integrated 18 independently reviewed tasks for landing, demo and post-signup tour UX; final pnpm check passes 4a1789fd in 190s; 26 owner options parked in review/landing-tutorial-ux-261109 with a decision page linked from reports/261109-local13
@@ -195,8 +195,10 @@
 | T358 | work | gusta-session-self-improve-matc-66671d5f | 03972d5e21fe | 2026-12-14T18:13Z |
 | T375 | dustlux | gusta-session-start-dustlux-4942df4b | 0b2d81d59149 | 2026-12-16T01:17Z |
 | T370 | dustlux | gusta-session-start-dustlux-4942df4b | 2c333d30 | 2026-12-16T01:33Z |
+| T371 | dustlux | gusta-session-start-dustlux-4942df4b | bf7547499d57 | 2026-12-16T01:39Z |
 
 ## log
+- 261216 T371 done
 - 261216 T370 done
 - 261216 T375 done
 - 261216 gusta-update-ssot UI r6 (UI-49✎ UI-65✎ UI-66✎ UI-67✎ UI-68+); gusta-create-task T370-T374
@@ -216,4 +218,3 @@
 - 261215 gusta-update-ssot UI r5 VIS r4 ARCH r9: dust chrome (variant c) adopted; gusta-create-task T360-T367 start
 - 261215 ideation cosmic-chrome converted
 - 261215 gusta-update-ssot UI VIS ARCH start (request dustall: adopt cosmic-chrome c as the product chrome)
-- 261215 ab cosmic-chrome: keep c as sketch/cosmic-chrome — C uses only points for its edges, with adjustable spread, tone and brightness over a near-black dia…
