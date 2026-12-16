@@ -1,15 +1,16 @@
-import { VALUES } from '@cosimosi/config'
-import {
-  arousalToInitialStrength,
-  createEmotion,
-  type EmotionSlice,
-  type Mood,
-} from '@cosimosi/emotion'
-import { decayStageText, reshape } from '@cosimosi/memory-logic'
+import { type EmotionSlice, type Mood } from '@cosimosi/emotion'
 import { currentDecaySpans, currentDecayText, type DecayTextSpan } from '@cosimosi/universe'
 import { universeEmotionSlices } from '@cosimosi/universe/scene'
 
 import type { EpisodicMemory } from '@cosimosi/memory'
+
+import {
+  WALKTHROUGH_FADE_SPAN_DAYS,
+  WALKTHROUGH_MIRROR_RECALLS,
+  experienceMemory,
+  experienceUniverseTime,
+  recallMemory,
+} from './experience.ts'
 
 /**
  * The walkthrough's six steps, in the argument's order: a diary splits, the scenes launch as
@@ -116,61 +117,19 @@ export interface WalkthroughContent {
   }
 }
 
-/** The walkthrough clock's fixed birth date — the day the diary is written. Any date works; one is honest. */
-export const WALKTHROUGH_EPOCH = '2026-01-01'
-
-/**
- * How far the fade step jumps. Both of these are tuned against `forgetting.*` and `synapse.*`, so they
- * live in `spec/values.yaml` with that reasoning rather than here — see the `landing:` group.
- */
-export const WALKTHROUGH_FADE_SPAN_DAYS = VALUES.landing.walkthroughFadeSpanDays
-
-/** How many recalls the mirror step accumulates on the one returned-to memory. */
-export const WALKTHROUGH_MIRROR_RECALLS = VALUES.landing.walkthroughMirrorRecalls
+export {
+  WALKTHROUGH_EPOCH,
+  WALKTHROUGH_FADE_SPAN_DAYS,
+  WALKTHROUGH_MIRROR_RECALLS,
+  seedFromText,
+} from './experience.ts'
 
 /** Day n of the walkthrough clock as the ISO universe-time the domain functions read. */
-export function walkthroughUniverseTime(day: number): string {
-  const epochMs = Date.UTC(2026, 0, 1)
-  return new Date(epochMs + Math.max(0, Math.round(day)) * 86_400_000).toISOString().slice(0, 10)
-}
+export const walkthroughUniverseTime = experienceUniverseTime
 
-// Same modulus as the channel projection's seed normalization, so the whole [0,1) form range is
-// reachable from ordinary sentences — and the same words always yield the same seed-form.
-export function seedFromText(text: string): bigint {
-  let hash = 0n
-  for (const character of text) {
-    hash = (hash * 31n + BigInt(character.codePointAt(0) ?? 0)) % 1_000_003n
-  }
-  return hash
-}
-
-/**
- * An authored entry as the domain sees one. Everything derived is the shipped rule: base strength
- * from the mood's arousal, the seed-form from the words, and the word-loss stages precomputed with
- * the production `decayStageText` — the walkthrough persists them up front exactly the way the
- * server's advance-time hook does, so `currentDecayText` reads the same erosion a real memory shows.
- */
+/** An authored entry as the domain sees one, built by the experience's shared memory builder. */
 export function walkthroughMemory(entry: WalkthroughEntry, id: string): EpisodicMemory {
-  const emotion = createEmotion(entry.mood)
-  const seed = seedFromText(entry.text)
-  return {
-    id,
-    diaryId: `${id}-diary`,
-    name: entry.name,
-    emotion,
-    baseStrength: arousalToInitialStrength(emotion.arousal),
-    recallCount: 0,
-    createdUniverseTime: walkthroughUniverseTime(entry.dayOffset),
-    lastRecalledUniverseTime: null,
-    seed,
-    activations: [],
-    decayStages: VALUES.forgetting.stageWordRemovalRatios.map((_, index) =>
-      decayStageText(entry.text, index + 1, seed),
-    ),
-    forgettingOffsetDays: 0,
-    currentText: entry.text,
-    semanticStage: 0,
-  }
+  return experienceMemory(entry, id, entry.dayOffset)
 }
 
 /**
@@ -243,19 +202,13 @@ export function walkthroughSceneFacts(
   const targetId = `landing-walk-scene-${content.recall.sceneIndex}`
   const targetIndex = memories.findIndex((memory) => memory.id === targetId)
   if (targetIndex >= 0 && hasHappened(state, 'recall')) {
-    const target = memories[targetIndex]
-    memories[targetIndex] = {
-      ...target,
-      // The mirror step's extra recalls are what tilt the sky ([M5]); the recall step itself is one.
-      recallCount: hasHappened(state, 'mirror') ? WALKTHROUGH_MIRROR_RECALLS : 1,
-      lastRecalledUniverseTime: universeTime,
-      // Recall reconstructs: the reading comes back changed, and the changed reading grows a
-      // changed form — production `reshape` over the seed the new words would have grown.
-      currentText: content.recall.reconsolidatedText,
-      seed: BigInt(
-        reshape(Number(target.seed ?? 0n), Number(seedFromText(content.recall.reconsolidatedText))),
-      ),
-    }
+    // The mirror step's extra recalls are what tilt the sky ([M5]); the recall step itself is one.
+    memories[targetIndex] = recallMemory(
+      memories[targetIndex],
+      content.recall.reconsolidatedText,
+      hasHappened(state, 'mirror') ? WALKTHROUGH_MIRROR_RECALLS : 1,
+      universeTime,
+    )
   }
 
   const focus = memories.find((memory) => memory.id === targetId) ?? null
