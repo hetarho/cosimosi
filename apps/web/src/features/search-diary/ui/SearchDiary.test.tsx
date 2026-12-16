@@ -8,12 +8,14 @@ import userEvent from '@testing-library/user-event'
 
 import { DiarySort, type GetDiariesInput } from '@cosimosi/api-client'
 import { VALUES } from '@cosimosi/config'
+import { MOODS } from '@cosimosi/emotion'
 import type { DiaryConditionsUpdate } from '@cosimosi/universe/react'
 
 import {
   defaultLocale,
   diaryMemoryCountLabel,
   m,
+  moodLabel,
   setActiveLocale,
 } from '../../../shared/i18n/index.ts'
 import { SearchDiary } from './SearchDiary.tsx'
@@ -172,5 +174,20 @@ describe('SearchDiary — the archive’s conditions on one line ([D8][D9])', ()
     expect(labels).toHaveLength(top + 2)
     expect(labels[0]).toBe(diaryMemoryCountLabel('all', top))
     expect(labels.at(-1)).toBe(diaryMemoryCountLabel(`${String(top)}+`, top))
+  })
+
+  it('says a chosen mood is held through its pressed state, and spends no accent on it (UI-68, UI-44)', async () => {
+    const user = userEvent.setup()
+    render(<Host />)
+    await user.click(screen.getByRole('button', { name: m.diary_search_mood_toggle() }))
+    const [first, second] = MOODS
+    await user.click(screen.getByRole('button', { name: moodLabel(first!) }))
+    await user.click(screen.getByRole('button', { name: moodLabel(second!) }))
+    for (const mood of MOODS) {
+      const chip = screen.getByRole('button', { name: moodLabel(mood) })
+      const chosen = mood === first || mood === second
+      expect(chip.getAttribute('aria-pressed'), mood).toBe(String(chosen))
+      expect(chip.getAttribute('data-dust-emphasis'), mood).toBe('normal')
+    }
   })
 })

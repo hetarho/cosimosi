@@ -264,6 +264,8 @@ export function DemoDecorationSheet({
 
 // One catalog row, the product row's look with the price column simply absent — the "지금" tag is
 // the only thing left to say about a selection, exactly as the shipped row shows it for a free item.
+// The applied row wears the design system's held wash (`.item-selected`, UI-68), as the product
+// row does, never a background step of its own.
 function DemoOrnamentRow({
   label,
   applied,
@@ -282,10 +284,18 @@ function DemoOrnamentRow({
         aria-current={applied ? 'true' : undefined}
         disabled={disabled}
         onClick={onApply}
-        className={cx(ROW_BUTTON, applied ? 'bg-surface-hover text-text' : 'text-text-muted')}
+        className={cx(
+          ROW_BUTTON,
+          applied ? 'item-selected font-medium' : 'font-normal text-text-muted',
+        )}
       >
         <span className="truncate">{label}</span>
-        <span className="shrink-0 text-xs tabular-nums text-text-muted">
+        <span
+          className={cx(
+            'shrink-0 text-xs tabular-nums',
+            applied ? 'text-current' : 'text-text-muted',
+          )}
+        >
           {applied ? m.store_applied_now() : null}
         </span>
       </button>

@@ -9,6 +9,8 @@ import {
   DUST_POINT_STRIDE,
   DUST_SEAT,
   DUST_SETTLED_CORE_ALPHA,
+  HELD_BOOST,
+  HELD_GLOW,
   DustChromeRoster,
   DustChromeSim,
   NORMAL_BAND,
@@ -1680,6 +1682,79 @@ describe('first impression', () => {
     }
     return { empty: bins.filter((b) => b === 0).length, dips, peak, bins }
   }
+
+  /** Mean alpha of the drawn points within reach of `rect`. */
+  const litOf = (sim: DustChromeSim, rect: DustChromeRect) => {
+    let sum = 0
+    let n = 0
+    for (let slot = 0; slot < sim.pointCount; slot++) {
+      const base = slot * DUST_POINT_STRIDE
+      if (sim.points[base + 2]! === 0 || sim.points[base + 3]! === 0) continue
+      if (Math.abs(signedDistance(rect, sim.points[base]!, sim.points[base + 1]!)) > 40) continue
+      sum += sim.points[base + 3]!
+      n++
+    }
+    return sum / n
+  }
+
+  it('seats a held control denser and brighter in its own near-line, and composes held with hover', () => {
+    const perimeter = rimPerimeter(button)
+    for (const seed of [1, 7, 19]) {
+      const rest = new DustChromeSim(DUST_CHROME_CEILING, seed)
+      settle(rest, [surfaceOf(1, 'button-outlined', button)], 0, 3000)
+      const held = new DustChromeSim(DUST_CHROME_CEILING, seed)
+      settle(held, [surfaceOf(1, 'button-outlined', button, { held: true })], 0, 3000)
+      const hovered = new DustChromeSim(DUST_CHROME_CEILING, seed)
+      settle(hovered, [surfaceOf(1, 'button-outlined', button, { hovered: true })], 0, 3000)
+      const both = new DustChromeSim(DUST_CHROME_CEILING, seed)
+      settle(
+        both,
+        [surfaceOf(1, 'button-outlined', button, { held: true, hovered: true })],
+        0,
+        3000,
+      )
+      expect(held.readout(1)?.phase).toBe('settled')
+
+      // Denser by `HELD_BOOST`, one rounding either way.
+      expect(rest.heldBy(1)).toBe(dustRequest('button-outlined', perimeter).request)
+      expect(held.heldBy(1)).toBe(dustRequest('button-outlined', perimeter, { held: true }).request)
+      expect(Math.abs(held.heldBy(1) - rest.heldBy(1) * HELD_BOOST)).toBeLessThanOrEqual(1)
+
+      // Brighter by the named factor (a glint already at full alpha cannot rise, hence 0.8).
+      const resting = litOf(rest, button)
+      expect(litOf(held, button)).toBeGreaterThan(resting * (1 + HELD_GLOW * 0.8))
+      // Held and hover compose: both is at least as lit as either alone.
+      expect(litOf(both, button)).toBeGreaterThanOrEqual(litOf(held, button))
+      expect(litOf(both, button)).toBeGreaterThanOrEqual(litOf(hovered, button))
+
+      // Held is not accent: the seam stays the normal near-line.
+      const seam = stats(offsets(held, button))
+      expect(seam.sd).toBeLessThanOrEqual(NORMAL_BAND)
+      expect(seam.sorted.filter((v) => Math.abs(v) <= 1).length / seam.n).toBeGreaterThanOrEqual(
+        0.95,
+      )
+    }
+
+    // Never past the kind's cap, nor the pool.
+    expect(dustRequest('button-outlined', 4000, { held: true }).request).toBe(
+      dustRequest('button-outlined', 4000).request,
+    )
+    const crowded = new DustChromeSim(100, 3)
+    settle(crowded, [surfaceOf(1, 'button-outlined', button, { held: true })], 0, 3000)
+    expect(crowded.heldBy(1)).toBeLessThanOrEqual(100)
+    expect(crowded.slotsInUse).toBeLessThanOrEqual(100)
+
+    // Reduced motion: held is there on the first frame drawn, at its full factor, while the
+    // points themselves are still fading in in place.
+    const still = new DustChromeSim(DUST_CHROME_CEILING, 5)
+    settle(still, [surfaceOf(1, 'button-outlined', button)], 0, 16, true)
+    const stillHeld = new DustChromeSim(DUST_CHROME_CEILING, 5)
+    settle(stillHeld, [surfaceOf(1, 'button-outlined', button, { held: true })], 0, 16, true)
+    expect(stillHeld.heldBy(1)).toBe(
+      dustRequest('button-outlined', perimeter, { held: true }).request,
+    )
+    expect(litOf(stillHeld, button)).toBeGreaterThan(litOf(still, button) * (1 + HELD_GLOW * 0.9))
+  })
 
   it('settles a normal seam into a near-line and an accent or a cue into one wide band', () => {
     for (const seed of [1, 3, 7, 11, 19]) {

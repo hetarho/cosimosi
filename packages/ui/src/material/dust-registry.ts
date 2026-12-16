@@ -104,6 +104,9 @@ export interface DustSurfaceMeasure {
   /** A field whose value was refused (`aria-invalid`) or accepted (`data-valid`). */
   readonly invalid: boolean
   readonly valid: boolean
+  /** A control its ARIA state calls the chosen one: pressed, selected, checked or current
+   *  (UI-68). Read from the element, never declared by a slice. */
+  readonly held: boolean
 }
 
 export interface DustReadout {
@@ -292,6 +295,15 @@ function mixHex(a: string, b: string, t: number): string {
   ]
   return linearRgbToHex(mixed.map((c) => Math.max(0, Math.min(1, c))) as [number, number, number])
 }
+
+/** The ARIA states that say a control is held (UI-68); `aria-current` holds for every value but
+ *  `false` (`page`, `step`, `true`…). */
+const HELD_SELECTOR =
+  "[aria-pressed='true'], [aria-selected='true'], [aria-checked='true'], [aria-current]:not([aria-current='false'])"
+
+/** Only a control can be held; a reading surface, a notice or a cue pays no read for it. */
+const holdable = (kind: DustSurfaceKind) =>
+  kind === 'button-contained' || kind === 'button-outlined' || kind === 'field'
 
 const matches = (element: Element, selector: string): boolean => {
   try {
@@ -569,6 +581,7 @@ export function createDustRegistry(): DustRegistry {
         disabled: false,
         invalid: false,
         valid: false,
+        held: false,
       }
     }
     // Only a field reports a validation state; two attribute reads, and none for the rest.
@@ -581,6 +594,7 @@ export function createDustRegistry(): DustRegistry {
       disabled: matches(element, ':disabled, [aria-disabled="true"]'),
       invalid: field && element.getAttribute('aria-invalid') === 'true',
       valid: field && element.getAttribute('data-valid') === 'true',
+      held: holdable(entry.record.kind) && matches(element, HELD_SELECTOR),
     }
   }
 

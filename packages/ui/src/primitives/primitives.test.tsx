@@ -624,6 +624,58 @@ const FORMS = {
   bodies: { 'data-dust': 'canvas', 'data-dust-phase': 'settled' },
 } as const
 
+describe('a held control in the CSS form (UI-68)', () => {
+  const HELD: readonly Record<string, string>[] = [
+    { 'aria-pressed': 'true' },
+    { 'aria-selected': 'true' },
+    { 'aria-checked': 'true' },
+    { 'aria-current': 'page' },
+    { 'aria-current': 'true' },
+  ]
+  const AT_REST: readonly Record<string, string>[] = [
+    {},
+    { 'aria-pressed': 'false' },
+    { 'aria-selected': 'false' },
+    { 'aria-checked': 'false' },
+    { 'aria-current': 'false' },
+  ]
+  const px = (value: string | undefined) => Number.parseFloat(value ?? 'NaN')
+
+  it('wears a denser stipple of larger grains, in the role tone, than the same control at rest', () => {
+    for (const material of ['btn-outlined btn-c-neutral', 'btn-contained btn-c-primary']) {
+      const stipple = (state: Record<string, string>) => {
+        const element = styled(material, { ...FORMS.css, ...state })
+        return {
+          grain: px(cascaded(element, '--dust-grain')),
+          pitch: px(cascaded(element, '--dust-pitch')),
+          fine: px(cascaded(element, '--dust-pitch-fine')),
+          width: cascaded(element, '--dust-width'),
+        }
+      }
+      const rest = stipple({})
+      expect(rest.pitch, material).toBeGreaterThan(0)
+      for (const state of AT_REST) expect(stipple(state), material).toEqual(rest)
+      for (const state of HELD) {
+        const held = stipple(state)
+        const label = `${material} ${JSON.stringify(state)}`
+        expect(held.pitch, label).toBeLessThan(rest.pitch)
+        expect(held.fine, label).toBeLessThan(rest.fine)
+        expect(held.grain, label).toBeGreaterThan(rest.grain)
+        // The same band: held is not accent.
+        expect(held.width, label).toBe(rest.width)
+      }
+    }
+    // The grains are painted from those properties, in the control's own ink.
+    const before =
+      /:is\(\.btn-contained, \.btn-outlined\)\[data-dust='css'\]::before\s*\{([^}]*)\}/.exec(
+        baseCss,
+      )?.[1] ?? ''
+    expect(before).toMatch(/radial-gradient\(circle, var\(--dust-ink\) var\(--dust-grain\)/)
+    expect(before).toMatch(/var\(--dust-pitch\) var\(--dust-pitch\)/)
+    expect(before).toMatch(/var\(--dust-pitch-fine\) var\(--dust-pitch-fine\)/)
+  })
+})
+
 describe('dust material under a points-only host', () => {
   const MATERIALS = [
     'dust-surface',

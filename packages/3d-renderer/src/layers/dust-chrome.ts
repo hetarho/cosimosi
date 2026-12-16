@@ -67,6 +67,9 @@ export interface DustChromeMeasure {
   /** A field whose value was refused, or accepted: its rim says so in the tone's own colour. */
   readonly invalid?: boolean
   readonly valid?: boolean
+  /** A control whose ARIA state says it is the chosen one (UI-68): pressed, selected, checked or
+   *  current. A resting state, apart from hover and focus. */
+  readonly held?: boolean
 }
 
 /** What the simulation tells a surface about itself each frame, for the DOM half to follow. */
@@ -179,6 +182,10 @@ const ALLOTMENT: Record<DustChromeKind, Allotment> = {
 
 /** Extra points for the wider accent band. The cue's request already includes its own boost. */
 const PRIMARY_BOOST = 1.4
+/** Extra points a held control's seam seats (UI-68): denser, in the same near-line. */
+export const HELD_BOOST = 1.3
+/** How much brighter a held control's points draw, at full hold. */
+export const HELD_GLOW = 0.28
 /** Chrome behind a modal thins to this share of its request while the modal is open. */
 const DIMMED_SHARE = 0.6
 
@@ -300,13 +307,15 @@ export interface DustRequest {
 export function dustRequest(
   kind: DustChromeKind,
   perimeter: number,
-  options: { primary?: boolean; dimmed?: boolean; modal?: boolean } = {},
+  options: { primary?: boolean; dimmed?: boolean; modal?: boolean; held?: boolean } = {},
 ): DustRequest {
   const { perPx, min, max, weight } = ALLOTMENT[kind]
   const boost = options.primary && kind !== 'cue' ? PRIMARY_BOOST : 1
+  // Held is denser, never larger than the kind allows: the cap stays the accent's cap.
+  const hold = options.held && kind !== 'cue' ? HELD_BOOST : 1
   const share = options.dimmed ? DIMMED_SHARE : 1
   const request = Math.round(
-    Math.min(max * boost, Math.max(min, Math.round(perimeter * perPx * boost))) * share,
+    Math.min(max * boost, Math.max(min, Math.round(perimeter * perPx * boost * hold))) * share,
   )
   // Controls no longer have a stroke to fall back on. Reserve a share of every visible
   // control's perimeter before handing out extra particles to panels and larger accents.
@@ -569,6 +578,7 @@ export interface DustFrameSurface extends DustAppearance {
   readonly disabled: boolean
   readonly invalid?: boolean
   readonly valid?: boolean
+  readonly held?: boolean
   /** Already seen whole: seat the dust in place. Read on the surface's first frame only. */
   readonly arrived?: boolean
   /** The surface whose press brought this one up. Read on the surface's first frame only. */
@@ -634,6 +644,8 @@ interface SurfaceState {
   cover: number
   hover: number
   focus: number
+  /** How held the control is (UI-68); apart from `this.held`, which is the slots it owns. */
+  held: number
   /** Stamps for the one-shot motions. */
   settledAt: number | null
   pressedAt: number | null
@@ -920,6 +932,7 @@ export class DustChromeSim {
         cover: 0,
         hover: 0,
         focus: 0,
+        held: 0,
         settledAt: null,
         pressedAt: null,
         wasPressed: false,
@@ -1042,6 +1055,11 @@ export class DustChromeSim {
       const focusTarget = surface.focused ? 1 : 0
       state.hover += (hoverTarget - state.hover) * Math.min(1, response)
       state.focus += (focusTarget - state.focus) * Math.min(1, response)
+      // Held moves nothing, so reduced motion shows it on the frame it is first seen.
+      const heldTarget = surface.held && !surface.disabled ? 1 : 0
+      state.held = reducedMotion
+        ? heldTarget
+        : state.held + (heldTarget - state.held) * Math.min(1, response)
     }
   }
 
@@ -1120,6 +1138,7 @@ export class DustChromeSim {
           dimmed: state.behindModal,
           // The surface that interrupts, and everything inside it, outranks the chrome behind.
           modal: state.foreground,
+          held: surface.held === true && !surface.disabled,
         }),
       )
     }
@@ -1492,6 +1511,7 @@ export class DustChromeSim {
         (isCue ? CUE_ALPHA * (1 + CUE_PULSE_ALPHA * pulse) : accent ? 1.16 : 1) *
         (1 + 0.3 * state.hover) *
         (1 + 0.24 * state.focus) *
+        (1 + HELD_GLOW * state.held) *
         (1 - 0.85 * state.dim) *
         (1 - state.cover) *
         (surface.disabled ? 0.4 : 1)
@@ -1940,6 +1960,7 @@ export class DustChromeRoster {
         disabled: measured?.disabled ?? false,
         invalid: measured?.invalid ?? false,
         valid: measured?.valid ?? false,
+        held: measured?.held ?? false,
         arrived: surface.arrived,
         originId: surface.originId,
         tone: surface.tone ?? null,

@@ -360,6 +360,9 @@
     --dust-width: 2px;
     --dust-inset: -1.5px;
     --dust-glow: 18%;
+    --dust-grain: 0.45px;
+    --dust-pitch: 2.25px;
+    --dust-pitch-fine: 3.75px;
     box-shadow:
       0 0 12px -2px color-mix(in oklab, var(--dust-ink) var(--dust-glow), transparent),
       0 0 10px 2px color-mix(in oklab, var(--btn-seat, var(--color-depth)) 50%, transparent),
@@ -370,6 +373,18 @@
     --dust-inset: -3px;
     --dust-glow: 34%;
   }
+  /* Held (UI-68): the ARIA state the control already carries packs the stipple tighter and its
+     grains larger, in the same role tone and the same band; nothing moves. */
+  :is(.btn-contained, .btn-outlined)[data-dust='css']:is(
+      [aria-pressed='true'],
+      [aria-selected='true'],
+      [aria-checked='true'],
+      [aria-current]:not([aria-current='false'])
+    ) {
+    --dust-grain: 0.6px;
+    --dust-pitch: 1.75px;
+    --dust-pitch-fine: 2.75px;
+  }
   :is(.btn-contained, .btn-outlined)[data-dust='css']::before {
     content: '';
     pointer-events: none;
@@ -378,8 +393,10 @@
     padding: var(--dust-width);
     border-radius: inherit;
     background:
-      radial-gradient(circle, var(--dust-ink) 0.45px, transparent 1.12px) 0 0 / 2.25px 2.25px,
-      radial-gradient(circle, var(--dust-ink) 0.25px, transparent 0.96px) 1px 2px / 3.75px 3.75px;
+      radial-gradient(circle, var(--dust-ink) var(--dust-grain), transparent 1.12px) 0 0 /
+        var(--dust-pitch) var(--dust-pitch),
+      radial-gradient(circle, var(--dust-ink) calc(var(--dust-grain) - 0.2px), transparent 0.96px)
+        1px 2px / var(--dust-pitch-fine) var(--dust-pitch-fine);
     mask:
       linear-gradient(var(--color-depth) 0 0) content-box,
       linear-gradient(var(--color-depth) 0 0);

@@ -391,6 +391,59 @@ describe('dust registry', () => {
     host.release()
   })
 
+  it('reads a control as held from its ARIA state, and spends no read on a surface that cannot be held', () => {
+    const registry = createDustRegistry()
+    const heldOf = (kind: 'button-outlined' | 'button-contained' | 'field', attrs: object) => {
+      const element = boxed('button')
+      for (const [name, value] of Object.entries(attrs)) element.setAttribute(name, String(value))
+      const handle = registry.add(element, kind)
+      const record = registry.surfaces().find((s) => s.id === handle.id)!
+      const held = record.measure()?.held
+      handle.remove()
+      return held
+    }
+    for (const attrs of [
+      { 'aria-pressed': 'true' },
+      { 'aria-selected': 'true' },
+      { 'aria-checked': 'true' },
+      { 'aria-current': 'page' },
+      { 'aria-current': 'true' },
+      { 'aria-current': 'step' },
+    ]) {
+      expect(heldOf('button-outlined', attrs)).toBe(true)
+      expect(heldOf('button-contained', attrs)).toBe(true)
+      expect(heldOf('field', attrs)).toBe(true)
+    }
+    for (const attrs of [
+      {},
+      { 'aria-pressed': 'false' },
+      { 'aria-selected': 'false' },
+      { 'aria-checked': 'false' },
+      { 'aria-checked': 'mixed' },
+      { 'aria-current': 'false' },
+    ]) {
+      expect(heldOf('button-outlined', attrs)).toBe(false)
+    }
+
+    // A passive surface carrying the same state is not a control: it is not held, and the
+    // measure never asks the element about it.
+    for (const kind of ['panel', 'popover', 'toast', 'tooltip', 'cue'] as const) {
+      const element = boxed()
+      element.setAttribute('aria-pressed', 'true')
+      element.setAttribute('aria-current', 'page')
+      const matched = vi.spyOn(element, 'matches')
+      const read = vi.spyOn(element, 'getAttribute')
+      const handle = registry.add(element, kind)
+      const record = registry.surfaces().find((s) => s.id === handle.id)!
+      expect(record.measure()?.held).toBe(false)
+      const asked = [...matched.mock.calls, ...read.mock.calls].map(([query]) => String(query))
+      expect(
+        asked.filter((query) => /aria-(pressed|selected|checked|current)/.test(query)),
+      ).toEqual([])
+      handle.remove()
+    }
+  })
+
   it('writes the readout onto the element, and clears it on remove', () => {
     const registry = createDustRegistry()
     const element = document.createElement('div')

@@ -86,6 +86,17 @@ describe('the decorating tutorial return', () => {
     expect(screen.getByRole('button', { name: /Soft Aurora/ }).getAttribute('aria-current')).toBe(
       'true',
     )
+    // The applied row wears the design system's held wash, as the product row does (UI-68): no
+    // background step of its own, and no other row looks held.
+    const rows = Array.from(document.querySelectorAll<HTMLButtonElement>('li > button'))
+    const applied = rows.filter((row) => row.getAttribute('aria-current') === 'true')
+    expect(applied.length).toBeGreaterThan(0)
+    for (const row of rows) {
+      expect(row.classList.contains('item-selected'), row.textContent ?? '').toBe(
+        applied.includes(row),
+      )
+      expect(row.classList.contains('bg-surface-hover'), row.textContent ?? '').toBe(false)
+    }
     fireEvent.click(done)
     expect(closed).toHaveBeenCalledTimes(1)
     act(() => vi.advanceTimersByTime(240))

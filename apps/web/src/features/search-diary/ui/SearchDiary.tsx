@@ -178,15 +178,15 @@ export function SearchDiary({
               const selected = conditions.moods.includes(mood)
               return (
                 <li key={mood}>
-                  {/* A chosen chip is LIT — its seam in the primary tone and its dot at full colour —
-                      while an unchosen one is a quiet neutral outline holding a dimmed dot. Choosing
-                      nothing is what shows everything, so the resting state has to read as off; a row
-                      of thirteen fully-lit dots read as thirteen switches already thrown. */}
+                  {/* A chosen chip is held: its seam in the primary tone, denser and brighter from
+                      its `aria-pressed` (UI-68), and its dot at full colour; an unchosen one is a
+                      quiet neutral outline holding a dimmed dot. Choosing nothing is what shows
+                      everything, so the resting state has to read as off. A chosen chip spends no
+                      accent: the screen's one accent stays where UI-44 spends it. */}
                   <Button
                     variant="outlined"
                     size="sm"
                     color={selected ? 'primary' : 'neutral'}
-                    dust={selected ? { emphasis: 'accent' } : undefined}
                     aria-pressed={selected}
                     onClick={() => conditions.toggleMood(mood)}
                   >
