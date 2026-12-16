@@ -11,6 +11,7 @@
 - task T370: completed · claude/opus@high → claude/opus@xhigh (c5912fc56193)
 - task T371: completed · claude/sonnet@high (9a18cb30969d)
 - task T372: completed · claude/opus@high (967d953391d3)
+- task T373: completed · claude/opus@high (93e81b33554a)
 
 ## decided
 - 261109 decided T250 T251 T252 T253 T254 T255 T256 T257 T258 T259 T260 T261 T262 T263 T264 T265 T266 T267: local13 six-hour run integrated 18 independently reviewed tasks for landing, demo and post-signup tour UX; final pnpm check passes 4a1789fd in 190s; 26 owner options parked in review/landing-tutorial-ux-261109 with a decision page linked from reports/261109-local13
@@ -156,6 +157,7 @@
 - 261216 decided T370: T370 UI-50 UI-67: the impl notes say the dialog dim on shared-host routes stays the DOM .dust-modal-scrim, but Dialog swaps to the transparent .dust-scrim whenever its material is canvas, and a points-only pass draws no scrim quad, so those routes had no dim at all. Should T370 restore it? -> yes, in base.css only: .dust-scrim:has(+ [data-dust-face='css']) paints the same depth 88% as .dust-modal-scrim, pinned in the Dialog contrast test (alt: change dialog.tsx to read the face, outside touches | leave the dim to a later task)
 - 261216 decided T370: T370 split unit: should the unfinished T370 be narrowed into follow-up tasks? → no split, close it: the implementation and all three test acceptances landed at 4afa34c0 and 2c333d30, and the task tier passed on the tree of 2c333d30 (log check-43f16d0b, 148 s), so only the close was left (alt: split into follow-up tasks with no remaining acceptance)
 - 261216 decided T372 UI-65: T372 seat target: the typical settled fine mote (alpha 0.559) cannot reach 3:1 against its own seat for primary and danger at any seat alpha (2.99 at 0.94) → raised the fine-mote floor 0.5 to 0.55 (typical core 0.602) and set DUST_SEAT to reach 1.5 px, alpha 0.88; sky primary core/seat 3.19, ring 9.95 (alt: judge the brightest mote instead of the typical one | lower the target to the ring alone); reason: the core alpha is the ceiling, the seat cannot lift it, and an 8% brighter seam is the smallest change that meets UI-65 r6
+- 261216 decided T373 UI-65: T373 band depth: how to keep glints the brightest once the inner edge brightens → glint rest alpha 0.85 to 1 (accent glint mean was 0.668, below every mote bucket even before), and depth is offset/(|offset|+3) on the seated px offset so a normal seam keeps its line (alt: no inner brightening, which leaves the inner buckets inside the twinkle-shimmer noise | exempt glints from the accent pulse)
 
 ## parked
 - 261109 parked VIS-46 WRITE-3 ONB-18: on phones the first launched memories sit off-screen under the tour caption (F39, decide with F10/F29), and the revisit caption says a star keeps what you wrote instead of naming fading and recall (F40)
@@ -192,6 +194,7 @@
 - shared gate pnpm check: fail (/home/hrlee/project/cosymosy/.git/gusta/v1/logs/check-2668d698-8580-46b3-a38c-f2aaf3a8dd82.log)
 - shared integration: integration-failed (4ee34506d72fbbdf9483ead407fb4b7bb7415f08); full verification is not repeated automatically.
 - time: 20m — planning 10m/1, failed 0m/2, gate 0m, CI 0m, host 10m; slowest T370 T371 T372 T373 T374 10m; input 9.4M tokens, cache read 98%
+- phase gate 1 023756a4: pass (-)
 
 ## next
 - loop stopped: gate-failed — 최종 관문이 실패해 수리 태스크를 큐에 넣었습니다 — continuation.kind가 run이면 continuation.command로 새 단위 세션에 맡기세요
