@@ -114,6 +114,8 @@ describe('DustChromeLayer', () => {
         expect(builder.vertexShader).toContain(
           mesh.renderOrder === 0 ? 'dustBodyFalloff' : 'dustTint',
         )
+        // The lift rides on the body's own quad.
+        if (mesh.renderOrder === 0) expect(builder.vertexShader).toContain('dustBodyLift')
         expect(builder.fragmentShader).toContain('smoothstep')
       }
     },
@@ -136,7 +138,10 @@ describe('DustChromeLayer', () => {
     expect(body.getAttribute('dustBodyRim')).toBeUndefined()
     const falloff = body.getAttribute('dustBodyFalloff') as THREE.InterleavedBufferAttribute
     expect(falloff.data).toBe(rect.data)
-    expect(falloff.offset + falloff.itemSize).toBe(DUST_BODY_STRIDE)
+    const lift = body.getAttribute('dustBodyLift') as THREE.InterleavedBufferAttribute
+    expect(lift.data).toBe(rect.data)
+    expect(lift.offset).toBe(falloff.offset + falloff.itemSize)
+    expect(lift.offset + lift.itemSize).toBe(DUST_BODY_STRIDE)
     expect(rect.getX(0)).toBe(100)
     const coords = points.geometry.getAttribute('dustPoint') as THREE.InstancedBufferAttribute
     const tint = points.geometry.getAttribute('dustTint') as THREE.InstancedBufferAttribute
@@ -160,6 +165,43 @@ describe('DustChromeLayer', () => {
     expect(mote).toBeLessThan(count)
     expect(tint.getX(mote)).toBeGreaterThan(tint.getZ(mote))
     expect(source.palette).toHaveBeenCalledTimes(1)
+  })
+
+  it('keeps the seat and the lift inside the two draws, and shows both from the first reduced-motion frame', () => {
+    let clock = 1000
+    vi.spyOn(performance, 'now').mockImplementation(() => clock)
+    const source = registry()
+    source.button.arrived = false as true
+    render(<DustChromeLayer source={source} reducedMotion />)
+    canvas.frame()
+    const { scene, points, bodies } = meshes()
+    expect(scene.children.filter((child) => child instanceof THREE.Mesh)).toHaveLength(2)
+    // One point attribute set: the seat needs no buffer of its own.
+    expect(Object.keys(points.geometry.attributes).sort()).toEqual(
+      ['dustGlow', 'dustPoint', 'dustSoft', 'dustTint', 'position'].sort(),
+    )
+    // The lift stands at full strength on the first frame, with the body.
+    const lift = bodies.geometry.getAttribute('dustBodyLift') as THREE.InterleavedBufferAttribute
+    expect(bodies.geometry.instanceCount).toBe(1)
+    expect(lift.getX(0)).toBeGreaterThan(0)
+    expect(lift.getZ(0)).toBeGreaterThan(0)
+    // The points are at their seats from that frame and only fade in, the seat with each core;
+    // once whole, every point that is drawn carries its seat.
+    const coords = points.geometry.getAttribute('dustPoint') as THREE.InstancedBufferAttribute
+    const seats = Array.from({ length: points.geometry.instanceCount }, (_, i) => [
+      coords.getX(i),
+      coords.getY(i),
+    ])
+    clock += 600
+    canvas.frame()
+    let drawn = 0
+    for (let i = 0; i < seats.length; i++) {
+      if (coords.getW(i) <= 0) continue
+      drawn++
+      expect([coords.getX(i), coords.getY(i)]).toEqual(seats[i])
+    }
+    expect(drawn).toBeGreaterThan(0)
+    expect(meshes().scene.children).toHaveLength(2)
   })
 
   it('parks and resumes repeatedly with a single set of buffers and no dangling input listeners or hosts', () => {

@@ -4,17 +4,22 @@ import {
   ACCENT_BAND,
   DUST_BODY_STRIDE,
   DUST_CHROME_CEILING,
+  DUST_LIFT,
   DUST_POINT_STRIDE,
+  DUST_SEAT,
+  DUST_SETTLED_CORE_ALPHA,
   DustChromeRoster,
   DustChromeSim,
   NORMAL_BAND,
   allotDust,
   dustEnterMs,
+  dustLiftOf,
   dustLeaveMs,
   dustRequest,
   overlap,
   rimPerimeter,
   rimPoint,
+  type DustChromeKind,
   type DustChromeMeasure,
   type DustChromeRect,
   type DustChromeSurface,
@@ -471,6 +476,7 @@ describe('DustChromeSim', () => {
         alpha: b[base + 11]!,
         feather: b[base + 12]!,
         margin: b[base + 13]!,
+        lift: { y: b[base + 14]!, blur: b[base + 15]!, alpha: b[base + 16]! },
       }
     }
     return null
@@ -492,7 +498,7 @@ describe('DustChromeSim', () => {
     expect(sim.readout(1)?.content).toBe(0)
     run(sim, [field], 96, 1500)
     const seated = bodyAt(sim, fieldRect)!
-    expect(DUST_BODY_STRIDE).toBe(14)
+    expect(DUST_BODY_STRIDE).toBe(18)
     expect(seated.tint[0]).toBeCloseTo(0.12)
     expect(seated.tint[2]).toBeCloseTo(0.24)
     expect(seated.margin).toBeGreaterThan(0)
@@ -500,6 +506,76 @@ describe('DustChromeSim', () => {
     expect(spread(sim, fieldRect).far).toBe(0)
     run(sim, [{ ...field, leaving: true }], 1516, 1700)
     expect(spread(sim, fieldRect).far).toBeGreaterThan(0)
+  })
+
+  it('lifts every body off the sky at its distance step, one quad per surface', () => {
+    const steps: Record<DustChromeKind, ReturnType<typeof dustLiftOf>> = {
+      field: 'sm',
+      'button-outlined': 'sm',
+      'button-contained': 'sm',
+      panel: 'md',
+      popover: 'lg',
+      toast: 'lg',
+      tooltip: 'lg',
+      cue: null,
+    }
+    for (const [kind, step] of Object.entries(steps) as [DustChromeKind, typeof steps.panel][]) {
+      expect(dustLiftOf(kind, false), kind).toBe(step)
+    }
+    // A panel that interrupts (a dialog over its scrim) floats at the farthest step.
+    expect(dustLiftOf('panel', true)).toBe('lg')
+    expect(dustLiftOf('cue', true)).toBeNull()
+    // Reach and alpha grow with the step.
+    const order = [DUST_LIFT.sm, DUST_LIFT.md, DUST_LIFT.lg]
+    for (let i = 1; i < order.length; i++) {
+      expect(order[i]!.y + order[i]!.blur).toBeGreaterThan(order[i - 1]!.y + order[i - 1]!.blur)
+      expect(order[i]!.alpha).toBeGreaterThan(order[i - 1]!.alpha)
+    }
+
+    // Written into the body instance itself: no second quad per surface.
+    const kinds: DustChromeKind[] = ['field', 'panel', 'popover', 'toast', 'tooltip', 'cue']
+    const surfaces = kinds.map((kind, i) =>
+      open(
+        i + 1,
+        { x: 40 + i * 190, y: 300, width: 160, height: 60, radii: [8, 8, 8, 8] },
+        { kind },
+      ),
+    )
+    const sim = new DustChromeSim()
+    run(sim, surfaces, 0, 1500)
+    expect(sim.bodyCount).toBe(kinds.length - 1)
+    for (const surface of surfaces) {
+      const seated = bodyAt(sim, surface.rect)
+      const step = dustLiftOf(surface.kind, false)
+      if (!step) {
+        expect(seated, surface.kind).toBeNull()
+        continue
+      }
+      expect(seated!.lift.y, surface.kind).toBe(DUST_LIFT[step].y)
+      expect(seated!.lift.blur, surface.kind).toBe(DUST_LIFT[step].blur)
+      expect(seated!.lift.alpha, surface.kind).toBeCloseTo(DUST_LIFT[step].alpha, 2)
+    }
+
+    // Reduced motion shows the lift on the first frame, as it does the body.
+    const still = new DustChromeSim()
+    still.step([open(1, panel)], 0, true, view)
+    expect(bodyAt(still, panel)!.lift.alpha).toBeGreaterThan(0)
+  })
+
+  it('judges the seat at the core of a typical settled mote', () => {
+    const sim = new DustChromeSim(DUST_CHROME_CEILING, 3)
+    run(sim, [open(1, panel)], 0, 2000)
+    const alphas: number[] = []
+    for (let slot = 0; slot < sim.pointCount; slot++) {
+      if (sim.glint[slot]) continue
+      const a = sim.points[slot * DUST_POINT_STRIDE + 3]!
+      if (a > 0) alphas.push(a)
+    }
+    alphas.sort((a, b) => a - b)
+    const median = alphas[alphas.length >> 1]!
+    expect(Math.abs(median - DUST_SETTLED_CORE_ALPHA)).toBeLessThan(0.08)
+    expect(DUST_SEAT.reach).toBeGreaterThan(0)
+    expect(DUST_SEAT.alpha).toBeLessThan(1)
   })
 
   it('updates the existing field points for focus and validity, keeping validation ahead of colour', () => {

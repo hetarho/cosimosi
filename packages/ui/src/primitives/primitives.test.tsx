@@ -655,6 +655,40 @@ describe('dust material under a points-only host', () => {
     }
   })
 
+  it('casts each material class its lift from the theme shadow steps, by the kind it registers as', () => {
+    // The same kind → step map the renderer casts under a body it draws (UI-42, UI-65): a
+    // control `sm`, a panel `md`, a popover, toast, tooltip or dialog `lg`.
+    const LIFT: readonly [string, Record<string, string>, 'sm' | 'md' | 'lg'][] = [
+      ['btn-contained btn-c-primary', {}, 'sm'],
+      ['btn-outlined btn-c-neutral', {}, 'sm'],
+      ['field-surface', {}, 'sm'],
+      ['glass-subtle', {}, 'sm'],
+      ['dust-surface', {}, 'md'],
+      ['dust-surface', { role: 'menu' }, 'lg'],
+      ['dust-surface', { 'aria-modal': 'true' }, 'lg'],
+      ['toast-surface', {}, 'lg'],
+      ['tooltip-surface', {}, 'lg'],
+    ]
+    const steps = /var\(--shadow-(sm|md|lg)\)/g
+    for (const [material, extra, step] of LIFT) {
+      for (const [form, attributes] of [
+        ['css', FORMS.css],
+        ['points only', FORMS.pointsOnly],
+      ] as const) {
+        const shadow = cascaded(styled(material, { ...attributes, ...extra }), 'box-shadow') ?? ''
+        const cast = [...shadow.matchAll(steps)].map((match) => match[1])
+        expect(cast, `${material} ${JSON.stringify(extra)} ${form}`).toEqual([step])
+        // The lift is the only outer depth shadow: no blur of the depth from before the steps.
+        expect(shadow, material).not.toMatch(/0 0 (26|14)px/)
+      }
+      // A host that draws the body casts the lift itself, so the CSS drops it.
+      expect(
+        cascaded(styled(material, { ...FORMS.bodies, ...extra }), 'box-shadow'),
+        material,
+      ).toBe('none')
+    }
+  })
+
   it('keeps a field its well, and the same face on a pressed or on-scene badge', () => {
     expect(
       groundShare(cascaded(styled('field-surface', FORMS.pointsOnly), 'background-color')),

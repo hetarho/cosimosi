@@ -135,6 +135,9 @@ export {
   type DustViewportHosts,
 } from './layers/dust-viewport-hosts.ts'
 export {
+  DUST_LIFT,
+  DUST_SEAT,
+  DUST_SETTLED_CORE_ALPHA,
   type DustChromeHost,
   type DustChromeKind,
   type DustChromeMeasure,

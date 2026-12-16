@@ -182,24 +182,69 @@ const PRIMARY_BOOST = 1.4
 /** Chrome behind a modal thins to this share of its request while the modal is open. */
 const DIMMED_SHARE = 0.6
 
-/** The only thing drawn beneath the points is a soft reading surface. Even fields and buttons
- *  get their whole outline from individual points. The margin keeps the ink over the dark. */
+/** A body's lift off the sky: the theme's `depth` cast below it at its distance step (UI-42).
+ *  The steps mirror the geometry of the design system's `shadow` tokens (y offset and blur in
+ *  px, the `depth` share as alpha); the renderer cannot import the tokens (ARCH-25), so the web
+ *  composition site compares the two. */
+export type DustLiftStep = 'sm' | 'md' | 'lg'
+
+export interface DustLift {
+  readonly y: number
+  readonly blur: number
+  readonly alpha: number
+}
+
+export const DUST_LIFT: Readonly<Record<DustLiftStep, DustLift>> = {
+  sm: { y: 1, blur: 2, alpha: 0.5 },
+  md: { y: 6, blur: 18, alpha: 0.55 },
+  lg: { y: 18, blur: 48, alpha: 0.6 },
+}
+
+/** The only thing drawn beneath the points is a soft reading surface and its lift. Even fields
+ *  and buttons get their whole outline from individual points. The margin keeps the ink over the
+ *  dark. */
 interface BodyLook {
   readonly alpha: number
   readonly feather: number
   readonly margin: number
+  /** A cue has no body, so it has no lift either. */
+  readonly lift: DustLiftStep | null
 }
 
 const BODY: Record<DustChromeKind, BodyLook> = {
-  panel: { alpha: 0.99, feather: 12, margin: 0 },
-  popover: { alpha: 0.97, feather: 10, margin: 0 },
-  toast: { alpha: 0.96, feather: 10, margin: 0 },
-  tooltip: { alpha: 0.95, feather: 8, margin: 0 },
-  field: { alpha: 0.9, feather: 5, margin: 2 },
-  'button-outlined': { alpha: 0.8, feather: 6, margin: 1.5 },
-  'button-contained': { alpha: 0.8, feather: 6, margin: 1.5 },
-  cue: { alpha: 0, feather: 0, margin: 0 },
+  panel: { alpha: 0.99, feather: 12, margin: 0, lift: 'md' },
+  popover: { alpha: 0.97, feather: 10, margin: 0, lift: 'lg' },
+  toast: { alpha: 0.96, feather: 10, margin: 0, lift: 'lg' },
+  tooltip: { alpha: 0.95, feather: 8, margin: 0, lift: 'lg' },
+  field: { alpha: 0.9, feather: 5, margin: 2, lift: 'sm' },
+  'button-outlined': { alpha: 0.8, feather: 6, margin: 1.5, lift: 'sm' },
+  'button-contained': { alpha: 0.8, feather: 6, margin: 1.5, lift: 'sm' },
+  cue: { alpha: 0, feather: 0, margin: 0, lift: null },
 }
+
+/** The distance step a surface's body casts: its kind's, except a panel that interrupts (a
+ *  dialog over its scrim) floats at `lg`. */
+export function dustLiftOf(kind: DustChromeKind, scrim: boolean): DustLiftStep | null {
+  const step = BODY[kind].lift
+  return step && scrim ? 'lg' : step
+}
+
+/**
+ * Every point sits on a seat: a faint `depth` halo under its core, drawn in the same fragment.
+ * `reach` is how far past the core's radius the seat extends (px), `alpha` its opacity under a
+ * settled mote. Over the brightest sky the seat ring holds 3:1 against the sky and the core 3:1
+ * against its seat (UI-65, WCAG 1.4.11).
+ */
+export const DUST_SEAT = { reach: 1.5, alpha: 0.88 } as const
+
+/** A fine mote's alpha range at rest and the floor of its twinkle; most of the seam is these. */
+const FINE_ALPHA_MIN = 0.55
+const FINE_ALPHA_SPAN = 0.3
+const TWINKLE_FLOOR = 0.72
+/** The alpha of a typical settled fine mote: the middle of its range at the middle of its
+ *  twinkle. The seam's contrast is judged at this core. */
+export const DUST_SETTLED_CORE_ALPHA =
+  (FINE_ALPHA_MIN + FINE_ALPHA_SPAN / 2) * ((TWINKLE_FLOOR + 1) / 2)
 
 const SCRIM_ALPHA = 0.88
 /** Stride in turns along the perimeter. Each new point splits a long gap, so even a partial
@@ -537,8 +582,9 @@ export interface DustPointer {
 
 /** Floats per point instance: x, y, radius, alpha. */
 export const DUST_POINT_STRIDE = 4
-/** Floats per body instance: rect (4) · radii (4) · colour + alpha (4) · feather and margin (2). */
-export const DUST_BODY_STRIDE = 14
+/** Floats per body instance: rect (4) · radii (4) · colour + alpha (4) · feather and margin (2) ·
+ *  lift y, blur and alpha, and one pad (4). Still one quad per surface. */
+export const DUST_BODY_STRIDE = 18
 const MAX_BODIES = 48
 
 // A small deterministic generator, so every seat and flight is the same on every run — the dust
@@ -730,7 +776,7 @@ export class DustChromeSim {
       const size = random()
       if (size < 0.82) {
         this.radius[i] = 0.55 + random() * 0.5
-        this.alpha[i] = 0.5 + random() * 0.3
+        this.alpha[i] = FINE_ALPHA_MIN + random() * FINE_ALPHA_SPAN
         this.glint[i] = 0
       } else if (size < 0.97) {
         this.radius[i] = 1.0 + random() * 0.5
@@ -1505,7 +1551,7 @@ export class DustChromeSim {
             seatX += (nx * across - ny * along) * settled
             seatY += (ny * across + nx * along) * settled
             // The fine edge keeps most of its light. Accent glints breathe together.
-            let twinkle = 0.86 + 0.14 * shimmer
+            let twinkle = (1 + TWINKLE_FLOOR) / 2 + ((1 - TWINKLE_FLOOR) / 2) * shimmer
             if (this.glint[slot]) twinkle *= glintPulse
             alpha *= 1 - settled + settled * twinkle
           }
@@ -1620,6 +1666,8 @@ export class DustChromeSim {
       feather: number,
       radii: readonly [number, number, number, number],
       margin = 0,
+      lift: DustLift | null = null,
+      liftAlpha = 0,
     ) => {
       if (count >= MAX_BODIES || alpha <= 0.002) return
       const base = count * DUST_BODY_STRIDE
@@ -1638,6 +1686,10 @@ export class DustChromeSim {
       out[base + 11] = alpha
       out[base + 12] = feather
       out[base + 13] = margin
+      out[base + 14] = lift ? lift.y : 0
+      out[base + 15] = lift ? lift.blur : 0
+      out[base + 16] = lift ? liftAlpha : 0
+      out[base + 17] = 0
       count++
     }
     // The body is in place before the content arrives on it, and goes after the content has gone.
@@ -1677,14 +1729,18 @@ export class DustChromeSim {
     for (const surface of outermostFirst) {
       const state = this.stateOf(surface)
       const look = BODY[surface.kind]
-      const dimmed = look.alpha * (1 - 0.85 * state.dim) * (1 - state.cover)
+      const fade = (1 - 0.85 * state.dim) * (1 - state.cover) * bodyProgress(state)
+      const step = dustLiftOf(surface.kind, surface.scrim)
+      const lift = step ? DUST_LIFT[step] : null
       write(
         surface.rect,
         surface.kind === 'field' ? (colors.well ?? depth) : depth,
-        dimmed * bodyProgress(state),
+        look.alpha * fade,
         look.feather * (1 + 0.6 * state.dim),
         clampedRadii(surface.rect),
         look.margin,
+        lift,
+        lift ? lift.alpha * fade : 0,
       )
     }
     this.bodyCount = count

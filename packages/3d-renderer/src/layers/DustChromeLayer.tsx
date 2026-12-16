@@ -1,6 +1,16 @@
 import { useLayoutEffect, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
-import { attribute, positionGeometry, select, uniform, varying, vec2, vec4 } from 'three/tsl'
+import {
+  attribute,
+  float,
+  mix,
+  positionGeometry,
+  select,
+  uniform,
+  varying,
+  vec2,
+  vec4,
+} from 'three/tsl'
 import * as THREE from 'three/webgpu'
 
 import { asFloatNode, asVec2Node, asVec3Node, asVec4Node } from '../tsl.ts'
@@ -8,6 +18,7 @@ import { asFloatNode, asVec2Node, asVec3Node, asVec4Node } from '../tsl.ts'
 import {
   DUST_BODY_STRIDE,
   DUST_POINT_STRIDE,
+  DUST_SEAT,
   DustChromeRoster,
   DustChromeSim,
   type DustChromeSource,
@@ -53,6 +64,11 @@ const BODY_RECT = 'dustBodyRect'
 const BODY_RADII = 'dustBodyRadii'
 const BODY_TINT = 'dustBodyTint'
 const BODY_FALLOFF = 'dustBodyFalloff'
+const BODY_LIFT = 'dustBodyLift'
+
+/** The core alpha at which a point's seat is whole; a mote still fading in or in flight carries a
+ *  fainter one, so a scattered cloud never reads as dark specks. */
+const SEAT_PRESENCE = 0.4
 
 /** `#rrggbb` → 0..1 channels, left in the display encoding: this pass writes to the canvas as-is. */
 function channels(hex: string): [number, number, number] {
@@ -62,6 +78,8 @@ function channels(hex: string): [number, number, number] {
 
 const viewportUniform = () => uniform(new THREE.Vector2(1, 1))
 type ViewportUniform = ReturnType<typeof viewportUniform>
+const colorUniform = () => uniform(new THREE.Vector3(0, 0, 0))
+type ColorUniform = ReturnType<typeof colorUniform>
 
 /** Canvas pixels (y down) → clip space, for a quad that never meets the camera. */
 function screenQuad(viewport: ViewportUniform, px: THREE.Node<'vec2'>) {
@@ -94,10 +112,12 @@ function overlayMaterial(): THREE.NodeMaterial {
 
 /**
  * One point: a disc whose edge falls off over `soft` pixels — a pixel or so when seated, several
- * while it is still in flight, which is what reads as the dust sharpening as it gathers. A glint
- * carries a wider, fainter halo on top of its core.
+ * while it is still in flight, which is what reads as the dust sharpening as it gathers. Under the
+ * core sits its seat, a `depth` disc `DUST_SEAT.reach` px wider, composited in the same fragment so
+ * the seam reads as a light core on a dark ring over any sky (UI-65). A glint carries a wider,
+ * fainter halo on top of both.
  */
-function pointMaterial(viewport: ViewportUniform): THREE.NodeMaterial {
+function pointMaterial(viewport: ViewportUniform, depth: ColorUniform): THREE.NodeMaterial {
   const material = overlayMaterial()
   const point = varying(asVec4Node(attribute(POINT_ATTRIBUTE, 'vec4')))
   const soft = varying(asFloatNode(attribute(SOFT_ATTRIBUTE, 'float')))
@@ -105,41 +125,68 @@ function pointMaterial(viewport: ViewportUniform): THREE.NodeMaterial {
   const glow = varying(asFloatNode(attribute(GLOW_ATTRIBUTE, 'float')))
   const radius = point.z
   const haloReach = radius.mul(2).add(1.5).mul(glow)
-  // Core and halo overlap. Empty slots inside the active range collapse to a degenerate quad.
-  const half = select(point.w.greaterThan(0), radius.add(soft).max(haloReach), 0)
+  const seatEdge = radius.add(DUST_SEAT.reach)
+  // Core, seat and halo overlap. Empty slots inside the active range collapse to a degenerate quad.
+  const half = select(point.w.greaterThan(0), seatEdge.add(soft).max(haloReach), 0)
   const offset = varying(positionGeometry.xy.mul(half))
   material.vertexNode = screenQuad(viewport, point.xy.add(offset))
   const distance = offset.length()
-  const core = distance.smoothstep(radius.sub(soft), radius.add(soft)).oneMinus()
+  const core = distance.smoothstep(radius.sub(soft), radius.add(soft)).oneMinus().mul(point.w)
+  const seatCover = distance.smoothstep(seatEdge.sub(soft), seatEdge.add(soft)).oneMinus()
+  const presence = point.w.div(SEAT_PRESENCE).min(1)
+  const seat = seatCover.mul(presence).mul(DUST_SEAT.alpha)
   const halo = distance.div(haloReach.max(0.001)).smoothstep(0, 1).oneMinus()
-  const haloWeight = halo.mul(halo).mul(0.22).mul(glow)
-  material.fragmentNode = vec4(tint, point.w.mul(core.add(haloWeight)))
+  const haloWeight = halo.mul(halo).mul(0.22).mul(glow).mul(point.w)
+  // The core over its seat, then the halo over both: plain "over", so the colour runs from the
+  // depth to the tint by the core's coverage.
+  const under = seat.mul(core.oneMinus())
+  const seated = core.add(under)
+  const seatedColor = mix(depth, tint, core.div(seated.max(0.0001)))
+  const alpha = haloWeight.add(seated.mul(haloWeight.oneMinus()))
+  const colour = mix(seatedColor, tint, haloWeight.div(alpha.max(0.0001)))
+  material.fragmentNode = vec4(colour, alpha.min(float(1)))
   return material
 }
 
-// Only the dark backing is drawn here. Every visible grain on the edge is a point instance.
-function bodyMaterial(viewport: ViewportUniform) {
+/**
+ * The body: the dark reading backing (every visible grain on the edge is a point instance) and,
+ * on the same quad grown by its reach, its lift: the `depth` cast below it at its distance step
+ * (UI-42), drawn only where the body itself thins out.
+ */
+function bodyMaterial(viewport: ViewportUniform, depth: ColorUniform) {
   const material = overlayMaterial()
   const rect = varying(asVec4Node(attribute(BODY_RECT, 'vec4')))
   const radii = varying(asVec4Node(attribute(BODY_RADII, 'vec4')))
   const tint = varying(asVec4Node(attribute(BODY_TINT, 'vec4')))
   const falloff = varying(asVec2Node(attribute(BODY_FALLOFF, 'vec2')))
+  const lift = varying(asVec4Node(attribute(BODY_LIFT, 'vec4')))
   const feather = falloff.x
   const margin = falloff.y
+  const liftY = lift.x
+  const liftBlur = lift.y
+  const liftAlpha = lift.z
   const half = rect.zw.mul(0.5)
   const centre = rect.xy.add(half)
-  const local = varying(positionGeometry.xy.mul(half.add(feather).add(margin)))
+  const reach = feather.add(margin).max(liftY.add(liftBlur))
+  const local = varying(positionGeometry.xy.mul(half.add(reach)))
   material.vertexNode = screenQuad(viewport, centre.add(local))
   // The corner this pixel belongs to picks its radius; y grows downward, so "bottom" is +y.
   const right = local.x.greaterThan(0)
   const bottom = local.y.greaterThan(0)
   const radius = select(right, select(bottom, radii.z, radii.y), select(bottom, radii.w, radii.x))
-  const q = local.abs().sub(half).add(radius)
-  const outside = q.max(0).length()
-  const inside = q.x.max(q.y).min(0)
-  const signed = outside.add(inside).sub(radius)
+  const rounded = (p: THREE.Node<'vec2'>) => {
+    const q = p.abs().sub(half).add(radius)
+    return q.max(0).length().add(q.x.max(q.y).min(0)).sub(radius)
+  }
+  const signed = rounded(local)
   const cover = signed.sub(margin).smoothstep(feather.mul(-0.5), feather).oneMinus()
-  material.fragmentNode = vec4(tint.xyz, tint.w.mul(cover))
+  // A box-shadow's blur is two standard deviations; this falloff spans the same reach.
+  const cast = rounded(local.sub(vec2(0, liftY)))
+  const shade = cast.smoothstep(liftBlur.mul(-0.5), liftBlur).oneMinus().mul(liftAlpha)
+  const body = tint.w.mul(cover)
+  const under = shade.mul(body.oneMinus())
+  const alpha = body.add(under)
+  material.fragmentNode = vec4(mix(depth, tint.xyz, body.div(alpha.max(0.0001))), alpha)
   return material
 }
 
@@ -160,7 +207,8 @@ function createPass(source: DustChromeSource, pointsOnly: boolean) {
   const palette = source.palette()
   const glint = channels(palette.glint)
   const dust = palette.dust.length > 0 ? palette.dust.map(channels) : [glint]
-  sim.setBodyColor(...channels(palette.depth))
+  const depthChannels = channels(palette.depth)
+  sim.setBodyColor(...depthChannels)
   sim.setChromeColors({
     dust,
     well: palette.well ? channels(palette.well) : null,
@@ -176,6 +224,8 @@ function createPass(source: DustChromeSource, pointsOnly: boolean) {
   const scene = new THREE.Scene()
   const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1)
   const viewport = viewportUniform()
+  const depth = colorUniform()
+  depth.value.set(...depthChannels)
   const pointGeometry = instancedQuad()
   const pointAttribute = new THREE.InstancedBufferAttribute(sim.points, DUST_POINT_STRIDE)
   const softAttribute = new THREE.InstancedBufferAttribute(sim.soft, 1)
@@ -192,11 +242,11 @@ function createPass(source: DustChromeSource, pointsOnly: boolean) {
     GLOW_ATTRIBUTE,
     new THREE.InstancedBufferAttribute(new Float32Array(sim.glint), 1),
   )
-  const points = new THREE.Mesh(pointGeometry, pointMaterial(viewport))
+  const points = new THREE.Mesh(pointGeometry, pointMaterial(viewport, depth))
   points.frustumCulled = false
   points.renderOrder = 1
 
-  // The simulation already writes each body in GPU order. All four views share that one upload.
+  // The simulation already writes each body in GPU order. All five views share that one upload.
   const bodyGeometry = instancedQuad()
   const body = new THREE.InstancedInterleavedBuffer(sim.bodies, DUST_BODY_STRIDE)
   body.setUsage(THREE.DynamicDrawUsage)
@@ -204,7 +254,8 @@ function createPass(source: DustChromeSource, pointsOnly: boolean) {
   bodyGeometry.setAttribute(BODY_RADII, new THREE.InterleavedBufferAttribute(body, 4, 4))
   bodyGeometry.setAttribute(BODY_TINT, new THREE.InterleavedBufferAttribute(body, 4, 8))
   bodyGeometry.setAttribute(BODY_FALLOFF, new THREE.InterleavedBufferAttribute(body, 2, 12))
-  const bodies = new THREE.Mesh(bodyGeometry, bodyMaterial(viewport))
+  bodyGeometry.setAttribute(BODY_LIFT, new THREE.InterleavedBufferAttribute(body, 4, 14))
+  const bodies = new THREE.Mesh(bodyGeometry, bodyMaterial(viewport, depth))
   bodies.frustumCulled = false
   bodies.renderOrder = 0
   scene.add(bodies, points)
