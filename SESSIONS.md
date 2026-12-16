@@ -191,6 +191,7 @@
 | T358 | work | gusta-session-self-improve-matc-66671d5f | 03972d5e21fe | 2026-12-14T18:13Z |
 
 ## log
+- 261216 gusta-update-ssot UI r6 (UI-49✎ UI-65✎ UI-66✎ UI-67✎ UI-68+); gusta-create-task T370-T374
 - 261216 gusta-update-ssot UI start (dustlux request: dust chrome legibility and finish)
 - 261215 T363 done
 - 261215 T362 done
@@ -210,4 +211,3 @@
 - 261215 ab cosmic-chrome: keep c as sketch/cosmic-chrome — C uses only points for its edges, with adjustable spread, tone and brightness over a near-black dia…
 - 261214 cosmic-chrome B a2784762 C 4cdf799f locally reviewed and applied to separate prototypes. No product merge or variant push. Report 261215-chromeux.
 - 261214 T356 T357 T358 integrated
-- 261214 T359 integrated
