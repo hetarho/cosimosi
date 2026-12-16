@@ -1,5 +1,5 @@
 # MKT marketing & blog
-> r4 | the public funnel's own surfaces (the landing page at `/about`, the blog at `/blog/`) and the honesty rules every public sentence obeys
+> r5 | the public funnel's own surfaces (the landing page at `/about`, the blog at `/blog/`) and the honesty rules every public sentence obeys
 
 ## decisions
 - MKT-1 [o] the landing is one hands-on experience on one screen, never a scroll of sections: the visitor acts the product's arc on one continuous night sky, one focus at a time →=MKT-17
@@ -99,6 +99,8 @@
   | `recalled` | the earlier memory brightens and its text returns changed, its feeling's share of the sky widens, and one sentence states that the colour mirrors the feelings you return to, not their average; the invitation follows | demo, signup, another day, or the research link |
   - the first act says what the product is before asking anything: a diary whose scenes rise as memory stars, connect through what they share and colour the sky by what you return to; the three days are its only controls
   - each act has one focus and one visible cue naming the action; a caption is one or two short sentences, never a paragraph about a feature
+  - the three day choices shine in the sky from arrival, each with its day name. The cue asks for a choice without suggesting that text can be entered
+  - the chosen day opens into distinct, visibly named stars. On finding a link, bring the selected scene and the earlier memory forward on either side of the shared cell. Highlight the earlier memory as the one action and retain the pair after recall
   - every new star of every authored day shares at least one neuron with an earlier memory, so any star the visitor touches finds a link
   - the link is told by the shared neuron's name, never by similar feelings or time →!UI-60; the two stars get no line of their own, both hang from the shared cell-star →!VIS-6
   - fading shows only as the found memory's state (dim, words eroded); playing with time is the demo's →~DEMO-3
@@ -109,7 +111,7 @@
   - the state is `{ act, day, star }`; `back` is the exact inverse of the last act, so going back never shows a state going forward would not; restart returns to `choose` with nothing picked
   - the page is the viewport (`h-dvh`) and does not scroll; on a viewport too short for an act's focus only that column scrolls, and scrolling it never changes the act
   - acts push no history entry: the browser's back leaves `/about`, the in-page `back` steps one act
-  - each star and the earlier memory is a real button over its slot, named by its scene name and mood, so touch, pointer, keyboard and assistive technology take one path; the canvas takes no input
+  - a luminous target and its visible name make one button over each actionable slot. Hover and keyboard focus brighten it and preview the day or scene without advancing. Touch needs only one press. Keep the targets and names on the poster too
   - the experience's own controls are text buttons (→=UI-44) apart from the day choices and the invitation's asks; `back` is hidden at `choose`, restart shows only at `recalled`
   - nothing the visitor does is stored or sent: the experience reads only its authored content →=MKT-23
 - MKT-19 [o] the experience's visuals are the shipped behaviour, never an animation of it: every derived fact goes through production functions, with no local formula
@@ -126,6 +128,8 @@
   - a per-star dot poster stands in before WebGPU, under the same boundary posture as the empty sky →~MKT-20
 - MKT-20 [o] the experience stands on the empty universe a new account opens on, `widgets/empty-sky`, the same night the sign-in door stands on →~ACCT-2
   - the widget mounts exactly two layers of its own through `UniverseCanvas`: `SkySphere` fed an illustrative stop set (`moodColor`) and `LatentStarField`, capped at `rendering.max_pixel_ratio` →=VIS
+  - submit the scene on each active frame through `PostFX` before drawing dust (→=VIS-29). Dust takes over automatic drawing even with no controls present
+  - the poster blends the weighted emotions into the night with feathered pools of colour, with no hard boundaries
   - the experience draws its staged stars and cell-stars into that same canvas, so the sky is one continuous night and the page has one host →=UI-67; the door adds nothing to it
   - no colour field, camera controls, simulation bridge or frame pump: the frame budget belongs to the demo one click later
   - on the door no coordinate source is mounted, so no position exists for a sentence to mis-describe as anatomy →~MKT-7
@@ -139,11 +143,11 @@
   - `BrandMark` is the trademark, not a star: no GPU context and no domain read; the door shows it large, the landing only as the header lockup
   - the widget is shared with the sign-in door so both public surfaces show the same night →=ACCT; neither page imports the other
 - MKT-21 [o] the experience is one screen whose parts never compete: the sky fills the viewport, the act's focus sits in one band, and the header chrome stays quiet
-  - layout: the stars stand in the upper part of the sky and the act's caption, cue and controls in one band below them on a phone, beside them where the width allows; nothing scrolls under anything
-  - legibility: bare text over the sky sits on a soft edgeless shade (no pane →=UI-66); the day choices and the invitation's asks are dust-material controls →=UI-65
+  - layout: centre the interactive sky above a single band for the act's caption, cue and secondary controls. Keep the header, targets and words in separate space even in landscape
+  - legibility: bare text over the sky sits on a soft edgeless shade (no pane →=UI-66); day and scene choices belong to the sky, the invitation's asks are dust-material controls →=UI-65
   - motion confirms the action the visitor just took and then rests (→=UI-56): the split, the rise, the neuron waking and the recall each play once on the act that caused them; timings come from the design tokens (`lib/step-motion.ts`), under `MotionConfig reducedMotion="user"`
   - reduced motion swaps each act's state in at once over the poster sky with the dot stand-ins →=MKT-20
-  - assistive technology: an act change moves focus to the new act's caption heading and announces it once through a polite live region; a star reads its scene name and mood, the earlier memory its text as it now stands
+  - assistive technology: an act change moves focus to the new act's caption heading and announces it once through a polite live region; a star reads its scene name and mood, the earlier memory its name and eroded words
   - keyboard: every action is a button in reading order, with the focus ring →=UI-9
   - touch: every star and control meets the hit-area floor and design target, on-scene targets included →=UI-9, and the slots keep stars apart on a phone-width stage
   - every string is a `landing_*` key in both catalogues →=MKT-4
@@ -241,6 +245,7 @@
 - no surface in this domain reads or writes product data: the landing cannot obtain a transport →=MKT-23, and the blog depends on no product package →=MKT-34
 
 ## chg
+- r5 261216 MKT-17✎ MKT-18✎ bare hit areas→visible day and memory targets with previews ; MKT-20✎ +explicit scene submission before dust, soft poster colours ; MKT-21✎ +centred sky stage and caption
 - r4 261216 MKT-1✎ scrolled sections→one hands-on screen ; MKT-17✎ MKT-18✎ six watched steps and pager→four acted acts with a shared-neuron link ; MKT-2✎ MKT-22✎ landing theory cards→blog only ; MKT-3✎ demo twice→once ; MKT-20✎ +sky alive from first paint ; MKT-21✎ two screens then a document→one screen ; MKT-8✎ MKT-10✎ MKT-15✎ MKT-16✎ MKT-19✎ MKT-35✎ follow
 - r3 261202 MKT-21✎ text-only theory introduction→diary-to-star artwork, hover-only link underline→visible underline with strand names, bouncing cue→still cue
 - r2 261202 MKT-24✎ live-sky share capture→generated brand illustration MKT-32✎ bare sky→generated blog illustration
