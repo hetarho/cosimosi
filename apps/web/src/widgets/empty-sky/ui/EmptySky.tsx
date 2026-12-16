@@ -1,4 +1,4 @@
-import { useMemo, useRef } from 'react'
+import { useMemo, useRef, type ReactNode } from 'react'
 
 import { VALUES } from '@cosimosi/config'
 import {
@@ -13,7 +13,11 @@ import {
 } from '@cosimosi/3d-renderer'
 import { moodColor } from '@cosimosi/emotion'
 import { ObservedErrorBoundary } from '@cosimosi/observability/react'
-import { UNIVERSE_ARRIVAL_CAMERA_POSITION, generateLatentField } from '@cosimosi/universe/scene'
+import {
+  UNIVERSE_ARRIVAL_CAMERA_POSITION,
+  UNIVERSE_CAMERA_RIG,
+  generateLatentField,
+} from '@cosimosi/universe/scene'
 import { LatentStarField } from '@cosimosi/universe-render'
 import { dustRegistry, useDustHostAnnouncement, useReducedMotion } from '@cosimosi/ui'
 
@@ -28,17 +32,41 @@ import {
 // The committed raster of this same sky. It is an address, not a tuning value.
 const POSTER = '/landing-hero.png'
 
+// The sky turning to a new feeling is the view coming round to one chosen thing, which is what the
+// universe camera's focus glide does; the turn takes that glide's pace rather than a 2D UI token.
+const SKY_TURN_LAMBDA = UNIVERSE_CAMERA_RIG.glideLambda.focusing
+
+export interface EmptySkyProps {
+  /**
+   * Scene layers drawn into this same canvas after the latent field, so a page that stages
+   * something on the night (the `/about` experience) has one sky and one dust host, never a second
+   * canvas. They mount only with the canvas: never under reduced motion, never after a throw.
+   */
+  readonly children?: ReactNode
+  /** DOM stand-ins laid over the poster, under the canvas: what shows while the canvas is absent. */
+  readonly posterChildren?: ReactNode
+  /** The sky's slices; absent, the illustrative palette of the empty universe. */
+  readonly skyStops?: readonly GradientStop[]
+  /** Which of `skyStops` the sky turns to face; absent, the sky does not turn. */
+  readonly skyFacing?: number
+}
+
 // The universe with nothing in it yet — the emotion sky, and the field the first memory will be drawn
-// from. Exactly two scene layers, and the omissions are deliberate (the chrome's dust pass draws over
-// the finished frame, outside the scene). No episodic layer, no cell body, no filament, no colour field, no camera controls, no sim bridge and no frame pump: this is not
-// navigable, and a page a stranger passes through is not where the frame budget the demo needs one
-// click later should go.
+// from. Exactly two scene layers of its own, and the omissions are deliberate (the chrome's dust pass
+// draws over the finished frame, outside the scene). No episodic layer, no cell body, no filament, no
+// colour field, no camera controls, no sim bridge and no frame pump: this is not navigable, and a page
+// a stranger passes through is not where the frame budget the demo needs one click later should go.
+// A page that stages memories on it hands its own layers in as children; the door hands none.
 //
 // It is honest twice over. It is the same two layers a new account opens on — an illustrative palette
 // drifting at the public pace (config/illustration.ts), and nothing invented beyond those two —
-// and, because there is no coordinate source here at all, there is no position that any sentence could
-// mis-describe as anatomy.
-function EmptySkyCanvas() {
+// and, because the widget mounts no coordinate source of its own, there is no position that any
+// sentence could mis-describe as anatomy.
+function EmptySkyCanvas({
+  children,
+  skyStops,
+  skyFacing,
+}: Pick<EmptySkyProps, 'children' | 'skyStops' | 'skyFacing'>) {
   const { skin } = useSkin()
   const reducedMotion = useReducedMotion()
   // A ground stays mounted for the page's whole life, so a hidden tab parks its loop rather than
@@ -49,7 +77,7 @@ function EmptySkyCanvas() {
   useDustHostAnnouncement(documentVisible)
   useDustViewportHost()
 
-  const stops = useMemo<readonly GradientStop[]>(
+  const illustrative = useMemo<readonly GradientStop[]>(
     () =>
       EMPTY_SKY_MOODS.map((mood) => ({
         color: moodColor(mood),
@@ -57,6 +85,7 @@ function EmptySkyCanvas() {
       })),
     [],
   )
+  const stops = skyStops ?? illustrative
 
   // The sky reads its rate every frame from a ref, because in the product a rAF loop writes it during
   // a time acceleration. Here it is a constant nothing touches: the public pace, held. The loop runs
@@ -85,12 +114,18 @@ function EmptySkyCanvas() {
     >
       {/* The page's chrome as dust, over the composed sky (VIS-29, VIS-52). */}
       <DustChromeLayer source={dustRegistry} reducedMotion={reducedMotion} />
-      <SkySphere stops={stops} reducedMotion={reducedMotion} rateRef={rateRef} />
+      <SkySphere
+        stops={stops}
+        reducedMotion={reducedMotion}
+        rateRef={rateRef}
+        {...(skyFacing === undefined ? {} : { facing: skyFacing, facingLambda: SKY_TURN_LAMBDA })}
+      />
       <LatentStarField
         field={field}
         reducedMotion={reducedMotion}
         driftScale={EMPTY_SKY_LATENT_DRIFT}
       />
+      {children}
     </UniverseCanvas>
   )
 }
@@ -119,16 +154,26 @@ function EmptySkyPoster() {
 /**
  * The empty universe as a ground: the sky a public surface stands on before anyone has a session.
  *
- * It fills whatever box it is given, so a page decides where the sky is — the landing pins it behind
- * the whole scroll and veils it, the sign-in screen pins it behind one screen — and this owns
- * only what is drawn.
+ * It fills whatever box it is given, so a page decides where the sky is — the sign-in screen pins it
+ * behind one screen, and the `/about` experience draws its staged memories into it (children for the
+ * canvas, poster children for the stand-in) — and this owns only what is drawn.
  */
-export function EmptySky() {
+export function EmptySky({ children, posterChildren, skyStops, skyFacing }: EmptySkyProps) {
   const reducedMotion = useReducedMotion()
 
   // Reduced motion keeps the poster and never mounts the canvas at all — this sky's whole motion is
-  // its slow drift, so there is nothing left to honour once it is off.
-  if (reducedMotion) return <EmptySkyPoster />
+  // its slow drift, so there is nothing left to honour once it is off. A page's stand-ins stay.
+  if (reducedMotion) {
+    if (posterChildren === undefined) return <EmptySkyPoster />
+    return (
+      <div className="relative size-full">
+        <div className="absolute inset-0">
+          <EmptySkyPoster />
+        </div>
+        {posterChildren}
+      </div>
+    )
+  }
 
   // The poster sits UNDER the canvas rather than being swapped for it, which is what makes "the poster
   // is the default" true rather than aspirational. It is the first paint, the canvas clears to opaque
@@ -141,10 +186,13 @@ export function EmptySky() {
       <div className="absolute inset-0">
         <EmptySkyPoster />
       </div>
+      {posterChildren}
       <div className="absolute inset-0">
         <ObservedErrorBoundary fallback={EmptySkyFallback}>
           <SkinProvider defaultSkin={resolveActiveSkin(VALUES.rendering.activeSkin)}>
-            <EmptySkyCanvas />
+            <EmptySkyCanvas skyStops={skyStops} skyFacing={skyFacing}>
+              {children}
+            </EmptySkyCanvas>
           </SkinProvider>
         </ObservedErrorBoundary>
       </div>

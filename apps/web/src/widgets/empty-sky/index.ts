@@ -1,1 +1,1 @@
-export { EmptySky } from './ui/EmptySky.tsx'
+export { EmptySky, type EmptySkyProps } from './ui/EmptySky.tsx'

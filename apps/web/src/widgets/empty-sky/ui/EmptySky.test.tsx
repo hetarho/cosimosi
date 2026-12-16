@@ -184,6 +184,66 @@ describe('EmptySky', () => {
     expect(viewport.held).toBe(1)
   })
 
+  // What the door renders: the poster and the canvas holding exactly its two layers.
+  it('renders the door unchanged with no children: the poster first, then one canvas', () => {
+    render(<EmptySky />)
+    const canvas = screen.getByTestId('empty-sky-canvas')
+    expect(poster()?.compareDocumentPosition(canvas)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
+    expect(canvas.childElementCount).toBe(0)
+    expect(scene.sky?.facing).toBeUndefined()
+  })
+
+  it('mounts children inside the same canvas, with one host announcement', () => {
+    const announce = vi.spyOn(dustRegistry, 'announceHost')
+    render(
+      <EmptySky
+        skyStops={[{ color: '#ffffff', weight: 1 }]}
+        skyFacing={0}
+        posterChildren={<i data-testid="stand-in" />}
+      >
+        <b data-testid="scene-layer" />
+      </EmptySky>,
+    )
+    expect(screen.getAllByTestId('empty-sky-canvas')).toHaveLength(1)
+    expect(screen.getByTestId('empty-sky-canvas').contains(screen.getByTestId('scene-layer'))).toBe(
+      true,
+    )
+    expect(announce).toHaveBeenCalledTimes(1)
+    expect(viewport.held).toBe(1)
+    expect(scene.sky?.stops).toEqual([{ color: '#ffffff', weight: 1 }])
+    expect(scene.sky?.facing).toBe(0)
+    // The stand-in lies over the poster and under the canvas.
+    const standIn = screen.getByTestId('stand-in')
+    expect(poster()?.compareDocumentPosition(standIn)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
+    expect(standIn.compareDocumentPosition(screen.getByTestId('empty-sky-canvas'))).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    )
+  })
+
+  it('never mounts children under reduced motion, but keeps the stand-in', () => {
+    reducedMotion = true
+    render(
+      <EmptySky posterChildren={<i data-testid="stand-in" />}>
+        <b data-testid="scene-layer" />
+      </EmptySky>,
+    )
+    expect(screen.queryByTestId('scene-layer')).toBeNull()
+    expect(screen.getByTestId('stand-in')).not.toBeNull()
+    expect(poster()).not.toBeNull()
+  })
+
+  it('takes children out with the canvas after a render-time throw', () => {
+    scene.throwOnRender = true
+    vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    render(
+      <EmptySky posterChildren={<i data-testid="stand-in" />}>
+        <b data-testid="scene-layer" />
+      </EmptySky>,
+    )
+    expect(screen.queryByTestId('scene-layer')).toBeNull()
+    expect(screen.getByTestId('stand-in')).not.toBeNull()
+  })
+
   // The sign-in screen's composition: the sky pinned behind a column of a button and a field.
   function SignIn() {
     return (
