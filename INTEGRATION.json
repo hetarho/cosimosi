@@ -334,11 +334,12 @@
       "branch": "gusta-session-start-dustlux-4942df4b",
       "head": "0b2edb0091e6643157f56a0494fb7884eb916676",
       "land": "main",
-      "status": "working",
-      "at": "2026-12-16T02:19:26.136Z",
+      "status": "paused",
+      "at": "2026-12-16T02:19:33.131Z",
       "agentChecks": [],
       "verificationCommands": [],
-      "landed": "6302480f76303b1128efb4d958f4be633ad0f8bf"
+      "landed": "6302480f76303b1128efb4d958f4be633ad0f8bf",
+      "reason": "session-ended"
     }
   },
   "gate": null,
