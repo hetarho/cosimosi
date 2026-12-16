@@ -4,7 +4,7 @@
 ## active
 | tag | host | mode | since | at | doing | branch | commit | session |
 |---|---|---|---|---|---|---|---|---|
-| stargaze | DESKTOP-VKPLS8P | autopilot | 2026-12-16T02:41Z | 2026-12-16T03:47Z | T381 | gusta-session-start-stargaze-3f0524d9 | 39f494d33a65 | 7fd99579ddeb6c2f2b7ae605 |
+| stargaze | DESKTOP-VKPLS8P | autopilot | 2026-12-16T02:41Z | 2026-12-16T03:59Z | - | gusta-session-start-stargaze-3f0524d9 | 39f494d33a65 | 7fd99579ddeb6c2f2b7ae605 |
 
 ## inbox
 - 261109 decided T250 T251 T252 T253 T254 T255 T256 T257 T258 T259 T260 T261 T262 T263 T264 T265 T266 T267: local13 six-hour run integrated 18 independently reviewed tasks for landing, demo and post-signup tour UX; final pnpm check passes 4a1789fd in 190s; 26 owner options parked in review/landing-tutorial-ux-261109 with a decision page linked from reports/261109-local13
@@ -213,8 +213,10 @@
 | T378 | stargaze | gusta-session-start-stargaze-3f0524d9 | 9a9a9a8c5533 | 2026-12-16T03:27Z |
 | T379 | stargaze | gusta-session-start-stargaze-3f0524d9 | e276b377be5b | 2026-12-16T03:36Z |
 | T380 | stargaze | gusta-session-start-stargaze-3f0524d9 | 5ef58a5c4ec3 | 2026-12-16T03:46Z |
+| T381 | stargaze | gusta-session-start-stargaze-3f0524d9 | 39f494d33a65 | 2026-12-16T03:59Z |
 
 ## log
+- 261216 T381 done
 - 261216 T380 done
 - 261216 T379 done
 - 261216 T378 done
@@ -234,4 +236,3 @@
 - 261215 T362 done
 - 261215 T367 done
 - 261215 T364 done
-- 261215 sketch space-brain stage 3: variants a (nebula) and b (web) served side by side, awaiting the owner pick; plan-push pending (integration-frozen)
