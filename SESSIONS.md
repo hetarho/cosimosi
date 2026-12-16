@@ -205,6 +205,7 @@
 | T358 | work | gusta-session-self-improve-matc-66671d5f | 03972d5e21fe | 2026-12-14T18:13Z |
 
 ## log
+- 261216 gusta-update-ssot UI r7 MKT r4 (+MOOD r2 PROD r3 ACCT r5 SCI r2 FORGET r3 reference follow-ups, no code impact); gusta-create-task T376-T382
 - 261216 gusta-update-ssot UI MKT start (stargaze request: text hover dust, door sky motion, /about immersive rewrite)
 - 261216 T374 done
 - 261216 T373 done
@@ -224,4 +225,3 @@
 - 261215 T360 done
 - 261215 T366 done
 - 261215 T365 done
-- 261215 T368 done
