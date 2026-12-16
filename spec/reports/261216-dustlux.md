@@ -9,6 +9,7 @@
 - task T370: continue · claude/opus@high → claude/opus@xhigh (4afa34c0178e)
 - task T370: continue · claude/opus@high → claude/opus@xhigh (2c333d30ce2d)
 - task T370: completed · claude/opus@high → claude/opus@xhigh (c5912fc56193)
+- task T371: completed · claude/sonnet@high (9a18cb30969d)
 
 ## decided
 - 261109 decided T250 T251 T252 T253 T254 T255 T256 T257 T258 T259 T260 T261 T262 T263 T264 T265 T266 T267: local13 six-hour run integrated 18 independently reviewed tasks for landing, demo and post-signup tour UX; final pnpm check passes 4a1789fd in 190s; 26 owner options parked in review/landing-tutorial-ux-261109 with a decision page linked from reports/261109-local13
