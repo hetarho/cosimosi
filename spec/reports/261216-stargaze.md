@@ -8,6 +8,7 @@
 - task T378: continue · claude/opus@high (45b67ee733db)
 - task T378: completed · claude/opus@high (7f14f34884a3)
 - task T379: completed · claude/opus@high (469c893ae26b)
+- task T380: completed · claude/opus@high (61761bced79b)
 
 ## decided
 - 261109 decided T250 T251 T252 T253 T254 T255 T256 T257 T258 T259 T260 T261 T262 T263 T264 T265 T266 T267: local13 six-hour run integrated 18 independently reviewed tasks for landing, demo and post-signup tour UX; final pnpm check passes 4a1789fd in 190s; 26 owner options parked in review/landing-tutorial-ux-261109 with a decision page linked from reports/261109-local13
@@ -162,6 +163,7 @@
 - 261216 decided MKT-20 MKT-18 T380: experience rendering? stars and the shared cell-star draw into the empty sky widget canvas through a children slot (one sky, one dust host), and each touchable star is a real DOM button over its staged slot for touch, keyboard and screen readers; alternative: a second canvas over the backdrop like the old walkthrough, rejected as two skies on one screen
 - 261216 decided T377 UI-44: T377 no-host text hover: what is the soft wash? chose a background of the dust ink at 12 percent on hover and focus, no glow, no filter, no edge (alt: item-selected drop-shadow bloom, rejected because UI-66 forbids a blur filter on a hovered text label; a box-shadow halo, rejected as a second soft edge). The landing locale switch and scroll cue tests now expect button-text registration, edited outside touches because UI-44 r7 makes round icon controls answer in dust
 - 261216 decided T379: T379 state names vs the UL lint: the task fixed touchStar and the state field star, but pnpm lint:language (ARCH-4, UL-25) fails a rendering term in pages/landing/model → the model uses touchScene(state, scene) and ExperienceState { act, day, scene } (scene = index into the picked day's scenes); ui/ keeps "star" for what is drawn. T380/T381 should call touchScene; MKT-18's "the state is { act, day, star }" wants a gusta-update-ssot rename to scene (alt: widen the lint allowlist to pages/landing/model, rejected because ARCH-4 narrows allowlists only for false positives and a model segment is not a visual path)
+- 261216 decided T380 MKT-20 MKT-19: T380 how the experience sky takes the facts' slices and how slots line up across forms → EmptySky gains optional skyStops/skyFacing beside children/posterChildren (the door passes none), and slots are authored as screen percentages plus a depth from the sky's own arrival camera, the world position derived per measured aspect, so canvas body, poster dot and button share one place (alt: a second SkySphere as a child, rejected as two skies | the old world-space slot table with hand-matched poster percentages, rejected because they drift apart with aspect)
 
 ## parked
 - 261109 parked VIS-46 WRITE-3 ONB-18: on phones the first launched memories sit off-screen under the tour caption (F39, decide with F10/F29), and the revisit caption says a star keeps what you wrote instead of naming fading and recall (F40)
@@ -195,6 +197,7 @@
 - 261214 parked T346 T347: gusta 0.21 forbids an implementing session from starting a browser, even for evidence, while both tasks ask the unit for real-render measurements in Chrome. Before either resumes, re-plan that acceptance as an observation owned by the host or the owner, or have the owner supply the measurements
 
 ## checks
+- phase gate 1 e276b377: pass (-)
 
 ## next
 - continue remaining work
