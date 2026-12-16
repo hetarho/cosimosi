@@ -107,7 +107,6 @@
 | T372 | Seat every dust point and lift every dust body off the sky | UI VIS ARCH | T371 | todo |
 | T373 | Give the dust band depth: fine inside the rim, soft and dim outside it | UI VIS | T372 | todo |
 | T374 | Let a held control say so in its dust, read from its ARIA state | UI ARCH | T373 | todo |
-| T375 | Fix final gate failure | ARCH | - | doing@261216.dustlux |
 
 ## work
 | id | workers | total | done | remaining | running | review | blocked | updated | history |
@@ -119,5 +118,4 @@
 | gfxlib | 2 | 11 | 9 | 2 | 0 | 0 | 0 | 2026-12-13T14:29:52.838Z | [history](work/gfxlib.json) |
 
 ## next
-- gusta-implement-task T375
 - gusta-implement-task T370
