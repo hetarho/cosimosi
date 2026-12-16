@@ -1,5 +1,5 @@
 # REPORT 261216-dustlux
-> mode:autopilot | host:DESKTOP-VKPLS8P | from:2026-12-16T00:48:02.562Z | to:- | push:main
+> mode:autopilot | host:DESKTOP-VKPLS8P | from:2026-12-16T00:48:02.562Z | to:2026-12-16T00:59:48.720Z | push:main
 
 ## done
 - planning T370 T371 T372 T373 T374: completed · claude (ae168b244565)
@@ -179,6 +179,8 @@
 - 261214 parked T346 T347: gusta 0.21 forbids an implementing session from starting a browser, even for evidence, while both tasks ask the unit for real-render measurements in Chrome. Before either resumes, re-plan that acceptance as an observation owned by the host or the owner, or have the owner supply the measurements
 
 ## checks
+- time: 12m — planning 10m/1, failed 0m/2, gate 0m, CI 0m, host 2m; slowest T370 T371 T372 T373 T374 10m; input 9.4M tokens, cache read 98%
 
 ## next
-- continue remaining work
+- loop stopped: session-failures
+- verification: 0 rounds, 0 failed; pending repair: -; code pushed: false
