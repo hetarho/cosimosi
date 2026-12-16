@@ -242,7 +242,7 @@ function EntryScreen({
         <div
           aria-hidden
           data-door-shade
-          className="pointer-events-none absolute -inset-x-4 -inset-y-6 -z-10 rounded-[3rem] bg-bg/35 blur-2xl sm:-inset-x-10 sm:-inset-y-10"
+          className="pointer-events-none absolute -inset-x-4 -inset-y-6 -z-10 rounded-3xl bg-bg/35 blur-2xl sm:-inset-x-10 sm:-inset-y-10"
         />
         <div className="size-24 sm:size-28">
           <BrandMark />
