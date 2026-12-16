@@ -171,7 +171,10 @@
  * device, a surface outside the canvas): the same dark body in the same colours, with a static
  * stipple. An accented surface has a wider band. When a canvas host has the surface, it wears
  * `data-dust="canvas"` and gives all of it up — the renderer draws body and points — keeping only a
- * transparent border so `forced-colors` still has an edge to draw (UI-7). A surface nobody has seen
+ * transparent border so `forced-colors` still has an edge to draw (UI-7). A host that draws the
+ * points alone (the shared host over a page) marks what it holds `data-dust-face="css"`: there only
+ * the edge goes (border, outline, stipple), and the face, a field's well, a button's body and a
+ * badge's fill stay exactly as the CSS form paints them (UI-67). A surface nobody has seen
  * yet wears it as well while a host runs or is announced, unseen until its gather starts; which of
  * the two forms a surface wears, and when, is the registry's decision (material/dust-registry.ts).
  *
@@ -238,6 +241,9 @@
   .dust-surface[aria-modal='true'][data-dust='css'] {
     background-color: var(--color-depth);
   }
+  .dust-surface[aria-modal='true'][data-dust-face='css'] {
+    background-color: var(--color-depth);
+  }
   /* The ambient weight: a lighter body for chips and HUD readouts that sit over the open sky. */
   .glass-subtle {
     background-color: color-mix(in oklab, var(--color-depth) 74%, transparent);
@@ -249,12 +255,15 @@
      `animate-*` utility alike: the gather is the only motion, and a second one would fight the
      opacity the host writes. Important, so a utility in a later layer cannot bring one back. */
   [data-dust='canvas'] {
-    background-color: transparent;
     border-color: transparent;
     outline-color: transparent;
-    box-shadow: none;
     opacity: var(--dust-content, 0);
     animation: none !important;
+  }
+  /* The face goes only where the host draws a body in its place. */
+  [data-dust='canvas']:not([data-dust-face='css']) {
+    background-color: transparent;
+    box-shadow: none;
   }
   /* On takeover the CSS ground and edge leave in the same frame. The default transition
      utility otherwise holds onto them and interpolates the host's content ramp a second time. */
@@ -293,6 +302,10 @@
   }
   .dust-scrim {
     background-color: transparent;
+  }
+  /* A points-only host draws no dim, so the DOM keeps it behind a dialog that host holds (UI-50). */
+  .dust-scrim:has(+ [data-dust-face='css']) {
+    background-color: color-mix(in oklab, var(--color-depth) 88%, transparent);
   }
 }
 
@@ -381,11 +394,14 @@
   .state-pressed :is(.btn-contained, .btn-outlined) {
     color: var(--btn-ink);
   }
-  /* Only the particles paint the perimeter. The transparent border is for forced colours. */
+  /* Only the particles paint the perimeter. The transparent border is for forced colours. The body
+     goes too only where the host draws it. */
   .btn-outlined[data-dust='canvas'],
   .btn-contained[data-dust='canvas'] {
-    background-color: transparent;
     border-color: transparent;
+  }
+  :is(.btn-outlined, .btn-contained)[data-dust='canvas']:not([data-dust-face='css']) {
+    background-color: transparent;
     box-shadow: none;
   }
 
@@ -622,8 +638,14 @@
   }
   .badge[data-dust='canvas'] {
     border-color: transparent;
+  }
+  .badge[data-dust='canvas']:not([data-dust-face='css']) {
     background-color: transparent;
     box-shadow: none;
+  }
+  /* Under a points-only host the fill is the CSS form's, so the chip reads the same. */
+  .badge[data-dust-face='css'] {
+    background-color: color-mix(in oklab, var(--color-depth) 95%, transparent);
   }
 }
 
@@ -769,14 +791,17 @@
     --field-rim: var(--color-success);
     --field-ring: color-mix(in oklab, var(--color-success) 22%, transparent);
   }
-  /* The canvas draws the well and particles. The keyboard ring remains in the DOM. */
+  /* The canvas draws the particles, and the well too unless it draws points alone. The keyboard
+     ring remains in the DOM. */
   .field-surface[data-dust='canvas'] {
-    background-color: transparent;
     border-color: transparent;
+  }
+  .field-surface[data-dust='canvas']:not([data-dust-face='css']) {
+    background-color: transparent;
     box-shadow: none;
   }
-  .field-surface[data-dust='canvas']:focus-visible,
-  .state-focus .field-surface[data-dust='canvas'] {
+  .field-surface[data-dust='canvas']:not([data-dust-face='css']):focus-visible,
+  .state-focus .field-surface[data-dust='canvas']:not([data-dust-face='css']) {
     box-shadow: 0 0 0 3px var(--field-ring);
   }
 }

@@ -134,11 +134,18 @@ export interface DustChromeHost {
   release(): void
 }
 
+/** How a host draws what it claims. */
+export interface DustChromeHostOptions {
+  /** Whether the host draws each surface's body under its points. A points-only host leaves the
+   *  face to the surface's CSS, which then gives up only its edge (UI-67). Defaults to `true`. */
+  readonly drawsFace?: boolean
+}
+
 /** The port the design system's registry satisfies. */
 export interface DustChromeSource {
   surfaces(): readonly DustChromeSurface[]
   palette(): DustChromePalette
-  attachHost(): DustChromeHost
+  attachHost(options?: DustChromeHostOptions): DustChromeHost
 }
 
 // ── Budget ────────────────────────────────────────────────────────────────────────────────────

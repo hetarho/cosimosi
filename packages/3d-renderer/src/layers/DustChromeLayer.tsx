@@ -331,13 +331,14 @@ export function DustChromeLayer({
   useLayoutEffect(() => {
     if (!running) return
     pass.current?.roster.resume(source.surfaces())
-    const handle = source.attachHost()
+    // A points-only pass draws no body, so what it claims keeps its CSS face.
+    const handle = source.attachHost({ drawsFace: !pointsOnly })
     claim.current = (id, drawn) => handle.claim(id, drawn)
     return () => {
       claim.current = null
       handle.release()
     }
-  }, [renderer, source, running])
+  }, [renderer, source, running, pointsOnly])
 
   useLayoutEffect(() => {
     if (!running) return

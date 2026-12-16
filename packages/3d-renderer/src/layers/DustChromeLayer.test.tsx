@@ -220,6 +220,20 @@ describe('DustChromeLayer', () => {
     ).toEqual(bound)
   })
 
+  it('attaches as a host that draws each face, and as one that leaves the face to the CSS when points only', () => {
+    const source = registry()
+    const view = render(<DustChromeLayer source={source} />)
+    expect(source.attachHost).toHaveBeenCalledTimes(1)
+    expect(source.attachHost).toHaveBeenLastCalledWith({ drawsFace: true })
+    view.rerender(<DustChromeLayer source={source} pointsOnly />)
+    expect(source.attachHost).toHaveBeenCalledTimes(2)
+    expect(source.attachHost).toHaveBeenLastCalledWith({ drawsFace: false })
+    expect(source.attachHost.mock.results[0]!.value.release).toHaveBeenCalledTimes(1)
+    view.unmount()
+    for (const { value } of source.attachHost.mock.results)
+      expect(value.release).toHaveBeenCalledTimes(1)
+  })
+
   it('drops a previous registry even if the next one recycles the same surface id', () => {
     const previous = registry()
     const next = registry()

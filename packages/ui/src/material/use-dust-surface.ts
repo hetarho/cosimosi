@@ -11,6 +11,7 @@ import {
 } from 'react'
 
 import {
+  DUST_FACE_ATTRIBUTE,
   dustBrightness,
   dustRegistry,
   type DustAppearance,
@@ -69,12 +70,19 @@ export interface DustSurface<T extends Element> {
   /** Spread onto the same element as register for the shared CSS fallback. */
   readonly attributes: {
     readonly 'data-dust'?: 'canvas' | 'css'
+    /** Present, as `css`, while the surface is in the canvas form under hosts that draw points
+     *  alone: its face stays the CSS's and only its edge gives way (UI-67). */
+    readonly [DUST_FACE_ATTRIBUTE]?: 'css'
     readonly 'data-dust-emphasis'?: DustAppearance['emphasis']
     readonly style?: CSSProperties
   }
 }
 
 const noSubscription = () => () => {}
+
+/** The form a surface wears, whether a host draws it, and, with `+face`, a face that stays CSS
+ *  under the canvas form. One string, so the store hands React one comparable value. */
+type DustState = 'css' | 'canvas' | 'drawn' | 'canvas+face' | 'drawn+face'
 
 /**
  * Wear the dust material: register the element while it is mounted, report when it starts to
@@ -182,19 +190,22 @@ export function useDustSurface<T extends Element>(
     [sync],
   )
 
-  const readState = useCallback(() => {
+  const readState = useCallback((): DustState => {
     if (!enabled) return 'css'
     const current = handle.current
     if (!current) return dustRegistry.provisional()
-    return dustRegistry.drawn(current.id) ? 'drawn' : dustRegistry.material(current.id)
+    const form = dustRegistry.drawn(current.id) ? 'drawn' : dustRegistry.material(current.id)
+    if (form === 'css') return form
+    return dustRegistry.face(current.id) === 'css' ? `${form}+face` : form
   }, [enabled])
   const state = useSyncExternalStore(
     enabled ? dustRegistry.subscribe : noSubscription,
     readState,
-    () => 'css' as const,
+    (): DustState => 'css',
   )
-  const drawn = state === 'drawn'
+  const drawn = state === 'drawn' || state === 'drawn+face'
   const material = state === 'css' ? 'css' : 'canvas'
+  const cssFace = state === 'canvas+face' || state === 'drawn+face'
 
   // The store subscription above starts in a passive effect, which may run after the first
   // paint. A host announced or attached by a later sibling in this same commit (the canvas's own
@@ -222,6 +233,7 @@ export function useDustSurface<T extends Element>(
   const attributes: DustSurface<T>['attributes'] = enabled
     ? {
         'data-dust': material,
+        ...(cssFace ? { [DUST_FACE_ATTRIBUTE]: 'css' as const } : {}),
         'data-dust-emphasis': emphasis,
         style: {
           ...style,

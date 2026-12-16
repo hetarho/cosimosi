@@ -1,17 +1,21 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
+import { act, renderHook } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import {
   DUST_ANNOUNCE_GRACE_MS,
   DUST_CONTENT_PROPERTY,
   DUST_CUE_GRACE_MS,
+  DUST_FACE_ATTRIBUTE,
   DUST_HANDOFF_WINDOW_MS,
   DUST_PHASE_ATTRIBUTE,
   DUST_VERDICT_GRACE_MS,
   createDustRegistry,
+  dustRegistry,
 } from './dust-registry.ts'
+import { useDustSurface } from './use-dust-surface.ts'
 
 afterEach(() => {
   vi.useRealTimers()
@@ -454,6 +458,89 @@ describe('dust registry', () => {
  * complete before its dust, or twice; they are single declarations that a tidy-up would take for
  * noise, so they are pinned here by what they say.
  */
+describe('dust face under a points-only host', () => {
+  it('leaves what a points-only host claims in the canvas form with its face in CSS, and follows the claim from one kind of host to the other', () => {
+    const registry = createDustRegistry()
+    const menu = registry.add(boxed(), 'popover')
+    expect(registry.material(menu.id)).toBe('css')
+    expect(registry.face(menu.id)).toBe('css')
+
+    const points = registry.attachHost({ drawsFace: false })
+    points.claim(menu.id, true)
+    expect(registry.material(menu.id)).toBe('canvas')
+    expect(registry.face(menu.id)).toBe('css')
+
+    // Each handover reaches a subscriber with the face already moved.
+    const heard: string[] = []
+    const stop = registry.subscribe(() => heard.push(registry.face(menu.id)))
+    const bodies = registry.attachHost()
+    bodies.claim(menu.id, true)
+    expect(registry.material(menu.id)).toBe('canvas')
+    expect(heard.at(-1)).toBe('canvas')
+    bodies.release()
+    expect(registry.material(menu.id)).toBe('canvas')
+    expect(heard.at(-1)).toBe('css')
+
+    // A host that draws bodies takes over what the points-only one lets go of.
+    points.release()
+    const viewport = registry.attachHost()
+    viewport.claim(menu.id, true)
+    expect(heard.at(-1)).toBe('canvas')
+    viewport.release()
+    expect(registry.material(menu.id)).toBe('css')
+    expect(heard.at(-1)).toBe('css')
+    stop()
+    menu.remove()
+  })
+
+  it('waits for a points-only host with its face in CSS, and for a host that draws bodies without', () => {
+    vi.useFakeTimers()
+    const registry = createDustRegistry()
+    const points = registry.attachHost({ drawsFace: false })
+    const waiting = registry.add(boxed(), 'popover')
+    expect(registry.material(waiting.id)).toBe('canvas')
+    expect(registry.face(waiting.id)).toBe('css')
+    const bodies = registry.attachHost()
+    expect(registry.face(waiting.id)).toBe('canvas')
+    bodies.release()
+    points.release()
+    waiting.remove()
+  })
+
+  it('wears the marker beside data-dust only while a points-only host holds the surface', async () => {
+    const element = boxed()
+    const { result, unmount } = renderHook(() => useDustSurface<HTMLElement>('popover'))
+    await act(async () => {
+      result.current.register(element)
+    })
+    const record = dustRegistry.surfaces().at(-1)!
+    const marker = () => result.current.attributes[DUST_FACE_ATTRIBUTE]
+    expect(result.current.attributes['data-dust']).toBe('css')
+    expect(marker()).toBeUndefined()
+
+    const points = dustRegistry.attachHost({ drawsFace: false })
+    await act(async () => points.claim(record.id, true))
+    expect(result.current.attributes['data-dust']).toBe('canvas')
+    expect(marker()).toBe('css')
+
+    const bodies = dustRegistry.attachHost()
+    await act(async () => bodies.claim(record.id, true))
+    expect(result.current.attributes['data-dust']).toBe('canvas')
+    expect(marker()).toBeUndefined()
+
+    await act(async () => bodies.release())
+    expect(result.current.attributes['data-dust']).toBe('canvas')
+    expect(marker()).toBe('css')
+
+    // Released, the surface wears the CSS form, which needs no marker.
+    await act(async () => points.release())
+    expect(result.current.attributes['data-dust']).toBe('css')
+    expect(marker()).toBeUndefined()
+    unmount()
+    await act(async () => {})
+  })
+})
+
 describe('dust material CSS', () => {
   const css = readFileSync(join(process.cwd(), 'src', 'base.css'), 'utf8')
   /** The declarations of the first rule whose selector list is exactly `selector`. */
@@ -525,27 +612,30 @@ describe('dust material CSS', () => {
   })
 
   it('keeps the moving thumb visible through the track and fields free of a second edge', () => {
-    for (const selector of [
-      ".segment-track[data-dust-track='canvas']",
-      ".field-surface[data-dust='canvas']",
-    ]) {
-      expect(rule(selector)).toMatch(/background-color:\s*transparent/)
-      expect(rule(selector)).toMatch(/border-color:\s*transparent/)
-    }
-    expect(rule(".field-surface[data-dust='canvas']")).toMatch(/box-shadow:\s*none/)
+    const track = rule(".segment-track[data-dust-track='canvas']")
+    expect(track).toMatch(/background-color:\s*transparent/)
+    expect(track).toMatch(/border-color:\s*transparent/)
+    expect(rule(".field-surface[data-dust='canvas']")).toMatch(/border-color:\s*transparent/)
+    // The well goes only to a host that draws it; a points-only host leaves it to the CSS.
+    const well = rule(".field-surface[data-dust='canvas']:not([data-dust-face='css'])")
+    expect(well).toMatch(/background-color:\s*transparent/)
+    expect(well).toMatch(/box-shadow:\s*none/)
     expect(
       rule(
-        ".field-surface[data-dust='canvas']:focus-visible, .state-focus .field-surface[data-dust='canvas']",
+        ".field-surface[data-dust='canvas']:not([data-dust-face='css']):focus-visible, .state-focus .field-surface[data-dust='canvas']:not([data-dust-face='css'])",
       ),
     ).toContain('var(--field-ring)')
   })
 
   it('hands body, ring and band to the canvas while keeping a real edge declared for forced colours', () => {
     const canvas = rule(".btn-outlined[data-dust='canvas'], .btn-contained[data-dust='canvas']")
-    expect(canvas).toMatch(/background-color:\s*transparent/)
     expect(canvas).toMatch(/border-color:\s*transparent/)
-    expect(canvas).toMatch(/box-shadow:\s*none/)
     expect(canvas).not.toMatch(/border:\s*(none|0)/)
+    const body = rule(
+      ":is(.btn-outlined, .btn-contained)[data-dust='canvas']:not([data-dust-face='css'])",
+    )
+    expect(body).toMatch(/background-color:\s*transparent/)
+    expect(body).toMatch(/box-shadow:\s*none/)
     // A text label has no body to stand on, so it carries its own seat and a declared edge.
     expect(rule('.btn-text')).toMatch(/border:\s*1px dotted transparent/)
     expect(rule('.btn-text')).toMatch(/text-shadow:[^;]*var\(--seat\)/)

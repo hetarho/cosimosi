@@ -51,10 +51,11 @@ vi.mock('@cosimosi/3d-renderer', async () => {
     }) => {
       stub.layerProps = props
       const running = useContext(Running)
-      // A passive effect: a real renderer starts after the commit that announced it.
+      // A passive effect: a real renderer starts after the commit that announced it. It attaches
+      // as the real layer does, leaving each face to the CSS when it draws points alone.
       useEffect(() => {
         if (!running) return
-        const host = props.source.attachHost()
+        const host = props.source.attachHost({ drawsFace: !props.pointsOnly })
         const answer = () => {
           for (const surface of props.source.surfaces()) host.claim(surface.id, stub.claim)
         }
@@ -65,7 +66,7 @@ vi.mock('@cosimosi/3d-renderer', async () => {
           stop()
           host.release()
         }
-      }, [props.source, running])
+      }, [props.source, props.pointsOnly, running])
       return null
     },
   }
@@ -194,6 +195,22 @@ describe('DustChromeHost', () => {
     expect(dustRegistry.hosted()).toBe(false)
   })
 
+  it('attaches as a host that draws no face, so every surface it holds keeps its CSS face', async () => {
+    const attach = vi.spyOn(dustRegistry, 'attachHost')
+    render(
+      <>
+        <Button>go</Button>
+        <DustChromeHost canDraw={canDraw} />
+      </>,
+    )
+    await act(async () => {})
+    expect(stub.layerProps).toMatchObject({ pointsOnly: true })
+    expect(attach).toHaveBeenCalledWith({ drawsFace: false })
+    const button = screen.getByRole('button', { name: 'go' })
+    expect(button.getAttribute('data-dust')).toBe('canvas')
+    expect(button.getAttribute('data-dust-face')).toBe('css')
+  })
+
   it('hands every surface its CSS form when the device is lost, without an exception', async () => {
     const view = render(
       <>
@@ -216,5 +233,6 @@ describe('DustChromeHost', () => {
     ).not.toThrow()
     expect(dustRegistry.hosted()).toBe(false)
     expect(screen.getByRole('button', { name: 'go' }).getAttribute('data-dust')).toBe('css')
+    expect(screen.getByRole('button', { name: 'go' }).hasAttribute('data-dust-face')).toBe(false)
   })
 })

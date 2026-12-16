@@ -39,6 +39,12 @@ import { tokens } from '../tokens.ts'
  * moment of that press carries it as its ORIGIN, and a host that draws both moves the dust from
  * the one to the other instead of scattering and gathering them apart.
  *
+ * A host either draws each surface's body as well as its points, or the points alone (the shared
+ * host over a page). Which host holds a surface decides what its CSS gives up: under one that
+ * draws bodies the face goes too, under a points-only one only the edge goes and the face stays
+ * the CSS's (UI-67). The registry keeps which kind of host claims each surface and says so
+ * (`face()`), and the surface wears it as `data-dust-face`.
+ *
  * The shape of `surfaces()`, `palette()` and `attachHost()` is the renderer's port
  * (`DustChromeSource` in `@cosimosi/3d-renderer`), mirrored rather than imported.
  */
@@ -145,6 +151,12 @@ export interface DustHost {
   release(): void
 }
 
+export interface DustHostOptions {
+  /** Whether the host draws each surface's body (its face) under the points. A host that draws
+   *  the points alone leaves the face to the surface's CSS. Defaults to `true`. */
+  readonly drawsFace?: boolean
+}
+
 export interface DustPalette {
   readonly depth: string
   readonly dust: readonly string[]
@@ -180,7 +192,7 @@ export interface DustRegistry {
   surfaces(): readonly DustSurfaceRecord[]
   palette(): DustPalette
   /** A canvas has started drawing frames. It attaches for as long as it does, and no longer. */
-  attachHost(): DustHost
+  attachHost(options?: DustHostOptions): DustHost
   /**
    * A canvas that will draw the chrome is mounting and its renderer is not up yet. Surfaces that
    * appear meanwhile wait for it, unseen, instead of painting the CSS form it would then have to
@@ -197,6 +209,12 @@ export interface DustRegistry {
   material(id: number): 'canvas' | 'css'
   /** Whether some host is drawing this surface right now. */
   drawn(id: number): boolean
+  /**
+   * Who paints the surface's face this moment. `css` in the CSS form, and in the canvas form
+   * while the hosts that hold it draw points alone: no host that draws bodies claims it, and one
+   * that draws points does (or, before any word, every attached host draws points alone).
+   */
+  face(id: number): 'canvas' | 'css'
   /** Fires when the set of surfaces, hosts or claims changes. */
   subscribe(listener: () => void): () => void
 }
@@ -238,6 +256,8 @@ function appearanceOf(kind: DustSurfaceKind, options: DustRegistration) {
 /** The custom property the content's presence rides on, and the phase attribute (base.css). */
 export const DUST_CONTENT_PROPERTY = '--dust-content'
 export const DUST_PHASE_ATTRIBUTE = 'data-dust-phase'
+/** Set to `css` on a surface in the canvas form whose face the CSS keeps (a points-only host). */
+export const DUST_FACE_ATTRIBUTE = 'data-dust-face'
 
 /** How long a new surface waits, unseen, for a running host's word. A host answers on its next
  *  frame; one that has not answered by now is stalled, and the surface paints the CSS form. */
@@ -303,6 +323,8 @@ export function createDustRegistry(): DustRegistry {
   const entries = new Map<number, Entry>()
   const byElement = new Map<Element, Entry>()
   const hosts = new Set<DustHost>()
+  /** The attached hosts that draw the points alone and leave each face to the CSS. */
+  const pointsOnly = new Set<DustHost>()
   /** Per surface, each host's verdict: drawing it or not. A host that has not spoken yet is
    *  neither. */
   const claims = new Map<number, Map<DustHost, boolean>>()
@@ -333,6 +355,20 @@ export function createDustRegistry(): DustRegistry {
     if (!verdicts) return false
     for (const host of hosts) if (verdicts.get(host) === true) return true
     return false
+  }
+
+  const faceOf = (entry: Entry): 'canvas' | 'css' => {
+    if (entry.form === 'css') return 'css'
+    const verdicts = claims.get(entry.record.id)
+    let byPoints = false
+    for (const host of hosts) {
+      if (verdicts?.get(host) !== true) continue
+      if (!pointsOnly.has(host)) return 'canvas'
+      byPoints = true
+    }
+    if (byPoints) return 'css'
+    // Not drawn yet (waiting on a word, or out of sight): whoever could take it decides.
+    return hosts.size > 0 && pointsOnly.size === hosts.size ? 'css' : 'canvas'
   }
 
   /** Whether anyone could still take the surface: a host on its way, or one that has not said. */
@@ -590,7 +626,7 @@ export function createDustRegistry(): DustRegistry {
       return palette
     },
 
-    attachHost() {
+    attachHost({ drawsFace = true } = {}) {
       const host: DustHost = {
         claim(id, drawn) {
           if (!hosts.has(host)) return
@@ -608,6 +644,7 @@ export function createDustRegistry(): DustRegistry {
         },
         release() {
           if (!hosts.delete(host)) return
+          pointsOnly.delete(host)
           for (const [id, verdicts] of claims) {
             verdicts.delete(host)
             if (verdicts.size === 0) claims.delete(id)
@@ -619,6 +656,7 @@ export function createDustRegistry(): DustRegistry {
       }
       const now = Date.now()
       hosts.add(host)
+      if (!drawsFace) pointsOnly.add(host)
       // The host that was on its way is here; what waited on the announcement now waits on its
       // word, which a running host gives on its next frame.
       announcements.clear()
@@ -736,6 +774,11 @@ export function createDustRegistry(): DustRegistry {
 
     drawn(id) {
       return isDrawn(id)
+    },
+
+    face(id) {
+      const entry = entries.get(id)
+      return entry ? faceOf(entry) : 'css'
     },
 
     subscribe(listener) {

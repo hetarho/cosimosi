@@ -458,6 +458,221 @@ describe('Checkbox', () => {
   })
 })
 
+/**
+ * The cascade of `base.css` over one element, enough to read what a material class paints: the
+ * plain rules of `@layer components` (none under `@media`, `@supports` or `@keyframes`), matched
+ * by the DOM itself and ranked by importance, specificity and order, with `border` and `outline`
+ * read for their colour.
+ */
+const baseCss = readFileSync(join(process.cwd(), 'src', 'base.css'), 'utf8')
+
+interface CssRule {
+  readonly selectors: readonly string[]
+  readonly declarations: ReadonlyMap<string, { value: string; important: boolean }>
+  readonly order: number
+}
+
+/** Split on the commas that are not inside parentheses. */
+function topLevel(list: string, separator: string): string[] {
+  const parts: string[] = []
+  let depth = 0
+  let start = 0
+  for (let i = 0; i < list.length; i++) {
+    const ch = list[i]
+    if (ch === '(') depth++
+    else if (ch === ')') depth--
+    else if (ch === separator && depth === 0) {
+      parts.push(list.slice(start, i))
+      start = i + 1
+    }
+  }
+  parts.push(list.slice(start))
+  return parts.map((part) => part.trim()).filter(Boolean)
+}
+
+const componentRules: readonly CssRule[] = (() => {
+  const text = baseCss.replace(/\/\*[\s\S]*?\*\//g, '')
+  const rules: CssRule[] = []
+  const stack: { prelude: string; start: number }[] = []
+  let mark = 0
+  for (let i = 0; i < text.length; i++) {
+    if (text[i] === '{') {
+      const prelude = text.slice(mark, i).split(';').at(-1)!.trim()
+      stack.push({ prelude, start: i + 1 })
+      mark = i + 1
+    } else if (text[i] === '}') {
+      const block = stack.pop()!
+      const body = text.slice(block.start, i)
+      const context = stack.map((open) => open.prelude)
+      if (
+        !block.prelude.startsWith('@') &&
+        !body.includes('{') &&
+        context.length === 1 &&
+        context[0] === '@layer components'
+      ) {
+        const declarations = new Map<string, { value: string; important: boolean }>()
+        for (const declaration of topLevel(body, ';')) {
+          const colon = declaration.indexOf(':')
+          const raw = declaration.slice(colon + 1).trim()
+          declarations.set(declaration.slice(0, colon).trim(), {
+            value: raw.replace(/\s*!important$/, ''),
+            important: raw.endsWith('!important'),
+          })
+        }
+        rules.push({ selectors: topLevel(block.prelude, ','), declarations, order: rules.length })
+      }
+      mark = i + 1
+    }
+  }
+  return rules
+})()
+
+type Specificity = [number, number, number]
+const higher = (a: Specificity, b: Specificity) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2]
+
+function specificity(selector: string): Specificity {
+  const total: Specificity = [0, 0, 0]
+  // `:is()`, `:not()` and `:has()` count as their most specific argument; `:where()` as nothing.
+  const rest = selector.replace(
+    /:(is|not|has|where)\(((?:[^()]|\([^()]*\))*)\)/g,
+    (_, name: string, args: string) => {
+      if (name !== 'where') {
+        const most = topLevel(args, ',')
+          .map((arg) => specificity(arg.replace(/^[>+~]\s*/, '')))
+          .sort(higher)
+          .at(-1)!
+        most.forEach((count, index) => (total[index] += count))
+      }
+      return ''
+    },
+  )
+  total[0] += (rest.match(/#[\w-]+/g) ?? []).length
+  total[1] += (rest.match(/\.[\w-]+|\[[^\]]*\]|:(?!:)[\w-]+/g) ?? []).length
+  total[2] += (rest.match(/(?:^|[\s>+~])[a-z][\w-]*|::[\w-]+/gi) ?? []).length
+  return total
+}
+
+const matches = (element: Element, selector: string) => {
+  try {
+    return element.matches(selector)
+  } catch {
+    return false
+  }
+}
+
+/** The colour inside a `border` or `outline` shorthand. */
+const strokeColour = (value: string) =>
+  value
+    .replace(/^\s*[\d.]+(px|rem|em)?\s+/, '')
+    .replace(/^(none|solid|dotted|dashed|double)\s*/, '')
+    .trim() || 'currentcolor'
+
+/** What the cascade leaves on `property` for this element, or `undefined` when nothing sets it. */
+function cascaded(element: Element, property: string): string | undefined {
+  const shorthand =
+    property === 'border-color' ? 'border' : property === 'outline-color' ? 'outline' : null
+  let best: { rank: [number, Specificity, number]; value: string } | null = null
+  for (const rule of componentRules) {
+    const hits = rule.selectors.filter((selector) => matches(element, selector))
+    if (hits.length === 0) continue
+    const weight = hits.map(specificity).sort(higher).at(-1)!
+    for (const name of [property, shorthand]) {
+      const declaration = name ? rule.declarations.get(name) : undefined
+      if (!declaration) continue
+      const rank: [number, Specificity, number] = [
+        declaration.important ? 1 : 0,
+        weight,
+        rule.order,
+      ]
+      if (
+        best &&
+        (rank[0] - best.rank[0] || higher(rank[1], best.rank[1]) || rank[2] - best.rank[2]) <= 0
+      )
+        continue
+      best = {
+        rank,
+        value: name === property ? declaration.value : strokeColour(declaration.value),
+      }
+    }
+  }
+  return best?.value
+}
+
+/** An element in a given form, inside a fresh parent so sibling selectors read only what is set. */
+function styled(className: string, attributes: Record<string, string>): HTMLElement {
+  const element = document.createElement('div')
+  element.className = className
+  for (const [name, value] of Object.entries(attributes)) element.setAttribute(name, value)
+  document.createElement('div').append(element)
+  return element
+}
+
+/** How much of the depth (or of a field's well) a fill is made of. */
+function groundShare(fill: string | undefined): { ground: string; share: number } {
+  const value = (fill ?? '').trim()
+  if (/^var\(--color-depth\)$/.test(value)) return { ground: 'depth', share: 1 }
+  const found = /var\(--(color-depth|field-well)\)\s+(\d+)%/.exec(value)
+  return found
+    ? { ground: found[1] === 'field-well' ? 'well' : 'depth', share: Number(found[2]) / 100 }
+    : { ground: 'none', share: 0 }
+}
+
+/** The three forms a dust surface can wear. */
+const FORMS = {
+  css: { 'data-dust': 'css' },
+  pointsOnly: { 'data-dust': 'canvas', 'data-dust-face': 'css', 'data-dust-phase': 'settled' },
+  bodies: { 'data-dust': 'canvas', 'data-dust-phase': 'settled' },
+} as const
+
+describe('dust material under a points-only host', () => {
+  const MATERIALS = [
+    'dust-surface',
+    'toast-surface',
+    'tooltip-surface',
+    'field-surface',
+    'btn-contained btn-c-primary',
+    'btn-outlined btn-c-neutral',
+    'badge badge-primary',
+  ]
+
+  it('keeps the face the CSS form paints, and gives up only the edge', () => {
+    for (const material of MATERIALS) {
+      for (const emphasis of ['normal', 'accent']) {
+        const form = (attributes: Record<string, string>) =>
+          styled(material, { ...attributes, 'data-dust-emphasis': emphasis })
+        const css = cascaded(form(FORMS.css), 'background-color')
+        const pointsOnly = cascaded(form(FORMS.pointsOnly), 'background-color')
+        expect(groundShare(css).share, material).toBeGreaterThan(0)
+        expect(groundShare(pointsOnly), material).toEqual(groundShare(css))
+        expect(pointsOnly, material).toBe(css)
+        for (const edge of ['border-color', 'outline-color']) {
+          expect(cascaded(form(FORMS.pointsOnly), edge), `${material} ${edge}`).toBe('transparent')
+          expect(cascaded(form(FORMS.bodies), edge), `${material} ${edge}`).toBe('transparent')
+        }
+        // Under a host that draws bodies the face is the canvas's.
+        expect(cascaded(form(FORMS.bodies), 'background-color'), material).toBe('transparent')
+      }
+    }
+  })
+
+  it('keeps a field its well, and the same face on a pressed or on-scene badge', () => {
+    expect(
+      groundShare(cascaded(styled('field-surface', FORMS.pointsOnly), 'background-color')),
+    ).toMatchObject({ ground: 'well' })
+    for (const extra of [{ 'aria-pressed': 'true' }, { 'data-on-scene': '' }]) {
+      const css = cascaded(
+        styled('badge badge-danger', { ...FORMS.css, ...extra }),
+        'background-color',
+      )
+      const points = cascaded(
+        styled('badge badge-danger', { ...FORMS.pointsOnly, ...extra }),
+        'background-color',
+      )
+      expect(points).toBe(css)
+    }
+  })
+})
+
 describe('Dialog', () => {
   it('reads over the brightest sky: a near-black face over a deep scrim clears AA', async () => {
     const view = render(
@@ -489,6 +704,22 @@ describe('Dialog', () => {
     expect(depthShare(".dust-surface[aria-modal='true'][data-dust='css']")).toBe(1)
     const scrim = depthShare('.dust-modal-scrim')
     expect(scrim).toBeGreaterThanOrEqual(0.8)
+
+    // Under a points-only host the face and the dim stay the CSS's: the canvas draws neither.
+    const pointsOnly = (className: string, attributes: Record<string, string> = {}) =>
+      groundShare(
+        cascaded(styled(className, { ...FORMS.pointsOnly, ...attributes }), 'background-color'),
+      ).share
+    expect(pointsOnly('dust-surface')).toBeGreaterThanOrEqual(0.9)
+    expect(pointsOnly('dust-surface', { 'aria-modal': 'true' })).toBe(1)
+    const modal = styled('dust-surface', { ...FORMS.pointsOnly, 'aria-modal': 'true' })
+    const dim = document.createElement('div')
+    dim.className = 'dust-scrim'
+    modal.before(dim)
+    expect(groundShare(cascaded(dim, 'background-color')).share).toBe(scrim)
+    // A host that draws bodies dims the sky itself, so there the DOM layer stays clear.
+    modal.removeAttribute('data-dust-face')
+    expect(cascaded(dim, 'background-color')).toBe('transparent')
 
     /** Encoded sRGB, 0–1 per channel, as the browser composites it. */
     const srgb = (color: string): [number, number, number] => {
