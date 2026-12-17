@@ -15,7 +15,7 @@
 ## ideation
 | id | st |
 |---|---|
-| space-brain | open@261215 |
+| space-brain | ready@261217 |
 
 ## ssot
 | id | rev | tasked | pending | [?] |
