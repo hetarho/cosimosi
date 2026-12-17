@@ -423,11 +423,12 @@
       "branch": "gusta-session-start-skipview-63f3e42c",
       "head": "391fa81f2c2ba065f08fdf18d97e6a37aaa77c6c",
       "land": "main",
-      "status": "working",
-      "at": "2026-12-17T00:49:06.546Z",
+      "status": "paused",
+      "at": "2026-12-17T00:49:13.731Z",
       "agentChecks": [],
       "verificationCommands": [],
-      "landed": "0cf048070c3de49217c3355d53c92eb886fceddb"
+      "landed": "0cf048070c3de49217c3355d53c92eb886fceddb",
+      "reason": "session-ended"
     }
   },
   "gate": null,
