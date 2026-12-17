@@ -1,5 +1,5 @@
 # REPORT 261217-starblog
-> mode:autopilot | host:DESKTOP-VKPLS8P | from:2026-12-17T04:51:35.916Z | to:- | push:main
+> mode:autopilot | host:DESKTOP-VKPLS8P | from:2026-12-17T04:51:35.916Z | to:2026-12-17T05:25:55.913Z | push:main
 
 ## done
 - planning T391: completed · claude (b8c1ac197e33)
@@ -213,12 +213,10 @@
 ## checks
 - shared gate pnpm check: fail (/home/hrlee/project/cosymosy/.git/gusta/v1/logs/check-be41ff74-f9aa-4245-bf4d-5b9e27b6c8cc.log)
 - shared integration: integration-failed (1757d271c20854d9ee112402e4b8b0d0e813349f); full verification is not repeated automatically.
-- time: 18m — planning 8m/1 (model 7m, task checks 1m), failed 0m/2, gate 0m, CI 0m, host 10m; slowest T391 8m; input 4.6M tokens, cache read 97%
+- time: 15m — implementation 13m/1 (model 12m, task checks 1m), gate 0m, CI 0m, host 1m; slowest T391 13m; input 0.1M tokens, cache read 99%
 - task checks: 1 runs, 1m
 
 ## next
-- loop stopped: gate-failed — 최종 관문이 실패해 수리 태스크를 큐에 넣었습니다 — continuation.kind가 run이면 continuation.command로 새 단위 세션에 맡기세요
-- verification: 1 rounds, 1 failed; pending repair: T392; code pushed: false
-- priority task: T392
-- landing waits: integration-failed (gate 84aafdcc-3e4c-4c86-bd1b-73a7e3d9fdf9) — The host queued T392 for a fresh unit. Follow continuation to resume within the original deadline.
-- session branch on origin: gusta-session-start-starblog-5dc980a1 at 1757d271c20854d9ee112402e4b8b0d0e813349f
+- loop stopped: scope-done
+- verification: 0 rounds, 0 failed; pending repair: -; code pushed: false
+- session branch on origin: gusta-session-start-starblog-5dc980a1 at 0d195f694c45333323691d6a95df648676010ea5
