@@ -1,19 +1,19 @@
 # PROD product
-> r4 | what cosimosi is and for whom, its actors and pages, the core concepts and end-to-end flows, and what is in scope, deferred or excluded
+> r5 | what cosimosi is and for whom, its actors and pages, the core concepts and end-to-end flows, and what is in scope, deferred or excluded
 
 ## decisions
-- PROD-1 [o] cosimosi is a diary app whose diaries become a living 3D "memory universe": each diary splits into episodic memories (stars) built from neurons, and the universe changes by rules drawn from how memory works ← rules taken from memory science rather than invented ones make the changes both beautiful and true
+- PROD-1 [o] cosimosi is a diary app that pictures the diarist's brain, as a metaphor, as one living 3D universe (the "memory universe") that the scenes of their diaries embroider as stars ← memory science is the inspiration for how that universe changes, never a claim about it: rules borrowed from real findings feel right where invented ones would not, while the aim stays expressive →=SCI-1
   - definition: it encodes a diary into neuron ensembles (stars); memories connect by sharing neurons and form constellations; a star's brightness, size, shape and position change with time, recall, connection and emotion
   - the rules: encoding →=ENC, linking →=LINK, recall →=RECALL, forgetting →=FORGET, consolidation →=CONSOL
-  - inspired by engram theory, an honest analogy and never a simulation →=SCI
+  - the universe is a metaphor for one's own brain, never a map, model or simulation of anyone's brain, and the product claims no therapeutic or efficacy effect →!INV-12 →=SCI-2
 - PROD-2 [o] the product answers three diary problems
   | problem | answer |
   |---|---|
   | writing a diary is a chore: a blank page gives little reason to start | every diary is shown visually the moment it is written; signup asks for a nickname only →=ACCT-6 |
   | written diaries are never read again | the memories are shown as a living universe: recall brightens them, neglect dims and abstracts them, and they link with one another |
   | old entries are hard to find in lists by date or title | memories are explored by meaning and context links (shared neurons), not by date, so discoveries cross time and place; the date-ordered archive stays secondary →=DIARY-2 |
-- PROD-3 [o] the goal: users enjoy writing their diary and see which emotions they keep returning to; the universe's colour mirrors the emotions recalled, never the average of those written →=MOOD-5
-  - this honest definition is the core of the product message: the landing experience and the demo deliver it, never an overlay on the universe's sky →=MKT-17 →=DEMO
+- PROD-3 [o] the goal: the diarist watches their own universe fill as each diary's scenes become stars and embroider it; enjoying the writing and seeing which emotions they keep returning to follow from that universe, whose colour mirrors the emotions recalled, never the average of those written →=MOOD-5
+  - this definition is the core of the product message: the landing experience and the demo deliver it, never an overlay on the universe's sky →=MKT-17 →=DEMO
 - PROD-4 [o] the target users are diarists interested in recording and looking back on their own lives; no neuroscience knowledge is needed, because the science runs only as internal rules →~MKT-2
 - PROD-5 [o] actors
   | actor | kind | acts | owner |
@@ -108,6 +108,7 @@
 - time: only looking → nothing changes; launch | recall → clock advance → forgetting and consolidation over the interval
 
 ## chg
+- r5 261217 PROD-1✎ diary app with rules drawn from memory science→the diarist's brain pictured as one universe their diary scenes embroider as stars, science as inspiration only ; PROD-3✎ goal enjoy writing and see returning emotions→watch one's universe fill with diary scenes as stars, enjoyment and the emotion mirror following from it
 - r4 261217 PROD-7✎ grey points→unlit web on first entry
 - r3 261216 PROD-3✎ landing walkthrough→landing experience ; pages table landing row: walkthrough and lay theory→hands-on experience
 - r2 261103 PROD-12✎ PROD-13✎ paid recall→free reconstruction and paid stored-text restoration
