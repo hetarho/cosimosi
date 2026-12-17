@@ -1,5 +1,5 @@
 # IDEATION one-universe
-> st:open@261217 | stage:1 | Enter the glow at the centre of one universe and explore the gist stars all around you.
+> st:open@261217 | stage:2 | Enter the glow at the centre of one universe and explore the gist stars all around you.
 
 ## vision
 - A diarist sees the scenes of their life embroider one universe as stars. The two decks break the impression of a brain floating in space, especially when seen from the side.
@@ -14,15 +14,12 @@
 - [x] Pick an individual gist from outside ← the glow would hide competing targets and selecting by accident could open the wrong quote.
 - [x] Read from the source star or browse a list at the centre as the main path ← both skip the feeling of being inside one's memories.
 - [o] ![One glow outside, individually selectable stars inside, then a read-only gist](one-universe/journey.svg)
-- [?] [Compare 36 first-person wireframes](one-universe/index.html). Start inside each study. Step outside and re-enter to compare the crossing. Mark cards to compare across groups. The same sixteen fictional memories, illustrative quotes and individual reading gates appear throughout. Dates, connections, companions, weather, sound and places are examples for finding a scene. They imply no new collection, inference or disclosure of personal data.
-- [?] ![Six groups of six approaches to exploring the inner sky](one-universe/atlas.svg)
-- [?] 01–06 · Orientation. A turns between headings. B pans across them. [03 Dome](one-universe/dome.html) spreads eight stars around each hemisphere and leaves the viewer's centre empty. A compass, a path into the light and a fixed star offer different ways to stay oriented.
-- [?] 07–12 · Time. Compare seasons, times of day, the course of one year, two years side by side, annual cycles and [12 Crossing](one-universe/crossing.html), where the next step can change season or year. Time is an optional lens on the same memories.
-- [?] 13–18 · Connections. [13 Thread](one-universe/thread.html) links a walk with Mum to Saturday breakfast through family, or to a hike through walking. Try companions, a shared bridge, a familiar star carried forward, intersecting threads and two-way forks. The viewer chooses a path without revealing a gist along the way.
-- [?] 19–24 · Clues. Try weather, place, existing star colour, the impression of a sound, optional scene names or [24 Clues](one-universe/clues.html) combining season with time of day. These examples test recognition without exposing the summary.
-- [?] 25–30 · Density. Compare zooming a region, opening groups, [27 Fan](one-universe/fan.html) separating close targets, a magnifier, a single focus and one-handed reach. A group or region only navigates. Individual stars still require their own quote.
-- [?] 31–36 · Finding the way back. Mark visited parts of the sky, keep a temporary home direction, compare one star with potential neighbours, make a detour, see just two at a time or [36 Horizon](one-universe/horizon.html) pan with a single return to the starting direction.
-- [?] Start with 03 for the feeling of being surrounded, 13 for discovery through related scenes and 36 for freedom with a clear return. Prefer 36 for navigation because the viewer can recover the starting view after exploring. The static controls show routes and fixed examples. Motion comfort, true depth and behaviour with a dense sky still need testing.
+- [o] Stage 2 compared 36 first-person wireframes in six groups of six: orientation, time, connections, clues, density and finding the way back. Each study started inside and could step outside and re-enter through the light. All used the same sixteen fictional memories, illustrative quotes and individual reading gates. Dates, connections, companions, weather, sound and places were examples for finding a scene. They imply no new collection, inference or disclosure of personal data.
+- [o] ![Six groups of six approaches to exploring the inner sky](one-universe/atlas.svg)
+- [o] The owner kept 02 Panorama, 05 Depth, 21 Spectrum and 36 Horizon (`## views`): a continuous sweep across the sky, a step deeper into the light, a colour clue and a single return to the starting direction. The earlier recommendation to start with 03 and 13 was not taken.
+- [x] Time as a lens (07–12) ← the owner kept no time study after the comparison.
+- [x] Connections as a path (13–18) ← the owner kept no connection study after the comparison.
+- [x] A dedicated density tool (25–30) ← the owner kept no density study after the comparison. Every star must still stay reachable as the inner sky grows (`## shape`).
 
 ## shape
 - flow: write a diary → scenes become stars in the web → universe time advances → a gist appears in the central light → enter the light → look around → select one gist star → confirm the existing quote → read → close at the same heading → return to the previous outside view
@@ -37,7 +34,42 @@
 - excluded: merging several memories into a new AI narrative, new saved positions, new currency rules, anatomical accuracy claims and a literal brain shell.
 
 ## views
-- -
+- [o] panorama: 02 Panorama. Sweep sideways across one continuous sky. The next star appears at the edge of the view before it arrives. Limit: a mouse-only viewer reaches for the direction buttons more often. → one-universe/panorama.html
+- [o] depth: 05 Depth of light. Step in and out of a round passage one step at a time, so the inside still feels deeper after reaching the centre. Limit: depth may read as a memory's importance. → one-universe/depth.html
+- [o] spectrum: 21 Follow the colour. Pick a remembered star colour to gather only the stars of that light. Limit: a viewer who forgot the colour needs another clue. → one-universe/spectrum.html
+- [o] horizon: 36 The returning sky. Sweep around the sky freely and come back to the starting direction in one step. Limit: the viewer learns how the home direction relates to the sweep position. → one-universe/horizon.html
+- [x] orbit: 01 Turn the head between front, back and both sides ← not kept in the owner's comparison; its limit: headings break abruptly.
+- [x] dome: 03 A hemisphere full of stars, then turn to the opposite side ← not kept in the owner's comparison; its limit: the opposite stars are hard to anticipate.
+- [x] compass: 04 Press a direction around an empty centre to turn ← not kept in the owner's comparison; its limit: the direction marks take space from the stars.
+- [x] beacon: 06 Keep the first star as a guide and turn around it ← not kept in the owner's comparison; its limit: the guide star looks like an unusually important memory.
+- [x] seasons: 07 Pick a season and gather the same season of other years ← not kept in the owner's comparison; its limit: scenes with a weak sense of season are hard to find.
+- [x] clock: 08 Change the time of day from dawn to deep night ← not kept in the owner's comparison; its limit: the time of writing can differ from the time of the scene.
+- [x] river: 09 Travel up a winding stream of light along the years ← not kept in the owner's comparison; its limit: going far back takes many moves.
+- [x] twins: 10 Two years side by side across the same season ← not kept in the owner's comparison; its limit: attention splits between two sides.
+- [x] wheel: 11 Circle a year's four seasons and cross to the outer year ← not kept in the owner's comparison; its limit: the ring order has to be learned first.
+- [x] crossing: 12 Choose the next season of this year or the same season of next year ← not kept in the owner's comparison; its limit: two time axes to tell apart.
+- [x] thread: 13 Follow a thread from one star to a neighbour ← not kept in the owner's comparison; its limit: example links do not guarantee real associations.
+- [x] company: 14 Choose who you were with, such as family or friends ← not kept in the owner's comparison; its limit: clues that reveal people need care.
+- [x] bridge: 15 Follow the star linking two clusters into the other cluster ← not kept in the owner's comparison; its limit: attention pulls toward the middle star.
+- [x] relay: 16 Carry the star just passed into the next view ← not kept in the owner's comparison; its limit: the reappearing star needs an explanation.
+- [x] weave: 17 Choose a thread where two strands cross ← not kept in the owner's comparison; its limit: overlapping thread directions can confuse.
+- [x] fork: 18 Pick one of two clues ahead to reach the next scene ← not kept in the owner's comparison; its limit: indirect when heading for a known star.
+- [x] weather: 19 Open a sky of sunshine, rain, wind or snow ← not kept in the owner's comparison; its limit: weather is no clue for indoor scenes.
+- [x] place: 20 Follow outlines of waterside, home, road and indoors ← not kept in the owner's comparison; its limit: some scenes have vague place boundaries.
+- [x] sound: 22 Follow traces of a sound such as running water or voices ← not kept in the owner's comparison; its limit: silent scenes need separate handling.
+- [x] labels: 23 Reveal scene names only when needed ← not kept in the owner's comparison; its limit: space runs out as names grow.
+- [x] clues: 24 Pick a season, then narrow by time of day ← not kept in the owner's comparison; its limit: the second step is skipped when the time is unknown.
+- [x] zoom: 25 Pick one part of the wide sky and pull it closer ← not kept in the owner's comparison; its limit: one more press before reading an individual star.
+- [x] nest: 26 Split eight overlapping lights in halves down to four stars ← not kept in the owner's comparison; its limit: moving to another cluster means backing out.
+- [x] fan: 27 Spread tightly stacked stars like a fan ← not kept in the owner's comparison; its limit: spread stars can sit close to the next cluster.
+- [x] lens: 28 Move a magnifier to read the two stars inside it ← not kept in the owner's comparison; its limit: an extra control to move the lens.
+- [x] single: 29 Pass a ring of light to the next star and check it at the centre ← not kept in the owner's comparison; its limit: hard to jump far.
+- [x] thumb: 30 Turn with the upper sky and pick stars within thumb reach below ← not kept in the owner's comparison; its limit: stars crowd low and the surround weakens.
+- [x] trail: 31 Mark footprints on regions already checked ← not kept in the owner's comparison; its limit: marking takes effort.
+- [x] anchor: 32 Remember one direction and return to it any time ← not kept in the owner's comparison; its limit: the mark disappears when exploring ends.
+- [x] pair: 33 Keep the first star in view and swap its partner ← not kept in the owner's comparison; its limit: changing the reference means starting over.
+- [x] drift: 34 A fixed detour that skips the layout order ← not kept in the owner's comparison; its limit: the route to a wanted star gets longer.
+- [x] quiet: 35 Meet the stars two at a time ← not kept in the owner's comparison; its limit: the whole scale is hard to grasp.
 
 ## prototype
 - -
@@ -58,4 +90,7 @@
 - [o] TWINK: retain the existing gist-view charge in TWINK-4 and keep navigation free.
 
 ## open
-- Which studies should remain after comparing the experience of arrival, finding a second memory, returning to a familiar direction and selecting a star in a dense area?
+- How do the four kept studies fit together? Candidate: one continuous sweep (02) with a single return (36) as the base control, a step deeper (05) and a colour clue (21) as optional layers. Motion comfort, true depth and a dense sky still need testing in code.
+- How does a depth step (05) stay navigation only? A gist adds no second weight to the sky, and pulling an experience inward as its gist deepens was dropped.
+- What helps a viewer who forgot a star's colour (21), now that 23 Labels was not kept?
+- With no density study kept, how does every inner star stay reachable by touch and keyboard as the sky grows?
