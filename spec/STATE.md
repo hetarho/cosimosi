@@ -41,7 +41,7 @@
 | TWINK | 4 | 4 | - | 0 |
 | ACH    | 2   | 2      | -       | 0   |
 | MKT | 6 | 6 | - | 0 |
-| DEMO | 5 | 1 | DEMO-14✎ DEMO-22✎ DEMO-25✎ DEMO-26✎ DEMO-27✎ DEMO-29✎ DEMO-31✎ | 0 |
+| DEMO | 6 | 6 | - | 0 |
 | ONB | 4 | 4 | - | 1 |
 | VIS | 4 | 4 | - | 0 |
 | ACCT | 5 | 5 | - | 1 |
@@ -110,6 +110,8 @@
 | T222 | LLM calls go through one OpenRouter adapter behind an evidence gate | AI ADMIN | T306 T307 | blocked@261103 |
 | T346 | Restore the glow star cores lost to the occlusion fix | ARCH | T344 | blocked@261213 |
 | T347 | Multisample the web scene pass where it is measured to fit | ARCH | T342 | blocked@261213 |
+| T387 | Skip seeds the tutorial triple and clears the room | DEMO | - | todo |
+| T388 | Frame the skipped-to universe clear of the HUD before free navigation | DEMO | T387 | todo |
 
 ## work
 | id | workers | total | done | remaining | running | review | blocked | updated | history |
@@ -124,4 +126,4 @@
 | guidesky | 2 | 1 | 1 | 0 | 0 | 0 | 0 | 2026-12-16T09:04:24.440Z | [history](work/guidesky.json) |
 
 ## next
-- inspect work board for remaining tasks
+- gusta-implement-task T387

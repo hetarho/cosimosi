@@ -1,5 +1,5 @@
 # DEMO demo
-> r5 | the signed-out `/demo` trailer: shipped fixture sets played on the real render layers as a step-gated ten-beat tutorial, then free play, walled off so its rule exemption never reaches the real code path
+> r6 | the signed-out `/demo` trailer: shipped fixture sets played on the real render layers as a step-gated ten-beat tutorial, then free play, walled off so its rule exemption never reaches the real code path
 
 ## decisions
 - DEMO-1 [o] the demo is signed-out and frontend-only: no auth, no `apps/api` RPC, no DB write, no LLM call ← abuse, cost and privacy problems then cannot arise structurally
@@ -145,12 +145,13 @@
 - DEMO-19 [o] the demo clock is a plain mutable ISO date in the run state, passed down as the `universeTime` the render layers already accept; it never touches the real clock →!DEMO-17
   - opens on the first diary's own date, so the first memories go up vivid and time has somewhere to travel from
   - three forward jumps: day = 1 and week = 7 universe-days (fixed calendar units in `DEMO_TIME_JUMPS`), month = `demo.time_travel_month_days`
-  - those three are the only time controls: no single opaque nudge, and no batch control that adds diaries; diaries arrive one at a time through the write flow
+  - those three are the only time controls: no single opaque nudge, and no batch control that adds diaries; diaries arrive one at a time through the write flow, except the triple a skip lands on →=DEMO-36
   - free, unmetered and uncapped: no monotonicity check, no launch precondition, no sync consent, no cost
   - a launch lands the clock on the diary date and never rewinds it, mirroring the server's launch so free play reads true; it is not a guard →~TIME-2
   - a drawn diary dated before the clock still launches, and its memories arrive already aged →~TIME-1
   - never writes the real clock mirror (`useUniverseClockStore`) or the advance stores; the only universe stores the demo writes are the three read models
 - DEMO-20 [o] every forward move of the demo clock (a jump, or a launch that moves it) plays the product's passing time demo-locally: the displayed date sweeps previous → current and the stars dim in front of the viewer, never a bare date swap →~TIME-19/20
+  - one exception: a skip's seeded launches land at once with no sweep →=DEMO-36
   - `DemoTimePassing` drives it with the pure sweep helpers of `@cosimosi/universe` (`advanceSweepFrame`, `advanceSkyRate`, `advanceSkyRateFor`); the layers project at the sampled date
   - `UniverseTimeOverlay` is never mounted: it is wired to the advance-announcement and consent stores the demo must not reach
   - the data path commits the clock at once; only the displayed date walks
@@ -191,6 +192,7 @@
   - the three time grains, per-memory repeatable recall, per-memory gist timers and decoration stay open in any order
   - a picked memory's panel shows its eroded current words at the demo clock, and its own diary opens verbatim from there
   - the free camera mounts →=DEMO-30
+  - a skip lands on a populated overview first; completing the last beat lands on exactly what the visitor made →=DEMO-36
   - nobody has to finish the tour to see the point, and nobody is asked to confirm leaving
 - DEMO-25 [o] the tutorial focus cue is one page-level mask (`DemoTutorialMask`) without backdrop blur, with a hole around the current visible controls; most beats dim lightly and the decorating beat dims more strongly ← the next control must be clear while the universe and selective word loss remain legible
   - purely visual (`pointer-events: none`): pressability stays the run machine's, and the mask paints below the sequence chrome (ring, caption, skip)
@@ -233,6 +235,7 @@
   - positions come from `createUniverseSimBridge(null)` (the inline main-thread bridge, no worker) fed by `buildUniverseGraph` and pumped by `FrameTick`; nothing is persisted →~INV-5
   - it owns the three read-model stores while mounted
   - the camera belongs to free play: `CameraControls` (free fly-around) replaces `NavigationRig` and mounts only in free play, so the ring and the hole always point at the scene the caption describes
+  - after a skip it mounts only once the seeded overview has been framed and held, starting from that framed pose →=DEMO-36
   - bloom and `camera.fov` stay the skin's
   - never mounted on `/demo`: `UniverseCanvasWidget` (its `useUniverse()` throws unauthenticated), `StardustOverlay`, `UniverseTimeOverlay`, `WritingFlowSheet` (its split is an LLM call), `RecallFlowSheet`, `DeletionFlowSheet`, `DetailPanel`'s provenance and gist reads
 - DEMO-31 [o] decorating opens a twin of the product decoration panel with the money removed: same groups and headings, the full catalog by name, apply-on-select against the live universe; no price, no ownership, no save →!DEMO-8
@@ -264,9 +267,19 @@
   - stated in writing because `lint:fsd:layout` does not enforce web↔mobile page peering, so an unstated waiver is a silently broken rule →=ARCH
   - `steiger` needs no exemption for `pages/demo`: a page slice is not an insignificant slice
   - the fixture package raises no parity question: it is pure and shared by construction
+- DEMO-36 [o] an explicit skip, at any beat, opens free play on a populated overview: every tutorial-triple diary not yet launched launches at once, the room clears, and the camera frames the whole universe before free navigation takes over →!DEMO-24 ← a visitor who skips on arrival otherwise lands on an empty night under an open diary, with nothing of the product in view
+  - the seed is the set's `DemoDiaryTriple`: its memories, the neurons they activate and the co-fired synapses (→=DEMO-18) give the cross-diary cluster and a decay spread, while the extras stay in the pool for the write control to add →=DEMO-4
+  - seeded diaries launch by the pressed launch's rule, in diary-date order: the clock lands on the newest and never rewinds, gist anchors ride the jump, and a diary dated before the clock arrives aged →=DEMO-19/21
+  - progress is kept: a launched diary never launches twice and keeps its facts (recalls, reshaped seeds, gist floors); the clock, the taste and the palette stay as they were
+  - the draw cursor moves past the triple, so the next write draws the first extra rather than a launched diary; an open draft of a triple diary is consumed by the seed, any other draft stays drafted behind a closed sheet
+  - the room clears: the open surface closes (write flow, a memory's panel, the recall walk, the diary reader, the decoration sheet), and no tour focus, ring, mask or caption remains →=DEMO-25
+  - in-flight moments land: a committed recall keeps its effect and an uncommitted one is dropped, a running time sweep lands on its final date without reporting, and a pending scene hold or sky-preview handoff is cancelled
+  - the overview frames every launched memory, both bands, clear of the HUD's rendered top and bottom bands at every width including narrow side-by-side windows; it holds for `demo.reveal_hold_ms` while the new memories settle, then hands its pose to free navigation →=DEMO-30
+  - only the skip press seeds: completing the last beat or the host's abandon adds nothing, and normal beats, real-account onboarding and the rendering style are unchanged →~ONB
+  - the seed is page state like every other demo fact: no storage, URL, server or account write →=DEMO-7; start-over re-enters the tour from beat 1 on an unseeded universe →=DEMO-33
 
 ## flow
-- run: entry(set draw, epoch from today, stores reset) → tutorial beats 1–10 (skip: free play) → free play → exit(signup CTA: `/signup` | start-over: entry | leave: stores and palette reset)
+- run: entry(set draw, epoch from today, stores reset) → tutorial beats 1–10 (skip: seeded triple, cleared room, framed overview) → free play → exit(signup CTA: `/signup` | start-over: entry | leave: stores and palette reset)
 - write: write control → draft from the pool(draft open: no draw) → split → launch(already launched: nothing | clock moves: sweep | same day: awaken hold) → `launched`
 - time jump: press → clock commits → sweep(nothing to walk or reduced motion: none) → `time_advanced` + `gist_risen` → next guidance resumes after `demo.sweep_settle_ms`
 - recall: target panel(staged during the tutorial) → recall walk → confirm → dialog leaves + camera frames target → recall commits → neutral focus feedback → real before/after result → close → `recalled`
@@ -278,6 +291,7 @@
 - the demo runs on the shared sequence engine and chrome (`@cosimosi/sequence`, `widgets/sequence-guide`, `features/highlight-next-control`); demo and onboarding differ only in the injected script and data →=ONB-1
 
 ## chg
+- r6 261217 DEMO-36+ skip seeds the triple, clears the room, frames the overview before free camera; DEMO-19✎ one diary at a time→except the skip's triple; DEMO-20✎ every clock move sweeps→seed lands at once; DEMO-24✎ skip→seeded overview; DEMO-30✎ free camera on free play→after the overview hold
 - r5 261103 DEMO-25✎ continuous row cue→uncovered changed-sky preview; DEMO-31✎ immediate zoom/scroll after sky choice→1000ms overview, restart on another sky and cancel on leaving
 - r4 261103 DEMO-25✎ no decoration dim→targeted panel dim with clear universe preview; DEMO-27✎ one row→sky row, body row, return with automatic panel scroll; DEMO-31✎ any one selection→real sky and body changes, resolved-default no-op guard and focused preview
 - r3 261103 DEMO-22✎ immediate commit behind closing dialog→commit after departure and focus, bounded feedback and real before/after result; DEMO-25✎ fixed recall hold→feedback-completion handoff
