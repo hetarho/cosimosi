@@ -18,7 +18,7 @@ import {
   igniteAwakenFlare,
   moveAwakenFlares,
 } from './awaken-flare-pool.ts'
-import { createAwakenPending } from './awaken-pending.ts'
+import { createAwakenPending, type AwakenMarks } from './awaken-pending.ts'
 
 // A fixed pool of concurrent flares (one launch rarely births more than a few new neurons); each
 // hands a latent seed to its live cell-star as the light fades. The pool ceiling is the one tunable
@@ -28,8 +28,10 @@ const AWAKEN_CAPACITY = VALUES.rendering.awakenCapacity
 const AWAKEN_PULSE_COLOR = '#fff1d6'
 
 export interface AwakenNeuronProps {
-  /** The latent field the flare picks its seed from (from entities/latent-star). */
+  /** The latent web’s lens knots, which supply the flare origins. */
   readonly field: LatentField
+  /** A design preview supplies private marks. Product scenes share the account registry. */
+  readonly marks?: AwakenMarks
   /** Genuinely-created neuron ids (LaunchStars `new_neuron_ids`) — deduped-onto ids never appear. */
   readonly newNeuronIds: readonly string[]
   /** Widget-supplied: positions of recently-active neurons, minus the just-born ones. */
@@ -39,13 +41,12 @@ export interface AwakenNeuronProps {
   readonly reducedMotion?: boolean
 }
 
-// features/awaken-neuron ui: the activation choreography. On each genuinely-new neuron it picks a
-// distinct gray latent star (near a recently-active neuron, else random — the [E7a] entry
-// choreography), marks it consumed, and carries the light toward its live neuron. Per-frame work
-// stays in refs and arrays. Only launches and slot releases can start a batch. The destination
-// follows the force sim, never a stored coordinate [I5][A6].
+// Each birth wakes a lens knot, preferring fresh ones and reusing spent knots
+// as needed (ENC-12). The destination follows the live simulation. Only launches
+// and slot releases can start a batch.
 export function AwakenNeuron({
   field,
+  marks,
   newNeuronIds,
   resolveAnchors,
   positions: livePositions,
@@ -59,7 +60,7 @@ export function AwakenNeuron({
       ),
     [],
   )
-  const pending = useMemo(() => createAwakenPending(), [])
+  const pending = useMemo(() => createAwakenPending(marks), [marks])
 
   const pool = useMemo(() => createAwakenFlarePool(AWAKEN_CAPACITY), [])
   const channels = useMemo(() => ({ scales: pool.scales }), [pool])

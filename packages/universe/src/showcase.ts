@@ -5,7 +5,7 @@ export {
   SHOWCASE_ELAPSED_DAYS,
   SHOWCASE_UNIVERSE_TIME,
   ambientShowcaseScene,
-  awakenShowcaseField,
+  awakenShowcaseWeb,
   forgettingShowcaseScene,
   gistShapesShowcaseScene,
   gistShowcaseScene,
@@ -16,3 +16,5 @@ export {
   type GistShowcaseScene,
   type MoodRingShowcaseScene,
 } from './showcase-scene.ts'
+export { createAwakenRegistryStore } from './awaken-registry.ts'
+export { createLatentConsumedStore } from './latent-consumed-store.ts'

@@ -376,17 +376,17 @@ export const T = {
     'Left: episodic only. Right: two risen stages over their own star — softer the higher they go, and the original keeps its light.',
   statesAwakenLabel: 'Awakening',
   statesAwakenNote:
-    'A grey latent mote is replaced by a white-gold flare that grows and hands off to the real neuron. It carries no emotion colour, which agrees with a neuron having no feeling. The flare is idempotent per neuron, so each press births a new one — a real launch flares once and never again.',
+    'Each press wakes one knot in the web. Its glow fades as a white-gold flare carries the light to a new neuron. The flare has no emotion colour.',
   statesAwakenReplay: 'Wake a neuron',
   statesAwakenLegend:
-    'The flare lasts 1.1 seconds and takes its mote with it. Whether that reads on a phone is still an on-device question.',
+    'Watch the junction after the flare. A thin layer of dust remains where the knot glowed.',
 
   ambientTitle: 'Ambient bodies',
   ambientBlurb:
     'The three bodies a universe is mostly made of, read together because each is defined against the others. None of them carries a feeling — colour is the one thing here that is not a variable.',
-  ambientLabel: 'Neuron, synapse, latent dust',
+  ambientLabel: 'Neuron, synapse, latent web',
   ambientNote:
-    'A neuron is a membrane that holds still; a synapse is a cord whose light runs inward from both ends, never one way, because it joins an A and a B rather than a from and a to; the dust is what has not become anything yet. Turn the motion off and only the neuron looks unchanged \u2014 that is the design.',
+    'Neurons hold still. Light runs inward from both ends of each synapse. Behind them, grains twinkle along the curved strands of the latent web. Turn motion off to compare their shapes.',
   ambientLegend: [
     { term: 'Cell-star', detail: 'The neuron: dim inside, lit at its own silhouette. Motionless.' },
     {
@@ -395,8 +395,8 @@ export const T = {
         'Three synapses, strong to faint. Width is strength; the shimmer meets in the middle.',
     },
     {
-      term: 'Latent field',
-      detail: 'Dust that pools where it clumps and breathes on its own phase.',
+      term: 'Latent web',
+      detail: 'The grains twinkle independently. The knots where strands meet breathe more gently.',
     },
   ],
 

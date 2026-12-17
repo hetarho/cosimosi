@@ -13,6 +13,8 @@ import { UNIVERSE_BACKDROP } from './UniverseSceneLayers.tsx'
 describe('backdrop scale ordering', () => {
   for (const [platform, profile] of Object.entries(UNIVERSE_BACKDROP)) {
     it(`nests the ${platform} backdrop inside the camera envelope and the far plane`, () => {
+      // The latent web runs well past the lens but stays inside the star backdrop (VIS-42).
+      expect(profile.latentWeb.reach).toBeLessThan(profile.starField.radius)
       const chain = [
         UNIVERSE_CAMERA_RIG.maxDistance,
         profile.starField.radius,
@@ -31,8 +33,17 @@ describe('backdrop scale ordering', () => {
     expect(UNIVERSE_BACKDROP.mobile.starField.count).toBeLessThan(
       UNIVERSE_BACKDROP.web.starField.count,
     )
-    expect(UNIVERSE_BACKDROP.mobile.latentSegments).toBeLessThan(
-      UNIVERSE_BACKDROP.web.latentSegments,
+    expect(UNIVERSE_BACKDROP.mobile.latentWeb.moteSpacing).toBeGreaterThan(
+      UNIVERSE_BACKDROP.web.latentWeb.moteSpacing,
+    )
+    expect(UNIVERSE_BACKDROP.mobile.latentWeb.knotMotes).toBeLessThan(
+      UNIVERSE_BACKDROP.web.latentWeb.knotMotes,
+    )
+    expect(UNIVERSE_BACKDROP.mobile.latentWeb.strandSegments).toBeLessThan(
+      UNIVERSE_BACKDROP.web.latentWeb.strandSegments,
+    )
+    expect(UNIVERSE_BACKDROP.mobile.latentWeb.reach).toBeLessThan(
+      UNIVERSE_BACKDROP.web.latentWeb.reach,
     )
   })
 })

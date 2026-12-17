@@ -4,10 +4,11 @@ import { VALUES } from '@cosimosi/config'
 
 import { MOODS } from '@cosimosi/emotion'
 
+import { LATENT_WEB_DETAIL } from './latent-web.ts'
 import {
   SHOWCASE_ELAPSED_DAYS,
   ambientShowcaseScene,
-  awakenShowcaseField,
+  awakenShowcaseWeb,
   forgettingShowcaseScene,
   gistShowcaseScene,
   moodRingShowcaseScene,
@@ -50,14 +51,14 @@ describe('ambient trio', () => {
     expect(widths[1]).toBeGreaterThan(widths[2])
   })
 
-  it('puts the dust behind the neurons rather than among them', () => {
+  it('puts the web behind the neurons rather than among them', () => {
     const scene = ambientShowcaseScene()
     const neuronZ = Array.from({ length: scene.neuronCount }, (_, i) => scene.positions[i * 3 + 2])
     const deepest = Math.min(...neuronZ)
 
-    expect(scene.latent.count).toBeGreaterThan(0)
-    for (let i = 0; i < scene.latent.count; i++) {
-      expect(scene.latent.positions[i * 3 + 2]).toBeLessThan(deepest)
+    expect(scene.latentWeb.motes.count).toBeGreaterThan(0)
+    for (let i = 0; i < scene.latentWeb.motes.count; i++) {
+      expect(scene.latentWeb.motes.positions[i * 3 + 2]).toBeLessThan(deepest)
     }
   })
 })
@@ -97,10 +98,24 @@ describe('mood ring', () => {
   })
 })
 
-describe('awaken field', () => {
-  it('is deterministic, so a flare can be replayed against the same dust', () => {
-    expect(Array.from(awakenShowcaseField().positions)).toEqual(
-      Array.from(awakenShowcaseField().positions),
+it('uses the mobile detail budget without changing the knots in either specimen', () => {
+  const detail = LATENT_WEB_DETAIL.mobile
+  for (const [web, mobile] of [
+    [ambientShowcaseScene().latentWeb, ambientShowcaseScene(detail).latentWeb],
+    [awakenShowcaseWeb(), awakenShowcaseWeb(detail)],
+  ] as const) {
+    expect(mobile.knots).toEqual(web.knots)
+    expect(mobile.motes.count).toBeLessThan(web.motes.count)
+    expect(mobile.hairline.count).toBe(mobile.strandCount * detail.strandSegments)
+    expect(mobile.knotMoteStride).toBe(detail.knotMotes + 1)
+  }
+})
+
+describe('awaken web', () => {
+  it('is deterministic, so a flare can be replayed against the same knots', () => {
+    expect(Array.from(awakenShowcaseWeb().knots.positions)).toEqual(
+      Array.from(awakenShowcaseWeb().knots.positions),
     )
+    expect(awakenShowcaseWeb().knots.count).toBeGreaterThan(1)
   })
 })

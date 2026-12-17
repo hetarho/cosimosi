@@ -45,7 +45,7 @@ function UniverseCanvasHost({
   const simSpawner = useMemo(() => createSimWorkerSpawner(), [])
   const scene = useUniverseScene({
     simSpawner,
-    latentStarCount: VALUES.rendering.latentStarCount,
+    latentWebDetail: UNIVERSE_BACKDROP.web.latentWeb,
     navigationActorRef,
   })
   // Read out here, not in the HUD: the flag lives in app context, and React context does not cross

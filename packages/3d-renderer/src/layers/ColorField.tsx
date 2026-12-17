@@ -101,7 +101,7 @@ export function nebulaHalfIntensityFraction(shape: NebulaKernelShape): number {
 // mean and the overall tone is whatever the framebuffer accumulates — emergent, never stored.
 // Positions are read per frame from the coordinate buffer into instance matrices (§3.3), so
 // coordinates never pass through React state; the field neither drives the sim nor writes back.
-// A background layer (renderOrder -2, depth off) so the latent field (-1) and every real body
+// A background layer (renderOrder -2, depth off) so the latent web (-1) and every real body
 // draw on top. Authored in TSL (one source → WGSL + GLSL); no raw-GLSL fork.
 export function ColorField({
   positions,

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { StrictMode } from 'react'
+import { StrictMode, useLayoutEffect } from 'react'
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -9,7 +9,7 @@ import {
   useAwakenRegistryStore,
   useLatentConsumedStore,
 } from '@cosimosi/universe'
-import { awakenShowcaseField } from '@cosimosi/universe/showcase'
+import { awakenShowcaseWeb } from '@cosimosi/universe/showcase'
 
 // Observe the real flare pool at the renderer boundary, including the null idle buffer.
 let flare: CoordinateBufferRef
@@ -26,10 +26,15 @@ vi.mock('@cosimosi/3d-renderer', () => ({
 import { AwakenNeuron } from './AwakenNeuron.tsx'
 import { useAwakenReplay } from './use-awaken-replay.ts'
 
-const field = awakenShowcaseField()
+const field = awakenShowcaseWeb().knots
+let preview: ReturnType<typeof useAwakenReplay>
 
 function Preview() {
-  const { replay, flare: awaken } = useAwakenReplay()
+  const state = useAwakenReplay()
+  useLayoutEffect(() => {
+    preview = state
+  }, [state])
+  const { replay, flare: awaken } = state
   return (
     <>
       <button onClick={replay}>replay</button>
@@ -73,8 +78,10 @@ describe('useAwakenReplay', () => {
     expect(flare.current).not.toBeNull()
     mark('other-neuron', 2)
     replay()
-    expect(consumed()).toEqual([0, 1, 2, 3])
-    expect(claims()).toHaveLength(4)
+    expect([...preview.consumed]).toEqual([0, 1])
+    expect(preview.flare.marks.registry.getState().claimed.size).toBe(2)
+    expect(consumed()).toEqual([0, 2])
+    expect(claims()).toEqual(['showcase-awaken-0', 'other-neuron'])
     first.unmount()
     expect(claims()).toEqual(['showcase-awaken-0', 'other-neuron'])
     expect(consumed()).toEqual([0, 2])
@@ -82,7 +89,8 @@ describe('useAwakenReplay', () => {
     const next = mount()
     replay()
     expect(flare.current).not.toBeNull()
-    expect(consumed()).toEqual([0, 2, 1])
+    expect([...preview.consumed]).toEqual([0])
+    expect(consumed()).toEqual([0, 2])
     next.unmount()
     render(<AwakenNeuron field={field} newNeuronIds={['other-neuron']} resolveAnchors={() => []} />)
     expect(flare.current).toBeNull()
@@ -91,17 +99,18 @@ describe('useAwakenReplay', () => {
   })
 
   it('keeps a synchronous launch from a different owner during the same pick', () => {
-    const stop = useLatentConsumedStore.subscribe(({ consumed }) => {
+    const view = mount()
+    const stop = preview.flare.marks.field.subscribe(({ consumed }) => {
       if (consumed.size === 1 && consumed.has(0)) {
         useLatentConsumedStore.getState().consume([7])
         useAwakenRegistryStore.getState().claim(['concurrent'])
       }
     })
     try {
-      const view = mount()
       replay()
-      expect(claims()).toHaveLength(2)
-      expect(consumed()).toEqual([0, 7])
+      expect(claims()).toEqual(['concurrent'])
+      expect(consumed()).toEqual([7])
+      expect([...preview.consumed]).toEqual([0])
       view.unmount()
       expect(claims()).toEqual(['concurrent'])
       expect(consumed()).toEqual([7])
@@ -114,24 +123,29 @@ describe('useAwakenReplay', () => {
     mark('old-account', 9)
     const view = mount()
     replay()
-    const first = claims()[1]!
+    const first = preview.flare.newNeuronIds[0]!
     act(resetUniverseUserState)
+    expect(flare.current).toBeNull()
+    expect(preview.consumed.size).toBe(0)
     mark(first, 0)
     replay()
-    expect(consumed()).toEqual([0, 1])
-    expect(claims()).toHaveLength(2)
+    expect([...preview.consumed]).toEqual([0])
+    expect(consumed()).toEqual([0])
+    expect(claims()).toEqual([first])
     view.unmount()
     expect(claims()).toEqual([first])
     expect(consumed()).toEqual([0])
   })
 
   it('abandons the replay if an account clears mid-pick, then accepts a new replay', () => {
-    const stop = useLatentConsumedStore.subscribe(({ consumed }) => {
+    const view = mount()
+    const stop = preview.flare.marks.field.subscribe(({ consumed }) => {
       if (consumed.has(0)) resetUniverseUserState()
     })
-    const view = mount()
     try {
       replay()
+      expect(flare.current).toBeNull()
+      expect(preview.consumed.size).toBe(0)
       expect(claims()).toEqual([])
       expect(consumed()).toEqual([])
     } finally {
@@ -139,7 +153,8 @@ describe('useAwakenReplay', () => {
     }
     mark('new-account', 7)
     replay()
-    expect(consumed()).toEqual([7, 0])
+    expect([...preview.consumed]).toEqual([0])
+    expect(consumed()).toEqual([7])
     view.unmount()
     expect(claims()).toEqual(['new-account'])
     expect(consumed()).toEqual([7])

@@ -15,7 +15,7 @@ const viewport = vi.hoisted(() => ({ held: 0 }))
 const scene = vi.hoisted(() => ({
   bloom: { strength: 0.5, radius: 0.3, threshold: 1 },
   sky: null as Record<string, unknown> | null,
-  field: null as Record<string, unknown> | null,
+  web: null as Record<string, unknown> | null,
   throwOnRender: false,
 }))
 vi.mock('@cosimosi/3d-renderer', () => ({
@@ -66,8 +66,8 @@ vi.mock('@cosimosi/3d-renderer', () => ({
 }))
 
 vi.mock('@cosimosi/universe-render', () => ({
-  LatentStarField: (props: Record<string, unknown>) => {
-    scene.field = props
+  LatentWebLayer: (props: Record<string, unknown>) => {
+    scene.web = props
     return null
   },
 }))
@@ -90,7 +90,7 @@ vi.mock('@cosimosi/observability/react', () => ({
 }))
 
 const { EmptySky } = await import('./EmptySky.tsx')
-const { EMPTY_SKY_LATENT_DRIFT, EMPTY_SKY_RATE } = await import('../config/illustration.ts')
+const { EMPTY_SKY_DUST_TWINKLE_RATE, EMPTY_SKY_RATE } = await import('../config/illustration.ts')
 
 let visibility: DocumentVisibilityState = 'visible'
 let reducedMotion = false
@@ -99,7 +99,7 @@ beforeEach(() => {
   layer.claim = true
   layer.props = null
   scene.sky = null
-  scene.field = null
+  scene.web = null
   scene.throwOnRender = false
   visibility = 'visible'
   reducedMotion = false
@@ -144,11 +144,17 @@ describe('EmptySky', () => {
     // Active on the first commit: no pointer, key or visibility event was needed to start it.
     expect(screen.getByTestId('empty-sky-canvas').getAttribute('data-active')).toBe('true')
     expect(poster()).not.toBeNull()
-    // The wash reads the public rate from a ref every frame, and the near points their public reach.
+    // The wash reads the public rate from a ref every frame, and the web's dust sparks at the public
+    // pace; the web itself is unlit (no coordinate buffer) and the universe's own (no bench web).
     expect((scene.sky?.rateRef as { current: number } | undefined)?.current).toBe(EMPTY_SKY_RATE)
     expect(scene.sky?.reducedMotion).toBe(false)
-    expect(scene.field?.driftScale).toBe(EMPTY_SKY_LATENT_DRIFT)
-    expect(scene.field?.reducedMotion).toBe(false)
+    expect(scene.web?.paceScale).toBe(EMPTY_SKY_DUST_TWINKLE_RATE)
+    expect(scene.web?.reducedMotion).toBe(false)
+    expect(scene.web?.positions).toBeUndefined()
+    expect(scene.web?.consumed).toEqual(new Set())
+    expect(
+      (scene.web?.web as { knots: { count: number } } | undefined)?.knots.count,
+    ).toBeGreaterThan(0)
   })
 
   it('mounts only the poster under reduced motion, never the canvas', () => {
@@ -157,7 +163,7 @@ describe('EmptySky', () => {
     expect(poster()).not.toBeNull()
     expect(screen.queryByTestId('empty-sky-canvas')).toBeNull()
     expect(scene.sky).toBeNull()
-    expect(scene.field).toBeNull()
+    expect(scene.web).toBeNull()
   })
 
   it('leaves the poster showing when the canvas throws while it renders', () => {

@@ -4,7 +4,7 @@ import { SEMANTIC_MAX_STAGE } from '@cosimosi/memory-logic'
 
 import { buildContributors, type NebulaContributors } from './contributors.ts'
 import { gistStarInstances } from './gist-star-channels.ts'
-import { generateLatentField, type LatentField } from './latent-field.ts'
+import { generateLatentWeb, type LatentWeb, type LatentWebDetail } from './latent-web.ts'
 import { projectFilaments, type FilamentBatch } from './filament-channels.ts'
 
 // The scenes the design showcase reads a body against, shared by web and mobile so a difference
@@ -138,7 +138,7 @@ export function moodRingShowcaseScene(): MoodRingShowcaseScene {
 
 /**
  * The three ambient bodies a universe is mostly made of, in one frame: neurons, the synapses
- * between them, and the latent dust behind. They are reviewed together because each is defined
+ * between them, and the latent web behind. They are reviewed together because each is defined
  * against the others — a neuron reads as a body only next to the dust that is not one yet.
  */
 export interface AmbientShowcaseScene {
@@ -146,7 +146,7 @@ export interface AmbientShowcaseScene {
   readonly positions: Float32Array
   readonly neuronCount: number
   readonly filaments: FilamentBatch
-  readonly latent: LatentField
+  readonly latentWeb: LatentWeb
 }
 
 /** Three neurons in a triangle, wide enough that a strand's length reads before its width does. */
@@ -167,7 +167,9 @@ const AMBIENT_SYNAPSES: readonly {
   { a: 0, b: 2, strength: 0.12 },
 ]
 
-export function ambientShowcaseScene(): AmbientShowcaseScene {
+// The benches crop the reach to keep the bodies in view. A native bench
+// still uses the mobile grain spacing, knot density and curve tessellation.
+export function ambientShowcaseScene(detail?: LatentWebDetail): AmbientShowcaseScene {
   const positions = new Float32Array(AMBIENT_NEURONS.length * 3)
   const neuronIndexById: Record<string, number> = {}
   AMBIENT_NEURONS.forEach(([x, y, z], i) => {
@@ -188,9 +190,19 @@ export function ambientShowcaseScene(): AmbientShowcaseScene {
     positions,
     neuronCount: AMBIENT_NEURONS.length,
     filaments: projectFilaments(synapses, neuronIndexById, SHOWCASE_UNIVERSE_TIME),
-    // A shallow slab rather than the universe's full band: the dust has to read as depth behind
-    // the neurons, not as a sky of its own.
-    latent: generateLatentField({ seed: 4_120_711, count: 260, zMin: -14, zMax: -4, radius: 26 }),
+    // A shallow slab behind the neurons rather than the universe's full reach: the web has to read
+    // as depth behind the bodies, not as a sky of its own.
+    latentWeb: generateLatentWeb({
+      seed: 4_120_711,
+      zMin: -14,
+      zMax: -4,
+      lensRadius: 26,
+      // No gist sheet, and the outer reach sunk so the whole tissue stays under the bodies.
+      sheetZMin: -9,
+      sheetZMax: -9,
+      reachCenterZ: -40,
+      detail: { moteSpacing: 0.8, knotMotes: 6, strandSegments: 4, ...detail, reach: 60 },
+    }),
   }
 }
 
@@ -328,9 +340,17 @@ export function gistShapesShowcaseScene(): GistShowcaseScene {
 }
 
 /**
- * The latent field the awaken specimen flares into. Small and close: the flare is a single point
- * handing off to a neuron, and a wide field would leave the reviewer hunting for it.
+ * The latent web the awaken specimen flares into. Small and close: the flare is a single knot handing
+ * off to a neuron, and a wide web would leave the reviewer hunting for it.
  */
-export function awakenShowcaseField(): LatentField {
-  return generateLatentField({ seed: 7_260_119, count: 120, zMin: -3, zMax: 3, radius: 12 })
+export function awakenShowcaseWeb(detail?: LatentWebDetail): LatentWeb {
+  return generateLatentWeb({
+    seed: 7_260_119,
+    zMin: -3,
+    zMax: 3,
+    lensRadius: 14,
+    sheetZMin: 12,
+    sheetZMax: 16,
+    detail: { moteSpacing: 0.6, knotMotes: 6, strandSegments: 4, ...detail, reach: 40 },
+  })
 }

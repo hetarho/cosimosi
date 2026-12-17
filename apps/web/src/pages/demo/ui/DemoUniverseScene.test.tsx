@@ -17,7 +17,16 @@ import {
   createAdaptiveDprSampler,
   sampleAdaptiveDpr,
 } from '@cosimosi/3d-renderer'
-import { UniverseFraming } from '@cosimosi/universe-render'
+import {
+  AwakenNeuron,
+  CellStarLayer,
+  FilamentLayer,
+  GistStarLayer,
+  LatentWebLayer,
+  NebulaField,
+  StarLayer,
+  UniverseFraming,
+} from '@cosimosi/universe-render'
 
 import { framingTopInset } from '../model/framing-insets.ts'
 import { DemoUniverseScene } from './DemoUniverseScene.tsx'
@@ -114,6 +123,42 @@ it('parks the scene and its dust when the tab is hidden and resumes the same can
   } finally {
     visibility.mockRestore()
   }
+})
+
+it('shares live slots and lens knots across the web, bodies and delayed launch flare', () => {
+  const scene = {
+    ...props.scene,
+    neurons: [{ id: 'n1', name: 'sea', neuronType: 'semantic' as const, connectivity: 1 }],
+    newNeuronIds: ['n1'],
+  }
+  const view = render(
+    <DemoUniverseScene {...props} scene={scene} displayTime="2026-12-11T00:00:00Z" />,
+  )
+  const web = layer(LatentWebLayer)
+  const bodies = layer(StarLayer)
+  expect(web.firstNodeIndex).toBe(1)
+  expect(web.positions).toBe(bodies.positions)
+  expect(web.paletteVersion).toBe(bodies.paletteVersion)
+  expect(layer(AwakenNeuron).field).toBe(web.web.knots)
+  expect(layer(AwakenNeuron).newNeuronIds).toEqual([])
+  const order = layers().map((child) => isValidElement(child) && child.type)
+  const visible = [
+    SkySphere,
+    StarField,
+    NebulaField,
+    LatentWebLayer,
+    CellStarLayer,
+    StarLayer,
+    FilamentLayer,
+    GistStarLayer,
+    AwakenNeuron,
+    PostFX,
+  ]
+  expect(order.filter((type) => visible.some((layerType) => layerType === type))).toEqual(visible)
+  expect(order.at(-1)).toBe(PostFX)
+  view.rerender(<DemoUniverseScene {...props} scene={scene} />)
+  expect(layer(LatentWebLayer).web).toBe(web.web)
+  expect(layer(AwakenNeuron).newNeuronIds).toEqual(['n1'])
 })
 
 describe('skip overview', () => {

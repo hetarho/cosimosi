@@ -1,6 +1,6 @@
 // @cosimosi/universe/scene — the scene projection both apps' canvases and the demo assemble: the
 // domain→force-sim graph, the sim-host bridge, the camera rig and navigation machine, the
-// domain→visual channel projections (one-way, §3.4), the latent field, the awaken pick and the
+// domain→visual channel projections (one-way, §3.4), the latent web, the awaken pick and the
 // spotlight. Pure — the R3F bindings that draw it live in @cosimosi/universe-render.
 export { buildUniverseGraph } from './build-graph.ts'
 export {
@@ -40,6 +40,20 @@ export {
   type RecentMemory,
 } from './pick-awaken-seed.ts'
 export { generateLatentField, type LatentField, type LatentFieldParams } from './latent-field.ts'
+export {
+  LATENT_WEB_DETAIL,
+  generateLatentWeb,
+  latentWebSpentMask,
+  universeLatentWebParams,
+  type LatentWeb,
+  type LatentWebDetail,
+  type LatentWebParams,
+} from './latent-web.ts'
+export {
+  latentWebLights,
+  type LatentWebLights,
+  type LatentWebLightParams,
+} from './latent-web-lights.ts'
 export {
   starBrightnessChannel,
   starChannels,

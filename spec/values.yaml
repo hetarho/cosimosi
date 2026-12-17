@@ -164,8 +164,7 @@ rendering:
   # buying detail the fragment/normal path already gives for free — see tech/rendering.md.
   star_shape_triangle_budget: 5120
   # Star backdrop: the small floating background stars every emotion sky wears — decorative,
-  # rendering-only, no DB. Web = open-beta density; mobile MVP lowers the instance count (§3.5),
-  # mirroring latent_star_count[_mobile].
+  # rendering-only, no DB. Web = open-beta density; mobile MVP lowers the instance count (§3.5).
   star_field_count: 2600
   star_field_count_mobile: 1000
   # Outer shell the field fills out to. Fixed by the backdrop NESTING invariant, not by fidelity:
@@ -179,19 +178,7 @@ rendering:
   # and an icosahedron already spends every triangle on it — a UV sphere of the same count crowds
   # most of them at the poles, where nothing is seen. No mobile variant: this is already the floor.
   star_field_mote_detail: 0
-  # Latent-star field ([E7a][V7]): gray not-yet-recruited engram points scattered through the
-  # hippocampus z-band (force_sim.hippocampus_z_*), filling the visible volume. Rendering-only,
-  # no DB. Web = open-beta density; mobile MVP lowers the instance count (§3.5).
-  latent_star_count: 1800
-  latent_star_count_mobile: 700
-  # Sphere segments per latent mote (both width and height) — the field's other fixed vertex cost.
-  # Web keeps the tessellation the look was tuned at; mobile MVP takes the coarser shell, which at
-  # this on-screen size costs the dust nothing it can be seen to lose.
-  latent_star_segments: 6
-  latent_star_segments_mobile: 4
-  # World radius of the x,y disc the field scatters within. The z allowance tapers to nothing at
-  # this rim (an ellipsoidal cap over the hippocampus band), so the field reads as the lens the
-  # layout settles into, not as a cylinder with sliced faces.
+  # World radius of the hippocampal lens. Its z allowance tapers to zero at the rim.
   latent_field_radius: 56
   # The two profiles share the same lens knots. Mobile uses fewer grains per knot, coarser
   # curves and a shorter reach. Spacing and reach are in world units (VIS-28).
@@ -205,9 +192,6 @@ rendering:
   latent_web_reach_mobile: 220
   # Maximum number of memory and gist lights, ranked together by reach (VIS-54).
   latent_web_max_lights: 192
-  # Latent point world radius — small and dim; below cell_star_point_size so a real neuron reads
-  # as brighter/larger than the silent field it wakes from.
-  latent_star_size: 0.12
   # Awaken flare pool ceiling: max concurrent birth flares rendered at once. A launch rarely births
   # more than a few new neurons; an overflowing burst is not lost — the excess flares on the next
   # pass.
@@ -232,9 +216,6 @@ rendering:
   # Base softness of the diffuse gist body (0..1) — the [V5] "gistified" look distinguishing it
   # from the sharp episodic seed body; deeper stages read progressively more diffuse from here.
   gist_star_diffuse: 0.55
-  # Depth-cue haze intensity across the hippocampus↔neocortex gap (z 18–27, [V9]) — a restrained
-  # rendering affordance marking the layer boundary, never a wall.
-  gist_rise_layer_fog: 0.35
 
 ui:
   # Responsive sheet geometry. Tailwind's `md` utility is 48rem; script consumers derive their

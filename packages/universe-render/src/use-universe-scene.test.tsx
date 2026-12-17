@@ -8,8 +8,10 @@ import { createActor } from 'xstate'
 import { createMemoryMockTransport } from '@cosimosi/api-client'
 import type { EpisodicMemory } from '@cosimosi/memory'
 import {
+  generateLatentWeb,
   gistNodeId,
   gistStageOffset,
+  universeLatentWebParams,
   universeNavigationMachine,
   useSpotlightStore,
 } from '@cosimosi/universe/scene'
@@ -66,13 +68,16 @@ const optimisticMemory: EpisodicMemory = {
   currentText: 'just written',
 }
 
+/** A tiny web: the scene's wiring, not the web's budget, is the subject here. */
+const TEST_WEB_DETAIL = { moteSpacing: 4, knotMotes: 2, strandSegments: 1, reach: 80 }
+
 function mountScene(navigationActorRef: ReturnType<typeof createActor>) {
   const captured: { current: UniverseSceneState | null } = { current: null }
 
   function Probe() {
     captured.current = useUniverseScene({
       simSpawner: null,
-      latentStarCount: 8,
+      latentWebDetail: TEST_WEB_DETAIL,
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       navigationActorRef: navigationActorRef as any,
     })
@@ -158,14 +163,16 @@ describe('useUniverseScene — pick resolution (R006)', () => {
     actor.stop()
   })
 
-  it('scatters the latent field at the count the platform asked for', async () => {
+  it('builds the latent web at the detail the platform asked for', async () => {
     const actor = createActor(universeNavigationMachine).start()
     const { captured, view } = mountScene(actor)
     await waitFor(() => expect(captured.current).not.toBeNull())
 
     // The one fidelity knob the native shell turns down; the seed stays shared so both platforms
-    // scatter the same field, just less of it.
-    expect(captured.current?.latentField.positions).toHaveLength(8 * 3)
+    // build the same web, just strung more coarsely.
+    const expected = generateLatentWeb(universeLatentWebParams(TEST_WEB_DETAIL))
+    expect(captured.current?.latentWeb.motes.count).toBe(expected.motes.count)
+    expect(captured.current?.latentWeb.knots).toEqual(expected.knots)
     view.unmount()
     actor.stop()
   })

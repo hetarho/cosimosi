@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo } from 'react'
 
-import { VALUES } from '@cosimosi/config'
 import { usePaletteVersion } from '@cosimosi/emotion/react'
 import {
   createForceSimNodeIndex,
@@ -11,9 +10,11 @@ import type { UniverseSnapshot } from '@cosimosi/memory'
 import {
   buildUniverseGraph,
   createUniverseSimBridge,
-  generateLatentField,
+  generateLatentWeb,
   universeEmotionSlices,
-  type LatentField,
+  universeLatentWebParams,
+  type LatentWeb,
+  type LatentWebDetail,
   type SimWorkerSpawner,
   type UniverseSimBridge,
 } from '@cosimosi/universe/scene'
@@ -26,8 +27,8 @@ export interface SceneAssemblyInputs {
    * returns null, which runs the sim inline on the JS thread behind the same bridge seam.
    */
   readonly simSpawner: SimWorkerSpawner | null
-  /** How many latent bodies to scatter — the MVP native scene carries fewer. */
-  readonly latentStarCount: number
+  /** How finely the latent web is strung and how far it runs — the MVP native scene takes less. */
+  readonly latentWebDetail: LatentWebDetail
 }
 
 export interface SceneAssembly {
@@ -36,7 +37,8 @@ export interface SceneAssembly {
   readonly nodeIndex: ForceSimNodeIndex | null
   /** Memories share the star layer's buffer slots starting here; neurons occupy [0, neuronCount). */
   readonly neuronCount: number
-  readonly latentField: LatentField
+  /** The latent web: the tissue behind the bodies, and (its lens knots) the awaken pool. */
+  readonly latentWeb: LatentWeb
   readonly paletteVersion: number
   readonly skyStops: ReturnType<typeof universeEmotionSlices>
   readonly pump: (dt: number) => void
@@ -44,14 +46,14 @@ export interface SceneAssembly {
 
 /**
  * The scene's assembly from its inputs alone: the graph and its node index, the sim bridge laying it
- * out, the sky's emotion stops and the latent field. Whoever mounts a universe — the product canvas
+ * out, the sky's emotion stops and the latent web. Whoever mounts a universe — the product canvas
  * or the demo's sandbox — assembles it here, so a change to how a scene is put together lands in one
  * place. Navigation, selection and decoration are the product binding's (`useUniverseScene`).
  */
 export function useSceneAssembly({
   universe,
   simSpawner,
-  latentStarCount,
+  latentWebDetail,
 }: SceneAssemblyInputs): SceneAssembly {
   const graph = useMemo(() => (universe ? buildUniverseGraph(universe) : null), [universe])
   const nodeIndex = useMemo(() => (graph ? createForceSimNodeIndex(graph) : null), [graph])
@@ -76,18 +78,12 @@ export function useSceneAssembly({
     return memories ? universeEmotionSlices(memories) : []
   }, [memories, paletteVersion])
 
-  // The gray latent field is generated once from the shared seed (web↔native agree on the seed, not
-  // on the count) and is NOT a sim node — decorative, static, never attracting real nodes [E7a][I5].
-  const latentField = useMemo(
-    () =>
-      generateLatentField({
-        seed: VALUES.forceSim.seed,
-        count: latentStarCount,
-        zMin: VALUES.forceSim.hippocampusZMin,
-        zMax: VALUES.forceSim.hippocampusZMax,
-        radius: VALUES.rendering.latentFieldRadius,
-      }),
-    [latentStarCount],
+  // The latent web is built once from the shared seed (web↔native agree on the seed, not on the
+  // detail) and is NOT a sim node — decorative, static, never attracting real nodes [E7a][I5]. The
+  // build is a few tens of milliseconds, here at mount and never on the render path.
+  const latentWeb = useMemo(
+    () => generateLatentWeb(universeLatentWebParams(latentWebDetail)),
+    [latentWebDetail],
   )
 
   return {
@@ -95,7 +91,7 @@ export function useSceneAssembly({
     graph,
     nodeIndex,
     neuronCount: graph?.neurons.length ?? 0,
-    latentField,
+    latentWeb,
     paletteVersion,
     skyStops,
     pump,

@@ -225,15 +225,17 @@ describe('AwakenNeuron claim lifecycle', () => {
   })
 
   it.each([32, 33])(
-    'stops an exhausted second batch in a field of %i without retrying',
+    'lights every birth in the second batch by reusing spent knots in a field of %i',
     (count) => {
       const resolve = vi.fn(anchor)
       const props = { field: field(count), newNeuronIds: ids(36), resolveAnchors: resolve }
       const view = render(<AwakenNeuron {...props} />)
-      step(lifetime * 3)
+      step(lifetime + 1)
+      expect(lit()).toBe(36 - capacity)
       expect(claimed()).toEqual(ids(36))
       view.rerender(<AwakenNeuron {...props} newNeuronIds={ids(36)} />)
       step(lifetime)
+      expect(lit()).toBe(0)
       expect(claimed()).toEqual(ids(36))
       expect(consumed()).toHaveLength(count)
       expect(resolve).toHaveBeenCalledTimes(2)
@@ -276,7 +278,7 @@ describe('AwakenNeuron claim lifecycle', () => {
     }
   })
 
-  it('claims a short-field batch once so exhausted births do not retry forever', () => {
+  it('lights each distinct birth at the same knot when there is only one', () => {
     render(
       <AwakenNeuron
         field={{ positions: new Float32Array([1, 2, 3]), count: 1 }}
@@ -285,11 +287,14 @@ describe('AwakenNeuron claim lifecycle', () => {
       />,
     )
 
-    expect([...useLatentConsumedStore.getState().consumed]).toEqual([0])
+    expect(layer.positions.current?.slice(0, 6)).toEqual(new Float32Array([1, 2, 3, 1, 2, 3]))
+    step(1)
+    expect(lit()).toBe(2)
+    expect(consumed()).toEqual([0])
     expect([...useAwakenRegistryStore.getState().claimed]).toEqual(['neuron-a', 'neuron-b'])
   })
 
-  it('claims the attempted batch when the field is already exhausted', () => {
+  it('claims births without a flare only when the knot pool is empty', () => {
     render(
       <AwakenNeuron
         field={{ positions: new Float32Array(), count: 0 }}
@@ -298,7 +303,9 @@ describe('AwakenNeuron claim lifecycle', () => {
       />,
     )
 
-    expect(useLatentConsumedStore.getState().consumed.size).toBe(0)
+    step(1)
+    expect(lit()).toBe(0)
+    expect(consumed()).toEqual([])
     expect([...useAwakenRegistryStore.getState().claimed]).toEqual(['neuron-a'])
   })
 })

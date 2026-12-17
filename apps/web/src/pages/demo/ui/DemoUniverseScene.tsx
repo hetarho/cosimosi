@@ -4,7 +4,6 @@ import { VALUES } from '@cosimosi/config'
 import {
   ADAPTIVE_DPR_FLOOR,
   AdaptiveDprLayer,
-  BandFog,
   CameraControls,
   DustChromeLayer,
   FrameTick,
@@ -20,7 +19,6 @@ import {
 import {
   UNIVERSE_ARRIVAL_CAMERA_POSITION,
   UNIVERSE_CAMERA_ENVELOPE,
-  gistStageOffset,
 } from '@cosimosi/universe/scene'
 import {
   advanceSkyRate,
@@ -33,9 +31,10 @@ import {
   CellStarLayer,
   FilamentLayer,
   GistStarLayer,
-  LatentStarField,
+  LatentWebLayer,
   NebulaField,
   StarLayer,
+  UNIVERSE_BACKDROP,
   UniverseFraming,
   useSceneAssembly,
 } from '@cosimosi/universe-render'
@@ -65,7 +64,7 @@ const noAnchors = () => []
 // widget itself is never mounted here — its `useUniverse()` throws without a session, and the demo
 // has none.
 //
-// Positions, sky and latent field come from `useSceneAssembly`, the product canvas's own assembly.
+// Positions, sky and the latent web come from `useSceneAssembly`, the product canvas's own assembly.
 function DemoCanvasHost({
   scene,
   taste,
@@ -171,11 +170,11 @@ function DemoCanvasHost({
   // The product's own assembly over the demo's fixtures: the same graph, layout and sky. The INLINE
   // main-thread bridge (no spawner): a public trailer that spawns a worker to lay out eighteen nodes
   // buys latency, not smoothness.
-  const { bridge, nodeIndex, neuronCount, latentField, skyStops, pump, paletteVersion } =
+  const { bridge, nodeIndex, neuronCount, latentWeb, skyStops, pump, paletteVersion } =
     useSceneAssembly({
       universe: snapshot,
       simSpawner: null,
-      latentStarCount: VALUES.rendering.latentStarCount,
+      latentWebDetail: UNIVERSE_BACKDROP.web.latentWeb,
     })
 
   // Bloom and the camera's field of view stay the fixed skin's: the taster offers every kind the
@@ -208,7 +207,13 @@ function DemoCanvasHost({
         positions={bridge.coordinates}
         firstNodeIndex={neuronCount}
       />
-      <LatentStarField field={latentField} reducedMotion={reducedMotion} />
+      <LatentWebLayer
+        web={latentWeb}
+        positions={bridge.coordinates}
+        firstNodeIndex={neuronCount}
+        paletteVersion={paletteVersion}
+        reducedMotion={reducedMotion}
+      />
       <CellStarLayer positions={bridge.coordinates} />
       {/* The layers project at the DISPLAYED clock — while a time jump plays, the page hands in
           the sweep's sampled date, so forgetting is watched happening rather than found after. */}
@@ -229,12 +234,6 @@ function DemoCanvasHost({
         universeTime={displayTime}
         reducedMotion={reducedMotion}
       />
-      <BandFog
-        zMin={VALUES.forceSim.hippocampusZMax}
-        zMax={VALUES.forceSim.hippocampusZMin + gistStageOffset(1)}
-        radius={VALUES.rendering.latentFieldRadius}
-        intensity={VALUES.rendering.gistRiseLayerFog}
-      />
       <GistStarLayer
         paletteVersion={paletteVersion}
         shape={summaryShape}
@@ -244,10 +243,10 @@ function DemoCanvasHost({
         reducedMotion={reducedMotion}
       />
       {/* The awaken's anchors are positions of recently-active neurons on the product canvas. The
-          demo hands back none, so the birth point is picked at random from the latent field — which
+          demo hands back none, so the birth knot is picked at random from the web's lens — which
           is the right choice for a universe whose first launch has no history to grow out of. */}
       <AwakenNeuron
-        field={latentField}
+        field={latentWeb.knots}
         newNeuronIds={displayTime < scene.universeTime ? [] : scene.newNeuronIds}
         resolveAnchors={noAnchors}
         positions={bridge.coordinates}

@@ -13,9 +13,9 @@ export const UniverseCanvas = Passthrough
 export const SkinProvider = Passthrough
 export const SkySphere = Noop
 export const StarField = Noop
-export const LatentField = Noop
+export const WebDust = Noop
+export const WebHairline = Noop
 export const ColorField = Noop
-export const BandFog = Noop
 export const PostFX = Noop
 export const InstancedNodeLayer = Noop
 export const FatLineLayer = Noop
@@ -46,10 +46,6 @@ export const STAR_FIELD_PROFILE = {
     count: VALUES.rendering.starFieldCountMobile,
     radius: VALUES.rendering.starFieldRadiusMobile,
   },
-}
-export const LATENT_FIELD_SEGMENTS = {
-  web: VALUES.rendering.latentStarSegments,
-  mobile: VALUES.rendering.latentStarSegmentsMobile,
 }
 export const STAR_INSTANCE_TINT = 'aStarTint'
 export const STAR_INSTANCE_BRIGHTNESS = 'aStarBrightness'

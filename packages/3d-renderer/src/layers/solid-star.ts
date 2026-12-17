@@ -12,7 +12,7 @@ export function createSolidStarMaterial(): THREE.MeshBasicNodeMaterial {
   return material
 }
 
-// Draw after gas (−2), dust and band fog (−1), before foreground light (0).
+// Draw after gas (−2), the latent web (−1), before foreground light (0).
 // An external body with identical flags still gets the layer's default order.
 export function solidStarRenderOrder(material: THREE.Material | THREE.Material[]): number {
   return !Array.isArray(material) && solidStars.has(material) ? -0.5 : 0

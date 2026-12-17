@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { DEFAULT_SKY_EFFECT, resolveSkyEffect } from '@cosimosi/3d-renderer'
 
 import {
-  EMPTY_SKY_LATENT_DRIFT,
+  EMPTY_SKY_DUST_TWINKLE_RATE,
   EMPTY_SKY_MOODS,
   EMPTY_SKY_PACE_FLOOR,
   EMPTY_SKY_RATE,
@@ -38,12 +38,12 @@ describe('the public pace', () => {
     expect(turn).toBeLessThanOrEqual(EMPTY_SKY_PACE_FLOOR.washTurnCeiling)
   })
 
-  it('carries the near latent points at least as far as their floor', () => {
-    expect(EMPTY_SKY_LATENT_DRIFT).toBeGreaterThanOrEqual(EMPTY_SKY_PACE_FLOOR.latentDrift)
+  it('keeps the dust twinkle above the public pace floor', () => {
+    expect(EMPTY_SKY_DUST_TWINKLE_RATE).toBeGreaterThanOrEqual(EMPTY_SKY_PACE_FLOOR.dustTwinkle)
   })
 
-  it('speeds a drift only: plain numbers, with no memory, strength or decay behind them', () => {
-    for (const pace of [EMPTY_SKY_RATE, EMPTY_SKY_LATENT_DRIFT]) {
+  it('uses only static values for wash and twinkle', () => {
+    for (const pace of [EMPTY_SKY_RATE, EMPTY_SKY_DUST_TWINKLE_RATE]) {
       expect(typeof pace).toBe('number')
       expect(Number.isFinite(pace) && pace > 1).toBe(true)
     }

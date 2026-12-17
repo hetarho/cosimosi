@@ -80,7 +80,6 @@ export {
   type StarFieldProfile,
   type StarFieldProps,
 } from './layers/StarField.tsx'
-export { LATENT_FIELD_SEGMENTS, LatentField, type LatentFieldProps } from './layers/LatentField.tsx'
 export { ColorField, type ColorFieldProps } from './layers/ColorField.tsx'
 export { CameraControls, type CameraControlsProps } from './layers/CameraControls.tsx'
 export { SceneFraming } from './layers/SceneFraming.tsx'
@@ -113,7 +112,15 @@ export {
   type AdaptiveDprSampler,
   type AdaptiveDprThresholds,
 } from './layers/adaptive-dpr.ts'
-export { BandFog, type BandFogProps } from './layers/BandFog.tsx'
+// The latent web's two generic halves: dust grains and hairline segments, each one draw, lit by the
+// same low-rate pass from wherever the caller's lights sit in the live buffer.
+export { WebDust, type WebDustPoints, type WebDustProps } from './layers/WebDust.tsx'
+export {
+  WebHairline,
+  type WebHairlineProps,
+  type WebHairlineSegments,
+} from './layers/WebHairline.tsx'
+export { type WebLights } from './layers/web-light.ts'
 export { FatLineLayer, type FatLineLayerProps } from './layers/FatLineLayer.tsx'
 export {
   NavigationRig,

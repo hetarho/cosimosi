@@ -62,10 +62,6 @@ const (
 	RenderingStarFieldRadius               = 520
 	RenderingStarFieldRadiusMobile         = 520
 	RenderingStarFieldMoteDetail           = 0
-	RenderingLatentStarCount               = 1800
-	RenderingLatentStarCountMobile         = 700
-	RenderingLatentStarSegments            = 6
-	RenderingLatentStarSegmentsMobile      = 4
 	RenderingLatentFieldRadius             = 56
 	RenderingLatentWebMoteSpacing          = 1.1
 	RenderingLatentWebMoteSpacingMobile    = 2.2
@@ -76,7 +72,6 @@ const (
 	RenderingLatentWebReach                = 300
 	RenderingLatentWebReachMobile          = 220
 	RenderingLatentWebMaxLights            = 192
-	RenderingLatentStarSize                = 0.12
 	RenderingAwakenCapacity                = 32
 	RenderingAwakenDurationS               = 1.1
 	RenderingAwakenPeakSize                = 0.9
@@ -88,7 +83,6 @@ const (
 	RenderingGistStarSizeMin               = 0.55
 	RenderingGistStarSizeMax               = 1.8
 	RenderingGistStarDiffuse               = 0.55
-	RenderingGistRiseLayerFog              = 0.35
 )
 
 var (

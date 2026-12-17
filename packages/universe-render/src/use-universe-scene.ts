@@ -83,11 +83,11 @@ export interface UniverseSceneState extends SceneAssembly {
  */
 export function useUniverseScene({
   simSpawner,
-  latentStarCount,
+  latentWebDetail,
   navigationActorRef,
 }: UniverseSceneOptions): UniverseSceneState {
   const { universe } = useUniverse()
-  const assembly = useSceneAssembly({ universe, simSpawner, latentStarCount })
+  const assembly = useSceneAssembly({ universe, simSpawner, latentWebDetail })
   const { bridge, nodeIndex } = assembly
 
   const ownActorRef = useActorRef(universeNavigationMachine)

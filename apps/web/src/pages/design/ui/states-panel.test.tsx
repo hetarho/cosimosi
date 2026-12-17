@@ -20,13 +20,13 @@ import { StatesPanel } from './states-panel.tsx'
 
 // Observe the real flare pool at the renderer boundary, including the null idle buffer.
 let flare: CoordinateBufferRef
+let mask: Float32Array | undefined
 vi.mock('@cosimosi/3d-renderer', () => ({
   SkinProvider: ({ children }: UniverseCanvasProps) => children,
   resolveActiveSkin: () => ({}),
   useSkin: () => ({ skin: { camera: {}, sky: {} } }),
   DEFAULT_GIST_SHAPE: 'halo',
   STAR_FIELD_PROFILE: {},
-  LATENT_FIELD_SEGMENTS: {},
   GIST_INSTANCE_TINT: 'tint',
   GIST_INSTANCE_DIFFUSE: 'diffuse',
   starInstanceChannels: (arrays: object) => arrays,
@@ -41,7 +41,11 @@ vi.mock('@cosimosi/3d-renderer', () => ({
   },
   SkySphere: () => null,
   StarField: () => null,
-  LatentField: () => null,
+  WebDust: (props: { mask?: Float32Array }) => {
+    mask = props.mask
+    return null
+  },
+  WebHairline: () => null,
   FrameTick: () => null,
   CameraControls: () => null,
   PostFX: () => null,
@@ -85,9 +89,11 @@ describe('awakening preview', () => {
     mark('showcase-awaken-0', 0)
     mount().unmount()
     const next = mount()
+    expect(mask).toBeUndefined()
     replay()
     expect(flare.current).not.toBeNull()
-    expect(consumed()).toEqual([0, 1])
+    expect(mask?.filter((value) => value === 0)).toHaveLength(1)
+    expect(consumed()).toEqual([0])
     next.unmount()
     expect(claims()).toEqual(['showcase-awaken-0'])
     expect(consumed()).toEqual([0])
@@ -101,8 +107,9 @@ describe('awakening preview', () => {
       if (mode === 'switch') fireEvent.click(screen.getByRole('switch'))
       replay()
       expect(flare.current).toBeNull()
-      expect(consumed()).toEqual([0])
-      expect(claims()).toHaveLength(1)
+      expect(mask?.filter((value) => value === 0)).toHaveLength(1)
+      expect(consumed()).toEqual([])
+      expect(claims()).toEqual([])
       view.unmount()
       expect(claims()).toEqual([])
       expect(consumed()).toEqual([])

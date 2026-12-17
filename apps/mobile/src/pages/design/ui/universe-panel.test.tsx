@@ -13,9 +13,14 @@ import { T } from '../lib/showcase-copy.ts'
 import { UniversePanel } from './universe-panel.tsx'
 
 let mockFlare: CoordinateBufferRef
+let mockMask: Float32Array | undefined
 jest.mock('@cosimosi/3d-renderer', () => ({
   ...jest.requireActual('@cosimosi/3d-renderer'),
   STAR_SHAPES: [{ key: 'facet' }],
+  WebDust: (props: { mask?: Float32Array }) => {
+    mockMask = props.mask
+    return null
+  },
   InstancedNodeLayer: ({ bodyId, positions }: InstancedNodeLayerProps) => {
     if (bodyId === 'awaken-pulse') mockFlare = positions
     return null
@@ -61,7 +66,8 @@ it('replays after leaving the screen, preserving earlier and concurrent awakenin
   expect(mockFlare.current).not.toBeNull()
   mark('concurrent', 2)
   fireEvent.press(first.getByText(T.awakenReplay))
-  expect(consumed()).toEqual([0, 1, 2, 3])
+  expect(mockMask?.filter((value) => value === 0)).toHaveLength(2)
+  expect(consumed()).toEqual([0, 2])
   first.unmount()
   expect(claims()).toEqual(['showcase-awaken-0', 'concurrent'])
   expect(consumed()).toEqual([0, 2])
@@ -70,8 +76,9 @@ it('replays after leaving the screen, preserving earlier and concurrent awakenin
   const next = mount()
   fireEvent.press(next.getByText(T.awakenReplay))
   expect(mockFlare.current).toBeNull()
-  expect(consumed()).toEqual([0, 2, 1])
-  expect(claims()).toHaveLength(3)
+  expect(mockMask?.filter((value) => value === 0)).toHaveLength(1)
+  expect(consumed()).toEqual([0, 2])
+  expect(claims()).toHaveLength(2)
   next.unmount()
   expect(claims()).toEqual(['showcase-awaken-0', 'concurrent'])
   expect(consumed()).toEqual([0, 2])
@@ -84,8 +91,9 @@ it('drops old launches on reset and leaves new account marks intact', () => {
   act(resetUniverseUserState)
   mark('new-account', 0)
   fireEvent.press(view.getByText(T.awakenReplay))
-  expect(consumed()).toEqual([0, 1])
-  expect(claims()).toHaveLength(2)
+  expect(mockMask?.filter((value) => value === 0)).toHaveLength(1)
+  expect(consumed()).toEqual([0])
+  expect(claims()).toEqual(['new-account'])
   view.unmount()
   expect(claims()).toEqual(['new-account'])
   expect(consumed()).toEqual([0])

@@ -18,8 +18,6 @@ type RenderingKey =
   | 'emotionSkyExposure'
   | 'emotionSkyHeadroom'
   | 'emotionSkyOpacity'
-  | 'latentStarSegments'
-  | 'latentStarSegmentsMobile'
   | 'maxPixelRatio'
   | 'starBrightnessMax'
   | 'starBrightnessMin'

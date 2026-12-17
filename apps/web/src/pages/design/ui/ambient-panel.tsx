@@ -16,7 +16,7 @@ import {
   type CoordinateBufferRef,
 } from '@cosimosi/3d-renderer'
 import { showcaseEmotions } from '@cosimosi/emotion'
-import { LatentStarField } from '@cosimosi/universe-render'
+import { LatentWebLayer } from '@cosimosi/universe-render'
 import { UNIVERSE_CAMERA_ENVELOPE, cellStarChannels } from '@cosimosi/universe/scene'
 import { ambientShowcaseScene, type AmbientShowcaseScene } from '@cosimosi/universe/showcase'
 import { Switch, useReducedMotion } from '@cosimosi/ui'
@@ -27,9 +27,10 @@ import { Specimen } from './showcase-shell.tsx'
 
 /**
  * The three bodies a universe is mostly made of, read together: neurons, the synapses between them,
- * and the latent dust behind. They share one frame because each is defined against the others — a
- * neuron reads as a body holding something only next to dust that is not holding anything yet, and a
- * strand reads as a connection only because both its ends are somewhere.
+ * and the latent web behind. They share one frame because each is defined against the others — a
+ * neuron reads as a body holding something only next to tissue that is not holding anything yet, and
+ * a filament reads as a connection only because both its ends are somewhere and it is brighter and
+ * bluer than any unlit strand of the web.
  *
  * None of the three carries an emotion, which is the point: colour here is the one thing that is NOT
  * a variable. What differs is form, width and life.
@@ -42,13 +43,12 @@ import { Specimen } from './showcase-shell.tsx'
  */
 const NEURON_MAGNIFICATION = 8
 const STRAND_MAGNIFICATION = 6
-const DUST_MAGNIFICATION = 7
 
 /** One quiet feeling behind it all — the sky is context here, not the subject. */
 const AMBIENT_SKY_EMOTIONS = 1
 
-/** A bench shows all of its dust: consumption belongs to the universe's own field, not this one. */
-const NO_CONSUMED_MOTES: ReadonlySet<number> = new Set()
+/** A bench shows its web whole: spent knots belong to the universe's own web, not this one. */
+const NO_CONSUMED_KNOTS: ReadonlySet<number> = new Set()
 
 export function AmbientPanel() {
   const [animate, setAnimate] = useState(true)
@@ -98,12 +98,8 @@ function AmbientCanvas({ scene, animate }: { scene: AmbientShowcaseScene; animat
     >
       <SkySphere stops={skyStops} effect={skin.sky.effect} reducedMotion={!moving} />
       <StarField reducedMotion={!moving} />
-      <LatentStarField
-        field={scene.latent}
-        reducedMotion={!moving}
-        sizeScale={DUST_MAGNIFICATION}
-        consumed={NO_CONSUMED_MOTES}
-      />
+      {/* Unlit on purpose: no coordinate buffer, so no memory lights it — the web at its coolest. */}
+      <LatentWebLayer web={scene.latentWeb} reducedMotion={!moving} consumed={NO_CONSUMED_KNOTS} />
       <InstancedNodeLayer
         source={cellStarSource}
         bodyId="cell-star"

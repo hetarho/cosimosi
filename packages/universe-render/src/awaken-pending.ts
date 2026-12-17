@@ -1,8 +1,11 @@
 import { useAwakenRegistryStore, useLatentConsumedStore } from '@cosimosi/universe'
 import { pickAwakenSeeds, type AwakenAnchor, type LatentField } from '@cosimosi/universe/scene'
 
+const liveMarks = { registry: useAwakenRegistryStore, field: useLatentConsumedStore }
+export type AwakenMarks = typeof liveMarks
+
 /** One pool's unattempted births, in launch order. The registry owns completed work across mounts. */
-export function createAwakenPending() {
+export function createAwakenPending(marks: AwakenMarks = liveMarks) {
   // Keep the original launch alongside each id: its siblings must stay out of the anchor set
   // even when another announcement replaces the props before a slot opens.
   const pending = new Map<string, readonly string[]>()
@@ -21,10 +24,10 @@ export function createAwakenPending() {
       clear()
       stopFlares()
     }
-    const stopRegistry = useAwakenRegistryStore.subscribe(({ claimed }) => {
+    const stopRegistry = marks.registry.subscribe(({ claimed }) => {
       if (claimed.size === 0) reset()
     })
-    const stopField = useLatentConsumedStore.subscribe(({ consumed }) => {
+    const stopField = marks.field.subscribe(({ consumed }) => {
       if (consumed.size === 0) reset()
     })
     return () => {
@@ -36,7 +39,7 @@ export function createAwakenPending() {
 
   function enqueue(ids: readonly string[]) {
     if (ids.length === 0) return
-    const { claimed } = useAwakenRegistryStore.getState()
+    const { claimed } = marks.registry.getState()
     for (const id of ids) {
       if (!claimed.has(id) && !pending.has(id)) pending.set(id, ids)
     }
@@ -66,7 +69,7 @@ export function createAwakenPending() {
     resolveAnchors: (excludeIds: ReadonlySet<string>) => readonly AwakenAnchor[],
   ) {
     if (!pending.size || limit <= 0) return
-    const registry = useAwakenRegistryStore.getState()
+    const registry = marks.registry.getState()
     const batch: string[] = []
     // Later births still waiting for their first slot are not anchor candidates either.
     const launches = new Set(pending.values())
@@ -83,7 +86,7 @@ export function createAwakenPending() {
     for (const launch of launches) for (const id of launch) exclude.add(id)
     const anchors = resolveAnchors(exclude)
     if (owner !== generation) return
-    const { consumed, consume } = useLatentConsumedStore.getState()
+    const { consumed, consume } = marks.field.getState()
     const picks = pickAwakenSeeds({
       positions: field.positions,
       count: field.count,
@@ -92,8 +95,8 @@ export function createAwakenPending() {
       births: batch.length,
       random: Math.random,
     })
-    // Exhaustion stops the attempted batch, including the shortfall. A synchronous store
-    // listener can reset the account or unmount this pool before the handoff finishes.
+    // Spent knots are reusable. Even an empty field claims the batch once.
+    // A store listener can reset the account or unmount the pool during handoff.
     if (picks.length) consume(picks)
     if (owner !== generation) return
     registry.claim(batch)

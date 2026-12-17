@@ -23,14 +23,14 @@ import { REDACTION_TOKEN } from '@cosimosi/memory-logic'
 import { ObscuredText } from '@cosimosi/ui'
 import {
   AwakenNeuron,
-  LatentStarField,
+  LatentWebLayer,
   memoryStarChannels,
   useAwakenReplay,
 } from '@cosimosi/universe-render'
 import {
   SHOWCASE_ELAPSED_DAYS,
   SHOWCASE_UNIVERSE_TIME,
-  awakenShowcaseField,
+  awakenShowcaseWeb,
   forgettingShowcaseScene,
   gistShowcaseScene,
   type ForgettingShowcaseScene,
@@ -52,12 +52,11 @@ import { Specimen } from './showcase-shell.tsx'
  *
  * Rising is a pair: the same memory, remembered and abstracted. Height carries the whole statement.
  *
- * Awakening is a flare that hands off: a mote of dust becomes a neuron, once, in place.
+ * Awakening is a flare that hands off: a knot of the web becomes a neuron, once, in place.
  */
 
 /** Bench magnification — the row is read at arm's length, not from the universe's own distance. */
 const STAR_MAGNIFICATION = 2.4
-const AWAKEN_DUST_SCALE = 5
 const SHAPE_KEY = 'facet'
 
 export function StatesPanel() {
@@ -219,8 +218,8 @@ function GistCanvas({ scene, animate }: { scene: GistShowcaseScene; animate: boo
  * per id by design — a real launch flares once and never again for that neuron.
  */
 function AwakenSpecimen({ animate }: { animate: boolean }) {
-  const { replay, flare } = useAwakenReplay()
-  const field = useMemo(() => awakenShowcaseField(), [])
+  const { replay, flare, consumed } = useAwakenReplay()
+  const web = useMemo(() => awakenShowcaseWeb(), [])
 
   return (
     <div className="flex flex-col gap-3">
@@ -228,7 +227,7 @@ function AwakenSpecimen({ animate }: { animate: boolean }) {
         {T.statesAwakenReplay}
       </Button>
       <Stage>
-        <AwakenCanvas field={field} flare={flare} animate={animate} />
+        <AwakenCanvas web={web} consumed={consumed} flare={flare} animate={animate} />
       </Stage>
       <p className="text-xs text-text-subtle">{T.statesAwakenLegend}</p>
     </div>
@@ -236,11 +235,13 @@ function AwakenSpecimen({ animate }: { animate: boolean }) {
 }
 
 function AwakenCanvas({
-  field,
+  web,
+  consumed,
   flare,
   animate,
 }: {
-  field: ReturnType<typeof awakenShowcaseField>
+  web: ReturnType<typeof awakenShowcaseWeb>
+  consumed: ReadonlySet<number>
   flare: ReturnType<typeof useAwakenReplay>['flare']
   animate: boolean
 }) {
@@ -255,8 +256,8 @@ function AwakenCanvas({
       clearColor={skin.sky.night}
     >
       <StarField reducedMotion={!moving} />
-      <LatentStarField field={field} reducedMotion={!moving} sizeScale={AWAKEN_DUST_SCALE} />
-      <AwakenNeuron field={field} {...flare} reducedMotion={!moving} />
+      <LatentWebLayer web={web} consumed={consumed} reducedMotion={!moving} />
+      <AwakenNeuron field={web.knots} {...flare} reducedMotion={!moving} />
       <CameraControls {...UNIVERSE_CAMERA_ENVELOPE} />
       <PostFX bloom={skin.bloom} />
     </ShowcaseCanvas>

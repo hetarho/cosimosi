@@ -15,16 +15,18 @@ import {
 import { moodColor } from '@cosimosi/emotion'
 import { ObservedErrorBoundary } from '@cosimosi/observability/react'
 import {
+  LATENT_WEB_DETAIL,
   UNIVERSE_ARRIVAL_CAMERA_POSITION,
   UNIVERSE_CAMERA_RIG,
-  generateLatentField,
+  generateLatentWeb,
+  universeLatentWebParams,
 } from '@cosimosi/universe/scene'
-import { LatentStarField } from '@cosimosi/universe-render'
+import { LatentWebLayer } from '@cosimosi/universe-render'
 import { dustRegistry, useDustHostAnnouncement, useReducedMotion } from '@cosimosi/ui'
 
 import { useDocumentVisible } from '../../../shared/lib/document-visibility.ts'
 import {
-  EMPTY_SKY_LATENT_DRIFT,
+  EMPTY_SKY_DUST_TWINKLE_RATE,
   EMPTY_SKY_MOODS,
   EMPTY_SKY_RATE,
   EMPTY_SKY_WEIGHTS,
@@ -32,6 +34,7 @@ import {
 
 // The committed raster of this same sky. It is an address, not a tuning value.
 const POSTER = '/landing-hero.png'
+const NO_CONSUMED_KNOTS: ReadonlySet<number> = new Set()
 
 // The sky turning to a new feeling is the view coming round to one chosen thing, which is what the
 // universe camera's focus glide does; the turn takes that glide's pace rather than a 2D UI token.
@@ -39,7 +42,7 @@ const SKY_TURN_LAMBDA = UNIVERSE_CAMERA_RIG.glideLambda.focusing
 
 export interface EmptySkyProps {
   /**
-   * Scene layers drawn into this same canvas after the latent field, so a page that stages
+   * Scene layers drawn into this same canvas after the latent web, so a page that stages
    * something on the night (the `/about` experience) has one sky and one dust host, never a second
    * canvas. They mount only with the canvas: never under reduced motion, never after a throw.
    */
@@ -52,12 +55,12 @@ export interface EmptySkyProps {
   readonly skyFacing?: number
 }
 
-// The universe with nothing in it yet — the emotion sky, and the field the first memory will be drawn
-// from. Exactly two scene layers of its own, and the omissions are deliberate (the chrome's dust pass
-// draws over the finished frame, outside the scene). No episodic layer, no cell body, no filament, no
-// colour field, no camera controls, no sim bridge and no frame pump: this is not navigable, and a page
-// a stranger passes through is not where the frame budget the demo needs one click later should go.
-// A page that stages memories on it hands its own layers in as children; the door hands none.
+// The universe with nothing in it yet — the emotion sky, and the unlit web the first memory will be
+// drawn from. Exactly two scene layers of its own, and the omissions are deliberate (the chrome's dust
+// pass draws over the finished frame, outside the scene). No episodic layer, no cell body, no filament,
+// no colour field, no camera controls, no sim bridge and no frame pump: this is not navigable, and a
+// page a stranger passes through is not where the frame budget the demo needs one click later should
+// go. A page that stages memories on it hands its own layers in as children; the door hands none.
 //
 // It is honest twice over. It is the same two layers a new account opens on — an illustrative palette
 // drifting at the public pace (config/illustration.ts), and nothing invented beyond those two —
@@ -93,17 +96,9 @@ function EmptySkyCanvas({
   // from the first frame the renderer is ready with no input at all, so both layers move on arrival.
   const rateRef = useRef(EMPTY_SKY_RATE)
 
-  const field = useMemo(
-    () =>
-      generateLatentField({
-        seed: VALUES.forceSim.seed,
-        count: VALUES.rendering.latentStarCount,
-        zMin: VALUES.forceSim.hippocampusZMin,
-        zMax: VALUES.forceSim.hippocampusZMax,
-        radius: VALUES.rendering.latentFieldRadius,
-      }),
-    [],
-  )
+  // No coordinate buffer is passed, so the web has no lights: cool, dim and colourless throughout. It
+  // is the universe's own web (same seed, same lens), so the first memory a visitor makes lands in it.
+  const web = useMemo(() => generateLatentWeb(universeLatentWebParams(LATENT_WEB_DETAIL.web)), [])
 
   return (
     <UniverseCanvas
@@ -122,10 +117,11 @@ function EmptySkyCanvas({
         rateRef={rateRef}
         {...(skyFacing === undefined ? {} : { facing: skyFacing, facingLambda: SKY_TURN_LAMBDA })}
       />
-      <LatentStarField
-        field={field}
+      <LatentWebLayer
+        web={web}
+        consumed={NO_CONSUMED_KNOTS}
         reducedMotion={reducedMotion}
-        driftScale={EMPTY_SKY_LATENT_DRIFT}
+        paceScale={EMPTY_SKY_DUST_TWINKLE_RATE}
       />
       {children}
       {/* Dust renders at priority 2, which disables Fiber's automatic scene render. Submit the

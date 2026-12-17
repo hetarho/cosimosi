@@ -32,9 +32,9 @@ export const T = {
   starFormsLabel: 'Star forms',
   starFormsNote:
     'Every candidate body a memory star can wear, drawn through the shipped channel path at one strength so only the form differs. The same row the web group shows — a difference between the two is a parity finding.',
-  ambientLabel: 'Neuron, synapse, latent dust',
+  ambientLabel: 'Neuron, synapse, latent web',
   ambientNote:
-    'The three bodies that carry no feeling. A neuron is a membrane and holds still; a synapse is a cord whose shimmer runs inward from both ends; the dust breathes on its own phase and pools where it clumps.',
+    'Neurons hold still as the shimmer travels inward from both ends of each synapse. Behind them, dust twinkles along curved strands and gathers in softly glowing knots.',
   nebulaLabel: 'Emotion colour field',
   nebulaNote:
     'The colour field at the mobile tessellation — the specimen to watch on a device, since its two-octave cloud is the only place this language spends real fragment budget.',
@@ -47,7 +47,7 @@ export const T = {
     'One memory twice: remembered on the left, risen on the right, its gist bodies above their own original. Height is the whole statement — the original is not dimmed, because dimming belongs to forgetting.',
   awakenLabel: 'Awakening',
   awakenNote:
-    'A grey mote is replaced by a white-gold flare that grows and hands off to the real neuron, carrying no emotion colour. Each press wakes a new one; whether its 1.1 seconds reads on a phone is what this specimen is here to answer.',
+    'Tap to wake a knot in the web. A white-gold flare carries its light to a new neuron. Check that the junction stays visible as the glow fades.',
   awakenReplay: 'Wake a neuron',
 
   primitivesTitle: 'Primitives',

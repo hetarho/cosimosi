@@ -49,7 +49,7 @@ vi.mock('@cosimosi/3d-renderer', async (importOriginal) => {
     useSkin: () => ({ skin: { camera: { fov: 50 }, sky: { night: 0 } } }),
   }
 })
-vi.mock('@cosimosi/universe-render', () => ({ LatentStarField: () => null }))
+vi.mock('@cosimosi/universe-render', () => ({ LatentWebLayer: () => null }))
 vi.mock('@cosimosi/observability/react', () => ({
   ObservedErrorBoundary: ({ children }: { children: ReactNode }) => children,
 }))

@@ -9,7 +9,6 @@ import {
   GIST_INSTANCE_DIFFUSE,
   GIST_INSTANCE_TINT,
   InstancedNodeLayer,
-  LATENT_FIELD_SEGMENTS,
   PostFX,
   SKY_EFFECTS,
   STAR_FIELD_PROFILE,
@@ -33,7 +32,8 @@ import {
 import { MAX_SHOWCASE_EMOTIONS, showcaseEmotions } from '@cosimosi/emotion'
 import {
   AwakenNeuron,
-  LatentStarField,
+  LatentWebLayer,
+  UNIVERSE_BACKDROP,
   memoryStarChannels,
   useAwakenReplay,
 } from '@cosimosi/universe-render'
@@ -41,7 +41,7 @@ import {
   SHOWCASE_ELAPSED_DAYS,
   SHOWCASE_UNIVERSE_TIME,
   ambientShowcaseScene,
-  awakenShowcaseField,
+  awakenShowcaseWeb,
   forgettingShowcaseScene,
   gistShowcaseScene,
   moodRingShowcaseScene,
@@ -91,8 +91,8 @@ export function UniversePanel() {
   )
 }
 
-/** A bench shows all of its dust: consumption belongs to the universe's own field, not this one. */
-const NO_CONSUMED_MOTES: ReadonlySet<number> = new Set()
+/** A bench shows its web whole: spent knots belong to the universe's own web, not this one. */
+const NO_CONSUMED_KNOTS: ReadonlySet<number> = new Set()
 
 /** The count the sky opens on — a review convenience, not a property of any sky. */
 const OPENING_EMOTIONS = 5
@@ -104,7 +104,6 @@ const BODY_SKY_EMOTIONS = 1
 const STAR_MAGNIFICATION = 2.4
 const NEURON_MAGNIFICATION = 8
 const STRAND_MAGNIFICATION = 6
-const DUST_MAGNIFICATION = 7
 
 function Canvas({ children }: { children: React.ReactNode }) {
   const { skin } = useSkin()
@@ -226,7 +225,7 @@ function SkyStage() {
 function AmbientStage() {
   const { skin } = useSkin()
   const reducedMotion = useReducedMotion()
-  const scene = useMemo(ambientShowcaseScene, [])
+  const scene = useMemo(() => ambientShowcaseScene(UNIVERSE_BACKDROP.mobile.latentWeb), [])
   const stops = useMemo(() => showcaseEmotions(BODY_SKY_EMOTIONS), [])
   const positions = useMemo<CoordinateBufferRef>(() => ({ current: scene.positions }), [scene])
   const cellStarSource = useMemo(() => createCellStarBodySource(), [])
@@ -243,12 +242,10 @@ function AmbientStage() {
     <Canvas>
       <SkySphere stops={stops} effect={skin.sky.effect} reducedMotion={reducedMotion} />
       <StarField {...STAR_FIELD_PROFILE.mobile} reducedMotion={reducedMotion} />
-      <LatentStarField
-        field={scene.latent}
+      <LatentWebLayer
+        web={scene.latentWeb}
         reducedMotion={reducedMotion}
-        sizeScale={DUST_MAGNIFICATION}
-        consumed={NO_CONSUMED_MOTES}
-        segments={LATENT_FIELD_SEGMENTS.mobile}
+        consumed={NO_CONSUMED_KNOTS}
       />
       <InstancedNodeLayer
         source={cellStarSource}
@@ -388,20 +385,15 @@ function GistStage() {
 function AwakenStage() {
   const { skin } = useSkin()
   const reducedMotion = useReducedMotion()
-  const { replay, flare } = useAwakenReplay()
-  const field = useMemo(awakenShowcaseField, [])
+  const { replay, flare, consumed } = useAwakenReplay()
+  const web = useMemo(() => awakenShowcaseWeb(UNIVERSE_BACKDROP.mobile.latentWeb), [])
 
   return (
     <View style={styles.stack}>
       <Canvas>
         <StarField {...STAR_FIELD_PROFILE.mobile} reducedMotion={reducedMotion} />
-        <LatentStarField
-          field={field}
-          reducedMotion={reducedMotion}
-          sizeScale={AWAKEN_DUST_SCALE}
-          segments={LATENT_FIELD_SEGMENTS.mobile}
-        />
-        <AwakenNeuron field={field} {...flare} reducedMotion={reducedMotion} />
+        <LatentWebLayer web={web} consumed={consumed} reducedMotion={reducedMotion} />
+        <AwakenNeuron field={web.knots} {...flare} reducedMotion={reducedMotion} />
         <PostFX bloom={skin.bloom} />
       </Canvas>
       <Pressable
@@ -414,8 +406,6 @@ function AwakenStage() {
     </View>
   )
 }
-
-const AWAKEN_DUST_SCALE = 5
 
 /** The production channels, unchanged — every specimen is a real projection, not a mock of one. */
 function EpisodicLayer({

@@ -1,9 +1,6 @@
-import { VALUES } from '@cosimosi/config'
 import {
   AdaptiveDprLayer,
-  BandFog,
   FrameTick,
-  LATENT_FIELD_SEGMENTS,
   NavigationRig,
   PostFX,
   STAR_FIELD_PROFILE,
@@ -12,7 +9,11 @@ import {
   type BloomParams,
   type StarFieldProfile,
 } from '@cosimosi/3d-renderer'
-import { UNIVERSE_CAMERA_RIG, gistStageOffset } from '@cosimosi/universe/scene'
+import {
+  LATENT_WEB_DETAIL,
+  UNIVERSE_CAMERA_RIG,
+  type LatentWebDetail,
+} from '@cosimosi/universe/scene'
 import {
   advanceSkyRate,
   useAdvanceAnnouncementStore,
@@ -24,7 +25,7 @@ import { AwakenNeuron } from './AwakenNeuron.tsx'
 import { CellStarLayer } from './CellStarLayer.tsx'
 import { FilamentLayer } from './FilamentLayer.tsx'
 import { GistStarLayer } from './GistStarLayer.tsx'
-import { LatentStarField } from './LatentStarField.tsx'
+import { LatentWebLayer } from './LatentWebLayer.tsx'
 import { NebulaField } from './NebulaField.tsx'
 import { SpotlightDim } from './SpotlightDim.tsx'
 import { StarLayer } from './StarLayer.tsx'
@@ -36,15 +37,15 @@ const EMPTY_NODE_INDEX: Readonly<Record<string, number>> = {}
 export interface UniverseBackdropProfile {
   /** Background star count + shell radius — read together, they carry the nesting invariant. */
   readonly starField: StarFieldProfile
-  /** Sphere segments per latent mote. */
-  readonly latentSegments: number
+  /** How finely the latent web is strung and how far it runs. */
+  readonly latentWeb: LatentWebDetail
 }
 
 /** The shipped backdrop fidelity per platform. A host states which one it is; there is no default,
  *  because a host that forgets would silently put the web budget on a phone (§3.5). */
 export const UNIVERSE_BACKDROP = {
-  web: { starField: STAR_FIELD_PROFILE.web, latentSegments: LATENT_FIELD_SEGMENTS.web },
-  mobile: { starField: STAR_FIELD_PROFILE.mobile, latentSegments: LATENT_FIELD_SEGMENTS.mobile },
+  web: { starField: STAR_FIELD_PROFILE.web, latentWeb: LATENT_WEB_DETAIL.web },
+  mobile: { starField: STAR_FIELD_PROFILE.mobile, latentWeb: LATENT_WEB_DETAIL.mobile },
 } as const satisfies Record<string, UniverseBackdropProfile>
 
 export interface UniverseSceneLayersProps {
@@ -74,8 +75,9 @@ export interface UniverseSceneLayersProps {
  * runs outside and hands its result down.
  *
  * Layer order is load-bearing, not stylistic: the sky encloses everything, the color field sits
- * behind the latent field and the bodies, the band fog separates the two z-bands into depth rather
- * than a wall, and `PostFX` must come last because it takes over the render loop.
+ * behind the latent web and the bodies, the web itself runs through the gap between the two z-bands
+ * so they read as depth rather than a wall, and `PostFX` must come last because it takes over the
+ * render loop.
  */
 export function UniverseSceneLayers({
   scene,
@@ -92,7 +94,7 @@ export function UniverseSceneLayers({
     bridge,
     nodeIndex,
     neuronCount,
-    latentField,
+    latentWeb,
     newNeuronIds,
     paletteVersion,
     skyStops,
@@ -130,7 +132,7 @@ export function UniverseSceneLayers({
         field={wearing.MOTE_FIELD}
         reducedMotion={reducedMotion}
       />
-      {/* Emotion color field: additive mood-color blend behind the latent field and bodies
+      {/* Emotion color field: additive mood-color blend behind the latent web and bodies
           (renderOrder -2). Memories share the star layer's buffer slots [neuronCount, …). */}
       <NebulaField
         paletteVersion={paletteVersion}
@@ -138,10 +140,15 @@ export function UniverseSceneLayers({
         firstNodeIndex={neuronCount}
         resolution={nebulaResolution}
       />
-      <LatentStarField
-        field={latentField}
+      {/* The latent web (renderOrder -1): the unlit tissue the latent neurons form, lit where the
+          memories and their gists are. It runs from well outside the lens up through the gist sheet,
+          so the two stores are one tissue with a lit floor and a lit ceiling. */}
+      <LatentWebLayer
+        web={latentWeb}
+        positions={bridge.coordinates}
+        firstNodeIndex={neuronCount}
+        paletteVersion={paletteVersion}
         reducedMotion={reducedMotion}
-        segments={backdrop.latentSegments}
       />
       <CellStarLayer positions={bridge.coordinates} onFocus={focusNeuron} onFly={flyToNeuron} />
       <StarLayer
@@ -163,15 +170,7 @@ export function UniverseSceneLayers({
         reducedMotion={reducedMotion}
       />
       {/* The neocortex layer ([V9]): gist bodies at the memories' copied live (x, y, z) plus the
-          stage lift — plus the restrained gap haze between the lens top and the lowest reach any
-          gist body can have (lens floor + stage-1 lift), so the two layers read as depth, never
-          a wall. */}
-      <BandFog
-        zMin={VALUES.forceSim.hippocampusZMax}
-        zMax={VALUES.forceSim.hippocampusZMin + gistStageOffset(1)}
-        radius={VALUES.rendering.latentFieldRadius}
-        intensity={VALUES.rendering.gistRiseLayerFog}
-      />
+          stage lift; the latent web's sheet is what they sit in. */}
       <GistStarLayer
         paletteVersion={paletteVersion}
         shape={wearing.GIST_SHADER}
@@ -181,7 +180,7 @@ export function UniverseSceneLayers({
         reducedMotion={reducedMotion}
       />
       <AwakenNeuron
-        field={latentField}
+        field={latentWeb.knots}
         newNeuronIds={newNeuronIds}
         resolveAnchors={resolveAnchors}
         positions={bridge.coordinates}
