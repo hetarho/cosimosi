@@ -1,14 +1,15 @@
 # SCI neuroscience grounding
-> r2 | which memory-neuroscience finding each mechanism follows, what is simplified or still disputed, and what the product may claim about the brain
+> r3 | which memory-neuroscience finding each mechanism follows, what is simplified or still disputed, and what the product may claim about the brain
 
 ## decisions
-- SCI-1 [o] cosimosi is inspired by engram theory and honestly analogizes how the brain handles memory; it never implements or simulates it ← the appeal is an analogy that matches how memory works, not a merely plausible one
+- SCI-1 [o] memory science is the inspiration for the universe's rules, never the product's claim: cosimosi borrows findings from engram theory and memory research to shape how the brain-as-universe picture changes, and never implements or simulates a brain →~PROD-1 ← an analogy drawn from how memory works feels right where a merely plausible one would not, while the goal stays expressive
   - not a biophysical simulation: the aim is intuition that is not wrong, not an exact model →~SCI-13
   - a mechanism built on a misconception is never implemented →=INV
 - SCI-2 [o] what the product may and may not claim about the brain →!INV-12
   | may claim | must not claim |
   |---|---|
   | inspired by engram theory and memory research | works like, or the same as, a brain; is a model of anyone's brain |
+  | the universe is a metaphor for the diarist's own brain, embroidered as stars by the scenes of their diaries →~PROD-1 | the universe is a map, a model or a simulation of the diarist's brain |
   | placing memories by their relations mirrors how the brain maps concepts →~SCI-3 | the 3D coordinates are the brain's real coordinates |
   | the five strands are the findings its rules were drawn from →~SCI-4 | any therapeutic, clinical or efficacy effect (letting go is symbolic →=DEL-7) |
   | a phenomenon it does not model, named as not modelled →~SCI-13 | a mechanic it does not have: emotion placing or linking memories, memories attracting each other, radius meaning recency |
@@ -103,5 +104,6 @@
 - a mechanism grounded in a model not listed here adds the model and its source here first
 
 ## chg
+- r3 261217 SCI-1✎ honest analogy as the appeal→science as inspiration for the brain-as-universe picture, never its claim ; SCI-2✎ +may claim the universe as a metaphor for one's own brain, must not claim it as a map, model or simulation
 - r2 261216 SCI-2✎ two theory tiers→blog as the one theory surface ; SCI-4✎ landing cards and blog pillars→blog pillars
 - r1 261102 initial

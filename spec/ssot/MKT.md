@@ -1,5 +1,5 @@
 # MKT marketing & blog
-> r7 | the public funnel's own surfaces (the landing page at `/about`, the blog at `/blog/`) and the honesty rules every public sentence obeys
+> r8 | the public funnel's own surfaces (the landing page at `/about`, the blog at `/blog/`) and the honesty rules every public sentence obeys
 
 ## decisions
 - MKT-1 [o] the landing is a guided explanation on one screen. A single diary example illustrates how the product works, one idea at a time. The interactive universe belongs to the demo →=MKT-17
@@ -41,7 +41,7 @@
   | coordinates as anatomy | the 3D positions as the brain's real coordinates | positions emerge from the force simulation and change every frame →~INV-5 |
   | a mechanic the product lacks | emotion driving a position or a link's strength; memories attracting one another; radius meaning recency or emotion | emotion colours a memory and never places it; memories hang from shared neurons; radius is connectedness →~INV-3/4/7 |
   | academic citation outside the blog | a DOI, "et al.", a parenthesized author-year | the blog is the citing tier →=MKT-2 |
-  - the framing that replaces them is fixed and positive: "inspired by" memory research, and the 3D layout is a visualization that emerges from shared neurons and synapse strength; which research each mechanism follows →=SCI
+  - the framing that replaces them is fixed and positive: "inspired by" memory research, the universe as a metaphor for one's own brain that the diary's scenes embroider as stars (never its map or model →=SCI-2), and the 3D layout as a visualization that emerges from shared neurons and synapse strength; which research each mechanism follows →=SCI
   - surfaces: the landing and its HTML shell, the demo, the blog, the app-store listing; the onboarding tour's copy meets the same classes though it runs behind auth →~ONB
   - the therapeutic class is blunt on purpose: a question that names a treatment counts like a claim
   - every public-copy change is reviewed against the classes before it ships; the mechanical gates (blog →=MKT-9, landing →=MKT-10) add to that review and never replace it
@@ -232,10 +232,17 @@
   - the experience, its scene and the locale switch are single-reference, so no `features/` slice exists for them; the empty sky is a widget because the sign-in door stands on it and a page may not import another page
   - `apps/blog`: the schema in `src/content.config.ts`, posts in `src/content/posts/`, one shared `BaseLayout.astro` (head, header, footer, the one stylesheet) under `PostLayout.astro` (article chrome, citations, JSON-LD), endpoints in `src/pages/`, the one URL helper in `src/site.ts`
   - `pages/blog-not-found` has a `ui` segment only and needs no steiger exemption
+- MKT-36 [o] an empty blog is a valid published state: with no non-draft post, `pnpm build:blog` and `pnpm build:site` still pass and every blog route stays well-formed ← a blog that needed a placeholder post to build would push filler onto a public surface
+  - the index keeps its hero and shows one empty notice in place of the strand groups; no strand heading is emitted for an empty group →=MKT-22
+  - the index's fixed copy names no specific post or strand to start from, since any post may be absent
+  - `/blog/rss.xml` is a valid channel with no item; `/blog/sitemap.xml` lists only the index, without `lastmod`
+  - no `/blog/<slug>/` route is emitted; a removed post's URL is a miss under `/blog/**` →=MKT-33, and no redirect is kept for it
+  - `apps/blog/src/content/posts/` stays in the tree (a `.gitkeep`), so the collection loader base and the copy-lint root exist; `pnpm lint:public-copy` passes on zero files →=MKT-9
+  - the landing's one `/blog/` link and the shell's `<noscript>` link stay →=MKT-2 →=MKT-24
 
 ## flow
 - visitor: search, blog or the door's side door → `/about`(read the diary example → born → follow a scene: linked → recall: recalled → invitation(`/demo` | `/signup` | `/blog/` | another day)); header sign-in → `/login` from any act
-- reader: `/blog/` index(strand groups) → `/blog/<slug>/`(essay → citations → same-strand posts → `/demo` | `/about`); a miss under `/blog/**` → `/blog/$` not-found → `/blog/`
+- reader: `/blog/` index(strand groups | none published: empty notice) → `/blog/<slug>/`(essay → citations → same-strand posts → `/demo` | `/about`); a miss under `/blog/**` → `/blog/$` not-found → `/blog/`
 - release: `build:blog` → `build:web`(empties `apps/web/dist`) → `stage-blog.mjs`(asserts `blog/index.html` and `blog/_astro/`) → one Worker serves the app and `/blog/`
 
 ## constraints
@@ -243,6 +250,7 @@
 - no surface in this domain reads or writes product data: the landing cannot obtain a transport →=MKT-23, and the blog depends on no product package →=MKT-34
 
 ## chg
+- r8 261217 MKT-7✎ framing inspired-by and emergent layout→+the universe as a metaphor for one's own brain, never its map or model ; MKT-36+ an empty blog builds and serves well-formed routes with an empty notice
 - r7 261217 MKT-20✎ drifting points→unlit web with public twinkle pace
 - r6 261216 MKT-1✎ MKT-17✎ MKT-18✎ game-like choices→a guided explanation with a ready example and named next actions ; MKT-21✎ stars first→copy first
 - r5 261216 MKT-17✎ MKT-18✎ bare hit areas→visible day and memory targets with previews ; MKT-20✎ +explicit scene submission before dust, soft poster colours ; MKT-21✎ +centred sky stage and caption
