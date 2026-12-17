@@ -477,8 +477,8 @@
       "branch": "gusta-update-0.23.11",
       "head": "58d82518355c964e477a9d2e8b9fedcbea3beada",
       "land": "main",
-      "status": "working",
-      "at": "2026-12-17T13:21:01.603Z",
+      "status": "ready",
+      "at": "2026-12-17T13:21:07.754Z",
       "agentChecks": [],
       "verificationCommands": []
     }
