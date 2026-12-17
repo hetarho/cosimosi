@@ -207,6 +207,7 @@
 - 261217 decided VIS-28 VIS-54: How to tune the web and keep nearby light legible? → Keep the lens radius, move platform detail and light count into rendering values, remove unused point and fog settings, and scale only overlapping light above the single-source peak with hue preserved (alt: leave fixed prototype budgets and sum every light unchecked). The shared controls avoid drift and a second co-located light can lift a grain over the skin bloom threshold.
 - 261217 decided T389 T390 ARCH-27: 장면 공개 API를 언제 추가할까? T389에서 선공개하면 외부 사용처가 없어 ARCH-27 검사가 실패한다. T389는 순수 모듈과 검증을 마치고 T390의 기존 universe/src exports 범위에서 scene.ts를 실제 렌더러 호출부와 함께 공개한다.
 - 261217 decided T390: How should the design preview keep real awaken marks intact? Each preview uses private instances of the existing mark stores. Temporarily sharing account marks and restoring them at teardown could change a concurrent pick. The product keeps its account-scoped defaults.
+- 261217 suggest ARCH-47: move task check `pnpm test:affected` to the final gate (ARCH batch): it averaged 95s over 2 runs
 
 ## unlanded
 | id | tag | branch | commit | at |
