@@ -1,9 +1,32 @@
+import type { FrameInsets } from '@cosimosi/3d-renderer'
 import {
   CAPTION_EYELINE,
   CAPTION_SURFACE_GAP_PX,
   type CaptionSlotKind,
   type SequenceViewport,
 } from '@cosimosi/sequence'
+
+export const OVERVIEW_EDGE_PX = 24
+
+/** Inner edges of the header and footer in viewport coordinates. Zero means unmeasured. */
+export interface OverviewHudBands {
+  readonly hudTop: number
+  readonly hudBottom: number
+}
+
+export function overviewHudInsets({
+  base,
+  viewport,
+  hudTop,
+  hudBottom,
+}: OverviewHudBands & { base: FrameInsets; viewport: SequenceViewport }): FrameInsets {
+  const footerHeight = hudBottom > 0 ? viewport.height - hudBottom : 0
+  return {
+    ...base,
+    top: Math.max(base.top, Math.ceil(hudTop + OVERVIEW_EDGE_PX)),
+    bottom: Math.max(base.bottom, Math.ceil(footerHeight + OVERVIEW_EDGE_PX)),
+  }
+}
 
 export interface CaptionRoomInputs {
   /** A tutorial caption is on this beat, even while a scene moment holds it back. */

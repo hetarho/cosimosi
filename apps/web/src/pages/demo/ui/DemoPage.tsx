@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 
 import { ALTERNATIVE_MOOD_COLORS, MOODS, resetMoodPalette } from '@cosimosi/emotion'
 import { applyMoodColors } from '@cosimosi/emotion/react'
@@ -17,7 +17,7 @@ import type { DemoSignal } from '../model/anchors.ts'
 import { DEMO_SCRIPT } from '../model/script.ts'
 import { useDecorationSkyPreview } from '../model/use-decoration-sky-preview.ts'
 import { decorationTourMachine, type DecorationTourStage } from '../model/decoration-tour.ts'
-import { guideCaptionRoom } from '../model/framing-insets.ts'
+import { guideCaptionRoom, type OverviewHudBands } from '../model/framing-insets.ts'
 import {
   demoRunMachine,
   demoRunPhase,
@@ -34,6 +34,7 @@ import {
 import { useDemoGuide } from '../model/use-demo-guide.ts'
 import { useDemoSandbox } from '../model/use-demo-sandbox.ts'
 import { useDemoSurface } from '../model/use-demo-surface.ts'
+import { useOverviewHold } from '../model/use-overview-hold.ts'
 import { useScenePresentation } from '../model/use-scene-presentation.ts'
 import { DemoDecorationSheet } from './DemoDecorationSheet.tsx'
 import { DemoEntryReader } from './DemoEntryReader.tsx'
@@ -186,6 +187,7 @@ function DemoRun({ onSignUp, onReset }: { onSignUp: () => void; onReset: () => v
   useDemoSandbox(entry.runId, startRun)
 
   const { state, scene, writingDiary } = demo
+  const { holding, begin: beginOverview } = useOverviewHold()
 
   // Only an explicit skip fills the room. Completion and abandonment also end the
   // sequence, but neither should launch diaries the visitor left untouched.
@@ -196,7 +198,8 @@ function DemoRun({ onSignUp, onReset }: { onSignUp: () => void; onReset: () => v
     landAll()
     send({ type: 'CLEAR' })
     demo.seedOverview()
-  }, [demo, landAll, run, send])
+    beginOverview()
+  }, [beginOverview, demo, landAll, run, send])
 
   const onDiaryRead = useCallback(() => signal('diary_read'), [signal])
 
@@ -481,6 +484,23 @@ function DemoRun({ onSignUp, onReset }: { onSignUp: () => void; onReset: () => v
     return () => window.removeEventListener('resize', read)
   }, [])
 
+  const writeObscured =
+    surfaceLayout.bottom !== null || sheetOpen || !!recallMemoryId || !!readingDiaryId
+  const [hudBands, setHudBands] = useState<OverviewHudBands>({ hudTop: 0, hudBottom: 0 })
+  useLayoutEffect(() => {
+    if (!holding) return
+    // The absolutely positioned clock can extend below the header's own box.
+    let hudTop = 0
+    for (const element of document.querySelectorAll('[data-scene-header] *')) {
+      if (!element.closest('.invisible')) {
+        hudTop = Math.max(hudTop, element.getBoundingClientRect().bottom)
+      }
+    }
+    const footer = document.querySelector('[data-scene-footer]')
+    const hudBottom = writeObscured ? 0 : (footer?.getBoundingClientRect().top ?? 0)
+    setHudBands({ hudTop, hudBottom })
+  }, [holding, viewport, writeObscured, surfaceLayout.right])
+
   // The guide places its own line; the scene frames the universe clear of it. The band is read from
   // the guide's caption band as rendered, and the last reading holds while a scene moment hides the
   // line, so the frame stays put while the scene is speaking.
@@ -526,6 +546,8 @@ function DemoRun({ onSignUp, onReset }: { onSignUp: () => void; onReset: () => v
         taste={state.taste}
         displayTime={displayTime}
         cameraFree={phase.kind === 'freePlay'}
+        overviewHold={holding}
+        hudBands={hudBands}
         rightInset={surfaceLayout.right}
         bottomInset={surfaceLayout.bottom ? viewport.height - surfaceLayout.bottom.y : 0}
         viewport={viewport}
@@ -552,9 +574,7 @@ function DemoRun({ onSignUp, onReset }: { onSignUp: () => void; onReset: () => v
       <DemoHud
         modalOpen={modalOpen}
         rightInset={surfaceLayout.right}
-        writeObscured={
-          surfaceLayout.bottom !== null || sheetOpen || !!recallMemoryId || !!readingDiaryId
-        }
+        writeObscured={writeObscured}
         phase={phase}
         displayTime={displayTime}
         onDraw={onDraw}

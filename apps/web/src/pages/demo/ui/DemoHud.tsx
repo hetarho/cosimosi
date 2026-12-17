@@ -61,7 +61,7 @@ export function DemoHud({
       className="pointer-events-none absolute inset-0 flex flex-col justify-between p-4 sm:p-6"
       style={{ right: rightInset }}
     >
-      <header className="relative flex flex-col items-end gap-3">
+      <header data-scene-header="" className="relative flex flex-col items-end gap-3">
         {/* From `sm` up the clock is centred on the SCREEN and taken out of flow, because the
             universe's time belongs to the place rather than to a corner of it — and under it, the
             controls that move it, so pushing time reads as acting on the reading right above. On a

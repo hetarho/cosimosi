@@ -43,11 +43,17 @@ import type { CaptionSlotKind, SequenceViewport } from '@cosimosi/sequence'
 import { dustRegistry, useDustHostAnnouncement, useReducedMotion } from '@cosimosi/ui'
 
 import { useDocumentVisible } from '../../../shared/lib/document-visibility.ts'
-import { framingTopInset } from '../model/framing-insets.ts'
+import {
+  OVERVIEW_EDGE_PX,
+  framingTopInset,
+  overviewHudInsets,
+  type OverviewHudBands,
+} from '../model/framing-insets.ts'
 import type { DemoScene, DemoTaste } from '../model/use-demo-run.ts'
 
 const EMPTY_NEURON_INDEX: Readonly<Record<string, number>> = {}
 const NO_VIEWPORT: SequenceViewport = { width: 0, height: 0 }
+const NO_HUD_BANDS: OverviewHudBands = { hudTop: 0, hudBottom: 0 }
 const noAnchors = () => []
 
 // pages/demo ui: the demo's OWN canvas host, following the product widget's layer composition rather
@@ -65,6 +71,8 @@ function DemoCanvasHost({
   taste,
   displayTime,
   cameraFree,
+  overviewHold,
+  hudBands,
   rightInset,
   bottomInset,
   viewport,
@@ -81,6 +89,8 @@ function DemoCanvasHost({
   taste: DemoTaste
   displayTime: string
   cameraFree: boolean
+  overviewHold: boolean
+  hudBands: OverviewHudBands
   rightInset: number
   bottomInset: number
   viewport: SequenceViewport
@@ -110,22 +120,29 @@ function DemoCanvasHost({
   const getInitialTarget = useCallback(() => targetRef.current, [])
   // The overview starts below a phone's eyeline caption, so the line never lies across the memories
   // it describes; a recall focus keeps its own frame.
-  const insets = useMemo(
-    () => ({
-      left: 24,
-      top: recallFocusId
-        ? 96
-        : framingTopInset({
-            top: 96,
-            viewport,
-            captionRoom,
-            captionBandHeight,
-          }),
-      right: rightInset + 24,
-      bottom: recallFocusId ? 96 : bottomInset + 128,
-    }),
-    [rightInset, bottomInset, recallFocusId, viewport, captionRoom, captionBandHeight],
-  )
+  const insets = useMemo(() => {
+    const base = {
+      left: OVERVIEW_EDGE_PX,
+      top: 96,
+      right: rightInset + OVERVIEW_EDGE_PX,
+      bottom: bottomInset + 128,
+    }
+    if (recallFocusId) return { ...base, bottom: 96 }
+    if (overviewHold) return overviewHudInsets({ base, viewport, ...hudBands })
+    return {
+      ...base,
+      top: framingTopInset({ top: base.top, viewport, captionRoom, captionBandHeight }),
+    }
+  }, [
+    rightInset,
+    bottomInset,
+    recallFocusId,
+    overviewHold,
+    viewport,
+    hudBands,
+    captionRoom,
+    captionBandHeight,
+  ])
 
   // A picked star opens its entry, the demo's one reading surface. The layers hand back instance
   // indexes counted off the memory store (the product widget's own mapping); the demo has no
@@ -237,14 +254,13 @@ function DemoCanvasHost({
         neuronIndexById={nodeIndex?.neurons ?? EMPTY_NEURON_INDEX}
         reducedMotion={reducedMotion}
       />
-      {/* Free navigation is free play's (and the sky beat's spectators'): while the tour runs, a
-          dragged-away camera would point the ring and the mask hole at a scene the caption is not
-          describing, so the controls simply do not mount until the run is over. */}
+      {/* After a skip, frame the new memories as they settle, then hand the camera's
+          current pose to free navigation through targetRef. */}
       <UniverseFraming
         positions={bridge.coordinates}
         memoryIndexById={nodeIndex?.episodicMemories ?? EMPTY_NEURON_INDEX}
         insets={insets}
-        enabled={!cameraFree || !!focusId}
+        enabled={!cameraFree || overviewHold || !!focusId}
         reducedMotion={reducedMotion}
         targetRef={targetRef}
         focusMemoryId={focusId}
@@ -261,7 +277,7 @@ function DemoCanvasHost({
             onComplete={onRecallComplete}
           />
         )}
-      {cameraFree && !focusId && (
+      {cameraFree && !overviewHold && !focusId && (
         <CameraControls {...UNIVERSE_CAMERA_ENVELOPE} getInitialTarget={getInitialTarget} />
       )}
       <FrameTick onFrame={pump} />
@@ -280,6 +296,8 @@ export function DemoUniverseScene({
   taste,
   displayTime,
   cameraFree,
+  overviewHold = false,
+  hudBands = NO_HUD_BANDS,
   rightInset = 0,
   bottomInset = 0,
   viewport = NO_VIEWPORT,
@@ -299,6 +317,8 @@ export function DemoUniverseScene({
   displayTime: string
   /** Free-play only: drag/zoom navigation stays unmounted while the tour runs. */
   cameraFree: boolean
+  overviewHold?: boolean
+  hudBands?: OverviewHudBands
   rightInset?: number
   bottomInset?: number
   /** The tracked window size the caption band's position is measured against. */
@@ -335,6 +355,8 @@ export function DemoUniverseScene({
         taste={taste}
         displayTime={displayTime}
         cameraFree={cameraFree}
+        overviewHold={overviewHold}
+        hudBands={hudBands}
         rightInset={rightInset}
         bottomInset={bottomInset}
         viewport={viewport}

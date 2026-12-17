@@ -60,6 +60,12 @@ it('skips straight to the tutorial memories and leaves the first extra for writi
   expect(screen.queryByRole('dialog')).toBeNull()
   expect(document.querySelector('[data-sequence-caption-band]')).toBeNull()
   expect(screen.queryByRole('button', { name: m.sequence_skip_action() })).toBeNull()
+  expect(scene.props).toMatchObject({
+    cameraFree: true,
+    overviewHold: true,
+    recallFocusId: null,
+    decorationFocusId: null,
+  })
   expect(scene.props!.scene.memories.map((memory) => memory.id)).toEqual(
     structure.diaries.flatMap((diary) => diary.memories.map((memory) => memory.id)),
   )

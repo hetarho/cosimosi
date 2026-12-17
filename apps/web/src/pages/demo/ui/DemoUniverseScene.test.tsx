@@ -17,7 +17,9 @@ import {
   createAdaptiveDprSampler,
   sampleAdaptiveDpr,
 } from '@cosimosi/3d-renderer'
+import { UniverseFraming } from '@cosimosi/universe-render'
 
+import { framingTopInset } from '../model/framing-insets.ts'
 import { DemoUniverseScene } from './DemoUniverseScene.tsx'
 
 // Keep the host, skin and assembly mounted. Only the GPU canvas is unavailable in jsdom.
@@ -112,6 +114,58 @@ it('parks the scene and its dust when the tab is hidden and resumes the same can
   } finally {
     visibility.mockRestore()
   }
+})
+
+describe('skip overview', () => {
+  const viewport = { width: 390, height: 844 }
+  const hudBands = { hudTop: 152, hudBottom: 710 }
+  const hasControls = () =>
+    layers().some((child) => isValidElement(child) && child.type === CameraControls)
+
+  it('frames clear of the HUD before handing the same target to free controls', () => {
+    const view = render(
+      <DemoUniverseScene {...props} viewport={viewport} hudBands={hudBands} overviewHold />,
+    )
+    const framing = layer(UniverseFraming)
+    expect(framing).toMatchObject({
+      enabled: true,
+      focusMemoryId: null,
+      insets: { top: 176, bottom: 158, left: 24, right: 24 },
+    })
+    expect(hasControls()).toBe(false)
+    framing.targetRef.current = [1, 2, 3]
+    view.rerender(<DemoUniverseScene {...props} viewport={viewport} hudBands={hudBands} />)
+    expect(layer(UniverseFraming).enabled).toBe(false)
+    expect(layer(CameraControls).getInitialTarget?.()).toEqual([1, 2, 3])
+  })
+
+  it('keeps recall focus ahead of the overview and navigation', () => {
+    render(
+      <DemoUniverseScene
+        {...props}
+        viewport={viewport}
+        hudBands={hudBands}
+        overviewHold
+        recallFocusId="memory"
+      />,
+    )
+    expect(layer(UniverseFraming)).toMatchObject({
+      enabled: true,
+      focusMemoryId: 'memory',
+      insets: { top: 96, bottom: 96 },
+    })
+    expect(hasControls()).toBe(false)
+  })
+
+  it('keeps the tutorial caption frame in the guided run', () => {
+    const caption = { captionRoom: 'eyeline' as const, captionBandHeight: 108, viewport }
+    render(<DemoUniverseScene {...props} {...caption} hudBands={hudBands} cameraFree={false} />)
+    expect(layer(UniverseFraming)).toMatchObject({
+      enabled: true,
+      insets: { top: framingTopInset({ top: 96, ...caption }), bottom: 128 },
+    })
+    expect(hasControls()).toBe(false)
+  })
 })
 
 describe('demo adaptive resolution', () => {
