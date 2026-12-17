@@ -1,5 +1,5 @@
 # REPORT 261217-spaceweb
-> mode:autopilot | host:DESKTOP-VKPLS8P | from:2026-12-17T03:04:45.984Z | to:- | push:main
+> mode:autopilot | host:DESKTOP-VKPLS8P | from:2026-12-17T03:04:45.984Z | to:2026-12-17T03:35:22.503Z | push:main
 
 ## done
 - planning T389 T390: completed · claude (1473864497b8)
@@ -203,6 +203,10 @@
 - 261216 parked ARCH-50: gusta 0.23 update audit: Cloudflare Workers Builds builds on every push to a non-main branch (DEPLOY.md section 1), so each gusta-session-*, wip/*, ab/* and yammy/* push builds a preview, and each push of the state-only branches gusta (SESSIONS.md) and gusta-integration (INTEGRATION.json) ends in a failed build: every sampled head that carried a run failed (7 of 12 on gusta, 5 of 7 on gusta-integration; 327 and 232 commits in the last 7 days). 0.23 pushes work branches after every loop unit and at every stop, so the count grows. Recommended: restrict the Worker's non-production builds in its Build settings to the branches that need a preview (develop) (alt: session-push false and coord-push false, which gives up the remote copies other devices resume from)
 
 ## checks
+- time: 31m — planning 7m/1, implementation 21m/2 (model 11m, task checks 10m), gate 0m, CI 0m, host 2m; slowest T390 12m
+- task checks: 10 runs, 10m; avg over 60s: `pnpm test:affected` avg 95s ×2 — suggested for the batch gate (inbox)
 
 ## next
-- continue remaining work
+- loop stopped: scope-done
+- verification: 0 rounds, 0 failed; pending repair: -; code pushed: false
+- session branch on origin: gusta-session-start-spaceweb-99082039 at d0947f21bc141143cf1bf4f1b36d69d2b0614743
