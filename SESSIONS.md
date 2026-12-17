@@ -222,8 +222,6 @@
 | T356 | work | gusta-session-self-improve-matc-66671d5f | 03972d5e21fe | 2026-12-14T18:13Z |
 | T357 | work | gusta-session-self-improve-matc-66671d5f | 03972d5e21fe | 2026-12-14T18:13Z |
 | T358 | work | gusta-session-self-improve-matc-66671d5f | 03972d5e21fe | 2026-12-14T18:13Z |
-| T391 | starblog | gusta-session-start-starblog-5dc980a1 | cc2094b0674b | 2026-12-17T05:23Z |
-| T392 | starblog | gusta-session-start-starblog-5dc980a1 | 12e636940b91 | 2026-12-17T05:29Z |
 
 ## log
 - 261217 T392 done
