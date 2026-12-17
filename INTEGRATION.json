@@ -475,7 +475,7 @@
       "host": "DESKTOP-VKPLS8P",
       "pid": 1398510
     },
-    "phase": "checking",
+    "phase": "verified",
     "land": "main",
     "base": "8e18f1e786179b7f2e2008381c6d62d2c9184ff6",
     "cohort": [
@@ -554,13 +554,13 @@
       {
         "command": "pnpm check",
         "schemaVersion": 1,
-        "ok": false,
-        "exitCode": 1,
+        "ok": true,
+        "exitCode": 0,
         "cached": false,
         "timedOut": false,
         "cancelled": false,
         "stale": false,
-        "ms": 377195,
+        "ms": 433515,
         "scope": {
           "TIER": "batch",
           "DIFF_BASE": "8e18f1e786179b7f2e2008381c6d62d2c9184ff6",
@@ -568,21 +568,20 @@
           "TASKS": ""
         },
         "stage": "beta",
-        "commit": "1757d271c20854d9ee112402e4b8b0d0e813349f",
-        "tree": "7fdae9e46c736df2aee00b0a7e2a78ab35a100d1",
-        "log": "/home/hrlee/project/cosymosy/.git/gusta/v1/logs/check-be41ff74-f9aa-4245-bf4d-5b9e27b6c8cc.log",
+        "commit": "999bec9beaa9984deee0c58d50874fa592504613",
+        "tree": "9171a2e4aee7de1f825f9be6fd1fe8d8edfb8887",
+        "log": "/home/hrlee/project/cosymosy/.git/gusta/v1/logs/check-06edc006-7333-4d94-ad25-5766fc277b7c.log",
         "tail": [
+          "  ✓ wrote 47 token(s) + 1 theme block(s) to packages/ui/src/theme.gen.css",
           "",
-          "✗ 'docker compose up -d --wait postgres' 가 코드 1 로 실패했어요.",
-          " ELIFECYCLE  Command failed with exit code 1.",
-          "",
-          "✗ 'pnpm db:migrate' 가 코드 1 로 실패했어요.",
-          " ELIFECYCLE  Command failed with exit code 1.",
-          " ELIFECYCLE  Test failed. See above for more details.",
-          " ELIFECYCLE  Command failed with exit code 1."
+          "▶ codegen",
+          "  · buf generate (proto → Go·TS)",
+          "  ✓ buf 완료",
+          "  · sqlc generate (apps/api/db schema+queries → Go)",
+          "  ✓ sqlc 완료",
+          "  ✓ generated outputs are fresh"
         ],
         "failedTests": [],
-        "failure": "unclassified",
         "cleanup": {
           "scope": "process-group",
           "signalled": false,
@@ -635,6 +634,49 @@
           }
         ],
         "at": "2026-12-17T05:09:35.237Z"
+      },
+      {
+        "candidate": "999bec9beaa9984deee0c58d50874fa592504613",
+        "checks": [
+          {
+            "command": "pnpm check",
+            "schemaVersion": 1,
+            "ok": true,
+            "exitCode": 0,
+            "cached": false,
+            "timedOut": false,
+            "cancelled": false,
+            "stale": false,
+            "ms": 433515,
+            "scope": {
+              "TIER": "batch",
+              "DIFF_BASE": "8e18f1e786179b7f2e2008381c6d62d2c9184ff6",
+              "TASK": "",
+              "TASKS": ""
+            },
+            "stage": "beta",
+            "commit": "999bec9beaa9984deee0c58d50874fa592504613",
+            "tree": "9171a2e4aee7de1f825f9be6fd1fe8d8edfb8887",
+            "log": "/home/hrlee/project/cosymosy/.git/gusta/v1/logs/check-06edc006-7333-4d94-ad25-5766fc277b7c.log",
+            "tail": [
+              "  ✓ wrote 47 token(s) + 1 theme block(s) to packages/ui/src/theme.gen.css",
+              "",
+              "▶ codegen",
+              "  · buf generate (proto → Go·TS)",
+              "  ✓ buf 완료",
+              "  · sqlc generate (apps/api/db schema+queries → Go)",
+              "  ✓ sqlc 완료",
+              "  ✓ generated outputs are fresh"
+            ],
+            "failedTests": [],
+            "cleanup": {
+              "scope": "process-group",
+              "signalled": false,
+              "escalated": false
+            }
+          }
+        ],
+        "at": "2026-12-17T05:38:22.088Z"
       }
     ],
     "path": "/home/hrlee/project/.gusta-worktrees/cosymosy-374cf989/integration-84aafdcc-3e4c-4c86-bd1b-73a7e3d9fdf9",
