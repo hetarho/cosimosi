@@ -4,6 +4,7 @@
 ## done
 - planning T389 T390: completed · claude (1473864497b8)
 - task T389: completed · claude/sonnet@high (dc22941b853d)
+- task T390: completed · claude/sonnet@xhigh (af79400bd026)
 
 ## decided
 - 261109 decided T250 T251 T252 T253 T254 T255 T256 T257 T258 T259 T260 T261 T262 T263 T264 T265 T266 T267: local13 six-hour run integrated 18 independently reviewed tasks for landing, demo and post-signup tour UX; final pnpm check passes 4a1789fd in 190s; 26 owner options parked in review/landing-tutorial-ux-261109 with a decision page linked from reports/261109-local13
@@ -167,6 +168,7 @@
 - 261217 decided T387: T387 runs on claude/opus@xhigh instead of claude/opus@medium, claude/opus@high: the last unit there ended it unfinished with no commit or newly checked acceptance (alt: the same route again)
 - 261217 decided VIS-28 VIS-54: How to tune the web and keep nearby light legible? → Keep the lens radius, move platform detail and light count into rendering values, remove unused point and fog settings, and scale only overlapping light above the single-source peak with hue preserved (alt: leave fixed prototype budgets and sum every light unchecked). The shared controls avoid drift and a second co-located light can lift a grain over the skin bloom threshold.
 - 261217 decided T389 T390 ARCH-27: 장면 공개 API를 언제 추가할까? T389에서 선공개하면 외부 사용처가 없어 ARCH-27 검사가 실패한다. T389는 순수 모듈과 검증을 마치고 T390의 기존 universe/src exports 범위에서 scene.ts를 실제 렌더러 호출부와 함께 공개한다.
+- 261217 decided T390: How should the design preview keep real awaken marks intact? Each preview uses private instances of the existing mark stores. Temporarily sharing account marks and restoring them at teardown could change a concurrent pick. The product keeps its account-scoped defaults.
 
 ## parked
 - 261109 parked VIS-46 WRITE-3 ONB-18: on phones the first launched memories sit off-screen under the tour caption (F39, decide with F10/F29), and the revisit caption says a star keeps what you wrote instead of naming fading and recall (F40)
