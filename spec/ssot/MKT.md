@@ -1,5 +1,5 @@
 # MKT marketing & blog
-> r6 | the public funnel's own surfaces (the landing page at `/about`, the blog at `/blog/`) and the honesty rules every public sentence obeys
+> r7 | the public funnel's own surfaces (the landing page at `/about`, the blog at `/blog/`) and the honesty rules every public sentence obeys
 
 ## decisions
 - MKT-1 [o] the landing is a guided explanation on one screen. A single diary example illustrates how the product works, one idea at a time. The interactive universe belongs to the demo →=MKT-17
@@ -125,19 +125,19 @@
   - it consumes golden-parity-pinned functions read-only and defines or mirrors none →~ARCH
   - a per-star dot poster stands in before WebGPU, under the same boundary posture as the empty sky →~MKT-20
 - MKT-20 [o] the experience stands on the empty universe a new account opens on, `widgets/empty-sky`, the same night the sign-in door stands on →~ACCT-2
-  - the widget mounts exactly two layers of its own through `UniverseCanvas`: `SkySphere` fed an illustrative stop set (`moodColor`) and `LatentStarField`, capped at `rendering.max_pixel_ratio` →=VIS
+  - the widget mounts exactly two layers of its own through `UniverseCanvas`. The `SkySphere` uses illustrative stops from `moodColor` and `LatentWebLayer` draws the unlit web without live positions or spent marks. Pixel ratio is capped at `rendering.max_pixel_ratio` →=VIS-7
   - submit the scene on each active frame through `PostFX` before drawing dust (→=VIS-29). Dust takes over automatic drawing even with no controls present
   - the poster blends the weighted emotions into the night with feathered pools of colour, with no hard boundaries
   - the experience draws its staged stars and cell-stars into that same canvas, so the sky is one continuous night and the page has one host →=UI-67; the door adds nothing to it
   - no colour field, camera controls, simulation bridge or frame pump: the frame budget belongs to the demo one click later
   - on the door no coordinate source is mounted, so no position exists for a sentence to mis-describe as anatomy →~MKT-7
-  - the sky is alive from first paint with no input: within its first seconds a visitor sees both the far wash and the near points move, at a pace slow enough to read over ← a still sky reads as a picture of the product, not the product
+  - on first paint the far wash drifts and the web grains twinkle in place, visible within the first seconds without input and slow enough to read over ← a still sky reads as a picture of the product
     - nothing a page lays over the sky hides that motion: a reading shade stays local to the words it seats
     - a hidden tab parks the loop and a return resumes it where it was →=VIS-24
   - poster first: `public/landing-hero.png` sits under the canvas as the first paint, so a slow init, missing WebGPU or a rejected init leaves it showing with nothing to detect
   - reduced motion never mounts the canvas; the error boundary renders nothing and has no `resetKeys`
   - the poster is decorative: `aria-hidden`, no alt text
-  - the palette (`EMPTY_SKY_MOODS`, `EMPTY_SKY_WEIGHTS`) is invented presentation content and mood names never render; `EMPTY_SKY_RATE` speeds the drift alone, reads no memory, strength or decay, and is the only sped-up thing on a public screen
+  - the palette (`EMPTY_SKY_MOODS`, `EMPTY_SKY_WEIGHTS`) is invented presentation content and mood names never render. Only the wash and dust twinkle run at the public pace, independent of memory, strength and decay
   - `BrandMark` is the trademark, not a star: no GPU context and no domain read; the door shows it large, the landing only as the header lockup
   - the widget is shared with the sign-in door so both public surfaces show the same night →=ACCT; neither page imports the other
 - MKT-21 [o] the experience is one screen whose parts never compete: the sky fills the viewport, the act's focus sits in one band, and the header chrome stays quiet
@@ -243,6 +243,7 @@
 - no surface in this domain reads or writes product data: the landing cannot obtain a transport →=MKT-23, and the blog depends on no product package →=MKT-34
 
 ## chg
+- r7 261217 MKT-20✎ drifting points→unlit web with public twinkle pace
 - r6 261216 MKT-1✎ MKT-17✎ MKT-18✎ game-like choices→a guided explanation with a ready example and named next actions ; MKT-21✎ stars first→copy first
 - r5 261216 MKT-17✎ MKT-18✎ bare hit areas→visible day and memory targets with previews ; MKT-20✎ +explicit scene submission before dust, soft poster colours ; MKT-21✎ +centred sky stage and caption
 - r4 261216 MKT-1✎ scrolled sections→one hands-on screen ; MKT-17✎ MKT-18✎ six watched steps and pager→four acted acts with a shared-neuron link ; MKT-2✎ MKT-22✎ landing theory cards→blog only ; MKT-3✎ demo twice→once ; MKT-20✎ +sky alive from first paint ; MKT-21✎ two screens then a document→one screen ; MKT-8✎ MKT-10✎ MKT-15✎ MKT-16✎ MKT-19✎ MKT-35✎ follow

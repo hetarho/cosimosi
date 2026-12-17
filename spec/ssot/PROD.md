@@ -1,5 +1,5 @@
 # PROD product
-> r3 | what cosimosi is and for whom, its actors and pages, the core concepts and end-to-end flows, and what is in scope, deferred or excluded
+> r4 | what cosimosi is and for whom, its actors and pages, the core concepts and end-to-end flows, and what is in scope, deferred or excluded
 
 ## decisions
 - PROD-1 [o] cosimosi is a diary app whose diaries become a living 3D "memory universe": each diary splits into episodic memories (stars) built from neurons, and the universe changes by rules drawn from how memory works ← rules taken from memory science rather than invented ones make the changes both beautiful and true
@@ -43,7 +43,7 @@
   - web only, by explicit waiver: the landing and the blog →=MKT-26, the demo →=DEMO, the admin console →=ADMIN; the mobile app carries sign-in, signup, the universe, the archive and `/me` under the parity rule →=ARCH
   - the spec names no domain name; the deployed origin is recorded in `DEPLOY.md` →=ARCH
   - dev-only diagnostics routes are not product pages; routing mechanics →=CLIENT
-- PROD-7 [o] the universe is the user's memory space: it starts empty except for gray latent stars in the background, and stars arise only from writing diaries →=ACCT-2 →~VIS-7
+- PROD-7 [o] a new universe opens on an unlit web of dust with no memories. Stars arise only from writing diaries →=ACCT-2 →~VIS-7
 - PROD-8 [o] a memory is a bundle, not a point: a `Neuron` (drawn as a cell-star) is one element of a memory (a meaning, a place or an entity) shared by many memories, and an `EpisodicMemory` (drawn as a star) is a sparse ensemble of neurons →=MEM
   - the star is the trace an experience leaves; the `Diary` is the record of the experience →!INV-2
   - the ensemble guardrail →=INV
@@ -101,13 +101,14 @@
 - PROD-17 [o] non-goals: real-time multi-user collaboration (no live subscription, co-presence or shared editing), a simulation of the brain →=SCI, and any therapeutic or clinical purpose →=DEL-7
 
 ## flow
-- entry: `/` (signed in: universe | signed out: sign in | side doors: `/demo`, `/about`) → signup (nickname; an invite link binds itself) → onboarding tour (once) → an empty universe with latent stars
+- entry: `/` (signed in: universe | signed out: sign in | side doors: `/demo`, `/about`) → signup (nickname; an invite link binds itself) → onboarding tour (once) → an empty universe with the latent web
 - write: write (date, default today) → split (memories with name, mood and passage; edit | natural-language revise) → launch (dated before the clock: the diary is saved, no star) → clock moves to the diary date → acceleration → the star appears as a latent star wakes
 - look and recall: tap a star → detail (free: meta, forgotten text) → recall (Twinkle; clock behind today: consent | cancel) → rewrite (differs: reconsolidate | same: reinforce); a gist star → gist view (Twinkle)
 - archive: list, search, filters, calendar (free, no time) → the original → the stars born from that diary (summed recall cost) → whole-diary recall
 - time: only looking → nothing changes; launch | recall → clock advance → forgetting and consolidation over the interval
 
 ## chg
+- r4 261217 PROD-7✎ grey points→unlit web on first entry
 - r3 261216 PROD-3✎ landing walkthrough→landing experience ; pages table landing row: walkthrough and lay theory→hands-on experience
 - r2 261103 PROD-12✎ PROD-13✎ paid recall→free reconstruction and paid stored-text restoration
 - r1 261102 initial

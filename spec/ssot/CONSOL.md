@@ -1,5 +1,5 @@
 # CONSOL consolidation
-> r1 | the universe's sleep: what a clock advance does over its interval (gist rise, replay, homeostatic downscale), the gist timer and texts, and how a risen gist is shown
+> r2 | the universe's sleep: what a clock advance does over its interval (gist rise, replay, homeostatic downscale), the gist timer and texts, and how a risen gist is shown
 
 ## decisions
 - CONSOL-1 [o] consolidation runs while the clock advances, with no batch: the `Consolidator` is the production binding of the advance hook and runs inside the advance transaction on both launch and recall sync →!TIME-14
@@ -27,7 +27,7 @@
   - `Hippocampus`: a lens band centered on the world origin, z symmetric (`force_sim.hippocampus_z_min` = −`force_sim.hippocampus_z_max`)
   - `Neocortex`: not a band of its own but the lens copied upward by a per-stage z offset drawn from [`force_sim.gist_z_offset_min`, `force_sim.gist_z_offset_max`]
   - separation guard: `hippocampus_z_min + gistZOffset(1) > hippocampus_z_max` (`packages/memory-logic` `semanticization.test.ts`)
-  - an `EpisodicMemory` is born in the hippocampus, and latent stars scatter through the lens volume →=VIS-7
+  - an `EpisodicMemory` is born in the hippocampus. Only lens knots in the latent web can awaken →=VIS-7
   - both are coordinate conventions, never entities: no table, no type →=UL
   - shown as one navigable 3D space →=VIS-9
 - CONSOL-6 [o] a memory whose gist timer fills rises into the neocortex: its gist sits at the memory's live hippocampal (x, y, z) plus `GistZOffset(semantic_stage)`, a z-axis copy of its own episodic star →=INV-5
@@ -99,12 +99,12 @@
   - size = `EffectiveStrength` in `rendering.gist_star_size_*`; softness `rendering.gist_star_diffuse` at stage 1, deepening to fully diffuse at the top stage
   - abstraction is z plus a diffuse look, never the seed shape: the gist body is its own TSL body and stage never touches the episodic seed →=VIS-5
   - the gist look is one choice for the whole universe, the worn `GIST_SHADER` ornament (default `DEFAULT_GIST_SHAPE`) →=DECOR
-  - web and mobile share channels, body, fog and layer with no native fork
+  - web and mobile share the same channels, body, latent web and layer with no native fork
 - CONSOL-18 [o] a rise reads by height alone: the episodic star stays where it was, so one memory shows as two bodies over the same x and y ← a second channel would invent an unnamed visual or make a consolidated memory read as a forgotten one
   - no tether between the two bodies (a filament is a synapse, which this is not)
   - the original is never dimmed: brightness belongs to forgetting →=FORGET-15
-  - the layer gap is atmosphere, not a wall: `BandFog` additive discs (`rendering.gist_rise_layer_fog`), visible from above and below, writing no depth and catching no pick →=VIS-9
-  - the haze is a neutral space tone, outside the emotion colour seam
+  - the latent web bridges the gap without writing depth or taking picks →=VIS-9
+  - reflected light around a gist shares its memory’s colour and never changes the rise →=VIS-54
 - CONSOL-19 [o] the neutral rise is one-way and plays when a newly risen stage lands in the read model →!INV-10
   - a first appearance eases up from the hippocampal position, a deeper stage from the previous stage's lift; only the offset delta eases, so the body keeps shadowing its drifting memory
   - the first non-empty projection seeds silently (no mass rise on page load), an empty interval plays nothing, and a stale read cannot replay a rise
@@ -123,11 +123,12 @@
 - read: `semantic_stage` → high-water mirror → one gist body at live (x, y, z) + `gistZOffset(stage)` → pick → gist view
 
 ## constraints
-- `values.yaml` keys owned here: `semantic.gist_units_per_stage`, `consolidation.downscale_factor`, `consolidation.downscale_floor`, `consolidation.downscale_weak_bias`, `consolidation.replay_neighbor_hops`, `force_sim.gist_z_offset_min`, `force_sim.gist_z_offset_max`, `rendering.gist_star_size_min`, `rendering.gist_star_size_max`, `rendering.gist_star_diffuse`, `rendering.gist_rise_layer_fog`
+- `values.yaml` keys owned here: `semantic.gist_units_per_stage`, `consolidation.downscale_factor`, `consolidation.downscale_floor`, `consolidation.downscale_weak_bias`, `consolidation.replay_neighbor_hops`, `force_sim.gist_z_offset_min`, `force_sim.gist_z_offset_max`, `rendering.gist_star_size_min`, `rendering.gist_star_size_max`, `rendering.gist_star_diffuse`
 - read but owned elsewhere: `forgetting.arousal_slow_coefficient` and `forgetting.connection_slow_coefficient` →=FORGET, `force_sim.hippocampus_z_*` →=VIS
 - the gist ladder length is 4 (`SEMANTIC_MAX_STAGE`, Go `len(SemanticStages{})`), a derived array length, never a value
 - the demo runs gist timers on its own clock with the shipped functions →=DEMO
 - achievements and decoration never change a stage, a timer or a rise →=INV-11
 
 ## chg
+- r2 261217 CONSOL-5✎ scattered stars→lens knots, CONSOL-17✎ shared fog→shared web, CONSOL-18✎ neutral gap fog and its intensity key→locally lit web
 - r1 261102 initial
