@@ -221,6 +221,7 @@
 | T358 | work | gusta-session-self-improve-matc-66671d5f | 03972d5e21fe | 2026-12-14T18:13Z |
 
 ## log
+- 261217 gusta-update-ssot PROD start (starblog request)
 - 261217 T390 done
 - 261217 T389 done
 - 261217 gusta-create-task T389 T390 complete, latent web projection then one renderer and host switch, reference sketch/space-brain
@@ -240,4 +241,3 @@
 - 261216 T383 done
 - 261216 T382 done
 - 261216 T381 done
-- 261216 T380 done
