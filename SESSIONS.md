@@ -218,6 +218,7 @@
 | T358 | work | gusta-session-self-improve-matc-66671d5f | 03972d5e21fe | 2026-12-14T18:13Z |
 
 ## log
+- 261217 gusta-update-ssot ARCH r10: ARCH-47✎ conditional gates task→batch, T222 AC synced, no implementation task (ARCH tier lines are the CLI check definition)
 - 261217 ARCH r10: conditional gates moved to batch; test:affected stays in the task tier
 - 261217 gusta-update-ssot ARCH start
 - 261217 gusta-update-ssot PROD start (starblog request)
@@ -237,4 +238,3 @@
 - 261216 sketch space-brain: variants a and b merged with main f05fe035 and their named gaps closed (a 8421d6b3, b 454e6a4d), both pushed and re-served; no variant chosen yet
 - 261216 sketch space-brain start
 - 261216 T383 direct implementation. Public scene before dust, text label measurement, example-led diary guide. main b6e2340b v0.4.1 pnpm check and GitHub CI 49725901376 passed. Offline particle and viewport checks only, no browser.
-- 261216 T383 done
