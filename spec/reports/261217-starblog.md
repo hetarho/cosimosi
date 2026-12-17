@@ -208,10 +208,14 @@
 - 261216 parked ARCH-50: gusta 0.23 update audit: Cloudflare Workers Builds builds on every push to a non-main branch (DEPLOY.md section 1), so each gusta-session-*, wip/*, ab/* and yammy/* push builds a preview, and each push of the state-only branches gusta (SESSIONS.md) and gusta-integration (INTEGRATION.json) ends in a failed build: every sampled head that carried a run failed (7 of 12 on gusta, 5 of 7 on gusta-integration; 327 and 232 commits in the last 7 days). 0.23 pushes work branches after every loop unit and at every stop, so the count grows. Recommended: restrict the Worker's non-production builds in its Build settings to the branches that need a preview (develop) (alt: session-push false and coord-push false, which gives up the remote copies other devices resume from)
 
 ## checks
-- time: 10m — planning 8m/1 (model 7m, task checks 1m), failed 0m/2, gate 0m, CI 0m, host 2m; slowest T391 8m; input 4.6M tokens, cache read 97%
+- shared gate pnpm check: fail (/home/hrlee/project/cosymosy/.git/gusta/v1/logs/check-be41ff74-f9aa-4245-bf4d-5b9e27b6c8cc.log)
+- shared integration: integration-failed (1757d271c20854d9ee112402e4b8b0d0e813349f); full verification is not repeated automatically.
+- time: 18m — planning 8m/1 (model 7m, task checks 1m), failed 0m/2, gate 0m, CI 0m, host 10m; slowest T391 8m; input 4.6M tokens, cache read 97%
 - task checks: 1 runs, 1m
 
 ## next
-- loop stopped: session-failures
-- verification: 0 rounds, 0 failed; pending repair: -; code pushed: false
-- session branch on origin: gusta-session-start-starblog-5dc980a1 at cabbaf28d44a95dd5c34cab9a28f6ef2c2b63df7
+- loop stopped: gate-failed — 최종 관문이 실패해 수리 태스크를 큐에 넣었습니다 — continuation.kind가 run이면 continuation.command로 새 단위 세션에 맡기세요
+- verification: 1 rounds, 1 failed; pending repair: T392; code pushed: false
+- priority task: T392
+- landing waits: integration-failed (gate 84aafdcc-3e4c-4c86-bd1b-73a7e3d9fdf9) — The host queued T392 for a fresh unit. Follow continuation to resume within the original deadline.
+- session branch on origin: gusta-session-start-starblog-5dc980a1 at 1757d271c20854d9ee112402e4b8b0d0e813349f
