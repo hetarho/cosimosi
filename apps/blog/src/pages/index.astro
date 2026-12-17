@@ -6,8 +6,9 @@ import { PILLARS, type Pillar } from '../content.config.ts'
 import { path } from '../site.ts'
 
 // The index groups posts under their research strand, and each group heading carries `id="<pillar>"`.
-// That is not decoration: the landing page's five theory cards link straight to `/blog/#<pillar>`, and the
-// two sides agree because the pillar enum is closed on this side and pinned by a test on that one.
+// The landing links only to `/blog/` (MKT-2), so the anchor is a stable address for a strand rather than a
+// target the landing resolves; the pillar enum stays closed on this side (MKT-22). A strand with no
+// published post emits no group, and with no post at all the index shows one empty notice (MKT-36).
 const posts = (await getCollection('posts', ({ data }) => !data.draft)).sort(
   (a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime(),
 )
@@ -51,10 +52,11 @@ const groups = PILLARS.map((pillar) => ({
     <h1>기억은 별이 되고, 남는 것은 관계입니다.</h1>
     <p class="lede">
       cosimosi가 어떤 연구에서 영감을 받았는지, 그리고 그중 무엇을 실제로 만들었고 무엇은 만들지
-      않았는지 한 편씩 적어 둡니다. 처음이라면 「기억 흔적」의 두 편부터 읽으시면 나머지가 술술
-      이어져요.
+      않았는지 한 편씩 적어 둡니다.
     </p>
   </section>
+
+  {groups.length === 0 && <p class="pillar-note">아직 올라온 글이 없어요.</p>}
 
   {
     groups.map((group) => (

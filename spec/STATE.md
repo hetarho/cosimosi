@@ -109,7 +109,7 @@
 | T222 | LLM calls go through one OpenRouter adapter behind an evidence gate | AI ADMIN | T306 T307 | blocked@261103 |
 | T346 | Restore the glow star cores lost to the occlusion fix | ARCH | T344 | blocked@261213 |
 | T347 | Multisample the web scene pass where it is measured to fit | ARCH | T342 | blocked@261213 |
-| T391 | Empty the blog: remove every post and keep it building with zero posts | MKT | - | todo |
+| T391 | Empty the blog: remove every post and keep it building with zero posts | MKT | - | doing@261217.starblog |
 | T392 | Fix final gate failure | ARCH | - | todo |
 
 ## work

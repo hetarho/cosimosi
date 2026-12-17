@@ -2,9 +2,10 @@ import { defineCollection, z } from 'astro:content'
 import { glob } from 'astro/loaders'
 
 /**
- * The five research strands the product is built on. A **closed** set, and the landing page's five theory
- * cards resolve against it by linking to `/blog/#<pillar>` — so a typo here does not produce a quietly
- * broken anchor, it fails this build.
+ * The five research strands the product is built on. A **closed** set (MKT-22): the index groups posts under
+ * these ids and each group heading carries `id="<pillar>"`, so a typo in a post's `pillar` does not produce a
+ * quietly misfiled post, it fails this build. The landing links only to `/blog/` and resolves nothing
+ * against this set.
  */
 export const PILLARS = [
   'engram',
