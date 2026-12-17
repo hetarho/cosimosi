@@ -213,10 +213,11 @@
 ## checks
 - shared gate pnpm check: fail (/home/hrlee/project/cosymosy/.git/gusta/v1/logs/check-be41ff74-f9aa-4245-bf4d-5b9e27b6c8cc.log)
 - shared integration: integration-failed (1757d271c20854d9ee112402e4b8b0d0e813349f); full verification is not repeated automatically.
-- time: 15m — implementation 13m/1 (model 12m, task checks 1m), gate 0m, CI 0m, host 1m; slowest T391 13m; input 0.1M tokens, cache read 99%
+- time: 15m — implementation 13m/1 (model 12m, task checks 1m), gate 0m, CI 0m, host 2m; slowest T391 13m; input 0.1M tokens, cache read 99%
 - task checks: 1 runs, 1m
 
 ## next
-- loop stopped: scope-done
-- verification: 0 rounds, 0 failed; pending repair: -; code pushed: false
+- loop stopped: integration-waiting — 공동 반영이 끝나지 않았습니다 — 보고서 next의 landing waits(이유·명령)나 vibe status의 attention을 확인하세요
+- verification: 1 rounds, 0 failed; pending repair: -; code pushed: false
+- landing waits: integration-failed (gate 84aafdcc-3e4c-4c86-bd1b-73a7e3d9fdf9) — The failed checks need a repair unit for failed or affected inputs. A repair unit commits the scoped change. The host rechecks the same cohort and deadline with vibe integration repair --token 84aafdcc-3e4c-4c86-bd1b-73a7e3d9fdf9 --target '/home/hrlee/project/.gusta-worktrees/cosymosy-374cf989/integration-84aafdcc-3e4c-4c86-bd1b-73a7e3d9fdf9'. If this cohort cannot fix it, the owner can release it with vibe integration abandon --token 84aafdcc-3e4c-4c86-bd1b-73a7e3d9fdf9 and withdraw the affecte
 - session branch on origin: gusta-session-start-starblog-5dc980a1 at 0d195f694c45333323691d6a95df648676010ea5
