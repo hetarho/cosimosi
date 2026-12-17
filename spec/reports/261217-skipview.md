@@ -1,5 +1,5 @@
 # REPORT 261217-skipview
-> mode:autopilot | host:DESKTOP-VKPLS8P | from:2026-12-17T00:28:25.092Z | to:2026-12-17T00:38:55.928Z | push:main
+> mode:autopilot | host:DESKTOP-VKPLS8P | from:2026-12-17T00:28:25.092Z | to:- | push:main
 
 ## done
 - planning T387 T388: completed · claude (1c87e803bb1c)
