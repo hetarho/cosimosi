@@ -208,6 +208,7 @@
 - 261217 decided MKT-36 T391: what does /blog/ show with zero posts? → keep the hero, drop the lede sentence that points at the 「기억 흔적」 posts, show one 해요체 empty notice in place of the strand groups; the landing's one /blog/ link and the noscript link stay (alt: hide the landing link while the blog is empty, which couples the web build to blog content | redirect /blog/ to /about until posts return)
 - 261217 decided MKT-36 T391: what happens to the nine removed post URLs? → nothing kept: they fall to the existing /blog/$ miss route (noindex) and the sitemap lists only the index; no redirect and no draft copies (alt: redirect each old slug to /blog/ | keep the posts as draft: true so files stay but nothing publishes)
 - 261217 decided PROD-1 SCI-1 SCI-2 MKT-7: how far does "science as inspiration" reach? → it reframes PROD-1 and SCI-1 and adds a may-claim row (the universe as a metaphor for one's own brain, never its map, model or simulation) to SCI-2 and the MKT-7 framing; every memory rule, the two stores and the copy-lint classes stay unchanged (alt: leave SCI untouched and change PROD only | also add a permitted metaphor sentence to the lint-public-copy probe)
+- 261217 decided T391: T391 runs on claude/sonnet@high instead of claude/sonnet@medium: the last unit there ended it unfinished with no commit or newly checked acceptance (alt: the same route again)
 
 ## unlanded
 | id | tag | branch | commit | at |
