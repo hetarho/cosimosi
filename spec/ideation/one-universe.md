@@ -20,6 +20,7 @@
 - [x] Time as a lens (07–12) ← the owner kept no time study after the comparison.
 - [x] Connections as a path (13–18) ← the owner kept no connection study after the comparison.
 - [x] A dedicated density tool (25–30) ← the owner kept no density study after the comparison. Every star must still stay reachable as the inner sky grows (`## shape`).
+- [o] Stage 3 builds each kept study as its own code variant instead of one blend, so the owner can view them one by one and then combine only their strengths: a 02 Panorama, b 05 Depth, c 21 Spectrum, d 36 Horizon on `ab/one-universe/<v>`, each at `/design#inner-sky`. The variants share the fixture of sixteen fictional memories, the glow, the crossing, inner-star directions taken from each memory's live direction from the centre, a faked quote and read, and the way back out.
 
 ## shape
 - flow: write a diary → scenes become stars in the web → universe time advances → a gist appears in the central light → enter the light → look around → select one gist star → confirm the existing quote → read → close at the same heading → return to the previous outside view
@@ -90,7 +91,7 @@
 - [o] TWINK: retain the existing gist-view charge in TWINK-4 and keep navigation free.
 
 ## open
-- How do the four kept studies fit together? Candidate: one continuous sweep (02) with a single return (36) as the base control, a step deeper (05) and a colour clue (21) as optional layers. Motion comfort, true depth and a dense sky still need testing in code.
+- Which strengths of variants a–d should the combined inside keep? The owner views each variant on its own first. The combination then becomes one follow-up on a single variant, which is the one kept.
 - How does a depth step (05) stay navigation only? A gist adds no second weight to the sky, and pulling an experience inward as its gist deepens was dropped.
 - What helps a viewer who forgot a star's colour (21), now that 23 Labels was not kept?
 - With no density study kept, how does every inner star stay reachable by touch and keyboard as the sky grows?
