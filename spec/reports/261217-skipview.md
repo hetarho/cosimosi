@@ -4,6 +4,7 @@
 ## done
 - planning T387 T388: completed · claude (1c87e803bb1c)
 - session T387: failed · claude/opus@medium (b819ff80cc5c)
+- session T387: failed · claude/opus@medium → claude/opus@high (6c97c5aa0882)
 
 ## decided
 - 261109 decided T250 T251 T252 T253 T254 T255 T256 T257 T258 T259 T260 T261 T262 T263 T264 T265 T266 T267: local13 six-hour run integrated 18 independently reviewed tasks for landing, demo and post-signup tour UX; final pnpm check passes 4a1789fd in 190s; 26 owner options parked in review/landing-tutorial-ux-261109 with a decision page linked from reports/261109-local13
@@ -163,6 +164,7 @@
 - 261217 decided DEMO-36 T387: skip seed size and timing (DEMO-36): an explicit skip launches the unlaunched tutorial triple (3 diaries, 6 memories, cross-diary neurons) at once with no time sweep, draw cursor past the triple so the 3 extras remain to write; alternatives: only the tour's two diaries (4 memories, sparse) or the whole pool (12, nothing left to add), and a sweep to the seeded date (delays the arrival the skip asked for); in-flight: committed recall kept, uncommitted dropped, running sweep lands silently, an extra's draft stays behind a closed sheet
 - 261217 decided DEMO-36 T388: skip overview camera (DEMO-36/30): framing holds the overview for the existing demo.reveal_hold_ms (2400ms) then hands its pose to CameraControls, with insets cleared of the measured HUD header/footer bands only during that hold; alternatives: a new values key or a settled callback in packages/universe-render (more surface), or HUD-clear insets for the whole tutorial (changes normal guided framing, which the request excluded)
 - 261217 decided DEMO-31 DEMO-25: DEMO pending r2-r5 (DEMO-14/22/25/26/27/29/31 edits) was stale: the code landed with the spec in dab1cd87, so STATE now records DEMO tasked=6 with no tasks for those deltas; T387/T388 cover only the r6 skip delta
+- 261217 decided T387: T387 runs on claude/opus@high instead of claude/opus@medium: the last unit there ended it unfinished with no commit or newly checked acceptance (alt: the same route again)
 
 ## parked
 - 261109 parked VIS-46 WRITE-3 ONB-18: on phones the first launched memories sit off-screen under the tour caption (F39, decide with F10/F29), and the revisit caption says a star keeps what you wrote instead of naming fading and recall (F40)
