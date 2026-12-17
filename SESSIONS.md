@@ -4,7 +4,7 @@
 ## active
 | tag | host | mode | since | at | doing | branch | commit | session |
 |---|---|---|---|---|---|---|---|---|
-| skipview | DESKTOP-VKPLS8P | autopilot | 2026-12-17T00:50Z | 2026-12-17T00:51Z | T387 | gusta-session-start-skipview-63f3e42c | cb2da2732860 | a26755875101dc7933456436 |
+| skipview | DESKTOP-VKPLS8P | autopilot | 2026-12-17T00:50Z | 2026-12-17T00:54Z | - | gusta-session-start-skipview-63f3e42c | a2812fa77b40 | a26755875101dc7933456436 |
 
 ## inbox
 - 261109 decided T250 T251 T252 T253 T254 T255 T256 T257 T258 T259 T260 T261 T262 T263 T264 T265 T266 T267: local13 six-hour run integrated 18 independently reviewed tasks for landing, demo and post-signup tour UX; final pnpm check passes 4a1789fd in 190s; 26 owner options parked in review/landing-tutorial-ux-261109 with a decision page linked from reports/261109-local13
@@ -215,8 +215,10 @@
 | T356 | work | gusta-session-self-improve-matc-66671d5f | 03972d5e21fe | 2026-12-14T18:13Z |
 | T357 | work | gusta-session-self-improve-matc-66671d5f | 03972d5e21fe | 2026-12-14T18:13Z |
 | T358 | work | gusta-session-self-improve-matc-66671d5f | 03972d5e21fe | 2026-12-14T18:13Z |
+| T387 | skipview | gusta-session-start-skipview-63f3e42c | a2812fa77b40 | 2026-12-17T00:54Z |
 
 ## log
+- 261217 T387 done
 - 261217 gusta-create-task DEMO r6 -> T387 T388
 - 261217 gusta-update-ssot DEMO r6: DEMO-36+ DEMO-19✎ DEMO-20✎ DEMO-24✎ DEMO-30✎; r2-r5 pending cleared (code-first in dab1cd87)
 - 261217 gusta-update-ssot DEMO start
@@ -236,4 +238,3 @@
 - 261216 T374 done
 - 261216 T373 done
 - 261216 T372 done
-- 261216 T371 done
