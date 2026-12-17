@@ -208,6 +208,7 @@
 - 261217 decided T389 T390 ARCH-27: 장면 공개 API를 언제 추가할까? T389에서 선공개하면 외부 사용처가 없어 ARCH-27 검사가 실패한다. T389는 순수 모듈과 검증을 마치고 T390의 기존 universe/src exports 범위에서 scene.ts를 실제 렌더러 호출부와 함께 공개한다.
 - 261217 decided T390: How should the design preview keep real awaken marks intact? Each preview uses private instances of the existing mark stores. Temporarily sharing account marks and restoring them at teardown could change a concurrent pick. The product keeps its account-scoped defaults.
 - 261217 suggest ARCH-47: move task check `pnpm test:affected` to the final gate (ARCH batch): it averaged 95s over 2 runs
+- 261217 decided ARCH-47 T222: gusta 0.23.5 update audit: task tier averaged 150 s over 10 runs → move `pnpm gates:affected` out of the task tier; the batch `pnpm check` runs check:api and test:guards on the whole tree, a Go task runs the Go tests its acceptance names, regeneration after a generator-input change stays a task duty (ARCH r10, T222 cutover AC) (alt: keep the tier | also move `pnpm test:affected`, rejected: no unit tests before a task commit)
 
 ## unlanded
 | id | tag | branch | commit | at |
