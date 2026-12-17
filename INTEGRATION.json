@@ -483,7 +483,104 @@
       "verificationCommands": []
     }
   },
-  "gate": null,
+  "gate": {
+    "token": "d8945f7f-fc9e-40a2-ad09-6aa36b8ed264",
+    "owner": "gupd2311",
+    "ownerId": "43d056b8279b987ae36165ea",
+    "agentExpiry": "exclude",
+    "via": "merge",
+    "executor": {
+      "host": "ihaelam-ui-MacBookPro.local",
+      "pid": 15954
+    },
+    "phase": "preparing",
+    "land": "main",
+    "base": "c327658a1cff9e75060f141044a5ba67a195bba9",
+    "cohort": [
+      {
+        "id": "43d056b8279b987ae36165ea",
+        "tag": "gupd2311",
+        "host": "ihaelam-ui-MacBookPro",
+        "device": "ihaelam-ui-MacBookPro",
+        "branch": "gusta-update-0.23.11",
+        "head": "58d82518355c964e477a9d2e8b9fedcbea3beada",
+        "agentChecks": [],
+        "verificationCommands": [],
+        "publication": "merge"
+      }
+    ],
+    "deferred": [
+      {
+        "id": "dbab216760330a3efd05a6ad",
+        "tag": "gfxlib",
+        "host": "ihaelam-ui-MacBookPro",
+        "branch": "gusta-session-self-improve-gfxlib-624ec393",
+        "status": "paused",
+        "at": "2026-12-13T14:50:51.818Z",
+        "reason": "session-ended"
+      },
+      {
+        "id": "a974d379ba25757ed78f5039",
+        "tag": "dustall",
+        "host": "ihaelam-ui-MacBookPro",
+        "branch": "gusta-session-start-dustall-d3df6e5d",
+        "status": "paused",
+        "at": "2026-12-15T16:03:01.121Z",
+        "reason": "session-ended"
+      },
+      {
+        "id": "fe9e3f89d0c28d04fb4a2170",
+        "tag": "dustlux",
+        "host": "DESKTOP-VKPLS8P",
+        "branch": "gusta-session-start-dustlux-4942df4b",
+        "status": "paused",
+        "at": "2026-12-16T02:19:33.131Z",
+        "reason": "session-ended"
+      },
+      {
+        "id": "7fd99579ddeb6c2f2b7ae605",
+        "tag": "stargaze",
+        "host": "DESKTOP-VKPLS8P",
+        "branch": "gusta-session-start-stargaze-3f0524d9",
+        "status": "paused",
+        "at": "2026-12-16T04:22:27.373Z",
+        "reason": "session-ended"
+      },
+      {
+        "id": "a26755875101dc7933456436",
+        "tag": "skipview",
+        "host": "DESKTOP-VKPLS8P",
+        "branch": "gusta-session-start-skipview-63f3e42c",
+        "status": "paused",
+        "at": "2026-12-17T01:08:07.404Z",
+        "reason": "session-ended"
+      },
+      {
+        "id": "4acac2a9e4b6028268147aef",
+        "tag": "spaceweb",
+        "host": "DESKTOP-VKPLS8P",
+        "branch": "gusta-session-start-spaceweb-99082039",
+        "status": "paused",
+        "at": "2026-12-17T03:46:02.884Z",
+        "reason": "session-ended"
+      },
+      {
+        "id": "b76fe55e8ccb4e5eef8f5562",
+        "tag": "starblog",
+        "host": "DESKTOP-VKPLS8P",
+        "branch": "gusta-session-start-starblog-5dc980a1",
+        "status": "paused",
+        "at": "2026-12-17T05:39:18.478Z",
+        "reason": "session-ended"
+      }
+    ],
+    "at": "2026-12-17T13:21:35.874Z",
+    "deadline": "2026-12-17T14:21:24.634Z",
+    "candidate": null,
+    "checks": [],
+    "agentChecks": [],
+    "rounds": []
+  },
   "history": [
     {
       "token": "84aafdcc-3e4c-4c86-bd1b-73a7e3d9fdf9",
