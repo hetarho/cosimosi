@@ -5,6 +5,7 @@
 - planning T391: completed · claude (b8c1ac197e33)
 - session T391: failed · claude/sonnet@medium (4668ab69ad26)
 - session T391: failed · claude/sonnet@medium → claude/sonnet@high (24687c4f7966)
+- task T391: completed · claude/sonnet@medium → claude/sonnet@xhigh (2436c12be61e)
 
 ## decided
 - 261109 decided T250 T251 T252 T253 T254 T255 T256 T257 T258 T259 T260 T261 T262 T263 T264 T265 T266 T267: local13 six-hour run integrated 18 independently reviewed tasks for landing, demo and post-signup tour UX; final pnpm check passes 4a1789fd in 190s; 26 owner options parked in review/landing-tutorial-ux-261109 with a decision page linked from reports/261109-local13
@@ -175,6 +176,8 @@
 - 261217 decided MKT-36 T391: what happens to the nine removed post URLs? → nothing kept: they fall to the existing /blog/$ miss route (noindex) and the sitemap lists only the index; no redirect and no draft copies (alt: redirect each old slug to /blog/ | keep the posts as draft: true so files stay but nothing publishes)
 - 261217 decided PROD-1 SCI-1 SCI-2 MKT-7: how far does "science as inspiration" reach? → it reframes PROD-1 and SCI-1 and adds a may-claim row (the universe as a metaphor for one's own brain, never its map, model or simulation) to SCI-2 and the MKT-7 framing; every memory rule, the two stores and the copy-lint classes stay unchanged (alt: leave SCI untouched and change PROD only | also add a permitted metaphor sentence to the lint-public-copy probe)
 - 261217 decided T391: T391 runs on claude/sonnet@high instead of claude/sonnet@medium: the last unit there ended it unfinished with no commit or newly checked acceptance (alt: the same route again)
+- 261217 decided T391: T391 runs on claude/sonnet@xhigh instead of claude/sonnet@medium, claude/sonnet@high: the last unit there ended it unfinished with no commit or newly checked acceptance (alt: the same route again)
+- 261217 decided T391: T391 fifth acceptance required a passing pnpm build:site before done; rewrote it as a handoff to the final gate (pnpm check) per the no-full-suite rule, recorded in result limits; the other four acceptances were run and checked
 
 ## parked
 - 261109 parked VIS-46 WRITE-3 ONB-18: on phones the first launched memories sit off-screen under the tour caption (F39, decide with F10/F29), and the revisit caption says a star keeps what you wrote instead of naming fading and recall (F40)
