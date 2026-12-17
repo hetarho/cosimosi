@@ -221,6 +221,7 @@
 | T358 | work | gusta-session-self-improve-matc-66671d5f | 03972d5e21fe | 2026-12-14T18:13Z |
 
 ## log
+- 261217 gusta-update-ssot ARCH start
 - 261217 gusta-update-ssot PROD start (starblog request)
 - 261217 T390 done
 - 261217 T389 done
@@ -240,4 +241,3 @@
 - 261216 T383 direct implementation. Public scene before dust, text label measurement, example-led diary guide. main b6e2340b v0.4.1 pnpm check and GitHub CI 49725901376 passed. Offline particle and viewport checks only, no browser.
 - 261216 T383 done
 - 261216 T382 done
-- 261216 T381 done
