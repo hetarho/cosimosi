@@ -475,7 +475,7 @@
       "host": "DESKTOP-VKPLS8P",
       "pid": 1354063
     },
-    "phase": "checking",
+    "phase": "failed",
     "land": "main",
     "base": "8e18f1e786179b7f2e2008381c6d62d2c9184ff6",
     "cohort": [
@@ -550,14 +550,99 @@
     "at": "2026-12-17T05:02:45.604Z",
     "deadline": "2026-12-17T12:51:35.917Z",
     "candidate": "1757d271c20854d9ee112402e4b8b0d0e813349f",
-    "checks": [],
+    "checks": [
+      {
+        "command": "pnpm check",
+        "schemaVersion": 1,
+        "ok": false,
+        "exitCode": 1,
+        "cached": false,
+        "timedOut": false,
+        "cancelled": false,
+        "stale": false,
+        "ms": 377195,
+        "scope": {
+          "TIER": "batch",
+          "DIFF_BASE": "8e18f1e786179b7f2e2008381c6d62d2c9184ff6",
+          "TASK": "",
+          "TASKS": ""
+        },
+        "stage": "beta",
+        "commit": "1757d271c20854d9ee112402e4b8b0d0e813349f",
+        "tree": "7fdae9e46c736df2aee00b0a7e2a78ab35a100d1",
+        "log": "/home/hrlee/project/cosymosy/.git/gusta/v1/logs/check-be41ff74-f9aa-4245-bf4d-5b9e27b6c8cc.log",
+        "tail": [
+          "",
+          "✗ 'docker compose up -d --wait postgres' 가 코드 1 로 실패했어요.",
+          " ELIFECYCLE  Command failed with exit code 1.",
+          "",
+          "✗ 'pnpm db:migrate' 가 코드 1 로 실패했어요.",
+          " ELIFECYCLE  Command failed with exit code 1.",
+          " ELIFECYCLE  Test failed. See above for more details.",
+          " ELIFECYCLE  Command failed with exit code 1."
+        ],
+        "failedTests": [],
+        "failure": "unclassified",
+        "cleanup": {
+          "scope": "process-group",
+          "signalled": false,
+          "escalated": false
+        }
+      }
+    ],
     "agentChecks": [],
-    "rounds": [],
+    "rounds": [
+      {
+        "candidate": "1757d271c20854d9ee112402e4b8b0d0e813349f",
+        "checks": [
+          {
+            "command": "pnpm check",
+            "schemaVersion": 1,
+            "ok": false,
+            "exitCode": 1,
+            "cached": false,
+            "timedOut": false,
+            "cancelled": false,
+            "stale": false,
+            "ms": 377195,
+            "scope": {
+              "TIER": "batch",
+              "DIFF_BASE": "8e18f1e786179b7f2e2008381c6d62d2c9184ff6",
+              "TASK": "",
+              "TASKS": ""
+            },
+            "stage": "beta",
+            "commit": "1757d271c20854d9ee112402e4b8b0d0e813349f",
+            "tree": "7fdae9e46c736df2aee00b0a7e2a78ab35a100d1",
+            "log": "/home/hrlee/project/cosymosy/.git/gusta/v1/logs/check-be41ff74-f9aa-4245-bf4d-5b9e27b6c8cc.log",
+            "tail": [
+              "",
+              "✗ 'docker compose up -d --wait postgres' 가 코드 1 로 실패했어요.",
+              " ELIFECYCLE  Command failed with exit code 1.",
+              "",
+              "✗ 'pnpm db:migrate' 가 코드 1 로 실패했어요.",
+              " ELIFECYCLE  Command failed with exit code 1.",
+              " ELIFECYCLE  Test failed. See above for more details.",
+              " ELIFECYCLE  Command failed with exit code 1."
+            ],
+            "failedTests": [],
+            "failure": "unclassified",
+            "cleanup": {
+              "scope": "process-group",
+              "signalled": false,
+              "escalated": false
+            }
+          }
+        ],
+        "at": "2026-12-17T05:09:35.237Z"
+      }
+    ],
     "path": "/home/hrlee/project/.gusta-worktrees/cosymosy-374cf989/integration-84aafdcc-3e4c-4c86-bd1b-73a7e3d9fdf9",
     "branch": "integration/84aafdcc-3e4c-4c86-bd1b-73a7e3d9fdf9",
     "version": {
       "skipped": "bookkeeping-only"
-    }
+    },
+    "ciCommands": []
   },
   "history": [
     {
