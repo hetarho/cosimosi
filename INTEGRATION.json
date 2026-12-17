@@ -439,7 +439,7 @@
       "host": "DESKTOP-VKPLS8P",
       "pid": 1141131
     },
-    "phase": "preparing",
+    "phase": "checking",
     "land": "main",
     "base": "853ce9f21079d5df4bf3822b30420ba329c20751",
     "cohort": [
@@ -495,10 +495,15 @@
     ],
     "at": "2026-12-17T00:39:45.427Z",
     "deadline": "2026-12-17T08:26:55.630Z",
-    "candidate": null,
+    "candidate": "0cf048070c3de49217c3355d53c92eb886fceddb",
     "checks": [],
     "agentChecks": [],
-    "rounds": []
+    "rounds": [],
+    "path": "/home/hrlee/project/.gusta-worktrees/cosymosy-374cf989/integration-73d86919-f0fc-4771-b430-2ccbb7acb736",
+    "branch": "integration/73d86919-f0fc-4771-b430-2ccbb7acb736",
+    "version": {
+      "skipped": "bookkeeping-only"
+    }
   },
   "history": [
     {
