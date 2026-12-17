@@ -2,7 +2,12 @@ import { useMemo } from 'react'
 
 import { WebDust, WebHairline, type CoordinateBufferRef } from '@cosimosi/3d-renderer'
 
-import { latentWebLights, latentWebSpentMask, type LatentWeb } from '@cosimosi/universe/scene'
+import {
+  latentWebLights,
+  latentWebSpentMask,
+  type LatentWeb,
+  type LatentWebLights,
+} from '@cosimosi/universe/scene'
 import { useEpisodicMemoryStore, useLatentConsumedStore } from '@cosimosi/universe'
 
 // The R3F binding for the latent web (UL-25 `latent-web`): the unlit tissue the latent neurons form,
@@ -51,6 +56,11 @@ export interface LatentWebLayerProps {
    * a bench that shows its web whole passes an empty set.
    */
   readonly consumed?: ReadonlySet<number>
+  /**
+   * The lights, when a surface projects its own (a bench over fixture memories, through the same
+   * `latentWebLights`). Omitted, the live episodic store places them.
+   */
+  readonly lights?: LatentWebLights
   /** Multiplies the dust's twinkle clock; the universe wears 1, a public surface its own pace. */
   readonly paceScale?: number
   readonly reducedMotion?: boolean
@@ -62,11 +72,13 @@ export function LatentWebLayer({
   firstNodeIndex = 0,
   paletteVersion = 0,
   consumed,
+  lights: ownLights,
   paceScale = 1,
   reducedMotion = false,
 }: LatentWebLayerProps) {
-  const byId = useEpisodicMemoryStore((state) => positions && state.byId)
-  const ids = useEpisodicMemoryStore((state) => positions && state.ids)
+  const fromStore = positions !== undefined && ownLights === undefined
+  const byId = useEpisodicMemoryStore((state) => fromStore && state.byId)
+  const ids = useEpisodicMemoryStore((state) => fromStore && state.ids)
   const spent = useLatentConsumedStore((state) => consumed ?? state.consumed)
   // One array per change of the consumed set; absent while nothing is spent, so a fresh universe pays
   // nothing for it. The pass re-shades on the frame the array changes.
@@ -74,7 +86,7 @@ export function LatentWebLayer({
     () => (spent.size === 0 ? undefined : latentWebSpentMask(web, spent)),
     [web, spent],
   )
-  const lights = useMemo(() => {
+  const storeLights = useMemo(() => {
     // The version is a genuine input: moodColor reads the module-level palette it stamps.
     void paletteVersion
     if (!ids || !byId) return undefined
@@ -83,6 +95,7 @@ export function LatentWebLayer({
       { firstNodeIndex },
     )
   }, [byId, ids, firstNodeIndex, paletteVersion])
+  const lights = ownLights ?? storeLights
 
   return (
     <>

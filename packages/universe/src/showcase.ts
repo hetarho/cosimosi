@@ -16,5 +16,10 @@ export {
   type GistShowcaseScene,
   type MoodRingShowcaseScene,
 } from './showcase-scene.ts'
+export {
+  innerSkyShowcaseScene,
+  type InnerSkyShowcaseRow,
+  type InnerSkyShowcaseScene,
+} from './inner-sky-showcase.ts'
 export { createAwakenRegistryStore } from './awaken-registry.ts'
 export { createLatentConsumedStore } from './latent-consumed-store.ts'

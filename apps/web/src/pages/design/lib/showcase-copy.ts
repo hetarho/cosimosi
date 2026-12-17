@@ -404,6 +404,51 @@ export const T = {
   nebulaBlurb:
     'The nebula is not a body. It is what a region of the universe looks like when the memories in it bleed their colour into the space between them.',
 
+  innerSkyTitle: 'Inner sky',
+  innerSkyBlurb:
+    'Variant d of the one-universe prototype, the returning sky. From outside, every published gist overlaps as one light at the centre; press it to travel in. Inside, sweep the sky freely, and come back to the heading you entered on in one step. The strip under the sky always keeps that heading in its middle and shows the window you are looking through, so home is never lost.',
+  innerSkyGists: 'Published gists',
+  innerSkyFaked:
+    'The sixteen wireframe memories, laid out by the seeded sim. Nothing here calls the API or spends Twinkle: the quote and the gist are fixture text, and the read is faked.',
+  // The experience's own copy, in the product's voice: it is what a diarist would read.
+  innerSky: {
+    universe: '나의 우주',
+    outsideBadge: '바깥',
+    enterLabel: '중심의 빛을 눌러 기억 안으로 들어가기',
+    enterText: '기억 안으로',
+    outsideHint: '가운데 빛에는 내 기억의 요지가 모여 있어요.',
+    noGistHint: '아직 요지가 없어서 가운데 빛도, 들어가는 입구도 없어요.',
+    leave: '바깥으로',
+    inside: '기억 안쪽',
+    regionLabel: '나를 둘러싼 요지 별',
+    navLabel: '기억 안쪽 탐색',
+    previous: '이전 방향, 왼쪽',
+    next: '다음 방향, 오른쪽',
+    home: '처음 방향',
+    homeGlyph: '◎',
+    sweepHint: '옆으로 쓸거나 처음 보던 하늘로 돌아가세요.',
+    keysHint: '← → 키로 돌아보고 Tab으로 별을 차례로 지나요.',
+    starLabel: (title: string) => `${title} 요지 별 선택`,
+    quoteBefore: '별가루 ',
+    quoteCount: (count: number) => `${count}개`,
+    quoteAfter: '로 이 별의 요지를 볼까요?',
+    quoteNote: '시안에서는 별가루가 줄지 않아요.',
+    cancel: '취소',
+    proceed: '요지 보기',
+    cancelLabel: '요지 보기 취소',
+    readEyebrow: '요지',
+    readNote: '시안이라 서버에서 읽지 않은 예시 요지예요.',
+    again: '다시 둘러보기',
+    closeLabel: '닫기',
+    arrived: '기억 안쪽이에요. 처음 방향을 보고 있어요.',
+    atHome: '처음 방향을 보고 있어요.',
+    behind: '처음 방향의 반대쪽을 보고 있어요.',
+    away: (side: 'left' | 'right', degrees: number) =>
+      `처음 방향에서 ${side === 'left' ? '왼쪽' : '오른쪽'}으로 ${degrees}도 돌았어요.`,
+    left: '왼쪽',
+    right: '오른쪽',
+  },
+
   // Demo data
   moodLabels: {
     JOY: 'Joy',

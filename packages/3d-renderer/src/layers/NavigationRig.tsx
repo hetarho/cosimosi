@@ -70,6 +70,13 @@ export interface NavigationRigProps {
   readonly pinnedTiltDown: number
   /** Elevation the pinned view opens at, in radians — inside the tilt allowance. */
   readonly pinnedOpeningElevation: number
+  /**
+   * Whether this rig's opening frame seats the pinned view at `pinnedOpeningElevation` (the default)
+   * or adopts the camera exactly as it finds it. A host that hands the camera back from another rig —
+   * returning from the inner sky to the outer view it left — passes false, so the hand-back keeps the
+   * elevation the viewer had rather than re-seating it.
+   */
+  readonly seatOpening?: boolean
   /** Exp-damp responsiveness of the return to the pinned pose. */
   readonly pinnedReturnLambda: number
   readonly pinnedRotateSpeed: number
@@ -125,6 +132,7 @@ export function NavigationRig({
   pinnedTiltUp,
   pinnedTiltDown,
   pinnedOpeningElevation,
+  seatOpening = true,
   pinnedReturnLambda,
   pinnedRotateSpeed,
   pinnedDampingFactor,
@@ -176,6 +184,7 @@ export function NavigationRig({
       cameraGoal,
       memory: pinnedMemory,
       instant: false,
+      seatOpening,
       openingElevation: pinnedOpeningElevation,
       liveOffset,
       goalRotation,
@@ -190,6 +199,7 @@ export function NavigationRig({
       pinnedCenter,
       cameraGoal,
       pinnedMemory,
+      seatOpening,
       pinnedOpeningElevation,
       liveOffset,
       goalRotation,
@@ -375,6 +385,8 @@ interface PinnedStep {
   readonly memory: PinnedMemory
   /** This rig's opening frame — take the pose outright instead of easing into it. */
   readonly instant: boolean
+  /** Whether that opening frame seats the elevation or keeps the one the camera arrived with. */
+  readonly seatOpening: boolean
   /** Elevation the opening pose is seated at (inside the tilt allowance). */
   readonly openingElevation: number
   readonly liveOffset: PinnedOffset
@@ -413,6 +425,7 @@ function stepPinnedView({
   cameraGoal,
   memory,
   instant,
+  seatOpening,
   openingElevation,
   liveOffset,
   goalRotation,
@@ -443,7 +456,7 @@ function stepPinnedView({
   // clamp alone would seat the view against the TOP of the allowance with nothing left to rise
   // into, and dead level would put the eye in the lens's mid-plane where its depth collapses to a
   // line. The seated rise shows the lens on arrival and still leaves tilt to spend both ways.
-  if (instant) memory.home.elevation = openingElevation
+  if (instant && seatOpening) memory.home.elevation = openingElevation
   // A held frame is orbited from wherever the viewer already is; a released one returns to the pose
   // they left. Both offsets were clamped on the way in, so either goal is inside the envelope.
   const goalOffset = view.held ? liveOffset : memory.home

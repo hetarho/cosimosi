@@ -129,6 +129,12 @@ export {
   type NavigationRigProps,
   type PinnedView,
 } from './layers/NavigationRig.tsx'
+// The inner sky's generic halves: a camera that travels into a point and looks around from it, the
+// projector that seats DOM controls over drawn bodies, one soft light, and a per-frame visibility group.
+export { LookAroundRig, type LookAroundRigProps } from './layers/LookAroundRig.tsx'
+export { ScreenAnchors, type ScreenAnchorsProps } from './layers/ScreenAnchors.tsx'
+export { PointGlow, type PointGlowProps } from './layers/PointGlow.tsx'
+export { FrameVisibility } from './layers/FrameVisibility.tsx'
 export { FrameTick } from './layers/FrameTick.tsx'
 export { SceneExposure } from './layers/SceneExposure.tsx'
 export { SpinGroup, type SpinGroupProps } from './layers/SpinGroup.tsx'
