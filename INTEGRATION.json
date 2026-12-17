@@ -429,7 +429,77 @@
       "verificationCommands": []
     }
   },
-  "gate": null,
+  "gate": {
+    "token": "73d86919-f0fc-4771-b430-2ccbb7acb736",
+    "owner": "skipview",
+    "ownerId": "a26755875101dc7933456436",
+    "agentExpiry": "exclude",
+    "via": "merge",
+    "executor": {
+      "host": "DESKTOP-VKPLS8P",
+      "pid": 1141131
+    },
+    "phase": "preparing",
+    "land": "main",
+    "base": "853ce9f21079d5df4bf3822b30420ba329c20751",
+    "cohort": [
+      {
+        "id": "a26755875101dc7933456436",
+        "tag": "skipview",
+        "host": "DESKTOP-VKPLS8P",
+        "device": "DESKTOP-VKPLS8P",
+        "branch": "gusta-session-start-skipview-63f3e42c",
+        "head": "0cf048070c3de49217c3355d53c92eb886fceddb",
+        "agentChecks": [],
+        "verificationCommands": [],
+        "publication": "merge"
+      }
+    ],
+    "deferred": [
+      {
+        "id": "dbab216760330a3efd05a6ad",
+        "tag": "gfxlib",
+        "host": "ihaelam-ui-MacBookPro",
+        "branch": "gusta-session-self-improve-gfxlib-624ec393",
+        "status": "paused",
+        "at": "2026-12-13T14:50:51.818Z",
+        "reason": "session-ended"
+      },
+      {
+        "id": "a974d379ba25757ed78f5039",
+        "tag": "dustall",
+        "host": "ihaelam-ui-MacBookPro",
+        "branch": "gusta-session-start-dustall-d3df6e5d",
+        "status": "paused",
+        "at": "2026-12-15T16:03:01.121Z",
+        "reason": "session-ended"
+      },
+      {
+        "id": "fe9e3f89d0c28d04fb4a2170",
+        "tag": "dustlux",
+        "host": "DESKTOP-VKPLS8P",
+        "branch": "gusta-session-start-dustlux-4942df4b",
+        "status": "paused",
+        "at": "2026-12-16T02:19:33.131Z",
+        "reason": "session-ended"
+      },
+      {
+        "id": "7fd99579ddeb6c2f2b7ae605",
+        "tag": "stargaze",
+        "host": "DESKTOP-VKPLS8P",
+        "branch": "gusta-session-start-stargaze-3f0524d9",
+        "status": "paused",
+        "at": "2026-12-16T04:22:27.373Z",
+        "reason": "session-ended"
+      }
+    ],
+    "at": "2026-12-17T00:39:45.427Z",
+    "deadline": "2026-12-17T08:26:55.630Z",
+    "candidate": null,
+    "checks": [],
+    "agentChecks": [],
+    "rounds": []
+  },
   "history": [
     {
       "token": "48ced1c0-fcb6-4fde-a914-1f3ca4f40b7b",
