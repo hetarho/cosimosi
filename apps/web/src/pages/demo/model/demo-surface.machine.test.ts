@@ -17,6 +17,7 @@ function surfaceAfter(...events: DemoSurfaceEvent[]): DemoSurface {
 }
 
 const OPENERS: Record<string, DemoSurfaceEvent[]> = {
+  none: [{ type: 'CLOSE_WRITING' }],
   writing: [],
   memory: [{ type: 'CLOSE_WRITING' }, { type: 'SELECT_MEMORY', memoryId: 'm1' }],
   recall: [
@@ -36,6 +37,28 @@ describe('demoSurfaceMachine', () => {
   it('opens on the drafted diary', () => {
     expect(surfaceAfter()).toEqual({ kind: 'writing' })
   })
+
+  it.each(Object.entries(OPENERS))(
+    'clears the %s surface and its target but keeps the taste',
+    (kind, opened) => {
+      const actor = createActor(demoSurfaceMachine).start()
+      actor.send({ type: 'OPEN_DECORATION' })
+      actor.send({ type: 'TASTED' })
+      actor.send({ type: 'OPEN_WRITING' })
+      for (const event of opened) actor.send(event)
+      if (kind === 'recall') actor.send({ type: 'RECALL_APPLIED' })
+      expect(actor.getSnapshot().value).toBe(kind)
+      actor.send({ type: 'CLEAR' })
+      expect(actor.getSnapshot().value).toBe('none')
+      expect(actor.getSnapshot().context).toEqual({
+        memoryId: null,
+        diaryId: null,
+        applied: false,
+        tasted: true,
+      })
+      actor.stop()
+    },
+  )
 
   it('walks a memory into its recall walk and back out', () => {
     const opened = OPENERS.recall ?? []

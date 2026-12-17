@@ -165,6 +165,8 @@ export interface DemoRun {
   revealSplit: () => void
   /** Launch the draft: its memories become stored facts and the clock arrives at its date. */
   launchDiary: () => void
+  /** Complete the authored triple in one update on skip, leaving extra drafts intact. */
+  seedOverview: () => void
   advanceClock: (days: number) => void
   /** Per-memory and repeatable: any launched memory, any number of times ([Z2][Z8] — free). */
   recall: (memoryId: string) => void
@@ -220,50 +222,23 @@ export function useDemoRun(
 
   const launchDiary = useCallback(
     () =>
-      setState((run) => {
-        if (!run.writing) return run
-        const diary = run.resolved.diaries.find((entry) => entry.id === run.writing?.diaryId)
-        if (!diary) return { ...run, writing: null }
-        // A pool that has cycled can re-draw a launched diary; sending it up again changes nothing.
-        if (run.launchedDiaryIds.includes(diary.id)) return { ...run, writing: null }
+      setState((run) =>
+        run.writing ? { ...launchInto(run, run.writing.diaryId), writing: null } : run,
+      ),
+    [],
+  )
 
-        // The server's own rule: a launch moves the clock to the diary's date, never backwards.
-        const clock = diary.diaryDate > run.clock ? diary.diaryDate : run.clock
-        // But a launch is not time the VISITOR pushed. Semanticization must be earned with the
-        // time controls — writing a diary and watching a gist body pop reads as a bug, not a
-        // mechanic — so every gist anchor rides the launch jump: existing timers shift by the
-        // jump, and the launched memories start theirs at the arrived clock (not their created
-        // date, which for a cycled past-dated diary can be far behind it).
-        const jumpDays = Math.round((Date.parse(clock) - Date.parse(run.clock)) / 86_400_000)
-        const memoryFacts: Record<string, DemoMemoryFacts> = {}
-        for (const [memoryId, facts] of Object.entries(run.memoryFacts)) {
-          memoryFacts[memoryId] =
-            jumpDays > 0
-              ? { ...facts, gistTimerResetAt: shiftDemoDate(facts.gistTimerResetAt, jumpDays) }
-              : facts
-        }
-        for (const member of diary.memories) {
-          const fixture = fixtureMemory(run, member.episodicMemoryId)
-          if (!fixture) continue
-          memoryFacts[member.episodicMemoryId] = {
-            recallCount: 0,
-            lastRecalledUniverseTime: null,
-            seed: fixture.seed ?? 0n,
-            currentText: fixture.currentText,
-            // Taken from the fixture rather than recomputed, so the never-recalled path stays
-            // byte-identical to the authored ladder instead of merely equal to it.
-            decayStages: fixture.decayStages,
-            gistTimerResetAt: clock,
-            semanticStageFloor: 0,
-          }
-        }
-        return {
-          ...run,
-          writing: null,
-          launchedDiaryIds: [...run.launchedDiaryIds, diary.id],
-          memoryFacts,
-          clock,
-        }
+  const seedOverview = useCallback(
+    () =>
+      setState((run) => {
+        const { diaries } = run.set.structure
+        const seeded = diaries.reduce((next, diary) => launchInto(next, diary.id), run)
+        const writing = diaries.some((diary) => diary.id === run.writing?.diaryId)
+          ? null
+          : run.writing
+        const drawCount = Math.max(run.drawCount, diaries.length)
+        if (writing === run.writing && drawCount === run.drawCount) return seeded
+        return { ...seeded, writing, drawCount }
       }),
     [],
   )
@@ -338,9 +313,55 @@ export function useDemoRun(
     drawDiary,
     revealSplit,
     launchDiary,
+    seedOverview,
     advanceClock,
     recall,
     taste,
+  }
+}
+
+// Pressed launches and a skip share the same clock, anchors and memory facts.
+// A cycled draw or an already launched part of the triple contributes nothing twice.
+function launchInto(run: DemoRunState, diaryId: string): DemoRunState {
+  if (run.launchedDiaryIds.includes(diaryId)) return run
+  const diary = run.resolved.diaries.find((entry) => entry.id === diaryId)
+  if (!diary) return run
+
+  // The server's own rule: a launch moves the clock to the diary's date, never backwards.
+  const clock = diary.diaryDate > run.clock ? diary.diaryDate : run.clock
+  // But a launch is not time the VISITOR pushed. Semanticization must be earned with the
+  // time controls — writing a diary and watching a gist body pop reads as a bug, not a
+  // mechanic — so every gist anchor rides the launch jump: existing timers shift by the
+  // jump, and the launched memories start theirs at the arrived clock (not their created
+  // date, which for a cycled past-dated diary can be far behind it).
+  const jumpDays = Math.round((Date.parse(clock) - Date.parse(run.clock)) / 86_400_000)
+  const memoryFacts: Record<string, DemoMemoryFacts> = {}
+  for (const [memoryId, facts] of Object.entries(run.memoryFacts)) {
+    memoryFacts[memoryId] =
+      jumpDays > 0
+        ? { ...facts, gistTimerResetAt: shiftDemoDate(facts.gistTimerResetAt, jumpDays) }
+        : facts
+  }
+  for (const member of diary.memories) {
+    const fixture = fixtureMemory(run, member.episodicMemoryId)
+    if (!fixture) continue
+    memoryFacts[member.episodicMemoryId] = {
+      recallCount: 0,
+      lastRecalledUniverseTime: null,
+      seed: fixture.seed ?? 0n,
+      currentText: fixture.currentText,
+      // Taken from the fixture rather than recomputed, so the never-recalled path stays
+      // byte-identical to the authored ladder instead of merely equal to it.
+      decayStages: fixture.decayStages,
+      gistTimerResetAt: clock,
+      semanticStageFloor: 0,
+    }
+  }
+  return {
+    ...run,
+    launchedDiaryIds: [...run.launchedDiaryIds, diary.id],
+    memoryFacts,
+    clock,
   }
 }
 

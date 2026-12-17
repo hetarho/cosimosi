@@ -110,7 +110,7 @@
 | T222 | LLM calls go through one OpenRouter adapter behind an evidence gate | AI ADMIN | T306 T307 | blocked@261103 |
 | T346 | Restore the glow star cores lost to the occlusion fix | ARCH | T344 | blocked@261213 |
 | T347 | Multisample the web scene pass where it is measured to fit | ARCH | T342 | blocked@261213 |
-| T387 | Skip seeds the tutorial triple and clears the room | DEMO | - | todo |
+| T387 | Skip seeds the tutorial triple and clears the room | DEMO | - | doing@261217.skipview |
 | T388 | Frame the skipped-to universe clear of the HUD before free navigation | DEMO | T387 | todo |
 
 ## work

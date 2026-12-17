@@ -42,6 +42,89 @@ function launchDraft(result: Run) {
   act(() => result.current.launchDiary())
 }
 
+describe('the skipped tutorial overview', () => {
+  it('seeds the authored triple with its shared synapses and drafts the first extra next', () => {
+    const { result } = mountRun()
+    const { diaries, extraDiaries } = result.current.state.set.structure
+    act(() => result.current.seedOverview())
+    const { state, scene } = result.current
+    expect(state.writing).toBeNull()
+    expect(state.launchedDiaryIds).toEqual(diaries.map((diary) => diary.id))
+    expect(scene.memories.map((memory) => memory.id)).toEqual(
+      diaries.flatMap((diary) => diary.memories.map((memory) => memory.id)),
+    )
+    expect(state.clock).toBe(
+      state.resolved.diaries.find((diary) => diary.id === diaries[2].id)!.diaryDate,
+    )
+    expect(scene.memories.every((memory) => memory.semanticStage === 0)).toBe(true)
+
+    // In this set at least one neuron pair fired together in more than one diary.
+    const shared = scene.synapses.some(({ neuronAId, neuronBId }) => {
+      const coFiredIn = scene.memories.filter(({ activations }) => {
+        const ids = activations.map(({ neuronId }) => neuronId)
+        return ids.includes(neuronAId) && ids.includes(neuronBId)
+      })
+      return new Set(coFiredIn.map((memory) => memory.diaryId)).size > 1
+    })
+    expect(shared).toBe(true)
+    act(() => result.current.drawDiary())
+    expect(result.current.writingDiary?.id).toBe(extraDiaries[0].id)
+  })
+
+  it('keeps a recalled launch and consumes a split draft without duplicating either diary', () => {
+    const { result } = mountRun()
+    const { diaries } = result.current.state.set.structure
+    launchDraft(result)
+    expect(result.current.state.launchedDiaryIds).toEqual([diaries[0].id])
+    const recalledId = result.current.scene.memories[0]!.id
+    act(() => result.current.recall(recalledId))
+    act(() => result.current.drawDiary())
+    act(() => result.current.revealSplit())
+    const { recallCount, seed, currentText, decayStages } =
+      result.current.state.memoryFacts[recalledId]!
+    expect(recallCount).toBe(1)
+    expect(result.current.state.writing).toEqual({ diaryId: diaries[1].id, splitRevealed: true })
+    act(() => result.current.seedOverview())
+    const { state, scene } = result.current
+    expect(state.writing).toBeNull()
+    expect(state.memoryFacts[recalledId]).toMatchObject({
+      recallCount,
+      seed,
+      currentText,
+      decayStages,
+    })
+    expect(state.launchedDiaryIds).toEqual(diaries.map((diary) => diary.id))
+    expect(new Set(scene.memories.map((memory) => memory.id)).size).toBe(scene.memories.length)
+  })
+
+  it('preserves a late clock, recall and taste and never discards an extra draft', () => {
+    const { result } = mountRun()
+    const { diaries, extraDiaries } = result.current.state.set.structure
+    launchDraft(result)
+    act(() => result.current.drawDiary())
+    launchDraft(result)
+    // Travel past the third entry so its words already show the passage of time.
+    act(() => result.current.advanceClock(DEMO_TIME_JUMPS.month * 6))
+    act(() => result.current.recall(result.current.state.set.scenario.recallMemoryId))
+    act(() => result.current.taste({ palette: true, bodyShape: 'orb' }))
+    const before = result.current.state
+    act(() => result.current.seedOverview())
+    const { state, scene } = result.current
+    expect(state.clock).toBe(before.clock)
+    expect(state.taste).toEqual(before.taste)
+    expect(state.memoryFacts).toMatchObject(before.memoryFacts)
+    const third = scene.memories.filter((memory) => memory.diaryId === diaries[2].id)
+    expect(third.some((memory) => currentDecayStage(memory, state.clock) > 0)).toBe(true)
+    act(() => result.current.seedOverview())
+    expect(result.current.state).toBe(state)
+    act(() => result.current.drawDiary())
+    const withExtra = result.current.state
+    act(() => result.current.seedOverview())
+    expect(result.current.state).toBe(withExtra)
+    expect(result.current.writingDiary?.id).toBe(extraDiaries[0].id)
+  })
+})
+
 describe('the demo run', () => {
   it.each(
     DEMO_DIARY_SETS.map(

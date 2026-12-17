@@ -2,6 +2,8 @@
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { DEMO_DIARY_SETS } from '@cosimosi/demo'
+
 import { m, setActiveLocale } from '../../../shared/i18n/index.ts'
 import { attachDrawingHost, expectDustSeated } from '../../../shared/testing/index.ts'
 
@@ -47,6 +49,29 @@ async function enterFreePlay() {
 
 const settle = () => act(async () => {})
 
+it('skips straight to the tutorial memories and leaves the first extra for writing', async () => {
+  const draw = vi.spyOn(Math, 'random').mockReturnValue(0)
+  try {
+    await enterFreePlay()
+  } finally {
+    draw.mockRestore()
+  }
+  const { structure, text } = DEMO_DIARY_SETS[0]
+  expect(screen.queryByRole('dialog')).toBeNull()
+  expect(document.querySelector('[data-sequence-caption-band]')).toBeNull()
+  expect(screen.queryByRole('button', { name: m.sequence_skip_action() })).toBeNull()
+  expect(scene.props!.scene.memories.map((memory) => memory.id)).toEqual(
+    structure.diaries.flatMap((diary) => diary.memories.map((memory) => memory.id)),
+  )
+
+  fireEvent.click(screen.getByRole('button', { name: m.universe_home_write() }))
+  await settle()
+  const extra = structure.extraDiaries[0]
+  expect(
+    within(screen.getByRole('dialog')).getByDisplayValue(text.en.diaries[extra.id]!.body),
+  ).toBeTruthy()
+})
+
 describe('the demo page wears the dust material', () => {
   it('seats the HUD controls', async () => {
     await enterFreePlay()
@@ -67,7 +92,7 @@ describe('the demo page wears the dust material', () => {
     await enterFreePlay()
     fireEvent.click(screen.getByRole('button', { name: m.store_open_action() }))
     await settle()
-    expect(screen.getByRole('dialog')).toBeTruthy()
+    expect(screen.getByRole('region', { name: m.store_panel_title() })).toBeTruthy()
     expectDustSeated(document.body, 4)
   })
 

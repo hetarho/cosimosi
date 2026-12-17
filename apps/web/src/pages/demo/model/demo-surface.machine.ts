@@ -18,6 +18,7 @@ export type DemoSurface =
   | { readonly kind: 'decorating' }
 
 export type DemoSurfaceEvent =
+  | { type: 'CLEAR' }
   | { type: 'OPEN_WRITING' }
   | { type: 'CLOSE_WRITING' }
   | { type: 'SELECT_MEMORY'; memoryId: string }
@@ -65,6 +66,7 @@ export const demoSurfaceMachine = setup({
   initial: 'writing',
   context: { memoryId: null, applied: false, diaryId: null, tasted: false },
   on: {
+    CLEAR: { target: '.none', actions: 'clearTarget' },
     OPEN_WRITING: { target: '.writing', actions: 'clearTarget' },
     OPEN_DECORATION: { target: '.decorating', actions: 'clearTarget' },
   },

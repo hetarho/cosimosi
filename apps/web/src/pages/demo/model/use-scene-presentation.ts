@@ -56,6 +56,13 @@ export function useScenePresentation(signal: (report: DemoSignal) => void) {
   // spends its whole dwell unread. A ref because the sweep's own presentation is the only thing
   // waiting on it — nothing renders from it, so a state write would buy a re-render per jump.
   const sweepReportsRef = useRef<readonly DemoSignal[]>(NO_REPORTS)
+  const landAll = useCallback(() => {
+    finishReveal()
+    setSweep(null)
+    setSweepTime(null)
+    sweepReportsRef.current = NO_REPORTS
+  }, [finishReveal])
+
   const playSweep = useCallback(
     (previous: string, current: string, reports: readonly DemoSignal[] = NO_REPORTS) => {
       // Nothing to walk means nothing to wait for; whatever the press owed is owed now.
@@ -86,6 +93,7 @@ export function useScenePresentation(signal: (report: DemoSignal) => void) {
     openReveal,
     closeReveal,
     finishReveal,
+    landAll,
     sweep,
     sweepTime,
     setSweepTime,

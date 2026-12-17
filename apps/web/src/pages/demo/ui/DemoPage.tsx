@@ -95,6 +95,7 @@ function DemoRun({ onSignUp, onReset }: { onSignUp: () => void; onReset: () => v
     openReveal,
     closeReveal,
     finishReveal,
+    landAll,
     sweep,
     sweepTime,
     setSweepTime,
@@ -185,6 +186,17 @@ function DemoRun({ onSignUp, onReset }: { onSignUp: () => void; onReset: () => v
   useDemoSandbox(entry.runId, startRun)
 
   const { state, scene, writingDiary } = demo
+
+  // Only an explicit skip fills the room. Completion and abandonment also end the
+  // sequence, but neither should launch diaries the visitor left untouched.
+  const onSkip = useCallback(() => {
+    run.skip()
+    pendingRecall.current = null
+    setBeforeRecall(null)
+    landAll()
+    send({ type: 'CLEAR' })
+    demo.seedOverview()
+  }, [demo, landAll, run, send])
 
   const onDiaryRead = useCallback(() => signal('diary_read'), [signal])
 
@@ -394,8 +406,12 @@ function DemoRun({ onSignUp, onReset }: { onSignUp: () => void; onReset: () => v
   // The staging is wanted while the beat still has work to do and the scene is not mid-reveal. The
   // second half is read off the DOMAIN fact rather than a flag: a memory that has been returned to
   // needs no panel opened over it, so the staging cannot put the dismissed panel back on the way out.
+  // On skip the phase machine follows the engine one effect later. During that
+  // handoff the old recall beat must not reopen the panel we just cleared.
   const stagingWanted =
-    !sceneRevealing && (state.memoryFacts[tutorialRecallMemoryId]?.recallCount ?? 0) === 0
+    run.active &&
+    !sceneRevealing &&
+    (state.memoryFacts[tutorialRecallMemoryId]?.recallCount ?? 0) === 0
   const stageStar = useCallback(
     (memoryId: string | null) =>
       send(memoryId ? { type: 'SELECT_MEMORY', memoryId } : { type: 'CLOSE_MEMORY' }),
@@ -634,7 +650,7 @@ function DemoRun({ onSignUp, onReset }: { onSignUp: () => void; onReset: () => v
         caption={shownCaption}
         anchorRect={sceneRevealing ? null : guideAnchorRect}
         progress={run.progress}
-        onSkip={run.skip}
+        onSkip={onSkip}
         onRemeasure={remeasureGuide}
       />
     </main>
