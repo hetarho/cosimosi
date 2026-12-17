@@ -110,7 +110,6 @@
 | T222 | LLM calls go through one OpenRouter adapter behind an evidence gate | AI ADMIN | T306 T307 | blocked@261103 |
 | T346 | Restore the glow star cores lost to the occlusion fix | ARCH | T344 | blocked@261213 |
 | T347 | Multisample the web scene pass where it is measured to fit | ARCH | T342 | blocked@261213 |
-| T388 | Frame the skipped-to universe clear of the HUD before free navigation | DEMO | T387 | doing@261217.skipview |
 
 ## work
 | id | workers | total | done | remaining | running | review | blocked | updated | history |
@@ -125,4 +124,4 @@
 | guidesky | 2 | 1 | 1 | 0 | 0 | 0 | 0 | 2026-12-16T09:04:24.440Z | [history](work/guidesky.json) |
 
 ## next
-- gusta-implement-task T388
+- no runnable task: resolve blocked, parked or deps
