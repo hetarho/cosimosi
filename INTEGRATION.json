@@ -441,11 +441,12 @@
       "branch": "gusta-session-start-spaceweb-99082039",
       "head": "968244e4b994e8646d01eb0ca1c17d26979ddd55",
       "land": "main",
-      "status": "working",
-      "at": "2026-12-17T03:45:55.716Z",
+      "status": "paused",
+      "at": "2026-12-17T03:46:02.884Z",
       "agentChecks": [],
       "verificationCommands": [],
-      "landed": "a66673558f92f7e0e4f873ebafe1bd80862bc2c6"
+      "landed": "a66673558f92f7e0e4f873ebafe1bd80862bc2c6",
+      "reason": "session-ended"
     }
   },
   "gate": null,
