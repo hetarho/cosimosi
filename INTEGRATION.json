@@ -465,7 +465,95 @@
       "verificationCommands": []
     }
   },
-  "gate": null,
+  "gate": {
+    "token": "84aafdcc-3e4c-4c86-bd1b-73a7e3d9fdf9",
+    "owner": "starblog",
+    "ownerId": "b76fe55e8ccb4e5eef8f5562",
+    "agentExpiry": "exclude",
+    "via": "merge",
+    "executor": {
+      "host": "DESKTOP-VKPLS8P",
+      "pid": 1354063
+    },
+    "phase": "preparing",
+    "land": "main",
+    "base": "8e18f1e786179b7f2e2008381c6d62d2c9184ff6",
+    "cohort": [
+      {
+        "id": "b76fe55e8ccb4e5eef8f5562",
+        "tag": "starblog",
+        "host": "DESKTOP-VKPLS8P",
+        "device": "DESKTOP-VKPLS8P",
+        "branch": "gusta-session-start-starblog-5dc980a1",
+        "head": "1757d271c20854d9ee112402e4b8b0d0e813349f",
+        "agentChecks": [],
+        "verificationCommands": [],
+        "publication": "merge"
+      }
+    ],
+    "deferred": [
+      {
+        "id": "dbab216760330a3efd05a6ad",
+        "tag": "gfxlib",
+        "host": "ihaelam-ui-MacBookPro",
+        "branch": "gusta-session-self-improve-gfxlib-624ec393",
+        "status": "paused",
+        "at": "2026-12-13T14:50:51.818Z",
+        "reason": "session-ended"
+      },
+      {
+        "id": "a974d379ba25757ed78f5039",
+        "tag": "dustall",
+        "host": "ihaelam-ui-MacBookPro",
+        "branch": "gusta-session-start-dustall-d3df6e5d",
+        "status": "paused",
+        "at": "2026-12-15T16:03:01.121Z",
+        "reason": "session-ended"
+      },
+      {
+        "id": "fe9e3f89d0c28d04fb4a2170",
+        "tag": "dustlux",
+        "host": "DESKTOP-VKPLS8P",
+        "branch": "gusta-session-start-dustlux-4942df4b",
+        "status": "paused",
+        "at": "2026-12-16T02:19:33.131Z",
+        "reason": "session-ended"
+      },
+      {
+        "id": "7fd99579ddeb6c2f2b7ae605",
+        "tag": "stargaze",
+        "host": "DESKTOP-VKPLS8P",
+        "branch": "gusta-session-start-stargaze-3f0524d9",
+        "status": "paused",
+        "at": "2026-12-16T04:22:27.373Z",
+        "reason": "session-ended"
+      },
+      {
+        "id": "a26755875101dc7933456436",
+        "tag": "skipview",
+        "host": "DESKTOP-VKPLS8P",
+        "branch": "gusta-session-start-skipview-63f3e42c",
+        "status": "paused",
+        "at": "2026-12-17T01:08:07.404Z",
+        "reason": "session-ended"
+      },
+      {
+        "id": "4acac2a9e4b6028268147aef",
+        "tag": "spaceweb",
+        "host": "DESKTOP-VKPLS8P",
+        "branch": "gusta-session-start-spaceweb-99082039",
+        "status": "paused",
+        "at": "2026-12-17T03:46:02.884Z",
+        "reason": "session-ended"
+      }
+    ],
+    "at": "2026-12-17T05:02:45.604Z",
+    "deadline": "2026-12-17T12:51:35.917Z",
+    "candidate": null,
+    "checks": [],
+    "agentChecks": [],
+    "rounds": []
+  },
   "history": [
     {
       "token": "cd6dbc26-541e-4856-ae7d-4974cecbdfed",
