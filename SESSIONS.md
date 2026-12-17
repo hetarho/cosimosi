@@ -221,6 +221,7 @@
 | T358 | work | gusta-session-self-improve-matc-66671d5f | 03972d5e21fe | 2026-12-14T18:13Z |
 
 ## log
+- 261217 gusta-create-task: T392 from inbox 3ce99903 (ARCH-47 classifier, ARCH-37 prettierignore)
 - 261217 T392 created for .codex/gusta classification and .tmp/ prettierignore
 - 261217 gusta-create-task MKT r8 → T391 (empty the blog, zero-post build)
 - 261217 PROD r4..r5 SCI r2..r3 no-op (no code impact): brain-as-universe core goal, science as inspiration
@@ -240,4 +241,3 @@
 - 261217 T388 done
 - 261217 T387 done
 - 261217 gusta-create-task DEMO r6 -> T387 T388
-- 261217 gusta-update-ssot DEMO r6: DEMO-36+ DEMO-19✎ DEMO-20✎ DEMO-24✎ DEMO-30✎; r2-r5 pending cleared (code-first in dab1cd87)
