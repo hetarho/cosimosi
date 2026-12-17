@@ -18,3 +18,9 @@ export {
 } from './showcase-scene.ts'
 export { createAwakenRegistryStore } from './awaken-registry.ts'
 export { createLatentConsumedStore } from './latent-consumed-store.ts'
+export {
+  innerSkyShowcaseScene,
+  type InnerSkyGistFixture,
+  type InnerSkyShowcaseScene,
+  type InnerSkyToneGroup,
+} from './inner-sky-scene.ts'

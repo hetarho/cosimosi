@@ -16,6 +16,7 @@ export { MoodStarLayer, type MoodStarLayerProps } from './MoodStarLayer.tsx'
 export { StarPreview, StarPreviewActivity, type StarPreviewProps } from './StarPreview.tsx'
 export { memoryStarChannels } from './memory-star-channels.ts'
 export { SpotlightDim } from './SpotlightDim.tsx'
+export { InnerSkyLayers, type InnerSkyLayersProps } from './InnerSkyLayers.tsx'
 export {
   UNIVERSE_BACKDROP,
   UniverseSceneLayers,

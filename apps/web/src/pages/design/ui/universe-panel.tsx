@@ -18,6 +18,7 @@ import { useReducedMotion } from '@cosimosi/ui'
 import { AmbientPanel } from './ambient-panel.tsx'
 import { BackdropPanel } from './backdrop-panel.tsx'
 import { GistShapePanel } from './gist-forms-panel.tsx'
+import { InnerSkyPanel } from './inner-sky-panel.tsx'
 import { NebulaDemoPanel } from './nebula-panel.tsx'
 import { ShowcaseCanvas } from './ShowcaseCanvas.tsx'
 import { StatesPanel } from './states-panel.tsx'
@@ -62,6 +63,10 @@ export function UniversePanel() {
 
       <Section id="states-3d" title={T.statesTitle3D} blurb={T.statesBlurb3D}>
         <StatesPanel />
+      </Section>
+
+      <Section id="inner-sky" title={T.innerSkyTitle} blurb={T.innerSkyBlurb}>
+        <InnerSkyPanel />
       </Section>
     </>
   )

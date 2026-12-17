@@ -48,6 +48,15 @@ export { withAwakenFlareLight } from './assets/bodies/awaken-flare.ts'
 export { createCellStarBodySource } from './assets/bodies/cell-star-body.ts'
 export { createFilamentBodySource } from './assets/bodies/filament-body.ts'
 export { GIST_INSTANCE_TINT, GIST_INSTANCE_DIFFUSE } from './assets/bodies/gist-star-body.ts'
+// The inner sky's two bodies (one-universe prototype): the core glow where every published gist
+// overlaps, and the inner star a viewer standing inside it selects.
+export {
+  CORE_GLOW_INSTANCE_TINT,
+  INNER_STAR_INSTANCE_TINT,
+  createCoreGlowBodySource,
+  createInnerStarBodySource,
+  type FadingBodySource,
+} from './assets/bodies/inner-sky-bodies.ts'
 // The backdrop: a MOTE (one particle's form · colour) poured into a FIELD (where they sit, how many,
 // how they twinkle), every field mixing the four mote sizes in their declared shares. Two catalogues,
 // and every pair of rows is a backdrop.
@@ -130,6 +139,11 @@ export {
   type PinnedView,
 } from './layers/NavigationRig.tsx'
 export { FrameTick } from './layers/FrameTick.tsx'
+export {
+  CameraPoseRig,
+  type CameraPoseFrame,
+  type CameraPoseRigProps,
+} from './layers/CameraPoseRig.tsx'
 export { SceneExposure } from './layers/SceneExposure.tsx'
 export { SpinGroup, type SpinGroupProps } from './layers/SpinGroup.tsx'
 export { PostFX, type BloomParams } from './layers/PostFX.tsx'

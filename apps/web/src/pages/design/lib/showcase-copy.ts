@@ -404,6 +404,45 @@ export const T = {
   nebulaBlurb:
     'The nebula is not a body. It is what a region of the universe looks like when the memories in it bleed their colour into the space between them.',
 
+  // Inner sky — the one-universe prototype, panorama variant. The bench furniture is English like the
+  // rest of the showcase; what is drawn over the canvas is the product-facing Korean of the
+  // one-universe wireframes, so the owner reads the experience as a diarist would.
+  innerSkyTitle: 'Inner sky',
+  innerSkyBlurb:
+    'One universe, entered through its centre. Outside, every published gist overlaps as one light; press it to travel through, then sweep the sky around you and pick a gist star. This variant is the panorama: one continuous sideways sweep with a wide view, so the next stars show at the edge before you reach them.',
+  innerSkyGistsLabel: 'Published gists',
+  innerSkyWebglLabel: 'Force WebGL2',
+  innerSkyLegend:
+    'Sweep by dragging or swiping sideways, with a sideways wheel or trackpad, with the ← → keys, or with the side buttons (a quarter turn each). Tab walks the stars in sweep order. The reading is faked: nothing is fetched and no Twinkle is spent.',
+  innerSkyOutsideTitle: '나의 우주',
+  innerSkyOutsideBadge: '바깥',
+  innerSkyEnterLabel: '중심의 빛을 눌러 기억 안으로 들어가기',
+  innerSkyEnterAction: '기억 안으로',
+  innerSkyOutsideNote: '가운데 빛에는 내 기억의 요지가 모여 있어요.',
+  innerSkyNoGistNote: '아직 공개된 요지가 없어서 가운데 빛도 없어요.',
+  innerSkyInsideTitle: '기억 안쪽',
+  innerSkyLeave: '바깥으로',
+  innerSkyRegionLabel: '나를 둘러싼 요지 별',
+  innerSkyRegionHint: '하늘을 옆으로 쓸거나 양옆 버튼으로 돌아보세요. 화살표 키로도 돌 수 있어요.',
+  innerSkyStarLabel: (title: string) => `${title} 요지 별 선택`,
+  innerSkyTurnLeft: '왼쪽으로',
+  innerSkyTurnRight: '오른쪽으로',
+  innerSkyTurnLeftLabel: '왼쪽으로 4분의 1 바퀴 돌아보기',
+  innerSkyTurnRightLabel: '오른쪽으로 4분의 1 바퀴 돌아보기',
+  innerSkyHeadingLabel: '바라볼 방향',
+  innerSkyQuarters: { front: '앞쪽', right: '오른쪽', back: '뒤쪽', left: '왼쪽' },
+  innerSkyQuoteLead: '별가루 ',
+  innerSkyQuoteCount: (count: number) => `${count}개`,
+  innerSkyQuoteTail: '로 이 별의 요지를 볼까요?',
+  innerSkyQuoteNote: '시안에서는 별가루가 줄지 않아요.',
+  innerSkyCancel: '취소',
+  innerSkyConfirm: '요지 보기',
+  innerSkyCancelLabel: '요지 보기 취소',
+  innerSkyGistLabel: '요지',
+  innerSkyFakedNote: '시안이라 서버에서 읽어 온 요지가 아니에요.',
+  innerSkyLookAgain: '다시 둘러보기',
+  innerSkyCloseLabel: '닫기',
+
   // Demo data
   moodLabels: {
     JOY: 'Joy',

@@ -2,7 +2,12 @@ import { useMemo } from 'react'
 
 import { WebDust, WebHairline, type CoordinateBufferRef } from '@cosimosi/3d-renderer'
 
-import { latentWebLights, latentWebSpentMask, type LatentWeb } from '@cosimosi/universe/scene'
+import {
+  latentWebLights,
+  latentWebSpentMask,
+  type LatentWeb,
+  type LatentWebLights,
+} from '@cosimosi/universe/scene'
 import { useEpisodicMemoryStore, useLatentConsumedStore } from '@cosimosi/universe'
 
 // The R3F binding for the latent web (UL-25 `latent-web`): the unlit tissue the latent neurons form,
@@ -53,6 +58,11 @@ export interface LatentWebLayerProps {
   readonly consumed?: ReadonlySet<number>
   /** Multiplies the dust's twinkle clock; the universe wears 1, a public surface its own pace. */
   readonly paceScale?: number
+  /**
+   * Lights to use instead of the live mirror's — a bench lights its web from its own fixture
+   * memories through the same `latentWebLights` projection. Omitted, the live mirror lights it.
+   */
+  readonly lights?: LatentWebLights
   readonly reducedMotion?: boolean
 }
 
@@ -64,6 +74,7 @@ export function LatentWebLayer({
   consumed,
   paceScale = 1,
   reducedMotion = false,
+  lights: fixtureLights,
 }: LatentWebLayerProps) {
   const byId = useEpisodicMemoryStore((state) => positions && state.byId)
   const ids = useEpisodicMemoryStore((state) => positions && state.ids)
@@ -74,15 +85,16 @@ export function LatentWebLayer({
     () => (spent.size === 0 ? undefined : latentWebSpentMask(web, spent)),
     [web, spent],
   )
-  const lights = useMemo(() => {
+  const liveLights = useMemo(() => {
     // The version is a genuine input: moodColor reads the module-level palette it stamps.
     void paletteVersion
-    if (!ids || !byId) return undefined
+    if (fixtureLights || !ids || !byId) return undefined
     return latentWebLights(
       ids.map((id) => byId[id]),
       { firstNodeIndex },
     )
-  }, [byId, ids, firstNodeIndex, paletteVersion])
+  }, [byId, ids, firstNodeIndex, paletteVersion, fixtureLights])
+  const lights = fixtureLights ?? liveLights
 
   return (
     <>
