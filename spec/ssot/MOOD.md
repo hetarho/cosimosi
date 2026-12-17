@@ -1,5 +1,5 @@
 # MOOD emotion & colour
-> r2 | the one primary emotion each EpisodicMemory carries, the mood → colour projection that is its only colour, and the per-mood colour preference a user edits for free
+> r3 | the one primary emotion each EpisodicMemory carries, the mood → colour projection that is its only colour, and the per-mood colour preference a user edits for free
 
 ## decisions
 - MOOD-1 [o] every `EpisodicMemory` carries exactly one primary emotion, the value object `Emotion {mood, valence, arousal, intensity}`; it is a field of the memory, never an aggregate of its own
@@ -28,7 +28,7 @@
 - MOOD-3 [o] a star's colour is its memory's primary mood, `moodColor(memory.mood)`, and colour is bound to emotion alone →!INV-3
   - every meaning-bearing body colours through the one seam: the episodic star, its nebula bleed, the gist star →=VIS-4
   - a neuron carries information, not feeling: the cell-star has no emotion colour →=VIS
-  - the layer-gap haze is a neutral space tone outside the seam →=CONSOL-18
+  - the latent web has a neutral base tone. Only nearby memories and their risen gists tint the web through the same palette seam →=VIS-54
   - decorative backdrop motes never read emotion and never stand for one; a decorative sky effect only shades the emotion sky, whose colours and shares stay this domain's →~DECOR-4
   - absence of a feeling is never a feeling: an unknown mood, or a diary with no live memory, renders as absence (outline, no dot), never in `NEUTRAL`'s colour →~DIARY-12
   - no colour crosses the wire: memory, diary and calendar DTOs carry the bare mood name, the encode schema has no colour field (→=WRITE-8), and clients map through `moodColor` at render
@@ -143,7 +143,7 @@
   - the demo may not import the colour writes or reads that reach `AccountService` →=DEMO
 
 ## flow
-- colour: `EpisodicMemory.mood` → `moodColor` (active palette = authored default overlaid with `mood_colors`) → star, gist, nebula bleed, sky slices
+- colour: `EpisodicMemory.mood` → `moodColor` (active palette = authored default overlaid with `mood_colors`) → star, gist, nebula bleed, reflected web light, sky slices
 - edit: open mood(dialog) → preset | picker → concerns(none: save | some: confirm(keep | back)) → optimistic apply → `SetMoodColor`(ok: adopt snapped | fail: roll back, dialog stays open)
 
 ## constraints
@@ -151,5 +151,6 @@
 - the demo applies palettes only in memory and never reaches `AccountService` →=DEMO
 
 ## chg
+- r3 261217 MOOD-3✎ neutral gap haze→neutral web with reflected mood colour
 - r2 261216 MOOD-5✎ telling owner: landing walkthrough last step→landing experience `recalled` act
 - r1 261102 initial

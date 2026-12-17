@@ -15,35 +15,34 @@
 ## ideation
 | id | st |
 |---|---|
-| space-brain | ready@261217 |
 
 ## ssot
 | id | rev | tasked | pending | [?] |
 | ------ | --- | ------ | ------- | --- |
 | ARCH | 9 | 9 | - | 0 |
-| PROD | 3 | 3 | - | 0 |
+| PROD | 4 | 4 | - | 0 |
 | INV | 1 | 1 | - | 0 |
 | SCI | 2 | 2 | - | 0 |
-| UL | 2 | 2 | - | 0 |
+| UL | 3 | 3 | - | 0 |
 | MEM | 5 | 5 | - | 0 |
-| ENC | 1 | 1 | - | 0 |
+| ENC | 2 | 2 | - | 0 |
 | LINK | 1 | 1 | - | 0 |
 | WRITE | 1 | 1 | - | 0 |
 | TIME | 2 | 2 | - | 0 |
 | RECALL | 3 | 3 | - | 1 |
 | FORGET | 3 | 3 | - | 0 |
-| CONSOL | 1 | 1 | - | 0 |
-| MOOD | 2 | 2 | - | 0 |
+| CONSOL | 2 | 2 | - | 0 |
+| MOOD | 3 | 3 | - | 0 |
 | DECOR | 1 | 1 | - | 0 |
 | DEL | 1 | 1 | - | 1 |
 | DIARY | 2 | 2 | - | 0 |
 | SOCIAL | 1 | 1 | - | 0 |
 | TWINK | 4 | 4 | - | 0 |
 | ACH    | 2   | 2      | -       | 0   |
-| MKT | 6 | 6 | - | 0 |
+| MKT | 7 | 7 | - | 0 |
 | DEMO | 6 | 6 | - | 0 |
 | ONB | 4 | 4 | - | 1 |
-| VIS | 4 | 4 | - | 0 |
+| VIS | 5 | 5 | - | 0 |
 | ACCT | 5 | 5 | - | 1 |
 | AUTH | 3 | 3 | - | 0 |
 | CLIENT | 3 | 3 | - | 0 |
@@ -110,6 +109,8 @@
 | T222 | LLM calls go through one OpenRouter adapter behind an evidence gate | AI ADMIN | T306 T307 | blocked@261103 |
 | T346 | Restore the glow star cores lost to the occlusion fix | ARCH | T344 | blocked@261213 |
 | T347 | Multisample the web scene pass where it is measured to fit | ARCH | T342 | blocked@261213 |
+| T389 | Generate the latent web, its lights and reusable wake knots | VIS UL CONSOL ENC MOOD ARCH | - | todo |
+| T390 | Render the lit latent web across universe surfaces | VIS UL CONSOL ENC MOOD PROD MKT DEMO ARCH | T389 | todo |
 
 ## work
 | id | workers | total | done | remaining | running | review | blocked | updated | history |
@@ -124,4 +125,4 @@
 | guidesky | 2 | 1 | 1 | 0 | 0 | 0 | 0 | 2026-12-16T09:04:24.440Z | [history](work/guidesky.json) |
 
 ## next
-- no runnable task: resolve blocked, parked or deps
+- gusta-implement-task T389

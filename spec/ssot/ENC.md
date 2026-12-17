@@ -1,5 +1,5 @@
 # ENC encoding
-> r1 | turning one diary into episodic memories and typed neurons: the event-boundary split, the verified passages, conservative neuron dedup, and the atomic launch that persists the confirmed result
+> r2 | turning one diary into episodic memories and typed neurons: the event-boundary split, the verified passages, conservative neuron dedup, and the atomic launch that persists the confirmed result
 
 ## decisions
 - ENC-1 [o] a diary is split into episodic memories at event boundaries (a change of place, people, activity or topic), never at an emotion shift ← event segmentation (Zacks 2007; Baldassano 2017)
@@ -52,11 +52,12 @@
   - merge half: dedup keeps related concepts apart and no similarity link exists →=LINK-3
   - repulsion half: neuron-neuron repulsion in the force simulation →=VIS
   - active separation stays reserved until constellations visibly over-clump; it must then be tuned against dedup's merging
-- ENC-12 [o] the universe carries a background of gray latent neurons that is rendering only: no row, no RPC, no domain or proto type; a neuron row exists only once activated →=VIS-7
-  - each genuinely new neuron awakens exactly one distinct latent point: the one nearest a recently active neuron (memories created or recalled within `synapse.temporal_window_days`), else a random one
+- ENC-12 [o] latent neurons are render-only knots in the hippocampal lens. They have no row, RPC, domain or proto type. A neuron row exists only once activated →=VIS-7
+  - each genuinely new neuron wakes one knot, nearest a recently active neuron (memories created or recalled within `synapse.temporal_window_days`), else random
+  - prefer a fresh knot, then a spent knot. Keep picks distinct within a batch until it has used every knot. An empty pool skips the visual cue only →=VIS-34
   - the awaken point is a presentation start written nowhere; the final position emerges →=INV-5
   - newness is a server-only decision: `LaunchStarsResponse.new_neuron_ids` lists the neurons this launch created, never ones deduped onto existing neurons
-  - gray points carry no meaning: no emotion colour, no brightness dynamics, no identity
+  - a knot has no identity or emotion of its own. Reflected light belongs only to nearby memories and gists →=VIS-54
 - ENC-13 [o] arousal sets initial strength: `base_strength = ArousalToInitialStrength(arousal)`, arousal clamped to 0..1 and mapped linearly onto `emotion.arousal_strength_min`..`emotion.arousal_strength_max` ← arousal strengthens consolidation (McGaugh 2004)
   - arousal is the mood's coordinate, no extra input →=MOOD-2
   - valence never enters strength; it stays colour-only →=INV-3
@@ -117,4 +118,5 @@
 - launch: `LaunchStars` → re-validation(invalid: refused) → future-date bound(→=TIME-13) → transaction(past-dated: `Diary` only | launch: memories, links, jobs, clock advance) → optimistic response → worker fills embeddings and gist
 
 ## chg
+- r2 261217 ENC-12✎ distinct grey points→eligible lens knots, reusable after exhaustion
 - r1 261102 initial
