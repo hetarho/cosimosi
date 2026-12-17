@@ -218,8 +218,6 @@
 | T356 | work | gusta-session-self-improve-matc-66671d5f | 03972d5e21fe | 2026-12-14T18:13Z |
 | T357 | work | gusta-session-self-improve-matc-66671d5f | 03972d5e21fe | 2026-12-14T18:13Z |
 | T358 | work | gusta-session-self-improve-matc-66671d5f | 03972d5e21fe | 2026-12-14T18:13Z |
-| T389 | spaceweb | gusta-session-start-spaceweb-99082039 | 4acde31f253f | 2026-12-17T03:21Z |
-| T390 | spaceweb | gusta-session-start-spaceweb-99082039 | 4ed8572f111a | 2026-12-17T03:34Z |
 
 ## log
 - 261217 T390 done
