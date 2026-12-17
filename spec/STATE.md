@@ -15,6 +15,7 @@
 ## ideation
 | id | st |
 |---|---|
+| one-universe | open@261217 |
 
 ## ssot
 | id | rev | tasked | pending | [?] |
