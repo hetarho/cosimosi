@@ -14,9 +14,15 @@
 - [x] Pick an individual gist from outside ← the glow would hide competing targets and selecting by accident could open the wrong quote.
 - [x] Read from the source star or browse a list at the centre as the main path ← both skip the feeling of being inside one's memories.
 - [o] ![One glow outside, individually selectable stars inside, then a read-only gist](one-universe/journey.svg)
-- [?] [Compare both wireframes](one-universe/index.html) with the same sixteen fictional memories. Open the HTML files together with kit.css. The quotes are illustrative. The sketches contain no live data or spending.
-- [?] [A · Turn in place](one-universe/orbit.html) moves between four directions. Recommended for keeping one's bearings after closing a gist. The change of view is abrupt.
-- [?] [B · Panorama](one-universe/panorama.html) lets the viewer pan through the same directions with a touch or trackpad. Neighbouring stars come into view along the way. Direction buttons offer a mouse and keyboard path.
+- [?] [Compare 36 first-person wireframes](one-universe/index.html). Start inside each study. Step outside and re-enter to compare the crossing. Mark cards to compare across groups. The same sixteen fictional memories, illustrative quotes and individual reading gates appear throughout. Dates, connections, companions, weather, sound and places are examples for finding a scene. They imply no new collection, inference or disclosure of personal data.
+- [?] ![Six groups of six approaches to exploring the inner sky](one-universe/atlas.svg)
+- [?] 01–06 · Orientation. A turns between headings. B pans across them. [03 Dome](one-universe/dome.html) spreads eight stars around each hemisphere and leaves the viewer's centre empty. A compass, a path into the light and a fixed star offer different ways to stay oriented.
+- [?] 07–12 · Time. Compare seasons, times of day, the course of one year, two years side by side, annual cycles and [12 Crossing](one-universe/crossing.html), where the next step can change season or year. Time is an optional lens on the same memories.
+- [?] 13–18 · Connections. [13 Thread](one-universe/thread.html) links a walk with Mum to Saturday breakfast through family, or to a hike through walking. Try companions, a shared bridge, a familiar star carried forward, intersecting threads and two-way forks. The viewer chooses a path without revealing a gist along the way.
+- [?] 19–24 · Clues. Try weather, place, existing star colour, the impression of a sound, optional scene names or [24 Clues](one-universe/clues.html) combining season with time of day. These examples test recognition without exposing the summary.
+- [?] 25–30 · Density. Compare zooming a region, opening groups, [27 Fan](one-universe/fan.html) separating close targets, a magnifier, a single focus and one-handed reach. A group or region only navigates. Individual stars still require their own quote.
+- [?] 31–36 · Finding the way back. Mark visited parts of the sky, keep a temporary home direction, compare one star with potential neighbours, make a detour, see just two at a time or [36 Horizon](one-universe/horizon.html) pan with a single return to the starting direction.
+- [?] Start with 03 for the feeling of being surrounded, 13 for discovery through related scenes and 36 for freedom with a clear return. Prefer 36 for navigation because the viewer can recover the starting view after exploring. The static controls show routes and fixed examples. Motion comfort, true depth and behaviour with a dense sky still need testing.
 
 ## shape
 - flow: write a diary → scenes become stars in the web → universe time advances → a gist appears in the central light → enter the light → look around → select one gist star → confirm the existing quote → read → close at the same heading → return to the previous outside view
@@ -52,4 +58,4 @@
 - [o] TWINK: retain the existing gist-view charge in TWINK-4 and keep navigation free.
 
 ## open
-- How should the viewer look around inside the glow, by turning between facing directions or by panning across a continuous sky?
+- Which studies should remain after comparing the experience of arrival, finding a second memory, returning to a familiar direction and selecting a star in a dense area?

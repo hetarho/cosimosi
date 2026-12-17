@@ -4,48 +4,89 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="dark" />
-    <title>두 가지 시안 · 기억의 안쪽으로</title>
+    <title>기억 안쪽을 탐험하는 36가지 방법 · 기억의 안쪽으로</title>
     <link rel="stylesheet" href="kit.css" />
   </head>
-  <body data-view="compare">
+  <body data-gallery data-view="compare">
     <main>
       <header>
         <div>
-          <small>COSIMOSI &nbsp; / &nbsp; ONE UNIVERSE</small>
-          <h1>기억의 안쪽으로</h1>
-          <p>밖에서 하나로 빛나던 요지가 안에서는 나를 둘러싼 별로 펼쳐집니다.</p>
+          <small>COSIMOSI &nbsp; / &nbsp; ONE UNIVERSE &nbsp; / &nbsp; 02</small>
+          <h1>기억 안쪽을 탐험하는 36가지 방법</h1>
+          <p>바깥에서는 하나의 빛으로, 안에서는 나를 둘러싼 별들로.</p>
         </div>
-        <a class="c-Button" href="journey.svg"
-          >흐름을 한눈에 보기
-          <svg
-            viewBox="0 0 24 24"
-            width="21"
-            height="21"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.7"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M4 12h16m-6-6 6 6-6 6" /></svg
-        ></a>
+        <nav>
+          <a class="c-Button" href="journey.svg">들어가는 과정</a>
+          <a class="c-Button" href="atlas.svg"
+            >36안 한눈에
+            <svg
+              viewBox="0 0 24 24"
+              width="21"
+              height="21"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M4 12h16m-6-6 6 6-6 6" /></svg
+          ></a>
+        </nav>
       </header>
-      <p class="c-Card" data-note>
-        A는 바깥에서, B는 안에서 시작해요. 중심의 빛을 눌러 들어가고, 마음이 가는 별을 눌러 요지를
-        읽어 보세요. 모두 예시 기억이고 실제 결제는 없어요.
-      </p>
+      <section class="c-Card" data-note>
+        <h2>어디부터 볼까요?</h2>
+        <p>
+          처음 들어온 느낌은 <b>03 별의 돔</b>, 기억 사이의 연결은 <b>13 이어지는 실</b>, 자유로운
+          탐색은 <b>36 돌아오는 하늘</b>에서 비교해 보세요.
+        </p>
+        <p>
+          안쪽에서 시작합니다. ‘바깥으로’를 누른 다음 중심의 빛으로 다시 들어갈 수 있어요. 원하는
+          안에 ‘비교에 담기’를 체크한 뒤 ‘담은 시안’에서 나란히 보세요.
+        </p>
+      </section>
+      <fieldset class="c-SegmentedControl" data-filter>
+        <legend>시안 고르기</legend>
+        <label class="c-Button"
+          ><input type="radio" name="family" value="0" checked />먼저 볼 3안</label
+        ><label class="c-Button"><input type="radio" name="family" value="1" />공간 감각</label
+        ><label class="c-Button"><input type="radio" name="family" value="2" />시간의 흐름</label
+        ><label class="c-Button"><input type="radio" name="family" value="3" />기억의 연결</label
+        ><label class="c-Button"><input type="radio" name="family" value="4" />발견의 단서</label
+        ><label class="c-Button"><input type="radio" name="family" value="5" />별이 많을 때</label
+        ><label class="c-Button"><input type="radio" name="family" value="6" />내가 걷는 길</label
+        ><label class="c-Button"><input type="radio" name="family" value="7" />전체 36안</label
+        ><label class="c-Button"><input type="radio" name="family" value="8" />담은 시안</label>
+      </fieldset>
+      <p data-question="1">눈을 돌려도 내가 우주의 중심에 있다고 느낄까?</p>
+      <p data-question="2">언제였는지 어렴풋이 기억날 때 어떻게 찾을까?</p>
+      <p data-question="3">한 기억을 떠올리면 자연스럽게 어느 별로 건너갈까?</p>
+      <p data-question="4">제목을 잊어도 장면의 작은 단서로 찾을 수 있을까?</p>
+      <p data-question="5">작은 화면에서 가까이 붙은 별을 어떻게 가려낼까?</p>
+      <p data-question="6">둘러보다 멈추거나 다른 길을 가도 어디였는지 알 수 있을까?</p>
       <div data-pair>
-        <article class="c-Card">
+        <article class="c-Card" data-family="1" data-rank="1" style="--family: #8dd9ff">
           <header>
-            <h2>A · 고개 돌리기 <span class="c-Badge">추천</span></h2>
-            <p>내가 중심에 서서 한 번에 한 방향씩 바라봅니다.</p>
+            <div>
+              <small>01 &nbsp; / &nbsp; 공간 감각</small>
+              <label
+                ><input aria-label="01 고개 돌리기 비교에 담기" type="checkbox" /> 비교에
+                담기</label
+              >
+            </div>
+            <h2>A · 고개 돌리기</h2>
+            <p>앞뒤와 양옆을 차례로 돌아본다.</p>
           </header>
-          <iframe name="orbit" title="A · 고개 돌리기 시안" src="orbit.html"></iframe>
-          <nav aria-label="A · 고개 돌리기 화면 이동">
+          <iframe
+            loading="lazy"
+            name="orbit"
+            title="01 고개 돌리기 시안"
+            src="orbit.html#inside"
+          ></iframe>
+          <nav aria-label="고개 돌리기 화면 이동">
             <a class="c-Button" target="orbit" href="orbit.html#outside">바깥</a>
-            <a class="c-Button" target="orbit" href="orbit.html#inside">안쪽</a>
-            <a class="c-Button" href="orbit.html"
+            <a class="c-Button" target="orbit" href="orbit.html#inside">처음</a>
+            <a class="c-Button" href="orbit.html#inside" target="_blank" rel="noopener"
               >크게 보기
               <svg
                 viewBox="0 0 24 24"
@@ -63,22 +104,33 @@
           </nav>
           <dl>
             <dt>장점</dt>
-            <dd>별을 읽고 닫아도 내가 어디를 보고 있었는지 알기 쉬워요.</dd>
+            <dd>같은 방향으로 돌아오기 쉽다.</dd>
             <dt>한계</dt>
-            <dd>방향을 바꿀 때마다 하늘이 한 번에 전환돼요.</dd>
+            <dd>방향 사이가 뚝 끊긴다.</dd>
           </dl>
-          <small data-kit>UniverseCanvas · IconButton · SegmentedControl · GistViewSheet</small>
+          <small data-kit>UniverseCanvas · IconButton · GistViewSheet</small>
         </article>
-        <article class="c-Card">
+        <article class="c-Card" data-family="1" data-rank="2" style="--family: #8dd9ff">
           <header>
+            <div>
+              <small>02 &nbsp; / &nbsp; 공간 감각</small>
+              <label
+                ><input aria-label="02 파노라마 비교에 담기" type="checkbox" /> 비교에 담기</label
+              >
+            </div>
             <h2>B · 파노라마</h2>
-            <p>하늘을 좌우로 쓸며 별 사이를 따라갑니다.</p>
+            <p>한 장으로 이어진 하늘을 옆으로 쓸어 본다.</p>
           </header>
-          <iframe name="panorama" title="B · 파노라마 시안" src="panorama.html#inside"></iframe>
-          <nav aria-label="B · 파노라마 화면 이동">
+          <iframe
+            loading="lazy"
+            name="panorama"
+            title="02 파노라마 시안"
+            src="panorama.html#inside"
+          ></iframe>
+          <nav aria-label="파노라마 화면 이동">
             <a class="c-Button" target="panorama" href="panorama.html#outside">바깥</a>
-            <a class="c-Button" target="panorama" href="panorama.html#inside">안쪽</a>
-            <a class="c-Button" href="panorama.html"
+            <a class="c-Button" target="panorama" href="panorama.html#inside">처음</a>
+            <a class="c-Button" href="panorama.html#inside" target="_blank" rel="noopener"
               >크게 보기
               <svg
                 viewBox="0 0 24 24"
@@ -96,17 +148,1546 @@
           </nav>
           <dl>
             <dt>장점</dt>
-            <dd>시야 가장자리에서 다음 별이 이어져 보여요.</dd>
+            <dd>시야 끝에서 다음 별을 미리 만난다.</dd>
             <dt>한계</dt>
-            <dd>마우스로 탐색할 때는 아래 방향 버튼이 더 편해요.</dd>
+            <dd>마우스만 쓰면 방향 버튼을 더 자주 찾게 된다.</dd>
           </dl>
-          <small data-kit>UniverseCanvas · IconButton · SegmentedControl · GistViewSheet</small>
+          <small data-kit>UniverseCanvas · IconButton · GistViewSheet</small>
+        </article>
+        <article class="c-Card" data-family="1" data-rank="3" style="--family: #8dd9ff">
+          <header>
+            <div>
+              <small>03 &nbsp; / &nbsp; 공간 감각</small>
+              <label
+                ><input aria-label="03 별의 돔 비교에 담기" type="checkbox" /> 비교에 담기</label
+              >
+            </div>
+            <h2>별의 돔</h2>
+            <p>반구를 가득 채운 별을 보고 반대편으로 돌아선다.</p>
+          </header>
+          <iframe
+            loading="lazy"
+            name="dome"
+            title="03 별의 돔 시안"
+            src="dome.html#inside"
+          ></iframe>
+          <nav aria-label="별의 돔 화면 이동">
+            <a class="c-Button" target="dome" href="dome.html#outside">바깥</a>
+            <a class="c-Button" target="dome" href="dome.html#inside">처음</a>
+            <a class="c-Button" href="dome.html#inside" target="_blank" rel="noopener"
+              >크게 보기
+              <svg
+                viewBox="0 0 24 24"
+                width="21"
+                height="21"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M4 12h16m-6-6 6 6-6 6" /></svg
+            ></a>
+          </nav>
+          <dl>
+            <dt>장점</dt>
+            <dd>별들이 머리 위와 발아래까지 감싼다.</dd>
+            <dt>한계</dt>
+            <dd>반대편 별의 위치를 미리 알기 어렵다.</dd>
+          </dl>
+          <small data-kit>UniverseCanvas · IconButton · GistViewSheet</small>
+        </article>
+        <article class="c-Card" data-family="1" data-rank="4" style="--family: #8dd9ff">
+          <header>
+            <div>
+              <small>04 &nbsp; / &nbsp; 공간 감각</small>
+              <label
+                ><input aria-label="04 나를 중심으로 비교에 담기" type="checkbox" /> 비교에
+                담기</label
+              >
+            </div>
+            <h2>나를 중심으로</h2>
+            <p>빈 중심 사방의 방향을 눌러 고개를 돌린다.</p>
+          </header>
+          <iframe
+            loading="lazy"
+            name="compass"
+            title="04 나를 중심으로 시안"
+            src="compass.html#inside"
+          ></iframe>
+          <nav aria-label="나를 중심으로 화면 이동">
+            <a class="c-Button" target="compass" href="compass.html#outside">바깥</a>
+            <a class="c-Button" target="compass" href="compass.html#inside">처음</a>
+            <a class="c-Button" href="compass.html#inside" target="_blank" rel="noopener"
+              >크게 보기
+              <svg
+                viewBox="0 0 24 24"
+                width="21"
+                height="21"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M4 12h16m-6-6 6 6-6 6" /></svg
+            ></a>
+          </nav>
+          <dl>
+            <dt>장점</dt>
+            <dd>왼쪽과 오른쪽을 손이 가는 위치에서 바로 고른다.</dd>
+            <dt>한계</dt>
+            <dd>방향 표시가 별을 볼 공간을 차지한다.</dd>
+          </dl>
+          <small data-kit>UniverseCanvas · IconButton · GistViewSheet</small>
+        </article>
+        <article class="c-Card" data-family="1" data-rank="5" style="--family: #8dd9ff">
+          <header>
+            <div>
+              <small>05 &nbsp; / &nbsp; 공간 감각</small>
+              <label
+                ><input aria-label="05 빛의 깊이 비교에 담기" type="checkbox" /> 비교에 담기</label
+              >
+            </div>
+            <h2>빛의 깊이</h2>
+            <p>둥근 통로 안팎으로 한 걸음씩 옮겨 본다.</p>
+          </header>
+          <iframe
+            loading="lazy"
+            name="depth"
+            title="05 빛의 깊이 시안"
+            src="depth.html#inside"
+          ></iframe>
+          <nav aria-label="빛의 깊이 화면 이동">
+            <a class="c-Button" target="depth" href="depth.html#outside">바깥</a>
+            <a class="c-Button" target="depth" href="depth.html#inside">처음</a>
+            <a class="c-Button" href="depth.html#inside" target="_blank" rel="noopener"
+              >크게 보기
+              <svg
+                viewBox="0 0 24 24"
+                width="21"
+                height="21"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M4 12h16m-6-6 6 6-6 6" /></svg
+            ></a>
+          </nav>
+          <dl>
+            <dt>장점</dt>
+            <dd>중심에 들어온 뒤에도 더 들어가는 느낌이 난다.</dd>
+            <dt>한계</dt>
+            <dd>깊이가 곧 기억의 중요도로 오해될 수 있다.</dd>
+          </dl>
+          <small data-kit>UniverseCanvas · IconButton · GistViewSheet</small>
+        </article>
+        <article class="c-Card" data-family="1" data-rank="6" style="--family: #8dd9ff">
+          <header>
+            <div>
+              <small>06 &nbsp; / &nbsp; 공간 감각</small>
+              <label
+                ><input aria-label="06 길잡이별 비교에 담기" type="checkbox" /> 비교에 담기</label
+              >
+            </div>
+            <h2>길잡이별</h2>
+            <p>첫 별 하나를 기준으로 남겨 두고 주위를 돈다.</p>
+          </header>
+          <iframe
+            loading="lazy"
+            name="beacon"
+            title="06 길잡이별 시안"
+            src="beacon.html#inside"
+          ></iframe>
+          <nav aria-label="길잡이별 화면 이동">
+            <a class="c-Button" target="beacon" href="beacon.html#outside">바깥</a>
+            <a class="c-Button" target="beacon" href="beacon.html#inside">처음</a>
+            <a class="c-Button" href="beacon.html#inside" target="_blank" rel="noopener"
+              >크게 보기
+              <svg
+                viewBox="0 0 24 24"
+                width="21"
+                height="21"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M4 12h16m-6-6 6 6-6 6" /></svg
+            ></a>
+          </nav>
+          <dl>
+            <dt>장점</dt>
+            <dd>다른 방향에서도 익숙한 별로 돌아올 수 있다.</dd>
+            <dt>한계</dt>
+            <dd>기준 별이 유난히 중요한 기억처럼 보인다.</dd>
+          </dl>
+          <small data-kit>UniverseCanvas · IconButton · GistViewSheet</small>
+        </article>
+        <article class="c-Card" data-family="2" data-rank="7" style="--family: #ffc781">
+          <header>
+            <div>
+              <small>07 &nbsp; / &nbsp; 시간의 흐름</small>
+              <label
+                ><input aria-label="07 사계절 하늘 비교에 담기" type="checkbox" /> 비교에
+                담기</label
+              >
+            </div>
+            <h2>사계절 하늘</h2>
+            <p>계절을 골라 다른 해의 같은 계절을 모아 본다.</p>
+          </header>
+          <iframe
+            loading="lazy"
+            name="seasons"
+            title="07 사계절 하늘 시안"
+            src="seasons.html#inside"
+          ></iframe>
+          <nav aria-label="사계절 하늘 화면 이동">
+            <a class="c-Button" target="seasons" href="seasons.html#outside">바깥</a>
+            <a class="c-Button" target="seasons" href="seasons.html#inside">처음</a>
+            <a class="c-Button" href="seasons.html#inside" target="_blank" rel="noopener"
+              >크게 보기
+              <svg
+                viewBox="0 0 24 24"
+                width="21"
+                height="21"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M4 12h16m-6-6 6 6-6 6" /></svg
+            ></a>
+          </nav>
+          <dl>
+            <dt>장점</dt>
+            <dd>연도 없이도 그때의 공기를 단서로 쓴다.</dd>
+            <dt>한계</dt>
+            <dd>계절감이 약한 장면은 찾기 어렵다.</dd>
+          </dl>
+          <small data-kit>UniverseCanvas · IconButton · GistViewSheet</small>
+        </article>
+        <article class="c-Card" data-family="2" data-rank="8" style="--family: #ffc781">
+          <header>
+            <div>
+              <small>08 &nbsp; / &nbsp; 시간의 흐름</small>
+              <label
+                ><input aria-label="08 하루의 빛 비교에 담기" type="checkbox" /> 비교에 담기</label
+              >
+            </div>
+            <h2>하루의 빛</h2>
+            <p>동이 틀 때부터 깊은 밤까지 시간대를 바꾼다.</p>
+          </header>
+          <iframe
+            loading="lazy"
+            name="clock"
+            title="08 하루의 빛 시안"
+            src="clock.html#inside"
+          ></iframe>
+          <nav aria-label="하루의 빛 화면 이동">
+            <a class="c-Button" target="clock" href="clock.html#outside">바깥</a>
+            <a class="c-Button" target="clock" href="clock.html#inside">처음</a>
+            <a class="c-Button" href="clock.html#inside" target="_blank" rel="noopener"
+              >크게 보기
+              <svg
+                viewBox="0 0 24 24"
+                width="21"
+                height="21"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M4 12h16m-6-6 6 6-6 6" /></svg
+            ></a>
+          </nav>
+          <dl>
+            <dt>장점</dt>
+            <dd>매일 반복되는 시간의 경험을 한눈에 본다.</dd>
+            <dt>한계</dt>
+            <dd>일기를 쓴 시각과 장면의 시각은 다를 수 있다.</dd>
+          </dl>
+          <small data-kit>UniverseCanvas · IconButton · GistViewSheet</small>
+        </article>
+        <article class="c-Card" data-family="2" data-rank="9" style="--family: #ffc781">
+          <header>
+            <div>
+              <small>09 &nbsp; / &nbsp; 시간의 흐름</small>
+              <label
+                ><input aria-label="09 시간의 강 비교에 담기" type="checkbox" /> 비교에 담기</label
+              >
+            </div>
+            <h2>시간의 강</h2>
+            <p>연도를 따라 굽이치는 빛줄기를 거슬러 올라간다.</p>
+          </header>
+          <iframe
+            loading="lazy"
+            name="river"
+            title="09 시간의 강 시안"
+            src="river.html#inside"
+          ></iframe>
+          <nav aria-label="시간의 강 화면 이동">
+            <a class="c-Button" target="river" href="river.html#outside">바깥</a>
+            <a class="c-Button" target="river" href="river.html#inside">처음</a>
+            <a class="c-Button" href="river.html#inside" target="_blank" rel="noopener"
+              >크게 보기
+              <svg
+                viewBox="0 0 24 24"
+                width="21"
+                height="21"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M4 12h16m-6-6 6 6-6 6" /></svg
+            ></a>
+          </nav>
+          <dl>
+            <dt>장점</dt>
+            <dd>한 해 동안 있었던 일의 순서를 잃지 않는다.</dd>
+            <dt>한계</dt>
+            <dd>오래전으로 갈 때 여러 번 이동한다.</dd>
+          </dl>
+          <small data-kit>UniverseCanvas · IconButton · GistViewSheet</small>
+        </article>
+        <article class="c-Card" data-family="2" data-rank="10" style="--family: #ffc781">
+          <header>
+            <div>
+              <small>10 &nbsp; / &nbsp; 시간의 흐름</small>
+              <label
+                ><input aria-label="10 두 해의 거울 비교에 담기" type="checkbox" /> 비교에
+                담기</label
+              >
+            </div>
+            <h2>두 해의 거울</h2>
+            <p>양옆에 두 해를 두고 같은 계절을 가로질러 본다.</p>
+          </header>
+          <iframe
+            loading="lazy"
+            name="twins"
+            title="10 두 해의 거울 시안"
+            src="twins.html#inside"
+          ></iframe>
+          <nav aria-label="두 해의 거울 화면 이동">
+            <a class="c-Button" target="twins" href="twins.html#outside">바깥</a>
+            <a class="c-Button" target="twins" href="twins.html#inside">처음</a>
+            <a class="c-Button" href="twins.html#inside" target="_blank" rel="noopener"
+              >크게 보기
+              <svg
+                viewBox="0 0 24 24"
+                width="21"
+                height="21"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M4 12h16m-6-6 6 6-6 6" /></svg
+            ></a>
+          </nav>
+          <dl>
+            <dt>장점</dt>
+            <dd>시간이 지나며 달라진 일상을 비교하기 좋다.</dd>
+            <dt>한계</dt>
+            <dd>시선이 두 쪽으로 분산된다.</dd>
+          </dl>
+          <small data-kit>UniverseCanvas · IconButton · GistViewSheet</small>
+        </article>
+        <article class="c-Card" data-family="2" data-rank="11" style="--family: #ffc781">
+          <header>
+            <div>
+              <small>11 &nbsp; / &nbsp; 시간의 흐름</small>
+              <label
+                ><input aria-label="11 해마다 한 바퀴 비교에 담기" type="checkbox" /> 비교에
+                담기</label
+              >
+            </div>
+            <h2>해마다 한 바퀴</h2>
+            <p>한 해의 네 계절을 돌며 바깥 해로 건너간다.</p>
+          </header>
+          <iframe
+            loading="lazy"
+            name="wheel"
+            title="11 해마다 한 바퀴 시안"
+            src="wheel.html#inside"
+          ></iframe>
+          <nav aria-label="해마다 한 바퀴 화면 이동">
+            <a class="c-Button" target="wheel" href="wheel.html#outside">바깥</a>
+            <a class="c-Button" target="wheel" href="wheel.html#inside">처음</a>
+            <a class="c-Button" href="wheel.html#inside" target="_blank" rel="noopener"
+              >크게 보기
+              <svg
+                viewBox="0 0 24 24"
+                width="21"
+                height="21"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M4 12h16m-6-6 6 6-6 6" /></svg
+            ></a>
+          </nav>
+          <dl>
+            <dt>장점</dt>
+            <dd>한 계절의 앞뒤를 이어서 탐색하기 쉽다.</dd>
+            <dt>한계</dt>
+            <dd>원을 읽는 순서를 먼저 익혀야 한다.</dd>
+          </dl>
+          <small data-kit>UniverseCanvas · IconButton · GistViewSheet</small>
+        </article>
+        <article class="c-Card" data-family="2" data-rank="12" style="--family: #ffc781">
+          <header>
+            <div>
+              <small>12 &nbsp; / &nbsp; 시간의 흐름</small>
+              <label
+                ><input aria-label="12 시간의 갈림길 비교에 담기" type="checkbox" /> 비교에
+                담기</label
+              >
+            </div>
+            <h2>시간의 갈림길</h2>
+            <p>같은 해의 다음 계절과 다음 해의 같은 계절 중 고른다.</p>
+          </header>
+          <iframe
+            loading="lazy"
+            name="crossing"
+            title="12 시간의 갈림길 시안"
+            src="crossing.html#inside"
+          ></iframe>
+          <nav aria-label="시간의 갈림길 화면 이동">
+            <a class="c-Button" target="crossing" href="crossing.html#outside">바깥</a>
+            <a class="c-Button" target="crossing" href="crossing.html#inside">처음</a>
+            <a class="c-Button" href="crossing.html#inside" target="_blank" rel="noopener"
+              >크게 보기
+              <svg
+                viewBox="0 0 24 24"
+                width="21"
+                height="21"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M4 12h16m-6-6 6 6-6 6" /></svg
+            ></a>
+          </nav>
+          <dl>
+            <dt>장점</dt>
+            <dd>기억하던 날짜가 조금 틀려도 주변을 찾아간다.</dd>
+            <dt>한계</dt>
+            <dd>두 시간축을 구분해야 한다.</dd>
+          </dl>
+          <small data-kit>UniverseCanvas · IconButton · GistViewSheet</small>
+        </article>
+        <article class="c-Card" data-family="3" data-rank="13" style="--family: #bfa1ff">
+          <header>
+            <div>
+              <small>13 &nbsp; / &nbsp; 기억의 연결</small>
+              <label
+                ><input aria-label="13 이어지는 실 비교에 담기" type="checkbox" /> 비교에
+                담기</label
+              >
+            </div>
+            <h2>이어지는 실</h2>
+            <p>한 별에서 시작한 실을 따라 이웃 별로 건너간다.</p>
+          </header>
+          <iframe
+            loading="lazy"
+            name="thread"
+            title="13 이어지는 실 시안"
+            src="thread.html#inside"
+          ></iframe>
+          <nav aria-label="이어지는 실 화면 이동">
+            <a class="c-Button" target="thread" href="thread.html#outside">바깥</a>
+            <a class="c-Button" target="thread" href="thread.html#inside">처음</a>
+            <a class="c-Button" href="thread.html#inside" target="_blank" rel="noopener"
+              >크게 보기
+              <svg
+                viewBox="0 0 24 24"
+                width="21"
+                height="21"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M4 12h16m-6-6 6 6-6 6" /></svg
+            ></a>
+          </nav>
+          <dl>
+            <dt>장점</dt>
+            <dd>장면을 떠올리며 다음 기억을 발견한다.</dd>
+            <dt>한계</dt>
+            <dd>예시 연결이 실제 연관성을 보장하지 않는다.</dd>
+          </dl>
+          <small data-kit>UniverseCanvas · IconButton · GistViewSheet</small>
+        </article>
+        <article class="c-Card" data-family="3" data-rank="14" style="--family: #bfa1ff">
+          <header>
+            <div>
+              <small>14 &nbsp; / &nbsp; 기억의 연결</small>
+              <label
+                ><input aria-label="14 함께한 사람 비교에 담기" type="checkbox" /> 비교에
+                담기</label
+              >
+            </div>
+            <h2>함께한 사람</h2>
+            <p>가족과 친구 등 누구와 있었는지 고른다.</p>
+          </header>
+          <iframe
+            loading="lazy"
+            name="company"
+            title="14 함께한 사람 시안"
+            src="company.html#inside"
+          ></iframe>
+          <nav aria-label="함께한 사람 화면 이동">
+            <a class="c-Button" target="company" href="company.html#outside">바깥</a>
+            <a class="c-Button" target="company" href="company.html#inside">처음</a>
+            <a class="c-Button" href="company.html#inside" target="_blank" rel="noopener"
+              >크게 보기
+              <svg
+                viewBox="0 0 24 24"
+                width="21"
+                height="21"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M4 12h16m-6-6 6 6-6 6" /></svg
+            ></a>
+          </nav>
+          <dl>
+            <dt>장점</dt>
+            <dd>내 이야기를 관계 속에서 둘러볼 수 있다.</dd>
+            <dt>한계</dt>
+            <dd>사람 이름을 드러내는 단서는 신중해야 한다.</dd>
+          </dl>
+          <small data-kit>UniverseCanvas · IconButton · GistViewSheet</small>
+        </article>
+        <article class="c-Card" data-family="3" data-rank="15" style="--family: #bfa1ff">
+          <header>
+            <div>
+              <small>15 &nbsp; / &nbsp; 기억의 연결</small>
+              <label
+                ><input aria-label="15 두 별 사이 비교에 담기" type="checkbox" /> 비교에 담기</label
+              >
+            </div>
+            <h2>두 별 사이</h2>
+            <p>두 무리를 잇는 가운데 별을 따라 다른 무리로 간다.</p>
+          </header>
+          <iframe
+            loading="lazy"
+            name="bridge"
+            title="15 두 별 사이 시안"
+            src="bridge.html#inside"
+          ></iframe>
+          <nav aria-label="두 별 사이 화면 이동">
+            <a class="c-Button" target="bridge" href="bridge.html#outside">바깥</a>
+            <a class="c-Button" target="bridge" href="bridge.html#inside">처음</a>
+            <a class="c-Button" href="bridge.html#inside" target="_blank" rel="noopener"
+              >크게 보기
+              <svg
+                viewBox="0 0 24 24"
+                width="21"
+                height="21"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M4 12h16m-6-6 6 6-6 6" /></svg
+            ></a>
+          </nav>
+          <dl>
+            <dt>장점</dt>
+            <dd>서로 다른 장면이 만나는 순간이 잘 보인다.</dd>
+            <dt>한계</dt>
+            <dd>가운데 별 쪽으로 관심이 쏠린다.</dd>
+          </dl>
+          <small data-kit>UniverseCanvas · IconButton · GistViewSheet</small>
+        </article>
+        <article class="c-Card" data-family="3" data-rank="16" style="--family: #bfa1ff">
+          <header>
+            <div>
+              <small>16 &nbsp; / &nbsp; 기억의 연결</small>
+              <label
+                ><input aria-label="16 남겨진 한 별 비교에 담기" type="checkbox" /> 비교에
+                담기</label
+              >
+            </div>
+            <h2>남겨진 한 별</h2>
+            <p>직전에 지나온 별 하나를 다음 시야에도 남긴다.</p>
+          </header>
+          <iframe
+            loading="lazy"
+            name="relay"
+            title="16 남겨진 한 별 시안"
+            src="relay.html#inside"
+          ></iframe>
+          <nav aria-label="남겨진 한 별 화면 이동">
+            <a class="c-Button" target="relay" href="relay.html#outside">바깥</a>
+            <a class="c-Button" target="relay" href="relay.html#inside">처음</a>
+            <a class="c-Button" href="relay.html#inside" target="_blank" rel="noopener"
+              >크게 보기
+              <svg
+                viewBox="0 0 24 24"
+                width="21"
+                height="21"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M4 12h16m-6-6 6 6-6 6" /></svg
+            ></a>
+          </nav>
+          <dl>
+            <dt>장점</dt>
+            <dd>앞 장면이 새 하늘에서 길잡이가 된다.</dd>
+            <dt>한계</dt>
+            <dd>같은 별이 또 나타난다는 설명이 필요하다.</dd>
+          </dl>
+          <small data-kit>UniverseCanvas · IconButton · GistViewSheet</small>
+        </article>
+        <article class="c-Card" data-family="3" data-rank="17" style="--family: #bfa1ff">
+          <header>
+            <div>
+              <small>17 &nbsp; / &nbsp; 기억의 연결</small>
+              <label
+                ><input aria-label="17 실의 교차점 비교에 담기" type="checkbox" /> 비교에
+                담기</label
+              >
+            </div>
+            <h2>실의 교차점</h2>
+            <p>두 줄기가 만나는 곳에서 이어 볼 실을 선택한다.</p>
+          </header>
+          <iframe
+            loading="lazy"
+            name="weave"
+            title="17 실의 교차점 시안"
+            src="weave.html#inside"
+          ></iframe>
+          <nav aria-label="실의 교차점 화면 이동">
+            <a class="c-Button" target="weave" href="weave.html#outside">바깥</a>
+            <a class="c-Button" target="weave" href="weave.html#inside">처음</a>
+            <a class="c-Button" href="weave.html#inside" target="_blank" rel="noopener"
+              >크게 보기
+              <svg
+                viewBox="0 0 24 24"
+                width="21"
+                height="21"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M4 12h16m-6-6 6 6-6 6" /></svg
+            ></a>
+          </nav>
+          <dl>
+            <dt>장점</dt>
+            <dd>같은 기억을 서로 다른 맥락으로 다시 만난다.</dd>
+            <dt>한계</dt>
+            <dd>겹친 실의 방향이 헷갈릴 수 있다.</dd>
+          </dl>
+          <small data-kit>UniverseCanvas · IconButton · GistViewSheet</small>
+        </article>
+        <article class="c-Card" data-family="3" data-rank="18" style="--family: #bfa1ff">
+          <header>
+            <div>
+              <small>18 &nbsp; / &nbsp; 기억의 연결</small>
+              <label
+                ><input aria-label="18 두 갈래 산책 비교에 담기" type="checkbox" /> 비교에
+                담기</label
+              >
+            </div>
+            <h2>두 갈래 산책</h2>
+            <p>눈앞의 두 단서 중 하나를 골라 다음 장면으로 간다.</p>
+          </header>
+          <iframe
+            loading="lazy"
+            name="fork"
+            title="18 두 갈래 산책 시안"
+            src="fork.html#inside"
+          ></iframe>
+          <nav aria-label="두 갈래 산책 화면 이동">
+            <a class="c-Button" target="fork" href="fork.html#outside">바깥</a>
+            <a class="c-Button" target="fork" href="fork.html#inside">처음</a>
+            <a class="c-Button" href="fork.html#inside" target="_blank" rel="noopener"
+              >크게 보기
+              <svg
+                viewBox="0 0 24 24"
+                width="21"
+                height="21"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M4 12h16m-6-6 6 6-6 6" /></svg
+            ></a>
+          </nav>
+          <dl>
+            <dt>장점</dt>
+            <dd>잠깐씩 둘러볼 때 길을 고르는 재미가 있다.</dd>
+            <dt>한계</dt>
+            <dd>목적지를 정하고 가기에는 돌아갈 수 있다.</dd>
+          </dl>
+          <small data-kit>UniverseCanvas · IconButton · GistViewSheet</small>
+        </article>
+        <article class="c-Card" data-family="4" data-rank="19" style="--family: #79ead6">
+          <header>
+            <div>
+              <small>19 &nbsp; / &nbsp; 발견의 단서</small>
+              <label
+                ><input aria-label="19 날씨가 남긴 빛 비교에 담기" type="checkbox" /> 비교에
+                담기</label
+              >
+            </div>
+            <h2>날씨가 남긴 빛</h2>
+            <p>햇빛과 비, 바람과 눈이 있던 하늘을 연다.</p>
+          </header>
+          <iframe
+            loading="lazy"
+            name="weather"
+            title="19 날씨가 남긴 빛 시안"
+            src="weather.html#inside"
+          ></iframe>
+          <nav aria-label="날씨가 남긴 빛 화면 이동">
+            <a class="c-Button" target="weather" href="weather.html#outside">바깥</a>
+            <a class="c-Button" target="weather" href="weather.html#inside">처음</a>
+            <a class="c-Button" href="weather.html#inside" target="_blank" rel="noopener"
+              >크게 보기
+              <svg
+                viewBox="0 0 24 24"
+                width="21"
+                height="21"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M4 12h16m-6-6 6 6-6 6" /></svg
+            ></a>
+          </nav>
+          <dl>
+            <dt>장점</dt>
+            <dd>날씨만 떠오르는 날을 다시 찾기 쉽다.</dd>
+            <dt>한계</dt>
+            <dd>실내 장면에는 날씨가 단서가 되지 않을 수 있다.</dd>
+          </dl>
+          <small data-kit>UniverseCanvas · IconButton · GistViewSheet</small>
+        </article>
+        <article class="c-Card" data-family="4" data-rank="20" style="--family: #79ead6">
+          <header>
+            <div>
+              <small>20 &nbsp; / &nbsp; 발견의 단서</small>
+              <label
+                ><input aria-label="20 장소의 윤곽 비교에 담기" type="checkbox" /> 비교에
+                담기</label
+              >
+            </div>
+            <h2>장소의 윤곽</h2>
+            <p>물가와 집, 길과 실내의 윤곽을 따라간다.</p>
+          </header>
+          <iframe
+            loading="lazy"
+            name="place"
+            title="20 장소의 윤곽 시안"
+            src="place.html#inside"
+          ></iframe>
+          <nav aria-label="장소의 윤곽 화면 이동">
+            <a class="c-Button" target="place" href="place.html#outside">바깥</a>
+            <a class="c-Button" target="place" href="place.html#inside">처음</a>
+            <a class="c-Button" href="place.html#inside" target="_blank" rel="noopener"
+              >크게 보기
+              <svg
+                viewBox="0 0 24 24"
+                width="21"
+                height="21"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M4 12h16m-6-6 6 6-6 6" /></svg
+            ></a>
+          </nav>
+          <dl>
+            <dt>장점</dt>
+            <dd>정확한 주소 없이도 공간의 인상으로 찾는다.</dd>
+            <dt>한계</dt>
+            <dd>장소의 경계가 모호한 장면도 있다.</dd>
+          </dl>
+          <small data-kit>UniverseCanvas · IconButton · GistViewSheet</small>
+        </article>
+        <article class="c-Card" data-family="4" data-rank="21" style="--family: #79ead6">
+          <header>
+            <div>
+              <small>21 &nbsp; / &nbsp; 발견의 단서</small>
+              <label
+                ><input aria-label="21 색을 따라 비교에 담기" type="checkbox" /> 비교에 담기</label
+              >
+            </div>
+            <h2>색을 따라</h2>
+            <p>기억에 남은 별빛 색을 골라 같은 빛만 모은다.</p>
+          </header>
+          <iframe
+            loading="lazy"
+            name="spectrum"
+            title="21 색을 따라 시안"
+            src="spectrum.html#inside"
+          ></iframe>
+          <nav aria-label="색을 따라 화면 이동">
+            <a class="c-Button" target="spectrum" href="spectrum.html#outside">바깥</a>
+            <a class="c-Button" target="spectrum" href="spectrum.html#inside">처음</a>
+            <a class="c-Button" href="spectrum.html#inside" target="_blank" rel="noopener"
+              >크게 보기
+              <svg
+                viewBox="0 0 24 24"
+                width="21"
+                height="21"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M4 12h16m-6-6 6 6-6 6" /></svg
+            ></a>
+          </nav>
+          <dl>
+            <dt>장점</dt>
+            <dd>알고 있는 별의 색으로 빠르게 좁힌다.</dd>
+            <dt>한계</dt>
+            <dd>색을 기억하기 어려우면 이름 단서가 필요하다.</dd>
+          </dl>
+          <small data-kit>UniverseCanvas · IconButton · GistViewSheet</small>
+        </article>
+        <article class="c-Card" data-family="4" data-rank="22" style="--family: #79ead6">
+          <header>
+            <div>
+              <small>22 &nbsp; / &nbsp; 발견의 단서</small>
+              <label
+                ><input aria-label="22 소리의 자취 비교에 담기" type="checkbox" /> 비교에
+                담기</label
+              >
+            </div>
+            <h2>소리의 자취</h2>
+            <p>물소리와 목소리 같은 소리의 흔적을 따라간다.</p>
+          </header>
+          <iframe
+            loading="lazy"
+            name="sound"
+            title="22 소리의 자취 시안"
+            src="sound.html#inside"
+          ></iframe>
+          <nav aria-label="소리의 자취 화면 이동">
+            <a class="c-Button" target="sound" href="sound.html#outside">바깥</a>
+            <a class="c-Button" target="sound" href="sound.html#inside">처음</a>
+            <a class="c-Button" href="sound.html#inside" target="_blank" rel="noopener"
+              >크게 보기
+              <svg
+                viewBox="0 0 24 24"
+                width="21"
+                height="21"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M4 12h16m-6-6 6 6-6 6" /></svg
+            ></a>
+          </nav>
+          <dl>
+            <dt>장점</dt>
+            <dd>기억에 남은 감각으로 예상 밖의 별을 찾는다.</dd>
+            <dt>한계</dt>
+            <dd>소리가 없는 장면은 따로 다뤄야 한다.</dd>
+          </dl>
+          <small data-kit>UniverseCanvas · IconButton · GistViewSheet</small>
+        </article>
+        <article class="c-Card" data-family="4" data-rank="23" style="--family: #79ead6">
+          <header>
+            <div>
+              <small>23 &nbsp; / &nbsp; 발견의 단서</small>
+              <label
+                ><input aria-label="23 이름 켜기 비교에 담기" type="checkbox" /> 비교에 담기</label
+              >
+            </div>
+            <h2>이름 켜기</h2>
+            <p>별만 보다가 필요할 때 장면 이름을 펼친다.</p>
+          </header>
+          <iframe
+            loading="lazy"
+            name="labels"
+            title="23 이름 켜기 시안"
+            src="labels.html#inside"
+          ></iframe>
+          <nav aria-label="이름 켜기 화면 이동">
+            <a class="c-Button" target="labels" href="labels.html#outside">바깥</a>
+            <a class="c-Button" target="labels" href="labels.html#inside">처음</a>
+            <a class="c-Button" href="labels.html#inside" target="_blank" rel="noopener"
+              >크게 보기
+              <svg
+                viewBox="0 0 24 24"
+                width="21"
+                height="21"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M4 12h16m-6-6 6 6-6 6" /></svg
+            ></a>
+          </nav>
+          <dl>
+            <dt>장점</dt>
+            <dd>찾고 싶은 제목을 바로 확인한다.</dd>
+            <dt>한계</dt>
+            <dd>이름이 늘면 공간이 좁아진다.</dd>
+          </dl>
+          <small data-kit>UniverseCanvas · IconButton · GistViewSheet</small>
+        </article>
+        <article class="c-Card" data-family="4" data-rank="24" style="--family: #79ead6">
+          <header>
+            <div>
+              <small>24 &nbsp; / &nbsp; 발견의 단서</small>
+              <label
+                ><input aria-label="24 두 단서 겹치기 비교에 담기" type="checkbox" /> 비교에
+                담기</label
+              >
+            </div>
+            <h2>두 단서 겹치기</h2>
+            <p>계절부터 고르고 그 안에서 시각을 좁혀 본다.</p>
+          </header>
+          <iframe
+            loading="lazy"
+            name="clues"
+            title="24 두 단서 겹치기 시안"
+            src="clues.html#inside"
+          ></iframe>
+          <nav aria-label="두 단서 겹치기 화면 이동">
+            <a class="c-Button" target="clues" href="clues.html#outside">바깥</a>
+            <a class="c-Button" target="clues" href="clues.html#inside">처음</a>
+            <a class="c-Button" href="clues.html#inside" target="_blank" rel="noopener"
+              >크게 보기
+              <svg
+                viewBox="0 0 24 24"
+                width="21"
+                height="21"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M4 12h16m-6-6 6 6-6 6" /></svg
+            ></a>
+          </nav>
+          <dl>
+            <dt>장점</dt>
+            <dd>수많은 별에서 단서를 하나씩 더할 수 있다.</dd>
+            <dt>한계</dt>
+            <dd>시각을 모르면 두 번째 선택을 건너뛰어야 한다.</dd>
+          </dl>
+          <small data-kit>UniverseCanvas · IconButton · GistViewSheet</small>
+        </article>
+        <article class="c-Card" data-family="5" data-rank="25" style="--family: #f8a3c7">
+          <header>
+            <div>
+              <small>25 &nbsp; / &nbsp; 별이 많을 때</small>
+              <label
+                ><input aria-label="25 네 갈래 확대 비교에 담기" type="checkbox" /> 비교에
+                담기</label
+              >
+            </div>
+            <h2>네 갈래 확대</h2>
+            <p>넓은 하늘의 한 부분을 골라 가까이 당긴다.</p>
+          </header>
+          <iframe
+            loading="lazy"
+            name="zoom"
+            title="25 네 갈래 확대 시안"
+            src="zoom.html#inside"
+          ></iframe>
+          <nav aria-label="네 갈래 확대 화면 이동">
+            <a class="c-Button" target="zoom" href="zoom.html#outside">바깥</a>
+            <a class="c-Button" target="zoom" href="zoom.html#inside">처음</a>
+            <a class="c-Button" href="zoom.html#inside" target="_blank" rel="noopener"
+              >크게 보기
+              <svg
+                viewBox="0 0 24 24"
+                width="21"
+                height="21"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M4 12h16m-6-6 6 6-6 6" /></svg
+            ></a>
+          </nav>
+          <dl>
+            <dt>장점</dt>
+            <dd>어디를 확대했는지 기억하고 원위치로 돌아간다.</dd>
+            <dt>한계</dt>
+            <dd>개별 별을 읽기 전 한 번 더 누른다.</dd>
+          </dl>
+          <small data-kit>UniverseCanvas · IconButton · GistViewSheet</small>
+        </article>
+        <article class="c-Card" data-family="5" data-rank="26" style="--family: #f8a3c7">
+          <header>
+            <div>
+              <small>26 &nbsp; / &nbsp; 별이 많을 때</small>
+              <label
+                ><input aria-label="26 빛무리 풀기 비교에 담기" type="checkbox" /> 비교에
+                담기</label
+              >
+            </div>
+            <h2>빛무리 풀기</h2>
+            <p>겹쳐진 여덟 개의 빛을 반씩 펼쳐 네 별까지 들어간다.</p>
+          </header>
+          <iframe
+            loading="lazy"
+            name="nest"
+            title="26 빛무리 풀기 시안"
+            src="nest.html#inside"
+          ></iframe>
+          <nav aria-label="빛무리 풀기 화면 이동">
+            <a class="c-Button" target="nest" href="nest.html#outside">바깥</a>
+            <a class="c-Button" target="nest" href="nest.html#inside">처음</a>
+            <a class="c-Button" href="nest.html#inside" target="_blank" rel="noopener"
+              >크게 보기
+              <svg
+                viewBox="0 0 24 24"
+                width="21"
+                height="21"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M4 12h16m-6-6 6 6-6 6" /></svg
+            ></a>
+          </nav>
+          <dl>
+            <dt>장점</dt>
+            <dd>기억이 많아져도 한 번에 보이는 수가 적다.</dd>
+            <dt>한계</dt>
+            <dd>다른 무리로 넘어가려면 되돌아가야 한다.</dd>
+          </dl>
+          <small data-kit>UniverseCanvas · IconButton · GistViewSheet</small>
+        </article>
+        <article class="c-Card" data-family="5" data-rank="27" style="--family: #f8a3c7">
+          <header>
+            <div>
+              <small>27 &nbsp; / &nbsp; 별이 많을 때</small>
+              <label
+                ><input aria-label="27 부채처럼 펼치기 비교에 담기" type="checkbox" /> 비교에
+                담기</label
+              >
+            </div>
+            <h2>부채처럼 펼치기</h2>
+            <p>가까이 포개진 별을 한쪽씩 부채 모양으로 벌린다.</p>
+          </header>
+          <iframe
+            loading="lazy"
+            name="fan"
+            title="27 부채처럼 펼치기 시안"
+            src="fan.html#inside"
+          ></iframe>
+          <nav aria-label="부채처럼 펼치기 화면 이동">
+            <a class="c-Button" target="fan" href="fan.html#outside">바깥</a>
+            <a class="c-Button" target="fan" href="fan.html#inside">처음</a>
+            <a class="c-Button" href="fan.html#inside" target="_blank" rel="noopener"
+              >크게 보기
+              <svg
+                viewBox="0 0 24 24"
+                width="21"
+                height="21"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M4 12h16m-6-6 6 6-6 6" /></svg
+            ></a>
+          </nav>
+          <dl>
+            <dt>장점</dt>
+            <dd>겹친 위치를 유지하며 손가락으로 가려낸다.</dd>
+            <dt>한계</dt>
+            <dd>펼친 별과 옆 무리가 가까울 수 있다.</dd>
+          </dl>
+          <small data-kit>UniverseCanvas · IconButton · GistViewSheet</small>
+        </article>
+        <article class="c-Card" data-family="5" data-rank="28" style="--family: #f8a3c7">
+          <header>
+            <div>
+              <small>28 &nbsp; / &nbsp; 별이 많을 때</small>
+              <label
+                ><input aria-label="28 별빛 돋보기 비교에 담기" type="checkbox" /> 비교에
+                담기</label
+              >
+            </div>
+            <h2>별빛 돋보기</h2>
+            <p>확대경을 옮겨 렌즈 안쪽의 두 별을 읽는다.</p>
+          </header>
+          <iframe
+            loading="lazy"
+            name="lens"
+            title="28 별빛 돋보기 시안"
+            src="lens.html#inside"
+          ></iframe>
+          <nav aria-label="별빛 돋보기 화면 이동">
+            <a class="c-Button" target="lens" href="lens.html#outside">바깥</a>
+            <a class="c-Button" target="lens" href="lens.html#inside">처음</a>
+            <a class="c-Button" href="lens.html#inside" target="_blank" rel="noopener"
+              >크게 보기
+              <svg
+                viewBox="0 0 24 24"
+                width="21"
+                height="21"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M4 12h16m-6-6 6 6-6 6" /></svg
+            ></a>
+          </nav>
+          <dl>
+            <dt>장점</dt>
+            <dd>전체 속에서 가까운 두 별을 구분한다.</dd>
+            <dt>한계</dt>
+            <dd>렌즈를 이동하는 조작이 추가된다.</dd>
+          </dl>
+          <small data-kit>UniverseCanvas · IconButton · GistViewSheet</small>
+        </article>
+        <article class="c-Card" data-family="5" data-rank="29" style="--family: #f8a3c7">
+          <header>
+            <div>
+              <small>29 &nbsp; / &nbsp; 별이 많을 때</small>
+              <label
+                ><input aria-label="29 한 별에 초점 비교에 담기" type="checkbox" /> 비교에
+                담기</label
+              >
+            </div>
+            <h2>한 별에 초점</h2>
+            <p>빛의 고리를 다음 별로 넘기며 중심에서 확인한다.</p>
+          </header>
+          <iframe
+            loading="lazy"
+            name="single"
+            title="29 한 별에 초점 시안"
+            src="single.html#inside"
+          ></iframe>
+          <nav aria-label="한 별에 초점 화면 이동">
+            <a class="c-Button" target="single" href="single.html#outside">바깥</a>
+            <a class="c-Button" target="single" href="single.html#inside">처음</a>
+            <a class="c-Button" href="single.html#inside" target="_blank" rel="noopener"
+              >크게 보기
+              <svg
+                viewBox="0 0 24 24"
+                width="21"
+                height="21"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M4 12h16m-6-6 6 6-6 6" /></svg
+            ></a>
+          </nav>
+          <dl>
+            <dt>장점</dt>
+            <dd>한 번에 하나의 표적에 집중한다.</dd>
+            <dt>한계</dt>
+            <dd>다른 별로 멀리 건너뛰기 어렵다.</dd>
+          </dl>
+          <small data-kit>UniverseCanvas · IconButton · GistViewSheet</small>
+        </article>
+        <article class="c-Card" data-family="5" data-rank="30" style="--family: #f8a3c7">
+          <header>
+            <div>
+              <small>30 &nbsp; / &nbsp; 별이 많을 때</small>
+              <label
+                ><input aria-label="30 엄지손가락 하늘 비교에 담기" type="checkbox" /> 비교에
+                담기</label
+              >
+            </div>
+            <h2>엄지손가락 하늘</h2>
+            <p>윗부분의 방향을 바꾸고 손 닿는 아래쪽 별을 고른다.</p>
+          </header>
+          <iframe
+            loading="lazy"
+            name="thumb"
+            title="30 엄지손가락 하늘 시안"
+            src="thumb.html#inside"
+          ></iframe>
+          <nav aria-label="엄지손가락 하늘 화면 이동">
+            <a class="c-Button" target="thumb" href="thumb.html#outside">바깥</a>
+            <a class="c-Button" target="thumb" href="thumb.html#inside">처음</a>
+            <a class="c-Button" href="thumb.html#inside" target="_blank" rel="noopener"
+              >크게 보기
+              <svg
+                viewBox="0 0 24 24"
+                width="21"
+                height="21"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M4 12h16m-6-6 6 6-6 6" /></svg
+            ></a>
+          </nav>
+          <dl>
+            <dt>장점</dt>
+            <dd>큰 휴대폰에서도 한 손으로 편하게 누른다.</dd>
+            <dt>한계</dt>
+            <dd>별이 아래에 몰려 감싸는 느낌이 약하다.</dd>
+          </dl>
+          <small data-kit>UniverseCanvas · IconButton · GistViewSheet</small>
+        </article>
+        <article class="c-Card" data-family="6" data-rank="31" style="--family: #f4df91">
+          <header>
+            <div>
+              <small>31 &nbsp; / &nbsp; 내가 걷는 길</small>
+              <label
+                ><input aria-label="31 지나온 빛 비교에 담기" type="checkbox" /> 비교에 담기</label
+              >
+            </div>
+            <h2>지나온 빛</h2>
+            <p>확인한 구역의 발자국을 직접 표시하며 돌아본다.</p>
+          </header>
+          <iframe
+            loading="lazy"
+            name="trail"
+            title="31 지나온 빛 시안"
+            src="trail.html#inside"
+          ></iframe>
+          <nav aria-label="지나온 빛 화면 이동">
+            <a class="c-Button" target="trail" href="trail.html#outside">바깥</a>
+            <a class="c-Button" target="trail" href="trail.html#inside">처음</a>
+            <a class="c-Button" href="trail.html#inside" target="_blank" rel="noopener"
+              >크게 보기
+              <svg
+                viewBox="0 0 24 24"
+                width="21"
+                height="21"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M4 12h16m-6-6 6 6-6 6" /></svg
+            ></a>
+          </nav>
+          <dl>
+            <dt>장점</dt>
+            <dd>몇 군데를 더 살펴봐야 하는지 보인다.</dd>
+            <dt>한계</dt>
+            <dd>직접 표시하는 수고가 든다.</dd>
+          </dl>
+          <small data-kit>UniverseCanvas · IconButton · GistViewSheet</small>
+        </article>
+        <article class="c-Card" data-family="6" data-rank="32" style="--family: #f4df91">
+          <header>
+            <div>
+              <small>32 &nbsp; / &nbsp; 내가 걷는 길</small>
+              <label
+                ><input aria-label="32 내가 고른 기준점 비교에 담기" type="checkbox" /> 비교에
+                담기</label
+              >
+            </div>
+            <h2>내가 고른 기준점</h2>
+            <p>한 방향을 기억해 두고 언제든 그 방향으로 돌아간다.</p>
+          </header>
+          <iframe
+            loading="lazy"
+            name="anchor"
+            title="32 내가 고른 기준점 시안"
+            src="anchor.html#inside"
+          ></iframe>
+          <nav aria-label="내가 고른 기준점 화면 이동">
+            <a class="c-Button" target="anchor" href="anchor.html#outside">바깥</a>
+            <a class="c-Button" target="anchor" href="anchor.html#inside">처음</a>
+            <a class="c-Button" href="anchor.html#inside" target="_blank" rel="noopener"
+              >크게 보기
+              <svg
+                viewBox="0 0 24 24"
+                width="21"
+                height="21"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M4 12h16m-6-6 6 6-6 6" /></svg
+            ></a>
+          </nav>
+          <dl>
+            <dt>장점</dt>
+            <dd>잠시 다른 곳을 봐도 출발 방향을 찾는다.</dd>
+            <dt>한계</dt>
+            <dd>이번 탐색을 마치면 표시는 사라진다.</dd>
+          </dl>
+          <small data-kit>UniverseCanvas · IconButton · GistViewSheet</small>
+        </article>
+        <article class="c-Card" data-family="6" data-rank="33" style="--family: #f4df91">
+          <header>
+            <div>
+              <small>33 &nbsp; / &nbsp; 내가 걷는 길</small>
+              <label
+                ><input aria-label="33 두 별 사이 왕복 비교에 담기" type="checkbox" /> 비교에
+                담기</label
+              >
+            </div>
+            <h2>두 별 사이 왕복</h2>
+            <p>첫 별을 시야에 남기고 짝이 될 별을 바꿔 본다.</p>
+          </header>
+          <iframe
+            loading="lazy"
+            name="pair"
+            title="33 두 별 사이 왕복 시안"
+            src="pair.html#inside"
+          ></iframe>
+          <nav aria-label="두 별 사이 왕복 화면 이동">
+            <a class="c-Button" target="pair" href="pair.html#outside">바깥</a>
+            <a class="c-Button" target="pair" href="pair.html#inside">처음</a>
+            <a class="c-Button" href="pair.html#inside" target="_blank" rel="noopener"
+              >크게 보기
+              <svg
+                viewBox="0 0 24 24"
+                width="21"
+                height="21"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M4 12h16m-6-6 6 6-6 6" /></svg
+            ></a>
+          </nav>
+          <dl>
+            <dt>장점</dt>
+            <dd>여러 장면과 같은 기준 별을 번갈아 본다.</dd>
+            <dt>한계</dt>
+            <dd>다른 기준으로 바꾸려면 처음으로 돌아간다.</dd>
+          </dl>
+          <small data-kit>UniverseCanvas · IconButton · GistViewSheet</small>
+        </article>
+        <article class="c-Card" data-family="6" data-rank="34" style="--family: #f4df91">
+          <header>
+            <div>
+              <small>34 &nbsp; / &nbsp; 내가 걷는 길</small>
+              <label
+                ><input aria-label="34 뜻밖의 우회 비교에 담기" type="checkbox" /> 비교에
+                담기</label
+              >
+            </div>
+            <h2>뜻밖의 우회</h2>
+            <p>배치 순서를 건너뛰는 정해진 샛길로 낯선 별을 만난다.</p>
+          </header>
+          <iframe
+            loading="lazy"
+            name="drift"
+            title="34 뜻밖의 우회 시안"
+            src="drift.html#inside"
+          ></iframe>
+          <nav aria-label="뜻밖의 우회 화면 이동">
+            <a class="c-Button" target="drift" href="drift.html#outside">바깥</a>
+            <a class="c-Button" target="drift" href="drift.html#inside">처음</a>
+            <a class="c-Button" href="drift.html#inside" target="_blank" rel="noopener"
+              >크게 보기
+              <svg
+                viewBox="0 0 24 24"
+                width="21"
+                height="21"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M4 12h16m-6-6 6 6-6 6" /></svg
+            ></a>
+          </nav>
+          <dl>
+            <dt>장점</dt>
+            <dd>무엇을 볼지 고르기 힘든 날 가볍게 시작한다.</dd>
+            <dt>한계</dt>
+            <dd>원하는 별을 찾아가는 길은 길어진다.</dd>
+          </dl>
+          <small data-kit>UniverseCanvas · IconButton · GistViewSheet</small>
+        </article>
+        <article class="c-Card" data-family="6" data-rank="35" style="--family: #f4df91">
+          <header>
+            <div>
+              <small>35 &nbsp; / &nbsp; 내가 걷는 길</small>
+              <label
+                ><input aria-label="35 둘만 남은 밤 비교에 담기" type="checkbox" /> 비교에
+                담기</label
+              >
+            </div>
+            <h2>둘만 남은 밤</h2>
+            <p>두 별씩 마주 보며 조용히 다음 쌍을 만난다.</p>
+          </header>
+          <iframe
+            loading="lazy"
+            name="quiet"
+            title="35 둘만 남은 밤 시안"
+            src="quiet.html#inside"
+          ></iframe>
+          <nav aria-label="둘만 남은 밤 화면 이동">
+            <a class="c-Button" target="quiet" href="quiet.html#outside">바깥</a>
+            <a class="c-Button" target="quiet" href="quiet.html#inside">처음</a>
+            <a class="c-Button" href="quiet.html#inside" target="_blank" rel="noopener"
+              >크게 보기
+              <svg
+                viewBox="0 0 24 24"
+                width="21"
+                height="21"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M4 12h16m-6-6 6 6-6 6" /></svg
+            ></a>
+          </nav>
+          <dl>
+            <dt>장점</dt>
+            <dd>밀집한 빛에 지칠 때 여백이 넉넉하다.</dd>
+            <dt>한계</dt>
+            <dd>전체 규모를 한눈에 파악하기 어렵다.</dd>
+          </dl>
+          <small data-kit>UniverseCanvas · IconButton · GistViewSheet</small>
+        </article>
+        <article class="c-Card" data-family="6" data-rank="36" style="--family: #f4df91">
+          <header>
+            <div>
+              <small>36 &nbsp; / &nbsp; 내가 걷는 길</small>
+              <label
+                ><input aria-label="36 돌아오는 하늘 비교에 담기" type="checkbox" /> 비교에
+                담기</label
+              >
+            </div>
+            <h2>돌아오는 하늘 <span class="c-Badge">추천</span></h2>
+            <p>하늘을 쓸어 둘러보다 한 번에 처음 방향으로 돌아온다.</p>
+          </header>
+          <iframe
+            loading="lazy"
+            name="horizon"
+            title="36 돌아오는 하늘 시안"
+            src="horizon.html#inside"
+          ></iframe>
+          <nav aria-label="돌아오는 하늘 화면 이동">
+            <a class="c-Button" target="horizon" href="horizon.html#outside">바깥</a>
+            <a class="c-Button" target="horizon" href="horizon.html#inside">처음</a>
+            <a class="c-Button" href="horizon.html#inside" target="_blank" rel="noopener"
+              >크게 보기
+              <svg
+                viewBox="0 0 24 24"
+                width="21"
+                height="21"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M4 12h16m-6-6 6 6-6 6" /></svg
+            ></a>
+          </nav>
+          <dl>
+            <dt>장점</dt>
+            <dd>자유롭게 탐험하면서도 출발점을 놓치지 않는다.</dd>
+            <dt>한계</dt>
+            <dd>기준 방향과 스크롤 위치의 관계를 배워야 한다.</dd>
+          </dl>
+          <small data-kit>UniverseCanvas · IconButton · GistViewSheet</small>
         </article>
       </div>
+      <p data-empty>
+        비교할 시안을 먼저 담아 주세요. 각 시안의 오른쪽 위에 있는 ‘비교에 담기’를 누르면 여기에
+        모입니다.
+      </p>
       <footer>
         <p>
-          두 시안 모두 같은 네 방향과 열여섯 개의 요지 별을 담았어요. 실제 3D 이동감과 별이 더 많을
-          때의 배치는 이 화면에서 재현하지 않아요.
+          각 안은 같은 16개의 예시 기억을 사용해요. 날짜, 관계, 감각 단서와 길은 시안을 위해 정한
+          예시예요. 실제 데이터나 결제를 사용하지 않아요.
+        </p>
+        <p>
+          화면 전환으로 방향을 표현한 정적 시안이에요. 3D 이동감과 수많은 별이 모였을 때의 성능은
+          별도 검증이 필요해요.
         </p>
         <small>GUSTA &nbsp; / &nbsp; SKETCH &nbsp; 02</small>
       </footer>

@@ -549,3 +549,339 @@ main:has([data-sector]:target) [data-interior] {
     padding-inline: 0.5rem;
   }
 }
+
+/* Extended exploration studies. All fragment destinations are local to each sky. */
+[data-view='turn'] [data-sector]:not(:target) {
+  display: none;
+}
+[data-case] main {
+  width: min(100%, 116dvh);
+  margin-inline: auto;
+}
+[data-case] [data-hot],
+[data-case] [data-tag] {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  transform: translate(-50%, -50%);
+}
+[data-case] [data-tag] {
+  width: max-content;
+  max-width: 115px;
+  text-align: center;
+  font-size: 0.8125rem;
+  color: var(--color-text-muted);
+  text-shadow: 0 1px 5px var(--color-depth);
+  pointer-events: none;
+}
+[data-case] [data-hot],
+[data-log] .c-Button,
+[data-case='23'] [data-sector] label {
+  font-size: 0.8125rem;
+  padding: 0.375rem 0.7rem;
+  border: 1px solid color-mix(in oklab, var(--accent, var(--color-primary)) 50%, transparent);
+  background: color-mix(in oklab, var(--color-surface) 86%, transparent);
+}
+[data-case] [data-hot][aria-current],
+[data-case] [data-hot]:hover {
+  color: var(--color-bg);
+  background: var(--accent);
+}
+[data-case] .c-UniverseCanvas header {
+  padding: 0.875rem 1rem;
+}
+[data-case] .c-UniverseCanvas header h1 {
+  font-size: clamp(0.78rem, 3.7vw, 1.0625rem);
+}
+[data-case] .c-UniverseCanvas footer {
+  bottom: 2.7%;
+  gap: 0.5rem;
+}
+[data-case] .c-UniverseCanvas footer b {
+  color: var(--accent);
+  font-size: 0.875rem;
+}
+[data-case] .c-UniverseCanvas footer small {
+  font-size: clamp(0.7rem, 3.5vw, 0.8125rem);
+}
+[data-case] .c-SegmentedControl {
+  gap: 0.0625rem;
+}
+[data-case] .c-SegmentedControl .c-Button {
+  padding-inline: clamp(0.5rem, 2.7vw, 0.875rem);
+}
+[data-case] .c-SegmentedControl [aria-current] {
+  color: var(--accent);
+}
+[data-case] [data-star] {
+  width: 48px;
+  height: 48px;
+}
+[data-case] [data-star] span {
+  bottom: calc(100% + 0.25rem);
+  top: auto;
+  box-shadow: var(--shadow-sm);
+}
+[data-case] [data-star]:is(:hover, :focus-visible) {
+  z-index: 2;
+}
+[data-case] [data-star] ~ [data-tag] {
+  z-index: 0;
+}
+[data-case] [data-sector]:has([data-tag]) [data-star] span {
+  display: none;
+}
+[data-log] {
+  position: absolute;
+  z-index: 2;
+  top: 70.7%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  gap: 0.25rem;
+}
+input {
+  accent-color: var(--color-primary);
+  cursor: pointer;
+}
+[data-log] .c-Button {
+  cursor: pointer;
+  gap: 0.25rem;
+  padding-inline: 0.625rem;
+}
+[data-log] label:has(:checked) {
+  border-color: var(--color-warning);
+  color: var(--color-warning);
+}
+[data-log] input {
+  margin: 0;
+}
+[data-log] [data-save],
+[data-log] [data-return] {
+  display: none;
+}
+[data-log] .c-Radio {
+  display: none;
+}
+[data-log] .c-Radio,
+[data-case='23'] [data-sector] input,
+[data-filter] input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+[data-log] input:checked + label + [data-return] {
+  display: inline-flex;
+}
+[data-case='23'] [data-sector] label {
+  cursor: pointer;
+  position: absolute;
+  left: 50%;
+  top: 74%;
+  transform: translate(-50%, -50%);
+}
+[data-case='23'] [data-sector] input:checked + label::before {
+  content: '✓';
+}
+[data-case='23'] [data-sector] input:not(:checked) ~ [data-tag] {
+  display: none;
+}
+[data-case='23'] [data-sector] input:focus-visible + label,
+[data-log] input:focus-visible + label,
+[data-filter] label:has(input:focus-visible) {
+  outline: var(--ring-width) solid var(--color-focus-ring);
+  outline-offset: var(--ring-offset);
+}
+@media (max-width: 355px) {
+  [data-log] .c-Button {
+    padding-inline: 0.375rem;
+    font-size: 0.72rem;
+  }
+  [data-case] [data-hot] {
+    padding-inline: 0.4rem;
+    font-size: 0.74rem;
+  }
+  [data-case] .c-UniverseCanvas header {
+    padding: 0.7rem;
+  }
+  [data-case] [data-tag] {
+    font-size: 0.73rem;
+  }
+  [data-case] .c-SegmentedControl .c-Button {
+    padding-inline: 0.375rem;
+    font-size: 0.75rem;
+  }
+}
+
+/* The first three studies are shortcuts into the same 36 cards. */
+[data-gallery] main {
+  width: min(91rem, 94%);
+}
+[data-gallery] main > header nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+[data-gallery] [data-note] h2 {
+  font-size: 1rem;
+  color: var(--color-text);
+}
+[data-gallery] [data-note] p {
+  margin-top: 0.25rem;
+}
+[data-gallery] [data-note] b {
+  color: var(--color-warning);
+}
+[data-gallery] [data-filter] {
+  border-radius: var(--radius-xl);
+  margin: 0 0 1.25rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  max-width: 100%;
+  padding: 0.5rem;
+  gap: 0.25rem;
+}
+[data-filter] legend {
+  font-size: 0.75rem;
+  color: var(--color-text-subtle);
+  margin-left: 0.625rem;
+}
+[data-filter] label {
+  cursor: pointer;
+}
+[data-gallery] [data-filter] label:has(input:checked) {
+  background: var(--color-primary);
+  color: var(--color-primary-foreground);
+}
+[data-gallery] main [data-pair] {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+[data-gallery] [data-pair] article {
+  padding: 1rem;
+  display: none;
+}
+[data-gallery] article header > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem;
+  margin-bottom: 0.375rem;
+}
+[data-gallery] article header > div small {
+  color: var(--family);
+  font-weight: 600;
+}
+[data-gallery] article header > div label {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0.25rem;
+  min-height: 44px;
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+[data-gallery] article:has(input:checked) {
+  border-color: var(--family);
+}
+[data-gallery] article > header > p {
+  min-height: 3rem;
+  margin: 0.375rem 0 0.875rem;
+}
+[data-gallery] article iframe {
+  height: clamp(536px, 66svh, 680px);
+}
+[data-empty],
+[data-question] {
+  display: none;
+  margin: 0 0 1.25rem;
+  text-wrap: pretty;
+}
+[data-question] {
+  font-weight: 600;
+}
+[data-gallery]:has([data-filter] [value='0']:checked)
+  article:is([data-rank='3'], [data-rank='13'], [data-rank='36']),
+[data-gallery]:has([data-filter] [value='7']:checked) article,
+[data-gallery]:has([data-filter] [value='8']:checked) article:has(input:checked),
+[data-gallery]:has([data-filter] [value='8']:checked):not(:has(article input:checked))
+  [data-empty] {
+  display: block;
+}
+@media (max-width: 1180px) {
+  [data-gallery] main [data-pair] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 790px) {
+  [data-gallery] main [data-pair] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  [data-gallery] [data-filter] {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+  [data-filter] label {
+    flex-shrink: 0;
+  }
+  [data-gallery] [data-pair] article {
+    padding: 0.75rem;
+  }
+  [data-gallery] main {
+    width: min(96%, 34rem);
+  }
+  [data-gallery] main > header {
+    padding-inline: 0.5rem;
+  }
+}
+[data-interior]:has(#inside:target) [data-log] #keep-0 {
+  display: inline-block;
+}
+[data-interior]:has(#inside:target) [data-log] [data-save='0'] {
+  display: inline-flex;
+}
+[data-interior]:has(#view-2:target) [data-log] #keep-1 {
+  display: inline-block;
+}
+[data-interior]:has(#view-2:target) [data-log] [data-save='1'] {
+  display: inline-flex;
+}
+[data-interior]:has(#view-3:target) [data-log] #keep-2 {
+  display: inline-block;
+}
+[data-interior]:has(#view-3:target) [data-log] [data-save='2'] {
+  display: inline-flex;
+}
+[data-interior]:has(#view-4:target) [data-log] #keep-3 {
+  display: inline-block;
+}
+[data-interior]:has(#view-4:target) [data-log] [data-save='3'] {
+  display: inline-flex;
+}
+[data-gallery]:has([data-filter] [value='1']:checked)
+  :is(article[data-family='1'], [data-question='1']) {
+  display: block;
+}
+[data-gallery]:has([data-filter] [value='2']:checked)
+  :is(article[data-family='2'], [data-question='2']) {
+  display: block;
+}
+[data-gallery]:has([data-filter] [value='3']:checked)
+  :is(article[data-family='3'], [data-question='3']) {
+  display: block;
+}
+[data-gallery]:has([data-filter] [value='4']:checked)
+  :is(article[data-family='4'], [data-question='4']) {
+  display: block;
+}
+[data-gallery]:has([data-filter] [value='5']:checked)
+  :is(article[data-family='5'], [data-question='5']) {
+  display: block;
+}
+[data-gallery]:has([data-filter] [value='6']:checked)
+  :is(article[data-family='6'], [data-question='6']) {
+  display: block;
+}
