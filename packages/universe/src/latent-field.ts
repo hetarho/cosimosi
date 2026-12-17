@@ -22,7 +22,8 @@ export interface LatentField {
 const PM_MODULUS = 2147483647 // 2^31 - 1
 const PM_MULTIPLIER = 16807
 
-function seededRandom(seed: number): () => number {
+/** The field's own PRNG, shared with the latent web so both scatter from `force_sim.seed` alike. */
+export function seededRandom(seed: number): () => number {
   let state = Math.trunc(seed) % PM_MODULUS
   if (state <= 0) state += PM_MODULUS - 1
   return () => {

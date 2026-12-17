@@ -57,20 +57,19 @@ export interface AwakenSeedInput {
   /** The latent field, interleaved xyz (stride 3). */
   readonly positions: Float32Array
   readonly count: number
-  /** Latent indices already awakened — never re-picked. */
+  /** Latent indices already awakened — re-picked only once every index has been. */
   readonly consumed: ReadonlySet<number>
   /** Positions of recently-active neurons; empty → the pick is random (no recent cue). */
   readonly anchors: readonly AwakenAnchor[]
-  /** How many distinct latent points to pick (one per genuinely-new neuron). */
+  /** One pick per genuinely new neuron. */
   readonly births: number
   /** Injected RNG (0..1) so the random fallback is testable/deterministic. */
   readonly random: () => number
 }
 
-// Pick `births` DISTINCT latent points to awaken. With anchors: each pick is the still-available
-// latent point nearest ANY anchor (excitability draws recruitment toward the recent cluster).
-// Without anchors (the first-ever neuron, or nothing recent): a random available point. Picks
-// never collide — N simultaneous births consume N distinct latent points (AC A4/A5).
+// Prefer fresh lens knots, then spent knots. Every pick uses the closest available knot to
+// any anchor, or a random knot when there are no anchors (ENC-12). Only a burst larger than
+// the pool can repeat a knot within this batch.
 export function pickAwakenSeeds({
   positions,
   count,
@@ -81,28 +80,43 @@ export function pickAwakenSeeds({
 }: AwakenSeedInput): number[] {
   const picked: number[] = []
   const taken = new Set<number>()
-  const isAvailable = (index: number) => !consumed.has(index) && !taken.has(index)
+  const fresh = (index: number) => !consumed.has(index) && !taken.has(index)
+  const untaken = (index: number) => !taken.has(index)
+  const any = () => true
+
+  const pick = (isAvailable: (index: number) => boolean) =>
+    anchors.length > 0
+      ? nearestAvailable(positions, count, anchors, isAvailable)
+      : randomAvailable(count, isAvailable, random)
 
   for (let birth = 0; birth < births; birth++) {
-    let choice = -1
-    if (anchors.length > 0) {
-      let best = Number.POSITIVE_INFINITY
-      for (let index = 0; index < count; index++) {
-        if (!isAvailable(index)) continue
-        const distance = nearestAnchorDistanceSq(positions, index, anchors)
-        if (distance < best) {
-          best = distance
-          choice = index
-        }
-      }
-    } else {
-      choice = randomAvailable(count, isAvailable, random)
-    }
-    if (choice < 0) break // the field is exhausted — pick as many distinct as exist
+    let choice = pick(fresh)
+    if (choice < 0) choice = pick(untaken)
+    if (choice < 0) choice = pick(any)
+    if (choice < 0) break // no points at all
     taken.add(choice)
     picked.push(choice)
   }
   return picked
+}
+
+function nearestAvailable(
+  positions: Float32Array,
+  count: number,
+  anchors: readonly AwakenAnchor[],
+  isAvailable: (index: number) => boolean,
+): number {
+  let choice = -1
+  let best = Number.POSITIVE_INFINITY
+  for (let index = 0; index < count; index++) {
+    if (!isAvailable(index)) continue
+    const distance = nearestAnchorDistanceSq(positions, index, anchors)
+    if (distance < best) {
+      best = distance
+      choice = index
+    }
+  }
+  return choice
 }
 
 function nearestAnchorDistanceSq(

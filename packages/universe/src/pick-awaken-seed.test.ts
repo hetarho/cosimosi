@@ -93,7 +93,7 @@ describe('pickAwakenSeeds', () => {
     expect(picks).toEqual([0, 1, 2]) // nearest-first from anchor at origin
   })
 
-  it('never re-picks a consumed point', () => {
+  it('prefers fresh knots even when spent ones are closer', () => {
     const anchors: AwakenAnchor[] = [[0, 0, 0]]
     const picks = pickAwakenSeeds({
       positions: FIELD,
@@ -106,7 +106,9 @@ describe('pickAwakenSeeds', () => {
     expect(picks).toEqual([2, 3])
   })
 
-  it('returns fewer picks than births when the field is exhausted', () => {
+  it('reuses spent points once the field is exhausted, so no birth goes without its knot', () => {
+    // One fresh point left for three births: it goes first, then the spent ones are drawn again,
+    // distinct within the batch, by the same random rule.
     const picks = pickAwakenSeeds({
       positions: FIELD,
       count: COUNT,
@@ -115,6 +117,46 @@ describe('pickAwakenSeeds', () => {
       births: 3,
       random: seededRandom([0, 0, 0]),
     })
-    expect(picks).toEqual([3])
+    expect(picks).toEqual([3, 0, 1])
+  })
+
+  it('reuses the nearest spent knots once the last fresh knot is taken', () => {
+    const anchored = pickAwakenSeeds({
+      positions: FIELD,
+      count: COUNT,
+      consumed: new Set([0, 1, 2]),
+      anchors: [[0, 0, 0]],
+      births: 3,
+      random: noRandom,
+    })
+    expect(anchored).toEqual([3, 0, 1])
+  })
+
+  it('keeps a large burst distinct until every knot has been picked', () => {
+    const consumed = new Set([0, 1, 2, 3])
+    const births = COUNT * 40
+    const picks = pickAwakenSeeds({
+      positions: FIELD,
+      count: COUNT,
+      consumed,
+      anchors: [],
+      births,
+      random: seededRandom([0.5]),
+    })
+    expect(picks).toHaveLength(births)
+    expect(picks.slice(0, COUNT)).toEqual([2, 1, 3, 0])
+    expect(picks.every((index) => consumed.has(index))).toBe(true)
+  })
+
+  it('returns no picks only for an empty field', () => {
+    const picks = pickAwakenSeeds({
+      positions: new Float32Array(0),
+      count: 0,
+      consumed: new Set(),
+      anchors: [[0, 0, 0]],
+      births: 2,
+      random: noRandom,
+    })
+    expect(picks).toEqual([])
   })
 })

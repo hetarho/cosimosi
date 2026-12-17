@@ -193,6 +193,18 @@ rendering:
   # this rim (an ellipsoidal cap over the hippocampus band), so the field reads as the lens the
   # layout settles into, not as a cylinder with sliced faces.
   latent_field_radius: 56
+  # The two profiles share the same lens knots. Mobile uses fewer grains per knot, coarser
+  # curves and a shorter reach. Spacing and reach are in world units (VIS-28).
+  latent_web_mote_spacing: 1.1
+  latent_web_mote_spacing_mobile: 2.2
+  latent_web_knot_motes: 7
+  latent_web_knot_motes_mobile: 4
+  latent_web_strand_segments: 6
+  latent_web_strand_segments_mobile: 3
+  latent_web_reach: 300
+  latent_web_reach_mobile: 220
+  # Maximum number of memory and gist lights, ranked together by reach (VIS-54).
+  latent_web_max_lights: 192
   # Latent point world radius — small and dim; below cell_star_point_size so a real neuron reads
   # as brighter/larger than the silent field it wakes from.
   latent_star_size: 0.12

@@ -109,7 +109,7 @@
 | T222 | LLM calls go through one OpenRouter adapter behind an evidence gate | AI ADMIN | T306 T307 | blocked@261103 |
 | T346 | Restore the glow star cores lost to the occlusion fix | ARCH | T344 | blocked@261213 |
 | T347 | Multisample the web scene pass where it is measured to fit | ARCH | T342 | blocked@261213 |
-| T389 | Generate the latent web, its lights and reusable wake knots | VIS UL CONSOL ENC MOOD ARCH | - | todo |
+| T389 | Generate the latent web, its lights and reusable wake knots | VIS UL CONSOL ENC MOOD ARCH | - | doing@261217.spaceweb |
 | T390 | Render the lit latent web across universe surfaces | VIS UL CONSOL ENC MOOD PROD MKT DEMO ARCH | T389 | todo |
 
 ## work
