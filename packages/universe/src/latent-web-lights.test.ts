@@ -62,6 +62,15 @@ describe('latentWebLights', () => {
     expect(Array.from(lights.tints.subarray(3, 6))).toEqual(Array.from(lights.tints.subarray(0, 3)))
   })
 
+  it('lights only the memory when a surface draws no lifted gist body', () => {
+    const lights = latentWebLights([memory('a', 'CALM', 0.5, 2)], {
+      firstNodeIndex: 0,
+      gistLights: false,
+    })
+    expect(lights.count).toBe(1)
+    expect(Array.from(lights.lifts)).toEqual([0])
+  })
+
   it('skips a missing memory without shifting the others’ slots', () => {
     const lights = latentWebLights([undefined, memory('b', 'JOY', 0.3)], { firstNodeIndex: 10 })
     expect(Array.from(lights.nodeIndices)).toEqual([11])

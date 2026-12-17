@@ -1,5 +1,5 @@
-import { MOODS, createEmotion } from '@cosimosi/emotion'
-import type { EpisodicMemory, Synapse } from '@cosimosi/memory'
+import { MOODS, createEmotion, type Mood } from '@cosimosi/emotion'
+import type { EpisodicMemory, Neuron, Synapse, UniverseSnapshot } from '@cosimosi/memory'
 import { SEMANTIC_MAX_STAGE } from '@cosimosi/memory-logic'
 
 import { buildContributors, type NebulaContributors } from './contributors.ts'
@@ -353,4 +353,238 @@ export function awakenShowcaseWeb(detail?: LatentWebDetail): LatentWeb {
     sheetZMax: 16,
     detail: { moteSpacing: 0.6, knotMotes: 6, strandSegments: 4, ...detail, reach: 40 },
   })
+}
+
+/**
+ * One published gist of the inner-sky bench: which memory it belongs to, the sentence the bench shows
+ * on a confirmed read and the quote it shows first. Fixture copy only — there is no transport behind
+ * the bench, so the text is never fetched and the price is never charged.
+ */
+export interface InnerSkyShowcaseGist {
+  readonly episodicMemoryId: string
+  readonly gistText: string
+  /** The quote the wireframe shows, in Twinkle. */
+  readonly twinkleCost: number
+}
+
+export interface InnerSkyShowcaseScene {
+  /** A whole small universe, laid out by the real sim like any other (VIS-16): no coordinate here. */
+  readonly snapshot: UniverseSnapshot
+  /** Every memory's published gist, in memory order. */
+  readonly gists: readonly InnerSkyShowcaseGist[]
+}
+
+const INNER_SKY_NEURONS: readonly { id: string; name: string; type: Neuron['neuronType'] }[] = [
+  { id: 'inner-mum', name: '엄마', type: 'entity' },
+  { id: 'inner-dad', name: '아빠', type: 'entity' },
+  { id: 'inner-friend', name: '친구', type: 'entity' },
+  { id: 'inner-river', name: '강변', type: 'spatial' },
+  { id: 'inner-sea', name: '바다', type: 'spatial' },
+  { id: 'inner-home', name: '집', type: 'spatial' },
+  { id: 'inner-school', name: '학교', type: 'spatial' },
+  { id: 'inner-road', name: '길', type: 'spatial' },
+  { id: 'inner-morning', name: '아침', type: 'semantic' },
+  { id: 'inner-music', name: '음악', type: 'semantic' },
+  { id: 'inner-book', name: '책', type: 'semantic' },
+  { id: 'inner-rain', name: '비', type: 'semantic' },
+]
+
+// The sixteen memories of the one-universe wireframes, with their gist sentences and quotes. Each mood
+// is chosen so its existing star colour falls in the wireframe's colour group (spectrum.html):
+// gold JOY/GRATITUDE, sky SAD/TIRED, pink LOVE, violet FEAR/EMPTINESS, mint CALM/RELIEF.
+const INNER_SKY_MEMORIES: readonly {
+  readonly name: string
+  readonly mood: Mood
+  readonly gist: string
+  readonly cost: number
+  readonly neurons: readonly string[]
+}[] = [
+  {
+    name: '강변 산책',
+    mood: 'GRATITUDE',
+    gist: '엄마와 나란히 걸으면 말이 없어도 마음이 편해진다.',
+    cost: 7,
+    neurons: ['inner-mum', 'inner-river'],
+  },
+  {
+    name: '새벽 기차',
+    mood: 'TIRED',
+    gist: '낯선 곳으로 떠날 때 나는 두려움보다 설렘을 먼저 느낀다.',
+    cost: 10,
+    neurons: ['inner-road', 'inner-morning'],
+  },
+  {
+    name: '오래된 책방',
+    mood: 'EMPTINESS',
+    gist: '잠깐 길을 돌아간 덕분에 나만의 자리를 찾았다.',
+    cost: 4,
+    neurons: ['inner-book', 'inner-road'],
+  },
+  {
+    name: '첫 연주',
+    mood: 'LOVE',
+    gist: '틀린 음보다 끝까지 들어 준 사람들의 얼굴이 남았다.',
+    cost: 7,
+    neurons: ['inner-music', 'inner-school', 'inner-friend'],
+  },
+  {
+    name: '빗속의 정류장',
+    mood: 'RELIEF',
+    gist: '우산을 기울여 준 작은 배려가 하루를 바꿨다.',
+    cost: 4,
+    neurons: ['inner-rain', 'inner-road'],
+  },
+  {
+    name: '친구의 편지',
+    mood: 'EMPTINESS',
+    gist: '오랜만에 만난 사이에도 어제 하던 말을 이어 갈 수 있다.',
+    cost: 7,
+    neurons: ['inner-friend', 'inner-book'],
+  },
+  {
+    name: '늦은 저녁',
+    mood: 'LOVE',
+    gist: '지친 날에는 함께 차려 먹는 밥 한 끼가 큰 힘이 된다.',
+    cost: 10,
+    neurons: ['inner-home', 'inner-mum'],
+  },
+  {
+    name: '마지막 수업',
+    mood: 'GRATITUDE',
+    gist: '내가 가르치며 더 많이 배운 시간이었다.',
+    cost: 4,
+    neurons: ['inner-school', 'inner-friend'],
+  },
+  {
+    name: '여름 바다',
+    mood: 'SAD',
+    gist: '아무 일정도 없는 오후가 내게는 필요했다.',
+    cost: 7,
+    neurons: ['inner-sea', 'inner-friend'],
+  },
+  {
+    name: '토요일 아침',
+    mood: 'JOY',
+    gist: '아빠와 빵을 고르는 일이 일주일 중 가장 기다려졌다.',
+    cost: 4,
+    neurons: ['inner-dad', 'inner-morning'],
+  },
+  {
+    name: '등산길',
+    mood: 'CALM',
+    gist: '쉬어 가기로 한 순간부터 풍경이 눈에 들어왔다.',
+    cost: 10,
+    neurons: ['inner-road', 'inner-dad'],
+  },
+  {
+    name: '자취 첫날',
+    mood: 'FEAR',
+    gist: '혼자만의 공간에 불을 켜니 비로소 실감이 났다.',
+    cost: 7,
+    neurons: ['inner-home'],
+  },
+  {
+    name: '겨울 골목',
+    mood: 'LOVE',
+    gist: '돌아갈 집이 있다는 게 유난히 고마웠다.',
+    cost: 4,
+    neurons: ['inner-home', 'inner-road'],
+  },
+  {
+    name: '햇빛 드는 창가',
+    mood: 'JOY',
+    gist: '무언가를 돌보는 일이 나를 다시 일으켜 주었다.',
+    cost: 10,
+    neurons: ['inner-home', 'inner-morning'],
+  },
+  {
+    name: '수영장',
+    mood: 'SAD',
+    gist: '몸에 힘을 뺀 뒤에야 물 위에 뜰 수 있었다.',
+    cost: 7,
+    neurons: ['inner-sea', 'inner-school'],
+  },
+  {
+    name: '이사 전날',
+    mood: 'FEAR',
+    gist: '오래 머문 곳을 떠나며 내게 소중한 것이 선명해졌다.',
+    cost: 4,
+    neurons: ['inner-home', 'inner-book'],
+  },
+]
+
+/** Strengths cycled across the sixteen so the outside sky has its usual range of star sizes. */
+const INNER_SKY_STRENGTHS = [
+  0.82, 0.55, 0.68, 0.74, 0.5, 0.63, 0.78, 0.58, 0.7, 0.6, 0.52, 0.66, 0.73, 0.57, 0.62, 0.69,
+]
+/** Days before the showcase present each memory was written, oldest first. */
+const INNER_SKY_AGES = [340, 320, 300, 280, 250, 230, 200, 180, 150, 130, 110, 90, 70, 50, 30, 12]
+
+/**
+ * The published gist's stage follows its quote — a deeper gist is the cheaper read — so the fixture is
+ * consistent with itself. The inner sky reads neither: a ring never comes from the stage or the price.
+ */
+function innerSkyStage(cost: number): number {
+  return cost >= 10 ? 1 : cost >= 7 ? 2 : 3
+}
+
+export function innerSkyShowcaseScene(): InnerSkyShowcaseScene {
+  const memories: EpisodicMemory[] = INNER_SKY_MEMORIES.map((entry, i) => {
+    const written = dayBefore(INNER_SKY_AGES[i] ?? 0)
+    return fixtureMemory({
+      id: `inner-sky-${String(i + 1).padStart(2, '0')}`,
+      name: entry.name,
+      emotion: createEmotion(entry.mood),
+      baseStrength: INNER_SKY_STRENGTHS[i] ?? 0.6,
+      createdUniverseTime: written,
+      lastRecalledUniverseTime:
+        i % 3 === 0 ? dayBefore(Math.floor((INNER_SKY_AGES[i] ?? 0) / 4)) : null,
+      seed: BigInt(410_003 + i * 7_919),
+      activations: entry.neurons.map((neuronId, n) => ({ neuronId, weight: n === 0 ? 0.8 : 0.5 })),
+      currentText: entry.name,
+      semanticStage: innerSkyStage(entry.cost),
+    })
+  })
+
+  // A synapse joins every pair of neurons that a memory fires together, stronger the more often.
+  const pairs = new Map<string, { a: string; b: string; count: number }>()
+  for (const entry of INNER_SKY_MEMORIES) {
+    for (let x = 0; x < entry.neurons.length; x++) {
+      for (let y = x + 1; y < entry.neurons.length; y++) {
+        const [a, b] = [entry.neurons[x]!, entry.neurons[y]!].sort()
+        const key = `${a}|${b}`
+        const pair = pairs.get(key) ?? { a: a!, b: b!, count: 0 }
+        pair.count++
+        pairs.set(key, pair)
+      }
+    }
+  }
+  const synapses: Synapse[] = [...pairs.values()].map(({ a, b, count }) => ({
+    id: `inner-synapse-${a}-${b}`,
+    neuronAId: a,
+    neuronBId: b,
+    strength: Math.min(0.35 + count * 0.2, 0.9),
+    coActivationCount: count,
+    lastActivatedUniverseTime: SHOWCASE_UNIVERSE_TIME,
+  }))
+  const degree = new Map<string, number>()
+  for (const synapse of synapses) {
+    degree.set(synapse.neuronAId, (degree.get(synapse.neuronAId) ?? 0) + 1)
+    degree.set(synapse.neuronBId, (degree.get(synapse.neuronBId) ?? 0) + 1)
+  }
+  const neurons: Neuron[] = INNER_SKY_NEURONS.map((neuron) => ({
+    id: neuron.id,
+    name: neuron.name,
+    neuronType: neuron.type,
+    connectivity: degree.get(neuron.id) ?? 0,
+  }))
+
+  return {
+    snapshot: { memories, neurons, synapses, universeTime: SHOWCASE_UNIVERSE_TIME },
+    gists: INNER_SKY_MEMORIES.map((entry, i) => ({
+      episodicMemoryId: memories[i]!.id,
+      gistText: entry.gist,
+      twinkleCost: entry.cost,
+    })),
+  }
 }

@@ -76,3 +76,30 @@ export {
   type ContributorParams,
 } from './contributors.ts'
 export { universeEmotionSlices } from './universe-emotion-slices.ts'
+// The inner sky as a passage (one-universe prototype): rings dealt by bearing, the frame fit and the
+// step/look/focus maths the bench drives it with.
+export {
+  INNER_STAR_SIZE,
+  PASSAGE_LOOK_PER_PIXEL,
+  PASSAGE_RING_RADIUS,
+  assignPassageRings,
+  clampPassageLook,
+  clampPassageStep,
+  createInnerSkyFrame,
+  createPassagePose,
+  innerSkyBearing,
+  innerSkyTints,
+  passageCameraPose,
+  passageEndDepth,
+  passageFit,
+  passageFocusLook,
+  passageFocusNeighbour,
+  passagePinchStep,
+  passageRingDepths,
+  passageWheelStep,
+  writeInnerSkyFrame,
+  type InnerSkyFrame,
+  type PassageFit,
+  type PassagePose,
+  type PassageRings,
+} from './inner-sky.ts'

@@ -54,6 +54,11 @@ export interface LatentWebLayerProps {
   /** Multiplies the dust's twinkle clock; the universe wears 1, a public surface its own pace. */
   readonly paceScale?: number
   readonly reducedMotion?: boolean
+  /**
+   * Whether risen gists light the sheet above their memories (default). The one-universe bench draws
+   * no z-lifted gist body, so it turns this off rather than light a place where nothing is.
+   */
+  readonly gistLights?: boolean
 }
 
 export function LatentWebLayer({
@@ -64,6 +69,7 @@ export function LatentWebLayer({
   consumed,
   paceScale = 1,
   reducedMotion = false,
+  gistLights = true,
 }: LatentWebLayerProps) {
   const byId = useEpisodicMemoryStore((state) => positions && state.byId)
   const ids = useEpisodicMemoryStore((state) => positions && state.ids)
@@ -80,9 +86,9 @@ export function LatentWebLayer({
     if (!ids || !byId) return undefined
     return latentWebLights(
       ids.map((id) => byId[id]),
-      { firstNodeIndex },
+      { firstNodeIndex, gistLights },
     )
-  }, [byId, ids, firstNodeIndex, paletteVersion])
+  }, [byId, ids, firstNodeIndex, paletteVersion, gistLights])
 
   return (
     <>

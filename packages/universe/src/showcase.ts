@@ -9,11 +9,13 @@ export {
   forgettingShowcaseScene,
   gistShapesShowcaseScene,
   gistShowcaseScene,
+  innerSkyShowcaseScene,
   moodRingShowcaseScene,
   starFormsShowcaseScene,
   type AmbientShowcaseScene,
   type ForgettingShowcaseScene,
   type GistShowcaseScene,
+  type InnerSkyShowcaseGist,
   type MoodRingShowcaseScene,
 } from './showcase-scene.ts'
 export { createAwakenRegistryStore } from './awaken-registry.ts'
