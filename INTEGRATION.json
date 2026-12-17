@@ -411,6 +411,22 @@
       "agentChecks": [],
       "verificationCommands": [],
       "landed": "2a06faa11914717b7d980c7b370069a93b0715f3"
+    },
+    "a26755875101dc7933456436": {
+      "id": "a26755875101dc7933456436",
+      "owner": "078d1b62-d63d-4920-a3d4-36275c722e30",
+      "tag": "skipview",
+      "kind": "start",
+      "publication": "merge",
+      "host": "DESKTOP-VKPLS8P",
+      "device": "DESKTOP-VKPLS8P",
+      "branch": "gusta-session-start-skipview-63f3e42c",
+      "head": "3432cfe9d5d2f841b30485bb1270d720896167ed",
+      "land": "main",
+      "status": "working",
+      "at": "2026-12-17T00:26:15.596Z",
+      "agentChecks": [],
+      "verificationCommands": []
     }
   },
   "gate": null,
