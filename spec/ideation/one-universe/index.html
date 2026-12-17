@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <title>두 가지 시안 · 기억의 안쪽으로</title>
+    <link rel="stylesheet" href="kit.css" />
+  </head>
+  <body data-view="compare">
+    <main>
+      <header>
+        <div>
+          <small>COSIMOSI &nbsp; / &nbsp; ONE UNIVERSE</small>
+          <h1>기억의 안쪽으로</h1>
+          <p>밖에서 하나로 빛나던 요지가 안에서는 나를 둘러싼 별로 펼쳐집니다.</p>
+        </div>
+        <a class="c-Button" href="journey.svg"
+          >흐름을 한눈에 보기
+          <svg
+            viewBox="0 0 24 24"
+            width="21"
+            height="21"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M4 12h16m-6-6 6 6-6 6" /></svg
+        ></a>
+      </header>
+      <p class="c-Card" data-note>
+        A는 바깥에서, B는 안에서 시작해요. 중심의 빛을 눌러 들어가고, 마음이 가는 별을 눌러 요지를
+        읽어 보세요. 모두 예시 기억이고 실제 결제는 없어요.
+      </p>
+      <div data-pair>
+        <article class="c-Card">
+          <header>
+            <h2>A · 고개 돌리기 <span class="c-Badge">추천</span></h2>
+            <p>내가 중심에 서서 한 번에 한 방향씩 바라봅니다.</p>
+          </header>
+          <iframe name="orbit" title="A · 고개 돌리기 시안" src="orbit.html"></iframe>
+          <nav aria-label="A · 고개 돌리기 화면 이동">
+            <a class="c-Button" target="orbit" href="orbit.html#outside">바깥</a>
+            <a class="c-Button" target="orbit" href="orbit.html#inside">안쪽</a>
+            <a class="c-Button" href="orbit.html"
+              >크게 보기
+              <svg
+                viewBox="0 0 24 24"
+                width="21"
+                height="21"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M4 12h16m-6-6 6 6-6 6" /></svg
+            ></a>
+          </nav>
+          <dl>
+            <dt>장점</dt>
+            <dd>별을 읽고 닫아도 내가 어디를 보고 있었는지 알기 쉬워요.</dd>
+            <dt>한계</dt>
+            <dd>방향을 바꿀 때마다 하늘이 한 번에 전환돼요.</dd>
+          </dl>
+          <small data-kit>UniverseCanvas · IconButton · SegmentedControl · GistViewSheet</small>
+        </article>
+        <article class="c-Card">
+          <header>
+            <h2>B · 파노라마</h2>
+            <p>하늘을 좌우로 쓸며 별 사이를 따라갑니다.</p>
+          </header>
+          <iframe name="panorama" title="B · 파노라마 시안" src="panorama.html#inside"></iframe>
+          <nav aria-label="B · 파노라마 화면 이동">
+            <a class="c-Button" target="panorama" href="panorama.html#outside">바깥</a>
+            <a class="c-Button" target="panorama" href="panorama.html#inside">안쪽</a>
+            <a class="c-Button" href="panorama.html"
+              >크게 보기
+              <svg
+                viewBox="0 0 24 24"
+                width="21"
+                height="21"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M4 12h16m-6-6 6 6-6 6" /></svg
+            ></a>
+          </nav>
+          <dl>
+            <dt>장점</dt>
+            <dd>시야 가장자리에서 다음 별이 이어져 보여요.</dd>
+            <dt>한계</dt>
+            <dd>마우스로 탐색할 때는 아래 방향 버튼이 더 편해요.</dd>
+          </dl>
+          <small data-kit>UniverseCanvas · IconButton · SegmentedControl · GistViewSheet</small>
+        </article>
+      </div>
+      <footer>
+        <p>
+          두 시안 모두 같은 네 방향과 열여섯 개의 요지 별을 담았어요. 실제 3D 이동감과 별이 더 많을
+          때의 배치는 이 화면에서 재현하지 않아요.
+        </p>
+        <small>GUSTA &nbsp; / &nbsp; SKETCH &nbsp; 02</small>
+      </footer>
+    </main>
+  </body>
+</html>

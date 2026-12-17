@@ -13,7 +13,10 @@
 - [o] From outside, all published gists overlap as one bright light. Enter through that light. From inside, look around in first person and select individual stars surrounding you.
 - [x] Pick an individual gist from outside ← the glow would hide competing targets and selecting by accident could open the wrong quote.
 - [x] Read from the source star or browse a list at the centre as the main path ← both skip the feeling of being inside one's memories.
-- [?] Compare turning in place with sweeping across a single panorama. Both use the same first-person viewpoint and return path.
+- [o] ![One glow outside, individually selectable stars inside, then a read-only gist](one-universe/journey.svg)
+- [?] [Compare both wireframes](one-universe/index.html) with the same sixteen fictional memories. Open the HTML files together with kit.css. The quotes are illustrative. The sketches contain no live data or spending.
+- [?] [A · Turn in place](one-universe/orbit.html) moves between four directions. Recommended for keeping one's bearings after closing a gist. The change of view is abrupt.
+- [?] [B · Panorama](one-universe/panorama.html) lets the viewer pan through the same directions with a touch or trackpad. Neighbouring stars come into view along the way. Direction buttons offer a mouse and keyboard path.
 
 ## shape
 - flow: write a diary → scenes become stars in the web → universe time advances → a gist appears in the central light → enter the light → look around → select one gist star → confirm the existing quote → read → close at the same heading → return to the previous outside view
