@@ -204,6 +204,7 @@
 - 261217 decided DEMO-31 DEMO-25: DEMO pending r2-r5 (DEMO-14/22/25/26/27/29/31 edits) was stale: the code landed with the spec in dab1cd87, so STATE now records DEMO tasked=6 with no tasks for those deltas; T387/T388 cover only the r6 skip delta
 - 261217 decided T387: T387 runs on claude/opus@high instead of claude/opus@medium: the last unit there ended it unfinished with no commit or newly checked acceptance (alt: the same route again)
 - 261217 decided T387: T387 runs on claude/opus@xhigh instead of claude/opus@medium, claude/opus@high: the last unit there ended it unfinished with no commit or newly checked acceptance (alt: the same route again)
+- 261217 decided VIS-28 VIS-54: How to tune the web and keep nearby light legible? → Keep the lens radius, move platform detail and light count into rendering values, remove unused point and fog settings, and scale only overlapping light above the single-source peak with hue preserved (alt: leave fixed prototype budgets and sum every light unchecked). The shared controls avoid drift and a second co-located light can lift a grain over the skin bloom threshold.
 
 ## unlanded
 | id | tag | branch | commit | at |
