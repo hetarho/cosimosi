@@ -1,5 +1,5 @@
 # REPORT 261217-skipview
-> mode:autopilot | host:DESKTOP-VKPLS8P | from:2026-12-17T00:28:25.092Z | to:- | push:main
+> mode:autopilot | host:DESKTOP-VKPLS8P | from:2026-12-17T00:28:25.092Z | to:2026-12-17T00:58:51.028Z | push:main
 
 ## done
 - planning T387 T388: completed · claude (1c87e803bb1c)
@@ -204,10 +204,10 @@
 ## checks
 - CI 0cf048070c3de49217c3355d53c92eb886fceddb: unchecked (no-github-repo)
 - shared integration: landed (0cf048070c3de49217c3355d53c92eb886fceddb); full verification is not repeated automatically.
-- time: 20m — planning 8m/1, failed 0m/2, gate 0m, CI 0m, host 12m; slowest T387 T388 8m; input 6.1M tokens, cache read 97%
+- time: 8m — implementation 7m/2 (model 3m, task checks 3m), gate 0m, CI 0m, host 2m; slowest T387 4m
+- task checks: 8 runs, 3m
 
 ## next
-- loop stopped: session-failures
-- verification: 0 rounds, 0 failed; pending repair: -; code pushed: true
-- session branch on origin: gusta-session-start-skipview-63f3e42c at 0cf048070c3de49217c3355d53c92eb886fceddb
-- check CI later: 0cf048070c3de49217c3355d53c92eb886fceddb — The remote is not a GitHub repository: CI is not read from here.
+- loop stopped: scope-done
+- verification: 0 rounds, 0 failed; pending repair: -; code pushed: false
+- session branch on origin: gusta-session-start-skipview-63f3e42c at 242d3f10d5018efb3979a37608c04af69f58b65c
