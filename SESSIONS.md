@@ -222,6 +222,7 @@
 | T358 | work | gusta-session-self-improve-matc-66671d5f | 03972d5e21fe | 2026-12-14T18:13Z |
 
 ## log
+- 261217 PROD r4..r5 SCI r2..r3 no-op (no code impact): brain-as-universe core goal, science as inspiration
 - 261217 gusta-create-task inbox/3ce99903 (ARCH-47) start
 - 261217 gusta-update-ssot ARCH r10: ARCH-47✎ conditional gates task→batch, T222 AC synced, no implementation task (ARCH tier lines are the CLI check definition)
 - 261217 ARCH r10: conditional gates moved to batch; test:affected stays in the task tier
@@ -241,4 +242,3 @@
 - 261217 gusta-update-ssot DEMO r6: DEMO-36+ DEMO-19✎ DEMO-20✎ DEMO-24✎ DEMO-30✎; r2-r5 pending cleared (code-first in dab1cd87)
 - 261217 gusta-update-ssot DEMO start
 - 261216 sketch space-brain: variants a and b merged with main f05fe035 and their named gaps closed (a 8421d6b3, b 454e6a4d), both pushed and re-served; no variant chosen yet
-- 261216 sketch space-brain start
