@@ -210,6 +210,7 @@
 - 261217 decided PROD-1 SCI-1 SCI-2 MKT-7: how far does "science as inspiration" reach? → it reframes PROD-1 and SCI-1 and adds a may-claim row (the universe as a metaphor for one's own brain, never its map, model or simulation) to SCI-2 and the MKT-7 framing; every memory rule, the two stores and the copy-lint classes stay unchanged (alt: leave SCI untouched and change PROD only | also add a permitted metaphor sentence to the lint-public-copy probe)
 - 261217 decided T391: T391 runs on claude/sonnet@high instead of claude/sonnet@medium: the last unit there ended it unfinished with no commit or newly checked acceptance (alt: the same route again)
 - 261217 decided T391: T391 runs on claude/sonnet@xhigh instead of claude/sonnet@medium, claude/sonnet@high: the last unit there ended it unfinished with no commit or newly checked acceptance (alt: the same route again)
+- 261217 decided T391: T391 fifth acceptance required a passing pnpm build:site before done; rewrote it as a handoff to the final gate (pnpm check) per the no-full-suite rule, recorded in result limits; the other four acceptances were run and checked
 
 ## unlanded
 | id | tag | branch | commit | at |
