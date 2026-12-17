@@ -203,6 +203,7 @@
 - 261217 decided DEMO-36 T388: skip overview camera (DEMO-36/30): framing holds the overview for the existing demo.reveal_hold_ms (2400ms) then hands its pose to CameraControls, with insets cleared of the measured HUD header/footer bands only during that hold; alternatives: a new values key or a settled callback in packages/universe-render (more surface), or HUD-clear insets for the whole tutorial (changes normal guided framing, which the request excluded)
 - 261217 decided DEMO-31 DEMO-25: DEMO pending r2-r5 (DEMO-14/22/25/26/27/29/31 edits) was stale: the code landed with the spec in dab1cd87, so STATE now records DEMO tasked=6 with no tasks for those deltas; T387/T388 cover only the r6 skip delta
 - 261217 decided T387: T387 runs on claude/opus@high instead of claude/opus@medium: the last unit there ended it unfinished with no commit or newly checked acceptance (alt: the same route again)
+- 261217 decided T387: T387 runs on claude/opus@xhigh instead of claude/opus@medium, claude/opus@high: the last unit there ended it unfinished with no commit or newly checked acceptance (alt: the same route again)
 
 ## unlanded
 | id | tag | branch | commit | at |
