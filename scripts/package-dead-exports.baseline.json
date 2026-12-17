@@ -33,7 +33,6 @@
     "assertCompletePalette",
     "checkPaletteAxisConsistency",
     "colorToOkLab",
-    "colorToOkLch",
     "deltaEOkLab",
     "emotionValuesKeySync",
     "hueBucket",
@@ -132,7 +131,6 @@
     "WCAG_AA_LARGE",
     "isThemeKey",
     "parseHex",
-    "relativeLuminance",
     "useFocusTrap",
     "usePushToast"
   ],

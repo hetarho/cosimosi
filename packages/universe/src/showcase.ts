@@ -18,3 +18,4 @@ export {
 } from './showcase-scene.ts'
 export { createAwakenRegistryStore } from './awaken-registry.ts'
 export { createLatentConsumedStore } from './latent-consumed-store.ts'
+export { innerSkyShowcaseUniverse } from './inner-sky-showcase.ts'

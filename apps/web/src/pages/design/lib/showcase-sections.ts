@@ -60,6 +60,7 @@ export const SHOWCASE_GROUPS: readonly ShowcaseGroup[] = [
       { id: 'ambient', label: T.ambientTitle },
       { id: 'nebula', label: T.nebulaTitle },
       { id: 'states-3d', label: T.statesTitle3D },
+      { id: 'inner-sky', label: T.innerSkyTitle },
     ],
   },
 ]

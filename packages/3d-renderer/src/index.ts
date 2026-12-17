@@ -48,6 +48,11 @@ export { withAwakenFlareLight } from './assets/bodies/awaken-flare.ts'
 export { createCellStarBodySource } from './assets/bodies/cell-star-body.ts'
 export { createFilamentBodySource } from './assets/bodies/filament-body.ts'
 export { GIST_INSTANCE_TINT, GIST_INSTANCE_DIFFUSE } from './assets/bodies/gist-star-body.ts'
+// The inner-star body (one-universe prototype): the gist light, dimmed by its distance from the eye.
+export {
+  createInnerStarBodySource,
+  type InnerStarBodyOptions,
+} from './assets/bodies/inner-star-body.ts'
 // The backdrop: a MOTE (one particle's form · colour) poured into a FIELD (where they sit, how many,
 // how they twinkle), every field mixing the four mote sizes in their declared shares. Two catalogues,
 // and every pair of rows is a backdrop.
@@ -130,6 +135,20 @@ export {
   type PinnedView,
 } from './layers/NavigationRig.tsx'
 export { FrameTick } from './layers/FrameTick.tsx'
+// A camera moved by a caller's per-frame pose, the screen positions of world points for a DOM layer
+// over the canvas, a light a camera can fly into, and a group hidden on a per-frame condition.
+export {
+  DrivenCamera,
+  type DrivenCameraPose,
+  type DrivenCameraProps,
+} from './layers/DrivenCamera.tsx'
+export {
+  SCREEN_ANCHOR_STRIDE,
+  ScreenAnchors,
+  type ScreenAnchorsProps,
+} from './layers/ScreenAnchors.tsx'
+export { HaloSprite, type HaloSpriteProps } from './layers/HaloSprite.tsx'
+export { GatedGroup, type GatedGroupProps } from './layers/GatedGroup.tsx'
 export { SceneExposure } from './layers/SceneExposure.tsx'
 export { SpinGroup, type SpinGroupProps } from './layers/SpinGroup.tsx'
 export { PostFX, type BloomParams } from './layers/PostFX.tsx'

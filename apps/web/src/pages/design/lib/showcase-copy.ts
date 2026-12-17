@@ -404,6 +404,132 @@ export const T = {
   nebulaBlurb:
     'The nebula is not a body. It is what a region of the universe looks like when the memories in it bleed their colour into the space between them.',
 
+  innerSkyTitle: 'Inner sky',
+  innerSkyBlurb:
+    'One-universe prototype, variant c — follow the colour. From outside, every published gist overlaps as one light at the centre; press it and the camera crosses into it. Inside you stand at the centre with one star per gist around you, each on its own memory\u2019s direction. Pick a remembered colour and that light\u2019s stars glide into an arch ahead while the rest dim and step back along their own directions.',
+  innerSkyPublished: 'Published gists',
+  innerSkyReducedMotion: 'Preview reduced motion',
+  innerSkyLegend:
+    'Drag or use the arrow keys to look around; Tab walks the stars and turns the view to each. The quote and the reading are faked: nothing is requested and nothing is spent.',
+  innerSky: {
+    enter: '중심의 빛을 눌러 기억 안으로 들어가기',
+    enterLabel: '기억 안으로',
+    outsideCaption: '가운데 빛에는 내 기억의 요지가 모여 있어요.',
+    emptyCaption: '아직 요지가 생긴 기억이 없어서 가운데 빛도 없어요.',
+    leave: '바깥으로',
+    region: '나를 둘러싼 요지 별',
+    regionHint: '끌거나 화살표 키로 둘러봐요. Tab으로 별을 하나씩 고르면 그쪽으로 시선이 돌아가요.',
+    chips: '별빛의 색',
+    allStars: '모든 별',
+    chipHint: '별빛의 색으로 좁혀 보세요.',
+    families: {
+      gold: '금빛',
+      sky: '하늘',
+      pink: '분홍',
+      violet: '보라',
+      mint: '민트',
+    },
+    gathered: (family: string, count: number) => `${family} 별 ${count}개를 앞으로 모았어요.`,
+    released: '모든 별이 제자리로 돌아갔어요.',
+    starLabel: (title: string) => `${title} 요지 별 선택`,
+    quote: (cost: number) => `별가루 ${cost}개로 이 별의 요지를 볼까요?`,
+    quoteNote: '시안에서는 별가루가 줄지 않아요.',
+    quoteClose: '요지 보기 취소',
+    cancel: '취소',
+    proceed: '요지 보기',
+    readEyebrow: '요지',
+    readFaked: '시안이라 서버에 묻지 않고, 미리 적어 둔 요지를 보여 줘요.',
+    back: '다시 둘러보기',
+    /** The wireframe's sixteen memories: title, gist sentence and the quote's figure. */
+    memories: {
+      'inner-walk': {
+        title: '강변 산책',
+        gist: '엄마와 나란히 걸으면 말이 없어도 마음이 편해진다.',
+        twinkleCost: 7,
+      },
+      'inner-train': {
+        title: '새벽 기차',
+        gist: '낯선 곳으로 떠날 때 나는 두려움보다 설렘을 먼저 느낀다.',
+        twinkleCost: 10,
+      },
+      'inner-bookshop': {
+        title: '오래된 책방',
+        gist: '잠깐 길을 돌아간 덕분에 나만의 자리를 찾았다.',
+        twinkleCost: 4,
+      },
+      'inner-concert': {
+        title: '첫 연주',
+        gist: '틀린 음보다 끝까지 들어 준 사람들의 얼굴이 남았다.',
+        twinkleCost: 7,
+      },
+      'inner-busstop': {
+        title: '빗속의 정류장',
+        gist: '우산을 기울여 준 작은 배려가 하루를 바꿨다.',
+        twinkleCost: 4,
+      },
+      'inner-letter': {
+        title: '친구의 편지',
+        gist: '오랜만에 만난 사이에도 어제 하던 말을 이어 갈 수 있다.',
+        twinkleCost: 7,
+      },
+      'inner-dinner': {
+        title: '늦은 저녁',
+        gist: '지친 날에는 함께 차려 먹는 밥 한 끼가 큰 힘이 된다.',
+        twinkleCost: 10,
+      },
+      'inner-lastclass': {
+        title: '마지막 수업',
+        gist: '내가 가르치며 더 많이 배운 시간이었다.',
+        twinkleCost: 4,
+      },
+      'inner-sea': {
+        title: '여름 바다',
+        gist: '아무 일정도 없는 오후가 내게는 필요했다.',
+        twinkleCost: 7,
+      },
+      'inner-saturday': {
+        title: '토요일 아침',
+        gist: '아빠와 빵을 고르는 일이 일주일 중 가장 기다려졌다.',
+        twinkleCost: 4,
+      },
+      'inner-hike': {
+        title: '등산길',
+        gist: '쉬어 가기로 한 순간부터 풍경이 눈에 들어왔다.',
+        twinkleCost: 10,
+      },
+      'inner-firstnight': {
+        title: '자취 첫날',
+        gist: '혼자만의 공간에 불을 켜니 비로소 실감이 났다.',
+        twinkleCost: 7,
+      },
+      'inner-alley': {
+        title: '겨울 골목',
+        gist: '돌아갈 집이 있다는 게 유난히 고마웠다.',
+        twinkleCost: 4,
+      },
+      'inner-window': {
+        title: '햇빛 드는 창가',
+        gist: '무언가를 돌보는 일이 나를 다시 일으켜 주었다.',
+        twinkleCost: 10,
+      },
+      'inner-pool': {
+        title: '수영장',
+        gist: '몸에 힘을 뺀 뒤에야 물 위에 뜰 수 있었다.',
+        twinkleCost: 7,
+      },
+      'inner-moving': {
+        title: '이사 전날',
+        gist: '오래 머문 곳을 떠나며 내게 소중한 것이 선명해졌다.',
+        twinkleCost: 4,
+      },
+    } as Readonly<
+      Record<
+        string,
+        { readonly title: string; readonly gist: string; readonly twinkleCost: number }
+      >
+    >,
+  },
+
   // Demo data
   moodLabels: {
     JOY: 'Joy',
