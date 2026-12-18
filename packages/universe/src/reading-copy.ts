@@ -28,3 +28,14 @@ export function neuronTypeLabel(type: Neuron['neuronType']): string {
 export function readingPercent(value: number): string {
   return `${Math.round(value * 100)}%`
 }
+
+export function flightDirections() {
+  return [
+    ['KeyA', m.inner_sky_left(), '←'],
+    ['KeyW', m.inner_sky_forward(), '↑'],
+    ['KeyD', m.inner_sky_right(), '→'],
+    ['KeyQ', m.inner_sky_down(), '↙'],
+    ['KeyS', m.inner_sky_backward(), '↓'],
+    ['KeyE', m.inner_sky_up(), '↗'],
+  ] as const
+}

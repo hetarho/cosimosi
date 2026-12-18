@@ -158,6 +158,11 @@ describe('shadeWebPoints', () => {
     expect(shade(light(1, 10, 0), buffer)[3]).toBeCloseTo(0.1 + (1 - 8 / 10) ** 2)
   })
 
+  it('lights the origin only for an explicit central source', () => {
+    const buffer = new Float32Array([90, 90, 90])
+    expect(shade({ ...light(-1, 10), originIndex: 0 }, buffer)[0]).toBeGreaterThan(base[0])
+  })
+
   it('skips a light whose node has no live coordinate rather than lighting the origin', () => {
     const buffer = new Float32Array([0, 0, 0])
     expectBase(shade(light(1, 10), buffer), 0)

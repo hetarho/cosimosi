@@ -157,3 +157,5 @@ export {
 } from './layers/dust-chrome.ts'
 export { UniverseCanvas, type UniverseCanvasProps } from './canvas/UniverseCanvas.tsx'
 export type { ToneMappingKey } from './canvas/tone-mapping.ts'
+
+export { StellarVolume, type LightCloud } from './layers/StellarVolume.tsx'

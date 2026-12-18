@@ -128,3 +128,24 @@ export { useSynapseStore, type SynapseState } from './synapse-store.ts'
 export { resetUniverseUserState } from './user-state-reset.ts'
 
 export type { RecallPassagePart } from './recall-draft-store.ts'
+
+export { gistGlow, GIST_GLOW, published } from './gist-glow.ts'
+export {
+  INNER_SKY,
+  innerSkyLayout,
+  type InnerLayout,
+  type LivePositions,
+} from './inner-sky-layout.ts'
+export {
+  createFlight,
+  cross,
+  flyTo,
+  nextStar,
+  projectFlight,
+  reconcileFlight,
+  starsAt,
+  stopFlight,
+  tickFlight,
+  type SkyFlight,
+  type FlightPhase,
+} from './inner-sky.ts'

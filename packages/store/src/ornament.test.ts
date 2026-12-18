@@ -36,11 +36,11 @@ describe('ornament ids', () => {
 
 describe('applied selection', () => {
   it('falls back to a kind default when the selection is absent or unreadable', () => {
-    expect(selectedRegistryKey([], 'BACKGROUND')).toBe('grainient')
+    expect(selectedRegistryKey([], 'BACKGROUND')).toBe('galaxy')
     expect(selectedRegistryKey([], 'STAR_SHADER')).toBe('facet')
     expect(
       selectedRegistryKey([{ kind: 'BACKGROUND', ornamentId: 'star_shader.geode' }], 'BACKGROUND'),
-    ).toBe('grainient')
+    ).toBe('galaxy')
   })
 
   it('reads the applied key for each kind independently', () => {

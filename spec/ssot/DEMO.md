@@ -1,5 +1,5 @@
 # DEMO demo
-> r6 | the signed-out `/demo` trailer: shipped fixture sets played on the real render layers as a step-gated ten-beat tutorial, then free play, walled off so its rule exemption never reaches the real code path
+> r7 | the signed-out `/demo` trailer: shipped fixture sets played on the real render layers as a step-gated ten-beat tutorial, then free play, walled off so its rule exemption never reaches the real code path
 
 ## decisions
 - DEMO-1 [o] the demo is signed-out and frontend-only: no auth, no `apps/api` RPC, no DB write, no LLM call ← abuse, cost and privacy problems then cannot arise structurally
@@ -72,7 +72,7 @@
   - no `apps/demo` app root (it would duplicate the renderer host, build and deploy for a page whose value is the real renderer) and no `entities/demo`
   - no shared type widens for the sandbox: what the mirror lacks travels beside it (→=DEMO-16) or in page state (→=DEMO-17)
   - shipped widgets fused to the transport are twinned read-only inside `pages/demo`, never handed a demo prop →=DEMO-29
-- DEMO-10 [o] `pages/demo` cannot obtain a transport: one `no-restricted-imports` block on `src/pages/demo/**` in `apps/web/eslint.config.js`, read as a closure, not an allowlist →!DEMO-1 ← every RPC function takes an `ApiTransport` and every hook hiding one calls `useTransport()`, so starving the page of both closes every call path
+- DEMO-10 [o] `pages/demo` cannot obtain a transport: the same `no-restricted-imports` closure on `src/pages/demo/**` and `src/features/explore-gists/**` in `apps/web/eslint.config.js`, read as a closure, not an allowlist →!DEMO-1 ← every RPC function takes an `ApiTransport` and every hook hiding one calls `useTransport()`, so starving the page of both closes every call path
   | banned | what it closes |
   |---|---|
   | `@connectrpc/*` | the only source of `useTransport()` |
@@ -81,6 +81,7 @@
   | `writeMoodColor`, `readMoodColors`, `readMoodColorRecommendations`, `useMoodColorEditor` of `@cosimosi/emotion/react` | colour reads and writes that reach `AccountService` |
   | `@cosimosi/twinkle`, `@cosimosi/twinkle-logic`, the `@cosimosi/store` barrel | balances, cost formulas, prices, ownership, `Decorate` |
   | `widgets/*`, `features/*`, `entities/*` | the normally legal page→widget edge; the demo composes `packages/*` directly |
+  - the page also composes the flight controls from `features/explore-gists`. The controls issue local navigation intents only. The product host owns the paid sheet and the demo host opens its own local fixture.
   - open by carve-out: `widgets/sequence-guide` and `features/highlight-next-control` (the sequence chrome; `@cosimosi/sequence` depends on `xstate` and `zustand` only), `@cosimosi/store/i18n`, `applyMoodColors`
   - flat config replaces rule options per file, so the block restates the general `three`/`@react-three/fiber` and `@cosimosi/i18n` bans
   - guard: `scripts/probe-demo-isolation.mjs` (`pnpm lint:demo:probe`, part of `pnpm test:guards`) proves every forbidden import is reported and every permitted one is not
@@ -291,6 +292,7 @@
 - the demo runs on the shared sequence engine and chrome (`@cosimosi/sequence`, `widgets/sequence-guide`, `features/highlight-next-control`); demo and onboarding differ only in the injected script and data →=ONB-1
 
 ## chg
+- r7 261218 DEMO-10✎ include the shared flight controls in the demo import closure
 - r6 261217 DEMO-36+ skip seeds the triple, clears the room, frames the overview before free camera; DEMO-19✎ one diary at a time→except the skip's triple; DEMO-20✎ every clock move sweeps→seed lands at once; DEMO-24✎ skip→seeded overview; DEMO-30✎ free camera on free play→after the overview hold
 - r5 261103 DEMO-25✎ continuous row cue→uncovered changed-sky preview; DEMO-31✎ immediate zoom/scroll after sky choice→1000ms overview, restart on another sky and cancel on leaving
 - r4 261103 DEMO-25✎ no decoration dim→targeted panel dim with clear universe preview; DEMO-27✎ one row→sky row, body row, return with automatic panel scroll; DEMO-31✎ any one selection→real sky and body changes, resolved-default no-op guard and focused preview

@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { StyleSheet, Text, View } from 'react-native'
 
 import { QueryErrorResetBoundary } from '@tanstack/react-query'
@@ -21,7 +22,7 @@ import { SequenceGuide } from '../../../widgets/sequence-guide/index.ts'
 import { DeletionFlowSheet } from '../../../widgets/deletion-flow/index.ts'
 import { RecallFlowSheet } from '../../../widgets/recall-flow/index.ts'
 import { StardustOverlay } from '../../../widgets/stardust/index.ts'
-import { DetailPanel } from '../../../widgets/star-detail/index.ts'
+import { DetailPanel, GistViewSheet } from '../../../widgets/star-detail/index.ts'
 import { UniverseCanvasWidget } from '../../../widgets/universe-canvas/index.ts'
 import { UniverseTimeOverlay } from '../../../widgets/universe-time/index.ts'
 import { WritingFlowSheet } from '../../../widgets/writing-flow/index.ts'
@@ -68,6 +69,7 @@ export function UniversePage({
     handleLetGo,
     handleDeleteSourceDiary,
   } = useUniverseScreen({ active, onOpenDiary })
+  const [inside, setInside] = useState(false)
   const requestDecoration = useDecorationRequestStore((state) => state.request)
 
   return (
@@ -80,90 +82,98 @@ export function UniversePage({
         <QueryErrorResetBoundary>
           {({ reset }) => (
             <ObservedErrorBoundary fallback={RendererFallback} onReset={reset}>
-              <UniverseCanvasWidget navigationActorRef={navigationActorRef} />
+              <UniverseCanvasWidget
+                navigationActorRef={navigationActorRef}
+                onVisit={setInside}
+                Quote={GistViewSheet}
+              />
             </ObservedErrorBoundary>
           )}
         </QueryErrorResetBoundary>
       </View>
-      {/* The top chrome is ONE column below the device inset, not absolutely-placed rows: fixed
+      {!inside && (
+        <>
+          {/* The top chrome is ONE column below the device inset, not absolutely-placed rows: fixed
           offsets guessed each row's height, so the balance and the account/archive buttons overlapped
           as soon as either grew — and all of it sat under the status bar. The left pair is the
           exception: it sits out of this column's flow so it never pushes the balance reading down. */}
-      <View style={[styles.topChrome, { top: insets.top + tokens.spacing[3] }]}>
-        {/* How the universe is being held, in the corner the eye starts from, and under it the
+          <View style={[styles.topChrome, { top: insets.top + tokens.spacing[3] }]}>
+            {/* How the universe is being held, in the corner the eye starts from, and under it the
             universe's time: both belong to the SPACE rather than to the row of ways out of the canvas.
             The clock keeps left because the sequence chrome's always-visible skip owns the top edge's
             right half on a phone, and a centred reading would run under it. */}
-        <View style={styles.topLeft} pointerEvents="box-none">
-          <UniverseViewToggle />
-          <UniverseTimeOverlay />
-        </View>
-        {/* The persistent Twinkle balance + charge host ([G2][G3]), then a dense toolbar of
+            <View style={styles.topLeft} pointerEvents="box-none">
+              <UniverseViewToggle />
+              <UniverseTimeOverlay />
+            </View>
+            {/* The persistent Twinkle balance + charge host ([G2][G3]), then a dense toolbar of
             icon-only controls: the account home, 꾸미기 ([P5], a panel over the canvas rather than a
             route) and the archive ([D2]) — a quiet column against the screen edge instead of a row
             of labelled buttons competing with the universe. There is no hover on touch, so each
             one's `label` is the whole of its name (UI-57). */}
-        {/* `box-none`: the column spans the chrome's width under its skip-band padding, so its empty
+            {/* `box-none`: the column spans the chrome's width under its skip-band padding, so its empty
             area must pass touches through to the view toggle beneath it (ONB-13). */}
-        <View style={styles.topRight} pointerEvents="box-none">
-          <StardustOverlay onOpenAchievements={onOpenAchievements} />
-          <IconButton
-            variant="outlined"
-            color="neutral"
-            label={m.universe_home_settings()}
-            icon={<SettingsIcon />}
-            onPress={onOpenMe}
-          />
-          <IconButton
-            variant="outlined"
-            color="neutral"
-            label={m.store_open_action()}
-            icon={<DecorateIcon />}
-            onPress={requestDecoration}
-          />
-          <IconButton
-            variant="outlined"
-            color="neutral"
-            label={m.diary_reader_title()}
-            icon={<DiaryIcon />}
-            onPress={onOpenDiary}
-          />
-        </View>
-      </View>
-      <View style={[styles.hud, { bottom: insets.bottom + tokens.spacing[6] }]}>
-        {firstRun ? <Text style={styles.welcome}>{m.universe_first_run_welcome()}</Text> : null}
-        {/* An onboarding anchor is registered by wrapping an existing child at a composition site and
+            <View style={styles.topRight} pointerEvents="box-none">
+              <StardustOverlay onOpenAchievements={onOpenAchievements} />
+              <IconButton
+                variant="outlined"
+                color="neutral"
+                label={m.universe_home_settings()}
+                icon={<SettingsIcon />}
+                onPress={onOpenMe}
+              />
+              <IconButton
+                variant="outlined"
+                color="neutral"
+                label={m.store_open_action()}
+                icon={<DecorateIcon />}
+                onPress={requestDecoration}
+              />
+              <IconButton
+                variant="outlined"
+                color="neutral"
+                label={m.diary_reader_title()}
+                icon={<DiaryIcon />}
+                onPress={onOpenDiary}
+              />
+            </View>
+          </View>
+          <View style={[styles.hud, { bottom: insets.bottom + tokens.spacing[6] }]}>
+            {firstRun ? <Text style={styles.welcome}>{m.universe_first_run_welcome()}</Text> : null}
+            {/* An onboarding anchor is registered by wrapping an existing child at a composition site and
             passing nothing down — no prop, no flag, no callback — which is how the shipped slices
             beneath stay unaware that a tour exists ([I13]). */}
-        <SequenceAnchor id={'universe-write-entry' satisfies OnboardingAnchor}>
-          <WritingFlowSheet />
-        </SequenceAnchor>
-      </View>
-      {/* Read-only detail bottom sheet over the running canvas — opens on selection (A1). */}
-      <DetailPanel
-        navigationActorRef={navigationActorRef}
-        onRecallRequested={handleRecallRequested}
-        onOpenDiary={handleOpenDiary}
-        onDeleteSourceDiary={handleDeleteSourceDiary}
-        onLetGo={handleLetGo}
-      />
-      {/* The recall (회고하기) flow — opens over the canvas when the panel requests a recall. */}
-      <RecallFlowSheet />
-      {/* The deletion + letting-go flow — opens over the canvas from the panel's delete/놓아주기. */}
-      <DeletionFlowSheet active={active} />
-      {/* 우주 꾸미기 — a scrim-less sheet beside the universe it changes, opened from the HUD. */}
-      <DecorationPanelSheet active={active} />
-      {/* Last, so the caption band, the ring and the always-visible skip sit above the HUD. Nothing
+            <SequenceAnchor id={'universe-write-entry' satisfies OnboardingAnchor}>
+              <WritingFlowSheet />
+            </SequenceAnchor>
+          </View>
+          {/* Read-only detail bottom sheet over the running canvas — opens on selection (A1). */}
+          <DetailPanel
+            navigationActorRef={navigationActorRef}
+            onRecallRequested={handleRecallRequested}
+            onOpenDiary={handleOpenDiary}
+            onDeleteSourceDiary={handleDeleteSourceDiary}
+            onLetGo={handleLetGo}
+          />
+          {/* The recall (회고하기) flow — opens over the canvas when the panel requests a recall. */}
+          <RecallFlowSheet />
+          {/* The deletion + letting-go flow — opens over the canvas from the panel's delete/놓아주기. */}
+          <DeletionFlowSheet active={active} />
+          {/* 우주 꾸미기 — a scrim-less sheet beside the universe it changes, opened from the HUD. */}
+          <DecorationPanelSheet active={active} />
+          {/* Last, so the caption band, the ring and the always-visible skip sit above the HUD. Nothing
           beneath is remounted, disabled or blocked: leaving the route ends the run as `abandoned`, and
           `completed`, `skipped` and `abandoned` all leave exactly nothing behind ([O4]). */}
-      <SequenceGuide
-        active={tour.active}
-        caption={tourCaption}
-        anchorRect={tour.anchorRect}
-        progress={tour.progress}
-        onSkip={tour.skip}
-        onRemeasure={tour.remeasure}
-      />
+          <SequenceGuide
+            active={tour.active}
+            caption={tourCaption}
+            anchorRect={tour.anchorRect}
+            progress={tour.progress}
+            onSkip={tour.skip}
+            onRemeasure={tour.remeasure}
+          />
+        </>
+      )}
     </View>
   )
 }

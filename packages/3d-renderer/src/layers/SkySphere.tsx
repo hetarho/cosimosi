@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
+import { useEffect, useState, useLayoutEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { float, uniform } from 'three/tsl'
 import * as THREE from 'three/webgpu'
@@ -8,6 +8,7 @@ import {
   updateEmotionGradientTexture,
   type GradientStop,
 } from '../assets/sky/emotion-gradient.ts'
+import { loadGalaxyTexture } from '../assets/sky/galaxy-texture'
 import type { SkyFrameSpin } from '../assets/sky/sky-domain.ts'
 import { DEFAULT_SKY_EFFECT, resolveSkyEffect, type SkyEffect } from '../assets/sky/sky-effects.ts'
 import {
@@ -30,10 +31,12 @@ export interface SkySphereProps {
   readonly stops: readonly GradientStop[]
   /** Reuse one Grainient shader for frequent small palette changes in the guide. */
   readonly livePalette?: boolean
-  /** Which effect shades the sphere (defaults to Grainient). A plain key rather than the narrow
+  /** Which effect shades the sphere (defaults to Galaxy). A plain key rather than the narrow
    *  union, because the effect a universe wears arrives as an opaque decoration id from outside the
    *  renderer; resolution — including the fallback for a retired key — belongs here (§3.4). */
   readonly effect?: string
+  /** Centre the distant sky on a freely moving camera. */
+  readonly followCamera?: boolean
   /** Freeze the animation to a static frame. */
   readonly reducedMotion?: boolean
   /**
@@ -70,6 +73,7 @@ export interface SkySphereProps {
 }
 
 interface SkyMaterialOptions {
+  readonly painting?: THREE.Texture
   readonly gradient: THREE.Texture
   readonly time: SkyNodeArgs['time']
   readonly effect: string
@@ -84,6 +88,7 @@ interface SkyMaterialOptions {
 // ones; the far sphere must fail behind already-drawn stars instead of washing over them.
 export function createSkyMaterial({
   gradient,
+  painting,
   time,
   effect,
   count,
@@ -100,6 +105,7 @@ export function createSkyMaterial({
   mat.opacityNode = float(alpha)
   mat.colorNode = resolveSkyEffect(effect).build({
     gradient,
+    painting,
     time,
     count,
     weights,
@@ -225,11 +231,12 @@ export function frameSkyFacing(
 export function SkySphere({
   stops,
   livePalette = false,
-  effect = DEFAULT_SKY_EFFECT,
+  effect = livePalette ? 'grainient' : DEFAULT_SKY_EFFECT,
   reducedMotion = false,
   opacity,
   radius = SKY_SPHERE_RADIUS,
   rateRef,
+  followCamera = false,
   facing,
   facingLambda,
 }: SkySphereProps) {
@@ -245,6 +252,30 @@ export function SkySphere({
   // material must rebuild when they change — a mere color swap still just repaints the ramp (below).
   const count = stops.length
   const resolved: SkyEffect = resolveSkyEffect(effect)
+  const [painting, setPainting] = useState<THREE.Texture>()
+  const needsPainting = resolved.key === 'galaxy' && !painting
+  useEffect(() => {
+    if (!needsPainting) return
+    let cancelled = false
+    void loadGalaxyTexture().then(
+      (image) => {
+        if (cancelled) {
+          image.dispose()
+          return
+        }
+        image.colorSpace = THREE.SRGBColorSpace
+        image.wrapS = THREE.RepeatWrapping
+        setPainting(image)
+      },
+      () => {
+        /* Keep the bare night when the asset is unavailable. */
+      },
+    )
+    return () => {
+      cancelled = true
+    }
+  }, [needsPainting])
+  useEffect(() => () => painting?.dispose(), [painting])
 
   // The weights are re-derived from their own VALUE key, so the array's identity moves only when a
   // weight actually moves. `stops` is rebuilt from every GetUniverse response, and keying the
@@ -274,6 +305,7 @@ export function SkySphere({
       build: (recipe: SkyEffect) =>
         createSkyMaterial({
           gradient,
+          painting,
           time,
           count: materialCount,
           weights: materialWeights,
@@ -282,7 +314,7 @@ export function SkySphere({
           headroom: recipe.headroom,
         }),
     }),
-    [gradient, time, materialCount, materialWeights, opacity],
+    [gradient, painting, time, materialCount, materialWeights, opacity],
   )
   const material = useMemo(
     () => palette.materials.get(resolved) ?? palette.build(resolved),
@@ -350,9 +382,11 @@ export function SkySphere({
     [staticFacing, spin, facingLambda, reducedMotion, facingScratch],
   )
   // Registered after the clock's frame above, so the spin is read at the time this frame draws.
-  useFrame((_, delta) => {
+  useFrame(({ camera }, delta) => {
     const body = mesh.current
     if (!body) return
+    if (followCamera) body.position.copy(camera.position)
+    else body.position.set(0, 0, 0)
     facingHeld.current = frameSkyFacing(
       body.quaternion,
       facingHeld.current,
@@ -365,7 +399,7 @@ export function SkySphere({
   return (
     <mesh
       ref={mesh}
-      visible={count > 0}
+      visible={count > 0 || resolved.key === 'galaxy'}
       geometry={geometry}
       material={material}
       frustumCulled={false}

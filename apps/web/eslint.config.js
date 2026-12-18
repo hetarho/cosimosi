@@ -294,7 +294,7 @@ export default defineConfig([
       ],
     },
   },
-  {
+  ...['src/pages/demo', 'src/features/explore-gists'].map((root) => ({
     // The demo isolation closure. Read it as a CLOSURE, not an allowlist: every function in
     // packages/* that issues an RPC takes an ApiTransport as its first argument, and every hook that
     // hides one calls useTransport() from @connectrpc/connect-query. A page starved of both cannot
@@ -307,7 +307,7 @@ export default defineConfig([
     // positive half of the boundary — no isDemo flag, prop or branch in packages/*, features/* or
     // entities/* — is discharged by the demo adding none; lint:fsd:layout R4 catches a copy-pasted
     // mirror, and there is no field on the fixtures a demo-only value could be written into.
-    files: ['src/pages/demo/**/*.{ts,tsx}'],
+    files: [`${root}/**/*.{ts,tsx}`],
     rules: {
       'no-restricted-imports': [
         'error',
@@ -340,6 +340,7 @@ export default defineConfig([
             rendererRestrictedImport,
             i18nRestrictedImport,
             packageSourceRestrictedImport,
+            ...(root.startsWith('src/features/') ? [sequenceRestrictedImport] : []),
             {
               group: ['@connectrpc/*'],
               message:
@@ -368,25 +369,30 @@ export default defineConfig([
                 'These carry balances and cost formulas. No currency, cost, purchase or payment surface may render on /demo, and the absence of a path to one is what makes that structural.',
             },
             {
-              // Narrows the normally-legal pages -> widgets edge: the demo composes packages/*
-              // directly, the way pages/test does. The two negations are the sequence chrome, which
-              // MUST come from the app layer because each app hand-writes its own `ui` — and which is
-              // safe to reach because @cosimosi/sequence depends on xstate + zustand only.
+              // The flight controls share these exact restrictions. Only the demo page
+              // may also reach the sequence chrome.
               group: [
                 '**/widgets/*',
-                '!**/widgets/sequence-guide',
-                '!**/widgets/sequence-guide/**',
+                ...(root === 'src/pages/demo'
+                  ? ['!**/widgets/sequence-guide', '!**/widgets/sequence-guide/**']
+                  : []),
                 '**/features/*',
-                '!**/features/highlight-next-control',
-                '!**/features/highlight-next-control/**',
+                ...(root === 'src/pages/demo'
+                  ? [
+                      '!**/features/highlight-next-control',
+                      '!**/features/highlight-next-control/**',
+                      '!**/features/explore-gists',
+                      '!**/features/explore-gists/**',
+                    ]
+                  : []),
                 '**/entities/*',
               ],
               message:
-                'The demo composes packages/* directly (the pages/test precedent). Only the sequence chrome (widgets/sequence-guide, features/highlight-next-control) may be reached from the app layer.',
+                'The demo composes packages/* directly (the pages/test precedent). The page may also reach the sequence chrome and the local flight controls.',
             },
           ],
         },
       ],
     },
-  },
+  })),
 ])

@@ -104,6 +104,7 @@ rendering:
   # sparse line/ray effects retain enough presence; every effect leaves the black void and stars
   # visible even when one emotion fills the palette ramp.
   emotion_sky_opacity:
+    galaxy: 0.88
     grainient: 0.74
     # Denser than Grainient: the grain needs a solid surface under it or it reads as static.
     grainstorm: 0.82
@@ -124,6 +125,7 @@ rendering:
   # brighter a recipe fills the frame, the lower its ceiling. Sparse mark recipes (lines, dots) barely
   # need one; full-frame curtains and fluids need the most.
   emotion_sky_headroom:
+    galaxy: 0.68
     grainient: 0.72
     # Lower than Grainient's: heavy grain adds its own high-frequency luminance on top of the colour,
     # so the colour has to start further below the ceiling for the sum to stay off white.

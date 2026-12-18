@@ -37,6 +37,7 @@ interface LiveEmotionSlots {
 }
 
 export interface SkyNodeArgs {
+  readonly painting?: Texture
   /** The emotion palette ramp (see `buildEmotionGradientTexture`). */
   readonly gradient: Texture
   /** Elapsed seconds as a fixed value or scalar TSL node. The host freezes its uniform under reduced motion. */

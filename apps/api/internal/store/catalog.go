@@ -25,7 +25,7 @@ import (
 const (
 	// DefaultBackgroundOrnamentID mirrors DEFAULT_SKY_EFFECT, which is also the `emotion` skin's
 	// authored sky.effect — a test on the FE side pins the two together.
-	DefaultBackgroundOrnamentID OrnamentID = "background.grainient"
+	DefaultBackgroundOrnamentID OrnamentID = "background.galaxy"
 	// DefaultStarShaderOrnamentID mirrors DEFAULT_STAR_SHAPE. It is `facet`, not `orb`: orb stays in
 	// the registry as the bench baseline (it IS the primitive body source) without being what a
 	// universe opens on.
@@ -79,6 +79,7 @@ var (
 // achievement that pays them either — the direction is one-way, so there is no achievement id here
 // to drift from the other catalog.
 var ornamentAcquisitions = map[OrnamentID]OrnamentAcquisition{
+	"background.galaxy":          AcquisitionFree,
 	"background.grainient":       AcquisitionFree,
 	"background.grainstorm":      AcquisitionPurchase,
 	"background.iridescence":     AcquisitionPurchase,

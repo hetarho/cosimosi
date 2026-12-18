@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest'
 
-import { DEFAULT_SKY_EFFECT, resolveSkyEffect } from '@cosimosi/3d-renderer'
+import { resolveSkyEffect } from '@cosimosi/3d-renderer'
 
 import {
+  EMPTY_SKY_EFFECT,
   EMPTY_SKY_DUST_TWINKLE_RATE,
   EMPTY_SKY_MOODS,
   EMPTY_SKY_PACE_FLOOR,
@@ -17,7 +18,7 @@ const VIEW: readonly [number, number, number] = [0, 0, -1]
 
 /** Radians per real second the wash turns past the frame centre at the public pace. */
 function washTurnAtFrameCentre(): number {
-  const effect = resolveSkyEffect(DEFAULT_SKY_EFFECT)
+  const effect = resolveSkyEffect(EMPTY_SKY_EFFECT)
   const spin = 'spin' in effect ? effect.spin : undefined
   if (spin === undefined) return 0
   const [x, y, z] = spin.axis

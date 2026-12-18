@@ -1,7 +1,7 @@
 {
   "note": "The ornament id vocabulary, shared by the Go catalog and the renderer registries. Read by BOTH runtimes: apps/api/internal/store/catalog_test.go and packages/3d-renderer/src/assets/ornament-ids.test.ts. One file, so byte-identity is not something to guard. The lists' lengths are derived, never asserted as numbers.",
   "defaults": {
-    "BACKGROUND": "background.grainient",
+    "BACKGROUND": "background.galaxy",
     "STAR_SHADER": "star_shader.facet",
     "GIST_SHADER": "gist_shader.halo",
     "MOTE": "mote.pinprick",
@@ -12,6 +12,7 @@
       "background.evil-eye",
       "background.ferrofluid",
       "background.floating-lines",
+      "background.galaxy",
       "background.grainient",
       "background.grainstorm",
       "background.iridescence",

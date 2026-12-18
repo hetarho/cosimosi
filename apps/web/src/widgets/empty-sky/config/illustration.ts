@@ -85,3 +85,6 @@ export const EMPTY_SKY_PACE_FLOOR = {
   washTurnCeiling: 0.2,
   dustTwinkle: 2.5,
 } as const
+
+// The palette guide needs its authored mood territories even when the personal default changes.
+export const EMPTY_SKY_EFFECT = 'grainient'

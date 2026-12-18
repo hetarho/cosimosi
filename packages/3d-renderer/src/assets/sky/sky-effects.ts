@@ -5,6 +5,7 @@ import { sampleRamp, type SkyNodeArgs, type SkyNodeBuilder } from './sky-node.ts
 import type { SkyProfileArgs } from './sky-profile.ts'
 import type { SkyProfile } from './sky-sampling.ts'
 
+import { galaxySkyNode, galaxySkyProfile } from './galaxy-sky.ts'
 import { evilEyeSkyNode, evilEyeSkyProfile } from './evil-eye-sky.ts'
 import { ferrofluidSkyNode, ferrofluidSkyProfile } from './ferrofluid-sky.ts'
 import { floatingLinesSkyNode, floatingLinesSkyProfile } from './floating-lines-sky.ts'
@@ -63,11 +64,23 @@ function registerSkyEffects<const Rows extends readonly SkyEffect[]>(
 function registerSkyEffects(...rows: SkyEffect[]) {
   return rows.map(({ build, ...row }) => ({
     ...row,
-    build: (args: SkyNodeArgs) => (args.count === 0 ? sampleRamp(args.gradient, 0.5) : build(args)),
+    build: (args: SkyNodeArgs) =>
+      args.count === 0 && (row.key !== 'galaxy' || !args.painting)
+        ? sampleRamp(args.gradient, 0.5)
+        : build(args),
   }))
 }
 
 export const SKY_EFFECTS = registerSkyEffects(
+  {
+    key: 'galaxy',
+    label: 'Galaxy',
+    blurb: 'Golden dust and blue light drift across a deep field of stars.',
+    build: galaxySkyNode,
+    profile: galaxySkyProfile,
+    opacity: RENDERING.emotionSkyOpacity.galaxy,
+    headroom: RENDERING.emotionSkyHeadroom.galaxy,
+  },
   {
     key: 'grainient',
     label: 'Grainient',
@@ -184,7 +197,7 @@ export const SKY_EFFECTS = registerSkyEffects(
 
 export type SkyEffectKey = (typeof SKY_EFFECTS)[number]['key']
 
-export const DEFAULT_SKY_EFFECT: SkyEffectKey = 'grainient'
+export const DEFAULT_SKY_EFFECT: SkyEffectKey = 'galaxy'
 
 /** Resolve an effect key to its definition. An unknown or retired key falls back to the DEFAULT by
  *  name, not to whatever sits first in the catalogue, so reordering the rows cannot change what a

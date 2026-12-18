@@ -1,6 +1,7 @@
 import { StrictMode } from 'react'
 import { act, createRoot, extend, type RootState } from '@react-three/fiber'
 import * as THREE from 'three/webgpu'
+import { uniform } from 'three/tsl'
 import { expect, it, onTestFinished, vi } from 'vitest'
 
 import { buildEmotionGradientTexture } from '../assets/sky/emotion-gradient.ts'
@@ -8,6 +9,7 @@ import { GRAINIENT_SPIN } from '../assets/sky/grainient-sky.ts'
 import { emotionAnchors, emotionCenters, emotionRadius } from '../assets/sky/sky-emotion.ts'
 import { REDUCED_MOTION_FROZEN_TIME } from './reduced-motion.ts'
 import {
+  createSkyMaterial,
   normalizeSkyWeights,
   skyFacingAt,
   skyFacingQuaternion,
@@ -83,6 +85,7 @@ function compile(body: Body, forceWebGL: boolean) {
   builder.build()
   const uniforms = builder.uniforms.fragment.map(({ value }) => value)
   return {
+    shader: builder.fragmentShader,
     samples: builder.fragmentShader.match(forceWebGL ? /texture\(/g : /textureSample\(/g)?.length,
     anchors: uniforms.filter((v) => v instanceof THREE.Vector4),
     bands: uniforms.filter((v) => v instanceof THREE.Vector2),
@@ -140,7 +143,7 @@ it('owns live inputs per sphere and releases them when the sphere is replaced', 
   const { ramp, anchors } = compile(body, false)
   const disposed = vi.spyOn(material, 'dispose')
   const released = vi.spyOn(ramp, 'dispose')
-  expect((await select(six, { effect: 'retired' })).material).toBe(material)
+  expect((await select(six, { effect: 'grainient' })).material).toBe(material)
   expect(disposed).not.toHaveBeenCalled()
   const next = await select(five, {}, 'remount')
   expect(disposed).toHaveBeenCalledTimes(1)
@@ -170,3 +173,31 @@ it('keeps empty, overflow, ordinary and count-driven skies on their original pat
     expect((await select(changed, props)).material).not.toBe(first.material)
   }
 })
+
+it.each([false, true])(
+  'compiles the animated galaxy with a real painting sampler on both backends (forceWebGL=%s)',
+  (forceWebGL) => {
+    const gradient = buildEmotionGradientTexture()
+    const painting = new THREE.DataTexture(new Uint8Array([30, 128, 255, 255]), 1, 1)
+    painting.magFilter = painting.minFilter = THREE.LinearFilter
+    const material = createSkyMaterial({
+      gradient,
+      painting,
+      time: uniform(1),
+      effect: 'galaxy',
+      count: 0,
+      weights: [],
+      opacity: 0.88,
+      headroom: 0.68,
+    })
+    const body = new THREE.Mesh(new THREE.SphereGeometry(100, 24, 16), material)
+    new THREE.Scene().add(body)
+    const { shader, samples } = compile(body, forceWebGL)
+    expect(samples).toBe(1)
+    expect(shader.match(/\bsin\(/g)?.length).toBeGreaterThanOrEqual(3)
+    body.geometry.dispose()
+    material.dispose()
+    painting.dispose()
+    gradient.dispose()
+  },
+)

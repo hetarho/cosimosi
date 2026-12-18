@@ -17,6 +17,7 @@ export const WebDust = Noop
 export const WebHairline = Noop
 export const ColorField = Noop
 export const PostFX = Noop
+export const StellarVolume = Noop
 export const InstancedNodeLayer = Noop
 export const FatLineLayer = Noop
 export const NavigationRig = Noop

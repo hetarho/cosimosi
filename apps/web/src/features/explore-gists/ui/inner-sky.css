@@ -1,0 +1,46 @@
+.inner-sky button {
+  cursor: pointer;
+}
+.inner-sky button:focus-visible {
+  outline: solid currentColor;
+  outline-offset: 0.2rem;
+}
+.inner-sky-reticle {
+  mask-image: conic-gradient(
+    transparent 9%,
+    black 9% 16%,
+    transparent 16% 34%,
+    black 34% 41%,
+    transparent 41% 59%,
+    black 59% 66%,
+    transparent 66% 84%,
+    black 84% 91%,
+    transparent 91%
+  );
+}
+.inner-sky-touch,
+.inner-sky-pad {
+  display: none;
+}
+@media (any-pointer: coarse) {
+  .inner-sky-touch {
+    display: block;
+  }
+  .inner-sky-pad {
+    display: grid;
+  }
+  .inner-sky-hint {
+    display: none;
+  }
+}
+@media (max-height: 30rem) {
+  .inner-sky-pad {
+    position: absolute;
+    left: 1rem;
+    bottom: 1rem;
+  }
+  .inner-sky-touch,
+  .inner-sky-hint {
+    display: none;
+  }
+}

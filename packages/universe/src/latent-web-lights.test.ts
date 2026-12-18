@@ -5,7 +5,6 @@ import { VALUES } from '@cosimosi/config'
 import { createEmotion, moodColor, type Mood } from '@cosimosi/emotion'
 import type { EpisodicMemory } from '@cosimosi/memory'
 
-import { gistStageOffset } from './gist-star-channels.ts'
 import {
   LATENT_WEB_GIST_LIGHT_SCALE,
   LATENT_WEB_LIGHT_RADIUS_MIN,
@@ -53,11 +52,11 @@ describe('latentWebLights', () => {
     expect(lights.tints.subarray(3, 6)).toEqual(Float32Array.from(hexToLinearRgb(moodColor('SAD'))))
   })
 
-  it('adds a lifted light for a risen memory at its gist height, in the same colour', () => {
-    const lights = latentWebLights([memory('a', 'CALM', 0.5, 2)], { firstNodeIndex: 0 })
+  it('adds one light at the origin for a published gist, in the same colour', () => {
+    const lights = latentWebLights([memory('a', 'CALM', 1, 2)], { firstNodeIndex: 0 })
     expect(lights.count).toBe(2)
-    expect(Array.from(lights.nodeIndices)).toEqual([0, 0])
-    expect(Array.from(lights.lifts)).toEqual([0, gistStageOffset(2)])
+    expect(Array.from(lights.nodeIndices)).toEqual([0, -1])
+    expect(Array.from(lights.lifts)).toEqual([0, 0])
     expect(lights.radii[1]).toBeCloseTo((lights.radii[0] as number) * LATENT_WEB_GIST_LIGHT_SCALE)
     expect(Array.from(lights.tints.subarray(3, 6))).toEqual(Array.from(lights.tints.subarray(0, 3)))
   })
@@ -83,8 +82,8 @@ describe('latentWebLights', () => {
     many.push(memory('strong', 'CALM', 1, 2))
     const lights = latentWebLights(many, { firstNodeIndex: 0 })
     expect(lights.count).toBe(cap)
-    expect([...lights.nodeIndices.subarray(0, 2)]).toEqual([cap, cap])
-    expect(lights.lifts[1]).toBeCloseTo(gistStageOffset(2))
+    expect([...lights.nodeIndices.subarray(0, 2)]).toEqual([cap, -1])
+    expect(lights.lifts[1]).toBe(0)
     expect(lights.nodeIndices).not.toContain(0)
   })
 

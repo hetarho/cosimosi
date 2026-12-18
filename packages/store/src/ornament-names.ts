@@ -7,6 +7,7 @@ import { m } from '@cosimosi/i18n'
 export type OrnamentID = keyof typeof ORNAMENT_NAMES
 
 export const ORNAMENT_NAMES = {
+  'background.galaxy': m.store_ornament_background_galaxy,
   'background.grainient': m.store_ornament_background_grainient,
   'background.grainstorm': m.store_ornament_background_grainstorm,
   'background.iridescence': m.store_ornament_background_iridescence,

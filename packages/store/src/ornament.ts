@@ -52,7 +52,7 @@ export const ORNAMENT_KINDS: readonly OrnamentKind[] = [
  *  Absence of a selection IS the default, so these are what a boot renders before the read lands,
  *  and what the server coerces an unknown stored id to. */
 export const DEFAULT_ORNAMENT_IDS: Readonly<Record<OrnamentKind, string>> = {
-  BACKGROUND: 'background.grainient',
+  BACKGROUND: 'background.galaxy',
   STAR_SHADER: 'star_shader.facet',
   GIST_SHADER: 'gist_shader.halo',
   MOTE: 'mote.pinprick',

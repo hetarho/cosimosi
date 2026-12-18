@@ -1,3 +1,5 @@
+import sharp from 'sharp'
+import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 
 import { REDUCED_MOTION_FROZEN_TIME } from '../../layers/reduced-motion.ts'
@@ -38,6 +40,7 @@ interface Band {
 }
 
 const BANDS: Record<SkyEffectKey, Band> = {
+  galaxy: { coverage: [0.04, 0.45], hue: 0.15, motion: [0.00001, 0.01] },
   grainient: { coverage: [0.15, 0.3], hue: 0.45, motion: [0.01, 0.035] },
   grainstorm: { coverage: [0.09, 0.2], hue: 0.1, motion: [0.0008, 0.004] },
   iridescence: { coverage: [0.4, 0.7], hue: 0.25, motion: [0.01, 0.04] },
@@ -57,8 +60,25 @@ const NIGHT_SHARE_CEILING = 0.45
 /** No two recipes may look closer than this (one minus their structure correlation). */
 const DISTINCTNESS_FLOOR = 0.6
 
+// Decode the actual artwork for the scalar profile, outside the renderer bundle.
+const { data, info } = await sharp(fileURLToPath(new URL('./flight-sky.webp', import.meta.url)))
+  .removeAlpha()
+  .raw()
+  .toBuffer({ resolveWithObject: true })
+function painting(u: number, v: number): [number, number, number] {
+  const i =
+    (Math.min(info.height - 1, Math.floor((1 - v) * info.height)) * info.width +
+      Math.floor(u * info.width)) *
+    3
+  function channel(offset: number) {
+    const c = data[i + offset] / 255
+    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+  }
+  return [channel(0), channel(1), channel(2)]
+}
+
 const measured = SKY_EFFECTS.map((effect) => {
-  const profile = effect.profile({ stops: STOPS, headroom: effect.headroom })
+  const profile = effect.profile({ painting, stops: STOPS, headroom: effect.headroom })
   const now = sampleSky(profile, AT)
   return { effect, profile, now, next: sampleSky(profile, AT + 1) }
 })
@@ -119,7 +139,7 @@ describe('sky recipes, sampled', () => {
     }))
     for (const effect of SKY_EFFECTS) {
       for (const stops of [one, thirteen]) {
-        const profile = effect.profile({ stops, headroom: effect.headroom })
+        const profile = effect.profile({ painting, stops, headroom: effect.headroom })
         expect(skyPeak(sampleSky(profile, AT, dirs)), effect.key).toBeLessThan(effect.headroom)
       }
     }

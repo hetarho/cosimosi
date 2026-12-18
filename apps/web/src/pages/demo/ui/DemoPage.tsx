@@ -486,6 +486,7 @@ function DemoRun({ onSignUp, onReset }: { onSignUp: () => void; onReset: () => v
 
   const writeObscured =
     surfaceLayout.bottom !== null || sheetOpen || !!recallMemoryId || !!readingDiaryId
+  const [inGalaxy, setInGalaxy] = useState(false)
   const [hudBands, setHudBands] = useState<OverviewHudBands>({ hudTop: 0, hudBottom: 0 })
   useLayoutEffect(() => {
     if (!holding) return
@@ -542,6 +543,7 @@ function DemoRun({ onSignUp, onReset }: { onSignUp: () => void; onReset: () => v
       }
     >
       <DemoUniverseScene
+        onVisit={setInGalaxy}
         scene={scene}
         taste={state.taste}
         displayTime={displayTime}
@@ -571,18 +573,20 @@ function DemoRun({ onSignUp, onReset }: { onSignUp: () => void; onReset: () => v
 
       {/* The HUD in the home screen's own arrangement — one layer, one DOM order, no breakpoint
           duplicating a control, so no anchor id ever registers twice. */}
-      <DemoHud
-        modalOpen={modalOpen}
-        rightInset={surfaceLayout.right}
-        writeObscured={writeObscured}
-        phase={phase}
-        displayTime={displayTime}
-        onDraw={onDraw}
-        onAdvanceDays={onAdvanceDays}
-        onOpenDecoration={() => send({ type: 'OPEN_DECORATION' })}
-        onSignUp={onSignUp}
-        onReset={onReset}
-      />
+      {!inGalaxy && (
+        <DemoHud
+          modalOpen={modalOpen}
+          rightInset={surfaceLayout.right}
+          writeObscured={writeObscured}
+          phase={phase}
+          displayTime={displayTime}
+          onDraw={onDraw}
+          onAdvanceDays={onAdvanceDays}
+          onOpenDecoration={() => send({ type: 'OPEN_DECORATION' })}
+          onSignUp={onSignUp}
+          onReset={onReset}
+        />
+      )}
 
       {/* A picked star, and the two surfaces it hands off to — states of one machine, so the canvas
           is never under two scrims at once. */}

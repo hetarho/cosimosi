@@ -4,6 +4,7 @@
 
 /** The lights, as parallel arrays over `count` entries. */
 export interface WebLights {
+  readonly originIndex?: number
   readonly count: number
   /** Coordinate-buffer node index each light sits at (stride-3 units into the live buffer). */
   readonly nodeIndices: Int32Array
@@ -118,12 +119,13 @@ export function shadeWebPoints({
   const { cell, cells } = grid
   for (let l = 0; buffer && l < lights.count; l++) {
     const node = (lights.nodeIndices[l] ?? -1) * 3
-    if (node < 0 || node + 2 >= buffer.length) continue
+    const centre = lights.originIndex === l
+    if (!centre && (node < 0 || node + 2 >= buffer.length)) continue
     const radius = lights.radii[l] ?? 0
     if (radius <= 0) continue
-    const lx = buffer[node] ?? 0
-    const ly = buffer[node + 1] ?? 0
-    const lz = (buffer[node + 2] ?? 0) + (lights.lifts[l] ?? 0)
+    const lx = centre ? 0 : (buffer[node] ?? 0)
+    const ly = centre ? 0 : (buffer[node + 1] ?? 0)
+    const lz = centre ? 0 : (buffer[node + 2] ?? 0) + (lights.lifts[l] ?? 0)
     if (!Number.isFinite(lx) || !Number.isFinite(ly) || !Number.isFinite(lz)) continue
     const tr = (lights.tints[l * 3] ?? 0) * litGain
     const tg = (lights.tints[l * 3 + 1] ?? 0) * litGain

@@ -26,6 +26,7 @@ import { dustRegistry, useDustHostAnnouncement, useReducedMotion } from '@cosimo
 
 import { useDocumentVisible } from '../../../shared/lib/document-visibility.ts'
 import {
+  EMPTY_SKY_EFFECT,
   EMPTY_SKY_DUST_TWINKLE_RATE,
   EMPTY_SKY_MOODS,
   EMPTY_SKY_RATE,
@@ -111,6 +112,7 @@ function EmptySkyCanvas({
       {/* The page's chrome as dust, over the composed sky (VIS-29, VIS-52). */}
       <DustChromeLayer source={dustRegistry} reducedMotion={reducedMotion} />
       <SkySphere
+        effect={EMPTY_SKY_EFFECT}
         stops={stops}
         livePalette={skyStops !== undefined}
         reducedMotion={reducedMotion}

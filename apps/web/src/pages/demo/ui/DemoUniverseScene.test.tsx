@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { Children, isValidElement, type ComponentType } from 'react'
+import { Fragment, Children, isValidElement, type ComponentType } from 'react'
 import { act, cleanup, render } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
@@ -21,7 +21,7 @@ import {
   AwakenNeuron,
   CellStarLayer,
   FilamentLayer,
-  GistStarLayer,
+  GistGlowLayer,
   LatentWebLayer,
   NebulaField,
   StarLayer,
@@ -64,7 +64,12 @@ const props = {
 }
 
 const canvas = () => vi.mocked(UniverseCanvas).mock.lastCall![0]
-const layers = () => Children.toArray(canvas().children)
+const layers = () =>
+  Children.toArray(canvas().children).flatMap((child) =>
+    isValidElement<{ children: React.ReactNode }>(child) && child.type === Fragment
+      ? Children.toArray(child.props.children)
+      : [child],
+  )
 
 function layer<P>(type: ComponentType<P>): P {
   for (const child of layers()) {
@@ -150,7 +155,7 @@ it('shares live slots and lens knots across the web, bodies and delayed launch f
     CellStarLayer,
     StarLayer,
     FilamentLayer,
-    GistStarLayer,
+    GistGlowLayer,
     AwakenNeuron,
     PostFX,
   ]

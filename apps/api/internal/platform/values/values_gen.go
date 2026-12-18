@@ -87,6 +87,7 @@ const (
 
 var (
 	RenderingEmotionSkyOpacity = map[string]float64{
+		"galaxy":          0.88,
 		"grainient":       0.74,
 		"grainstorm":      0.82,
 		"iridescence":     0.76,
@@ -101,6 +102,7 @@ var (
 		"pixel_blast":     0.94,
 	}
 	RenderingEmotionSkyHeadroom = map[string]float64{
+		"galaxy":          0.68,
 		"grainient":       0.72,
 		"grainstorm":      0.66,
 		"iridescence":     0.7,

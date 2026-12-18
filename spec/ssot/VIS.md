@@ -1,6 +1,6 @@
 # VIS visual expression
 
-> r6 | how the memory universe is drawn and moved through: the 3D scene, what each visual channel means, the emergent layout, the sky and backdrop, and the rendering substrate web and mobile share
+> r7 | how the memory universe is drawn and moved through: the 3D scene, what each visual channel means, the emergent layout, the sky and backdrop, and the rendering substrate web and mobile share
 
 ## decisions
 - VIS-0 [o] the universe page is a rendered 3D space: memories float in it as shader-built 3D bodies, the viewer moves through it with standard 3D navigation (zoom, rotate, pan), and one central glow opens inward into the gist stars →~VIS-9
@@ -221,7 +221,7 @@
   - features sit on a Fibonacci lattice and take their size from their own weight, never from the count or the gap to a neighbour
   - no recipe caps how many feelings it takes: thirteen feelings make thirteen smaller territories
   - the ramp texture is repainted in place when the stops change; the sky never resolves a mood or a palette itself
-- VIS-39 [o] backdrops are recipes over four composable axes (domain, field, emotion, finish), twelve of them in `SKY_EFFECTS`; a new look adds a primitive to an axis instead of inlining a trick into one recipe; `galaxy` is what an undecorated universe opens on (`DEFAULT_SKY_EFFECT`) →=VIS-55
+- VIS-39 [o] backdrops are recipes over four composable axes (domain, field, emotion, finish), thirteen of them in `SKY_EFFECTS`; a new look adds a primitive to an axis instead of inlining a trick into one recipe; `galaxy` is what an undecorated universe opens on (`DEFAULT_SKY_EFFECT`) →=VIS-55
   - an unknown or retired key falls back to the default by name inside `resolveSkyEffect`
   - each recipe holds itself under its own ceiling `rendering.emotion_sky_headroom.*` (a soft roll-off), so the stars, nebula and bloom added over it stay coloured instead of summing to white; the headroom is the sky's alone and the shared compositing path is untouched
   - per-recipe alpha `rendering.emotion_sky_opacity.*` and palette exposure `rendering.emotion_sky_exposure` keep the night and the stars visible even when one emotion fills the ramp
@@ -318,6 +318,7 @@
   - settled lights and coordinates need no relighting. Moving lights refresh at a bounded rate, with an immediate refresh for a changed spent-knot mask →=VIS-34
 - VIS-55 [o] the galaxy sky: an undecorated universe wears the gold-and-blue galaxy nebula painting from the kept B study, with a warm core light and layered star clouds in depth, outside and inside the glow alike ← one painted galaxy gives the journey a continuous place outside and inside
   - the painting is the B asset `flight-sky.webp`, mapped on the `SkySphere`'s inner face by surface direction, never a DOM or CSS layer →=VIS-36 →=VIS-37
+  - the galaxy moves even at rest. An animated GPU field adds independently travelling gold and blue clouds over the slowly rotating painting. Local dust moves in depth so flight gives real parallax. Reduced motion freezes automatic motion while manual look and movement remain available.
   - outside it sits toned behind the web so stars, filaments, the nebula field and chrome keep their legibility and colour meaning →=VIS-53
   - inside, the same painting surrounds the inner sky with dust, gas and the core light from the B study, which carry no data and take no picks →=CONSOL-23
   - a worn `BACKGROUND` ornament still replaces it outside; ownership, preview and price are unchanged →=DECOR
@@ -336,6 +337,7 @@
 - the demo draws the same layers and projections over its own fixtures →~DEMO-30
 
 ## chg
+- r7 261218 VIS-55✎ animated cloud light and local dust at rest and in flight, with a reduced-motion hold
 - r6 261218 VIS-0✎ two z-layers→central glow opening inward, VIS-5✎ z rise→glow and inner star, VIS-9✎ two z-stores→one volume with one entrance, VIS-29✎ gist bodies→gist glow plus inner order, VIS-38✎ galaxy painting exception, VIS-39✎ default `grainient`→`galaxy`, VIS-44✎ `GistStarLayer`→inner-sky gist star, VIS-54✎ risen gist lights→glow light, VIS-55+ galaxy sky
 - r5 261217 VIS-4✎ grey→reflected tint, VIS-7✎ points→web, VIS-9✎ fog→weave, VIS-15✎ lens field→lens knots, VIS-28✎ counts→detail, VIS-29✎ fog and field→web, VIS-31✎ all differences→fact channels, VIS-34✎ exhaustion→reuse, VIS-44✎ palette remount→also relight web, VIS-53✎ field and fog→web, VIS-54+ local light
 - r4 261215 VIS-29✎ `PostFX` last→`PostFX` last among scene layers, then the dust chrome pass over the composed frame ; VIS-52+ dust chrome pass ; VIS-53+ artwork finishing rule

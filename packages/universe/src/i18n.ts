@@ -1,1 +1,6 @@
-export { forgettingStageLabel, neuronTypeLabel, readingPercent } from './reading-copy.ts'
+export {
+  flightDirections,
+  forgettingStageLabel,
+  neuronTypeLabel,
+  readingPercent,
+} from './reading-copy.ts'

@@ -24,7 +24,9 @@ import {
 import { AwakenNeuron } from './AwakenNeuron.tsx'
 import { CellStarLayer } from './CellStarLayer.tsx'
 import { FilamentLayer } from './FilamentLayer.tsx'
-import { GistStarLayer } from './GistStarLayer.tsx'
+import { GistGlowLayer } from './GistGlowLayer.tsx'
+import { InnerSkyScene } from './InnerSkyScene.tsx'
+import type { InnerSkyVisit } from './use-inner-sky.ts'
 import { LatentWebLayer } from './LatentWebLayer.tsx'
 import { NebulaField } from './NebulaField.tsx'
 import { SpotlightDim } from './SpotlightDim.tsx'
@@ -51,6 +53,8 @@ export const UNIVERSE_BACKDROP = {
 export interface UniverseSceneLayersProps {
   /** Everything computed outside the canvas by `useUniverseScene`. */
   readonly scene: UniverseSceneState
+  readonly visit: InnerSkyVisit
+  readonly onEnterInnerSky: () => void
   /** From the active skin — a scene default, never a purchasable decoration ([V10][I11]). */
   readonly bloom: BloomParams
   /** This platform's ambient backdrop budget — `UNIVERSE_BACKDROP.web` or `.mobile`. */
@@ -74,13 +78,13 @@ export interface UniverseSceneLayersProps {
  * not cross the R3F reconciler, so nothing in here may reach for app context. `useUniverseScene`
  * runs outside and hands its result down.
  *
- * Layer order is load-bearing, not stylistic: the sky encloses everything, the color field sits
- * behind the latent web and the bodies, the web itself runs through the gap between the two z-bands
- * so they read as depth rather than a wall, and `PostFX` must come last because it takes over the
- * render loop.
+ * The sky stays mounted while the outer field and web give way to the inner stars.
+ * `PostFX` must come last because it takes over the render loop.
  */
 export function UniverseSceneLayers({
   scene,
+  visit,
+  onEnterInnerSky,
   bloom,
   backdrop,
   reducedMotion,
@@ -109,85 +113,97 @@ export function UniverseSceneLayers({
     flyToNeuron,
     focusMemory,
     flyToMemory,
-    selectGist,
     resolveAnchors,
   } = scene
 
   return (
     <>
-      {/* The enclosing emotion sky is the one shipped backdrop: the universe's own emotions
-          drive its palette ramp ([I3], color only), while the canvas clears to the same bare night. */}
+      {/* A chosen backdrop returns with the outer scene after each visit. */}
       <SkySphere
         stops={skyStops}
-        effect={wearing.BACKGROUND}
+        effect={visit.flight ? 'galaxy' : wearing.BACKGROUND}
+        followCamera={!!visit.flight}
+        radius={visit.flight ? 14000 : undefined}
         reducedMotion={reducedMotion}
         rateRef={advanceSkyRate}
       />
-      {/* The backdrop is two worn choices poured together — a mote (form · colour) into a mote
+      {visit.flight ? (
+        <InnerSkyScene
+          flight={visit.flight}
+          instances={visit.instances}
+          shape={wearing.GIST_SHADER}
+          compact={backdrop === UNIVERSE_BACKDROP.mobile}
+          onFrame={visit.frame}
+        />
+      ) : (
+        <>
+          {/* The backdrop is two worn choices poured together — a mote (form · colour) into a mote
           field (place · density · twinkle) — over this platform's own count and radius, which are a
           budget rather than a taste and so are never for sale. */}
-      <StarField
-        {...backdrop.starField}
-        mote={wearing.MOTE}
-        field={wearing.MOTE_FIELD}
-        reducedMotion={reducedMotion}
-      />
-      {/* Emotion color field: additive mood-color blend behind the latent web and bodies
+          <StarField
+            {...backdrop.starField}
+            mote={wearing.MOTE}
+            field={wearing.MOTE_FIELD}
+            reducedMotion={reducedMotion}
+          />
+          {/* Emotion color field: additive mood-color blend behind the latent web and bodies
           (renderOrder -2). Memories share the star layer's buffer slots [neuronCount, …). */}
-      <NebulaField
-        paletteVersion={paletteVersion}
-        positions={bridge.coordinates}
-        firstNodeIndex={neuronCount}
-        resolution={nebulaResolution}
-      />
-      {/* The latent web (renderOrder -1): the unlit tissue the latent neurons form, lit where the
+          <NebulaField
+            paletteVersion={paletteVersion}
+            positions={bridge.coordinates}
+            firstNodeIndex={neuronCount}
+            resolution={nebulaResolution}
+          />
+          {/* The latent web (renderOrder -1): the unlit tissue the latent neurons form, lit where the
           memories and their gists are. It runs from well outside the lens up through the gist sheet,
           so the two stores are one tissue with a lit floor and a lit ceiling. */}
-      <LatentWebLayer
-        web={latentWeb}
-        positions={bridge.coordinates}
-        firstNodeIndex={neuronCount}
-        paletteVersion={paletteVersion}
-        reducedMotion={reducedMotion}
-      />
-      <CellStarLayer positions={bridge.coordinates} onFocus={focusNeuron} onFly={flyToNeuron} />
-      <StarLayer
-        paletteVersion={paletteVersion}
-        arrivalPaused={advancePending || sweeping}
-        arrivalIds={arrivalIds}
-        shape={wearing.STAR_SHADER}
-        positions={bridge.coordinates}
-        firstNodeIndex={neuronCount}
-        universeTime={sceneTime}
-        reducedMotion={reducedMotion}
-        onFocus={focusMemory}
-        onFly={flyToMemory}
-      />
-      <FilamentLayer
-        positions={bridge.coordinates}
-        neuronIndexById={nodeIndex?.neurons ?? EMPTY_NODE_INDEX}
-        universeTime={sceneTime}
-        reducedMotion={reducedMotion}
-      />
-      {/* The neocortex layer ([V9]): gist bodies at the memories' copied live (x, y, z) plus the
-          stage lift; the latent web's sheet is what they sit in. */}
-      <GistStarLayer
-        paletteVersion={paletteVersion}
-        shape={wearing.GIST_SHADER}
-        positions={bridge.coordinates}
-        memoryIndexById={nodeIndex?.episodicMemories ?? EMPTY_NODE_INDEX}
-        onSelect={selectGist}
-        reducedMotion={reducedMotion}
-      />
-      <AwakenNeuron
-        field={latentWeb.knots}
-        newNeuronIds={newNeuronIds}
-        resolveAnchors={resolveAnchors}
-        positions={bridge.coordinates}
-        neuronIndexById={nodeIndex?.neurons ?? EMPTY_NODE_INDEX}
-        reducedMotion={reducedMotion}
-      />
+          <LatentWebLayer
+            web={latentWeb}
+            positions={bridge.coordinates}
+            firstNodeIndex={neuronCount}
+            paletteVersion={paletteVersion}
+            reducedMotion={reducedMotion}
+          />
+          <CellStarLayer positions={bridge.coordinates} onFocus={focusNeuron} onFly={flyToNeuron} />
+          <StarLayer
+            paletteVersion={paletteVersion}
+            arrivalPaused={advancePending || sweeping}
+            arrivalIds={arrivalIds}
+            shape={wearing.STAR_SHADER}
+            positions={bridge.coordinates}
+            firstNodeIndex={neuronCount}
+            universeTime={sceneTime}
+            reducedMotion={reducedMotion}
+            onFocus={focusMemory}
+            onFly={flyToMemory}
+          />
+          <FilamentLayer
+            positions={bridge.coordinates}
+            neuronIndexById={nodeIndex?.neurons ?? EMPTY_NODE_INDEX}
+            universeTime={sceneTime}
+            reducedMotion={reducedMotion}
+          />
+          <GistGlowLayer
+            memories={visit.memories}
+            paletteVersion={paletteVersion}
+            positions={bridge.coordinates}
+            memoryIndexById={nodeIndex?.episodicMemories ?? EMPTY_NODE_INDEX}
+            onEnterInnerSky={onEnterInnerSky}
+            reducedMotion={reducedMotion}
+          />
+          <AwakenNeuron
+            field={latentWeb.knots}
+            newNeuronIds={newNeuronIds}
+            resolveAnchors={resolveAnchors}
+            positions={bridge.coordinates}
+            neuronIndexById={nodeIndex?.neurons ?? EMPTY_NODE_INDEX}
+            reducedMotion={reducedMotion}
+          />
+          <SpotlightDim reducedMotion={reducedMotion} />
+        </>
+      )}
       <NavigationRig
+        suspended={!!visit.flight}
         getPose={getPose}
         getPinnedView={getPinnedView}
         pinned={pinned}
@@ -196,9 +212,6 @@ export function UniverseSceneLayers({
       />
       <FrameTick onFrame={pump} />
       <AdaptiveDprLayer onPixelRatio={onPixelRatio} />
-      {/* The sky holds still for the stars a cross-route action named; `StarLayer` lifts those stars
-          past the hold so they are what is left to look at when the jump arrives. */}
-      <SpotlightDim reducedMotion={reducedMotion} />
       <PostFX bloom={bloom} />
     </>
   )

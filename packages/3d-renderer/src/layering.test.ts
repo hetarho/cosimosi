@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { dirname, join, relative, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import ts from 'typescript'
@@ -37,6 +37,8 @@ const known = new Set(files)
 function resolveImport(from: string, specifier: string): string | undefined {
   if (!specifier.startsWith('.')) return undefined
   const base = posix(join(dirname(from), specifier))
+  // A native texture asset is a leaf, with no TypeScript dependency edges.
+  if (base.endsWith('.webp') && existsSync(resolve(SRC, base))) return undefined
   const hit = [base, `${base}.ts`, `${base}.tsx`, `${base}/index.ts`, `${base}/index.tsx`].find(
     (c) => known.has(c),
   )
@@ -106,6 +108,7 @@ const CORE_TO_LOOK: ReadonlyArray<{ from: string; to: readonly string[] }> = [
     from: 'layers/SkySphere.tsx',
     to: [
       'assets/sky/emotion-gradient.ts',
+      'assets/sky/galaxy-texture.ts',
       'assets/sky/sky-domain.ts',
       'assets/sky/sky-effects.ts',
       'assets/sky/sky-emotion.ts',

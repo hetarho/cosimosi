@@ -1,0 +1,159 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import type { EpisodicMemory } from '@cosimosi/memory'
+import {
+  createFlight,
+  cross,
+  flyTo,
+  innerSkyLayout,
+  nextStar,
+  published,
+  reconcileFlight,
+  starsAt,
+  stopFlight,
+  useEpisodicMemoryStore,
+  type SkyFlight,
+  type FlightPhase,
+} from '@cosimosi/universe'
+import { gistStarInstances } from '@cosimosi/universe/scene'
+import type { SceneAssembly } from './use-scene-assembly.ts'
+
+export type InnerSkyVisit = ReturnType<typeof useInnerSky>
+
+// No quote operation is issued here. The host opens its existing confirmation sheet
+// only after a deliberate selection has finished travelling.
+export function useInnerSky(
+  {
+    bridge,
+    nodeIndex,
+    paletteVersion,
+  }: Pick<SceneAssembly, 'bridge' | 'nodeIndex' | 'paletteVersion'>,
+  fov: number,
+  reducedMotion: boolean,
+  onVisit?: (inside: boolean) => void,
+) {
+  const ids = useEpisodicMemoryStore((s) => s.ids)
+  const byId = useEpisodicMemoryStore((s) => s.byId)
+  const memories = useMemo(() => {
+    const rows: EpisodicMemory[] = []
+    if (nodeIndex)
+      for (const id of ids) {
+        const m = byId[id]
+        if (m && nodeIndex.episodicMemories[id] !== undefined) rows.push(m)
+      }
+    return rows
+  }, [ids, byId, nodeIndex])
+  const instances = useMemo(() => {
+    void paletteVersion
+    return gistStarInstances(memories)
+  }, [memories, paletteVersion])
+  const live = useMemo(() => new Set(memories.filter(published).map((m) => m.id)), [memories])
+  const [flight, setFlight] = useState<SkyFlight | null>(null)
+  const inside = !!flight
+  useEffect(() => {
+    onVisit?.(inside)
+    return () => onVisit?.(false)
+  }, [onVisit, inside])
+  const [phase, setPhase] = useState<FlightPhase>('outside')
+  const [focus, setFocus] = useState(-1)
+  const [quote, setQuote] = useState<string | null>(null)
+  const pending = useRef<string | null>(null)
+  const enter = useCallback(() => {
+    if (flight || !live.size || !nodeIndex) return
+    const map = innerSkyLayout(memories, {
+      current: bridge.coordinates.current,
+      index: nodeIndex.episodicMemories,
+    })
+    pending.current = null
+    setFocus(-1)
+    const visit = createFlight(map, fov, reducedMotion)
+    cross(visit, true)
+    setPhase(visit.phase)
+    setFlight(visit)
+  }, [flight, live, nodeIndex, memories, bridge, fov, reducedMotion])
+  const leave = useCallback(() => {
+    if (!flight || quote || flight.phase === 'leaving') return
+    pending.current = null
+    cross(flight, false)
+    setPhase(flight.phase)
+    setFocus(-1)
+    if (flight.phase === 'outside') setFlight(null)
+  }, [flight, quote])
+  const close = useCallback(() => {
+    setQuote(null)
+    if (flight) flight.paused = false
+  }, [flight])
+  useEffect(() => {
+    if (!flight) return
+    flight.reduced = reducedMotion
+    flight.paused = quote !== null
+    if (pending.current && !live.has(pending.current)) pending.current = null
+    reconcileFlight(flight, live)
+  }, [flight, quote, live, reducedMotion])
+  const frame = useCallback(() => {
+    if (!flight) return
+    if (flight.phase !== phase) setPhase(flight.phase)
+    if (flight.focus !== focus) setFocus(flight.focus)
+    if (flight.phase === 'outside') setFlight(null)
+    if (pending.current && !flight.leg) {
+      const id = pending.current
+      pending.current = null
+      if (flight.map.ids[flight.focus] === id && live.has(id)) {
+        stopFlight(flight)
+        flight.paused = true
+        setQuote(id)
+      }
+    }
+  }, [flight, phase, focus, live])
+  const select = useCallback(
+    (i: number) => {
+      if (!flight || flight.phase !== 'inside' || !flight.map.active[i] || quote) return
+      pending.current = flight.map.ids[i]
+      if (flight.focus !== i) flyTo(flight, i)
+      setFocus(i)
+    },
+    [flight, quote],
+  )
+  function travel(direction: 1 | -1 | 0) {
+    if (!flight || flight.phase !== 'inside' || quote) return
+    pending.current = null
+    if (direction === 0) flyTo(flight, -1)
+    else nextStar(flight, direction)
+    setFocus(flight.focus)
+  }
+  const pick = useCallback(
+    (x: number, y: number) => {
+      if (flight) select(starsAt(flight, x, y))
+    },
+    [flight, select],
+  )
+  const selected = flight?.map.ids[focus]
+  const count = useMemo(
+    () => (flight ? flight.map.ids.filter((id) => live.has(id)).length : live.size),
+    [flight, live],
+  )
+  // Hold positions until departure. Membership and permission to display a
+  // quote always follow the live read, including when the render loop is paused.
+  if (flight && count === 0) {
+    setFlight(null)
+    setPhase('outside')
+  }
+  if (quote && !live.has(quote)) setQuote(null)
+  if (selected && !live.has(selected)) setFocus(-1)
+  return {
+    flight,
+    phase,
+    focus,
+    selected: selected ? byId[selected]?.name : undefined,
+    quote: quote && live.has(quote) ? quote : null,
+    memories,
+    instances,
+    count,
+    enter,
+    leave,
+    frame,
+    close,
+    pick,
+    select,
+    travel,
+  }
+}

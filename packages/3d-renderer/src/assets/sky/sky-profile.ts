@@ -10,6 +10,7 @@ import type { SkyRgb } from './sky-sampling.ts'
 // term, so the two are edited together (VIS-53).
 
 export interface SkyProfileArgs {
+  readonly painting?: (u: number, v: number) => [number, number, number]
   /** The emotion stops the ramp is painted from, primary-first. */
   readonly stops: readonly GradientStop[]
   /** The recipe's ceiling (`rendering.emotion_sky_headroom.*`). */

@@ -37,6 +37,7 @@ const forbidden = [
 
 // And the lines it must still be able to write, or the boundary would have cost the demo its point.
 const permitted = [
+  "import { GistExplorer } from '../../../features/explore-gists/index.ts'",
   "import { DEMO_DIARY_SETS } from '@cosimosi/demo'",
   "import { resolveCaptionPlacement } from '@cosimosi/sequence'",
   "import { useSequenceRun } from '@cosimosi/sequence/react'",
@@ -50,6 +51,7 @@ const permitted = [
 ]
 
 const fixtureFile = (index) => `src/pages/demo/probe-${index}.ts`
+const explorerFile = (index) => 'src/features/explore-gists/probe-' + index + '.ts'
 const restrictedReports = (messages) =>
   (messages ?? []).filter((message) => message.ruleId === 'no-restricted-imports')
 
@@ -63,11 +65,16 @@ try {
     workspace.write(fixtureFile(forbidden.length + index), `${line}\n`),
   )
 
+  forbidden.forEach(([line], index) => workspace.write(explorerFile(index), line + '\n'))
   const linter = await createWorkspaceLinter(workspace, webRoot, join(webRoot, 'eslint.config.js'))
-  const reports = await linter.lintFiles(['src/pages/demo/*.ts'])
+  const reports = await linter.lintFiles(['src/pages/demo/*.ts', 'src/features/explore-gists/*.ts'])
 
   const missed = forbidden
-    .filter((_, index) => restrictedReports(reports.get(fixtureFile(index))).length === 0)
+    .filter((_, index) =>
+      [fixtureFile(index), explorerFile(index)].some(
+        (file) => restrictedReports(reports.get(file)).length === 0,
+      ),
+    )
     .map(([line, why]) => `${line}  (${why})`)
   const blocked = permitted.filter(
     (line, index) =>
@@ -80,7 +87,7 @@ try {
     failure = `the demo block wrongly refused these:\n  ${blocked.join('\n  ')}`
   } else {
     ok(
-      `${forbidden.length} forbidden import(s) refused, ${permitted.length} permitted import(s) allowed`,
+      `${forbidden.length * 2} forbidden import(s) refused, ${permitted.length} permitted import(s) allowed`,
     )
   }
 } catch (error) {

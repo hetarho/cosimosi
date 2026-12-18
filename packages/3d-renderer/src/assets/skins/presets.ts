@@ -27,7 +27,7 @@ export const UNIVERSE_SKINS: Record<SkinKey, UniverseSkin> = {
     label: 'Emotion Sky',
     // `night` matches the emotion ramp's bare-night base (#0a0a12), so the translucent sphere
     // and the canvas clear read as one continuous sky with no legacy background layer beneath it.
-    sky: { effect: 'grainient', night: 0x0a0a12 },
+    sky: { effect: 'galaxy', night: 0x0a0a12 },
     // `threshold` decides WHAT glows, and it has to thread between two failures. At 0.2 the colour
     // field's diffuse haze qualified, so the pass blurred the whole glow back across the bodies and
     // buried each star's surface under a flat lift. Pushed too far the other way (0.55+) nothing

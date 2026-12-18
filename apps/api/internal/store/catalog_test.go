@@ -88,9 +88,8 @@ func TestCatalogRowsCarryTheirKindPrefixAndNothingElse(t *testing.T) {
 	}
 }
 
-// One free row per kind, and it is that kind's default — which is what lets the free entry point be
-// the ABSENCE of a selection row instead of a signup grant ([P10]).
-func TestEveryKindHasExactlyOneFreeRowAndItIsTheDefault(t *testing.T) {
+// The former default stays free when the default changes.
+func TestFreeDefaultsAndLegacyBackground(t *testing.T) {
 	t.Parallel()
 	free := map[store.OrnamentKind][]store.OrnamentID{}
 	for _, ornament := range store.Ornaments() {
@@ -100,12 +99,15 @@ func TestEveryKindHasExactlyOneFreeRowAndItIsTheDefault(t *testing.T) {
 	}
 	for _, kind := range store.AllOrnamentKinds() {
 		ids := free[kind]
-		if len(ids) != 1 {
-			t.Fatalf("%s free rows = %v, want exactly one", kind, ids)
+		fallback, _ := store.DefaultOrnamentID(kind)
+		want := []store.OrnamentID{fallback}
+		if kind == store.KindBackground {
+			want = append(want, "background.grainient")
 		}
-		want, _ := store.DefaultOrnamentID(kind)
-		if ids[0] != want {
-			t.Errorf("%s free row = %q, want the default %q", kind, ids[0], want)
+		slices.Sort(ids)
+		slices.Sort(want)
+		if !slices.Equal(ids, want) {
+			t.Errorf("%s free rows = %v, want %v", kind, ids, want)
 		}
 	}
 }

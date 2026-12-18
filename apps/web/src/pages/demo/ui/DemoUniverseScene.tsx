@@ -1,3 +1,4 @@
+import { GistExplorer } from '../../../features/explore-gists/index.ts'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import { VALUES } from '@cosimosi/config'
@@ -30,7 +31,9 @@ import {
   AwakenNeuron,
   CellStarLayer,
   FilamentLayer,
-  GistStarLayer,
+  GistGlowLayer,
+  InnerSkyScene,
+  useInnerSky,
   LatentWebLayer,
   NebulaField,
   StarLayer,
@@ -69,6 +72,7 @@ function DemoCanvasHost({
   scene,
   taste,
   displayTime,
+  onVisit,
   cameraFree,
   overviewHold,
   hudBands,
@@ -87,6 +91,7 @@ function DemoCanvasHost({
   scene: DemoScene
   taste: DemoTaste
   displayTime: string
+  onVisit?: (inside: boolean) => void
   cameraFree: boolean
   overviewHold: boolean
   hudBands: OverviewHudBands
@@ -155,7 +160,6 @@ function DemoCanvasHost({
     },
     [episodicIds, onSelectMemory],
   )
-  const selectGist = useCallback((memoryId: string) => onSelectMemory(memoryId), [onSelectMemory])
 
   const snapshot = useMemo(
     () => ({
@@ -179,6 +183,20 @@ function DemoCanvasHost({
 
   // Bloom and the camera's field of view stay the fixed skin's: the taster offers every kind the
   // catalog has, and those two were deliberately left outside it.
+  const visit = useInnerSky(
+    { bridge, nodeIndex, paletteVersion },
+    skin.camera.fov,
+    reducedMotion,
+    onVisit,
+  )
+  const { quote, close } = visit
+
+  useEffect(() => {
+    if (quote) {
+      onSelectMemory(quote)
+      close()
+    }
+  }, [quote, close, onSelectMemory])
   const skyEffect = taste.background ?? undefined
   const bodyShape = taste.bodyShape ?? undefined
   const summaryShape = taste.summaryShape ?? undefined
@@ -186,107 +204,123 @@ function DemoCanvasHost({
   const moteField = taste.moteField ?? undefined
 
   return (
-    <UniverseCanvas
-      active={visible}
-      dpr={dpr}
-      fov={skin.camera.fov}
-      clearColor={skin.sky.night}
-      cameraPosition={UNIVERSE_ARRIVAL_CAMERA_POSITION}
-    >
-      {/* `rateRef` is the shared sky-rate ref the demo's time presentation writes per frame while a
+    <>
+      <UniverseCanvas
+        active={visible}
+        dpr={dpr}
+        fov={skin.camera.fov}
+        clearColor={skin.sky.night}
+        cameraPosition={UNIVERSE_ARRIVAL_CAMERA_POSITION}
+      >
+        {/* `rateRef` is the shared sky-rate ref the demo's time presentation writes per frame while a
           jump plays, so the backdrop flows and eases back — the product widget's own wiring. */}
-      <SkySphere
-        stops={skyStops}
-        effect={skyEffect}
-        reducedMotion={reducedMotion}
-        rateRef={advanceSkyRate}
-      />
-      <StarField mote={mote} field={moteField} reducedMotion={reducedMotion} />
-      <NebulaField
-        paletteVersion={paletteVersion}
-        positions={bridge.coordinates}
-        firstNodeIndex={neuronCount}
-      />
-      <LatentWebLayer
-        web={latentWeb}
-        positions={bridge.coordinates}
-        firstNodeIndex={neuronCount}
-        paletteVersion={paletteVersion}
-        reducedMotion={reducedMotion}
-      />
-      <CellStarLayer positions={bridge.coordinates} />
-      {/* The layers project at the DISPLAYED clock — while a time jump plays, the page hands in
+        <SkySphere
+          stops={skyStops}
+          effect={visit.flight ? 'galaxy' : skyEffect}
+          followCamera={!!visit.flight}
+          radius={visit.flight ? 14000 : undefined}
+          reducedMotion={reducedMotion}
+          rateRef={advanceSkyRate}
+        />
+        {visit.flight ? (
+          <InnerSkyScene
+            flight={visit.flight}
+            instances={visit.instances}
+            onFrame={visit.frame}
+            shape={summaryShape}
+          />
+        ) : (
+          <>
+            <StarField mote={mote} field={moteField} reducedMotion={reducedMotion} />
+            <NebulaField
+              paletteVersion={paletteVersion}
+              positions={bridge.coordinates}
+              firstNodeIndex={neuronCount}
+            />
+            <LatentWebLayer
+              web={latentWeb}
+              positions={bridge.coordinates}
+              firstNodeIndex={neuronCount}
+              paletteVersion={paletteVersion}
+              reducedMotion={reducedMotion}
+            />
+            <CellStarLayer positions={bridge.coordinates} />
+            {/* The layers project at the DISPLAYED clock — while a time jump plays, the page hands in
           the sweep's sampled date, so forgetting is watched happening rather than found after. */}
-      <StarLayer
-        paletteVersion={paletteVersion}
-        arrivalPaused={displayTime < scene.universeTime}
-        shape={bodyShape}
-        positions={bridge.coordinates}
-        firstNodeIndex={neuronCount}
-        universeTime={displayTime}
-        reducedMotion={reducedMotion}
-        onFocus={selectMemoryAt}
-        onFly={selectMemoryAt}
-      />
-      <FilamentLayer
-        positions={bridge.coordinates}
-        neuronIndexById={nodeIndex?.neurons ?? EMPTY_NEURON_INDEX}
-        universeTime={displayTime}
-        reducedMotion={reducedMotion}
-      />
-      <GistStarLayer
-        paletteVersion={paletteVersion}
-        shape={summaryShape}
-        positions={bridge.coordinates}
-        memoryIndexById={nodeIndex?.episodicMemories ?? EMPTY_NEURON_INDEX}
-        onSelect={selectGist}
-        reducedMotion={reducedMotion}
-      />
-      {/* The awaken's anchors are positions of recently-active neurons on the product canvas. The
+            <StarLayer
+              paletteVersion={paletteVersion}
+              arrivalPaused={displayTime < scene.universeTime}
+              shape={bodyShape}
+              positions={bridge.coordinates}
+              firstNodeIndex={neuronCount}
+              universeTime={displayTime}
+              reducedMotion={reducedMotion}
+              onFocus={selectMemoryAt}
+              onFly={selectMemoryAt}
+            />
+            <FilamentLayer
+              positions={bridge.coordinates}
+              neuronIndexById={nodeIndex?.neurons ?? EMPTY_NEURON_INDEX}
+              universeTime={displayTime}
+              reducedMotion={reducedMotion}
+            />
+            <GistGlowLayer
+              memories={visit.memories}
+              paletteVersion={paletteVersion}
+              positions={bridge.coordinates}
+              memoryIndexById={nodeIndex?.episodicMemories ?? EMPTY_NEURON_INDEX}
+              onEnterInnerSky={cameraFree ? visit.enter : undefined}
+              reducedMotion={reducedMotion}
+            />
+            {/* The awaken's anchors are positions of recently-active neurons on the product canvas. The
           demo hands back none, so the birth knot is picked at random from the web's lens — which
           is the right choice for a universe whose first launch has no history to grow out of. */}
-      <AwakenNeuron
-        field={latentWeb.knots}
-        newNeuronIds={displayTime < scene.universeTime ? [] : scene.newNeuronIds}
-        resolveAnchors={noAnchors}
-        positions={bridge.coordinates}
-        neuronIndexById={nodeIndex?.neurons ?? EMPTY_NEURON_INDEX}
-        reducedMotion={reducedMotion}
-      />
-      {/* After a skip, frame the new memories as they settle, then hand the camera's
+            <AwakenNeuron
+              field={latentWeb.knots}
+              newNeuronIds={displayTime < scene.universeTime ? [] : scene.newNeuronIds}
+              resolveAnchors={noAnchors}
+              positions={bridge.coordinates}
+              neuronIndexById={nodeIndex?.neurons ?? EMPTY_NEURON_INDEX}
+              reducedMotion={reducedMotion}
+            />
+            {/* After a skip, frame the new memories as they settle, then hand the camera's
           current pose to free navigation through targetRef. */}
-      <UniverseFraming
-        positions={bridge.coordinates}
-        memoryIndexById={nodeIndex?.episodicMemories ?? EMPTY_NEURON_INDEX}
-        insets={insets}
-        enabled={!cameraFree || overviewHold || !!focusId}
-        reducedMotion={reducedMotion}
-        targetRef={targetRef}
-        focusMemoryId={focusId}
-        onFocusReady={recallFocusId ? onRecallFocusReady : undefined}
-      />
-      {recallPulsing &&
-        recallFocusId &&
-        nodeIndex?.episodicMemories[recallFocusId] !== undefined && (
-          <FocusPulse
-            positions={bridge.coordinates}
-            nodeIndex={nodeIndex.episodicMemories[recallFocusId]!}
-            radius={VALUES.rendering.starSizeMax * 1.25}
-            reducedMotion={reducedMotion}
-            onComplete={onRecallComplete}
-          />
+            <UniverseFraming
+              positions={bridge.coordinates}
+              memoryIndexById={nodeIndex?.episodicMemories ?? EMPTY_NEURON_INDEX}
+              insets={insets}
+              enabled={!cameraFree || overviewHold || !!focusId}
+              reducedMotion={reducedMotion}
+              targetRef={targetRef}
+              focusMemoryId={focusId}
+              onFocusReady={recallFocusId ? onRecallFocusReady : undefined}
+            />
+            {recallPulsing &&
+              recallFocusId &&
+              nodeIndex?.episodicMemories[recallFocusId] !== undefined && (
+                <FocusPulse
+                  positions={bridge.coordinates}
+                  nodeIndex={nodeIndex.episodicMemories[recallFocusId]!}
+                  radius={VALUES.rendering.starSizeMax * 1.25}
+                  reducedMotion={reducedMotion}
+                  onComplete={onRecallComplete}
+                />
+              )}
+            {cameraFree && !overviewHold && !focusId && (
+              <CameraControls {...UNIVERSE_CAMERA_ENVELOPE} getInitialTarget={getInitialTarget} />
+            )}
+          </>
         )}
-      {cameraFree && !overviewHold && !focusId && (
-        <CameraControls {...UNIVERSE_CAMERA_ENVELOPE} getInitialTarget={getInitialTarget} />
-      )}
-      <FrameTick onFrame={pump} />
-      <AdaptiveDprLayer onPixelRatio={setPixelRatioCap} />
-      {/* The chrome's dust: the design system's surface registry handed to the renderer here, at
+        <FrameTick onFrame={pump} />
+        <AdaptiveDprLayer onPixelRatio={setPixelRatioCap} />
+        {/* The chrome's dust: the design system's surface registry handed to the renderer here, at
           the one boundary where both are in reach. Declared before PostFX, which stays the last
           layer; it draws AFTER it, over the composed frame, by its own frame priority. */}
-      <DustChromeLayer source={dustRegistry} reducedMotion={reducedMotion} />
-      <PostFX bloom={skin.bloom} />
-    </UniverseCanvas>
+        <DustChromeLayer source={dustRegistry} reducedMotion={reducedMotion} />
+        <PostFX bloom={skin.bloom} />
+      </UniverseCanvas>
+      <GistExplorer visit={visit} available={cameraFree} />
+    </>
   )
 }
 
@@ -294,6 +328,7 @@ export function DemoUniverseScene({
   scene,
   taste,
   displayTime,
+  onVisit,
   cameraFree,
   overviewHold = false,
   hudBands = NO_HUD_BANDS,
@@ -315,6 +350,7 @@ export function DemoUniverseScene({
    *  committed demo clock. */
   displayTime: string
   /** Free-play only: drag/zoom navigation stays unmounted while the tour runs. */
+  onVisit?: (inside: boolean) => void
   cameraFree: boolean
   overviewHold?: boolean
   hudBands?: OverviewHudBands
@@ -353,6 +389,7 @@ export function DemoUniverseScene({
         scene={scene}
         taste={taste}
         displayTime={displayTime}
+        onVisit={onVisit}
         cameraFree={cameraFree}
         overviewHold={overviewHold}
         hudBands={hudBands}

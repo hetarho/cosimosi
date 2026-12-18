@@ -67,10 +67,10 @@ describe('the decorating tutorial return', () => {
       name: m.demo_decorate_done_action(),
     }) as HTMLButtonElement
     expect(done.disabled).toBe(true)
-    expect((screen.getByRole('button', { name: 'Grainient' }) as HTMLButtonElement).disabled).toBe(
+    expect((screen.getByRole('button', { name: 'Galaxy' }) as HTMLButtonElement).disabled).toBe(
       true,
     )
-    fireEvent.click(screen.getByRole('button', { name: 'Grainient' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Galaxy' }))
     expect(done.disabled).toBe(true)
     fireEvent.click(screen.getByRole('button', { name: 'Soft Aurora' }))
     expect(done.disabled).toBe(true)

@@ -1,5 +1,5 @@
 # DECOR customization & decoration
-> r1 | what a user may customize and what they may never buy: the emotion-palette guardrails and 우주 꾸미기 (the ornament catalog, the atomic `Decorate` save, the over-universe decoration panel)
+> r2 | what a user may customize and what they may never buy: the emotion-palette guardrails and 우주 꾸미기 (the ornament catalog, the atomic `Decorate` save, the over-universe decoration panel)
 
 ## decisions
 - DECOR-1 [o] the user can change the mood ↔ colour mapping; the product ships a good authored default plus the means to change it ← colour perception differs between people and cultures
@@ -83,14 +83,14 @@
   - id = `<lower(kind)>.<registry key>` (`background.grainient`); the server reads only the prefix, the client splits on the first `.`
   - the map literal makes a duplicate id a compile error; a prefix naming no kind panics at first import
   - `Ornaments()` is the one enumeration, in one sorted order
-  - acquisition: each registry's own default is `FREE`, the two capstone rows are `ACHIEVEMENT`, every other row is `PURCHASE`
+  - acquisition: each registry's own default and the original `background.grainient` are `FREE`, the two capstone rows are `ACHIEVEMENT`, every other row is `PURCHASE`
   - drift guard: `internal/store/testdata/ornament-ids.json`, one file read by both runtimes (`catalog_test.go`, `packages/3d-renderer/src/assets/ornament-ids.test.ts`, the names test in `@cosimosi/store`); lengths derived, never asserted
   - a new look in a registry becomes a purchasable ornament (with its name key) by construction, and must fit the renderer's budgets (`rendering.star_shape_triangle_budget`, the backdrop triangle ceiling) →=VIS
   - no TS↔Go golden math exists or may: a price is one server-side lookup and the shared artifact is data
-- DECOR-14 [o] each kind has exactly one free row, its registry's own default, owned by everyone with no ownership row ever written; the absence of a selection row is that default
+- DECOR-14 [o] each kind has one free default, owned by everyone with no ownership row ever written. An absent selection uses that default. The former default background.grainient also stays free and selectable so the galaxy launch preserves every existing price and entitlement →=VIS-55
   | kind | default id |
   |---|---|
-  | `BACKGROUND` | `background.grainient` |
+  | `BACKGROUND` | `background.galaxy` |
   | `STAR_SHADER` | `star_shader.facet` |
   | `GIST_SHADER` | `gist_shader.halo` |
   | `MOTE` | `mote.pinprick` |
@@ -193,4 +193,5 @@
 - decoration never reaches a memory: `store.v1` and the decoration panel carry no memory, mood or Twinkle-balance field, and `store` declares no port into `memory` →!INV-11
 
 ## chg
+- r2 261218 DECOR-13✎ free acquisition exception, DECOR-14✎ galaxy is the default and grainient stays free
 - r1 261102 initial

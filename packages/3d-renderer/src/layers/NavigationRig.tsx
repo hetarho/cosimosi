@@ -61,6 +61,7 @@ export interface NavigationRigProps {
    * prop and not a polled value: the two navigation modes wear different controls, and the swap
    * belongs to the effect that owns them.
    */
+  readonly suspended?: boolean
   readonly pinned: boolean
   /** Polled once per frame while pinned — what the flat camera is orbiting right now. */
   readonly getPinnedView: () => PinnedView
@@ -121,6 +122,7 @@ export function NavigationRig({
   arriveEpsilon,
   arriveTimeoutSeconds,
   pinned,
+  suspended = false,
   getPinnedView,
   pinnedTiltUp,
   pinnedTiltDown,
@@ -276,6 +278,10 @@ export function NavigationRig({
   }
 
   useFrame((_, delta) => {
+    if (suspended) {
+      if (controlsRef.current) controlsRef.current.enabled = false
+      return
+    }
     const pose = getPose()
     const controls = controlsRef.current
     // Spent here rather than inside the pinned step, so a rig that opened free has already used its
