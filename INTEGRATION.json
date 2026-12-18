@@ -512,11 +512,12 @@
       "branch": "gusta-session-start-galfly-c8d8f361",
       "head": "a206a2699d3c36f81b9a36f0a4024190fb5805b8",
       "land": "main",
-      "status": "working",
-      "at": "2026-12-18T04:27:21.366Z",
+      "status": "paused",
+      "at": "2026-12-18T04:27:27.266Z",
       "agentChecks": [],
       "verificationCommands": [],
-      "landed": "60ee13a4a56e3290bf12b59d13aba8d0537c9e66"
+      "landed": "60ee13a4a56e3290bf12b59d13aba8d0537c9e66",
+      "reason": "session-ended"
     }
   },
   "gate": null,
