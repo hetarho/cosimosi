@@ -1,5 +1,5 @@
 # PROD product
-> r5 | what cosimosi is and for whom, its actors and pages, the core concepts and end-to-end flows, and what is in scope, deferred or excluded
+> r6 | what cosimosi is and for whom, its actors and pages, the core concepts and end-to-end flows, and what is in scope, deferred or excluded
 
 ## decisions
 - PROD-1 [o] cosimosi is a diary app that pictures the diarist's brain, as a metaphor, as one living 3D universe (the "memory universe") that the scenes of their diaries embroider as stars ← memory science is the inspiration for how that universe changes, never a claim about it: rules borrowed from real findings feel right where invented ones would not, while the aim stays expressive →=SCI-1
@@ -50,8 +50,8 @@
 - PROD-9 [o] memories connect only by sharing neurons: neurons that fire in one memory bind by synapses, two memories sharing a neuron are connected, and constellations emerge from that sharing and its synapse strength →!INV-4
   - time, context and topic never set position directly: closeness in time or context raises the chance of sharing neurons, which draws memories together →=LINK-7
   - similar emotions never group memories →!INV-3
-- PROD-10 [o] the universe has two stores along z: the hippocampal universe below (concrete, fast, where memories are born) and the neocortical universe above (gist, slow, stable); a memory rises as gist and then exists in both →=CONSOL-5
-  - x,y (relations, self-centred) and z (concrete to gist) are independent axes →~VIS-9
+- PROD-10 [o] the universe is one volume around the self: memories are born as stars in the hippocampal lens (concrete, fast), and each gist gathers into one light at the centre (gist, slow, stable); entering that light shrinks the viewer to 1/100 among the gist stars, so a risen memory exists as its star outside and its gist star inside →=CONSOL-5
+  - relations around the self and gist depth are independent axes: a gist adds no second weight to the outside sky →~VIS-9
 - PROD-11 [o] the record is kept and the memory lives: the `Diary` is preserved as written, while its memories brighten when recalled, fade and abstract when left, link with others, and sit nearer the centre the more connected they are →!INV-2 →~INV-7
   - memories change but never vanish: the system deletes nothing, and only the user's explicit deletion removes →!INV-1 →=DEL
 - PROD-12 [o] the life of a memory, each stage owned by its mechanism domain
@@ -108,6 +108,7 @@
 - time: only looking → nothing changes; launch | recall → clock advance → forgetting and consolidation over the interval
 
 ## chg
+- r6 261218 PROD-10✎ two stores along z→one volume with the gist light at the centre and the inner sky entered at 1/100
 - r5 261217 PROD-1✎ diary app with rules drawn from memory science→the diarist's brain pictured as one universe their diary scenes embroider as stars, science as inspiration only ; PROD-3✎ goal enjoy writing and see returning emotions→watch one's universe fill with diary scenes as stars, enjoyment and the emotion mirror following from it
 - r4 261217 PROD-7✎ grey points→unlit web on first entry
 - r3 261216 PROD-3✎ landing walkthrough→landing experience ; pages table landing row: walkthrough and lay theory→hands-on experience

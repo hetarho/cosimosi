@@ -21,18 +21,18 @@
 | id | rev | tasked | pending | [?] |
 | ------ | --- | ------ | ------- | --- |
 | ARCH | 9 | 9 | - | 0 |
-| PROD | 5 | 5 | - | 0 |
-| INV | 1 | 1 | - | 0 |
+| PROD | 6 | 6 | - | 0 |
+| INV | 2 | 2 | - | 0 |
 | SCI | 3 | 3 | - | 0 |
-| UL | 3 | 3 | - | 0 |
+| UL | 4 | 4 | - | 0 |
 | MEM | 5 | 5 | - | 0 |
 | ENC | 2 | 2 | - | 0 |
 | LINK | 1 | 1 | - | 0 |
 | WRITE | 1 | 1 | - | 0 |
 | TIME | 2 | 2 | - | 0 |
-| RECALL | 3 | 3 | - | 1 |
+| RECALL | 4 | 4 | - | 1 |
 | FORGET | 3 | 3 | - | 0 |
-| CONSOL | 2 | 2 | - | 0 |
+| CONSOL | 3 | 3 | - | 0 |
 | MOOD | 3 | 3 | - | 0 |
 | DECOR | 1 | 1 | - | 0 |
 | DEL | 1 | 1 | - | 1 |
@@ -43,7 +43,7 @@
 | MKT | 8 | 8 | - | 0 |
 | DEMO | 6 | 6 | - | 0 |
 | ONB | 4 | 4 | - | 1 |
-| VIS | 5 | 5 | - | 0 |
+| VIS | 6 | 6 | - | 0 |
 | ACCT | 5 | 5 | - | 1 |
 | AUTH | 3 | 3 | - | 0 |
 | CLIENT | 3 | 3 | - | 0 |
@@ -110,6 +110,12 @@
 | T222 | LLM calls go through one OpenRouter adapter behind an evidence gate | AI ADMIN | T306 T307 | blocked@261103 |
 | T346 | Restore the glow star cores lost to the occlusion fix | ARCH | T344 | blocked@261213 |
 | T347 | Multisample the web scene pass where it is measured to fit | ARCH | T342 | blocked@261213 |
+| T393 | The undecorated universe wears the B galaxy sky | VIS DECOR | - | todo |
+| T394 | Inner-sky model reads the live universe into a bounded flight | CONSOL | - | todo |
+| T395 | Inner-sky scene renders real gist stars inside the galaxy | CONSOL VIS | T393 T394 | todo |
+| T396 | Outside, gists gather into one glow instead of a deck above | CONSOL VIS | T394 | todo |
+| T397 | Web visitors enter the glow, fly among their gist stars and read one | CONSOL RECALL | T395 T396 | todo |
+| T398 | Mobile visitors enter the glow and explore their gist stars by touch | CONSOL RECALL | T395 T396 | todo |
 
 ## work
 | id | workers | total | done | remaining | running | review | blocked | updated | history |
@@ -124,4 +130,4 @@
 | guidesky | 2 | 1 | 1 | 0 | 0 | 0 | 0 | 2026-12-16T09:04:24.440Z | [history](work/guidesky.json) |
 
 ## next
-- no runnable task: resolve blocked, parked or deps
+- gusta-implement-task T393
