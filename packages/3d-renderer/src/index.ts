@@ -130,19 +130,6 @@ export {
   type PinnedView,
 } from './layers/NavigationRig.tsx'
 export { FrameTick } from './layers/FrameTick.tsx'
-// A crossing through a light between two views (the one-universe bench): the camera that passes
-// through, the light filling the frame at the swap, a camera-facing light, equal rings across an
-// axis, DOM anchors over world points and a group that shows one side at a time.
-export {
-  CrossingRig,
-  type CrossingPhase,
-  type CrossingPose,
-  type CrossingState,
-} from './layers/CrossingRig.tsx'
-export { CrossingVeil } from './layers/CrossingVeil.tsx'
-export { GlowSprite } from './layers/GlowSprite.tsx'
-export { RingLines } from './layers/RingLines.tsx'
-export { LayerGroup, ScreenAnchors } from './layers/ScreenAnchors.tsx'
 export { SceneExposure } from './layers/SceneExposure.tsx'
 export { SpinGroup, type SpinGroupProps } from './layers/SpinGroup.tsx'
 export { PostFX, type BloomParams } from './layers/PostFX.tsx'
@@ -170,3 +157,4 @@ export {
 } from './layers/dust-chrome.ts'
 export { UniverseCanvas, type UniverseCanvasProps } from './canvas/UniverseCanvas.tsx'
 export type { ToneMappingKey } from './canvas/tone-mapping.ts'
+export { StellarVolume, type LightCloud } from './layers/StellarVolume.tsx'

@@ -1,0 +1,852 @@
+/* All chrome belongs to the inner sky. The rest of the design showcase stays untouched. */
+.fo {
+  --accent: color-mix(in srgb, var(--color-warning) 58%, var(--color-text));
+  --edge: clamp(16px, 3vw, 52px);
+  --pass: color-mix(in srgb, var(--color-bg) 68%, transparent);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  container-type: inline-size;
+  background: var(--color-depth);
+  color: var(--color-specular);
+  height: 100dvh;
+  min-height: 430px;
+  width: 100%;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.45;
+  text-align: left;
+  letter-spacing: -0.02em;
+  user-select: none;
+  color-scheme: dark;
+}
+.fo-c {
+  --accent: color-mix(in srgb, var(--color-tertiary) 58%, var(--color-text));
+}
+.fo :where(h1, h2, p, dl, dd, dt) {
+  margin: 0;
+}
+.fo :is(button, a) {
+  font: inherit;
+  color: inherit;
+  text-decoration: none;
+  touch-action: manipulation;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  background: none;
+  white-space: nowrap;
+  padding: 0;
+  border: 0;
+  transition:
+    color 0.2s,
+    background-color 0.25s,
+    box-shadow 0.25s,
+    transform 0.25s;
+}
+.fo :is(button, a, input):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.fo [hidden] {
+  display: none !important;
+}
+.fo svg {
+  flex: none;
+}
+.fo-space,
+.fo-shade,
+.fo-pad {
+  position: absolute;
+  inset: 0;
+}
+.fo-space {
+  pointer-events: none;
+}
+.fo-space > div {
+  height: 100%;
+  width: 100%;
+}
+.fo-shade {
+  pointer-events: none;
+  background:
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--color-bg) 74%, transparent),
+      transparent 23%,
+      transparent 61%,
+      color-mix(in srgb, var(--color-bg) 86%, transparent)
+    ),
+    radial-gradient(
+      ellipse at 50% 48%,
+      transparent 45%,
+      color-mix(in srgb, var(--color-bg) 37%, transparent)
+    );
+}
+.fo[data-phase='inside'] .fo-shade {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--color-depth) 67%, transparent),
+    transparent 17%,
+    transparent 78%,
+    color-mix(in srgb, var(--color-depth) 76%, transparent)
+  );
+}
+.fo-pad {
+  cursor: grab;
+  touch-action: none;
+  outline: none;
+}
+.fo-pad.fo-drag {
+  cursor: grabbing !important;
+}
+.fo:not([data-phase='inside']) .fo-pad {
+  pointer-events: none;
+}
+.fo-top,
+.fo-foot {
+  position: absolute;
+  left: var(--edge);
+  right: var(--edge);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  z-index: 3;
+  pointer-events: none;
+}
+.fo-top > * {
+  pointer-events: auto;
+}
+.fo-top {
+  top: max(env(safe-area-inset-top), clamp(15px, 3.4vh, 36px));
+}
+.fo-brand,
+.fo-tools,
+.fo-tabs,
+.fo-position,
+.fo-map,
+.fo-steps,
+.fo-filter,
+.fo-kicker,
+.fo-foot span,
+.fo-cues,
+.fo-search {
+  display: flex;
+  align-items: center;
+}
+.fo-brand {
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.045em;
+  gap: 9px;
+}
+.fo-brand svg {
+  color: var(--accent);
+  filter: drop-shadow(0 0 9px color-mix(in srgb, var(--accent) 40%, transparent));
+}
+.fo-tools {
+  gap: 9px;
+}
+.fo :is(.fo-tool, .fo-tabs, .fo-thrust, .fo-steps, .fo-filter, .fo-picked, .fo-position) {
+  border: 1px solid color-mix(in srgb, var(--color-text-muted) 21%, transparent);
+  backdrop-filter: blur(18px) saturate(1.25);
+  background-color: var(--pass);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--color-text) 5%, transparent),
+    0 8px 24px color-mix(in srgb, var(--color-depth) 13%, transparent);
+  border-radius: 28px;
+}
+.fo .fo-tool,
+.fo .fo-picked {
+  min-width: 44px;
+  height: 44px;
+  font-size: 14px;
+  font-weight: 520;
+}
+.fo .fo-tool:has(span),
+.fo .fo-picked,
+.fo-sheet footer .fo-tool {
+  padding: 0 17px;
+}
+.fo :is(.fo-tool, .fo-picked, .fo-thrust button, .fo-steps button, .fo-tabs a):hover {
+  background-color: color-mix(in srgb, var(--color-text-muted) 15%, transparent);
+  color: white;
+}
+.fo .fo-tabs,
+.fo-position {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  padding: 4px;
+  gap: 3px;
+  pointer-events: auto;
+}
+.fo .fo-tabs a {
+  font-size: 13px;
+  color: var(--color-text-subtle);
+  font-weight: 600;
+  padding: 0 17px;
+  height: 36px;
+  border-radius: 30px;
+  gap: 7px;
+}
+.fo .fo-tabs a[aria-current] {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 15%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 23%, transparent);
+  cursor: default;
+}
+.fo .fo-tabs svg {
+  width: 17px;
+}
+.fo .fo-portal {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: clamp(100px, 18vmin, 208px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+.fo-portal span {
+  position: absolute;
+  inset: 0;
+  border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+  border-radius: 50%;
+  animation: fo-spin 30s linear infinite;
+}
+.fo-portal span::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: -2px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: white;
+  box-shadow: 0 0 8px var(--accent);
+}
+.fo-portal span:nth-child(2) {
+  inset: -13%;
+  border-color: color-mix(in srgb, var(--accent) 22%, transparent);
+  animation-duration: 19s;
+  animation-direction: reverse;
+  border-style: dashed;
+}
+.fo-portal span:nth-child(3) {
+  inset: 8% -85%;
+  transform: rotate(-17deg) scaleY(0.47);
+  animation: none;
+  border-color: color-mix(in srgb, var(--accent) 31%, transparent);
+}
+.fo-c .fo-portal span:nth-child(3) {
+  transform: rotate(23deg) scaleY(0.55);
+}
+.fo-portal:hover span {
+  border-color: color-mix(in srgb, var(--color-specular) 60%, transparent);
+  box-shadow: 0 0 40px color-mix(in srgb, var(--accent) 23%, transparent);
+}
+@keyframes fo-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.fo-intro {
+  pointer-events: none;
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  top: 65%;
+  left: 0;
+  right: 0;
+  text-shadow:
+    0 2px 18px var(--color-depth),
+    0 0 35px var(--color-depth);
+}
+.fo-kicker {
+  font:
+    500 11px/1.3 ui-monospace,
+    monospace;
+  color: var(--accent);
+  letter-spacing: 0.34em;
+  gap: 14px;
+}
+.fo-kicker i {
+  width: 42px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, currentColor);
+}
+.fo-kicker i:last-child {
+  transform: rotate(180deg);
+}
+.fo-intro h1 {
+  font-size: clamp(32px, 5.6vh, 72px);
+  line-height: 1.21;
+  font-weight: 520;
+  letter-spacing: -0.05em;
+  margin: 1.15vh 0 0.8vh;
+}
+.fo-intro p {
+  font-size: clamp(14px, 1.75vh, 17px);
+  color: var(--color-text-muted);
+  font-weight: 420;
+}
+.fo .fo-launch {
+  pointer-events: auto;
+  background: linear-gradient(115deg, var(--color-specular) 8%, var(--accent) 140%);
+  color: var(--color-bg);
+  border-radius: 50px;
+  padding: 0 26px;
+  min-height: clamp(46px, 5.8vh, 58px);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  box-shadow:
+    0 1px 1px var(--color-specular) inset,
+    0 0 30px color-mix(in srgb, var(--accent) 21%, transparent),
+    0 8px 40px color-mix(in srgb, var(--color-depth) 40%, transparent);
+  gap: 20px;
+  text-shadow: none;
+}
+.fo-intro .fo-launch {
+  margin-top: 2.6vh;
+}
+.fo .fo-launch:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0 30px color-mix(in srgb, var(--accent) 42%, transparent);
+}
+.fo-foot {
+  bottom: clamp(17px, 4vh, 44px);
+  font-size: 13px;
+  color: var(--color-text-subtle);
+}
+.fo-foot span {
+  gap: 7px;
+}
+.fo-foot b,
+.fo-position b,
+.fo-compass output,
+.fo-cross strong {
+  font:
+    500 13px/1 ui-monospace,
+    monospace;
+  letter-spacing: 0.045em;
+  color: var(--color-specular);
+}
+.fo-foot em {
+  height: 12px;
+  width: 1px;
+  background: color-mix(in srgb, var(--color-specular) 26%, transparent);
+  margin: 0 7px;
+}
+.fo-cross {
+  position: absolute;
+  top: 74%;
+  left: 50%;
+  transform: translateX(-50%);
+  display: grid;
+  gap: 12px;
+  text-align: center;
+  letter-spacing: 0.16em;
+  font-size: 13px;
+  text-shadow: 0 1px 4px black;
+}
+.fo-cross strong {
+  font-size: 20px;
+  color: var(--accent);
+}
+.fo .fo-position {
+  padding: 10px 17px;
+  gap: 10px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.fo-position i {
+  width: 6px;
+  height: 6px;
+  background: var(--accent);
+  box-shadow: 0 0 9px var(--accent);
+  border-radius: 50%;
+}
+.fo-position b {
+  color: var(--accent);
+  border-left: 1px solid color-mix(in srgb, var(--color-specular) 27%, transparent);
+  padding-left: 11px;
+}
+.fo-map,
+.fo-thrust,
+.fo-compass,
+.fo-picked,
+.fo-course,
+.fo-target {
+  position: absolute;
+}
+.fo-map {
+  bottom: var(--edge);
+  left: var(--edge);
+  gap: 9px;
+}
+.fo-thrust {
+  right: var(--edge);
+  bottom: var(--edge);
+  display: grid;
+  overflow: hidden;
+  touch-action: none;
+}
+.fo-thrust button {
+  height: 48px;
+  width: 60px;
+  font-size: 13px;
+  touch-action: none;
+}
+.fo-thrust button + button {
+  border-top: 1px solid color-mix(in srgb, var(--color-specular) 13%, transparent);
+}
+.fo-thrust button:active {
+  background: color-mix(in srgb, var(--accent) 40%, transparent);
+}
+.fo-compass {
+  right: var(--edge);
+  top: 50%;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  text-align: right;
+  font-size: 12px;
+  pointer-events: none;
+  color: var(--color-text-muted);
+  transform: translateY(-50%);
+  text-shadow: 0 1px 4px var(--color-depth);
+}
+.fo-compass output {
+  display: flex;
+  flex-direction: column;
+  align-items: end;
+  gap: 9px;
+}
+.fo-compass output::after {
+  content: '';
+  width: 66px;
+  height: 3px;
+  background: linear-gradient(
+    to right,
+    var(--accent) calc(var(--range, 0) * 100%),
+    color-mix(in srgb, var(--color-specular) 20%, transparent) 0
+  );
+}
+.fo-target {
+  left: 50%;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  border: 1px solid color-mix(in srgb, var(--color-specular) 47%, transparent);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  box-shadow: 0 0 6px color-mix(in srgb, var(--color-depth) 33%, transparent);
+}
+.fo-target::after {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  background: var(--color-specular);
+  border-radius: 50%;
+}
+.fo-course {
+  bottom: var(--edge);
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+}
+.fo-course p {
+  margin-top: 10px;
+  font-size: 12px;
+  color: var(--color-text-muted);
+  text-shadow: 0 1px 8px var(--color-depth);
+}
+.fo .fo-steps,
+.fo .fo-filter {
+  padding: 4px 6px;
+  font-size: 14px;
+  gap: 2px;
+}
+.fo-steps button,
+.fo-filter button {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+}
+.fo .fo-depth {
+  flex-direction: column;
+  gap: 1px;
+  width: 132px;
+  border-radius: 6px;
+  font-weight: 600;
+}
+.fo-depth small {
+  font-size: 11px;
+  color: var(--accent);
+  font-weight: 500;
+}
+.fo [data-hue] {
+  --dot: #ffbf62; /* style-escape-ignore: legend swatch matches the simulated star light */
+  display: block;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  box-shadow: 0 0 15px var(--dot);
+  background: radial-gradient(circle at 40% 35%, var(--color-specular), var(--dot) 52%);
+}
+.fo [data-hue='1'] {
+  --dot: #62afff; /* style-escape-ignore: legend swatch matches the simulated star light */
+}
+.fo [data-hue='2'] {
+  --dot: #ff6caa; /* style-escape-ignore: legend swatch matches the simulated star light */
+}
+.fo [data-hue='3'] {
+  --dot: #b197ff; /* style-escape-ignore: legend swatch matches the simulated star light */
+}
+.fo [data-hue='4'] {
+  --dot: #62fede; /* style-escape-ignore: legend swatch matches the simulated star light */
+}
+.fo-filter button:is([aria-pressed='true'], :hover) {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-specular) 53%, transparent);
+  background: color-mix(in srgb, var(--color-specular) 9%, transparent);
+}
+.fo .fo-marker,
+.fo-cursor {
+  inset: 0 auto auto 0;
+  position: absolute;
+  line-height: 1.3;
+  text-shadow:
+    0 1px 4px var(--color-depth),
+    0 0 12px var(--color-depth);
+}
+.fo .fo-marker {
+  flex-direction: column;
+  gap: 2px;
+  min-width: 130px;
+  height: 44px;
+  font-weight: 600;
+  font-size: 14px;
+  letter-spacing: -0.025em;
+  background: radial-gradient(
+    ellipse,
+    color-mix(in srgb, var(--color-depth) 80%, transparent),
+    transparent 76%
+  );
+}
+.fo-marker small {
+  color: var(--color-text-muted);
+  font-size: 11px;
+  font-weight: 400;
+}
+.fo-marker::after {
+  content: '';
+  height: 15px;
+  border-left: 1px solid color-mix(in srgb, var(--color-specular) 47%, transparent);
+  position: absolute;
+  bottom: -14px;
+}
+.fo-marker:hover {
+  color: var(--accent);
+}
+.fo-cursor {
+  pointer-events: none;
+  font-size: 14px;
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--color-depth) 75%, transparent);
+  padding: 7px 13px;
+  white-space: nowrap;
+  margin: -17px 0 0 25px;
+}
+.fo-cursor::before {
+  content: '';
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--color-specular) 93%, transparent);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--color-specular) 67%, transparent);
+  position: absolute;
+  left: -41px;
+  top: 1px;
+}
+.fo-cursor[data-side='left'] {
+  margin-left: -25px;
+  translate: -100% 0;
+}
+.fo-cursor[data-side='left']::before {
+  left: auto;
+  right: -41px;
+}
+.fo .fo-picked {
+  top: calc(50% + 46px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: color-mix(in srgb, var(--color-surface) 87%, transparent);
+}
+.fo-sheet {
+  color: var(--color-text);
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  border: 1px solid color-mix(in srgb, var(--color-text-muted) 20%, transparent);
+  background: linear-gradient(
+    140deg,
+    color-mix(in srgb, var(--color-surface-raised) 93%, transparent),
+    color-mix(in srgb, var(--color-bg) 94%, transparent)
+  );
+  width: min(455px, 92vw);
+  border-radius: 26px;
+  box-shadow: 0 24px 100px color-mix(in srgb, var(--color-depth) 79%, transparent);
+  backdrop-filter: blur(28px);
+  padding: 0;
+  max-height: 85dvh;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.fo-sheet::backdrop {
+  background: color-mix(in srgb, var(--color-depth) 57%, transparent);
+  backdrop-filter: blur(4px);
+}
+.fo-content {
+  padding: clamp(20px, 3.5vw, 32px);
+  font-size: 15px;
+  line-height: 1.7;
+  word-break: keep-all;
+}
+.fo-content header,
+.fo-content footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.fo-content header {
+  margin-bottom: 22px;
+}
+.fo-content header small {
+  color: var(--accent);
+  font-size: 12px;
+  letter-spacing: 0.1em;
+}
+.fo-content h2 {
+  font-size: 26px;
+  line-height: 1.4;
+  letter-spacing: -0.04em;
+  font-weight: 590;
+}
+.fo-content p {
+  color: var(--color-text-muted);
+  margin: 16px 0;
+  user-select: text;
+}
+.fo-content p.fo-note,
+.fo-content dd {
+  font-size: 13px;
+  color: var(--color-text-subtle);
+}
+.fo-content dl {
+  display: grid;
+  grid-template-columns: 100px 1fr;
+  gap: 8px;
+  font-size: 13px;
+  padding: 18px 0;
+  border-block: 1px solid color-mix(in srgb, var(--color-specular) 13%, transparent);
+}
+.fo-content .fo-words {
+  font-size: 19px;
+  color: var(--color-specular);
+  line-height: 1.75;
+  letter-spacing: -0.035em;
+}
+.fo-content footer {
+  justify-content: flex-end;
+  margin-top: 24px;
+}
+.fo-content .fo-launch {
+  min-height: 44px;
+}
+.fo-cues {
+  gap: 6px;
+}
+.fo-cues span {
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--color-text-subtle) 10%, transparent);
+  color: var(--color-text-muted);
+  font-size: 12px;
+  padding: 3px 10px;
+}
+.fo-search {
+  background: color-mix(in srgb, var(--color-depth) 40%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-specular) 15%, transparent);
+  border-radius: 14px;
+  padding: 11px 13px;
+  gap: 10px;
+}
+.fo-search input {
+  min-width: 0;
+  flex: 1;
+  color: white;
+  outline: none;
+}
+.fo-catalog {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-top: 15px;
+}
+.fo-catalog button {
+  padding: 9px 6px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--color-text) 5%, transparent);
+  flex-direction: column;
+  gap: 1px;
+  font-size: 14px;
+}
+.fo-content small {
+  color: var(--color-text-subtle);
+}
+.fo-list button {
+  width: 100%;
+  border-bottom: 1px solid color-mix(in srgb, var(--color-specular) 13%, transparent);
+  padding: 13px 4px;
+  justify-content: start;
+  font-size: 14px;
+  gap: 12px;
+}
+.fo-list button span {
+  margin-right: auto;
+}
+.fo-list i {
+  flex: none;
+}
+.fo-list button:hover,
+.fo-catalog button:hover {
+  background-color: color-mix(in srgb, var(--color-text-muted) 12%, transparent);
+}
+@container (max-width:780px) {
+  .fo-brand span,
+  .fo .fo-tabs a span,
+  .fo .fo-exit span,
+  .fo-map span,
+  .fo-screen,
+  .fo-compass {
+    display: none;
+  }
+  .fo .fo-tool:has(span) {
+    padding: 0;
+  }
+  .fo-brand {
+    gap: 2px;
+  }
+  .fo-map {
+    flex-direction: column;
+  }
+  .fo .fo-position {
+    padding: 8px 13px;
+    gap: 7px;
+  }
+  .fo-foot {
+    bottom: 18px;
+    font-size: 11px;
+  }
+  .fo-foot b {
+    font-size: 12px;
+  }
+  .fo-foot span {
+    gap: 4px;
+  }
+  .fo-intro p {
+    font-size: 14px;
+  }
+  .fo-steps button,
+  .fo-filter button {
+    width: 40px;
+  }
+  .fo .fo-depth {
+    width: 104px;
+  }
+  .fo-thrust button {
+    width: 46px;
+    height: 46px;
+  }
+  .fo-thrust span {
+    display: none;
+  }
+  .fo-course {
+    bottom: 18px;
+  }
+  .fo-course p {
+    font-size: 11px;
+  }
+  .fo .fo-filter {
+    padding: 2px;
+  }
+  .fo .fo-steps {
+    padding: 4px 2px;
+  }
+}
+@container (max-width:420px) {
+  .fo .fo-filter button {
+    width: 35px;
+  }
+  .fo .fo-tabs a {
+    padding-inline: 12px;
+  }
+  .fo-course p {
+    max-width: 170px;
+    line-height: 1.35;
+  }
+  .fo .fo-intro h1 {
+    font-size: 35px;
+  }
+}
+@media (max-height: 740px) {
+  .fo-intro {
+    top: 63%;
+  }
+  .fo-intro h1 {
+    font-size: 30px;
+  }
+  .fo-intro p {
+    font-size: 13px;
+  }
+  .fo-foot {
+    bottom: 11px;
+  }
+  .fo-intro .fo-launch {
+    margin-top: 1.9vh;
+    min-height: 43px;
+  }
+}
+@media (max-height: 600px) {
+  .fo-intro p,
+  .fo-kicker,
+  .fo-foot,
+  .fo-course p {
+    display: none;
+  }
+  .fo-intro {
+    top: 64%;
+  }
+  .fo-intro h1 {
+    font-size: 27px;
+  }
+  .fo {
+    min-height: 338px;
+    --edge: 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fo-portal span {
+    animation: none;
+  }
+  .fo :is(button, a) {
+    transition: none;
+  }
+}

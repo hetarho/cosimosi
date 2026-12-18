@@ -26,11 +26,6 @@ export interface LatentWebLights {
 export interface LatentWebLightParams {
   /** Buffer node index of the first memory — memories occupy [firstNodeIndex, firstNodeIndex+len). */
   readonly firstNodeIndex: number
-  /**
-   * Whether a risen gist lights the sheet above its memory (default). A surface that draws no z-lifted
-   * gist body — the one-universe bench — turns it off, so no light hangs where no body is.
-   */
-  readonly gistLights?: boolean
 }
 
 /** Reach of a memory of zero strength, world units. */
@@ -50,7 +45,7 @@ export const NO_LATENT_WEB_LIGHTS: LatentWebLights = {
 
 export function latentWebLights(
   memories: readonly (EpisodicMemory | undefined)[],
-  { firstNodeIndex, gistLights = true }: LatentWebLightParams,
+  { firstNodeIndex }: LatentWebLightParams,
 ): LatentWebLights {
   const scored: {
     nodeIndex: number
@@ -70,7 +65,7 @@ export function latentWebLights(
     const risen = Number.isFinite(memory.semanticStage)
       ? Math.min(Math.max(Math.floor(memory.semanticStage), 0), SEMANTIC_MAX_STAGE)
       : 0
-    if (gistLights && risen >= 1)
+    if (risen >= 1)
       scored.push({
         nodeIndex,
         lift: gistStageOffset(risen),

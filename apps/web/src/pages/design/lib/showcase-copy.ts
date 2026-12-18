@@ -406,34 +406,7 @@ export const T = {
 
   innerSkyTitle: 'Inner sky',
   innerSkyBlurb:
-    'One universe, prototype b — 05 Depth of light. Outside, every published gist overlaps as one light at the centre; press it to cross through. Inside, the gists stand on a round passage of equal rings: step one ring deeper or back, turn a little, pick a star. The quote and the reading are faked: nothing is requested and nothing is spent.',
-  innerSkyGistsLabel: 'Published gists',
-  innerSkyMotionLabel: 'Motion',
-  innerSkyLegend:
-    'Which ring a gist stands on comes from bearings alone: walk the gists clockwise from the top of the view and deal them onto the rings in turn. Stage, price, strength and recency never reach it, and every ring, star and light is drawn at one size and brightness.',
-  innerSkyCost:
-    'Inside: one gist-body draw for every star, one line draw for every ring, one passage-end light. The outside layers stay mounted but undrawn.',
-  // The bench's product-voice UI, in the wireframe's words (depth.html).
-  innerSkyEnterLabel: '중심의 빛을 눌러 기억 안으로 들어가기',
-  innerSkyEnter: '기억 안으로',
-  innerSkyOutsideHint: '가운데 빛에는 내 기억의 요지가 모여 있어요.',
-  innerSkyLeave: '바깥으로',
-  innerSkyRegionLabel: '나를 둘러싼 요지 별',
-  innerSkyStarLabel: (title: string) => `${title} 요지 별 선택`,
-  innerSkyDeeper: '더 안쪽',
-  innerSkyStepOut: '한 걸음 밖으로',
-  innerSkyFirst: '처음',
-  innerSkyNavLabel: '기억 안쪽 탐색',
-  innerSkyStepCount: (step: number, count: number) => `${step} / ${count}`,
-  innerSkyInsideHint: '통로 안쪽과 바깥쪽을 오갈 수 있어요.',
-  innerSkyControlsHint: '휠이나 핀치, 위아래 키로 한 고리씩 움직여요. 끌면 조금 둘러볼 수 있어요.',
-  innerSkyQuote: (cost: number) => `별가루 ${cost}개로 이 별의 요지를 볼까요?`,
-  innerSkyQuoteNote: '시안에서는 별가루가 줄지 않아요.',
-  innerSkyCancel: '취소',
-  innerSkyProceed: '요지 보기',
-  innerSkyReadNote: '시안이라 실제 요지를 불러오지 않았어요.',
-  innerSkyLookAgain: '다시 둘러보기',
-  innerSkyClose: '닫기',
+    'Fly among 384 fictional memories at one hundredth of the outside scale. Each group shares two cues. Follow a spiral through the groups or steer freely.',
 
   // Demo data
   moodLabels: {

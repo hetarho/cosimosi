@@ -12,7 +12,6 @@ export { NebulaField, type NebulaFieldProps } from './NebulaField.tsx'
 export { AwakenNeuron, type AwakenNeuronProps } from './AwakenNeuron.tsx'
 export { useAwakenReplay } from './use-awaken-replay.ts'
 export { GistStarLayer, type GistRiseEvent, type GistStarLayerProps } from './GistStarLayer.tsx'
-export { GistGlow, InnerSkyLayer } from './InnerSkyLayer.tsx'
 export { MoodStarLayer, type MoodStarLayerProps } from './MoodStarLayer.tsx'
 export { StarPreview, StarPreviewActivity, type StarPreviewProps } from './StarPreview.tsx'
 export { memoryStarChannels } from './memory-star-channels.ts'
@@ -34,3 +33,4 @@ export {
   type UniverseSceneOptions,
   type UniverseSceneState,
 } from './use-universe-scene.ts'
+export { FlightScene } from './FlightScene.tsx'

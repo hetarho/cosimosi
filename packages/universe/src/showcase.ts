@@ -9,14 +9,26 @@ export {
   forgettingShowcaseScene,
   gistShapesShowcaseScene,
   gistShowcaseScene,
-  innerSkyShowcaseScene,
   moodRingShowcaseScene,
   starFormsShowcaseScene,
   type AmbientShowcaseScene,
   type ForgettingShowcaseScene,
   type GistShowcaseScene,
-  type InnerSkyShowcaseGist,
   type MoodRingShowcaseScene,
 } from './showcase-scene.ts'
 export { createAwakenRegistryStore } from './awaken-registry.ts'
 export { createLatentConsumedStore } from './latent-consumed-store.ts'
+export { flightGroups, flightMemories } from './flight-memories.ts'
+export {
+  createFlight,
+  cross,
+  flyTo,
+  projectFlight,
+  starsAt,
+  stopFlight,
+  tickFlight,
+  RADIUS,
+  SCALE,
+  type SkyFlight,
+  type FlightPhase,
+} from './flight.ts'

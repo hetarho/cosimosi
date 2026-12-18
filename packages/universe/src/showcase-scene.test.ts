@@ -11,7 +11,6 @@ import {
   awakenShowcaseWeb,
   forgettingShowcaseScene,
   gistShowcaseScene,
-  innerSkyShowcaseScene,
   moodRingShowcaseScene,
 } from './showcase-scene.ts'
 
@@ -118,56 +117,5 @@ describe('awaken web', () => {
       Array.from(awakenShowcaseWeb().knots.positions),
     )
     expect(awakenShowcaseWeb().knots.count).toBeGreaterThan(1)
-  })
-})
-
-describe('inner sky scene', () => {
-  // The wireframes' colour groups (spectrum.html), as the moods whose star colour falls in each.
-  const GROUPS: Record<string, readonly string[]> = {
-    gold: ['JOY', 'GRATITUDE'],
-    sky: ['SAD', 'TIRED'],
-    pink: ['LOVE'],
-    violet: ['FEAR', 'EMPTINESS'],
-    mint: ['CALM', 'RELIEF'],
-  }
-  const EXPECTED: Record<string, readonly string[]> = {
-    gold: ['강변 산책', '마지막 수업', '토요일 아침', '햇빛 드는 창가'],
-    sky: ['새벽 기차', '여름 바다', '수영장'],
-    pink: ['첫 연주', '늦은 저녁', '겨울 골목'],
-    violet: ['오래된 책방', '친구의 편지', '자취 첫날', '이사 전날'],
-    mint: ['빗속의 정류장', '등산길'],
-  }
-
-  it('holds the sixteen wireframe memories, each with one published gist and its quote', () => {
-    const { snapshot, gists } = innerSkyShowcaseScene()
-    expect(snapshot.memories).toHaveLength(16)
-    expect(gists.map((gist) => gist.episodicMemoryId)).toEqual(
-      snapshot.memories.map((memory) => memory.id),
-    )
-    for (const memory of snapshot.memories) expect(memory.semanticStage).toBeGreaterThanOrEqual(1)
-    expect(gists.map((gist) => gist.twinkleCost).sort()).toEqual(
-      [10, 10, 10, 10, 4, 4, 4, 4, 4, 4, 7, 7, 7, 7, 7, 7].sort(),
-    )
-  })
-
-  it('gives every memory a mood whose colour falls in its wireframe group', () => {
-    const { snapshot } = innerSkyShowcaseScene()
-    for (const [group, names] of Object.entries(EXPECTED)) {
-      for (const name of names) {
-        const memory = snapshot.memories.find((candidate) => candidate.name === name)
-        expect(GROUPS[group]).toContain(memory?.emotion.mood)
-      }
-    }
-  })
-
-  it('is a whole small universe: every activation and synapse names a neuron it carries', () => {
-    const { snapshot } = innerSkyShowcaseScene()
-    const neurons = new Set(snapshot.neurons.map((neuron) => neuron.id))
-    for (const memory of snapshot.memories)
-      for (const activation of memory.activations) expect(neurons).toContain(activation.neuronId)
-    for (const synapse of snapshot.synapses) {
-      expect(neurons).toContain(synapse.neuronAId)
-      expect(neurons).toContain(synapse.neuronBId)
-    }
   })
 })
