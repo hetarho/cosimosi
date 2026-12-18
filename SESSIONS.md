@@ -4,7 +4,7 @@
 ## active
 | tag | host | mode | since | at | doing | branch | commit | session |
 |---|---|---|---|---|---|---|---|---|
-| galfly | DESKTOP-VKPLS8P | autopilot | 2026-12-18T03:46Z | 2026-12-18T04:16Z | T398 | gusta-session-start-galfly-c8d8f361 | 57ba05798c1a | aa64dc7da8f1c432fc890f29 |
+| galfly | DESKTOP-VKPLS8P | autopilot | 2026-12-18T03:46Z | 2026-12-18T04:17Z | - | gusta-session-start-galfly-c8d8f361 | 88f337b0264a | aa64dc7da8f1c432fc890f29 |
 
 ## inbox
 - 261109 decided T250 T251 T252 T253 T254 T255 T256 T257 T258 T259 T260 T261 T262 T263 T264 T265 T266 T267: local13 six-hour run integrated 18 independently reviewed tasks for landing, demo and post-signup tour UX; final pnpm check passes 4a1789fd in 190s; 26 owner options parked in review/landing-tutorial-ux-261109 with a decision page linked from reports/261109-local13
@@ -231,8 +231,10 @@
 | T395 | galfly | gusta-session-start-galfly-c8d8f361 | 88f337b0264a | 2026-12-18T04:14Z |
 | T396 | galfly | gusta-session-start-galfly-c8d8f361 | 88f337b0264a | 2026-12-18T04:15Z |
 | T397 | galfly | gusta-session-start-galfly-c8d8f361 | 88f337b0264a | 2026-12-18T04:16Z |
+| T398 | galfly | gusta-session-start-galfly-c8d8f361 | 88f337b0264a | 2026-12-18T04:17Z |
 
 ## log
+- 261218 T398 done
 - 261218 T397 done
 - 261218 T396 done
 - 261218 T395 done
@@ -252,4 +254,3 @@
 - 261217 T392 created for .codex/gusta classification and .tmp/ prettierignore
 - 261217 gusta-create-task MKT r8 → T391 (empty the blog, zero-post build)
 - 261217 PROD r4..r5 SCI r2..r3 no-op (no code impact): brain-as-universe core goal, science as inspiration
-- 261217 gusta-create-task inbox/3ce99903 (ARCH-47) start
