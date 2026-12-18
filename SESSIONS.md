@@ -213,6 +213,7 @@
 - 261217 decided T391: T391 fifth acceptance required a passing pnpm build:site before done; rewrote it as a handoff to the final gate (pnpm check) per the no-full-suite rule, recorded in result limits; the other four acceptances were run and checked
 - 261218 decided T393 T394 T397: Inner star placement (CONSOL-23): live direction from the self plus live-radius rank inside a bounded shell, snapshotted at entry -> chosen; alternatives: B's fictional spiral arms and groups (invents meaning), gist-stage depth (reads as importance) -> rejected; reason: keeps shared-neuron clusters real and adds no meaning
 - 261218 decided T393 T394 T397: Galaxy sky as the free default background.galaxy on client and Go catalog (VIS-55, T393), worn backgrounds keep id, price and ownership; alternative: repaint background.grainient in place (would override users who chose it) -> rejected; no inner-sky threads between gist stars (INV-4), so B's MST links are dropped
+- 261218 decided T393 T394 T397: Scope fill: web and mobile both get the glow and inner flight (T397, T398); demo shows the glow and enters with its local fixtures only (T397); worn GIST_SHADER dresses every inner star (CONSOL-17); GistZOffset stays only in Go/TS golden parity (no backend change); SCI, ONB and DEMO copy that still teaches the old two decks is a follow-up for /gusta sketch
 
 ## unlanded
 | id | tag | branch | commit | at |
