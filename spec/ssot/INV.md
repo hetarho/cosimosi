@@ -1,5 +1,5 @@
 # INV invariants
-> r1 | the constitution: the invariants every feature keeps and the misconceptions no feature may implement; breaking one means implementing wrong neuroscience
+> r2 | the constitution: the invariants every feature keeps and the misconceptions no feature may implement; breaking one means implementing wrong neuroscience
 
 ## decisions
 - INV-1 [o] the system never deletes a memory: forgetting dims it to a floor, and only the user's own explicit deletion removes a diary, memory, neuron or synapse ← a forgotten trace persists but cannot be reached (silent engram), and the user keeps the right to delete
@@ -23,7 +23,7 @@
   - no line joins two stars; filaments join neurons only →=VIS-6
   - guard: synapses are the only edges of the layout graph, so a memory can never be an edge endpoint →=VIS
 - INV-5 [o] position is emergent force-sim output, never stored: the server owns neurons, synapses and centrality only ← the brain has no absolute coordinate system
-  - x,y emerge in the hippocampal layer; a gist version copies its episodic star's live position and rises only along z; the neocortex runs no force-sim and has no coordinate authority →~CONSOL-6 →~VIS-9
+  - positions emerge in the hippocampal lens; an inner gist star reads its memory's live direction and radius rank at entry and is never stored; the inner sky runs no force-sim and has no coordinate authority →~CONSOL-23 →~VIS-9
   - a new neuron's seed is a starting hint, never a stored coordinate →~ENC-7
   - guard: no table has a coordinate column; `GetUniverse` carries stored facts only; the encode output schema has no position field →=MEM →~WRITE-8
 - INV-6 [o] a synapse exists only between two neurons →~LINK-6
@@ -63,7 +63,7 @@
 - INV-15 [o] a diary splits at event boundaries (a change of place, person, activity or topic), never at a change of emotion →=ENC-1
 - INV-16 [o] semantic-embedding similarity never links memories: constellations grow only by neuron reuse, and embeddings only assist neuron canonicalization →=LINK-3 →=ENC-10 ← similarity links collapse the constellations into one mass
 - INV-17 [o] forgetting never moves a star: it is dimming plus word loss, never a drift away from the centre →=FORGET-1 ← the brain has no "distance = forgetting" axis; forgetting is a change of access
-- INV-18 [o] forgetting and semanticization are independent axes: loss of access (brightness, word loss) and gist compression (rise along z) are never modelled as one process →=FORGET →=CONSOL
+- INV-18 [o] forgetting and semanticization are independent axes: loss of access (brightness, word loss) and gist compression (gathering into the central glow) are never modelled as one process →=FORGET →=CONSOL
 
 ## constraints
 - every feature is checked against INV-1–18 before it is planned; a feature that cannot keep one is resolved in the owning SSOT first
@@ -71,4 +71,5 @@
 - AI output cannot carry an invariant-violating value: the encode output schema has no position, colour, strength, seed, time or delete field, and AI ports only propose →=WRITE-8 →=AI
 
 ## chg
+- r2 261218 INV-5✎ gist z copy→inner star read from the live layout at entry, INV-18✎ rise along z→gathering into the central glow
 - r1 261102 initial

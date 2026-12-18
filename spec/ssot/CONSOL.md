@@ -1,5 +1,5 @@
 # CONSOL consolidation
-> r2 | the universe's sleep: what a clock advance does over its interval (gist rise, replay, homeostatic downscale), the gist timer and texts, and how a risen gist is shown
+> r3 | the universe's sleep: what a clock advance does over its interval (gist rise, replay, homeostatic downscale), the gist timer and texts, and how a risen gist is shown
 
 ## decisions
 - CONSOL-1 [o] consolidation runs while the clock advances, with no batch: the `Consolidator` is the production binding of the advance hook and runs inside the advance transaction on both launch and recall sync →!TIME-14
@@ -23,16 +23,16 @@
   - the result never drops below `consolidation.downscale_floor`, an edge already at or below the floor is left as-is, and no synapse, neuron or memory is removed →=INV-1
   - rows update in place; a change invisible on the stored float32 grid is not written
   - `Downscale` is a pure primitive distinct from `Depress` →=LINK; LTD stays the recall-moment competition →=RECALL-5
-- CONSOL-5 [o] the universe has two stores on z: the `Hippocampus` below and the `Neocortex` above, separated by a gap guaranteed by construction ← complementary learning systems: the neocortex holds consolidated copies of the hippocampal map
+- CONSOL-5 [o] the universe is one volume around the self: every `EpisodicMemory` sits in the `Hippocampus` lens, and the `Neocortex` is the inner sky inside one central glow, never a second deck above the lens ← complementary learning systems: the neocortex holds a slowly consolidated representation of the hippocampal map; gathering inward is a visual metaphor, not an anatomical claim
   - `Hippocampus`: a lens band centered on the world origin, z symmetric (`force_sim.hippocampus_z_min` = −`force_sim.hippocampus_z_max`)
-  - `Neocortex`: not a band of its own but the lens copied upward by a per-stage z offset drawn from [`force_sim.gist_z_offset_min`, `force_sim.gist_z_offset_max`]
-  - separation guard: `hippocampus_z_min + gistZOffset(1) > hippocampus_z_max` (`packages/memory-logic` `semanticization.test.ts`)
+  - `Neocortex`: the inner sky reached through the gist glow at the world origin →!CONSOL-21; its stars carry no outside coordinate
+  - no surface draws a gist as a z copy above its episodic star
   - an `EpisodicMemory` is born in the hippocampus. Only lens knots in the latent web can awaken →=VIS-7
   - both are coordinate conventions, never entities: no table, no type →=UL
-  - shown as one navigable 3D space →=VIS-9
-- CONSOL-6 [o] a memory whose gist timer fills rises into the neocortex: its gist sits at the memory's live hippocampal (x, y, z) plus `GistZOffset(semantic_stage)`, a z-axis copy of its own episodic star →=INV-5
-  - the neocortex runs no force-sim and holds no coordinate authority; the server derives no absolute coordinate, and only the offset ladder is shared math
-  - `GistZOffset` is stage-monotonic: linear over the offset range, stage clamped to 0..4
+  - shown as one navigable 3D space with one entrance inward →=VIS-9
+- CONSOL-6 [o] a memory whose gist timer fills publishes its gist into the central glow: from outside it adds to the one light at the self, and inside it is one gist star →=CONSOL-21 →=CONSOL-23
+  - the inner sky runs no force-sim and holds no coordinate authority; the server derives no coordinate →=INV-5
+  - `GistZOffset` stays in golden parity →=CONSOL-14 but places no body on any surface
   - the risen gist is the memory's `SemanticMemory`: no table and no type, only `semantic_stage` on the `EpisodicMemory` row
   - a rise deletes nothing and never touches the `Diary`: the episodic star and its `current_text` stay →=INV-1
   - `semantic_stage` is the gist-depth signal the gist-view price reads →=TWINK-4; no price lives here
@@ -44,7 +44,7 @@
   - a pending rise survives a reconsolidation and materializes with text from the new basis
   - a rise transforms the memory's one gist body; earlier rungs remain as 변천사 entries, not as bodies →!CONSOL-17
   - gist texts are LLM output with no golden parity
-- CONSOL-8 [o] the "pulled upward" motion into the neocortex and the sequential replay of related stars are reserved, not built: the slot exists so the authored choreography drops in without re-plumbing →=VIS-8
+- CONSOL-8 [o] an authored inward choreography and the sequential replay of related stars are reserved, not built: the slot exists so the authored choreography drops in without re-plumbing →=VIS-8
   - built today: the neutral rise →!CONSOL-19
   - the booked seam: per-interval rise events (memory id, stage) on `GistStarLayer.onStageRise`, with no consumer yet
   - timing the rise inside the acceleration sweep belongs to this slot →~TIME-20
@@ -89,46 +89,78 @@
   - clients read the stage; they never derive it from the timer
 - CONSOL-16 [o] the client mirror holds each memory's stage at its high-water mark: a response reporting a lower stage is a stale read and counts as no change →!CONSOL-9
   - home: `packages/universe/src/episodic-memory-store.ts` (`setAll`), applied before its content comparison
-  - everything derived from the stage (z lift, softness, which rung a surface offers) is consistent by construction
+  - everything derived from the stage (glow, inner star, softness, which rung a surface offers) is consistent by construction
   - the floor is released with the collection (the user-scope reset); a genuine downward correction arrives on the next full load
   - a surface writing staged fixtures into that store must release them between scenes →~DEMO
-- CONSOL-17 [o] one gist body per risen memory: a memory at `semantic_stage` N ≥ 1 shows a single body at stage N, which rises rather than stacking rungs ← one gradually consolidated neocortical representation (trace transformation)
-  - `gist-star-channels.ts` (`packages/universe`, shared by web and mobile) emits the instances; `GistStarLayer` (`packages/universe-render`) positions each per frame from the live hippocampal sim slot plus `gistZOffset(stage)`
+- CONSOL-17 [o] one gist star per risen memory: a memory at `semantic_stage` N ≥ 1 shows a single star at stage N in the inner sky, which deepens rather than stacking rungs ← one gradually consolidated neocortical representation (trace transformation)
+  - `gist-star-channels.ts` (`packages/universe`, shared by web and mobile) emits the instances; the inner-sky star layer positions each from the inner layout →=CONSOL-23
   - the position is never stored, server-derived or reverse-projected →=INV-5
   - colour = the memory's mood through the one palette seam, unchanged by a rise →=MOOD-6
   - size = `EffectiveStrength` in `rendering.gist_star_size_*`; softness `rendering.gist_star_diffuse` at stage 1, deepening to fully diffuse at the top stage
-  - abstraction is z plus a diffuse look, never the seed shape: the gist body is its own TSL body and stage never touches the episodic seed →=VIS-5
-  - the gist look is one choice for the whole universe, the worn `GIST_SHADER` ornament (default `DEFAULT_GIST_SHAPE`) →=DECOR
-  - web and mobile share the same channels, body, latent web and layer with no native fork
-- CONSOL-18 [o] a rise reads by height alone: the episodic star stays where it was, so one memory shows as two bodies over the same x and y ← a second channel would invent an unnamed visual or make a consolidated memory read as a forgotten one
+  - abstraction is the glow and a diffuse look, never the seed shape: the gist star is its own TSL body and stage never touches the episodic seed →=VIS-5
+  - the gist look is one choice for the whole universe, the worn `GIST_SHADER` ornament (default `DEFAULT_GIST_SHAPE`), worn by every inner star →=DECOR
+  - web and mobile share the same channels, body, layout and layer with no native fork
+- CONSOL-18 [o] a rise reads as light gathering at the centre: the episodic star stays where it was, so one memory shows as its star outside and its gist star inside ← a second outside body would split the universe into two decks or make a consolidated memory read as a forgotten one
   - no tether between the two bodies (a filament is a synapse, which this is not)
   - the original is never dimmed: brightness belongs to forgetting →=FORGET-15
-  - the latent web bridges the gap without writing depth or taking picks →=VIS-9
-  - reflected light around a gist shares its memory’s colour and never changes the rise →=VIS-54
+  - reflected light from the glow shares the published gists' colours and never changes the rise →=VIS-54
 - CONSOL-19 [o] the neutral rise is one-way and plays when a newly risen stage lands in the read model →!INV-10
-  - a first appearance eases up from the hippocampal position, a deeper stage from the previous stage's lift; only the offset delta eases, so the body keeps shadowing its drifting memory
+  - one faint mote travels from the memory's live star inward along its own direction and joins the glow; it is never a pickable body
   - the first non-empty projection seeds silently (no mass rise on page load), an empty interval plays nothing, and a stale read cannot replay a rise
   - the rise never blocks the data path; its length is the layer constant `GIST_RISE_DURATION_SECONDS`
   - a slept synapse thinning is not animated ← many filaments changing at once would stir the screen; the downscale reads afterwards on the strand
-- CONSOL-20 [o] a gist body is read-only: picking it opens the paid gist view for that memory, never recall →=RECALL-8
+- CONSOL-20 [o] a gist star is read-only: selecting it opens the paid gist view for that memory, never recall →=RECALL-8
   - the pick id is `gist:<memoryId>` (`gistNodeId`), stable across rises; the server decides which rung the view reaches
-  - a pick only selects: no camera glide (a gist is not a sim node), and it routes to the gist-view surface instead of the star-detail panel
+  - it routes to the gist-view surface instead of the star-detail panel →=RECALL-31
   - no rewrite, un-rise, placement or stage control exists on it →=INV-11
+- CONSOL-21 [o] the gist glow: from outside, every published gist overlaps as one light at the world origin, the self; it is the only entrance to the inner sky and no gist is picked from outside ← the light would hide competing targets, and an accidental pick could open the wrong paid quote
+  - shown once at least one live memory has `semantic_stage` ≥ 1; with none the web stays and neither the glow nor the entrance exists
+  - its brightness grows with the published count under a cap `GIST_GLOW.maxBloom`, so the web around the centre stays legible
+  - its colour is the published gists' moods blended through the one palette seam →=MOOD-6
+  - entering is a deliberate press on the glow or its labelled control, never a hover, scroll or zoom past it
+  - entering, looking around and leaving are navigation: free, with no Twinkle and no write →=TWINK-4
+- CONSOL-22 [o] the crossing: the viewer shrinks to 1/100 and passes through the glow into the inner sky with one continuous perspective ← the memories should feel entered, not opened in another screen
+  - one outside unit spans `INNER_SKY.scale` (100) inner units; the eye's distance to the centre falls geometrically while the field of view holds, so the light opens into separate stars without a cut
+  - the overlapping points separate around the viewer as the light fills the frame; the arrival leaves the middle of the view open
+  - the same B galaxy sky surrounds both sides of the crossing →=VIS-55
+  - leaving reverses the crossing; reduced motion cuts directly between the same two views
+- CONSOL-23 [o] the inner layout is read from the live universe, never invented: one star per live memory with `semantic_stage` ≥ 1, placed so the outside relations hold inside →=VIS-1
+  - direction = the memory's live direction from the world origin, snapshotted at entry and held while inside; apparent distance = the rank of its live radius, mapped into a shell inside the bounded sphere `INNER_SKY.radius`
+  - shared-neuron clusters outside therefore stay clusters inside; no fictional group, spiral arm, title or quote is added
+  - a deterministic separation pass keeps hit areas apart; it moves a star only far enough to separate it
+  - distance never encodes gist stage, price, age or importance ← a deeper step must stay navigation only
+  - no line joins two gist stars →!INV-4; dust, gas and the core light inside are ambience with no data and no picks
+  - positions are a frame-local `Float32Array`, never state, stored or sent →=VIS-17
+- CONSOL-24 [o] inside, the viewer moves freely within the bounded sphere: forward and back, sideways, up and down, and turns to look around; the boundary holds the eye without bouncing
+  - keyboard: W/S forward and back, A/D sideways, Q/E down and up, arrow keys turn, Shift moves faster
+  - pointer: drag turns, the wheel moves forward and back
+  - touch: one-finger drag turns, a two-finger pinch moves forward and back; on-screen controls move, return to the arrival and leave
+  - pitch stops short of straight up and down; turning changes the view alone
+  - every star stays reachable by touch and keyboard as the sky grows: a labelled next and previous control flies to each star in a stable nearest-first order
+  - hundreds of stars stay smooth: projection and hit testing are one pass over typed arrays with no per-frame allocation, and hit testing runs only on input
+- CONSOL-25 [o] selecting an inner star flies to it and opens its existing gist quote; closing returns to the same star and heading, and leaving restores the outside →!RECALL-31
+  - a quote cancel is navigation; only an explicit confirmation requests `ViewSemantic` →=RECALL-8
+  - no gist text appears in a preview, label or list; a star is named only by its memory's existing title
+  - leaving restores the prior outer camera, pinned or free hold and focus →=VIS-46
+  - a selected gist that disappears clears its selection; when none remain the viewer returns outside, with no entrance
+  - loading shows no glow until the universe read lands; a read error keeps the existing canvas error and retry →=VIS-0
 
 ## flow
 - advance: `OnAdvance(from, to]`(from nil or to ≤ from: nothing) → watermark clamp(covered: nothing) → per memory: gist units → `Semanticize`(text present: publish stage + provenance | missing: pending rise) → repair enqueue → decay-stage fill
 - advance, batched: stage and pending writes → `Downscale` slept synapses → replay touch → `consolidate` enqueue → watermark = `to`
 - `Downscale` runs before the replay touch so the slept-edge filter sees pre-replay recency
 - regen: reconsolidation(revision + 1) → `semanticize` job → completion(fence lost: nothing | merge kept stages → finalize pending → job done)
-- read: `semantic_stage` → high-water mirror → one gist body at live (x, y, z) + `gistZOffset(stage)` → pick → gist view
+- read: `semantic_stage` → high-water mirror → glow at the self (none: no entrance) → press → crossing → inner layout snapshot → look and move → select star → gist quote(cancel: stay | confirm: `ViewSemantic`) → close at the same heading → leave → prior outer view
 
 ## constraints
-- `values.yaml` keys owned here: `semantic.gist_units_per_stage`, `consolidation.downscale_factor`, `consolidation.downscale_floor`, `consolidation.downscale_weak_bias`, `consolidation.replay_neighbor_hops`, `force_sim.gist_z_offset_min`, `force_sim.gist_z_offset_max`, `rendering.gist_star_size_min`, `rendering.gist_star_size_max`, `rendering.gist_star_diffuse`
+- `values.yaml` keys owned here: `semantic.gist_units_per_stage`, `consolidation.downscale_factor`, `consolidation.downscale_floor`, `consolidation.downscale_weak_bias`, `consolidation.replay_neighbor_hops`, `force_sim.gist_z_offset_min`, `force_sim.gist_z_offset_max` (golden parity only), `rendering.gist_star_size_min`, `rendering.gist_star_size_max`, `rendering.gist_star_diffuse`
 - read but owned elsewhere: `forgetting.arousal_slow_coefficient` and `forgetting.connection_slow_coefficient` →=FORGET, `force_sim.hippocampus_z_*` →=VIS
 - the gist ladder length is 4 (`SEMANTIC_MAX_STAGE`, Go `len(SemanticStages{})`), a derived array length, never a value
 - the demo runs gist timers on its own clock with the shipped functions →=DEMO
 - achievements and decoration never change a stage, a timer or a rise →=INV-11
+- `INNER_SKY.*` and `GIST_GLOW.*` are code constants in `packages/universe`, not values
 
 ## chg
+- r3 261218 CONSOL-5✎ z decks→one volume, CONSOL-6✎ z copy→glow, CONSOL-8✎ upward→inward, CONSOL-17✎ z offset→inner layout, CONSOL-18✎ height→glow, CONSOL-19✎ ease up→mote, CONSOL-20✎ outside→inner pick, CONSOL-21+ gist glow, CONSOL-22+ crossing, CONSOL-23+ inner layout, CONSOL-24+ inner movement, CONSOL-25+ select and return
 - r2 261217 CONSOL-5✎ scattered stars→lens knots, CONSOL-17✎ shared fog→shared web, CONSOL-18✎ neutral gap fog and its intensity key→locally lit web
 - r1 261102 initial

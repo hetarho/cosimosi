@@ -1,5 +1,5 @@
 # UL ubiquitous language
-> r3 | the canonical vocabulary, one name per concept across code, DB, proto, specs and conversation, and the rules that keep its science, poetic and rendering registers apart
+> r4 | the canonical vocabulary, one name per concept across code, DB, proto, specs and conversation, and the rules that keep its science, poetic and rendering registers apart
 
 ## decisions
 - UL-1 [o] one concept has one name in every layer: Go types, DB tables, proto, the FE domain mirror, specs, planning and conversation all use the canonical name in this file ← a second name for one concept splits the model and slips past its guards
@@ -72,7 +72,7 @@
   | neural allocation, co-allocation | the neuron allocation in `Encode` and the temporal signal in `Link` |
   | silent engram | the brightness floor, a dim star unlit by natural cues and revived by a cue →=FORGET-2; also a memory after letting go, a content-less trace whose star and colour remain →=DEL-4 |
   | reconsolidation | `Reconsolidate`: a recalled memory updates or distorts on a prediction error |
-  | systems consolidation, CLS, semanticization | the `Hippocampus` / `Neocortex` two-store and `Semanticize`: hippocampus → neocortex, concrete → gist |
+  | systems consolidation, CLS, semanticization | the `Hippocampus` lens, the `Neocortex` inner sky inside the gist glow, and `Semanticize`: hippocampus → neocortex, concrete → gist |
   | testing effect, spreading activation, retrieval-induced forgetting | `Recall` reinforcement and the neighbour forgetting nudge →=RECALL-5 |
   | circumplex model (valence × arousal), arousal modulation | `Emotion` (13 moods): arousal → size and forgetting, valence → colour |
   - the grounding, and what is simplified or disputed →=SCI
@@ -125,7 +125,7 @@
   | `operation_id` | - | the client-minted idempotency key of one paid intent →=RECALL-13 | never an entity id |
   | `ViolationKind` | - | the closed set naming which encode invariant a split missed (`count_under`, `count_over`, `semantic_neuron_missing`, `source_text_novel_token`, `source_text_reworded`, `source_text_coverage`, `output_too_large`) →=ENC-16 | the only half of a violation that may leave the process |
   | `SignalKind` | - | why a synapse formed: `same_memory`, `shared_neuron`, `temporal` →=LINK-10 | read by `InitialStrength` |
-  | `Hippocampus` / `Neocortex` | `2-저장` / `얕은바다`, `중간바다` | the two-store coordinate convention: where a memory is born, where its gist rises →=CONSOL-5 | not entities →!UL-7; code spells the upper layer `gist` (`GistZOffset`) |
+  | `Hippocampus` / `Neocortex` | `2-저장` / `얕은바다`, `중간바다` | the coordinate convention of one volume: the lens where a memory is born, and the inner sky inside the gist glow where its gist star shows →=CONSOL-5 | not entities →!UL-7; code spells the inner layer `inner-sky`; `GistZOffset` survives only in golden parity |
 - UL-14 [o] emotion and colour terms →=MOOD
   | term (storage) | Korean (concept / user-facing) | meaning | notes |
   |---|---|---|---|
@@ -305,7 +305,9 @@
   | `nebula` | `성운` | the strength-weighted `Emotion` blend: the global tint emerges from the local colours →=MOOD-4 | - |
   | `latent-star` | `이름 없는 먼지` | a lens knot from which a new `cell-star` awakens →=VIS-34 | render-only |
   | `latent-web` | - | the background field of curved dust strands and soft knots crossing the two depth layers →=VIS-7 | carries no synapse →=VIS-31 |
-  | `gist-star` | `요지 별` | the body of one risen `SemanticMemory`: no seed, every gist star shares one form, told apart only by emotion tint and risen depth; size = `EffectiveStrength`, diffusion = gist stage | - |
+  | `gist-star` | `요지 별` | the body of one risen `SemanticMemory`: no seed, every gist star shares one form, shown only in the `inner-sky`, told apart by emotion tint and gist-stage diffusion; size = `EffectiveStrength`, diffusion = gist stage | never drawn outside the `gist-glow` |
+  | `gist-glow` | `요지의 빛` | the one light at the world origin where every published gist overlaps; the only entrance to the `inner-sky` →=CONSOL-21 | not a body and never picked as a gist |
+  | `inner-sky` | `내부 하늘` | the bounded space inside the `gist-glow`, entered at 1/100 scale, where each `gist-star` sits →=CONSOL-22 | not an entity; inner positions are never stored |
   | `StarShape` | `별 모양` | one look of the `star` body (an entry of `STAR_SHAPES`): form, relief, noise and surface motion only, with no write access to tint, brightness, seed or size | the server knows only the opaque id `star_shader.<key>` |
   | `GistShape` | `요지 모양` | one look of the `gist-star` body (an entry of `GIST_SHAPES`): light only, moving no vertex and reading no seed, with no write access to tint, diffusion or size; one choice for the whole universe | opaque id `gist_shader.<key>` |
   | `BackdropMote` | `먼지 하나` | the identity of one decorative particle behind the universe (an entry of `BACKDROP_MOTES`): form plus tone; size is in neither the row nor the selection, every field wears the fixed `BACKDROP_MOTE_SIZE_MIX`; it knows nothing of where or how many | no domain data; opaque id `mote.<key>` |
@@ -314,7 +316,7 @@
   | `UniverseSkin` | - | the non-domain scene default: the default sky effect, the opaque bare night, bloom and camera fov; only the `emotion` skin is authored →=VIS-41 | never for sale; reads no memory meaning |
   | `awaken-flare` | - | the entry flare of a genuinely new neuron: it wakes one lens knot and hands off to the real `cell-star` →=VIS-34 | - |
   | `spotlight` | - | the light on named stars arriving from a jump: the scene dims and their drawn brightness lifts →=VIS-50 | not the sequence chrome's control highlight, which is `SequenceSpotlight` →=ONB-2 |
-  | depth layers | `깊이 층` (`z축 2층`) | shallow, middle and deep sea = `Hippocampus`, `Neocortex`, schema: an origin-centred hippocampal lens (`force_sim.hippocampus_z_*`) →=VIS-15, and a gist at its memory's live x, y, z plus `GistZOffset` →=CONSOL-6 | the layer follows the gist stage, never `SemanticStages` text; render z is never stored →=INV-5; the `latent-web` crosses the gap; the deep sea (schema) is not built →=CONSOL-3 |
+  | depth layers | `깊이 층` (`z축 2층`) | shallow, middle and deep sea = `Hippocampus`, `Neocortex`, schema: an origin-centred hippocampal lens (`force_sim.hippocampus_z_*`) →=VIS-15, and the `inner-sky` inside the `gist-glow` →=CONSOL-22 | a memory's gist shows inside once its stage is ≥ 1, never by `SemanticStages` text; no render position is stored →=INV-5; the deep sea (schema) is not built →=CONSOL-3 |
   - decoration changes only this layer's render parameters: no backdrop or shader overwrites position, brightness, size, the meaning of emotion colour or the form seed, and no rendering word flows back into the domain →=DECOR-12
   - an emotion-colour change (`MoodColor`) is not decoration: it swaps only the single mood → colour entry point →=MOOD-6
 
@@ -330,6 +332,7 @@
 - this domain owns names only: a term's grounding →=SCI, its rules belong to the domain its row points to, its copy to the message catalogues
 
 ## chg
+- r4 261218 UL-25✎ `gist-star` risen depth→inner-sky only, `gist-glow`+ `inner-sky`+, depth layers z copy→lens and inner sky, Hippocampus/Neocortex two-store→one volume
 - r3 261217 UL-7✎ grey dot→eligible lens knot, UL-25✎ `BandFog`→`latent-web`, `latent-star` point→wake knot
 - r2 261103 UL-20✎ paid recall→free reconstruction and separate paid `RestoreMemoryText`
 - r1 261102 initial

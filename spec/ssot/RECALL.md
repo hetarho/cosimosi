@@ -1,6 +1,6 @@
 # RECALL recall & reconsolidation
 
-> r3 | remembering an episodic memory (Recall, Reinforce, Reconsolidate), the read-only gist view (ViewSemantic), what the 변천사 records, and the star-detail panel and recall flow that surface them
+> r4 | remembering an episodic memory (Recall, Reinforce, Reconsolidate), the read-only gist view (ViewSemantic), what the 변천사 records, and the star-detail panel and recall flow that surface them
 
 ## decisions
 - RECALL-1 [o] 회고하기 is free reconstruction: the diarist fills only the lost runs of the decay-eroded memory, and `Recall` never checks or spends Twinkle
@@ -206,11 +206,11 @@
   - the sync interval goes through the shared advance announcement with no reveal ids, since a recall births no star →=TIME-19
   - success invalidates every memory-service read (`GetUniverse`, the 변천사, `SyncStatus`) and the achievements; the balance is invalidated after success and failure alike
   - a failed recall applies nothing to the mirror
-- RECALL-31 [o] selecting a gist body opens the gist view (`GistViewSheet`) instead of the panel: the gist quote first, `ViewSemantic` only on proceed, then the text, read-only →!RECALL-8
+- RECALL-31 [o] selecting an inner gist star opens the gist view (`GistViewSheet`) instead of the panel: the gist quote first, `ViewSemantic` only on proceed, then the text, read-only →!RECALL-8
   - no rewrite, recall or stage control exists; the request names the memory only →~INV-11
   - in flight it is non-dismissible; ambiguous failure ⇒ retry under the same id, which reveals the paid text without a second debit; known refusal ⇒ fresh id and a fresh quote; a shortfall opens the earn guide
   - success invalidates balance and achievements; a failure invalidates the balance only
-  - closing clears the canvas selection, so reselecting the body reopens it
+  - closing keeps the viewer at the same star and heading; reselecting the star reopens it →=CONSOL-25
   - copy `gist_view_title`, `gist_view_loading`, `gist_view_error`
 - RECALL-32 [o] FE placement: `widgets/star-detail` (`DetailPanel`, `GistViewSheet`) composes `features/star-meta`, `features/current-memory-text` and `features/star-provenance`; `widgets/recall-flow` composes `features/recall-star` →=ARCH
   - `widgets/recall-flow` composes sync confirmation and spend actions with the passive current-text projection from `entities/episodic-memory`
@@ -241,6 +241,7 @@
 - the demo never mounts `RecallFlowSheet` and never calls `Recall`, `ViewSemantic` or `GetProvenance`; its recall runs locally over fixtures →=DEMO
 
 ## chg
+- r4 261218 RECALL-31✎ outside gist body→inner gist star, close clears selection→close keeps the star and heading
 - r3 261103 RECALL-1✎ RECALL-11✎ RECALL-12✎ RECALL-27✎ RECALL-28✎ RECALL-29✎ RECALL-34+ paid reconstruction and diary jump→free reconstruction/navigation with separate paid stored-text restoration
 
 - r2 261102 RECALL-11✎ provider inside graph transaction→read-only preparation, unlocked comparison and source-revalidated atomic commit; RECALL-12✎ spend-only port→read-only affordability plus commit; RECALL-14✎ add changed-source refusal
