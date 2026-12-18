@@ -33,6 +33,7 @@
     "assertCompletePalette",
     "checkPaletteAxisConsistency",
     "colorToOkLab",
+    "colorToOkLch",
     "deltaEOkLab",
     "emotionValuesKeySync",
     "hueBucket",
@@ -42,7 +43,6 @@
     "moodValueKeys",
     "nearDuplicateMood",
     "okLabToColor",
-    "relativeLuminance",
     "subscribeMoodPalette"
   ],
   "@cosimosi/emotion/react": ["readMoodColors", "writeMoodColor"],

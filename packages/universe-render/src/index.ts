@@ -33,4 +33,4 @@ export {
   type UniverseSceneOptions,
   type UniverseSceneState,
 } from './use-universe-scene.ts'
-export { InnerSkySceneLayers, type InnerSkySceneLayersProps } from './InnerSkySceneLayers.tsx'
+export { FlightScene } from './FlightScene.tsx'

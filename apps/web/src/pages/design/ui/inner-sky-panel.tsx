@@ -1,630 +1,672 @@
+import { flightCopy as copy } from '../lib/flight-copy.ts'
 import {
   useCallback,
-  useEffect,
-  useId,
-  useLayoutEffect,
   useMemo,
+  useEffect,
   useRef,
   useState,
-  type KeyboardEvent,
-  type MouseEvent,
-  type PointerEvent,
-  type RefObject,
+  type PointerEvent as ReactPointerEvent,
 } from 'react'
-
-import { VALUES } from '@cosimosi/config'
+import { useReducedMotion } from '@cosimosi/ui'
+import { FlightScene } from '@cosimosi/universe-render'
 import {
-  SCREEN_ANCHOR_STRIDE,
-  SkinProvider,
-  resolveActiveSkin,
-  useSkin,
-} from '@cosimosi/3d-renderer'
-import { useEpisodicMemoryStore, useNeuronStore, useSynapseStore } from '@cosimosi/universe'
-import {
-  HUE_FAMILIES,
-  UNIVERSE_ARRIVAL_CAMERA_POSITION,
-  arrowKeyTurn,
-  createInnerSkyRuntime,
-  dragInnerSky,
-  enterInnerSky,
-  faceInnerStar,
-  gatherHueFamily,
-  innerSkyReadingOrder,
-  innerSkyStars,
-  leaveInnerSky,
-  onInnerSkyCrossed,
-  releaseHueFamily,
-  setInnerSkyStars,
-  turnInnerSky,
-  viewLeftBearing,
-  type HueFamilyKey,
-  type InnerSkyRuntime,
-  type InnerSkyStar,
-  type InnerSkyViewport,
-} from '@cosimosi/universe/scene'
-import { SHOWCASE_UNIVERSE_TIME, innerSkyShowcaseUniverse } from '@cosimosi/universe/showcase'
-import { InnerSkySceneLayers, UNIVERSE_BACKDROP, useSceneAssembly } from '@cosimosi/universe-render'
-import { Button, Card, Dialog, Switch, cx, useReducedMotion } from '@cosimosi/ui'
-
+  createFlight,
+  cross,
+  flyTo,
+  flightGroups as groups,
+  flightMemories as stars,
+  RADIUS,
+  SCALE,
+  stopFlight,
+  type FlightPhase,
+  type SkyFlight,
+} from '@cosimosi/universe/showcase'
 import { ShowcaseCanvas } from './ShowcaseCanvas.tsx'
-import { T } from '../lib/showcase-copy.ts'
+import { attachControls } from './flight-controls.ts'
+import { Icon, Mark } from './flight-icons.tsx'
+import './flight.css'
 
-/**
- * The inner-sky bench — one-universe prototype, variant c: follow the colour.
- *
- * The canvas is the real universe over the sixteen wireframe memories, laid out by the real force
- * sim. Outside, the published gists are one glow at the centre; a press on it (or Enter on the
- * control over it) carries the camera through. Inside, a DOM layer lies over the canvas: one 48 px
- * hit area per inner star, moved onto the star every frame by the renderer's screen anchors (never
- * through React state), the colour chips at the bottom, and the way back out at the top.
- *
- * Nothing here talks to a server: the quote and the reading are the wireframe's own words, and the
- * reading step says so.
- */
+const spectrum = true
+const perGroup = stars.length / groups.length
+const hues = ['금빛', '하늘빛', '분홍빛', '보랏빛', '민트빛']
+const title = spectrum ? '빛의 군도' : '기억의 은하'
+const layerNames = ['외곽', '나선 안쪽', '나선 건너편', '바깥 궤도']
+const origin = [0, 0, 4200] as const
+const number = (n: number) => String(n).padStart(2, '0')
+type Sheet = 'guide' | 'atlas' | 'nearby' | 'quote' | 'read' | null
 
-type Phase = 'outside' | 'entering' | 'inside' | 'leaving'
-type Step = 'quote' | 'read'
+function place(el: HTMLElement, x: number, y: number) {
+  el.style.transform = 'translate3d(' + Math.round(x) + 'px,' + Math.round(y) + 'px,0)'
+}
+function nameStar(el: HTMLElement, flight: SkyFlight, id: number) {
+  const p = flight.projected,
+    i = id * 3,
+    x = p[i],
+    y = p[i + 1]
+  if (id < 0 || p[i + 2] < 0.3 || x < 0 || y < 0 || x > flight.width || y > flight.height) {
+    el.hidden = true
+    return
+  }
+  el.hidden = false
+  place(el, x, y)
+  el.dataset.side = x + 170 > flight.width ? 'left' : 'right'
+  if (el.textContent !== stars[id].title) el.textContent = stars[id].title
+}
 
-const EMPTY_NODE_INDEX: Readonly<Record<string, number>> = {}
-/** Half a hit area: how close to the frame's edge a star's hit area may sit. */
-const EDGE_PX = 24
-/** Pointer travel (px) after which a press is a drag that turns the view, not a selection. */
-const DRAG_SLOP_PX = 6
-
-const COPY = T.innerSky
+function travelButton(f: SkyFlight, direction: 1 | -1) {
+  function start() {
+    f.leg = null
+    f.thrust = direction
+  }
+  function end() {
+    f.thrust = 0
+  }
+  return {
+    onPointerDown: (event: ReactPointerEvent<HTMLButtonElement>) => {
+      event.currentTarget.setPointerCapture(event.pointerId)
+      start()
+    },
+    onLostPointerCapture: end,
+    onPointerCancel: end,
+    onPointerUp: end,
+    onClick: (event: ReactPointerEvent<HTMLButtonElement> | { detail: number }) => {
+      if (!event.detail) {
+        f.leg = null
+        f.wheel += direction * 3
+      }
+    },
+  }
+}
 
 export function InnerSkyPanel() {
-  const [published, setPublished] = useState(true)
-  const [previewReduced, setPreviewReduced] = useState(false)
-
-  return (
-    <SkinProvider defaultSkin={resolveActiveSkin(VALUES.rendering.activeSkin)}>
-      <div className="flex flex-col gap-4">
-        <div className="flex flex-wrap items-center gap-4">
-          <Switch checked={published} onCheckedChange={setPublished} label={T.innerSkyPublished} />
-          <Switch
-            checked={previewReduced}
-            onCheckedChange={setPreviewReduced}
-            label={T.innerSkyReducedMotion}
-          />
-        </div>
-        <InnerSkyBench published={published} forceReducedMotion={previewReduced} />
-        <p className="text-xs text-text-subtle">{T.innerSkyLegend}</p>
-      </div>
-    </SkinProvider>
+  const reduced = useReducedMotion()
+  const flight = useMemo(() => createFlight(), [])
+  const [phase, setPhase] = useState<FlightPhase>('outside')
+  const [sheet, setSheet] = useState<Sheet>(null)
+  const [index, setIndex] = useState(0)
+  const [search, setSearch] = useState('')
+  const [nearby, setNearby] = useState<number[]>([])
+  const [group, setGroup] = useState(-1)
+  const [hue, setHue] = useState(-1)
+  const [full, setFull] = useState(false)
+  const [found, setFound] = useState(-1)
+  const focusId = useRef(-1)
+  const [twin] = useState(() =>
+    typeof document === 'undefined' ? '' : (document.documentElement.dataset.twin ?? ''),
   )
-}
-
-function InnerSkyBench({
-  published,
-  forceReducedMotion,
-}: {
-  published: boolean
-  forceReducedMotion: boolean
-}) {
-  const { skin } = useSkin()
-  const reducedMotion = useReducedMotion() || forceReducedMotion
-  const universe = useMemo(() => innerSkyShowcaseUniverse(published), [published])
-
-  // The real layers read the three read-model stores; the bench writes its fixture straight in, as
-  // the demo does, and takes it back out when it goes. The outside layers get the memories without
-  // their stage: the gist's light lives at the centre now, so the web must not light up at the
-  // lifted spot a gist copy used to occupy (VIS-54). The inner sky reads the stages from `universe`.
-  const outsideMemories = useMemo(
-    () => universe.memories.map((memory) => ({ ...memory, semanticStage: 0 })),
-    [universe],
+  const root = useRef<HTMLDivElement>(null)
+  const pad = useRef<HTMLDivElement>(null)
+  const dialog = useRef<HTMLDialogElement>(null)
+  const label = useRef<HTMLDivElement>(null)
+  const cursor = useRef<HTMLDivElement>(null)
+  const marker = useRef<HTMLButtonElement>(null)
+  const distance = useRef<HTMLOutputElement>(null)
+  const zoom = useRef<HTMLSpanElement>(null)
+  const current = useRef<FlightPhase>('outside')
+  const previousGroup = useRef(-1)
+  const inside = phase === 'inside',
+    outside = phase === 'outside'
+  const star = stars[index]
+  const show = useCallback(
+    (next: Sheet) => {
+      stopFlight(flight)
+      flight.setPaused(next !== null)
+      setSheet(next)
+      if (dialog.current) dialog.current.scrollTop = 0
+      if (cursor.current) cursor.current.hidden = true
+    },
+    [flight],
   )
-  const setMemories = useEpisodicMemoryStore((state) => state.setAll)
-  const setNeurons = useNeuronStore((state) => state.setAll)
-  const setSynapses = useSynapseStore((state) => state.setAll)
+  const open = useCallback(
+    (ids: number[]) => {
+      setIndex(ids[0])
+      setNearby(ids)
+      show(ids.length === 1 ? 'quote' : 'nearby')
+    },
+    [show],
+  )
+  function syncPhase() {
+    if (current.current === flight.phase) return
+    current.current = flight.phase
+    setPhase(flight.phase)
+    if (flight.phase === 'inside') pad.current?.focus({ preventScroll: true })
+  }
+  const outsideView = useCallback(() => {
+    cross(flight, false)
+    setFound(-1)
+    focusId.current = -1
+    setHue(-1)
+    setGroup(-1)
+    previousGroup.current = -1
+    current.current = flight.phase
+    setPhase(flight.phase)
+    if (cursor.current) cursor.current.hidden = true
+    if (label.current) label.current.hidden = true
+  }, [flight])
   useEffect(() => {
-    setMemories(outsideMemories)
-    setNeurons(universe.neurons)
-    setSynapses(universe.synapses)
-  }, [universe, outsideMemories, setMemories, setNeurons, setSynapses])
-  useEffect(
-    () => () => {
-      setMemories([])
-      setNeurons([])
-      setSynapses([])
-    },
-    [setMemories, setNeurons, setSynapses],
-  )
-
-  // The product's own assembly, inline: sixteen memories need no worker.
-  const assembly = useSceneAssembly({
-    universe,
-    simSpawner: null,
-    latentWebDetail: UNIVERSE_BACKDROP.web.latentWeb,
-  })
-  const memoryIndex = assembly.nodeIndex?.episodicMemories ?? EMPTY_NODE_INDEX
-  const stars = useMemo(() => {
-    void assembly.paletteVersion
-    return innerSkyStars(universe.memories, memoryIndex)
-  }, [universe, memoryIndex, assembly.paletteVersion])
-
-  const runtime = useMemo(() => createInnerSkyRuntime(), [])
-  useLayoutEffect(() => setInnerSkyStars(runtime, stars), [runtime, stars])
-
-  const [crossing, setPhase] = useState<Phase>('outside')
-  // With no gist left the runtime takes the view back out on its own; until that lands, the inside
-  // chrome is already gone.
-  const phase: Phase = crossing === 'inside' && stars.length === 0 ? 'leaving' : crossing
-
-  const frameRef = useRef<HTMLDivElement>(null)
-  const entranceRef = useRef<HTMLButtonElement>(null)
-  const starButtons = useRef<(HTMLButtonElement | null)[]>([])
-  const onScreen = useRef<boolean[]>([])
-
-  // Every frame: move each hit area onto its star. Off-screen ones are clamped to the edge they would
-  // come in from and fade out, so a keyboard focus never scrolls anything.
-  const onProject = useCallback(
-    (projected: Float32Array, count: number, width: number, height: number) => {
-      for (let i = 0; i < count; i++) {
-        const button = starButtons.current[i]
-        if (!button) continue
-        const o = i * SCREEN_ANCHOR_STRIDE
-        const x = projected[o] ?? 0
-        const y = projected[o + 1] ?? 0
-        const inFront = projected[o + 2] === 1
-        const visible =
-          inFront && x >= EDGE_PX && x <= width - EDGE_PX && y >= EDGE_PX && y <= height - EDGE_PX
-        const cx = Math.min(Math.max(x, EDGE_PX), Math.max(EDGE_PX, width - EDGE_PX))
-        const cy = Math.min(Math.max(y, EDGE_PX), Math.max(EDGE_PX, height - EDGE_PX))
-        button.style.transform = `translate3d(${cx.toFixed(1)}px, ${cy.toFixed(1)}px, 0) translate(-50%, -50%)`
-        const view = visible ? 'on' : 'off'
-        if (button.dataset.view !== view) button.dataset.view = view
-        onScreen.current[i] = visible
-      }
-    },
-    [],
-  )
-
-  const [family, setFamily] = useState<HueFamilyKey | null>(null)
-  const [order, setOrder] = useState<readonly number[]>([])
-  const [announcement, setAnnouncement] = useState('')
-  const [selected, setSelected] = useState<number | null>(null)
-  const [step, setStep] = useState<Step>('quote')
-  const returnFocus = useRef<number | null>(null)
-
-  const enter = useCallback(() => {
-    if (stars.length === 0) return
-    enterInnerSky(runtime)
-    setPhase('entering')
-  }, [runtime, stars.length])
-
-  const leave = useCallback(() => {
-    leaveInnerSky(runtime)
-    setFamily(null)
-    setSelected(null)
-    setAnnouncement('')
-    setPhase('leaving')
-  }, [runtime])
-
-  const viewport = useCallback((): InnerSkyViewport => {
-    const frame = frameRef.current
-    return {
-      widthPx: frame?.clientWidth ?? 0,
-      heightPx: frame?.clientHeight ?? 0,
-      fovYRadians: (skin.camera.fov * Math.PI) / 180,
+    const node = pad.current!
+    const fullscreen = () => setFull(document.fullscreenElement === root.current)
+    document.addEventListener('fullscreenchange', fullscreen)
+    const detach = attachControls(node, flight, open, outsideView)
+    return () => {
+      detach()
+      document.removeEventListener('fullscreenchange', fullscreen)
     }
-  }, [skin.camera.fov])
-
-  // A crossing that lands outside leaves nothing chosen behind it. A selection whose star is gone
-  // reads as no selection below, so its dialog closes with it.
-  useEffect(
-    () =>
-      onInnerSkyCrossed(runtime, (depth) => {
-        setPhase(depth === 1 ? 'inside' : 'outside')
-        if (depth === 1) {
-          // The keyboard sweeps the stars left to right from the left edge of the landing view.
-          setOrder(innerSkyReadingOrder(runtime, viewLeftBearing(viewport())))
-        } else {
-          setFamily(null)
-          setSelected(null)
+  }, [flight, open, outsideView])
+  useEffect(() => {
+    flight.setReduced(reduced)
+  }, [flight, reduced])
+  useEffect(() => {
+    if (sheet) {
+      if (!dialog.current?.open) dialog.current?.showModal()
+      dialog.current?.querySelector<HTMLElement>('[data-first]')?.focus()
+    } else {
+      if (dialog.current?.open) dialog.current.close()
+      if (flight.phase === 'inside') pad.current?.focus({ preventScroll: true })
+    }
+  }, [sheet, flight])
+  function goGroup(id: number) {
+    const next = (id + groups.length) % groups.length
+    flight.filterHue(-1)
+    setHue(-1)
+    flyTo(flight, next, true)
+    setGroup(next)
+    previousGroup.current = next
+    show(null)
+  }
+  function go(id: number) {
+    flight.filterHue(-1)
+    setHue(-1)
+    flyTo(flight, id)
+    show(null)
+  }
+  function selectHue(i: number) {
+    const next = hue === i ? -1 : i
+    flight.filterHue(next)
+    setHue(next)
+    if (next !== -1) {
+      const p = flight.map.centres,
+        e = flight.eye
+      let best = -1,
+        shortest = Infinity
+      for (let j = next; j < groups.length; j += hues.length) {
+        const d = Math.hypot(p[j * 3] - e.x, p[j * 3 + 1] - e.y, p[j * 3 + 2] - e.z)
+        if (d < shortest) {
+          best = j
+          shortest = d
         }
-      }),
-    [runtime, viewport],
-  )
-
-  // Focus follows the crossing: into the sky once inside, back to the glow once outside.
-  const previousPhase = useRef<Phase>(phase)
-  useEffect(() => {
-    const before = previousPhase.current
-    previousPhase.current = phase
-    if (phase === 'inside' && before !== 'inside') {
-      frameRef.current
-        ?.querySelector<HTMLElement>('[data-inner-sky-region]')
-        ?.focus({ preventScroll: true })
-    }
-    if (phase === 'outside' && before === 'leaving') {
-      entranceRef.current?.focus({ preventScroll: true })
-    }
-  }, [phase])
-
-  const chooseFamily = useCallback(
-    (next: HueFamilyKey | null) => {
-      setFamily(next)
-      if (next === null) {
-        releaseHueFamily(runtime)
-        setOrder(innerSkyReadingOrder(runtime, viewLeftBearing(viewport())))
-        setAnnouncement(COPY.released)
-        return
       }
-      const members = stars.map((star) => star.family === next)
-      gatherHueFamily(runtime, members, viewport())
-      setOrder(innerSkyReadingOrder(runtime))
-      setAnnouncement(COPY.gathered(COPY.families[next], members.filter(Boolean).length))
-    },
-    [runtime, stars, viewport],
-  )
-
-  const select = useCallback((index: number) => {
-    returnFocus.current = index
-    setStep('quote')
-    setSelected(index)
-  }, [])
-
-  const closeReading = useCallback(() => setSelected(null), [])
-
-  // Closing the quote or the reading returns to the same star; the heading was never touched.
-  useEffect(() => {
-    if (selected !== null || returnFocus.current === null) return
-    const index = returnFocus.current
-    returnFocus.current = null
-    starButtons.current[index]?.focus({ preventScroll: true })
-  }, [selected])
-
-  const familyCounts = useMemo(() => {
-    const counts = new Map<HueFamilyKey, InnerSkyStar[]>()
-    for (const star of stars) {
-      if (!star.family) continue
-      counts.set(star.family, [...(counts.get(star.family) ?? []), star])
+      flyTo(flight, best, true)
     }
-    return counts
-  }, [stars])
-
-  const selectedStar = selected !== null ? stars[selected] : undefined
-  const selectedCopy = selectedStar ? COPY.memories[selectedStar.memoryId] : undefined
-
-  return (
-    <div ref={frameRef} className="card-surface relative h-dvh overflow-clip rounded-2xl">
-      <ShowcaseCanvas
-        dpr={[1, VALUES.rendering.maxPixelRatio]}
-        fov={skin.camera.fov}
-        clearColor={skin.sky.night}
-        cameraPosition={UNIVERSE_ARRIVAL_CAMERA_POSITION}
-      >
-        <InnerSkySceneLayers
-          assembly={assembly}
-          universeTime={SHOWCASE_UNIVERSE_TIME}
-          runtime={runtime}
-          stars={stars}
-          driven={phase !== 'outside'}
-          bloom={skin.bloom}
-          backdrop={UNIVERSE_BACKDROP.web}
-          reducedMotion={reducedMotion}
-          onProject={onProject}
-        />
-      </ShowcaseCanvas>
-
-      {phase === 'outside' ? (
-        <Outside entranceRef={entranceRef} hasGlow={stars.length > 0} onEnter={enter} />
-      ) : null}
-
-      {phase === 'inside' ? (
-        <Inside
-          runtime={runtime}
-          stars={stars}
-          order={order}
-          family={family}
-          familyCounts={familyCounts}
-          announcement={announcement}
-          starButtons={starButtons}
-          onScreen={onScreen}
-          viewport={viewport}
-          onChoose={chooseFamily}
-          onSelect={select}
-          onLeave={leave}
-        />
-      ) : null}
-
-      <Dialog
-        open={selectedStar !== undefined && selectedCopy !== undefined}
-        onClose={closeReading}
-        title={selectedCopy?.title}
-        closeLabel={step === 'quote' ? COPY.quoteClose : COPY.back}
-      >
-        {selectedCopy ? (
-          step === 'quote' ? (
-            <Card variant="solid" className="flex flex-col gap-3 px-3 py-3">
-              <p className="text-sm text-text">{COPY.quote(selectedCopy.twinkleCost)}</p>
-              <p className="text-xs text-text-subtle">{COPY.quoteNote}</p>
-              <div className="flex justify-end gap-2">
-                <Button color="neutral" size="sm" onClick={closeReading}>
-                  {COPY.cancel}
-                </Button>
-                <Button color="primary" size="sm" onClick={() => setStep('read')}>
-                  {COPY.proceed}
-                </Button>
-              </div>
-            </Card>
-          ) : (
-            <div className="flex flex-col gap-4">
-              <span className="text-xs font-semibold uppercase tracking-wide text-text-subtle">
-                {COPY.readEyebrow}
-              </span>
-              <p className="text-sm leading-relaxed whitespace-pre-wrap text-text">
-                {selectedCopy.gist}
-              </p>
-              <p className="text-xs text-text-subtle">{COPY.readFaked}</p>
-              <div className="flex justify-end">
-                <Button color="primary" size="sm" onClick={closeReading}>
-                  {COPY.back}
-                </Button>
-              </div>
-            </div>
+    pad.current?.focus({ preventScroll: true })
+  }
+  function frame() {
+    syncPhase()
+    const f = flight
+    if (f.phase !== 'inside') {
+      if (zoom.current) {
+        const t = f.progress ** 2 * (3 - 2 * f.progress)
+        const scale = String(Math.round(SCALE ** t))
+        if (zoom.current.textContent !== scale) zoom.current.textContent = scale
+      }
+      return
+    }
+    const { width: w, height: h, previews: p, eye } = f
+    const focused = f.leg ? -1 : f.focus
+    if (focusId.current !== focused) {
+      focusId.current = focused
+      setFound(focused)
+    }
+    if (cursor.current && !cursor.current.hidden)
+      nameStar(cursor.current, f, Number(cursor.current.dataset.id))
+    if (label.current) nameStar(label.current, f, f.leg ? -1 : f.focus)
+    // Only one group label, chosen in screen space. Its leader stays clear of the middle.
+    let best = -1,
+      score = Infinity
+    if (!f.leg && f.focus < 0)
+      for (let i = 0; i < groups.length; i++) {
+        const k = i * 3,
+          x = p[k],
+          y = p[k + 1]
+        if (f.selectedHue >= 0 && i % 5 !== f.selectedHue) continue
+        if (p[k + 2] < 4 || x < 44 || x > w - 44 || y < 105 || y > h - 115) continue
+        const s =
+          Math.hypot(x - w * 0.5, y - h * 0.5) +
+          p[k + 2] * 1.5 -
+          (previousGroup.current === i ? 29 : 0)
+        if (s < score) {
+          score = s
+          best = i
+        }
+      }
+    const pin = marker.current
+    if (pin) {
+      pin.hidden = best < 0
+      if (best >= 0) {
+        if (previousGroup.current !== best) {
+          previousGroup.current = best
+          setGroup(best)
+        }
+        const x = p[best * 3],
+          y = p[best * 3 + 1]
+        place(pin, Math.min(w - 148, Math.max(12, x - 65)), y - 63)
+      }
+    }
+    const r = Math.hypot(eye.x, eye.y, eye.z)
+    if (distance.current) {
+      const text =
+        r > RADIUS - 1 ? '항해 경계' : Math.round(r).toString().padStart(2, '0') + ' / ' + RADIUS
+      if (distance.current.textContent !== text) distance.current.textContent = text
+      distance.current.style.setProperty('--range', String(r / RADIUS))
+    }
+  }
+  const filtered =
+    sheet !== 'atlas'
+      ? []
+      : stars
+          .map((_, i) => i)
+          .filter((i) =>
+            [stars[i].title, groups[stars[i].group], ...stars[i].cues, hues[stars[i].hue]]
+              .join(' ')
+              .includes(search.trim()),
           )
-        ) : null}
-      </Dialog>
-    </div>
-  )
-}
-
-function Outside({
-  entranceRef,
-  hasGlow,
-  onEnter,
-}: {
-  entranceRef: RefObject<HTMLButtonElement | null>
-  hasGlow: boolean
-  onEnter: () => void
-}) {
+  const course = group < 0 ? 0 : group
+  const sequence = spectrum ? groups.map((_, i) => i) : [10, 8, 6, 4, 2, 0, 1, 3, 5, 7, 9, 11]
+  const nextGroup = (dir: number) =>
+    sequence[(sequence.indexOf(course) + dir + sequence.length) % sequence.length]
+  const activeGroup = groups[course]
+  const neighbourCues = stars[course * perGroup].cues.slice(0, 2).join(' · ')
+  const heading =
+    sheet === 'guide'
+      ? '비행 안내'
+      : sheet === 'atlas'
+        ? '기억 지도'
+        : sheet === 'nearby'
+          ? '겹쳐 보이는 별'
+          : star.title
   return (
-    <>
-      {hasGlow ? (
-        // The glow always sits at the middle of the frame: the outside controls orbit the centre.
-        <button
-          ref={entranceRef}
-          type="button"
-          aria-label={COPY.enter}
-          onClick={onEnter}
-          className="absolute left-1/2 top-1/2 size-24 -translate-x-1/2 -translate-y-1/2 rounded-full transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+    <div ref={root} className={'fo ' + (spectrum ? 'fo-c' : 'fo-b')} data-phase={phase}>
+      <div className="fo-space">
+        <ShowcaseCanvas
+          cameraPosition={origin}
+          dpr={[1, 1.6]}
+          fov={62}
+          far={22000}
+          toneMapping="none"
+          clearColor={0x070918}
         >
-          <span
-            aria-hidden="true"
-            className="absolute left-1/2 top-full mt-2 -translate-x-1/2 whitespace-nowrap text-sm text-text"
-          >
-            {COPY.enterLabel}
-          </span>
-        </button>
-      ) : null}
-      <p className="pointer-events-none absolute inset-x-4 bottom-6 text-center text-sm text-text-muted">
-        {hasGlow ? COPY.outsideCaption : COPY.emptyCaption}
-      </p>
-    </>
-  )
-}
-
-function Inside({
-  runtime,
-  stars,
-  order,
-  family,
-  familyCounts,
-  announcement,
-  starButtons,
-  onScreen,
-  viewport,
-  onChoose,
-  onSelect,
-  onLeave,
-}: {
-  runtime: InnerSkyRuntime
-  stars: readonly InnerSkyStar[]
-  order: readonly number[]
-  family: HueFamilyKey | null
-  familyCounts: ReadonlyMap<HueFamilyKey, readonly InnerSkyStar[]>
-  announcement: string
-  starButtons: RefObject<(HTMLButtonElement | null)[]>
-  onScreen: RefObject<boolean[]>
-  viewport: () => InnerSkyViewport
-  onChoose: (family: HueFamilyKey | null) => void
-  onSelect: (index: number) => void
-  onLeave: () => void
-}) {
-  const drag = useRef<{ id: number; x: number; y: number; travel: number } | null>(null)
-  const suppressClick = useRef(false)
-
-  const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
-    // A touch drag fires no click to consume the last suppression, so every press starts clean.
-    suppressClick.current = false
-    if (event.button !== 0) return
-    drag.current = { id: event.pointerId, x: event.clientX, y: event.clientY, travel: 0 }
-  }
-  const onPointerMove = (event: PointerEvent<HTMLDivElement>) => {
-    const current = drag.current
-    if (!current || current.id !== event.pointerId) return
-    const dx = event.clientX - current.x
-    const dy = event.clientY - current.y
-    current.x = event.clientX
-    current.y = event.clientY
-    const wasDragging = current.travel > DRAG_SLOP_PX
-    current.travel += Math.hypot(dx, dy)
-    if (current.travel <= DRAG_SLOP_PX) return
-    if (!wasDragging) event.currentTarget.setPointerCapture(event.pointerId)
-    dragInnerSky(runtime, dx, dy, viewport())
-  }
-  const onPointerEnd = (event: PointerEvent<HTMLDivElement>) => {
-    const current = drag.current
-    if (!current || current.id !== event.pointerId) return
-    if (current.travel > DRAG_SLOP_PX) suppressClick.current = true
-    drag.current = null
-  }
-  const onClickCapture = (event: MouseEvent<HTMLDivElement>) => {
-    if (!suppressClick.current) return
-    suppressClick.current = false
-    event.preventDefault()
-    event.stopPropagation()
-  }
-  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    const turn = arrowKeyTurn(event.key)
-    if (!turn) return
-    event.preventDefault()
-    turnInnerSky(runtime, turn[0], turn[1])
-  }
-
-  const gathering = family !== null
-  const labelId = useId()
-
-  return (
-    <>
-      <div className="absolute left-4 top-4 z-20">
-        <Button variant="outlined" color="neutral" leadingIcon={<BackIcon />} onClick={onLeave}>
-          {COPY.leave}
-        </Button>
+          <FlightScene flight={flight} spectrum={spectrum} onFrame={frame} />
+        </ShowcaseCanvas>
       </div>
-
+      <div className="fo-shade" />
       <div
-        data-inner-sky-region=""
+        ref={pad}
+        className="fo-pad"
+        tabIndex={inside ? 0 : -1}
         role="group"
-        aria-label={COPY.region}
-        aria-describedby={labelId}
-        tabIndex={0}
-        onPointerDown={onPointerDown}
-        onPointerMove={onPointerMove}
-        onPointerUp={onPointerEnd}
-        onPointerCancel={onPointerEnd}
-        onClickCapture={onClickCapture}
-        onKeyDown={onKeyDown}
-        className="absolute inset-0 z-10 cursor-grab touch-none select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus-ring active:cursor-grabbing"
+        aria-label={copy.pad}
       >
-        <p id={labelId} className="sr-only">
-          {COPY.regionHint}
-        </p>
-        {order.map((index) => {
-          const star = stars[index]
-          if (!star) return null
-          const copy = COPY.memories[star.memoryId]
-          const title = copy?.title ?? star.memoryId
-          const gathered = gathering && star.family === family
-          const dimmed = gathering && !gathered
-          return (
-            <button
-              key={star.memoryId}
-              ref={(button) => {
-                starButtons.current[index] = button
-              }}
-              type="button"
-              data-view="off"
-              aria-label={COPY.starLabel(title)}
-              // While a colour is chosen the dimmed stars leave the keyboard order; a pointer can
-              // still pick one it can see.
-              tabIndex={dimmed ? -1 : 0}
-              onFocus={() => {
-                if (!onScreen.current[index]) faceInnerStar(runtime, index)
-              }}
-              onClick={() => onSelect(index)}
-              className={cx(
-                'group absolute left-0 top-0 size-12 rounded-full transition-opacity',
-                'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring',
-                // Off the frame a hit area fades out at the edge its star would come in from; a
-                // keyboard focus still shows it there while the view turns toward the star.
-                'data-[view=off]:pointer-events-none data-[view=off]:opacity-0 data-[view=off]:focus-visible:opacity-100',
-                gathered ? 'z-20' : 'z-10',
-              )}
-            >
-              <span
-                aria-hidden="true"
-                className={cx(
-                  'pointer-events-none absolute left-1/2 top-full -translate-x-1/2 whitespace-nowrap rounded-md px-1.5 text-xs text-text',
-                  gathered
-                    ? 'opacity-100'
-                    : 'opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100',
-                )}
-              >
-                {title}
-              </span>
+        <div ref={cursor} className="fo-cursor" hidden />
+        {inside && <div className="fo-target" />}
+      </div>
+      {(outside || inside) && (
+        <header className="fo-top">
+          {outside ? (
+            <div className="fo-brand">
+              <Mark />
+              <span>{copy.brand}</span>
+            </div>
+          ) : (
+            <button className="fo-tool fo-exit" onClick={outsideView} aria-label={copy.exit}>
+              <Icon name="back" />
+              <span>{copy.exit}</span>
             </button>
-          )
-        })}
-        {family ? (
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-xs text-text-muted"
+          )}
+          {twin && outside && (
+            <nav className="fo-tabs" aria-label={copy.compare}>
+              {[false, true].map((c, i) => (
+                <a
+                  key={i}
+                  href={c === spectrum ? undefined : twin}
+                  aria-current={c === spectrum ? 'page' : undefined}
+                >
+                  <Icon name={c ? 'spectrum' : 'spiral'} />
+                  {c ? 'C' : 'B'}
+                  <span>{c ? '색의 항로' : '나선 항로'}</span>
+                </a>
+              ))}
+            </nav>
+          )}
+          {inside && (
+            <div className="fo-position">
+              <i /> {copy.flying} <b>1 / 100</b>
+            </div>
+          )}
+          <div className="fo-tools">
+            <button
+              className="fo-tool"
+              onClick={() => show('guide')}
+              title={copy.guide}
+              aria-label={copy.guide}
+            >
+              <Icon name="help" />
+            </button>
+            <button
+              className="fo-tool fo-screen"
+              onClick={async () => {
+                if (document.fullscreenElement) await document.exitFullscreen()
+                else
+                  try {
+                    await root.current!.requestFullscreen()
+                  } catch {
+                    window.open(location.href, '_blank', 'noopener')
+                  }
+              }}
+              aria-label={full ? '전체 화면 닫기' : '전체 화면'}
+              title={copy.full}
+            >
+              <Icon name={full ? 'shrink' : 'expand'} />
+            </button>
+          </div>
+        </header>
+      )}
+      {outside && (
+        <>
+          <button
+            className="fo-portal"
+            aria-label={copy.enterLabel}
+            onClick={() => {
+              cross(flight, true)
+              syncPhase()
+            }}
           >
-            {COPY.families[family]}
-          </span>
-        ) : null}
-      </div>
-
-      <div className="pointer-events-none absolute inset-x-0 bottom-4 z-20 flex flex-col items-center gap-2 px-4">
-        <div
-          role="group"
-          aria-label={COPY.chips}
-          className="pointer-events-auto flex flex-wrap justify-center gap-2"
-        >
-          <Button
-            variant="outlined"
-            color={family === null ? 'primary' : 'neutral'}
-            aria-pressed={family === null}
-            className="h-11"
-            onClick={() => onChoose(null)}
-          >
-            {COPY.allStars}
-          </Button>
-          {HUE_FAMILIES.map(({ key }) => {
-            const members = familyCounts.get(key)
-            if (!members || members.length === 0) return null
-            const worn = [...new Set(members.map((star) => star.color))]
-            const pressed = family === key
-            return (
-              <Button
-                key={key}
-                variant="outlined"
-                color={pressed ? 'primary' : 'neutral'}
-                aria-pressed={pressed}
-                className="h-11"
-                onClick={() => onChoose(pressed ? null : key)}
-              >
-                {/* The swatches are the colours these stars already wear, not the family's. */}
-                <span aria-hidden="true" className="flex -space-x-1">
-                  {worn.map((color) => (
-                    <span
-                      key={color}
-                      className="size-2.5 rounded-full ring-1 ring-bg"
-                      style={{ backgroundColor: color }}
-                    />
-                  ))}
-                </span>
-                {COPY.families[key]}
-              </Button>
-            )
-          })}
+            <span />
+            <span />
+            <span />
+          </button>
+          <section className="fo-intro">
+            <div className="fo-kicker">
+              <i />
+              {spectrum ? 'SPECTRUM' : 'DEPTH'}
+              <i />
+            </div>
+            <h1>{title}</h1>
+            <p>
+              {spectrum
+                ? '빛깔을 따라 기억의 섬 사이를 날아보세요.'
+                : '나선을 따라 기억의 중심으로 날아보세요.'}
+            </p>
+            <button
+              className="fo-launch"
+              onClick={() => {
+                cross(flight, true)
+                syncPhase()
+              }}
+            >
+              {copy.launch} <Icon name="next" />
+            </button>
+          </section>
+          <div className="fo-foot">
+            <span>
+              <b>{stars.length}</b> {copy.star} <em /> <b>{groups.length}</b> {copy.group}
+            </span>
+            <span>
+              {copy.scale} <b>1 / {SCALE}</b>
+            </span>
+          </div>
+        </>
+      )}
+      {!outside && !inside && (
+        <div className="fo-cross">
+          <span>{phase === 'entering' ? '기억 속으로' : '바깥으로'}</span>
+          <strong>
+            1 / <span ref={zoom} />
+          </strong>
         </div>
-        <small className="text-xs text-text-muted">{COPY.chipHint}</small>
-      </div>
-
-      <p role="status" className="sr-only">
-        {announcement}
-      </p>
-    </>
-  )
-}
-
-function BackIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      className="size-5"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={1.7}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M20 12H4m6-6-6 6 6 6" />
-    </svg>
+      )}
+      {inside && (
+        <>
+          <button
+            hidden
+            ref={marker}
+            className="fo-marker"
+            onClick={() => goGroup(course)}
+            title={neighbourCues}
+          >
+            <span>{activeGroup}</span>
+            <small>{neighbourCues}</small>
+          </button>
+          <div ref={label} className="fo-cursor fo-found" hidden />
+          {found >= 0 && (
+            <button className="fo-picked" onClick={() => open([found])}>
+              {stars[found].title} {copy.select}
+            </button>
+          )}
+          <div className="fo-compass">
+            <span>{copy.distance}</span>
+            <output ref={distance} />
+          </div>
+          <div className="fo-map">
+            <button
+              className="fo-tool"
+              onClick={() => {
+                setSearch('')
+                show('atlas')
+              }}
+              aria-label={copy.atlasLabel}
+            >
+              <Icon name="search" />
+              <span>{copy.atlas}</span>
+            </button>
+            <button
+              className="fo-tool"
+              aria-label={copy.home}
+              title={copy.homeHint}
+              onClick={() => {
+                flyTo(flight, -1)
+                setHue(-1)
+                flight.filterHue(-1)
+              }}
+            >
+              <Icon name="home" />
+            </button>
+          </div>
+          <div className="fo-thrust">
+            <button aria-label={copy.forward} title={copy.forwardHint} {...travelButton(flight, 1)}>
+              <Icon name="up" />
+              <span>{copy.ahead}</span>
+            </button>
+            <button
+              aria-label={copy.reverse}
+              title={copy.reverseHint}
+              {...travelButton(flight, -1)}
+            >
+              <Icon name="down" />
+              <span>{copy.behind}</span>
+            </button>
+          </div>
+          <div className="fo-course">
+            {spectrum ? (
+              <div className="fo-filter" aria-label={copy.spectrum}>
+                {hues.map((name, i) => (
+                  <button
+                    key={name}
+                    title={name}
+                    aria-label={name}
+                    aria-pressed={hue === i}
+                    onClick={() => selectHue(i)}
+                  >
+                    <i data-hue={i} />
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <div className="fo-steps">
+                <button onClick={() => goGroup(nextGroup(-1))} aria-label={copy.previous}>
+                  <Icon name="back" />
+                </button>
+                <button className="fo-depth" onClick={() => goGroup(course)}>
+                  <small>
+                    {layerNames[Math.floor(sequence.indexOf(course) / 3)]} ·{' '}
+                    {number(sequence.indexOf(course) + 1)} / 12
+                  </small>
+                  {activeGroup}
+                </button>
+                <button onClick={() => goGroup(nextGroup(1))} aria-label={copy.next}>
+                  <Icon name="next" />
+                </button>
+              </div>
+            )}
+            <p>
+              {hue >= 0
+                ? hues[hue] +
+                  ' · ' +
+                  stars.filter((s) => s.hue === hue).length +
+                  '개 · 다시 눌러 해제'
+                : '드래그로 시선 이동 · 휠로 앞뒤 이동'}
+            </p>
+          </div>
+        </>
+      )}
+      <dialog
+        ref={dialog}
+        className="fo-sheet"
+        aria-label={heading}
+        onCancel={(e) => {
+          e.preventDefault()
+          show(null)
+        }}
+        onClick={(e) => {
+          if (e.target === e.currentTarget) show(null)
+        }}
+      >
+        {sheet && (
+          <div className="fo-content">
+            <header>
+              <div>
+                <small>
+                  {sheet === 'guide'
+                    ? 'FLIGHT GUIDE'
+                    : sheet === 'atlas'
+                      ? 'STAR ATLAS'
+                      : sheet === 'nearby'
+                        ? 'SELECT A STAR'
+                        : groups[star.group]}
+                </small>
+                <h2>{heading}</h2>
+              </div>
+              <button className="fo-tool" aria-label={copy.close} onClick={() => show(null)}>
+                <Icon name="close" />
+              </button>
+            </header>
+            {sheet === 'guide' && (
+              <>
+                <p>{copy.intro}</p>
+                <p>{copy.example}</p>
+                <dl>
+                  <dt>{copy.move}</dt>
+                  <dd>{copy.moveKeys}</dd>
+                  <dt>{copy.look}</dt>
+                  <dd>{copy.lookKeys}</dd>
+                  <dt>{copy.vertical}</dt>
+                  <dd>{copy.verticalKeys}</dd>
+                  <dt>{copy.pick}</dt>
+                  <dd>{copy.pickKeys}</dd>
+                  <dt>{copy.home}</dt>
+                  <dd>{copy.homeKeys}</dd>
+                </dl>
+                <p>
+                  {spectrum
+                    ? '색을 고르면 그 빛깔이 많은 가까운 별무리로 이동해요. 같은 색을 다시 누르면 모든 별이 나타나요.'
+                    : '아래 화살표로 나선 항로의 다음 별무리까지 날아갈 수 있어요.'}
+                </p>
+                <p className="fo-note">{copy.fiction}</p>
+              </>
+            )}
+            {sheet === 'atlas' && (
+              <>
+                <label className="fo-search">
+                  <Icon name="search" />
+                  <input
+                    data-first
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                    placeholder={copy.placeholder}
+                    aria-label={copy.search}
+                  />
+                </label>
+                {!search && (
+                  <div className="fo-catalog">
+                    {groups.map((name, i) => (
+                      <button key={name} onClick={() => goGroup(i)}>
+                        <b>{name}</b>
+                        <small>{stars[i * perGroup].cues.slice(0, 2).join(' · ')}</small>
+                      </button>
+                    ))}
+                  </div>
+                )}
+                <p>
+                  {copy.star} {filtered.length}
+                  {copy.results}
+                </p>
+              </>
+            )}
+            {(sheet === 'nearby' || sheet === 'atlas') && (
+              <div className="fo-list">
+                {(sheet === 'atlas' ? filtered : nearby).map((id) => (
+                  <button
+                    key={id}
+                    onClick={() => {
+                      if (sheet === 'atlas') go(id)
+                      else {
+                        setIndex(id)
+                        show('quote')
+                      }
+                    }}
+                  >
+                    <i data-hue={stars[id].hue} />
+                    <span>{stars[id].title}</span>
+                    <small>{groups[stars[id].group]}</small>
+                    <Icon name="next" />
+                  </button>
+                ))}
+              </div>
+            )}
+            {(sheet === 'quote' || sheet === 'read') && (
+              <>
+                <div className="fo-cues">
+                  {star.cues.map((cue, i) => (
+                    <span key={i}>{cue}</span>
+                  ))}
+                </div>
+                <p className="fo-words">
+                  {sheet === 'quote'
+                    ? '별가루 ' + star.price + '개로 이 별의 요지를 볼까요?'
+                    : star.gist}
+                </p>
+                <p className="fo-note">
+                  {sheet === 'quote'
+                    ? '시안에서는 별가루가 줄지 않아요.'
+                    : '가상 기억으로 만든 예시입니다.'}
+                </p>
+                <footer>
+                  {sheet === 'quote' && (
+                    <button className="fo-tool" onClick={() => show(null)}>
+                      {copy.cancel}
+                    </button>
+                  )}
+                  <button
+                    className="fo-launch"
+                    onClick={() => (sheet === 'quote' ? show('read') : show(null))}
+                  >
+                    {sheet === 'quote' ? '요지 보기' : '다시 둘러보기'}
+                  </button>
+                </footer>
+              </>
+            )}
+          </div>
+        )}
+      </dialog>
+    </div>
   )
 }

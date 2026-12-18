@@ -18,4 +18,17 @@ export {
 } from './showcase-scene.ts'
 export { createAwakenRegistryStore } from './awaken-registry.ts'
 export { createLatentConsumedStore } from './latent-consumed-store.ts'
-export { innerSkyShowcaseUniverse } from './inner-sky-showcase.ts'
+export { flightGroups, flightMemories } from './flight-memories.ts'
+export {
+  createFlight,
+  cross,
+  flyTo,
+  projectFlight,
+  starsAt,
+  stopFlight,
+  tickFlight,
+  RADIUS,
+  SCALE,
+  type SkyFlight,
+  type FlightPhase,
+} from './flight.ts'

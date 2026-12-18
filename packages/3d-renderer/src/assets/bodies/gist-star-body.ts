@@ -23,20 +23,12 @@ export function gistRadialDistanceSquared() {
   return facing.mul(facing).oneMinus()
 }
 
-/** The per-instance softness channel, bounded to 0..1. */
-export function gistSoftnessChannel() {
-  return attributeFloatNode(GIST_INSTANCE_DIFFUSE).clamp(0, 1)
-}
+function createGistMaterial(): THREE.MeshBasicNodeMaterial {
+  const material = new THREE.MeshBasicNodeMaterial()
+  const tint = attributeVec3Node(GIST_INSTANCE_TINT)
+  const softness = attributeFloatNode(GIST_INSTANCE_DIFFUSE).clamp(0, 1)
+  const radiusSquared = gistRadialDistanceSquared()
 
-/**
- * The gist body's light: its tint over a concentrated point with long luminous wings, spread wider
- * as the gist softens. Shared with every body that shows a gist, so they read as one light.
- */
-export function gistGlowColor(
-  tint: ReturnType<typeof attributeVec3Node>,
-  softness: ReturnType<typeof gistSoftnessChannel>,
-  radiusSquared: ReturnType<typeof gistRadialDistanceSquared>,
-) {
   // A concentrated point with long luminous wings. The integral of 1/(1 + k·r²)² over a disk
   // scales as 1/(1 + k). Normalizing this central lobe spreads its light as the gist softens.
   const concentration = float(18).sub(softness.mul(13))
@@ -45,15 +37,7 @@ export function gistGlowColor(
   // The faint outer light persists below the bloom threshold, even when the wider nucleus no
   // longer feeds the post-process glow. Stage changes the spread within the strength-owned shell.
   const haze = softness.mul(softness).mul(softness).mul(0.3).add(0.025)
-  return tint.mul(light.add(haze))
-}
-
-function createGistMaterial(): THREE.MeshBasicNodeMaterial {
-  const material = new THREE.MeshBasicNodeMaterial()
-  const tint = attributeVec3Node(GIST_INSTANCE_TINT)
-  const softness = gistSoftnessChannel()
-  const radiusSquared = gistRadialDistanceSquared()
-  material.colorNode = gistGlowColor(tint, softness, radiusSquared)
+  material.colorNode = tint.mul(light.add(haze))
 
   // The envelope vanishes before the mesh silhouette can trace a hard disk over the background.
   const envelope = radiusSquared.oneMinus()
