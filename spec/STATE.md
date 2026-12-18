@@ -110,7 +110,6 @@
 | T222 | LLM calls go through one OpenRouter adapter behind an evidence gate | AI ADMIN | T306 T307 | blocked@261103 |
 | T346 | Restore the glow star cores lost to the occlusion fix | ARCH | T344 | blocked@261213 |
 | T347 | Multisample the web scene pass where it is measured to fit | ARCH | T342 | blocked@261213 |
-| T395 | Inner-sky scene renders real gist stars inside the galaxy | CONSOL VIS | T393 T394 | todo |
 | T396 | Outside, gists gather into one glow instead of a deck above | CONSOL VIS | T394 | todo |
 | T397 | Web visitors enter the glow, fly among their gist stars and read one | CONSOL RECALL | T395 T396 | todo |
 | T398 | Mobile visitors enter the glow and explore their gist stars by touch | CONSOL RECALL | T395 T396 | todo |
@@ -128,4 +127,4 @@
 | guidesky | 2 | 1 | 1 | 0 | 0 | 0 | 0 | 2026-12-16T09:04:24.440Z | [history](work/guidesky.json) |
 
 ## next
-- gusta-implement-task T395 T396
+- gusta-implement-task T396
