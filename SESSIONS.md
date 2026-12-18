@@ -227,6 +227,7 @@
 | T358 | work | gusta-session-self-improve-matc-66671d5f | 03972d5e21fe | 2026-12-14T18:13Z |
 
 ## log
+- 261218 gistsky plan: CONSOL r3 VIS r6 PROD r6 INV r2 RECALL r4 UL r4 -> T393-T398
 - 261217 sketch one-universe stage 2 saved: kept panorama depth spectrum horizon (b9403f4d)
 - 261217 sketch one-universe: 36 studies, 6 families, 275 views and a shared comparison gallery validated against origin/main c327658a. Stage 2 stays open for selection.
 - 261217 sketch one-universe: expand the open first-person exploration comparison
@@ -246,4 +247,3 @@
 - 261217 gusta-update-ssot ARCH start
 - 261217 gusta-update-ssot PROD start (starblog request)
 - 261217 T390 done
-- 261217 T389 done
