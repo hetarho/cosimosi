@@ -494,11 +494,12 @@
       "branch": "gusta-session-start-gistsky-43a08741",
       "head": "729333572b5af006f9a7717d74021e024e6a442c",
       "land": "main",
-      "status": "working",
-      "at": "2026-12-18T03:21:02.919Z",
+      "status": "paused",
+      "at": "2026-12-18T03:21:09.169Z",
       "agentChecks": [],
       "verificationCommands": [],
-      "landed": "bfb775ace2b99daf0c4db5da95e0dad2c7d89221"
+      "landed": "bfb775ace2b99daf0c4db5da95e0dad2c7d89221",
+      "reason": "session-ended"
     }
   },
   "gate": null,
