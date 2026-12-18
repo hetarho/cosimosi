@@ -214,9 +214,12 @@
 - 261216 parked ARCH-50: gusta 0.23 update audit: Cloudflare Workers Builds builds on every push to a non-main branch (DEPLOY.md section 1), so each gusta-session-*, wip/*, ab/* and yammy/* push builds a preview, and each push of the state-only branches gusta (SESSIONS.md) and gusta-integration (INTEGRATION.json) ends in a failed build: every sampled head that carried a run failed (7 of 12 on gusta, 5 of 7 on gusta-integration; 327 and 232 commits in the last 7 days). 0.23 pushes work branches after every loop unit and at every stop, so the count grows. Recommended: restrict the Worker's non-production builds in its Build settings to the branches that need a preview (develop) (alt: session-push false and coord-push false, which gives up the remote copies other devices resume from)
 
 ## checks
-- time: 9m — planning 7m/1, failed 0m/2, gate 0m, CI 0m, host 2m; slowest T393 T394 T395 T396 T397 T398 7m; input 3.1M tokens, cache read 96%
+- CI bfb775ace2b99daf0c4db5da95e0dad2c7d89221: unchecked (no-github-repo)
+- shared integration: landed (bfb775ace2b99daf0c4db5da95e0dad2c7d89221); full verification is not repeated automatically.
+- time: 18m — planning 7m/1, failed 0m/2, gate 0m, CI 0m, host 11m; slowest T393 T394 T395 T396 T397 T398 7m; input 3.1M tokens, cache read 96%
 
 ## next
 - loop stopped: session-failures
-- verification: 0 rounds, 0 failed; pending repair: -; code pushed: false
-- session branch on origin: gusta-session-start-gistsky-43a08741 at d4533b195349bfbb9cf8a12e8b7a70866d09cf76
+- verification: 0 rounds, 0 failed; pending repair: -; code pushed: true
+- session branch on origin: gusta-session-start-gistsky-43a08741 at bfb775ace2b99daf0c4db5da95e0dad2c7d89221
+- check CI later: bfb775ace2b99daf0c4db5da95e0dad2c7d89221 — The remote is not a GitHub repository: CI is not read from here.
