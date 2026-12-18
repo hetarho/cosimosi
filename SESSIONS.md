@@ -4,7 +4,7 @@
 ## active
 | tag | host | mode | since | at | doing | branch | commit | session |
 |---|---|---|---|---|---|---|---|---|
-| galfly | DESKTOP-VKPLS8P | autopilot | 2026-12-18T03:46Z | 2026-12-18T04:13Z | T394 | gusta-session-start-galfly-c8d8f361 | 61fab9a8a992 | aa64dc7da8f1c432fc890f29 |
+| galfly | DESKTOP-VKPLS8P | autopilot | 2026-12-18T03:46Z | 2026-12-18T04:14Z | - | gusta-session-start-galfly-c8d8f361 | 88f337b0264a | aa64dc7da8f1c432fc890f29 |
 
 ## inbox
 - 261109 decided T250 T251 T252 T253 T254 T255 T256 T257 T258 T259 T260 T261 T262 T263 T264 T265 T266 T267: local13 six-hour run integrated 18 independently reviewed tasks for landing, demo and post-signup tour UX; final pnpm check passes 4a1789fd in 190s; 26 owner options parked in review/landing-tutorial-ux-261109 with a decision page linked from reports/261109-local13
@@ -227,8 +227,10 @@
 | T357 | work | gusta-session-self-improve-matc-66671d5f | 03972d5e21fe | 2026-12-14T18:13Z |
 | T358 | work | gusta-session-self-improve-matc-66671d5f | 03972d5e21fe | 2026-12-14T18:13Z |
 | T393 | galfly | gusta-session-start-galfly-c8d8f361 | 88f337b0264a | 2026-12-18T04:13Z |
+| T394 | galfly | gusta-session-start-galfly-c8d8f361 | 88f337b0264a | 2026-12-18T04:14Z |
 
 ## log
+- 261218 T394 done
 - 261218 T393 done
 - 261218 gistsky plan: CONSOL r3 VIS r6 PROD r6 INV r2 RECALL r4 UL r4 -> T393-T398
 - 261217 sketch one-universe stage 2 saved: kept panorama depth spectrum horizon (b9403f4d)
@@ -248,4 +250,3 @@
 - 261217 gusta-update-ssot ARCH r10: ARCH-47✎ conditional gates task→batch, T222 AC synced, no implementation task (ARCH tier lines are the CLI check definition)
 - 261217 ARCH r10: conditional gates moved to batch; test:affected stays in the task tier
 - 261217 gusta-update-ssot ARCH start
-- 261217 gusta-update-ssot PROD start (starblog request)
