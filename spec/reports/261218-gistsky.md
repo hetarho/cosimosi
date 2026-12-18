@@ -4,6 +4,7 @@
 ## done
 - planning T393 T394 T395 T396 T397 T398: completed · claude (1fdd9fdb2b7d)
 - session T393: failed · claude/opus@high (e00ba0f16938)
+- session T393: failed · claude/opus@high → codex/gpt-6.1-terra@ultra (b8079c6453f1)
 
 ## decided
 - 261109 decided T250 T251 T252 T253 T254 T255 T256 T257 T258 T259 T260 T261 T262 T263 T264 T265 T266 T267: local13 six-hour run integrated 18 independently reviewed tasks for landing, demo and post-signup tour UX; final pnpm check passes 4a1789fd in 190s; 26 owner options parked in review/landing-tutorial-ux-261109 with a decision page linked from reports/261109-local13
@@ -179,6 +180,7 @@
 - 261218 decided T393 T394 T397: Inner star placement (CONSOL-23): live direction from the self plus live-radius rank inside a bounded shell, snapshotted at entry -> chosen; alternatives: B's fictional spiral arms and groups (invents meaning), gist-stage depth (reads as importance) -> rejected; reason: keeps shared-neuron clusters real and adds no meaning
 - 261218 decided T393 T394 T397: Galaxy sky as the free default background.galaxy on client and Go catalog (VIS-55, T393), worn backgrounds keep id, price and ownership; alternative: repaint background.grainient in place (would override users who chose it) -> rejected; no inner-sky threads between gist stars (INV-4), so B's MST links are dropped
 - 261218 decided T393 T394 T397: Scope fill: web and mobile both get the glow and inner flight (T397, T398); demo shows the glow and enters with its local fixtures only (T397); worn GIST_SHADER dresses every inner star (CONSOL-17); GistZOffset stays only in Go/TS golden parity (no backend change); SCI, ONB and DEMO copy that still teaches the old two decks is a follow-up for /gusta sketch
+- 261218 decided T393: T393 runs on codex/gpt-6.1-terra@ultra instead of claude/opus@high: the last unit there ended it unfinished with no commit or newly checked acceptance (alt: the same route again)
 
 ## parked
 - 261109 parked VIS-46 WRITE-3 ONB-18: on phones the first launched memories sit off-screen under the tour caption (F39, decide with F10/F29), and the revisit caption says a star keeps what you wrote instead of naming fading and recall (F40)
