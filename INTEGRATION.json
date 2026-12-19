@@ -461,12 +461,16 @@
       "branch": "gusta-session-start-spaceweb-99082039",
       "head": "968244e4b994e8646d01eb0ca1c17d26979ddd55",
       "land": "main",
-      "status": "paused",
-      "at": "2026-12-17T03:46:02.884Z",
+      "status": "withdrawn",
+      "at": "2026-12-19T11:23:47.417Z",
       "agentChecks": [],
       "verificationCommands": [],
       "landed": "a66673558f92f7e0e4f873ebafe1bd80862bc2c6",
-      "reason": "session-ended"
+      "reason": "Session ended with scope done. Implementation is on main, only a final session report differs. Archived before cleanup.",
+      "withdrawn": {
+        "at": "2026-12-19T11:23:47.417Z",
+        "from": "paused"
+      }
     },
     "b76fe55e8ccb4e5eef8f5562": {
       "id": "b76fe55e8ccb4e5eef8f5562",
