@@ -522,12 +522,18 @@
       "branch": "gusta-session-start-gistsky-43a08741",
       "head": "729333572b5af006f9a7717d74021e024e6a442c",
       "land": "main",
-      "status": "paused",
-      "at": "2026-12-18T03:21:09.169Z",
+      "status": "landed",
+      "at": "2026-12-19T11:23:59.456Z",
       "agentChecks": [],
       "verificationCommands": [],
-      "landed": "bfb775ace2b99daf0c4db5da95e0dad2c7d89221",
-      "reason": "session-ended"
+      "landed": "60ee13a4a56e3290bf12b59d13aba8d0537c9e66",
+      "reason": "session-ended",
+      "reconciled": {
+        "at": "2026-12-19T11:23:59.456Z",
+        "from": "paused",
+        "reason": "Session ended and its head is on main.",
+        "verified": false
+      }
     },
     "aa64dc7da8f1c432fc890f29": {
       "id": "aa64dc7da8f1c432fc890f29",
