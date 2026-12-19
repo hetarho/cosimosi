@@ -44,3 +44,30 @@
     display: none;
   }
 }
+
+/* Keep both navigation rows beside the touch pad on short landscape screens. */
+@media (any-pointer: coarse) and (max-height: 30rem) and (min-width: 30rem) {
+  .inner-sky aside {
+    padding-inline-start: 10.5rem;
+  }
+  .inner-sky-pad + span {
+    margin-inline-start: auto;
+  }
+}
+
+/* Reserve room for 384/384 so the step buttons never shift under a finger. */
+.inner-sky [role='group'] [aria-atomic='true'] {
+  min-width: 7ch;
+  text-align: center;
+}
+
+/* Very narrow split views cannot fit two rows alongside the movement pad. */
+@media (any-pointer: coarse) and (max-height: 30rem) and (width < 30rem) {
+  .inner-sky-pad {
+    position: static;
+  }
+  .inner-sky aside {
+    gap: 0.25rem;
+    padding-bottom: 0.5rem;
+  }
+}

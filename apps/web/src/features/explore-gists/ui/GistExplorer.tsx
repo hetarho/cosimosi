@@ -1,7 +1,8 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import type { InnerSkyVisit } from '@cosimosi/universe-render'
 import { INNER_SKY } from '@cosimosi/universe'
 import { flightDirections, m } from '../../../shared/i18n/index.ts'
+import { spiralOrder } from '../lib/spiral-order.ts'
 import { attachControls } from './inner-sky-controls.ts'
 import './inner-sky.css'
 
@@ -27,6 +28,64 @@ function GalaxyMark() {
 const pill =
   'flex items-center justify-center gap-2 rounded-full bg-bg/70 text-text backdrop-blur-md'
 const action = 'grid size-11 shrink-0 place-items-center rounded-full text-lg hover:bg-text/15'
+function SpiralTour({ visit }: { visit: InnerSkyVisit }) {
+  const { flight, focus, instances, navigateTo } = visit
+  const route = useMemo(() => (flight ? spiralOrder(flight.map) : []), [flight])
+  const order = useMemo(() => {
+    const live = new Set(instances.map(({ memoryId }) => memoryId))
+    return flight ? route.filter((i) => live.has(flight.map.ids[i])) : []
+  }, [flight, route, instances])
+  if (order.length < 2) return null
+  const step = order.indexOf(focus)
+  function move(direction: 1 | -1) {
+    const start = step < 0 && direction === -1 ? 0 : step
+    navigateTo(order[(start + direction + order.length) % order.length])
+  }
+  return (
+    <div
+      role="group"
+      aria-label={m.inner_sky_spiral()}
+      className={pill + ' pointer-events-auto gap-0 p-1'}
+    >
+      <button
+        type="button"
+        className={action}
+        aria-label={m.inner_sky_spiral_previous()}
+        title={m.inner_sky_spiral_previous()}
+        onClick={() => move(-1)}
+      >
+        ‹
+      </button>
+      <span className="flex items-center gap-2 px-1 text-sm">
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          className="size-5"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.6"
+          strokeLinecap="round"
+        >
+          <path d="M2 12C2 3 15 0 18 9C20 15 12 17 12 12C12 7 4 9 6 15C9 24 22 21 22 12" />
+        </svg>
+        {m.inner_sky_spiral()}
+        <span className="font-mono text-xs text-text-muted" aria-live="polite" aria-atomic="true">
+          {step + 1}/{order.length}
+        </span>
+      </span>
+      <button
+        type="button"
+        className={action}
+        aria-label={m.inner_sky_spiral_next()}
+        title={m.inner_sky_spiral_next()}
+        onClick={() => move(1)}
+      >
+        ›
+      </button>
+    </div>
+  )
+}
+
 export function GistExplorer({
   visit,
   available = true,
@@ -139,6 +198,7 @@ export function GistExplorer({
                 1 / {INNER_SKY.scale}
               </span>
             </div>
+            <SpiralTour visit={visit} />
             <div className={pill + ' pointer-events-auto max-w-full gap-0 p-1'}>
               <button
                 className={action}
