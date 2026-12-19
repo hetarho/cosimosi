@@ -212,6 +212,7 @@
 - 261218 decided T393: T393 runs on codex/gpt-6.1-terra@ultra instead of claude/opus@high: the last unit there ended it unfinished with no commit or newly checked acceptance (alt: the same route again)
 
 ## log
+- 261219 sketch one-universe-home follow-up: make controls clickable, use shared glyphs, refine galaxy and stars on both variants
 - 261219 gusta-doc-review ACCT ACH ADMIN AI ARCH AUTH CLIENT CONSOL DECOR DEL DEMO DIARY ENC ERR FORGET INV LINK MEM MKT MOOD OBS ONB PROD RECALL SCI SOCIAL TIME TWINK UI UL VIS WRITE start
 - 261219 sketch one-universe-home stage 3: current product /universe, A spiral tour and B mood navigation, 384 sample gists, await owner choice
 - 261219 sketch one-universe-home start
@@ -231,4 +232,3 @@
 - 261217 sketch one-universe: published central entry, orbit and panorama drafts with journey on origin/main ee787959, awaiting view selection in stage 2
 - 261217 sketch one-universe resume: enter the merged central light and choose a surrounding gist star from within
 - 261217 sketch one-universe: stage 1 open, single web and inward gist direction saved at 54fcd89c, pending reading path and scope
-- 261217 sketch one-universe start
