@@ -211,17 +211,6 @@
 - 261218 decided T393 T394 T397: Scope fill: web and mobile both get the glow and inner flight (T397, T398); demo shows the glow and enters with its local fixtures only (T397); worn GIST_SHADER dresses every inner star (CONSOL-17); GistZOffset stays only in Go/TS golden parity (no backend change); SCI, ONB and DEMO copy that still teaches the old two decks is a follow-up for /gusta sketch
 - 261218 decided T393: T393 runs on codex/gpt-6.1-terra@ultra instead of claude/opus@high: the last unit there ended it unfinished with no commit or newly checked acceptance (alt: the same route again)
 
-## unlanded
-| id | tag | branch | commit | at |
-|---|---|---|---|---|
-| T353 | work | gusta-session-self-improve-matb-1882ca60 | 939efc0b4ff1 | 2026-12-14T18:00Z |
-| T354 | work | gusta-session-self-improve-matb-1882ca60 | 939efc0b4ff1 | 2026-12-14T18:00Z |
-| T355 | work | gusta-session-self-improve-matb-1882ca60 | 939efc0b4ff1 | 2026-12-14T18:00Z |
-| T359 | work | gusta-session-self-improve-matc-66671d5f | b60b13bad386 | 2026-12-14T18:00Z |
-| T356 | work | gusta-session-self-improve-matc-66671d5f | 03972d5e21fe | 2026-12-14T18:13Z |
-| T357 | work | gusta-session-self-improve-matc-66671d5f | 03972d5e21fe | 2026-12-14T18:13Z |
-| T358 | work | gusta-session-self-improve-matc-66671d5f | 03972d5e21fe | 2026-12-14T18:13Z |
-
 ## log
 - 261219 gusta-doc-review ACCT ACH ADMIN AI ARCH AUTH CLIENT CONSOL DECOR DEL DEMO DIARY ENC ERR FORGET INV LINK MEM MKT MOOD OBS ONB PROD RECALL SCI SOCIAL TIME TWINK UI UL VIS WRITE start
 - 261219 sketch one-universe-home stage 3: current product /universe, A spiral tour and B mood navigation, 384 sample gists, await owner choice
