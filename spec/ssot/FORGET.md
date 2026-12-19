@@ -1,5 +1,5 @@
 # FORGET forgetting
-> r3 | how an unrecalled memory dims and loses words in universe time, what that costs to recall, and how the loss is shown — access lost, never erased
+> r3 | Dimming, word loss, restoration cost and display in universe time
 
 ## decisions
 - FORGET-1 [o] an `EpisodicMemory` left unrecalled dims and loses words together: brightness and decay stage are read-time pure functions of one elapsed universe-day clock and one slow factor, so a dimmer star is never at a shallower stage →!TIME-10
@@ -34,13 +34,13 @@
   - both inputs are floored at 0, so the factor is ≥ 1 and only ever slows
   - arousal is the only emotion input; valence and mood never enter forgetting
   - the gist timer reuses the same slow factor →=CONSOL-9
-- FORGET-7 [o] better-connected memories forget slower: the connection input is the memory's `EffectiveStrength` (its size, from base strength and recall count), passed in as a scalar ← keeps the decay functions pure (no synapse-graph read) and reuses a value every caller already holds
+- FORGET-7 [o] better-connected memories fade more slowly. Pass `EffectiveStrength` (size from base strength and recall count) as a scalar to keep decay pure, with no graph read
   - weighted by `forgetting.connection_slow_coefficient` →!FORGET-6
   - `EffectiveStrength` itself →=RECALL-3
   - graph connectivity (shared neurons, synapse strength) is never read directly
 - FORGET-8 [o] no cumulative interference: the continuous access loss that similar, recent memories sharing neurons inflict on an old one is reserved, not built
   - distinct from the recall-moment neighbor ±, which is in force →=RECALL-5 and reaches forgetting only through `forgetting_offset_days`
-- FORGET-9 [o] the word-loss text is an algorithm, never an LLM: `DecayStageText(currentText, stage, seed)` deterministically replaces a per-stage share of words with the redaction token `xxxx` ← client and server erode identically, and one seeded order nests each stage in the next
+- FORGET-9 [o] `DecayStageText(currentText, stage, seed)` deterministically replaces each stage's share of words with `xxxx`, never using an LLM. One seeded order nests stages identically on client and server
   - stage ≤ 0, or a text of ≤ 2 words, returns the text unredacted (whitespace-normalized)
   - stage s ≥ 1 redacts floor(ratio × removable words) with ratio = `forgetting.stage_word_removal_ratios[s-1]`, strictly increasing; a stage past the last clamps to the last
   - removable = every word except the first and last of each sentence; a sentence ends at a word whose final character, after closing quotes and brackets, is `.` `!` `?` `。` `！` `？` `…`
@@ -54,9 +54,9 @@
   - fill condition: the memory's `DecayStage` at the interval end exceeds its stage at the interval start (`from`, `to` of the hook) →!TIME-14; then every empty slot from 1 to the target stage fills
   - a slot is `DecayStageText` of the memory's `current_text` with its form `seed` (0 when null) at fill time
   - an existing slot is never overwritten and the array never shrinks; neither recall nor reconsolidation clears it
-  - after a reconsolidation, already-filled slots keep the earlier text's erosion and only later-filled slots erode the new text ← a reached stage is a thing that happened, as with gist stages →~CONSOL-7
+  - after reconsolidation, filled slots retain the old erosion. Only later slots erode the new text →~CONSOL-7
   - a stage reached with no crossing advance (pushed there by a neighbor offset) fills only when a later advance crosses a further stage
-- FORGET-12 [o] the universe read carries stored facts only: `EpisodicMemoryDto` holds `decay_stages`, `forgetting_offset_days`, `current_text` and the anchors, never a pre-rendered brightness or current decay text ← a read-time value frozen into transport would desync from the client's clock
+- FORGET-12 [o] `EpisodicMemoryDto` carries only stored facts (`decay_stages`, `forgetting_offset_days`, `current_text` and anchors), never pre-rendered brightness or current decay text ← both depend on the client clock
   - anchors on the read: arousal, base strength, recall count, created and last-recalled universe dates
   - NULL or malformed `decay_stages` reads as empty
   - `currentDecayText` (`packages/universe`) resolves the text: stage 0 ⇒ the whole `current_text`; stage s ⇒ `decay_stages[s-1]`, else the whole `current_text`; the client never invents erosion
@@ -74,12 +74,12 @@
   - motion follows brightness (`starLife`): a long-unvisited star nearly stills, the seed form keeps its amplitude, and the motion floor is non-zero so a silent engram keeps a whisper →=VIS
   - web and mobile feed the same shared star body the same value
   - recovery after a recall shows as a re-render of the recovered values; any recovery animation is optional and never blocks the recall data path
-- FORGET-15 [o] brightness and stillness belong to forgetting alone: nothing else dims, stills or revives a star through them ← a channel with two owners says nothing
+- FORGET-15 [o] only forgetting may dim, still or revive stars through brightness and stillness
   - no desaturation: chroma is the emotion's →=MOOD-3
   - a gist rise never dims its episodic star →=CONSOL-6
   - a spotlight lift is draw-only and reads or writes no stored fact →=VIS
   - decoration and achievements cannot lift a faded star (bloom stays a scene default) →=INV-11
-- FORGET-16 [o] the forgotten text is read one way, in 2D, by opening the star: the star-detail panel shows the eroded current text and the canvas renders no word loss ← a canvas glimpse could exist on one platform only, and words are read up close
+- FORGET-16 [o] show word loss only in the 2D star-detail panel as eroded current text. The canvas renders none
   - viewing it is free →=TWINK-1
   - the recall sheet shows the same eroded text as its starting point →=RECALL
   - beside it, a read-only forgetting-degree meta, one word per stage →=DIARY-1
@@ -88,7 +88,7 @@
 - FORGET-17 [o] a lost word is a smear, never a mark: the stored token records that a word stood there, and the renderer blurs the run it stands for
   - `currentDecaySpans` (`packages/universe`) cuts the text into legible and lost runs; consecutive lost words and the whitespace between them coalesce into one run; nothing is reconstructed from `current_text`
   - web `ObscuredText` (`packages/ui`): a blur scaled in `em`, the run unselectable; forced colours draw a solid bar of system ink
-  - mobile `obscured-text.native.tsx`: transparent ink behind a wide zero-offset text shadow ← React Native has no CSS `filter`; a primitive difference, not a forked feature
+  - mobile `obscured-text.native.tsx` uses transparent ink behind a wide zero-offset shadow ← React Native has no CSS `filter`
   - at stage 0 the text renders verbatim, even a token the writer typed
   - the loss is not announced: no warning, label or count of what went →=RECALL-10
   - lost runs stay in the accessibility tree carrying the marker, so the loss is heard where it is seen

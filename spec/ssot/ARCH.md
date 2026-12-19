@@ -1,6 +1,6 @@
 # ARCH architecture
 
-> r9 | system shape, stack, placement and dependency rules, conventions, quality gates, test policy and verification tiers that every change follows
+> r9 | System architecture, stack, dependencies, conventions, quality gates and test policy
 
 ## decisions
 - ARCH-1 [o] cosimosi is one pnpm workspace of peer apps, shared packages and one RPC contract; each app builds and ships on its own
@@ -40,11 +40,11 @@
   - excluded-support: every other browser (Safari, Firefox, Edge and every iOS browser) and older OS versions are untested: the WebGL2 fallback may render there, but no gate checks it →~VIS-21; emulator rendering is never evidence
   - support-review: before the first mobile store release or the web leaving beta
   - validation-baseline: measured 261202: Chrome 158.0.8127.38, Node 22.22.1 (`.node-version`), Go 1.26.4; iOS and Android device versions unresolved until checked
-- ARCH-4 [o] one canonical name per concept in every layer (domain, DB, proto, FE): the domain model is the naming authority, and the vocabulary itself is the UL's →~UL
+- ARCH-4 [o] one name per concept across domain, DB, proto and FE. The domain model owns naming and UL defines the vocabulary →~UL
   - representation-specific casing, pluralization, request/response suffixes and generated-code naming are allowed; a synonym, abbreviation or second product word for an existing concept is not
   - guard `pnpm lint:language` (`scripts/lint-ubiquitous-language.mjs`) reads the vocabulary at runtime and fails a rendering word outside visual/UI paths, a modeled memory↔memory edge (→~INV-4) and a forbidden synonym; i18n catalogues are scanned for synonyms only
   - a false positive is fixed by narrowing a path allowlist, never by weakening the vocabulary
-- ARCH-5 [o] the backend is domain-first Go: start with clear packages and split a package only when it earns it ← Clean Architecture control without Java-style ceremony
+- ARCH-5 [o] use domain-first Go packages. Split only as needed
   - product terms live in the domain model, free of proto, sqlc, pgx, JSON/DB tags and transport concerns
   - DDD (bounded contexts, aggregates, value objects, domain services, use-cases) is a toolbox for the core context; thin supporting features stay thin
   - no ORM, no DI framework, no generic repository over sqlc; hand-written Go around sqlc is an adapter only when mapping, dynamic SQL, transactions or tests need one
@@ -85,12 +85,12 @@
   - split independent read/recording capabilities from payout and command services so the root constructs a complete dependency graph in order, without mutating a late-bound holder
   - a required port is never silently defaulted: a service refuses a nil collaborator at construction, and a deliberate no-op is an explicit named binding
   - both composition roots carry every leg they run: `cmd/api` serves requests and runs the dev worker, `cmd/worker` runs the job queue, the withdrawal sweep with every purge leg and the settlement drain
-  - a seam bound in one root and forgotten in the other is invisible to a build, so `cmd/worker`'s test constructs its runner with every seam bound and `cmd/api` refuses to boot on wiring drift: a forgotten leg fails CI or the boot, never silently in production
+  - builds alone miss incomplete wiring. The `cmd/worker` test constructs a fully wired runner and `cmd/api` rejects wiring drift at boot. A missing binding must fail CI or startup
   - the achievement edges follow these shapes →~ACH-15 →~ACH-21 →~ACH-30
 - ARCH-10 [o] an entity with its own lifecycle is its own aggregate root; an entity shared by many is a separate root referenced by id through a membership or join, never owned, and no aggregate reaches into another's internals →~MEM-3
   - a relationship computable from stored data is never a domain type or source of truth; it may be materialized only as a rebuildable infrastructure projection (a weighted edge table) when performance, async derivation or query shape needs it →~INV-4
   - domain services are pure functions with no IO, so a client mirror and the server run the same math, pinned by golden parity →~ARCH-48
-- ARCH-11 [o] persistence is raw SQL through sqlc on Postgres + pgvector, never an ORM ← the workload is vector similarity (HNSW), weighted-graph traversal and batched atomic weight upserts, which reward SQL control
+- ARCH-11 [o] use raw SQL via sqlc on Postgres + pgvector, never an ORM ← vector similarity (HNSW), weighted-graph traversal and batched atomic weight upserts need SQL control
   - sqlc generates the static queries from the migrations and `db/queries/**` into package `dbgen` (`apps/api/sqlc.yaml`); a thin pgx layer handles only genuinely dynamic SQL (runtime hop count or sort)
   - `<context>/pg` is the only context package that touches sqlc or pgx; no sqlc row escapes into behavior or the domain
   - `internal/platform/db` owns the pool (`ConfigFromEnv` reads `DATABASE_URL`, `Open`, `InTx`); with `DATABASE_URL` unset the API boots with the platform service only, so `/health` never depends on the database
@@ -102,7 +102,7 @@
   - the scope is `platform.UserScope`, taken from the auth interceptor's context; persistence methods require it, and a cross-user query is not allowed by default
   - RLS is deferred; schema and query design must not block adding it
   - guard `pnpm lint:persistence` (`scripts/check-persistence-isolation.mjs`): a product `CREATE TABLE` declares an owned `user_id` (a foreign key, CHECK or `*_user_id` lookalike does not count); every product statement's relations reach a `user_id` parameter through conjunctive equality (alias- and CTE-aware; an OR disjunct is no scope; unsupported SQL fails closed)
-  - exemptions are named one by one in the gate beside the reason they cross users: platform tables (admin console operator state, anonymous mood-colour counts) and deliberately global statements (job claim and purge, payment dedup, admin batch reads) →~ADMIN
+  - list each cross-user exemption and its reason in the gate: platform tables (admin operator state, anonymous mood-colour counts) and global statements (job claim and purge, payment dedup, admin batch reads) →~ADMIN
   - the same gate holds the hard-delete allowlist: product rows are deleted only by named release, withdrawal-purge and queue-maintenance statements →~INV-1
   - `internal/persistenceprobe` pins the shape without product tables: a consumer-declared store, implemented in `pg`, that refuses to run without a `UserScope`
 - ARCH-14 [o] the backend mints every aggregate id: `TEXT` primary keys from `platform.NewID` (16 random bytes, hex), the same shape as request ids; a client never creates an aggregate's identity
@@ -119,7 +119,7 @@
 - ARCH-17 [o] a read RPC is a unary method marked `idempotency_level = NO_SIDE_EFFECTS` and travels as HTTP GET; every mutation stays POST
   - GET eligibility never makes a response shared-CDN cacheable: authenticated reads use the private user-scoped GET policy
   - every `NO_SIDE_EFFECTS` method is classified exactly once in the client RPC cache-policy registry (`packages/client-cache/src/http-policy.ts`); the transport refuses a missing, duplicate or proto-incompatible classification before any I/O →~CLIENT-5
-- ARCH-18 [o] the API composes in one place: `cmd/api` wires config, adapters and services into `platform.NewHTTPServer`, one `net/http` mux with h2c and CORS where every Connect service mounts through `WithRPCService` behind one shared interceptor chain
+- ARCH-18 [o] `cmd/api` wires config, adapters and services into `platform.NewHTTPServer`. One `net/http` mux with h2c and CORS mounts all Connect services via `WithRPCService` behind one shared interceptor chain
   - only `/health` and `/` are hand-routed; route and service registration stay visible at the composition root
   - interceptor chain, outermost first: panic recovery → request id → structured errors → logging → auth → withdrawn-account scope (once product services mount) →~OBS-5 →~OBS-6 →~AUTH-10 →~ACCT-23
   - handlers are thin: map proto↔domain and call the use-case; policy lives in context behavior or the domain
@@ -151,7 +151,7 @@
   | `features` | the view(s) of one user action (trigger, form, step), named by its verb, wherever the action's request runs | a verb the user does |
   | `entities` | read-only views of exactly one domain noun, or its visual projection; the mirror itself lives in `packages/` →~ARCH-26 →~ARCH-27 | a noun the product talks about |
   | `shared` | domain-agnostic reuse | no domain word in it |
-  - facts shown without an action are entity UI; a view only its parent uses stays in the parent's `ui`; a view combining two nouns belongs to the composing widget ← a passive view inside a feature cannot be imported by another feature, so it gets copied sideways
+  - passive facts belong in entity UI, parent-only views in the parent's `ui` and two-noun views in the composing widget ← features cannot import each other's views
   - same-layer cross-import is forbidden; the one exception is `entities` → `entities` through the target's `@x` public API (`entities/A/@x/B.ts`), and an `@x` file reaches only its own slice
   - each slice exposes one `index.ts`; no wildcard barrels
   - guards: web `steiger --fail-on-warnings` and `eslint-plugin-boundaries`, mobile `eslint-plugin-boundaries`; each app's boundary probe proves a forbidden reach fails
@@ -173,7 +173,7 @@
   - placement order: a domain noun or its rendering → `entities/<domain>` or `entities/<visual>`; a user action → `features/<verb>`; a big self-contained block → `widgets`; a whole screen → `pages`; domain-agnostic and reused → `shared`, or `packages/` when pure and cross-app; then the segment
   - when two slices need the same thing it moves down a layer, never copied sideways
   - naming: kebab-case slices, PascalCase component files, camelCase or kebab-case elsewhere, named exports only (the `App` entry is the one default export)
-- ARCH-24 [o] control state lives in XState v5 machines, data in Zustand, TanStack Query and refs ← an interaction-rich, navigated app, not a form app
+- ARCH-24 [o] XState v5 machines hold control state. Zustand, TanStack Query and refs hold data
   - control state is the exclusive modes, phases, lifecycle and selection ("one of N"); machines are pure TS in `model/<name>.machine.ts`
   - data (collections, the graph, caches, coordinate buffers) never enters machine context: id references only
   - per-frame loops read machines through `getSnapshot()` in `useFrame` and per-frame values through refs, never React state (no 60 fps re-renders)
@@ -201,7 +201,7 @@
   | deterministic domain logic mirrored in Go | `memory-logic`, `twinkle-logic`, `emotion` →~ARCH-48 |
   | layout and rendering | `force-sim`, `3d-renderer`, `universe-render` →~VIS |
   | guided runs | `sequence`, `onboarding` →~ONB, `demo` →~DEMO |
-  - a pure package has no Vite, Metro, DOM or native dependency; React enters only through an explicit seam entry (`react.ts`, `./react`), except Zustand hook stores (`create` from `zustand`), which a root entry may export ← both apps consume the stores as hooks, and splitting every store into a vanilla store plus a seam hook costs more than the purity buys
+  - pure packages have no Vite, Metro, DOM or native dependencies. React enters only through `react.ts` or `./react`, except root entries may export Zustand hook stores (`create` from `zustand`) ← both apps use these hooks
   - no other React, React DOM, React Native, three, TanStack React Query or connect-query import is reachable from a root entry
   - package entries name their exports (no `export *`), and an entry exports only what something outside the package imports
   - `auth` owns the session only (model, machine, facade, adapters, gate mapping, callback parsing, user-scope reset and completion fence); account lifecycle (nickname rule, pending invite, signup handoff and machine, profile and signup controllers, withdrawal teardown) lives in `account`, which depends on `auth`
@@ -213,9 +213,9 @@
   - native plumbing (the navigation root, `metro.config.js` mapping `three` to its WebGPU build, `babel.config.js`, native modules, `ios/`, `android/`) lives in `apps/mobile` only
   - guard: a normalized-equivalent pure module at the same relative path in both apps (`api`, `model`, `lib`, `config`, `shared`, `app/providers`, `app/model`) fails `pnpm lint:fsd:layout` until promoted to its package; identifier-only renames and comment or format churn do not evade it
   - a `ui` file joins that comparison when it carries no platform marker (a React Native or `react-dom` import, a DOM global, a lowercase JSX intrinsic) and holds more than a wiring shell
-  - a slice present on both apps exports the same names from its `index.ts`; a name only one platform exports is an additive platform-only export listed in `scripts/slice-api-platform-only.json` ← porting a slice must never mean relearning its API
+  - slices on both platforms export the same names from `index.ts`. List additive platform-only exports in `scripts/slice-api-platform-only.json`
   - guard: `scripts/slice-api-parity.test.mjs` (`pnpm test:guards`) fails an unlisted one-sided name and a stale listing
-- ARCH-29 [o] parity is per surface: every user surface ships on both apps unless a waiver is written here ← `lint:fsd:layout` does not check page peering, so an unwritten waiver would go unnoticed
+- ARCH-29 [o] every user surface ships on both apps unless waived here ← `lint:fsd:layout` does not check page parity
   | surface | web | mobile | waiver owner |
   | ----------------------- | --- | ------ | --------------------------- |
   | landing page | yes | no | →=MKT-26 |
@@ -224,7 +224,7 @@
   | admin console | yes | no | an operator surface →~ADMIN |
   - a platform fork of one surface (web `<aside>` or `Dialog`, mobile bottom sheet) is parity, not a waiver
   - headless units (models, use-cases, the engine half of the sequence engine) carry no parity question: they are shared by construction
-- ARCH-30 [o] a `*.native` fork owns its own test suite: where it constructs, starts and must tear down something (an `Animated.loop`, a native-driver animation), the suite asserts the teardown ← the two arms fail differently, and a `useNativeDriver: true` loop registers no JS timer, so the mobile Jest guard cannot see its leak
+- ARCH-30 [o] every `*.native` fork has its own tests. Assert teardown of resources the fork starts and must stop (`Animated.loop`, native-driver animations) ← `useNativeDriver: true` registers no JS timer, so mobile Jest cannot detect leaks
 - ARCH-31 [o] derived state, not stored state: a value that varies continuously with time is computed at read time from the last event's timestamp, never written per tick; only discrete events persist
   - the server stays authoritative over source data; anything derivable from it (appearance, layout coordinates) is a pure function and is never stored as authoritative →~INV-5
 - ARCH-32 [o] tuning numbers are build-time config: `spec/values.yaml` → `pnpm gen:values` → TS `VALUES` (`@cosimosi/config`, `packages/config/src/values.gen.ts`) and Go constants (`apps/api/internal/platform/values/values_gen.go`); never hardcoded, never mutated at runtime ← FE and BE must not drift
@@ -275,7 +275,7 @@
 - ARCH-38 [o] a commit is one small semantic unit staging only its own files, with the subject `type(scope): <English title>`
   - types: `feat`, `fix`, `refactor`, `docs`, `chore`; the scope names the area touched (`universe`, `demo`, `account`, `gates`)
   - the body says why the change is right
-- ARCH-39 [o] a comment explains the code in front of the reader, never process or history: a non-obvious invariant, a platform constraint, a boundary rule, a reason the code must be this way ← narrated history goes stale the moment the code moves
+- ARCH-39 [o] comments explain local invariants, platform constraints, boundaries or design requirements. Never narrate process or history
   - forbidden: "changed from", "renamed from", "used to be", "formerly", "previously was"; plan, job, change, review, task or finding numbers; bare numeric doc anchors (`[64]`); dated notes; TODOs that tell a story; decision logs
   - a rule is cited by its decision ID (`ARCH-39`, `TWINK-4`) or its legacy requirement ID (`[G4]`, read through `spec/FORMAT.md`); traceability beyond that needs a dedicated mechanism, never prose
   - a comment that only makes sense to someone who watched it being written is deleted
@@ -311,9 +311,9 @@
   - the mobile Jest harness (`apps/mobile/jest.guards.js`) fails a test on an unexpected `console.error` or `console.warn` (a test expecting output owns it with a spy) and a suite that leaves a long-lived timer pending
   - a gate's scope is part of its rule: each scanner names its roots, and code outside every root is unguarded; `packages/**` has its own ESLint pass because the app linters never see it
   - React-hooks rules are errors, `exhaustive-deps` included, on `apps/web/src` and on the package React seams (`react.ts(x)`, `react/**`, `packages/ui`, the scene packages `3d-renderer` and `universe-render`)
-  - rule exemptions are ratchets: `react-hooks/refs` and `react-hooks/set-state-in-effect` are off only for a named file list that may only shrink; `react-hooks/immutability` is off only in the two scene packages, whose per-frame mutation of preallocated objects is the renderer's design
+  - disable `react-hooks/refs` and `react-hooks/set-state-in-effect` only for a named file list that may only shrink. Disable `react-hooks/immutability` only in the two scene packages that mutate preallocated objects each frame
   - the React Compiler runs as diagnostics only; its build transform stays off until locale is a React input, because copy reads `m.*()` against a module-global locale and a memoized component would keep its first language
-- ARCH-43 [o] every guard proves it bites: a scanner ships a negative probe in `pnpm test:guards` showing the rule fires and that its allowlist spares only what it names ← a rule nobody has seen fail is a rule nobody knows is wired
+- ARCH-43 [o] every scanner ships a negative probe in `pnpm test:guards` proving the rule fires and the allowlist exempts only named cases
   - liveness anchors assert that allowlisted boundary files still contain what the guard looks for
   - each boundary probe also asserts the gate wiring: the app's lint chain still runs the scan over the whole `src/**`
   - probes are hermetic: fixtures live in a throwaway `.probe-ws-*` workspace under the app root (`scripts/probe-workspace.mjs`, linted with the app's own config) or in memory, never in a scanned root
@@ -324,14 +324,14 @@
   - a generator skips cleanly only while its input does not exist; once it exists, invalid input fails
   - `scripts/gen-mobile-env.mjs` stays outside `pnpm gen`: its source is the local gitignored `.env`, and its committed default keeps CI building without one
 - ARCH-45 [o] the production frontend build is the gate's build: `pnpm check` builds through `pnpm build:site`, the same command deployment runs, and `build:web` or `build:blog` alone never stand in for it →=MKT-27
-- ARCH-46 [o] the codegen and migration toolchain runs only in Docker through the pnpm scripts, each tool a pinned image: buf (`pnpm gen:proto`), sqlc (`pnpm gen:sql`), goose (`pnpm db:*`) ← one command surface on every host, including Windows hosts whose Application Control blocks user-dir binaries
-  - Go gates run through `scripts/go-check.mjs` (`pnpm lint:api`, `vet:api`, `test:api`, `build:api`, `check:api`): a host `go` when present, otherwise the same commands in `golang:1.26` with `apps/api` mounted; the fallback is the same gate, not a weaker one
+- ARCH-46 [o] codegen and migrations run only through pnpm scripts using pinned Docker images: buf (`pnpm gen:proto`), sqlc (`pnpm gen:sql`), goose (`pnpm db:*`) ← supports hosts that block user-directory binaries, including Windows Application Control
+  - Go gates use `scripts/go-check.mjs` (`pnpm lint:api`, `vet:api`, `test:api`, `build:api`, `check:api`). Use host `go` when available, otherwise run identical commands in `golang:1.26` with `apps/api` mounted
   - the Go version moves together in `apps/api/go.mod`, the `golang:1.26` image and CI `setup-go`
   - `pnpm test:api` runs `pnpm db:migrate` first and points the Go suite at the compose Postgres
 - ARCH-47 [o] verification runs in three tiers: task (fast, before each task commit), batch (the full gate once on the final candidate), CI (once per code push)
   - task, before each done commit: `pnpm lint` `pnpm typecheck:affected` `pnpm test:affected` `pnpm gates:affected`
   - batch, before code push or final completion: `pnpm check`
-  - prepare, once in every worktree gusta creates (session, worker, integration candidate) before any check: `pnpm install --frozen-lockfile --prefer-offline`; it leaves tracked files unchanged, and a fresh worktree has no installed dependencies without it
+  - before any check, run `pnpm install --frozen-lockfile --prefer-offline` once per new GUSTA worktree (session, worker, integration candidate). Tracked files stay unchanged
   - CI, after code push: the `CI` workflow (`.github/workflows/ci.yml`) job `check` on every push and pull request to `main` and `develop`: `pnpm install --frozen-lockfile`, then `pnpm check`, with Node from `.node-version` and Go 1.26 from `setup-go`
   - CI runs the full `pnpm check`, not only a browser E2E, until a browser E2E exists: there is none, and CI is the only clean-environment gate for a push that skipped the batch
   - affected checks select every workspace package changed since the task start and every package depending on one; `scripts/check-affected.mjs` resolves the actual root through Git and expands explicit package-name selectors through pnpm, including linked worktrees
@@ -343,7 +343,7 @@
   - a change under `scripts/`, to an ESLint, oxlint or steiger config, or to a probe selects `pnpm test:guards`
   - a change to a generator input (`spec/values.yaml`, `packages/i18n/messages/`, `packages/ui/src/tokens.ts`, `proto/`, `apps/api/db/`) runs `pnpm gen` and commits the regenerated output with it
   - `pnpm lint` plus per-package tests never stands in for the full gate: it misses the root guard probes (`pnpm test:guards`), the site build, Go vet and build, and generated-code freshness, which `pnpm check` and CI run
-  - every commit also passes the husky pre-commit hook, which runs `lint-staged` only: `pnpm lint` runs once in the task tier and the web production build in the batch gate's `build:site`, so the hook never repeats them on the tree the task tier just checked
+  - every commit must pass the husky pre-commit hook (`lint-staged` only). Run `pnpm lint` once per task and the web production build in the batch gate's `build:site`. Never repeat either in the hook
   - the batch gate needs a running Docker daemon, since the Go suite uses the compose Postgres and buf, sqlc and goose run in Docker →~ARCH-46
   - one owner runs the batch gate: the coordinating or standalone session, on the final integrated candidate; worker and review sessions run the task tier only and hand the rest off
 - ARCH-48 [o] tests are a default obligation: every task's acceptance names the tests it adds or changes, and no ARCH decision exempts a kind of change from them
@@ -379,7 +379,10 @@
   - ordinary enqueue keeps terminal deduplication, and cleanup keeps its existing retention policy; recovery neither deletes a trigger first nor changes the stored identity/target format →=AI-33 →=AI-38
   - the producer derives due-ness from its own canonical source fact; queue infrastructure owns only envelopes and lease fences, with no account rule or kind switch in its SQL →=ACCT-22 →!ARCH-8
 
-- ARCH-54 [o] the dust chrome seam: `@cosimosi/ui` owns the surface registry (`material/dust-registry.ts`, `material/use-dust-surface.ts`) and mirrors the renderer's port type instead of importing it; `@cosimosi/3d-renderer` owns the pass (`layers/dust-chrome.ts`, `layers/DustChromeLayer.tsx`) and declares `DustChromeSource`; the two halves are composed only at the web app boundary, where a canvas host hands `dustRegistry` to `DustChromeLayer` and TypeScript checks they agree ← the design system never imports the renderer and `three` never leaves it →!ARCH-25
+- ARCH-54 [o] compose dust chrome only at the web app boundary. The design system never imports the renderer and `three` never leaves it →!ARCH-25
+  - `@cosimosi/ui` owns the surface registry (`material/dust-registry.ts`, `material/use-dust-surface.ts`) and mirrors the renderer port type
+  - `@cosimosi/3d-renderer` owns the pass (`layers/dust-chrome.ts`, `layers/DustChromeLayer.tsx`) and declares `DustChromeSource`
+  - the canvas host passes `dustRegistry` to `DustChromeLayer`. TypeScript checks compatibility
   - `@cosimosi/ui` exports `dustRegistry` and `useDustSurface` for the one wearer that is app chrome and not a primitive, a cue (the guide highlight); no other app code registers a surface by hand →=UI-65
   - the shared host for routes without a viewport canvas is a web widget (`widgets/dust-chrome-host`) mounted once in the root layout →=UI-67
   - the arithmetic half is unit-tested without a GPU; the draw half and every host are pinned by lifecycle tests beside them →~VIS-23

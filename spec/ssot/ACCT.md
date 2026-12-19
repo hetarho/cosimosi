@@ -1,13 +1,13 @@
 # ACCT account & access
 
-> r5 | who the user is to the product and how they come in, stay and leave: per-user isolation, the profile and its time zone, signup and invites, withdrawal, and the entry and my-page surfaces
+> r5 | Per-user isolation, signup, invites, profile, sign-in and withdrawal
 
 ## decisions
 - ACCT-1 [o] only an authenticated user reaches their own universe, and every product row is isolated per user by `user_id` →!AUTH
   - the scope comes only from the verified session (`platform.UserScope`); no per-user request message carries a `user_id`, so a caller can name no other user
   - `platform.UserIdentity` and the scope carry only the Supabase subject; no profile or directory field enters them
   - every account statement is conjunctively scoped by `user_id` (`pnpm lint:persistence`, `scripts/check-persistence-isolation.mjs`); `users` names its key `user_id` so the gate sees an owned scope column
-  - the only cross-user account statements, allowlisted with their reason: `account/invites.sql#FindSettleableInviteForInvitee` (one row, keyed by the authenticated invitee →~ACCT-20) and `account/users.sql#ListUserTimezones` (zone names for the authorized admin list →=ADMIN)
+  - the only allowlisted cross-user account statements: `account/invites.sql#FindSettleableInviteForInvitee` (one row keyed by authenticated invitee →~ACCT-20) and `account/users.sql#ListUserTimezones` (zone names for authorized admin list →=ADMIN)
   - a session without a profile mounts no product route or read →=ACCT-32; a withdrawn session reaches no context handler →=ACCT-23
 - ACCT-2 [o] a new universe starts empty: signup seeds no `Diary`, `EpisodicMemory`, `Neuron` or sample content, and memories arise only from launching a diary →=ENC
   - signup writes only the `users` row, its first `auth_providers` row and, when a link token binds, one `invites` row →=ACCT-19
@@ -25,13 +25,13 @@
   - linkage is append-only: no link, unlink or merge RPC, message, query or UI; a Google sign-in matching an existing email is settled by Supabase's identity-linking setting
   - password strength is the Supabase project setting: the client holds no password rule, and there is no in-app password reset or email OTP
   - which methods each app's entry offers →=ACCT-30
-- ACCT-6 [o] signup asks for exactly one thing, the nickname, which stays editable in `/me` ← the product's core objection is effort, and a registration form adds it before the first diary
+- ACCT-6 [o] signup asks only for a nickname, editable in `/me`
   - accepted: trimmed, length in Unicode code points within `account.nickname_min_length`..`account.nickname_max_length`, no control character, no Unicode line or paragraph separator
   - refused ⇒ `ACCOUNT_NICKNAME_INVALID` (InvalidArgument)
   - not unique, since no surface shows one user's nickname to another: no availability check, no lookup RPC, no unique index
   - the TS predicate (`packages/account/src/nickname.ts`) is advisory and the server is authoritative; both run the case table `packages/account/fixtures/nickname-validation.json`
   - the time zone and the locale are never questions →=ACCT-7/15
-- ACCT-7 [o] the profile time zone `users.timezone` (an IANA name) is detected at signup, never asked, changeable in `/me`, and alone decides the user's "today" ← every real-clock day boundary must agree, and asking adds signup friction
+- ACCT-7 [o] signup detects `users.timezone` (IANA) without asking. Users can change it in `/me`. All real-clock day boundaries must use this zone alone
   - "today" = the calendar day in that zone; it is the only real-clock day input: the `SMALL` reset →=TWINK-2, the launch future-date bound →=TIME-13, `SyncStatus.today` and the recall sync target →=TIME-12, the post-sync date a recall cost quote prices
   - published as `account.Service.ZoneFor` (the name only; `ZonesFor` is the batch form for the admin list); each consumer declares its own port (`memory.UserZone`, twinkle's zone port) and resolves the name at the composition root
   - no profile row, an empty name, or a name that no longer resolves ⇒ `UTC` on read; the stored value is not rewritten
@@ -45,7 +45,7 @@
 - ACCT-8 [o] an invite binds through a link, never a typed code: signing up after arriving through an invite link binds it automatically (`AcceptInvite`), and rewards follow →=TWINK-3/6
   - the only field on the account surface that takes a token is `SignUpRequest.invite_token`, filled by link capture; no code-entry field exists in either app and there is no `AcceptInvite` RPC
   - the token →!ACCT-17, binding →=ACCT-18, capture →=ACCT-34, the reward condition →=ACCT-20
-- ACCT-9 [o] `/me` is the one signed-in account home with exactly five tabs in this order, and account is not one of them ← identity, ways in, sign-out and withdrawal are facts about the person the profile is about
+- ACCT-9 [o] `/me` is the only signed-in account home. It has exactly five tabs in this order, with no separate account tab
   | tab id | holds | owner |
   | -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ |
   | `profile` | nickname, language, time zone, the invite link, the onboarding replay; at the foot, behind a separating rule: identity, linked providers, sign-out, withdrawal | ACCT; replay row →=ONB-5 |
@@ -66,12 +66,12 @@
   - no client can shorten the window: no `PurgeAccount` RPC and no immediate-delete field on `WithdrawRequest` →!INV-1
   - operators get no withdraw, restore or purge action →~ADMIN
   - withdraw →=ACCT-22, restore →=ACCT-24, the client entry to restore →~ACCT-25
-- ACCT-11 [o] a new account receives a one-time signup bonus of `twinkle.earn_signup_bonus` `GENERAL` Twinkle; it is not a login bonus, and no login bonus exists →~TWINK-3
+- ACCT-11 [o] each new account receives `twinkle.earn_signup_bonus` `GENERAL` Twinkle once. No login bonus exists →~TWINK-3
   - signup pays nothing: the bonus settles after the account's first non-past-dated launch →=ACCT-21
   - at most once per account: dedup key `signup_bonus:<userID>`, ledger reason `signup_bonus` →=TWINK
   - paid whether or not an invite qualifies, so onboarding is never empty
   - withdrawing cannot re-arm it: a withdrawn scope cannot call `SignUp` →=ACCT-23, and a swept subject never recurs →~ACCT-26
-- ACCT-12 [o] Supabase Auth owns credentials, email, email verification and provider membership; the product `users` row owns only nickname, time zone, locale, `created_at`, the withdrawal marker `deleted_at` and the settlement marker `signup_settled_at` ← a copied email goes stale at the user's next change
+- ACCT-12 [o] Supabase Auth owns credentials, email, email verification and provider membership; the product `users` row owns only nickname, time zone, locale, `created_at`, the withdrawal marker `deleted_at` and the settlement marker `signup_settled_at` ← a copied email can go stale
   - no email column: profile responses join the current directory email at read time
   - a directory failure while reading the email fails `GetProfile` and `UpdateProfile`; the profile gate then shows its refused arm →~ACCT-32
   - the GoTrue Admin adapter lives in `internal/platform/supabase`, returns platform-owned DTOs and imports no product context; `account` and `admin` each bind it through their own port at `cmd/api` →=ADMIN
@@ -86,7 +86,7 @@
   - validation as at signup →!ACCT-6/7, except that an unknown locale is refused: `ACCOUNT_LOCALE_INVALID` (InvalidArgument) →=ACCT-15
   - a withdrawn row cannot be updated (`deleted_at IS NULL` in the write)
   - the request has no field for a mood, coordinate, strength or memory id
-- ACCT-15 [o] `users.locale` holds a shipped locale (`en` or `ko`): signup coerces an unknown or empty negotiated tag to `en`, while `UpdateProfile` refuses one ← a negotiated guess is a preference, but an explicit choice must not be silently rewritten
+- ACCT-15 [o] `users.locale` accepts `en` or `ko`. Signup defaults an unknown or empty negotiated tag to `en`. `UpdateProfile` must reject it, never silently rewrite an explicit choice
   - effective locale: the signed-in server value, then the stored local choice (web only), then the device or browser, then `en` →=CLIENT
   - the shipped set is pinned by the byte-identical pair `packages/i18n/fixtures/locales.json` and `apps/api/internal/account/testdata/locales.json`, asserted from TS and Go
   - the `/me` language row is the only locale write →=ACCT-37
@@ -111,7 +111,7 @@
   - binds only when this `SignUp` created the profile and carried a token; a retry or a later call binds nothing
   - one `invites` insert from the verified payload: `user_id` = the inviter, `created_at` = the issued-at, `bound_at` = now
   - inert (`invite_bound = false`): invalid, expired, self, a consumed token, an invitee already bound, an inviter withdrawn or unprovisioned
-  - one link binds one friend, so each rewardable invite costs the inviter a deliberate act: sharing a link with three people binds only the first
+  - each invite requires its own link. Sharing one link with three people binds only the first
   - an unavailable signer or a persistence fault is an operational error, not an invalid invite: it surfaces and rolls back the profile birth so a retry can bind
   - `invite_bound` is an acknowledgment only; no message tells a link holder whose link it is
 - ACCT-19 [o] `SignUp` is the only provisioning mutation: it takes the nickname, the detected time zone, the negotiated locale and an optional link token, and nothing else →!ACCT-6
@@ -120,7 +120,7 @@
   - the initial `auth_providers` row is written in the same statement, only by the winning insert; a directory failure leaves it unwritten and signup still succeeds
   - a withdrawn scope cannot reach `SignUp` →=ACCT-23
   - the response carries nickname, time zone, locale and `invite_bound`
-- ACCT-20 [o] a valid signup, the condition for paying both invite legs, is judged at settlement and needs all four conditions, checked in this order →~TWINK-6 ← each fake account must cost an LLM encode round trip
+- ACCT-20 [o] both invite rewards require a valid signup. At settlement, check all four conditions in order →~TWINK-6 ← each fake account must cost an LLM encode round trip
   | # | condition | when it fails |
   | --- | ------------------------------------------------------------------------------------------------ | ----------------------------------------------- |
   | 1 | a bound, unrewarded invite whose inviter is distinct and live | permanent; one indexed read |
@@ -134,11 +134,11 @@
 - ACCT-21 [o] settlement runs only from the launch path: after a launch commits and was not past-dated, `memory.SignupSettlementPort.OnEngramsLaunched(scope)` calls `account.Service.SettleSignup` →!ACCT-20
   - the port carries the scope only and returns nothing: settlement cannot read the launched meaning or fail a committed launch; errors are logged at the composition root
   - production refuses to build without the port, the account-backed `twinkle.InviteResolver` and both granters; the worker binds granters and an achievement recorder that refuse, so a stray worker settlement fails loudly
-  - an idempotent pairing, not a shared transaction: probe the invite, then under the per-inviter session advisory lock credit both legs →=TWINK, report `invite_settled` for the inviter →=ACH-20, and only then stamp `invites.rewarded_at`; the signup bonus follows independently
+  - idempotent, separate transactions: probe the invite, then under the per-inviter session advisory lock credit both legs →=TWINK, report `invite_settled` for the inviter →=ACH-20, and only then stamp `invites.rewarded_at`. The signup bonus is independent
   - the counter report precedes the stamp: a failed report leaves the invite settleable, and the next settlement heals it with dedup-keyed credits
   - credits before the stamp: a crash replays dedup-keyed no-ops and never loses or doubles a reward
   - dedup keys `invite:<inviteID>` (inviter), `invite_signup:<inviteID>` (invitee), `signup_bonus:<userID>`; twinkle enforces the cap again inside its ledger transaction
-  - settlement runs after every admitted launch until it completes, then stamps `users.signup_settled_at` and returns before either leg from then on ← every launch otherwise re-ran an invite probe and a ledger transaction for the life of the account
+  - run settlement after every admitted launch until complete. Stamp `users.signup_settled_at` on completion and skip both legs thereafter
   - complete means the bonus leg succeeded and the invite leg found no settleable invite or credited it; a refused invite leaves the account unsettled, because the refusal does not say whether the transient email condition (ACCT-20 #4) failed
   - the bonus is attempted after every admitted launch; its dedup key makes the steady state a no-op
   - no settled reward is ever reversed, by withdrawal or anything else →!INV-1
@@ -165,7 +165,7 @@
   - the server side exists: the admission exemption and the `withdrawn_at` / `restore_deadline_at` metadata on `PLATFORM_ACCOUNT_WITHDRAWN`
   - the intended shape, a restore screen on both apps driven by that refusal's metadata, has no client wrapper, screen or reason-specific handling
   - until it exists, a withdrawn user cannot restore by themselves
-- ACCT-26 [o] credentials stay usable through the window; the sweep bans and then deletes the Supabase user ← a ban at withdrawal would block the sign-in that restore needs
+- ACCT-26 [o] credentials remain usable during the restore window because restore requires sign-in. The sweep bans then deletes the Supabase user
   - at withdrawal only `deleted_at` changes; a valid session still reads nothing because of the admission gate →=ACCT-23
   - at the sweep the ban comes first, so no new session starts during the purge, and the credential delete comes last; a missing user counts as deleted; un-banning exists only for operator recovery after a failed sweep
   - the delete removes the last copy of the email, frees the address, and keeps the subject and its dedup keys from recurring
@@ -199,7 +199,7 @@
   - one screen with nothing below the fold; a short viewport grows and scrolls instead of clipping the submit
   - the sky is the shared `widgets/empty-sky`, never a second copy, and the page imports neither `pages/landing` nor a router: every destination (mode switch, demo, `/about`) arrives as a callback from `app/routes` →=MKT
   - two side doors under the panel, the quietest shape (small text outside the card) separated by colour, not weight, so neither competes with Google: the demo (`primary`) before `/about` (`secondary`) →=MKT-3
-  - on web Google is the only way in while `CREDENTIAL_ENTRY_ENABLED` (`pages/login`) is off: the email and password fields and the submit stay visible but disabled, `login_google_only` states why directly under the Google button, before the fields, and turning the flag on restores the wired form
+  - while `CREDENTIAL_ENTRY_ENABLED` (`pages/login`) is off, web allows only Google sign-in. Show `login_google_only` below the Google button, before the visible but disabled email, password and submit controls. Enabling the flag reactivates the form
   - mobile offers Google and password and has no marketing route: a plain centred card; this is the one flagged parity divergence
   - mobile's login stack holds `Login` and `SignUp`, and neither screen is a deep-link target
   - sign-in and sign-up link to each other on both apps
@@ -231,7 +231,7 @@
   - the handoff belongs to the new user and is in the user-state reset registry →=CLIENT
 - ACCT-34 [o] invite capture: the token leaves the address bar at once, survives the OAuth round trip, and can attach only to a brand-new account →!ACCT-8
   - one helper defines the link path, `inviteLinkPath(token)` (`packages/account`), for capture and for sharing
-  - web `/invite/$token` stores the token in the pending-invite holder and replaces itself with `/signup`; mobile captures `cosimosi://invite/<token>` on the inbound-link seam, the token being the whole remainder of the path, and keeps it out of navigation linking
+  - web `/invite/$token` stores the token in the pending-invite holder and replaces the route with `/signup`. On mobile, inbound links capture the entire path suffix as the token in `cosimosi://invite/<token>`, outside navigation linking
   - holder storage: `sessionStorage` on web, process memory on mobile
   - the holder stays outside the user-state reset registry because it must survive the sign-in; it clears when `SignUp` consumes it or the gate finds an established profile
   - the sign-up surface acknowledges an invite in one line (`invite_acknowledgment`) naming no inviter and no amount; no RPC resolves a token before signup
@@ -258,7 +258,7 @@
   - the amount is read from `twinkle.earn_invite_inviter`, never computed
   - no invitee list, invite count or reward status: the response carries none
   - no link available ⇒ the quiet `invite_unavailable` line
-- ACCT-39 [o] the account rows at the foot of the profile show the identity (the email, else the subject) and the linked providers read-only, with a one-press sign-out ← signing out destroys nothing, and the login screen is the way back in
+- ACCT-39 [o] the profile footer shows read-only identity (email, else subject), read-only linked providers and one-press sign-out. Users can sign back in from the login screen
   - no provider link or unlink, no email or password change, no billing
   - sign-out deletes nothing and asks no confirmation; withdrawal keeps its own →=ACCT-40
   - `/me` offers no restore control, no hard delete and no client-supplied user scope

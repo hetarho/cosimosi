@@ -1,5 +1,5 @@
 # LINK links & synapses
-> r1 | how the neuron↔neuron synapse graph grows at launch and how synapse strength is seeded, potentiated, weakened and read, so constellations emerge without any memory↔memory edge
+> r1 | Neuron reuse, synapse formation, strength changes and emergent constellations
 
 ## decisions
 - LINK-1 [o] neurons co-activated within one memory are always wired: every unordered pair of the memory's distinct neurons gets a synapse, n·(n−1)/2 edges ← Hebbian co-firing (Hebb 1949)
@@ -9,10 +9,10 @@
 - LINK-2 [o] two memories that share a neuron are thereby connected: the shared neuron is the link, and no extra edge is created for the sharing
   - the connection is the neuron's `neuron_activations` membership, which `GetUniverse` returns and the layout pulls toward →=VIS
   - sharing arises only from dedup resolving to the same neuron →=ENC-10
-- LINK-3 [o] no synapse is created or strengthened from embedding or semantic similarity: linking reads no `embeddings` row ← similarity edges collapse the constellations; they grow from neuron reuse instead
+- LINK-3 [o] embedding or semantic similarity never creates or strengthens synapses. Linking reads no `embeddings` row ← constellations grow through neuron reuse
   - the graph grows only from reuse (LINK-2), co-firing (LINK-1) and the temporal bonus (LINK-4)
   - embeddings serve neuron identity only →~ENC-10
-- LINK-4 [o] a pair that fires together again close in time is strengthened more: when this launch's co-firing memory lies within `synapse.temporal_window_days` of another memory that co-activated the same pair, `synapse.temporal_bonus` is added once ← co-allocation (Cai 2016)
+- LINK-4 [o] add `synapse.temporal_bonus` once if another memory co-activated the same pair within `synapse.temporal_window_days` of this launch's co-firing memory ← co-allocation (Cai 2016)
   - the window is narrow and measured on the memories' dates (days apart, either direction); nothing is written onto a neuron →~ENC-6
   - a pair's first-ever co-firing takes no bonus; the bonus applies from the second in-window co-firing, on top of that launch's potentiation, saturating at the cap
   - anchored on this launch: a distant repeat of an old near-in-time cluster earns nothing
@@ -27,7 +27,7 @@
 - LINK-7 [o] "memories close in time gather" is never implemented as a memory↔memory attraction; it emerges from shared neurons, near seeds and the temporal bonus →=INV-4
   - shared neurons pull their memories together →~LINK-2; new neurons seed near their cluster →=ENC-7; near-in-time co-firing strengthens the synapses →~LINK-4
   - constellations are computed by the layout from shared neurons and synapse strength, never stored: no coordinate, cluster or memory↔memory row →=VIS
-- LINK-8 [o] potentiation saturates: each co-firing raises the base by a share of the remaining headroom, `Potentiate(s, rate) = s + rate × (cap − s)` with `synapse.potentiation_rate` ← frequent pairs converge to the cap instead of running away
+- LINK-8 [o] each co-firing closes a fraction of the gap to the cap: `Potentiate(s, rate) = s + rate × (cap − s)` with `synapse.potentiation_rate`
   - monotone non-decreasing, the step shrinks as strength grows, asymptotic to the cap, clamped against overshoot
   - every caller passes the single generated rate; varying it per signal would be a caller decision, never a formula change
   - a launch's repeat co-firing potentiates the stored base; recall's batch potentiation uses the same primitive →=RECALL-3
@@ -35,10 +35,10 @@
 - LINK-9 [o] strength lives in 0..`synapse.strength_cap` (1.0), a single cap for every signal kind
   - per-signal differences come from initials (and a caller-chosen rate), never from a separate cap
   - every primitive clamps its result into 0..cap
-- LINK-10 [o] a new synapse starts weak, tiered by why it formed: `synapse.initial_same_memory` > `synapse.initial_shared_neuron` > `synapse.initial_temporal`, all above 0 and below the cap ← meaning must accrue through repetition and proximity
+- LINK-10 [o] new synapses start weak by formation cause: `synapse.initial_same_memory` > `synapse.initial_shared_neuron` > `synapse.initial_temporal`, all above 0 and below the cap ← meaning must accrue through repetition and proximity
   - only the same-memory tier seeds edges today: every pair wired at launch co-fires within a memory
   - the shared-neuron and temporal tiers are reserved for a cross-memory linker that does not exist; sharing needs no edge (LINK-2) and proximity is a bonus on an existing base (LINK-4)
-- LINK-11 [o] linking runs synchronously inside `PersistEncoded`'s launch transaction, after the activation inserts and before the job enqueue ← the graph is a correctness fact of the write, so the next `GetUniverse` reads it consistently →=ENC
+- LINK-11 [o] link synchronously inside `PersistEncoded` after activation inserts and before job enqueue. The next `GetUniverse` sees the committed graph →=ENC
   - `Linker` is a required service dependency (`ErrLinkerRequired`): no composition root can launch without growing the graph
   - it makes no LLM or embedding call, and it only inserts or strengthens, never deletes →=INV-1
   - it reads through `LaunchTx` only: the stored bases of synapses whose both endpoints are among the launched neurons (one query) and the launched neurons' live memberships with their memory dates
@@ -53,7 +53,7 @@
   - `Downscale` is the global sleep renormalization →!LINK-14; consolidation is its only caller, and which synapses sleep and how often →=CONSOL-4
   - recall's `Reinforce` is a batch use-case over `Potentiate`, not the primitive itself →=RECALL-3
   - the recall neighbour effect moves forgetting offsets, never synapse strength →=RECALL-5
-- LINK-14 [o] `Downscale(strength, factor)` takes a loss share that shrinks toward the cap, loss = factor × (1 − (strength ÷ cap)^`consolidation.downscale_weak_bias`), and returns strength × (1 − loss) ← keep signal, prune noise: weak edges lose proportionally more, strong edges are spared
+- LINK-14 [o] `Downscale(strength, factor)` returns strength × (1 − loss), where loss = factor × (1 − (strength ÷ cap)^`consolidation.downscale_weak_bias`). Weak edges lose proportionally more
   - inputs are clamped first: strength into 0..cap, the factor (`consolidation.downscale_factor`) into 0..1
   - the result is clamped into min(strength, `consolidation.downscale_floor`)..strength: it never raises an edge, never drops one below the positive residual floor, and leaves an edge already at or below the floor as it is →=INV-1
   - Go `Downscale` and TS `downscale` are pinned by the golden fixture's downscale rows →!LINK-12

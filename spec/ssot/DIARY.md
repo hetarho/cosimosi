@@ -1,5 +1,5 @@
 # DIARY diary archive
-> r2 | the free, time-frozen archive of the immutable `Diary`: reading, split view, search, filters and calendar, the free diary-star navigation, the provenance read and the CSV/MD export
+> r2 | Free archive with time frozen, split view, search, filters, calendar, star navigation, provenance and CSV/Markdown export
 
 ## decisions
 - DIARY-1 [o] selecting a star opens its detail: metadata only, free, with no clock advance and no reinforcement; an episodic star's detail leads to recall, to its provenance history and to its original diary
@@ -21,17 +21,17 @@
   - the jump uses the member ids already read with the diary: no quote, spend, recall, reinforcement or clock sync
   - the first member is selected and framed; previous/next controls traverse the same diary's live members in order, show the position, and are disabled at the ends
   - switching members changes selection, camera target and spotlight together, with no additional charge or mutation
-- DIARY-4 [o] the original `Diary` is immutable and read verbatim: no system path, recall or reconsolidation rewrites it, and the reader never edits, deletes or re-splits one ← the star is a lossy, rewritten trace and the diary the objective record; that contrast is the product's emotional core
+- DIARY-4 [o] read the immutable `Diary` verbatim. No system path, recall or reconsolidation rewrites it. The reader never edits, deletes or re-splits it
   - the invariant →=INV-2; recall leaves the diary untouched →~RECALL-7
   - the one exception is the user's own full delete: the diary leaves the archive at release and the sweep hard-deletes it after the restore window →=DEL-1/2
   - guards: `diaries.sql` and `provenance.sql` hold SELECT statements only; `DiaryReader`, `ProvenanceReader` and `ExportReader` return rows with no setter shape; the recall transaction exposes no `Diary` write
   - the wire carries the verbatim `body` and nothing derived from it: `DiaryDto` has no preview, summary or snippet field →~DIARY-6
-- DIARY-5 [o] the reader has exactly two doors: the universe page's archive control lands at the top of the list, and the star detail's original-diary door opens that memory's diary
+- DIARY-5 [o] the reader has exactly two entry points: the universe archive control opens the list at the top, and star detail opens the selected memory's original diary
   - universe control: a `DiaryIcon` button labelled `diary_reader_title` in the universe page chrome, on web and mobile
-  - deep link: the star detail parks the memory id in `open-diary-target-store` (`packages/universe`); the reader opens the diary whose split membership holds it as the same modal a card opens, and on web scrolls the list to its card →~DIARY-19
+  - star detail stores the memory id in `open-diary-target-store` (`packages/universe`). Open the matching diary in the same modal as its card. On web, scroll the list to that card →~DIARY-19
   - resolution runs over `GetDiaries` membership, so no memory→diary RPC exists; active conditions are lifted first (a filtered archive would run out of pages), then the reader auto-pages until the diary is found
   - an exhausted archive drops the request; so does an entry the reader already opened, which is never swapped out from under them
-- DIARY-6 [o] no title exists at any layer: `Diary` has no `title` column and no title UI; a closed card shows the date, a body preview, the live star count and the mood dots, nothing else ← writing friction is what the product fights, so the card carries recognition instead of a headline
+- DIARY-6 [o] no title at any layer, including `Diary` (no `title` column) and UI. Closed cards show only date, body preview, live star count and mood dots
   - preview: `diaryPreview(body, diary_reader.body_preview_length)` (`packages/memory`): whitespace collapsed, the first N code points, `…` only when cut; computed on the client and held to one line
   - the preview is always a prefix of the verbatim body: never `CurrentText`, never a server summary, never an excerpt re-centred on a search hit →!DIARY-10
   - star count (`diary_reader_star_count`): the diary's still-live memories; `0` for a past-dated diary that launched nothing →~TIME-1
@@ -56,19 +56,19 @@
   - date range: `from` and `to` inclusive over `diary_date`, each side optional
   - count range: `min_memories` and `max_memories` inclusive over the still-live memory count, each `optional` on the wire because zero is a real bound, distinct from unset
   - refused, never silently narrowed (InvalidArgument): an unknown mood (`MEMORY_DIARY_MOOD_FILTER_INVALID`), a non-ISO date or `from` after `to` (`MEMORY_DIARY_DATE_RANGE_INVALID`), a negative or inverted count range (`MEMORY_DIARY_COUNT_RANGE_INVALID`)
-- DIARY-9 [o] keyword search is a case-insensitive substring match over `Diary.body`, served by a trigram index ← measured on the deployment image: a whitespace text-search config misses Korean words with particles attached, and no Korean analyzer is available
+- DIARY-9 [o] case-insensitive substring search on `Diary.body` uses a trigram index ← on the deployment image, whitespace search misses Korean words with particles and no Korean analyzer is available
   - `pg_trgm` with the GIN index `diaries_body_trgm_idx` (`gin_trgm_ops`); predicate `body ILIKE '%' || keyword || '%'`
   - the keyword is trimmed; fewer than `diary_reader.search_min_query_length` code points ⇒ refused (`MEMORY_DIARY_SEARCH_QUERY_TOO_SHORT`), since a one-character trigram query degrades to a full scan
   - user `%`, `_` and `\` are escaped before binding and match literally
   - no `tsvector`, no morphological analysis, no embedding or semantic search over diaries
   - matching lives in Postgres only, with no TS twin; the client highlighter mirrors it (case-insensitive, literal) for marking only →~DIARY-10
-- DIARY-10 [o] search and filters never reach a forgotten representation: the immutable `Diary.body` is the only text searched, ordered by or excerpted ← restoring for free a word that forgetting removed would break the forgetting metaphor and the recall economy at once
+- DIARY-10 [o] search, sort and excerpt text only from immutable `Diary.body`. Search and filters never reach forgotten representations ← free word recovery would bypass forgetting and recall costs
   - never matched, ranked, ordered by or excerpted: `CurrentText`, `DecayStages`, `SemanticStages`, provenance text, neuron text →~FORGET-1 →~TWINK-1
   - search is free like reading the original →~TWINK-4, and it is lookup, never linking →~LINK-3
   - guard: `DiaryFilter` has one text field, a predicate over `diaries.body`; no port, row or DTO in the archive reads has a field for memory text; `ORDER BY` reads only `diary_date` and `id`
   - no server-side snippet and no highlight offsets on any message
-  - FE guard: the highlighter is `highlightSegments(diaryBody, query)`; the keyword reaches a card or an opened entry only through the injected `renderBodyText` seam over the diary body, so no query reaches a `CurrentText` render; split chips are never marked; marking never moves the visible window
-- DIARY-11 [o] the archive never advances universe time and never spends: listing, previewing, sorting, filtering, searching, the calendar and reading the original are free and effect-free; seeing the stars is read-only navigation too →!DIARY-3
+  - the FE applies `highlightSegments(diaryBody, query)` only through injected `renderBodyText` on card and entry bodies. No query reaches `CurrentText`. Never mark split chips or move the visible window
+- DIARY-11 [o] archive reads never spend or advance universe time. Lists, previews, sorting, filters, search, calendar and originals are free and effect-free. Star navigation is read-only →!DIARY-3
   - the general rule, viewing never advances time →=TIME-3
   - guard: `GetDiaries` and `GetDiaryCalendar` receive no clock port, no `SpendGate` and no `EconomyTx` and open no transaction; `diaries.sql` holds no `INSERT`, `UPDATE` or `DELETE`
   - both are `NO_SIDE_EFFECTS` and classified exactly once with `userScopedUnaryReadPolicy` (`packages/client-cache/src/http-policy.ts`: authenticated GET, never shared-CDN cacheable); a missing or duplicate classification fails the transport before I/O →~ARCH
@@ -86,7 +86,7 @@
   - view and navigation →!DIARY-24; client read rules →!DIARY-25; the day modal →!DIARY-26
 - DIARY-13 [o] `GetProvenance(episodic_memory_id)` returns one memory's provenance history: a created baseline synthesized at read, then every appended `memory_provenance` row in universe-time order; free and side-effect-free
   - entry `{kind, source, text, universe_time}`: kind `created`, `semanticized` or `reconsolidated`; source `original`, `system` or `user`; what they mean →=RECALL-10
-  - baseline: `created` / `original` at `created_universe_time`, text = the memory's `SourceText`, or the immutable `Diary` body for a memory with none (encoded before per-memory passages); never `current_text`, never a stored or backfilled row
+  - synthesize `created` / `original` at `created_universe_time` from `SourceText` or, for memories without per-memory passages, the immutable `Diary` body. Never use `current_text`. Never store or backfill the row
   - appended rows follow in `universe_time`, then `created_at`, then `id` order, so the read is deterministic
   - no distortion flag: change is found by reading the list
   - the `Diary` is never an entry: the objective record is reached only through the reader and `Export` →~INV-2
@@ -110,7 +110,7 @@
   - `created_universe_time` is the launch universe time the diary's memories share; empty for a diary that launched nothing
   - no position, colour, preview, snippet or other derived field →~INV-5
   - FE: one infinite archive query per list (`useDiaryArchive(input)` over the generated request shape, no hand-written mirror type); exactly one read per screen owns the shared diary mirror →=CLIENT
-- DIARY-16 [o] a released diary is invisible to the list, search, filters and calendar while its `release_groups` row exists, and reappears on Restore with no further write ← a copied `diaries.deleted_at` flag would duplicate the release ledger and make Restore need a second write →!DIARY-10
+- DIARY-16 [o] a `release_groups` row hides the diary from lists, search, filters and calendar. Restore makes it visible with no extra write ← `diaries.deleted_at` would duplicate the ledger →!DIARY-10
   - every list, search, filter and calendar query carries a `NOT EXISTS` anti-join on `release_groups`; `diaries` has no `deleted_at` column and none may be added
   - the release ledger, Restore and the sweep →=DEL-2
   - only a released diary is hidden: a diary that launched nothing still lists →~INV-1
@@ -130,7 +130,7 @@
   - the list is a grid whose column count is the measured width divided by `diary_reader.row_min_width_px`, given to the window virtualizer as its lane count; no breakpoint table; mobile shows one column
   - windowing: web with `diary_reader.row_estimate_height_px`, `row_overscan` and `row_gap_px`, a focused card staying mounted after it scrolls out; mobile with `FlatList`
   - the page is not capped at a reading column: long reading happens in the opened entry's dialog
-- DIARY-19 [o] a card opens its diary as a modal over the archive and never expands in place; the opened entry is one shared body wherever it is opened from ← an expanding card shifts the list and loses the reader's place, and one body keeps a diary reading and answering the same everywhere
+- DIARY-19 [o] cards open a modal over the archive, never expand in place. Share the same diary body across all entry points ← shifting the list loses the reader's place
   - a card is one press with no control of its own (`aria-haspopup="dialog"` on web, `diary_reader_open_entry_hint` on mobile); dismissing lands back on that card
   - `DiaryEntry`: the verbatim body, the split chips or, with no live memory, the note `diary_reader_all_let_go`, and one action slot the composing widget fills; the dialog title is the diary date
   - slot contents: the whole-diary recall under the body, and the delete as a bare danger glyph in the entry's top-right corner (`deletion_delete_entry_action`, as accessible name and web tooltip) →=DEL
@@ -142,7 +142,7 @@
   - the keyword stands in the open, committed after `diary_reader.search_debounce_ms`; below `diary_reader.search_min_query_length` it stays a draft with the hint `diary_search_keyword_too_short`, and the previous results stay
   - the 13 mood chips fold behind one toggle (`diary_search_mood_toggle`) that shows how many are chosen (`diary_search_mood_selected`); a chosen chip is lit in its own mood colour, an unchosen one is a quiet outline with a dimmed dot
   - star count, behind a button (`diary_search_memory_count_*`): all, each exact count from 0, and the top count or more, the top being `encode.max_memories` (`diaryMemoryCountOptions`); zero is a real choice; an option the build does not offer reads as no condition
-  - the order toggle shows the order the archive is in and is named by the action a press performs (`diary_reader_sort_to_oldest` / `diary_reader_sort_to_newest`); it is not a condition, so clearing never turns the archive over
+  - the toggle displays current order and names the next action (`diary_reader_sort_to_oldest` / `diary_reader_sort_to_newest`). Clearing filters never changes order
   - a narrowing condition (moods, star count) wears the accent while on; the order never lights
   - the date range has no control: `from` / `to` stay read and URL fields that count as a condition; the archive's way to a single day is the calendar
   - clear-conditions is a reset glyph named `diary_reader_clear_conditions`, outside the fold, so a folded panel never hides an active filter or the way out
@@ -176,7 +176,7 @@
   - release, restore and letting go invalidate the calendar key (`useInvalidateDiaryCalendar`); a recall's shift of a day's top mood waits for the next fetch; no polling →=CLIENT
   - an empty month reads `calendar_empty_month`, not an error; a failed month reads `calendar_error`
   - colour is resolved only at render through `moodColor`, so a palette change recolours the calendar with no code change →~MOOD-6
-- DIARY-26 [o] selecting a written day opens all of that day's diaries in a modal over the month, read through `GetDiaries` bounded to `from = to = day` ← the calendar carries no diary id, so the date is its only way back to the writing
+- DIARY-26 [o] selecting a written day opens all its diaries in a modal over the month via `GetDiaries` with `from = to = day` ← the calendar has no diary id
   - bounded by the date alone (order kept, conditions not applied), so a marked day always opens to what it is marked for; the list's conditions and the displayed month stay untouched
   - the read runs only once a day is picked and never owns the shared diary mirror (`mirror: false`)
   - every diary of the day, never a guessed single entry, each as the shared opened entry →!DIARY-19

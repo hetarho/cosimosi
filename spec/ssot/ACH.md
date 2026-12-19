@@ -1,6 +1,6 @@
 # ACH achievements
 
-> r2 | the achievement catalog, how progress is counted from other contexts' facts, and how a met condition becomes a claimed reward and a quiet notice
+> r2 | Achievement catalog, progress counters, claims, rewards and notifications
 
 ## decisions
 - ACH-1 [o] an achievement condition is a point reached by using the product normally: every target counts something a diarist does anyway (write, launch, recall, view a gist, release a diary, decorate, invite)
@@ -25,18 +25,18 @@
   - `NEURON_SHARING` is the constellation-scale family, measured on one `Neuron`, never on a cluster →!ACH-12
   - `GIST_DEPTH` is the deepest gist stage viewed →=ACH-19; `FORGETTING_RECOVERY` counts recalls of visibly forgotten memories →=ACH-18
   - each variety capstone equals its family's length (all 13 moods →=MOOD-2, every `OrnamentKind` →=DECOR) →!ACH-11
-- ACH-3 [o] a reward is `GENERAL` Twinkle by tier or, on exactly two rows, an ornament; never `SMALL` ← `SMALL` resets daily, so as a reward it means nothing and tangles the reset rule →=TWINK-2
+- ACH-3 [o] rewards are `GENERAL` Twinkle by tier or, on exactly two rows, an ornament. Never award `SMALL` ← `SMALL` resets daily →=TWINK-2
   - exactly one leg per row: a tier (`RewardTier1`–`3`) or an ornament id, never both and never neither; catalog self-test plus boot check →=ACH-30
   - a tier resolves to `achievement.reward_tier_1`, `_2` or `_3`; no row carries a literal amount, so rebalancing is a values edit
   - sizing: `reward_tier_1` stays below `twinkle.earn_write`, `reward_tier_3` below `twinkle.earn_invite_inviter`, so a first reward never outpays writing and the deepest row stays below the social path
   - `SMALL` is unexpressible: no `TwinkleKind` field on `Reward`, on the `TwinkleGranter` port or on any achievement proto message; the earn credits `GENERAL` by construction →=TWINK-19
   - the ornament leg pays only the `STAR_TOTAL` and `NEURON_SHARING` capstones (`star_shader.spire`, `background.floating-lines`), pairing 1:1 with the ornament catalog's two achievement-only rows →=DECOR-11
   - no palette and no emotion colour is ever a reward; the 13-mood capstone pays stardust →=DECOR-10
-- ACH-4 [o] a met condition pays nothing until the user presses the claim button; the press records the claim, then pays (`ClaimAchievement`) ← the user should notice what they received and how much
+- ACH-4 [o] no payout until the user presses claim. `ClaimAchievement` records the claim, then pays ← users should see the reward and amount
   - no auto-grant and no auto-claim path exists: the claim fires only from a press handler →=ACH-34
   - the claim lives in the `/me` achievements tab →=ACH-32
   - claim order, at-most-once and at-least-once payment →=ACH-21–23
-- ACH-5 [o] a newly reached achievement is announced by a quiet toast after the action that reached it; confirming and claiming happen only in the tab ← the notice must not interrupt the universe →!ACH-32
+- ACH-5 [o] after the qualifying action, announce the achievement with a quiet toast that must not interrupt the universe. Confirm and claim only in the tab →!ACH-32
   - the notice is a diff of the list read, never a push: ids that flipped to achieved since the previous resolution and are still unclaimed (`newlyAchieved`, `packages/achievement`)
   - the recorder returns `error` only, so no write pushes an outcome back; no subscription, no polling, no extra fetch →!ACH-15
   - every in-session progress-recording action invalidates the list on success through `useInvalidateAchievements`: launch, recall, whole-diary recall, gist view, diary release, decoration save; a failed action recorded nothing and refetches nothing
@@ -55,17 +55,17 @@
   - no achievement or reward revives a faded memory →~FORGET-15, or moves a gist stage, timer or rise →~CONSOL-9
   - a claim writes no meaning-layer row: only `achievement_progress`, its settle job, and either one ledger earn row or one ownership row (with that grant's `ornament_owned` report); it deletes nothing →~INV-1
   - FE: `@cosimosi/achievement` depends on no meaning-layer package; its manifest is the guard →=ACH-37
-- ACH-7 [o] no condition measures real-world time: no streak, consecutive day, consecutive visit, rate or window; only cumulative counts, cumulative quantities and reached stages ← cosimosi has one clock, universe time; a real-time metric would add a second clock the user competes against →!TIME-5
+- ACH-7 [o] no real-time conditions (streaks, consecutive days or visits, rates or windows). Use only cumulative counts, cumulative quantities and reached stages ← universe time is the only clock →!TIME-5
   - excluded in every version, not deferred
   - unexpressible by shape: a condition is exactly `(counter, target)` →=ACH-9
   - the context owns no clock: `AchievementServiceDeps` has no clock, `Now`, zone reader or id minter, and no file in `internal/achievement` (tests included) calls `time.Now`
   - every timestamp (`achieved_at`, `claimed_at`, `paid_at`, `updated_at`) is stamped by SQL `now()` inside its statement
   - the store keeps aggregates only: no per-event row, no event timestamp, no date arithmetic in any achievement query, so "how many days in a row" has no query that could answer it
   - no condition reads universe time either, and the FE unlock diff reads no clock: a notice means "changed since the last read", not "recent"
-- ACH-8 [o] the catalog is Go code (`internal/achievement/catalog.go`), not a table: there is no `achievements` table ← nothing per-user decides which achievements exist, so a table would be a second place for rows to drift
+- ACH-8 [o] the catalog lives in Go (`internal/achievement/catalog.go`). No `achievements` table ← all users share one catalog
   - a row is `{ID, Axis, Condition, Reward}`; the catalog's size is the table's length, derived and never declared
   - the slice order is the server-fixed answer order: axis order as in →~ACH-2, then target ascending within a counter (test-asserted); no client sorts
-  - ids are stable snake_case strings (`first_diary`, `diary_50`) that key the FE copy, the progress row, the claim id and the ledger dedup key: a shipped id is never renamed, because a rename orphans its progress and pays the reward again under a new dedup key
+  - stable snake_case ids (`first_diary`, `diary_50`) key FE copy, progress, claim and ledger dedup. Never rename a shipped id ← a new key orphans progress and pays twice
   - self-test (`catalog_test.go`): unique ids, non-empty axis, `Target >= 1`, every counter in the closed set, one reward leg per row, exactly two ornament rewards, the answer order, each variety capstone equal to its family's length
   - a new tier or a lowered target leaves users achieved by derivation with no row; the claim promotes them →=ACH-21
   - changing a shipped row's reward is a data change: a re-tiered claimed row replays at today's amount, and a capstone re-pointed at another ornament would grant that one too, so it needs a migration and a backfill decision
@@ -102,12 +102,12 @@
   - keys are snake_case canonical nouns; no rendering word (`star`, `constellation`, `nebula`) appears in a key →=UL
   - a family member is built from the producer's closed enum (`memory.AllMoods`, `store.AllOrnamentKinds`), never from user data
   - the call-site list is exhaustive: `LetGo` reports nothing (it seals neurons and releases no memory), and no worker, cron or read reports progress
-- ACH-11 [o] `mood_variety` and `ornament_kind_variety` are derived inside the achievement context: each rises by one when a member of its key family is first touched ← only the counter table's owner can prove a first touch; a producer could count thirteen `JOY` entries as thirteen moods
+- ACH-11 [o] the achievement context increments `mood_variety` or `ornament_kind_variety` once per distinct family member ← only the counter owner can verify first touch (thirteen `JOY` entries count once)
   - the first-touch signal is the affected-row count of the insert-if-absent on the counter row, in the report's own transaction
   - a producer reporting a derived key is refused at runtime (`ErrDerivedCounterNotReportable`) and at boot →=ACH-30
   - every condition stays a single-counter integer comparison →!ACH-9
   - a family's length is the variety ceiling, so a new mood or `OrnamentKind` moves the capstone review (test-asserted)
-- ACH-12 [o] no condition counts an emergent structure: no cluster, constellation or connected component of the synapse graph ← counting a computed relationship would promote it to a stored fact →!INV-4
+- ACH-12 [o] no condition counts emergent structures (clusters, constellations or connected components of the synapse graph) →!INV-4
   - "largest cluster" is not an axis: the constellation-scale family reads `neuron_share_depth`, the most memories sharing one `Neuron`, a fact stored in `NeuronActivation` rows
   - "first constellation" is the first neuron reaching two activations (`neuron_shared`, row `first_shared_neuron`)
 - ACH-13 [o] no condition reads a mood's identity: the `mood_recorded:<MOOD>` family feeds only `mood_variety` ← no achievement may privilege one emotion or make a reward reachable only by feeling a certain way →~MOOD-3
@@ -116,7 +116,7 @@
   - `achieved_at` is written once (insert-if-absent) and never cleared; re-crossing a threshold changes nothing
   - releasing or restoring a diary, letting go, un-selecting an ornament and a withdrawal-restore cycle lower no counter and un-achieve nothing
   - a neuron that falls below two memories and is shared again counts a second `neuron_shared`: the fact happened twice
-- ACH-15 [o] progress is pushed by the producing context from inside the transaction that made the fact true, as a counter key and a delta ← there is no event bus, and a rolled-back launch, recall, view, release or save must advance nothing →!ACH-6
+- ACH-15 [o] producers send the counter key and delta inside the originating transaction, with no event bus. Rolled-back launches, recalls, views, releases and saves must advance nothing →!ACH-6
   - each producer declares its own `AchievementRecorder` port (`memory`, `store`, `account`): `RecordProgress(ctx, scope, tx, counterKey, delta) error`
   - the producer reduces its measurement (decay stage, gist stage, mood, kind) to a count before the port; `achievement` never receives a measurement
   - a recorder error aborts the causing transaction: a counter that silently diverged could never be recomputed, so loud failure beats silent loss
@@ -128,16 +128,16 @@
   - touch first (a family member's first touch bumps its variety counter →=ACH-11), then add or raise by the key's declared mode, never by anything the caller passed
   - mark every catalog row on that counter whose target the returned value meets (`MarkAchieved`, insert-if-absent); a progress write for an id the catalog does not publish is refused (`RequireCatalogID`)
   - it opens no transaction of its own: the store arrives bound to the producer's
-- ACH-17 [o] a past-dated diary advances no counter: launch reports run after the monotonic launch guard, at the point where the write earn sits ← a save that launches nothing earns nothing, and counting it would reopen the farm the launch requirement closes for invites →!TIME-1
+- ACH-17 [o] past-dated diaries advance no counters. Report at the write earn point after the monotonic launch guard ← counting saves without launches would enable invite farming →!TIME-1
   - the `Diary` lands; no `EpisodicMemory`, no counter, no earn →~TWINK-3
   - only a launch with ≥1 memory reports
-- ACH-18 [o] `decay_recovered` is judged at the recall moment: a recalled memory counts when its pre-recall `DecayStage` is at least `achievement.recovery_decay_stage_min` (`recallRecoversDecay`, `internal/memory`) ← the reinforce resets the stage and nothing can recompute it afterwards →!FORGET-1
+- ACH-18 [o] `decay_recovered` counts recalls with pre-recall `DecayStage` at least `achievement.recovery_decay_stage_min` (`recallRecoversDecay`, `internal/memory`) ← reinforcement irreversibly resets the stage →!FORGET-1
   - the stage is forgetting's own function, never a copy: `DecayStage(EffectiveElapsedDays(…), arousal, EffectiveStrength(…))` over the pre-recall anchors at the post-sync clock →~TIME-15
   - it reads the same anchor snapshot the spend is priced from, with no extra read →~FORGET-4
   - a whole-diary recall judges each live member from its own pre-recall snapshot →~DIARY-3
   - only the count crosses the port, never the stage
   - the threshold is a values key because `memory` reads it at its own call site
-- ACH-19 [o] gist depth is observed at view time: `ViewSemantic` reports the stage it served to `semantic_stage_depth` as a reach level, keeping the deepest stage viewed ← consolidation raising a stage reports nothing, so a stage nobody has viewed is not a depth reached →~CONSOL-6
+- ACH-19 [o] `ViewSemantic` reports the served stage to `semantic_stage_depth`, keeping the deepest stage viewed. Consolidation alone reports nothing →~CONSOL-6
   - the served stage is the memory's risen `semantic_stage`, server-derived and clamped to the pregenerated texts (`viewableGistStage`), never client-supplied →=RECALL-8
   - an unrisen memory is refused before any spend and reports nothing
   - every view also adds 1 to `gist_viewed`
@@ -146,7 +146,7 @@
   - account's settlement is a locked sequence of statements, not one transaction: its report is written over the pool and lands before `rewarded_at` is stamped
   - a failed report leaves the invite settleable and the next settlement heals it; a retry counting twice is harmless because the only row reading this counter targets 1
   - this is the one transaction-less report; a transactional producer's handle-less tx is refused →=ACH-30
-- ACH-21 [o] `ClaimAchievement` stamps the claim in the achievement context's own transaction, commits, then pays: an idempotent pairing, never one cross-context transaction ← a joint transaction would make `achievement` the owner of the ledger's and the ornament catalog's tables →!ACH-4
+- ACH-21 [o] `ClaimAchievement` commits the claim in its own transaction before idempotent payment. Never span contexts in one transaction ← `achievement` owns neither ledger nor ornament tables →!ACH-4
   | step | what happens |
   | ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
   | 1 | resolve the catalog row; an unknown id ⇒ `ACHIEVEMENT_NOT_FOUND` |
@@ -172,7 +172,7 @@
   - a claimed, unsettled row whose achievement left the catalog is skipped: the read answers no entry for it, so no affordance points at it (`TestSettleSkipsAnAchievementThatLeftTheCatalog`)
   - user-scoped by construction: no `globalQueries` exemption is added
   - both worker roots register the handler (`cmd/worker`, `cmd/api`'s dev worker)
-- ACH-24 [o] the achievement RPCs refuse with five reasons, and a repeat claim is never one of them: it is a replay that returns the same reward ← refusing a repeat would strand the reward in the window between the stamp and the credit →=ERR
+- ACH-24 [o] achievement RPCs have five refusal reasons. Never refuse a repeat claim. Replay the same reward to recover a failure between stamp and credit →=ERR
   | reason | code | when | client |
   | -------------------------------- | ------------------ | ------------------------------- | ------------------------------------------------------------------ |
   | `ACHIEVEMENT_SCOPE_REQUIRED` | Unauthenticated | no user scope | reason copy |
@@ -223,7 +223,7 @@
   - tests (`cmd/api/catalog_consistency_test.go`): the mood family equals `memory.AllMoods()`, the kind family equals `store.AllOrnamentKinds()` (the declared set), every store key is a member with the agreeing mode, the ornament rewards pair 1:1 with the store's achievement-only rows
   - `achievement.NewService` refuses a nil repo, granter or scheduler in every environment, and every producing context requires its recorder: a silent no-op would lose a context's counters with no repair path
   - a transactional producer's handle-less tx is refused rather than written through the pool
-- ACH-31 [o] the server is the only evaluator: no TS mirror of the catalog, targets, counters or evaluation, and no golden fixture ← the response carries everything resolved, and a second evaluator would drift
+- ACH-31 [o] only the server evaluates achievements. No TS catalog, target, counter or evaluation mirror and no golden fixture
   - `@cosimosi/achievement` holds the DTO mirror (`AchievementView`), display helpers and the React seam only
   - its pure functions (`claimState`, `newlyAchieved`, `groupByAxis`) work over server values and have no Go counterpart
 - ACH-32 [o] the `/me` achievements tab (`/me?tab=achievements`) renders the whole catalog in the server's order under axis headings →=ACCT-9
@@ -249,7 +249,7 @@
   - `useClaimAchievement` invalidates only the achievement read; the feature adds the Twinkle balance, and the decoration catalog (`GetCatalog`) only for an ornament reward
   - every refusal toasts and refetches the list →=ACH-24
   - no new XState machine file exists in either app
-- ACH-35 [o] a successful claim opens `RewardRevealDialog`, a dialog that waits to be closed, not a toast ← a self-dismissing toast is a moment that can be missed, and the recognition is half the reward
+- ACH-35 [o] a successful claim opens `RewardRevealDialog` until dismissed. No toast ← users can miss an auto-dismissed reward
   - it names the amount and the new `GENERAL` total (`achievement_reveal_twinkle`) or that an ornament was granted (`achievement_reveal_ornament`)
   - one dismissal (`achievement_reveal_dismiss`) and no navigation: a link into decoration would turn claiming into a funnel
   - an ornament reward is never named on this surface and no `store_*` key is read; the item's identity lives beside its acquisition condition in decoration →=DECOR-11

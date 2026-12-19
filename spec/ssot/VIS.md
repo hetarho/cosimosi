@@ -1,6 +1,6 @@
 # VIS visual expression
 
-> r7 | how the memory universe is drawn and moved through: the 3D scene, what each visual channel means, the emergent layout, the sky and backdrop, and the rendering substrate web and mobile share
+> r7 | 3D navigation, visual meanings, emergent layout, sky and shared rendering on web and mobile
 
 ## decisions
 - VIS-0 [o] the universe page is a rendered 3D space: memories float in it as shader-built 3D bodies, the viewer moves through it with standard 3D navigation (zoom, rotate, pan), and one central glow opens inward into the gist stars →~VIS-9
@@ -9,7 +9,7 @@
   - shader technique, gestures and camera feel are code constants (`UNIVERSE_CAMERA_RIG`), not product rules
   - native waiver: the drag, zoom and pan control families are DOM-pointer driven and take no input on native; pinned framing and machine-driven focus and fly glides run on both platforms; native gesture input is a reserved input sibling behind the rig seam
   - a renderer or read failure stays inside the canvas area: an error boundary shows a fallback with retry (`common_retry`; native adds `universe_renderer_unavailable`), and retry refetches `GetUniverse` →=ERR
-- VIS-1 [o] position means relational structure: the centre is the self (never time), radius is connectivity and self-relevance (better connected sits nearer), angle and cluster are shared neurons ← autobiographical memory is organized around the self (Conway & Pleydell-Pearce 2000) →!INV-7
+- VIS-1 [o] the centre is the self, never time. Greater connectivity and self-relevance mean smaller radius. Shared neurons determine angle and cluster ← autobiographical memory centres on the self (Conway & Pleydell-Pearce 2000) →!INV-7
   - time is a link signal, never a position axis: memories of one period cluster through shared temporal context →=LINK-4
   - position is the force-sim's output: emergent, never stored, never authored →!INV-5
   - constellations are emergent clusters: no type, no table, no stored membership
@@ -92,7 +92,7 @@
   - only the knots available to awaken are confined to the lens volume. The wider web has no influence on the sim →=VIS-7
   - the neocortex lift (`gistZOffset` over `force_sim.gist_z_offset_*`) is added by the renderer on top of the live coordinates and never read by the sim →=CONSOL-6
   - the layer-separation guard →~CONSOL-5
-- VIS-16 [o] layout is deterministic on every client: the same graph, `force_sim.seed` and tick sequence give byte-identical coordinates ← web and mobile must draw the same universe from the same data
+- VIS-16 [o] identical graph, `force_sim.seed` and tick sequence must yield byte-identical coordinates on every client
   - every stochastic choice comes from the seeded PRNG, with seed streams derived per node id, so an unrelated new node does not move existing seed placement
   - no `Math.random`, trigonometric placement or logarithmic connectivity formula in the deterministic path
   - guard: the golden fixture `packages/force-sim/src/fixtures/canonical.json`, regenerated only with `UPDATE_GOLDEN=1`; a re-implementation is compatible only once it reproduces it
@@ -121,17 +121,17 @@
   - a generic core (shader-art toolkit, layers, canvas host, asset-source port, skin seam) sits under concrete looks (`assets/`: bodies, sky, backdrop, skins) that depend on it, never the reverse
   - `@cosimosi/universe` holds the platform-agnostic scene core (graph builder, sim bridge, navigation machine, camera-rig scalars, read-model stores, pure channel projections); `@cosimosi/universe-render` holds the R3F bindings; neither has a `*.native` fork
   - rendering vocabulary is native in these three packages and forbidden in `@cosimosi/memory`, `apps/api` and proto (guard: `pnpm lint:language`) →=UL
-- VIS-21 [o] shaders are authored in TSL only, one source compiling to WGSL and GLSL, on three's `WebGPURenderer` with its automatic WebGL2 fallback; raw GLSL and `onBeforeCompile` are forbidden ← a per-backend shader breaks the single web/native source
+- VIS-21 [o] write shaders only in TSL. One shared web and native source compiles to WGSL and GLSL on three's `WebGPURenderer` with automatic WebGL2 fallback. No raw GLSL or `onBeforeCompile`
   - the shader-art toolkit (noise, field, pattern, finish, sdf, geometry) is pure node-in/node-out builders: no material, uniform, React or DOM
   - native runs `react-native-webgpu` (exact-pinned, pre-1.0) with metro mapping `three` to `three/webgpu` and R3F to its web build; R3F is patched through `pnpm.patchedDependencies`; New Architecture only, no Expo Go
 - VIS-22 [o] visual bodies arrive through the `VisualBodySource` port (`shader`, `gltf` or `primitive`); no domain-mirror or projection module imports a concrete renderer →=ARCH
   - star, gist and filament bodies resolve as `shader`, the cell-star as `primitive`; a new look adds a source, never a new kind
-- VIS-23 [o] each canvas host owns its GPU device, not R3F: it disposes its own `WebGPURenderer`, only a backend switch (`forceWebGL`) may cost a device, and every other prop hot-applies to the live renderer ← R3F's teardown calls WebGL-only methods that silently no-op on WebGPU
+- VIS-23 [o] each canvas host owns its GPU device independently of R3F and disposes its `WebGPURenderer`. Only a backend switch (`forceWebGL`) may replace a device. Apply all other props live ← R3F's WebGL teardown has no effect on WebGPU
   - web defers disposal one macrotask and cancels it on remount (StrictMode); native splits device, children and live-config effects
   - both hosts build the renderer with `antialias: false`: the post chain owns anti-aliasing
   - the far plane is set explicitly (`UNIVERSE_CANVAS_FAR`): R3F's default would clip the enclosing sky →~VIS-42
   - guard: lifecycle tests beside both hosts pin which effect re-runs on what; the native host's test lives in the package's vitest arm, since the mobile Jest arm stubs the renderer and never loads `three`
-- VIS-24 [o] the frame loop runs continuously while the scene is visible ← the ambient sky and twinkle are the product, so an on-demand loop would render a still image
+- VIS-24 [o] run the frame loop continuously while visible to animate the sky and twinkle
   - native sets the loop to `never` while the app is backgrounded or inactive (an unresolved null state counts as running); web inherits the hidden-tab pause
   - pixel ratio adapts to sustained fps in steps of `rendering.adaptive_dpr_step` between 1 and `rendering.max_pixel_ratio`, over windows of `rendering.adaptive_dpr_window_seconds`: down below `adaptive_dpr_down_fps`, up above `adaptive_dpr_up_fps`
   - after `rendering.adaptive_dpr_max_flipflops` direction reversals the walk settles on the lower ratio for the scene's life, since the fps dead band alone cannot stop oscillation
@@ -144,7 +144,7 @@
 - VIS-26 [o] presentation units mount the package and never re-bootstrap it: `UniverseCanvas`, `SkinProvider` and `PostFX` come from `@cosimosi/3d-renderer`, and no unit adds its own renderer lifecycle, skin system or post pipeline →=ARCH
   - React context does not cross the R3F reconciler: app-context hooks (query, skin, machine, stores) run outside the canvas and reach canvas children as props
   - per-frame code never drives React state: inside `useFrame` a layer reads buffers and refs, and reads a machine through `actor.getSnapshot()` on a stable ref →~CLIENT-19
-- VIS-27 [o] one shared universe host: `useUniverseScene()` (all app-context work) and `<UniverseSceneLayers>` (the layer composition) in `@cosimosi/universe-render`, with each app's `widgets/universe-canvas` a thin shell ← no gate compares two platform-marked files, so a forked host drifts unseen
+- VIS-27 [o] share `useUniverseScene()` (all app context) and `<UniverseSceneLayers>` (composition) in `@cosimosi/universe-render`. Each app's `widgets/universe-canvas` is a thin shell ← no gate compares platform forks
   - a shell holds only what genuinely forks: its canvas host (web: a positioned DOM wrapper; native: the surface), its sim spawner (web Worker, native null) and its fidelity budget
   - logic that is not platform-specific belongs in the shared pair, never in a shell
 - VIS-28 [o] web renders at open-beta fidelity and mobile at MVP fidelity from the same source: mobile may lower instance counts, tessellation and post cost, never fork a body or a projection →=ARCH
@@ -156,7 +156,7 @@
   - the sky draws at renderOrder −3, testing depth without writing it, so it fails behind already-drawn stars
   - the nebula (−2) and the web (−1) draw additively without testing or writing depth. One instanced grain draw and one batched hairline draw sit behind every body and take no picks →=VIS-30
   - `PostFX` takes over the render loop, so it mounts last among scene layers; `DustChromeLayer` is declared before it and draws after it by frame priority
-- VIS-30 [o] instanced layers size to the live count and never draw empty: one `InstancedMesh` or one batched ribbon per body kind, kept `visible = false` until it has an instance ← a 0-count geometry inside the post pass builds an invalid bind group and wedges the WebGPU device
+- VIS-30 [o] size one `InstancedMesh` or batched ribbon per body kind to its live count. Never draw empty layers. Keep `visible = false` until populated ← 0 instances in the post pass can create an invalid bind group and stall WebGPU
   - no fixed-capacity buckets
   - a clean frame recomposes nothing: `InstancedNodeLayer` rewrites matrices when the coordinate version or array, scale channels, slot window, scale, animation revision or committed position mapper changes (`instance-frame-gate.ts`); brightness-only changes upload their attribute without rewriting matrices
   - fail-open: a buffer with no version always recomposes. A position mapper opts out of clean-frame skipping by default and while animating; an explicitly settled mapper may use the versioned skip. Replacing, adding or removing that mapper changes the matrix input even when the buffer is unchanged
@@ -205,11 +205,11 @@
   - the amplitude stays under the bloom threshold: the field is bled colour, never a bloom source burying star surfaces
   - the layer imports no emotion, palette or domain module (colours in, pixels out) and feeds nothing into layout, clustering or strength →~MOOD-7
   - the universe screen shows no notice explaining the colour →=MOOD-5
-- VIS-36 [o] the backdrop lives inside the 3D scene: an enclosing `SkySphere` painted on its inner face plus the star backdrop; DOM or CSS background layers behind a transparent canvas are retired and must not return ← a screen-space wash moves with the head and reads as a photograph
+- VIS-36 [o] draw the backdrop inside the 3D scene with stars and an enclosing `SkySphere` painted on its inner face. DOM or CSS backdrops behind transparent canvases must never return
   - the canvas clears to the skin's opaque bare night, which equals the emotion ramp's own base, so an empty ramp paints exactly the clear colour and sphere and canvas read as one sky
   - every surface that shows a universe sky (universe, demo, landing, sign-in, design benches) mounts the same `SkySphere`; the public empty sky and its raster poster →=MKT-20
   - `three` stays inside the renderer package →!VIS-20
-- VIS-37 [o] sky effects read the 3D surface direction (`skyDir`, the normalized local position), never the flat `uv()` and never a chart that flattens the sphere ← a chart gathers somewhere, and on an enclosing sphere the gather shows as a seam or a pole pinch
+- VIS-37 [o] sky effects use `skyDir` (normalized local position on the 3D sphere), never flat `uv()` or a flattened chart ← avoid seams and pole pinching
   - domains (`assets/sky/sky-domain.ts`) are functions of the direction alone: bands, angle to an anchor, cells, clouds
   - a recipe needing local 2D coordinates uses a tangent patch around its own anchor (`skyLocal2D`), whose one degenerate point is the antipode, a hemisphere away from the feature
   - no automated guard: the rule lives in `sky-node.ts` and `sky-domain.ts` and is held in review
@@ -238,7 +238,7 @@
   - a skin reads no memory meaning and writes nothing to the domain →!INV-11
   - read with `useSkin()` at the app boundary and passed into the canvas as props (night to `UniverseCanvas`, bloom to `PostFX`), never through context across the reconciler
   - the seam stays typed so a future ambiance variant needs no consumer change
-- VIS-42 [o] the backdrop nests in one order: camera zoom-out limit < star-backdrop radius < sky-sphere radius < canvas far plane ← a camera outside the star shell sees a ball, outside the sky sees no background, and a sky past the far plane is clipped into a hole
+- VIS-42 [o] camera zoom-out limit < star-backdrop radius < sky-sphere radius < canvas far plane ← keep the camera inside both shells and the sky unclipped
   - the four numbers: `UNIVERSE_CAMERA_ENVELOPE.maxDistance`, `rendering.star_field_radius` (mobile `star_field_radius_mobile`), `SKY_SPHERE_RADIUS`, `UNIVERSE_CANVAS_FAR`
   - guard: `packages/universe-render/src/backdrop-scale.test.ts` walks the order for both platform profiles; the mobile radius key exists so a mobile-only camera change has somewhere to break it
 - VIS-43 [o] the star backdrop is two independent choices poured together: a mote (`BACKDROP_MOTES`: form and colour, default `pinprick`) into a field (`BACKDROP_FIELDS`: scatter, density, life mode, twinkle rate and depth, spin; default `even`)
@@ -267,7 +267,7 @@
   - a gist pick sends `SELECT` with `gist:<memoryId>` (`gistNodeId`) and no glide, since a gist body is not a sim node; the star-detail resolver recognizes it only through the injected `parseGistNodeId` →=CONSOL-20
   - the rig polls the machine with `getSnapshot()` each frame; the page lifts the actor so the star-detail panel shares the one selection →~RECALL-21
   - rig feel (`UNIVERSE_CAMERA_RIG`) is code constants; no `rendering.camera.*` values group exists until a scalar needs cross-surface tuning
-- VIS-46 [o] the universe can be held two ways and a viewer arrives pinned: pinned holds it flat around the middle of the stars, free tumbles it in any direction ← the band depth reads as height only while the horizon holds still →~VIS-9
+- VIS-46 [o] start pinned, holding the universe flat around the stars' midpoint. Free mode rotates in any direction ← band depth reads as height only with a stable horizon →~VIS-9
   - pinned: `OrbitControls` orbiting the world's +z (set before construction), no pan, tilt clamped to `pinnedTiltUp` above the flat (the larger allowance) and `pinnedTiltDown` below; azimuth and zoom remain
   - pinned opens at `pinnedOpeningElevation`, a modest rise inside the allowance, never level: a level eye sits in the lens's mid-plane, where its depth collapses to a line
   - free: `TrackballControls`, unbounded rotation past the poles, no fixed up
@@ -293,18 +293,18 @@
   - the hold runs on its own clock (`rendering.spotlight_hold_s`, eased at `rendering.spotlight_fade_lambda`), never on camera arrival, so a force-arrive cannot strand the universe in the dark
   - reduced motion gets the same darkness with no ramp; unmounting gives the light back
   - store cleanup is deferred one macrotask and compares the id list before clearing, so StrictMode cannot erase a diary-armed spotlight and an old cleanup cannot erase a newer one
-- VIS-51 [o] the 3D sign-off surface is the `Universe` group on `/design` in both apps, never `/test` ← the test harness is removed after development and a sign-off surface must outlast it →=UI
+- VIS-51 [o] both apps use the `Universe` group on `/design` for 3D sign-off, never the temporary `/test` harness →=UI
   - it shows every body type and designed state: star forms, emotion skies, ambient bodies, the colour field, forgetting ages, the gist pair, the awaken flare
   - a specimen is a real projection through the production channel path over one shared fixture module (`packages/universe/src/showcase-scene.ts`), so a web/mobile difference is a parity finding
   - a bench magnifies only through named constants, never a quietly closer camera
   - a bench spends no live state: the latent binding takes its consumed set explicitly and the awaken specimen restores what it found
   - the emotion count on a bench is a review convenience, not a property of any sky
 
-- VIS-52 [o] the dust chrome pass: `DustChromeLayer` draws the design system's registered surfaces (→!UI-65) as instanced point quads plus one soft body quad per surface, in canvas pixel space after bloom and tone mapping, not tone-mapped and without depth ← chrome stays sharp and unbloomed, and a screen-space pass moves with the viewport, not with the head
+- VIS-52 [o] `DustChromeLayer` draws registered surfaces (→!UI-65) in canvas pixels after bloom and tone mapping. Use instanced point quads and one soft body quad per surface, without depth or tone mapping. Chrome follows the viewport
   - one fixed point pool (`DUST_CHROME_CEILING`) for every surface, allotted by kind, rim length and importance with a floor per surface; a crowded screen thins the dust and never grows the pool
   - a viewport host alone darkens the sky under a scrim surface and thins the dust behind it; a specimen canvas inside a page leaves the scrim to the DOM →=UI-50
   - the arithmetic (`layers/dust-chrome.ts`) imports no `three` and no DOM and runs in a unit test; the draw (`DustChromeLayer.tsx`) only uploads and submits
-  - the pool and the GPU buffers are reused across open and close; a parked host (hidden tab, inactive canvas) steps nothing; disposal releases geometry, materials and the host registration ← repeated open and close must not leak
+  - reuse the pool and GPU buffers across opens and closes. Parked hosts (hidden tab, inactive canvas) step nothing. Dispose geometry, materials and host registration. Repeated use must not leak
   - cost is read from `dustChromeStats` (points, bodies, step and submit ms); the pass adds no render target and no post pass
   - it names no colour: palette values arrive from the registry →~UI-32
 - VIS-53 [o] each visible artwork is finished on its own terms: the sky recipes, the star backdrop, the nebula and the latent web each read as a distinct thing in depth, light, space, form, motion and colour harmony, and finishing changes render parameters and the artwork's own shader only →!VIS-10
@@ -316,7 +316,7 @@
   - reach grows with `EffectiveStrength`; the glow's reach grows with the published count under its cap. Light fades quadratically to zero at that reach. Hairlines catch less light than grains
   - overlapping lights preserve the mixed hue and stay within the maximum for a single source, below the skin bloom threshold per grain or segment ← the web must stay distinct from real bodies →!VIS-25
   - settled lights and coordinates need no relighting. Moving lights refresh at a bounded rate, with an immediate refresh for a changed spent-knot mask →=VIS-34
-- VIS-55 [o] the galaxy sky: an undecorated universe wears the gold-and-blue galaxy nebula painting from the kept B study, with a warm core light and layered star clouds in depth, outside and inside the glow alike ← one painted galaxy gives the journey a continuous place outside and inside
+- VIS-55 [o] the default sky inside and outside the glow uses the B study's gold-and-blue galaxy nebula, warm core light and layered star clouds at depth
   - the painting is the B asset `flight-sky.webp`, mapped on the `SkySphere`'s inner face by surface direction, never a DOM or CSS layer →=VIS-36 →=VIS-37
   - the galaxy moves even at rest. An animated GPU field adds independently travelling gold and blue clouds over the slowly rotating painting. Local dust moves in depth so flight gives real parallax. Reduced motion freezes automatic motion while manual look and movement remain available.
   - outside it sits toned behind the web so stars, filaments, the nebula field and chrome keep their legibility and colour meaning →=VIS-53

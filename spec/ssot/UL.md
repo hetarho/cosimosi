@@ -1,23 +1,23 @@
 # UL ubiquitous language
-> r4 | the canonical vocabulary, one name per concept across code, DB, proto, specs and conversation, and the rules that keep its science, poetic and rendering registers apart
+> r4 | Canonical terms for code, data, specs and conversation, with separate science, copy and rendering vocabularies
 
 ## decisions
-- UL-1 [o] one concept has one name in every layer: Go types, DB tables, proto, the FE domain mirror, specs, planning and conversation all use the canonical name in this file ← a second name for one concept splits the model and slips past its guards
-  - a representation's own form is the same name, not a synonym: casing, plurals, request/response and `Dto` suffixes, generated-code naming (`EpisodicMemory`, `episodic_memories`, `EpisodicMemoryDto`, `entities/episodic-memory`)
+- UL-1 [o] use one canonical name per concept across Go types, DB tables, proto, the FE domain mirror, specs, planning and conversation
+  - casing, plurals, request/response and `Dto` suffixes and generated forms preserve the name (`EpisodicMemory`, `episodic_memories`, `EpisodicMemoryDto`, `entities/episodic-memory`)
   - no layer renames a concept on its own; a rename is one change across every layer
   - where names live and how they cross the proto, sql and pixel boundaries →=ARCH
-- UL-2 [o] the vocabulary has three registers, each confined to its own home
+- UL-2 [o] keep the three vocabulary registers separate
   | register | used in | examples |
   |---|---|---|
   | science (functional) term = the UL name | code, DB, proto, specs, planning, conversation | `EpisodicMemory`, `Neuron`, `Synapse`, `Hippocampus` |
   | poetic copy | user-visible copy only, loosely mapped to the UL name →!UL-6 | `기억의 별`, `우주먼지`, `기억의 바다`, `별의 영혼`, `별가루` |
   | inspiration (anatomy and theory sources) | grounding, the knowledge UX, landing and blog; translated to the UL name, never a name itself →!UL-10 | `engram`, the anatomical hippocampus |
   - the business logic follows memory science, so the science term is the name in every technical layer
-  - why a term is named so, and its sources →=SCI
-- UL-3 [o] the science-term rule binds only the `memory` context: every other context names things in plain product English, as a stated exception and not as drift
+  - naming rationale and sources →=SCI
+- UL-3 [o] only `memory` requires scientific terms. All other contexts use plain product English
   - supporting contexts: `account` (`User`, `AuthProvider`, `Invite`), `store` (`Ornament`), `achievement`, `demo`; no brain term is forced onto them →=UL-19
   - still binding there: user-facing copy stays poetic →!UL-6, the meaning layer stays untouchable →=INV-11, one concept keeps one name →!UL-1
-- UL-4 [o] no synonyms and no abbreviations: a concept never gets a second word, a short form or a translation as a name in any layer →!UL-1
+- UL-4 [o] never name a concept with a synonym, abbreviation or translation in any layer →!UL-1
   | wrong | canonical |
   |---|---|
   | "engram", a bare "memory" (`Memory`, `MemoryCell`, `MemoryRecord`, `MemoryEntity`, `MemoryModel`, `MemoryObject`) | `EpisodicMemory` or `SemanticMemory`, saying which; `Neuron` for a component |
@@ -30,20 +30,20 @@
   - per-term forbidden words sit in the vocabulary tables UL-12 to UL-25
   - known drift in shipped names, due for rename: `memory.SignupSettlementPort.OnEngramsLaunched` and the AI mock's `mockEngramName` ("engram"); comments that call the release counter `놓아주기` (`CounterEpisodicMemoryReleased`)
   - guard: `pnpm lint:language` fails on the memory, tier and inventory rows; memory rules scan everything, tier rules every domain source but the two persisted homes, inventory and equip rules `apps/*/src` and `packages`
-- UL-5 [o] rendering words name what is drawn and live only in the FE visual layer: they never name a domain, DB, proto or FE domain-mirror thing, and what is drawn is not called by the domain name it projects ← the visual vocabulary is the anti-corruption boundary between model and pixels
+- UL-5 [o] rendering terms belong only to FE visuals. Never use them for domain, DB, proto or FE domain-mirror concepts, or use a domain name for its visual projection
   - the rendering words are the rows of UL-25; "star table" means `episodic_memories`, a launch counter is `episodic_memory_launched` and never `star_launched`
   - allowed: the rendering packages (`packages/3d-renderer`, `packages/universe`, `packages/universe-render`), rendering-entity slices, `ui` segments, and FE surfaces named for what the user sees (`widgets/star-detail`, `features/recall-star`)
   - never: Go, SQL, proto, the domain mirror (`packages/memory`, `entities/episodic-memory` and their `api` mappers) or a domain package such as `packages/demo` (its cluster beat is `neuron_reuse`)
   - the projection is one-way: a visual word never travels back into a domain slice or mapper →=ARCH
   - an `OrnamentKind` names the decorated surface (`STAR_SHADER`), never the rendering noun that fills it →=UL-19
-  - shipped exceptions embedding a rendering word in a contract name: RPCs `LaunchStars` and `RecallDiaryStars`, achievement axis `STAR_TOTAL`, catalog ids `first_star` and `star_10` to `star_500`; renaming one is its own compatibility change, and no new name follows them
+  - existing exceptions: RPCs `LaunchStars` and `RecallDiaryStars`, achievement axis `STAR_TOTAL`, catalog ids `first_star` and `star_10` to `star_500`. Each rename requires a separate compatibility change. No new names follow these patterns
 - UL-6 [o] poetic copy is user-facing only: `별가루`, `우주먼지`, `기억의 별`, `별의 영혼` and the other display names never become code names; code says `Twinkle`, `Neuron`, `EpisodicMemory`, `SemanticMemory` →!UL-2
   - where UI copy or UX is the subject, the poetic name is the canonical one and is not corrected
   - the mapping to the UL name is loose; the wording itself is owned by `packages/i18n/messages/*.json` →=CLIENT
   - public claims about the brain →=INV-12
   - the English poetic alias `stardust` is copy too; shipped exceptions: admin RPC `GrantStardust` and table `admin_stardust_grants` with the Go names derived from them; the `widgets/stardust` overlay and the `/me` `stardust` tab are user-facing surfaces
   - a rendering word inside a user-facing string is the poetic register, so the catalogues get the synonym scan only →~UL-4
-- UL-7 [o] emergent things get no type and no table in any layer: they are force-sim output, read-time derivations or render background ← a type for proximity would revive the retired memory↔memory edge →=INV-4
+- UL-7 [o] emergent structures have no type or table in any layer. They derive from force simulation, reads or the render background ← a proximity type would imply a memory↔memory edge →=INV-4
   | thing | what it is | display, rendering word |
   |---|---|---|
   | memory proximity | shared neurons plus strong synapses: the force-sim output | `별자리`, `constellation` |

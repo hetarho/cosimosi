@@ -1,6 +1,6 @@
 # MEM memory aggregate & persistence
 
-> r5 | the memory aggregate's persistent shape: tables, aggregate boundaries, database-enforced invariants, and the isolation, locking and retention rules of the `internal/memory` context
+> r5 | `internal/memory` tables, aggregate boundaries, database invariants, isolation, locking and retention
 
 ## decisions
 - MEM-1 [o] `internal/memory` is the core context that owns the memory aggregate: its tables, its queries under `db/queries/memory/` and its only persistence adapter `internal/memory/pg` →=ARCH
@@ -50,7 +50,7 @@
   - DB guards: the pending pair is both NULL or both set, and a pending stage lies in 1–4; `representation_revision > 0`
   - `semantic_stage` itself has no range CHECK: the domain keeps it in 0..4; only the pending stage and the provenance stage are range-checked →~MEM-19
   - an added column with a default reads that default on every existing row: no backfill
-- MEM-6 [o] `source_text` is written once at launch and never updated; NULL marks a memory encoded before per-memory passages and is never backfilled ← an LLM re-run would rewrite the basis under decay and gist stages already generated from the whole diary
+- MEM-6 [o] write `source_text` once at launch and never update it. Never backfill a legacy NULL ← another LLM run would invalidate decay and gist stages based on the whole diary
   - it stays the created/original baseline of the memory's history after `current_text` moves →!MEM-19
   - `InsertEpisodicMemory` is its only writer
   - what the passage contains →=ENC-1
@@ -65,7 +65,8 @@
   - no dynamics deletes a synapse row; weakening lowers `strength` only →=INV-1
 - MEM-9 [o] embeddings exist per neuron only, never per memory or diary: `embeddings.vector` is `vector(N)` with N = `ai.embedding_dim`, keyed by `neuron_id`
   - the migration literal must equal the values key; `memory/pg` converts `[]float32` ↔ the pgvector literal and checks the dimension before every write
-  - no approximate index: the neuron-dedup nearest-neighbour read is an exact scan of the user's own vectors over `embeddings_user_neuron_idx` →=ENC-10 ← measured 261103 on 100 users × 500 neurons sharing names: the planner never chose a global HNSW index for the per-user read (own-vector recall 100%, p50 4 ms), the index made 50,000 inserts take 57 s instead of 4 s, and a global approximate scan filtered to one user drops that user's neurons when other users share the name
+  - exact per-user vector scan over `embeddings_user_neuron_idx` for neuron dedup, no approximate index →=ENC-10
+  - measured 261103 on 100 users × 500 neurons sharing names: the planner never chose global HNSW for per-user reads (own-vector recall 100%, p50 4 ms). With the index, 50,000 inserts took 57 s vs 4 s. Filtering a global approximate scan by user loses same-name matches
   - a write is a per-neuron upsert: re-embedding replaces the vector; a worker write lands only for a live neuron at its expected revision →!MEM-18
 - MEM-10 [o] a `Diary` row is never updated: no `UPDATE diaries` statement and no `updated_at` column →=INV-2
   - representational change (current text, stage texts, seed) lands on `episodic_memories`, never on the diary
@@ -90,7 +91,7 @@
   - scope: receipts, the release ledger, provenance, activations, synapses, embeddings, memories, neurons, diaries, the `universe_state` and `universe_revisions` rows and the user's queue rows
   - it keeps only the in-flight `withdrawal_sweep` job, so the runner can record its completion; an empty scope or a missing keep-job id is refused
   - it takes no graph lock: it runs only for a withdrawn account past its deadline
-- MEM-14 [o] every graph-mutating transaction takes the per-user graph advisory lock `LockGraphMutation` first; the global order is graph advisory lock → release-group or row locks → graph rows ← `FOR UPDATE` cannot lock an unborn row, and one lock order makes a user's graph writes compose into serial outcomes
+- MEM-14 [o] graph mutations always lock in order: per-user advisory lock `LockGraphMutation` → release-group or row locks → graph rows ← `FOR UPDATE` cannot lock absent rows. Fixed order serializes writes per user
   - `LockGraphMutation` is a transaction-scoped `pg_advisory_xact_lock` keyed by `user_id` under a constant class key: it needs no existing row and never blocks another user
   - the same statement advances the user's universe revision →=MEM-21
   - takers: launch (`PersistEncoded`), `Recall`, `RecallDiaryStars`, `ViewSemantic`, `SyncToToday`, `Release`, `Restore`, `LetGo`, the targeted and opportunistic sweeps, the semanticize completion
@@ -102,7 +103,7 @@
   - visible: no soft-deleted memory, no sealed neuron; an activation edge joins a visible memory and a visible neuron; a synapse joins two visible neurons; connectivity counts visible-memory activations only
   - `semantic_stages` stays NULL until the worker fills it and appears on the next read; no polling or streaming →=AI
   - derived values are computed on read by shared pure functions, never stored →!MEM-4
-- MEM-16 [o] the `jobs` queue is shared infrastructure (`platform/jobqueue`) and carries identity, never content: payload is always the empty JSON object ← a queued copy of a diary, memory text, neuron name or stage text would outlive the user's deletion
+- MEM-16 [o] shared `jobs` queue (`platform/jobqueue`) carries identity, never content. Payload is always an empty JSON object ← copies could outlive deletion
   - enforced twice: `CHECK (payload = '{}')` and the pg adapter
   - targets live in `job_targets`, cascading with the job: `episodic_memory` or `neuron` with `expected_revision > 0`; `release_group` or `user` with no revision; the target id is non-empty
   - kinds (closed, `JobKind`): `embed`, `semanticize`, `consolidate`, `retention_sweep`, `withdrawal_sweep`, `achievement_settle`; `link` and `extract` are reserved and never enqueued
@@ -115,7 +116,7 @@
   - achievement owns `SettlementJobScheduler` and `SettlementJobIdentity`: `achievement_settle:<user>:<achievement>`, due now, deduped per claim even against terminal rows →=ACH-23
   - the infrastructure scheduler always writes an empty object and a single user identity target, never source content; the producer handler validates that target before dispatch
   - composition roots register other contexts' handlers and their retry policy explicitly; memory registers only `embed`, `semanticize`, `consolidate` and `retention_sweep`
-  - retention, withdrawal and settlement retain indefinite retries and skip the claim ceiling. The record exposes the real persisted lease generation; registry policy controls retries, while writes remain fenced by the real generation. An unregistered kind still dead-letters →=AI
+  - retention, withdrawal and settlement retry indefinitely without a claim ceiling. The registry controls retries. The record exposes the persisted lease generation that fences writes. Unregistered kinds still dead-letter →=AI
   - empty kinds, nil handlers and duplicate registrations fail at boot; generic envelopes, storage and lease transitions require no memory policy edit when another context adds a job →=ARCH-9
 - MEM-18 [o] `representation_revision` (positive, starting at 1) on `episodic_memories` and `neurons` advances whenever the source a job processes changes, so work claimed for an older representation publishes nothing
   - bumps: the reconsolidated text and seed write; a neuron name or type change on upsert

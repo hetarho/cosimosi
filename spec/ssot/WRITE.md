@@ -1,5 +1,5 @@
 # WRITE diary writing
-> r1 | the write session that turns one diary into stars: open, write, split, edit, launch, and the reassurance that the written record can always be taken out
+> r1 | Diary draft, split, review, edits, launch and export reassurance
 
 ## decisions
 - WRITE-1 [o] writing starts from the universe page's `일기 쓰기` affordance (`universe_home_write`), which opens the writing-flow dialog; the start is distinct from the final `별 띄우기` →~WRITE-3
@@ -25,7 +25,7 @@
   - touch and natural language reach the same proposal: hand edits apply locally (`packages/universe/src/proposal.ts`), a revise replaces the proposal →!WRITE-8
   - merge keeps the first memory's name and emotion, joins the passages in order and unions the neuron membership; it is disabled at `encode.min_memories_accepted` memories
   - split halves the neuron membership and cuts the passage at the sentence boundary nearest its middle (a lone neuron or a one-sentence passage goes to both halves); it is disabled at `encode.max_memories`
-  - a hand-edited passage is the writer correcting their own account and is never fidelity-checked; the `Diary` is untouched either way →~ENC-1
+  - never fidelity-check hand edits to a passage. They leave the `Diary` untouched →~ENC-1
   - a hand split can leave a half without a semantic neuron; the launch then refuses the split and the flow returns to the proposal →=ENC-4
   - the review hint states the boundary (`writing_flow_review_hint`); the widget edits only the pre-launch proposal, never a `GetUniverse` memory
 - WRITE-5 [o] the diary date is entered by the writer and defaults to today; whether a date launches →=TIME-1
@@ -33,8 +33,8 @@
   - web uses a platform date input; mobile takes an ISO date in a plain text field, with no native picker yet
   - an unparsable date ⇒ `MEMORY_DIARY_DATE_INVALID` (InvalidArgument)
   - the input sets no maximum: a date after the user's profile-zone today passes the split preview and is refused only at launch, nothing saved →=TIME-13
-  - edge: on a device whose zone is ahead of the profile zone, the default itself is such a refused date between the two midnights, after the split preview was already billed
-- WRITE-6 [o] the written record can always be taken out as CSV or Markdown, and the product says so where a writer may fear losing it: the diary never disappears and can be exported at any time
+  - if the device zone leads the profile zone, launch rejects the default between the two local midnights after the split preview has been billed
+- WRITE-6 [o] reassure writers at points of potential loss that the diary never disappears and can always be exported as CSV or Markdown
   - the export contract (`Export`) →=DIARY-14
   - reassurance copy sites: the my-page export card (`me_export_reassurance`), the delete confirm (`deletion_delete_export_reassurance`), the let-go approval (`deletion_letgo_export_reassurance`), and the withdrawal confirm's offer (`withdraw_export_offer`) →=ACCT-10
   - the writing flow carries no export reassurance today
@@ -42,16 +42,16 @@
 - WRITE-7 [o] each memory gets a name, suggested by the LLM from the diary and editable by the writer before launch; the name is `EpisodicMemory.name` →=ENC
   - neuron names are extracted, never named by the writer: the flow has no neuron rename control
   - a blank name cannot launch (`MEMORY_LAUNCH_INVALID_MEMORIES`); after launch the name is not editable →!WRITE-4
-- WRITE-8 [o] the writer can retry or edit the split in natural language (`ReviseSplit`, `writing_flow_revise_action`), behind a double defense: strong prompt engineering, and an output schema that carries only memories, neurons, emotion and the passage ← an injected prompt then has no field in which to emit an invariant-violating value
+- WRITE-8 [o] natural-language retries and edits (`ReviseSplit`, `writing_flow_revise_action`) use strict prompts and an output schema limited to memories, neurons, emotion and passage ← injected prompts have no field for forbidden values
   - the encode shape is only `{memories:[{name, mood, source_text, neurons:[{name, type}]}]}`: at the provider call (JSON-schema-forced), on the wire (`SplitDiaryResponse`, `ConfirmedMemory`) and in the domain DTO (`ExtractResult`)
   - no position, colour, strength, seed, time or delete field exists in any of the three, so nothing can set a coordinate →=INV-5, remove a row →=INV-1 or move the clock →=INV-10
   - a new encode field must be justified against this rule: one that could carry position, colour, strength, seed, time or deletion is rejected in design review, not by validation code
   - prompt rules (event-boundary split, conservative merge) live in the extractor adapter's prompt →=AI; retry and output caps, and the check on the one prose field →=ENC
   - the editable surface mirrors the schema: name, emotion, passage and neuron membership only; no position, colour, strength, seed or time control exists anywhere in the flow →=INV-11
   - a revise sends the current, possibly hand-edited proposal as `previous` with the instruction; a failed revise keeps the proposal and shows `writing_flow_error_revise`
-- WRITE-9 [o] before launch the flow predicts a past-dated diary and asks once: `별 띄우기` on a predicted past-dated diary turns into the notice `writing_flow_past_date_notice` plus the confirm `writing_flow_past_date_confirm` ← the diary is kept without a star, and that outcome must never be a silent surprise
-  - prediction: `isPastDated(diaryDate, universeTime)` (`packages/universe`) is true only when the cached `GetUniverse.universe_time` exists and the diary date is before it; an empty universe, or a loading or failed read, counts as not past
-  - the notice means: this date is behind the universe's present, so the entry is kept as a diary only, with no star
+- WRITE-9 [o] for a predicted past-dated diary, `별 띄우기` must warn once before launch (`writing_flow_past_date_notice`) and ask for confirmation (`writing_flow_past_date_confirm`)
+  - `isPastDated(diaryDate, universeTime)` (`packages/universe`) is true only for dates before a cached `GetUniverse.universe_time`. Empty universe, loading or failed read ⇒ false
+  - explain that the date precedes universe time, so only the diary is saved, with no star
   - a launch that is not predicted past-dated confirms directly; the confirming step is local to the button and stores nothing
   - the server's `past_dated` stays authoritative; the prediction only warns →=TIME-1
 - WRITE-10 [o] the session's control state is one XState machine, `writingFlowMachine` (`packages/universe`), whose context holds only the last error kind →=ARCH

@@ -1,8 +1,8 @@
 # AUTH authentication
-> r3 | who the caller is: the client auth session, bearer-token verification, the per-request user identity and the gate between auth and the universe
+> r3 | Client sessions, bearer verification, request identity and access to the universe
 
 ## decisions
-- AUTH-1 [o] Supabase Auth is the only identity provider: client sessions are Supabase sessions and the API trusts only Supabase-issued access tokens; what the product stores about an account →=ACCT-12
+- AUTH-1 [o] Supabase Auth is the only identity provider. Sessions and API access tokens must come from Supabase. Stored account data →=ACCT-12
   - the request identity carries the Supabase subject alone →!AUTH-12
 - AUTH-2 [o] the adapter contract offers two sign-in methods behind the facade, email+password and Google OAuth; which ones each app's entry offers →=ACCT-30 →~ACCT-5
   - `signUpWithPassword` resolves `signedIn` or `confirmationRequired`; confirmation-required settles the session `signedOut` through the existing transition and adds no status and no gate decision →~ACCT-31
@@ -13,7 +13,7 @@
   - Google, password signup and OAuth cancel add no statuses; an awaited sign-in call, an OAuth flow outside the app, a local or forced sign-out, bootstrap settling and disposal are machine states outside the context, and they decide which adapter events apply; the facade's operation epoch is its only closure state
 - AUTH-4 [o] the auth facade (`createAuthFacade`) is the only auth seam: lower layers see the snapshot, the actions and the token accessor, never a Supabase type or storage primitive
   - each app root owns at most one live facade, provided through `@cosimosi/auth/react`; releasing it never signs the user out, and an injected facade stays caller-owned
-- AUTH-5 [o] every auth operation is fenced by an operation epoch: a result settling after a newer operation or a local sign-out never drives the machine ← a late bootstrap, sign-in or refresh would re-authenticate a signed-out user
+- AUTH-5 [o] an operation epoch fences each auth operation. Late results after a newer operation or local sign-out never drive the machine ← stale results could restore a signed-out session
   - adapter `signedOut`/`expired` events count even during the initial bootstrap, so a resolving bootstrap cannot restore a revoked session
   - an adapter `signedOut` during an in-flight sign-in, or over `failed`, is ignored, so it neither kills the sign-in nor wipes the visible failure
   - `signOut` settles `signedOut` at once and restores the prior snapshot if the adapter sign-out rejects
@@ -24,7 +24,7 @@
   - a callback must match the registered address exactly (only a query, fragment or path may follow), so a look-alike host never reaches the code exchange
   - `cancelSignIn` abandons only an attempt that left the app (web bfcache `pageshow`, mobile foreground); a password sign-in is left to resolve; a completion after a cancel drives a fresh sign-in
   - a denial return (`error`/`error_description`, no session) runs through `completeOAuthSignIn` to `failed` and the Google-failure copy; the params are stripped first, so a reload cannot repeat it
-- AUTH-7 [o] Google returns to one fixed allowlisted URL per origin, `<origin>/`, never to the requested route ← a per-route return URL would widen the Supabase redirect allowlist
+- AUTH-7 [o] Google always returns to one fixed allowlisted URL per origin (`<origin>/`), never to the requested route
   - every served origin must be on the Supabase redirect allowlist, else Supabase silently falls back to the prod Site URL (DEPLOY.md)
   - a pre-OAuth `from` is never replayed; only the password path honours it →~AUTH-18
 - AUTH-8 [o] session tokens persist only through the adapter's storage seam: browser storage on web, the injected `SecureTokenStorage` on mobile
@@ -63,7 +63,7 @@
   | `signedOut`, `signingIn`, `expired`, `failed` | `login` |
   - `hold` never redirects: a cold entry shows a neutral hold; a mounted product subtree stays mounted through `refreshing`; no signed-out flash
   - `failed` routes to the door, never an error screen; auth observability still fires
-  - consumers branch through the exhaustive `requiresSignIn(decision)`, never `=== 'login'` ← a fourth arm must fail to compile, not let a signed-out user into the product
+  - branch through exhaustive `requiresSignIn(decision)`, never `=== 'login'`. A fourth arm must fail to compile
   - no landing arm: the marketing page has its own ungated address →=MKT-15
 - AUTH-17 [o] web: every product route mounts under the pathless `authenticated` layout route, whose `beforeLoad` redirects a settled signed-out arrival to `/login` with the requested pathname as `from` →!AUTH-16
   - the layout follows the live snapshot: `bootstrapping` ⇒ neutral hold; `authenticated`/`refreshing` ⇒ the outlet; settling signed-out while mounted ⇒ `/login` with the current pathname
@@ -74,12 +74,12 @@
   - authenticated ⇒ `loginReturnTarget(from)` (signup: `/universe`); `hold` ⇒ the neutral hold; `signingIn` stays on the form
   - `loginReturnTarget` accepts an internal single-slash pathname only, never `//host`, absolute, `/`, `/login`, `/signup` or `/invite/…`; else `/universe`
   - `/` has no `beforeLoad`, since a guard there would redirect away the visitor it exists for
-  - the screen itself, its two modes and its side doors →=ACCT-30
-  - `/invite/$token` captures the token into the pending-invite holder and replaces itself with `/signup`, so the token leaves the address bar and history →=ACCT-34
+  - entry screen, two modes and side links →=ACCT-30
+  - `/invite/$token` stores the token in the pending-invite holder and replaces the route with `/signup`, removing the token from the address bar and history →=ACCT-34
   - failure copy follows the method last attempted in this mount; a failure with no attempt (OAuth return, bootstrap) reads as a Google failure, on both platforms
 - AUTH-19 [o] mobile: `NavigationRoot` mounts a stack by the same mapping: `login` ⇒ `Login`, `bootstrapping` ⇒ the `Boot` splash, else the `Universe` stack, kept through `refreshing` →!AUTH-16
   - a decision change swaps the stack, so sign-in and sign-out route with no manual reset
-  - no landing on mobile, by waiver: whoever installed the app has already converted →=MKT-26
+  - no mobile landing page (waiver) →=MKT-26
   - an invite link while signed out opens the stack on `SignUp`; while authenticated the captured token is dropped →=ACCT-34
 - AUTH-20 [o] an authenticated session passes the profile gate, then the decoration bootstrap, before any product screen mounts; the door and diagnostics surfaces wait for neither
   - the profile gate's arms (hold, nickname step, first colour screen, children, refused) →=ACCT-32; it mounts only for `authenticated`/`refreshing`

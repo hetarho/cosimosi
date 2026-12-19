@@ -1,6 +1,6 @@
 # RECALL recall & reconsolidation
 
-> r4 | remembering an episodic memory (Recall, Reinforce, Reconsolidate), the read-only gist view (ViewSemantic), what the 변천사 records, and the star-detail panel and recall flow that surface them
+> r4 | Recall, reinforcement, reconsolidation, stored-text restoration, gist views, 변천사 and star detail
 
 ## decisions
 - RECALL-1 [o] 회고하기 is free reconstruction: the diarist fills only the lost runs of the decay-eroded memory, and `Recall` never checks or spends Twinkle
@@ -26,7 +26,7 @@
 - RECALL-4 [o] a rewrite that says the same thing reinforces only: current text, seed and stage texts stay, and no 변천사 row is appended →!RECALL-6
   - "the same" = the prediction-error gate answers false: wording, spacing or word order changed, content did not
   - the reinforce effects still apply in full →=RECALL-2/3/5
-- RECALL-5 [o] recalling a memory nudges the forgetting of its neighbours by the number of semantic neurons they share: one slows it, two or more speed it ← spreading activation vs retrieval-induced forgetting (Anderson 1994)
+- RECALL-5 [o] on recall, one shared semantic neuron slows a neighbour's forgetting. Two or more speed it up ← spreading activation vs retrieval-induced forgetting (Anderson 1994)
   | shared semantic neurons | `NeighborForgettingDelta` | effect |
   | -------------------------------------------- | ------------------------------------------------ | ----------------- |
   | 0 | 0 | not a neighbour |
@@ -37,9 +37,9 @@
   - the recalled memory takes no offset of its own
   - applied on every recall: both branches, and each member of a whole-diary recall →~RECALL-33
   - LTD-style local weakening, never `Downscale` (consolidation's homeostatic scale-down) →!INV-9
-- RECALL-6 [o] reconsolidation happens only on a prediction error: when the rewrite differs in content from the current text, the current text becomes the rewrite and the seed changes ← Nader 2000; Sinclair & Barense 2019
+- RECALL-6 [o] reconsolidate only on prediction error (a change in content). Replace the current text with the rewrite and change the seed ← Nader 2000 and Sinclair & Barense 2019
   - the judgement is the LLM port `PredictionError.Differs(currentText, rewrite) → bool` →!RECALL-15
-  - on true: `current_text` ← the trimmed rewrite, `seed` ← `Reshape` (a new form →~VIS-5), one `reconsolidated`/`user` 변천사 row at the post-sync universe time, `representation_revision` +1
+  - on true, set `current_text` to the trimmed rewrite and `seed` to `Reshape` (new form →~VIS-5). Append one `reconsolidated`/`user` 변천사 row at post-sync universe time and increment `representation_revision` by 1
   - the gist stages not yet risen regenerate from the new text through the `semanticize` job fenced by that revision; risen stages stay →!CONSOL-7
   - stored decay-stage texts are not re-derived: filled slots keep the earlier erosion, later slots erode the new text →=FORGET-11
   - a reconsolidation is also a recall: the reinforce bundle runs first →!RECALL-11
@@ -109,7 +109,7 @@
   - not `NO_SIDE_EFFECTS` (it spends, syncs and writes); the handler only maps proto↔domain and calls the use-case
   - no RPC reconsolidates on its own: reconsolidation is reachable only through `Recall`
   - `RecallDiaryStars` shares the receipt, consent and refusal shape →=DIARY-21; the reason registry →=ERR
-- RECALL-15 [o] the prediction-error gate is a boolean LLM port, not a similarity score, and no values threshold exists ← the content-vs-wording boundary is a semantic judgement held in the prompt; a numeric cutoff would be a false knob
+- RECALL-15 [o] the LLM prompt distinguishes content changes from wording changes. The prediction-error port returns a boolean with no similarity score or values threshold
   - port `PredictionError.Differs(ctx, currentText, rewrite) (bool, error)`, declared in `internal/memory` (`reconsolidation.go`); the domain imports no LLM SDK
   - adapter `RealPredictionError` in `internal/ai`: one schema-forced boolean compare, metered and cached by the wrapped client →=AI
   - keyless fallback `MockPredictionError`: a normalized word-token-set compare (reorder, spacing, case ⇒ false; different words ⇒ true), deterministic
@@ -132,7 +132,7 @@
   - `RecallTx` embeds `ProgressionTx` (clock and job queue), the 변천사, offset and receipt stores and the recall reads; it has no `Diary` write and no delete
   - `ViewSemanticTx` is graph lock, gist read and receipt store only: a view cannot express a rewrite
   - the Twinkle economy is reached only through `SpendGate`, never by importing `internal/twinkle`; handlers stay thin
-- RECALL-20 [o] selecting a node opens the star-detail panel over the running canvas without remounting the renderer, hosted by the shared `Dialog` →~DIARY-1 ← reading a star is a thing you stop to do, so the panel interrupts
+- RECALL-20 [o] selecting a node opens star detail in the shared `Dialog` over the running canvas without remounting the renderer →~DIARY-1
   - web: a centred modal on a wide screen, a bottom sheet on a narrow one; mobile: a bottom panel
   - exits: the close control, the scrim, Escape, and on a sheet a swipe down; each clears the canvas selection
   - the selection belongs to `universeNavigationMachine`; the panel reads it and never keeps a second copy →!RECALL-25
@@ -145,14 +145,14 @@
   - the panel only reads: no control overrides emotion, strength or position, and none places or edits meaning →=INV-11
   - no text loaded ⇒ `star_detail_text_unavailable`, never invented content
   - title: the memory's `name`, or `star_detail_title_neuron` for a neuron
-- RECALL-22 [o] every reading row carries an ⓘ saying what the reading means, where it comes from and what moves it; the written date carries none ← a bare 0.87 or 아스라함 explains nothing, and a hint on a plain date teaches the diarist to stop pressing the others
+- RECALL-22 [o] each reading has an ⓘ explaining its meaning, source and what changes it (e.g. 0.87 or 아스라함). The written date has none
   - `star_meta_hint_emotion`: the emotion the diary was read as, the source of the colour
   - `star_meta_hint_brightness`: how vivid the memory is; falls as universe days pass since the last recall, returns with one, never reaches 0
   - `star_meta_hint_strength`: how settled the memory is; raised by every recall, larger and slower to fade the higher it is
   - `star_meta_hint_forgetting_state`: how far the text has blurred; loses words a stage at a time, reads whole again after a recall
   - web: the hint opens on press as well as hover, above its row; native: all four stay inline beneath their readings
   - a hint describes only what the read-time functions do, never a mechanism the code lacks; reading it costs, advances and changes nothing
-- RECALL-23 [o] the footer holds free 회고하기; 원문 되살리기 and the occasional acts sit behind one menu in the top-right corner of the star's preview frame ← five buttons in a row read as a control surface, not a star
+- RECALL-23 [o] keep free 회고하기 in the footer. Group 원문 되살리기 and occasional actions in one menu at the preview's top right
   | action | place | hands off to |
   | ------------------------------------------------- | ------ | ------------------------------------------------------------------------------- |
   | 회고하기 (`star_detail_recall`) | footer | the recall flow, through `useRecallTargetStore` →~RECALL-27 |
@@ -164,7 +164,7 @@
   - the menu control is named `star_detail_actions_label`
   - it sits on a wrapper outside the preview frame: that frame is `aria-hidden` and clips, so a control inside would be unreachable or cut; `features/star-meta` reserves the corner and never fills it
   - the menu keeps Escape to itself: dismissing the list must not close the panel's `Dialog`
-- RECALL-24 [o] the two deletion actions clear the canvas selection as they hand off, and backing out of the deletion returns to the bare canvas ← two modal surfaces would stack scrims and focus traps, and a kept selection points at a star the flow may remove
+- RECALL-24 [o] both deletion actions clear canvas selection on handoff. Cancelling returns to the bare canvas ← avoid stacked modals and stale selection
   - the star stays one click away; returning to a panel about a star the diarist chose not to act on reads as a failed cancel
   - 이 별의 일기 지우기 resolves the source diary from the memory's `diary_id` on the read model →=DEL-1
 - RECALL-25 [o] the panel's control state is `starDetailMachine` (`packages/universe`) with empty context; the selection, the resolved star and the 변천사 list live outside it →=ARCH

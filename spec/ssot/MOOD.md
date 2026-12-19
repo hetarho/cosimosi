@@ -1,5 +1,5 @@
 # MOOD emotion & colour
-> r3 | the one primary emotion each EpisodicMemory carries, the mood → colour projection that is its only colour, and the per-mood colour preference a user edits for free
+> r3 | Primary emotion, its colour projection and free per-mood preferences
 
 ## decisions
 - MOOD-1 [o] every `EpisodicMemory` carries exactly one primary emotion, the value object `Emotion {mood, valence, arousal, intensity}`; it is a field of the memory, never an aggregate of its own
@@ -7,7 +7,7 @@
   - a diary split into N memories yields N independent emotions; each scene may carry a different mood
   - the split proposes a mood per memory →=ENC; the writer may change it in the write session →=WRITE-2
   - write-once at launch: no path rewrites a launched memory's `mood`, `valence`, `arousal` or `intensity` (not recall, reconsolidation, consolidation, release or restore) →~WRITE-4
-  - `valence` and `arousal` are stored on `episodic_memories` as a launch-time snapshot of the mood's coordinate ← a later coordinate revision must not move or recolour memories already launched
+  - snapshot `valence` and `arousal` on `episodic_memories` at launch. Later coordinate changes must not move or recolour existing memories
   - `intensity` is `emotion.default_intensity` at launch, stored and carried on `EmotionDto`; nothing reads it (no colour, strength, layout or field weight): a reserved field
   - a gist keeps its memory's emotion and colour through every rise →=CONSOL-17
 - MOOD-2 [o] the mood vocabulary is a closed enum of 13 moods placed on the (valence × arousal) plane: four quadrants of three plus neutral ← Russell 1980 circumplex →~SCI
@@ -37,14 +37,14 @@
   - the rendering of the field, the bleed radius and the sky gradient →=VIS
   - each memory bleeds its mood colour around itself, deeper near the star and wider the stronger it is; the weight is the memory's read-time `EffectiveStrength` →~VIS-3
   - the global tone is emergent: no "universe colour" value is stored, modelled or shown (no product readout, no dev overlay), as positions emerge from synapses
-  - one weighting for every colour surface: `universeEmotionSlices` (`packages/universe`) sums `effectiveStrength(baseStrength, recallCount)` per mood into `toEmotionSlices` ← two surfaces must never disagree on what one memory is worth
+  - all colour surfaces must use the same weight. `universeEmotionSlices` (`packages/universe`) sums `effectiveStrength(baseStrength, recallCount)` per mood into `toEmotionSlices`
   - `toEmotionSlices`: drops weights ≤ 0, normalizes to sum 1, orders by weight then mood name; the emotion sky and the landing walkthrough read it, and the nebula bleeds by the same `EffectiveStrength`
   - a representative mood for a group of memories (a calendar day) is the top slice of that projection, never a count or an average; the weights arrive server-computed →=DIARY-12
   - the weighting is a visualization output only: it changes pixels, never the force-sim, clustering, synapse strength or position →!MOOD-7
 - MOOD-5 [o] the universe's colour mirrors the feelings the user keeps re-reading, not the average of what they wrote: a recall raises a memory's strength and so its colour's share →~RECALL-3
   - a memory count per mood is never a colour weight: it would be exactly the average this rule denies →!MOOD-4
   - telling the user is mandatory and is owned by the landing experience's `recalled` act →~MKT-17 and the demo's colour beat (`demo_beat_color`) →=DEMO
-  - the universe screen carries no device explaining this definition ← on the screen made for looking at the field, the explanation competes with the field
+  - no explanation of this definition on the universe screen
 - MOOD-6 [o] every emotion colour comes from one entry point, `moodColor(mood): Color` (`packages/emotion`), over one replaceable complete palette; rendering code is palette-agnostic →!INV-11
   - `setMoodPalette(palette)` swaps the whole table (asserted complete over the 13 moods) and `resetMoodPalette()` restores the authored default; nothing else writes the active palette
   - the seam takes only a `Mood` and returns only a `Color`: memory identity, diary content, position, strength and synapse state are never colour inputs, and nothing it returns feeds layout, strength, connection or forgetting
@@ -60,7 +60,7 @@
 - MOOD-8 [o] the authored palette `defaultMoodPalette` (`packages/emotion/src/palette.ts`) is code content, not a values key; each colour is authored in OkLCH with one job per channel
   - hue is the feeling's identity: the warm arc (rose to green) reads pleasant, the cool arc (teal to magenta) unpleasant →~DECOR-3
   - chroma is vividness: `ANGER` the most saturated, `NEUTRAL` near-colourless
-  - lightness follows the hue, never the feeling: every colour sits on one of three steps, L 0.80, 0.72 or 0.63, the 2D language's shared ladder (→=UI) ← rendered luminance is the colour's lightness times the brightness channel, which belongs to forgetting (→~FORGET-15); a free lightness would make two equally bright memories read unequal by mood
+  - lightness follows hue, never feeling. Use one of three shared 2D steps (L 0.80, 0.72 or 0.63 →=UI) ← luminance multiplies lightness by forgetting's brightness (→~FORGET-15). Free lightness would distort that signal
   - guards (`palette.test.ts`): every colour on a step, and no pair closer in OkLab than `palette.similar_delta_e_min`, so the defaults never self-warn
   - `ALTERNATIVE_MOOD_COLORS` is a second complete authored table with no id, reachable from no preference; only the demo's palette toggle applies it →=DEMO
   - both authored tables pass the axis check →!MOOD-17
@@ -79,7 +79,7 @@
   - `GetMoodColors` returns only the caller's explicit rows; both reads are `NO_SIDE_EFFECTS`
   - `SetMoodColor(mood, color)` returns the stored `MoodColor`; the client takes the returned colour as confirmed truth
   - invalid mood or colour ⇒ `ACCOUNT_MOOD_COLOR_INVALID` (InvalidArgument) →=ERR
-  - the server snaps lightness to the nearest step (0.80, 0.72, 0.63) keeping hue and chroma; a colour whose snapped form leaves sRGB by more than the 8-bit encoding tolerance (2/255) is rejected with the same reason, never clipped ← clipping would silently change the hue or chroma the user chose
+  - snap lightness server-side to the nearest step (0.80, 0.72, 0.63), preserving hue and chroma. Reject with the same reason if outside sRGB beyond 8-bit tolerance (2/255). Never clip
 - MOOD-12 [o] a colour write and its aggregate counters change in one transaction, atomically and idempotently
   - order: transaction advisory lock on `(user_id, mood)` → read the previous row → decrement the old exact swatch when the colour changed → upsert the row → increment the new exact swatch
   - the advisory lock covers the first write, where no row exists to lock: concurrent first writes cannot count twice
@@ -89,7 +89,7 @@
   - bucket: 12 chromatic buckets of `palette.hue_bucket_degrees` on the OkLCH hue circle, plus bucket 12 for chroma ≤ `palette.near_neutral_chroma_max`; CHECK bucket 0..12, `count > 0`
   - `GetMoodColorStats(mood)` returns up to `palette.recommendation_count` buckets, each exactly `{bucket, share, swatch_color}`; swatch = the bucket's most-chosen exact colour
   - share = bucket count / the mood's total, always present: no sample floor, one lone choice reports 1.0
-  - ranking: count desc, then earliest `first_counted_at`, then hue bucket (exact colour last for swatch ties) ← ranking equal buckets by hue position would order them by an implementation detail
+  - rank by descending count, earliest `first_counted_at`, then hue bucket. Exact colour breaks remaining swatch ties
   - the order is the server's alone: the client keeps it as received, never re-sorts, and drops a non-positive share as malformed
   - a colour returning after its row was deleted starts a new `first_counted_at`; anonymous counts survive withdrawal
 - MOOD-14 [o] TS and Go colour arithmetic agree under golden parity, because the server stores its result
@@ -101,7 +101,7 @@
   - share copy (`palette_preset_share`) speaks of choices made so far for colours like this one, never an exact-colour count or a crowd
   - the authored colour's bucket fills the authored share and is skipped in the ranked slots, so no colour shows twice; a mood nobody coloured shows fewer buttons, never padding
   - random: shown as the hue wheel; draws a colour on a lightness step and redraws while it lands in a risk band (bounded attempts, then the first draw)
-  - a save invalidates that mood's cached stats on both offering surfaces (`moodColorPresetsQueryKey`) ← a share that survived its own contribution states a stale number
+  - saving invalidates that mood's stats on both surfaces (`moodColorPresetsQueryKey`)
   - each preset button's accessible name is its printed title on both platforms; `palette_preset_label` is only the hint
 - MOOD-16 [o] the free picker works in OkLCH on the axes a stored colour keeps: free hue, chroma as a fraction of what that hue and step hold in sRGB, lightness as one of the three steps
   - the far end of chroma is always the most colour that exists there, so the picker never offers a colour the server would snap away or reject
@@ -113,11 +113,11 @@
   | dim | relative luminance ≤ `palette.dim_luminance_min` |
   | faint | OkLCH chroma ≤ `palette.near_neutral_chroma_max` |
   | similar | OkLab ΔE < `palette.similar_delta_e_min` from another mood's current colour; names that mood |
-  - luminance, not lightness ← what washes out a neighbour or sinks into the night against bloom is emitted light
+  - check luminance, not lightness, for bloom visibility
   - a mood's own authored colour never carries glare, dim or faint; faint is withheld when the authored colour is itself near-neutral; similar has no exemption; a colour is never similar to the one it replaces
   - the concerns stand while choosing, under no heading; each sentence names the cause, then its cost in the universe (`palette_risk_*`)
   - no concern ⇒ one press saves; any concern ⇒ `palette_confirm_*` asks once more, and confirming keeps the colour
-  - `checkPaletteAxisConsistency` (warm/cool against valence beyond `palette.axis_warn_valence_threshold`) runs only over the authored tables in tests; a user's choice is never axis-checked ← judging a reader's colour for a feeling argues with the vocabulary the editor exists to hand over
+  - run `checkPaletteAxisConsistency` (warm/cool against valence beyond `palette.axis_warn_valence_threshold`) only in authored-table tests. Never axis-check user choices
 - MOOD-18 [o] the editor lives in My page's feeling-colour tab: the tab shows the 13 resolved colours and nothing to choose; opening one hands editing to a dialog, a centred modal when wide and a bottom sheet when narrow →~ACCT-9
   - the dialog composes the current-versus-choice preview, the preset row, the free picker and the live concerns
   - nothing writes until save (`palette_save`); then apply optimistically through `setMoodPalette`, persist, and adopt the returned colour; one save in flight at a time
@@ -128,11 +128,11 @@
   - thirteen real star bodies (`universe-render` `MoodStarLayer`) on a real sky, placed by the shared deterministic field generator within `palette.onboarding_field_radius`; it reads no universe memory, and the layer receives only a resolved table and `onSelect`
   - selecting a star selects its mood; a preset applies live and persists only that mood, the other twelve stay visible for comparison
   - the editor's preset row with no free picker and no risk gate; a near-duplicate after the choice shows `palette_near_duplicate`
-  - its continue action (`mood_color_onboarding_skip`) stores no colour for an untouched mood ← absence must stay an honest preference state
+  - continue (`mood_color_onboarding_skip`) must leave untouched moods without a stored colour
 - MOOD-20 [o] an app-layer gate applies the user's colours before any palette-dependent child mounts →~CLIENT
   - `DecorationBootstrap` (mobile `MobileDecorationBootstrap`) sits in the authenticated subtree below the profile gate; it reads `GetMoodColors` and the ornament selection (→~DECOR-20) and holds children on `common_loading` until both settle
   - colour readiness: the 13 live `moodColor` values equal the resolved ones
-  - a failed read settles too and enters on the authored default ← a gate that cannot open must never hold the user
+  - failed reads must not block entry. Resolve to the authored default
   - a scope change calls `resetMoodPalette()` through the shared user-state reset before the next account's read, so one user's colours never paint another's sky →=CLIENT
   - login, public pages and the demo sit outside the gate →=DEMO
 - MOOD-21 [o] placement →=ARCH

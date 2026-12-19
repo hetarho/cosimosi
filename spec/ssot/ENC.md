@@ -1,5 +1,5 @@
 # ENC encoding
-> r2 | turning one diary into episodic memories and typed neurons: the event-boundary split, the verified passages, conservative neuron dedup, and the atomic launch that persists the confirmed result
+> r2 | Diary splitting, passage verification, neuron typing and deduplication, atomic launch
 
 ## decisions
 - ENC-1 [o] a diary is split into episodic memories at event boundaries (a change of place, people, activity or topic), never at an emotion shift ← event segmentation (Zacks 2007; Baldassano 2017)
@@ -8,7 +8,7 @@
   - passages follow the diary's order, do not overlap, and together account for the whole entry →!ENC-2
   - the extractor's passages are verified, not trusted →!ENC-17
   - at launch the confirmed passage becomes both `source_text` and the initial `current_text`: an N-way split yields N distinct texts, never N copies of the diary →=RECALL-10
-- ENC-2 [o] the split grain is the scene: `encode.min_memories`–`encode.max_memories` memories per diary is a target, not a threshold, and a day that held one continuous event stays one memory ← cutting it to reach the target would split on an emotion shift →!ENC-1
+- ENC-2 [o] target `encode.min_memories`–`encode.max_memories` scenes per diary without enforcing a threshold. Keep one continuous event as one memory even when emotion changes →!ENC-1
   - a sentence that belongs to no scene is a split defect, not an editorial choice
   - over the target: re-prompt to merge the adjacent scenes of one event; a split above the maximum is never shown
   - under the target: nudge `encode.under_count_nudges` times, then accept the count down to `encode.min_memories_accepted`; the nudge has its own counter and never spends the repair budget
@@ -21,7 +21,7 @@
   | `spatial` | a place | the grain the writer used (a café, or one named branch) |
   | `entity` | a person or proper referent | fine, unique unit |
   - an unknown type in an extractor result is an adapter contract breach →!ENC-16
-- ENC-4 [o] every memory carries at least `encode.min_semantic_neurons` semantic neuron, reached through the extraction guideline and never by an injected placeholder ← shared semantic neurons are the main engine of thematic discovery across time and place
+- ENC-4 [o] extract at least `encode.min_semantic_neurons` semantic neurons per memory. Never inject placeholders ← shared semantic neurons link themes across time and place
   - a missing semantic neuron is a repair re-prompt (`semantic_neuron_missing`) →!ENC-16
   - no exception is admitted: a preview still missing one when the budget runs out fails, and a launch carrying such a memory is refused →!ENC-19
 - ENC-5 [o] spatial and entity neurons are optional: extracted when the diary has them; only the semantic minimum is guaranteed →!ENC-4
@@ -37,7 +37,7 @@
   - launch writes the uniform `encode.activation_weight` (the encode output carries no weight →=WRITE-8), so today every member neuron pulls equally; per-neuron differentiation is not built
 - ENC-9 [o] memories derive from neurons: no force acts directly between two memories →=INV-4
   - nearness of memories emerges from shared neurons, seeds and synapses →=LINK-7
-- ENC-10 [o] neuron dedup is a conservative identity judgement: different wordings of one referent become one neuron; related but distinct concepts never merge ← over-merging collapses the constellation
+- ENC-10 [o] merge only different wordings of the same referent. Never merge related but distinct concepts ← over-merging collapses constellations
   | type | merges | keeps apart |
   |---|---|---|
   | `entity` | the same person or proper referent (mom, mother) | different referents |
@@ -67,26 +67,26 @@
   - the `Diary` is written at launch, never at split
   - dates cross the wire as ISO `YYYY-MM-DD`; an unparsable date is `MEMORY_DIARY_DATE_INVALID` (InvalidArgument)
   - handlers only map proto↔domain and call `Encode`, `ReviseSplit` or `PersistEncoded` in `internal/memory`; every policy lives in the use-case →=ARCH
-- ENC-15 [o] the LLM sits behind the consumer-owned `Extractor` port in `internal/memory`, whose revise variant takes the diary body as well as the prior split ← a model shown only its own prior output can never recover a passage it got wrong
+- ENC-15 [o] `internal/memory` owns the `Extractor` port to the LLM. Revisions need both the diary body and prior split to recover misquoted passages
   - `Split(body, diaryDate, existingNeurons)` and `ReviseSplit(body, prior, instruction)`; domain-shaped input and output only, no proto, sqlc or SDK type
   - every repair re-prompt runs through the revise variant, so it carries the body too
   - concrete adapters, prompts and cost metering →=AI
   - the keyless mock must pass every encode invariant: its passages are consecutive verbatim word runs of the body, and its revise re-splits the diary, never the instruction →=AI
-- ENC-16 [o] the preview enforces the encode invariants as a bounded repair loop: a repairable violation re-prompts through the revise variant within `encode.max_revise_retries`, never a silent clamp and never an injected value
+- ENC-16 [o] preview retries repairable violations through revise within `encode.max_revise_retries`. Never silently clamp or inject values
   - repairable kinds, the closed `ViolationKind`, in check order: `count_over`, `count_under`, `semantic_neuron_missing`, `source_text_novel_token`, `source_text_reworded`, `source_text_coverage`, `output_too_large`
   - a structural breach (blank name or passage, mood outside the 13, unknown neuron type) is `ErrEncodeInvalidSplit`: an adapter contract breach, internal, never re-prompted
   - the give-up `ErrEncodeRetryExhausted` maps to `MEMORY_ENCODE_RETRY_EXHAUSTED` (Unavailable, reported) and carries only the violation kind and the observed count →=ERR
   - the re-prompt instruction quotes the writer's passage and the proposed name, so it never leaves the process: not on the wire, in a log or in telemetry
   - a sample that still needs repair is never put in the identical-input cache (`SplitNeedsRepair`), so pressing split again re-samples →=AI
   - `ReviseSplit` first validates the client-supplied prior split's structure (`MEMORY_ENCODE_INPUT_REQUIRED` when blank or malformed)
-- ENC-17 [o] each extractor passage is verified against the diary by the pure structural check `internal/memory/sourcetext.go` ← `source_text` is the one free-text field a schema cannot constrain, so an injection can at most echo the writer back
+- ENC-17 [o] check each passage against the diary with the pure structural check in `internal/memory/sourcetext.go` ← the schema cannot constrain `source_text`. Injections can at most echo the writer
   - a passage token is verbatim, or within `encode.source_text_max_repair_edit_distance` (Levenshtein over runes) of a diary token while sharing its first rune: a repair keeps the head of the word, a substitution does not
   - non-verbatim tokens per passage stay within max(1, ceil(`encode.source_text_max_repaired_ratio` × tokens))
   - the passages jointly cover at least `encode.source_text_min_coverage` of the body's tokens by occurrence count, so dropping one of three repetitions is not covered
   - tokens are eojeol: maximal letter or digit runs
   - every failure is repairable through the same loop →!ENC-16
   - the check constrains the extractor only: it never re-runs at launch, where a passage may already be the writer's own edit →=WRITE-4
-- ENC-18 [o] a diary too long to be quoted back is refused before any LLM call: `ErrEncodeBodyTooLong` → `MEMORY_ENCODE_BODY_TOO_LONG` (InvalidArgument) ← the split must quote the whole entry, so no re-prompt can shrink it and only the writer can
+- ENC-18 [o] the split must quote the full entry. Reject entries too long to quote before any LLM call: `ErrEncodeBodyTooLong` → `MEMORY_ENCODE_BODY_TOO_LONG` (InvalidArgument). Only the writer can shorten them
   - the pre-flight `bodyWithinOutputBudget` prices the cheapest admissible split against `encode.max_output_tokens`: `encode.max_memories` memories, each with a name, a mood and `encode.min_semantic_neurons` neurons, the passages distributed across them
   - worst-cased where the writer has no say (the memory count, the costliest mood and neuron-type strings from their catalogues), with the smallest legal names
   - the bound is derived, never a literal; a property test proves no admitted body has an admissible split the budget then rejects

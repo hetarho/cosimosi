@@ -1,11 +1,11 @@
 # DEL deletion & letting go
-> r1 | the user's only two removals — full delete of a diary (soft delete, restorable, then swept) and letting-go (a permanent seal of one memory's meaning) — their rules, use-cases and UI
+> r1 | Restorable diary deletion, retention sweep and permanent sealing of one memory through letting go
 
 ## decisions
 - DEL-1 [o] full delete is diary-scoped: `Release(diary_id)` soft-deletes every live `EpisodicMemory` born from the `Diary`, seals the orphan neurons and keeps every shared neuron, weakening only the removed memories' contribution to its synapses (LTD) →!DEL-9
   - no per-memory full delete exists: deleting from a star's detail deletes its whole source diary →~DEL-23
   - the memories' activations leave the live graph transitively through the memory's `deleted_at` →=DEL-3
-  - contribution edges = synapses whose two endpoints are both live neurons of the removal set, with at least one shared endpoint; an edge between two orphans is not weakened, since both endpoints seal and the edge leaves every dynamic anyway
+  - weaken only edges joining two live neurons in the removal set with at least one shared endpoint. Never weaken orphan pairs because both endpoints seal
   - each contribution edge takes one `Depress(strength, deletion.contribution_weaken_amount)` step, an absolute decrement clamped at 0; never `Downscale` →!INV-9
   - the edge is never deleted, even at strength 0, so a shared neuron keeps its other bonds
   - the `Diary` row is never updated: its body stays intact and exportable through the window →!INV-2
@@ -34,13 +34,13 @@
   - its position and connections recompute for free as the sealed neurons drop out of force-sim input; no position is ever written →!INV-5
   - `current_text` is not rewritten; what thins is the meaning graph, on the next read
   - a memory may be left with no live semantic neuron: the one-semantic-neuron minimum binds encoding, not a later letting-go →~ENC-4
-- DEL-5 [o] letting-go is permanent: no `deleted_at`, no timer, no release ledger and no restore ← an intentional act of closure, unlike a full delete made in a hard moment
+- DEL-5 [o] letting go is permanent. No `deleted_at`, timer, release ledger or restore
   - no values key times it: the absence of a letting-go timer key is the guarantee
   - a Restore never unseals a letting-go seal →=DEL-10
   - the UI says so before sealing and offers no undo after →=DEL-28
-- DEL-6 [o] letting-go is AI-suggests → user-approves → domain-seals over two RPCs, so "the AI only suggests" is structural: `SuggestLetGo` proposes and writes nothing, `LetGo` seals only user-approved ids the server re-validates →!DEL-15/16
+- DEL-6 [o] two RPCs separate suggestion from approval. `SuggestLetGo` proposes and writes nothing. `LetGo` revalidates and seals only user-approved ids on the server →!DEL-15/16
   - the user names the words or meanings to release; the AI ranks only within a candidate set the use-case pre-filtered to this memory's own semantic neurons
-  - the AI cannot widen the set: its output schema allows only `{neuron_id, reason}` with `neuron_id` an enum of the offered ids; the use-case intersects the reply with the offered set and takes each name from the offered candidate
+  - AI returns only `{neuron_id, reason}`, with `neuron_id` restricted to the offered enum. Intersect the reply with the offered ids and use the original candidate names
   - no AI output field can delete, seal, or name a shared, foreign, spatial, entity or emotion fact
   - the user decides: every suggestion arrives preselected and the user narrows it →=DEL-28
 - DEL-7 [o] letting-go is not therapy: every letting-go surface frames it as symbolically blurring a trace, claims no efficacy and never implies the app substitutes for care →~INV-12
@@ -57,7 +57,7 @@
   - one rule for both removals; only the input differs: every live neuron of the diary's memories (full delete) or the approved semantic neurons (letting-go)
   - an already-sealed neuron never enters a fresh classification
   - evaluated as-of removal inside the removal transaction: `memory/pg` supplies the activation facts, the decision stays in domain code
-  - consequence: while two overlapping releases are both inside their windows, a neuron only their memories activate stays unsealed (live, no live activation) until a Restore revives an owner or the last owner's sweep deletes it, so one release never strips a neuron another restorable memory needs
+  - during two overlapping restore windows, neurons activated only by those releases stay unsealed (live without live activation) until Restore revives an owner or the last owner's sweep deletes them
 - DEL-10 [o] a release-origin seal is reversible only while the release effect's recorded `sealed_at` equals the neuron's current `sealed_at`; a letting-go seal is never reversed →!DEL-5
   - Restore and the sweep run `ReclassifyRetainedNeuronSeals` over every neuron the release's memories activate: retire every release effect on it, unseal only a seal a release effect owns, keep every other seal
   - on Restore, each neuron left live or just unsealed is queued for identity- and revision-fenced re-embedding →=AI
@@ -140,7 +140,7 @@
   - backing out returns to the bare canvas, not to the panel the action came from
   - the sheet opens over the running canvas without remounting the renderer →=VIS
   - mobile hosts the sheet on both the universe and diary-reader screens against one target store; each consumes it only while focused (`useIsFocused()`)
-- DEL-25 [o] full delete is one plainly worded confirm with no type-to-confirm gate ← the restore window already makes it reversible, so heavy friction would read as punitive
+- DEL-25 [o] full delete requires one plain confirmation with no typing ← deletion is reversible during the restore window
   - it lists the stars that will go: the archive mirror answers on the reader, the live memory mirror by `diary_id` elsewhere; both hold live memories only, so the lists agree
   - it says shared meaning stays (`deletion_delete_kept_shared`)
   - it states the restore window (`deletion_delete_restore_reassurance`), its days from generated config, never a literal
@@ -152,7 +152,7 @@
   - `LetGo`: no optimistic mark; invalidate `GetUniverse` and the calendar so the sealed neurons drop on the next read
   - failure applies nothing: an error toast, and the step stays open and retriable (`deletion_delete_error`, `deletion_letgo_suggest_error`, `deletion_letgo_seal_error`, which says nothing was blurred)
   - sealing, weakening and the layout re-settle arrive with the next `GetUniverse`; no polling, no streaming
-- DEL-27 [o] restore is offered only for releases made in the current session: the diary reader's `RestoreSection` (`deletion_restore_section_title`) lists the groups this session's `Release` responses recorded ← v1 adds no read RPC that lists release groups
+- DEL-27 [o] the diary reader's `RestoreSection` (`deletion_restore_section_title`) lists only groups returned by `Release` in the current session ← v1 has no release-group list RPC
   - a reload or another device lists none, though the server still accepts `Restore(diary_id)` until the deadline
   - shown as one text control above the archive's conditions only while the session holds a group; with none it is absent, not a disabled control →=DIARY-18
   - each row: the memory count (`deletion_restore_group_summary`), the days left from `remainingRestoreDays` (ceil, clamped to [0, retention]; 0 shows `deletion_restore_window_today`) and `deletion_restore_action`

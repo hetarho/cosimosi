@@ -1,5 +1,5 @@
 # TIME universe time
-> r2 | the diary-driven universe clock: what advances it, what reads it as "now", and how an advance is consented to and shown
+> r2 | Universe clock, date rules, sync consent and advance effects
 
 ## decisions
 - TIME-1 [o] a diary dated before the universe clock is saved but launches no `EpisodicMemory`, and the clock stays unmoved →!INV-10
@@ -14,7 +14,7 @@
   - the FE `isPastDated` (`packages/universe`) only predicts the outcome for the pre-launch notice →=WRITE
   - a past-dated save is not a launch: no Twinkle earn →=TWINK-3, no achievement counter →=ACH, no invite settlement →=ACCT
   - consequence: days written late but in date order each launch; a diary older than the clock (a retrospective years back) never raises memories
-- TIME-2 [o] the clock advances on a launch to the diary date, or a memory recovery to today with consent; recovery includes free reconstruction and paid stored-text restoration ← moving forward to a diary date loses nothing, syncing to today closes off unwritten past dates
+- TIME-2 [o] launch advances to the diary date. Recovery (free reconstruction or paid stored-text restoration) advances to today with consent ← syncing to today closes off unwritten past dates
   - launch: the advance is the last step of the launch transaction, atomic with the launch rows →=ENC
   - recall: `Recall`, `RestoreMemoryText` and compatibility `RecallDiaryStars` (→~DIARY-3) sync to today inside their own transaction →!TIME-15, gated by consent →!TIME-16
   - `ViewSemantic` never advances the clock and takes no consent; its transaction surface has no clock advance →=RECALL-8
@@ -26,7 +26,7 @@
   - viewing metadata and the current (forgotten) text is free and effect-free →~RECALL-1
   - read RPCs are `NO_SIDE_EFFECTS` and advance no clock: `GetUniverse`, `SyncStatus`, `GetProvenance`, `Export`, `GetDiaries`, `GetDiaryCalendar`
   - structural guard: read ports carry no clock-advance method (`AdvanceUniverseClock` exists only on `LaunchTx` and `ProgressionTx`); the archive reads' guard →=DIARY
-- TIME-4 [o] forgetting and consolidation run with no batch job: they progress read-time at the moment the clock advances
+- TIME-4 [o] forgetting and consolidation progress at read time when the clock advances, with no batch job
   - read-time-only effects need no work at advance: the next read computes them against the later "now" (brightness and decay stage →=FORGET-1, effective synapse strength →=LINK-5)
   - write-producing effects of an interval (gist stage rise, replay marks, homeostatic `Downscale`) fire through the advance hook →!TIME-14
   - what consolidation does over an interval →=CONSOL
@@ -56,7 +56,7 @@
   - every advancing transaction (launch, recall sync) first takes the per-user graph-mutation lock `LockGraphMutation`, then reads the clock `FOR UPDATE`
   - the lock covers the unborn-clock window: with no row to lock, two concurrent first launches could otherwise both pass the guard against a nil clock
   - the same lock serializes every other graph-mutating transaction →=MEM
-- TIME-9 [o] the clock is born lazily: no row and a nil universe time until the first advance, which creates the row at the first diary date (upsert keyed by `user_id`) ← an empty universe needs no clock and no backfill migration
+- TIME-9 [o] until the first advance, universe time is nil and no clock row exists. Upsert by `user_id` at the first diary date. No backfill needed
   - an empty universe (no clock, no launched memory) reads nil universe time and needs no sync consent
   - unborn-clock baseline: a universe with launched memories but no clock row reads its clock as the latest launched `created_universe_time`, for `GetUniverse`, the launch guard, the recall sync and `SyncStatus` alike
   - the baseline keeps the clock from being born behind the universe's visible present
@@ -73,11 +73,11 @@
 - TIME-12 [o] "today" is the user's calendar day in their profile time zone →=ACCT-7
   - it is the only real-clock input to the clock: the recall sync target, the launch future-date bound, `SyncStatus.today`
   - no profile row or an unloadable zone name ⇒ UTC
-- TIME-13 [o] a launch whose diary date is after the user's today is rejected before its transaction ← a clock advanced into the future would past-date every diary written until that date
+- TIME-13 [o] reject diaries dated after the user's today before the launch transaction ← a future clock would past-date intervening entries
   - failure: `MEMORY_ENCODE_INPUT_REQUIRED` (InvalidArgument); nothing is saved, not even the `Diary`
   - today means the profile-zone day →!TIME-12
 - TIME-14 [o] every clock advance fires the progression hook `AdvanceProgression.OnAdvance(scope, tx, from, to)` inside the advance transaction; it is the only advance-triggered seam →!TIME-4
-  - fires only when the clock actually moved; a held clock (same-day sync, equal-date launch, past-dated launch) fires nothing
+  - fire only on clock movement. Same-day sync, equal-date launch and past-dated launch trigger nothing
   - `from` is nil on the first-ever advance; the interval is `(from, to]`
   - the binding writes through `ProgressionTx` (job enqueue and clock only, never a `Diary` or launch write), so its writes join the advance atomically →~INV-2
   - a binding is required: a composition root without one fails to build (`ErrProgressionRequired`)
@@ -95,7 +95,7 @@
   - client recovery: re-open the consent modal and retry under a fresh operation id; once consent was given, other refusals never loop back to consent →=ERR
   - a replay of a committed recall (same `operation_id`) returns the stored response before the gate, so a retry never re-asks consent
   - `ViewSemantic` has no `sync_consent` field: it never syncs
-- TIME-17 [o] `SyncStatus` is the server-authoritative consent read: `{today, needs_sync}` from the same baseline and the same zoned today as the recall gate ← client clock skew or a midnight boundary could otherwise bypass or spuriously require consent
+- TIME-17 [o] `SyncStatus` returns authoritative `{today, needs_sync}` using the recall gate's baseline and zoned today ← client clock skew or midnight could misclassify consent
   - free: `NO_SIDE_EFFECTS`, GET-eligible, no lock, no advance, no Twinkle
   - clients decide whether to ask consent from `needs_sync` only, never from a local date; a stale read stays safe because the server gate still refuses →~TIME-16
   - `needs_sync` is false for an already-synced or empty universe
@@ -116,7 +116,7 @@
   - duration grows with the days crossed, floored and capped (a beat, not a wait); the HUD date flips through a capped number of steps; values in `UNIVERSE_TIME_ACCELERATION` (`packages/universe`)
   - OS reduced motion skips the acceleration (the date lands, the reveal releases), never slows it
   - no time surface (HUD, acceleration, consent modal) carries a rewind, placement or meaning control →!INV-11
-- TIME-20 [o] the acceleration happens to the place, not to the screen: no sheet or veil covers the canvas ← a veil read as something happening to the viewer and hid the consequences the acceleration exists to show
+- TIME-20 [o] show acceleration in the scene. No sheet or veil covers the canvas
   - the scene projects at the sweep's sampled clock walking `previous → current`, so forgetting is watched during the sweep, then returns to the committed read clock (`useAdvanceSweepStore`)
   - the sky's own time runs faster on the sweep's 0→1→0 envelope, then rests (`advanceSkyRate`) →=VIS
   - the consolidation replay and gist-rise choreography is a reserved slot inside the same interval seam →=VIS-8

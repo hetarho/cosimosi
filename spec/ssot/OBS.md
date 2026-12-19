@@ -1,8 +1,8 @@
 # OBS observability & flags
-> r1 | the privacy-aware telemetry seam (error reports, consented analytics, request ids, logs) and the typed feature-flag registry on web, mobile and API
+> r1 | Error reports, consented analytics, request IDs, logs and feature flags across web, mobile and API
 
 ## decisions
-- OBS-1 [o] app and domain code reach telemetry only through the `@cosimosi/observability` facade (web, mobile) or the API reporter (`internal/platform/observability`); a vendor SDK is imported only at its one boundary file
+- OBS-1 [o] app and domain code use only `@cosimosi/observability` (web, mobile) or `internal/platform/observability` (API). Each vendor SDK is imported only at its listed boundary
   | runtime | vendor | boundary file |
   |---|---|---|
   | web | `@sentry/react`, `posthog-js` | `apps/web/src/app/providers/observability-provider.tsx` |
@@ -11,9 +11,9 @@
   - facade calls: `captureException`, `captureMessage`, `track`, `identify`, `resetIdentity`, `setConsent`, `setRequestId`, `getFeatureFlag`
   - `packages/observability` owns the facade, the consent gate, safe-property typing, the in-memory adapter, the flag registry, the Connect request-id interceptor and the React provider and error boundary
   - guard `pnpm lint:observability` (`scripts/check-observability-boundaries.mjs`) scans `apps/web/src`, `apps/mobile/src`, `packages`, `apps/api/internal`, `apps/api/cmd` and `apps/blog/src`; it matches quoted specifiers by prefix, so subpath and dynamic imports fail too
-  - `apps/api/cmd` has an empty allowlist: the composition root sees every concrete, so the SDK must still arrive through the platform adapter; `apps/blog/src` is scanned before it has any telemetry
+  - `apps/api/cmd` allows no SDK imports. The composition root must use the platform adapter. Scan `apps/blog/src` even before telemetry is added
   - liveness anchors require each boundary file to still import its SDK; `--probe` proves an offender is reported and that the anchored allowlist spares only the named file, never a lookalike beside it →~ARCH-43
-- OBS-2 [o] telemetry has two classes: operational error reports may flow before analytics consent, analytics and identification never do
+- OBS-2 [o] before analytics consent, only operational errors may be sent. Never send analytics or identification
   | class | calls | before consent |
   |---|---|---|
   | operational errors | `captureException`, `captureMessage` | sent, content-free →!OBS-3 |
@@ -21,10 +21,10 @@
   - consent starts `denied`; `setConsent('granted')` opens analytics; `setConsent('denied')` stops it and resets vendor identity where the vendor supports it
   - an operational report identifies nothing beyond the request id →~OBS-6
   - each app's session bridge calls `identify(userId, { surface })` while a session exists and `resetIdentity()` when it ends; the consent gate decides whether either reaches a vendor
-  - no product surface grants consent, so analytics and identification stay inert until a consent surface exists
+  - no product surface grants consent, so analytics and identification remain disabled
 - OBS-3 [o] telemetry never carries personal or secret content: no diary text, memory or generated content, raw embeddings, tokens, credentials, payload bodies or raw exception messages
   - a captured exception is reduced to a safe identifier-like error name (otherwise `Error`), the fixed message `operational error` and no stack
-  - FE property bags: `SafeTelemetryProperties<T>` rejects credential keys (token variants, `authorization`, `apiKey`, `secret`, `password`) at type-check time for literals, and `assertSafeTelemetryProperties` rejects them at runtime for dynamic bags; product content stays out through DTO design and call-site review
+  - `SafeTelemetryProperties<T>` rejects literal credential keys (token variants, `authorization`, `apiKey`, `secret`, `password`) at type-check time. `assertSafeTelemetryProperties` rejects dynamic ones at runtime. DTO design and call-site review exclude product content
   - API attributes are `observability.Attributes`, built only through `NewAttributes` or `MustAttributes`, which refuse credential keys and product-content keys (`diary`, `diaryText`, `memoryContent`, `generatedMemoryContent`, `embedding`, `rawEmbedding`, `recordBody`); keys compare case- and separator-insensitively
   - what reaches the wire is the error contract's →~ERR-6
 - OBS-4 [o] vendor SDKs run with privacy defaults and are off without keys
@@ -44,14 +44,14 @@
   - known application and auth errors are not reported as unexpected
   - masking, the `Reported` mark and `debug_detail` belong to the error contract →~ERR-5 →~ERR-7 →~ERR-9
   - the worker process carries no reporter: job failures surface in its log and in the queue's retry and dead-letter state →~AI
-- OBS-6 [o] the API is the source of the request id (`X-Request-Id`): a client-sent id survives only as a safe token, otherwise the server mints one before anything logs or reports it
+- OBS-6 [o] the API accepts a client `X-Request-Id` only as a safe token. Otherwise it creates one before logging or reporting
   - safe token: 1–128 characters from `A-Z a-z 0-9 . _ - :`; the replacement comes from `platform.NewID`
   - every response carries it (the header is CORS-exposed), and every failed response also carries it in `ErrorInfo.request_id` →~ERR-4
   - the FE Connect interceptor (`createTelemetryRequestIdInterceptor`) prefers the error-detail id, validates it with the same rule, falls back to response metadata and stores it through `setRequestId`; later captures and events carry it
 - OBS-7 [o] the API writes one log line per RPC: method, request id, status and duration; a failed call's line adds the raw error cause, which stays in server logs and never reaches telemetry or the wire
   - no log line carries payload bodies, diary text, memory or generated content, embeddings, tokens or secrets; error text is never assembled from them, which is what makes the raw cause safe to log →~ERR-6
   - a recovered panic logs method and request id only
-- OBS-8 [o] the API shuts down gracefully: SIGINT and SIGTERM drive `http.Server.Shutdown`, and the reporter is flushed on graceful shutdown or a fatal listen error, so buffered events get a bounded delivery window
+- OBS-8 [o] SIGINT and SIGTERM trigger `http.Server.Shutdown`. The API flushes its reporter within a bounded window on graceful shutdown or fatal listen errors
   - the shutdown and flush budgets are named constants at `cmd/api` →~ARCH-33
 - OBS-9 [o] feature flags are boolean entries of one typed registry (`platformFeatureFlags`, built by `defineFeatureFlagRegistry`), read only through `getFeatureFlag`; tuning numbers are never flags →~ARCH-33
   | kind | remote value consulted |

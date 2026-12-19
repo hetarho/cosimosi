@@ -1,5 +1,5 @@
 # MKT marketing & blog
-> r8 | the public funnel's own surfaces (the landing page at `/about`, the blog at `/blog/`) and the honesty rules every public sentence obeys
+> r8 | Public copy rules, landing page (`/about`) and blog (`/blog/`)
 
 ## decisions
 - MKT-1 [o] the landing is a guided explanation on one screen. A single diary example illustrates how the product works, one idea at a time. The interactive universe belongs to the demo →=MKT-17
@@ -7,10 +7,10 @@
   - nothing beyond the experience and the header: no newsletter capture, no pricing page, no marketing or analytics stack beyond the app-wide web observability provider →=OBS
   - guard: `EXPERIENCE_ACTS` (`pages/landing/model/experience.ts`) is a fixed-length literal tuple restated by `satisfies`, and an exhaustive `Record<ExperienceActId, …>` in `ui/` is the only render path for an act's copy and controls: dropping, reordering, duplicating or adding an act fails `tsc`
   - `model/experience.test.ts` pins the act order and the retired section ids `hero`, `walkthrough`, `theory`, `blog`, `closing-cta`, `playground`, `feature-tour`, `mirror`, `demo-cta-top`, so none returns as a second render path
-- MKT-2 [o] theory lives on the blog alone: the landing carries no lay theory tier and no academic citation, and links to `/blog/` once, at the invitation ← a user never needs neuroscience knowledge, and a page that cites will one day cite something the product does not implement
+- MKT-2 [o] theory belongs only on the blog. The landing page has no theory section or academic citations and links to `/blog/` once at the invitation. Visitors need no neuroscience knowledge
   - the blog holds the depth, with what was and was not taken from each paper; every post cites at least one source, enforced by the collection schema →=MKT-30
   - the requirement↔evidence mapping belongs to neither surface →=SCI
-- MKT-3 [o] the landing offers the demo once, at the experience's invitation, and wherever the demo and the signup meet the demo comes first ← a stranger has no reason to trust a form yet, and the product only reads in motion
+- MKT-3 [o] offer the demo once at the landing invitation. Wherever demo and signup appear together, show the demo first
   - the invitation hardcodes the demo then the signup and exposes no ordering prop, so no call site can reverse them
   - the demo goes to `/demo` as an outlined button; the signup goes to `/signup` as the screen's one `contained` button; no ask carries an explanatory note
   - no ask appears before the invitation: the experience holds the visitor's attention until it ends, and the header's sign-in is the way out for a visitor who has already decided →=MKT-16
@@ -25,7 +25,7 @@
   - every rendered string is a `landing_*` key present in both `en.json` and `ko.json`; `pnpm lint:raw-strings` covers the page and the landing gate checks key-set equality →~MKT-10
   - keys name a UI role, never a domain term →=CLIENT
   - the blog is not localized →=MKT-31
-- MKT-5 [o] the blog is an Astro static site (`apps/blog`) served at the `/blog/` subpath of the product origin, never a subdomain, a second domain or a second Worker ← one domain accumulates authority and every landing↔post link stays same-origin
+- MKT-5 [o] serve the static Astro blog (`apps/blog`) at `/blog/` on the product origin. Never use a subdomain, second domain or second Worker
   - the concrete origin is the one `DEPLOY.md` §1 records; no spec or public page names another
   - the blog owns the long-form depth of the theory →=MKT-2
   - serving →=MKT-27; subpath mechanics →=MKT-28; per-language posts →=MKT-31
@@ -46,10 +46,10 @@
   - the therapeutic class is blunt on purpose: a question that names a treatment counts like a claim
   - every public-copy change is reviewed against the classes before it ships; the mechanical gates (blog →=MKT-9, landing →=MKT-10) add to that review and never replace it
   - demo and store-listing copy have no mechanical gate, only the review →=DEMO
-- MKT-8 [o] a denial is not a claim: public copy says plainly what the product does not do, and every gate lets the denial through ← a rule that punished the disclaimer would push the copy into saying nothing, and silence reads as a quiet yes
+- MKT-8 [o] state product limits plainly. Every public-copy check allows explicit denials
   - the landing's invitation carries the denial that this is a diary, not a model of anyone's brain, beside the inspired-by framing and the one link to `/blog/`
   - where research describes a phenomenon the product deliberately does not simulate, the post says so; worked example: mood-congruent recall is real research, and the product does not act on the reader's current mood
-  - a post about emotion separates what emotion does (valence → colour, arousal → strength and forgetting rate →=MOOD) from what it does not (it places no memory and forms or strengthens no link →=INV-3)
+  - emotion posts distinguish valence → colour and arousal → strength and forgetting rate →=MOOD. Emotion never places memories or forms or strengthens links →=INV-3
   - a post that discusses position states that the 3D coordinates are a visualization emerging from the relationship graph, never the brain's coordinates →=INV-5, and that the radius is connectedness, never emotion and never recency →=INV-7
 - MKT-9 [o] the blog's copy gate is `scripts/lint-public-copy.mjs` (`pnpm lint:public-copy`, part of `pnpm lint`) →!MKT-7
   - roots are data: `apps/blog/src/content` (`.md`, `.mdx`); another surface joins by adding a root, without re-deciding the classes
@@ -66,8 +66,8 @@
   - every entry must still appear as a sentence in a catalogue, so a retired sentence loses its exemption with the copy
   - it also asserts identical `landing_*` key sets in `en` and `ko`, the positive framing present (the invitation's research line matches "inspired by" or `영감`), and one deliberate offender per class that must fail
   - `lint-public-copy.mjs` does not scan the landing: this test is the landing's gate →~MKT-9
-- MKT-11 [o] no public sentence links a repository-internal path; where the requirement↔evidence mapping needs naming, it is named in prose ← a repo path is not a URL a reader can open, and on the deployed origin a relative one resolves against the app
-- MKT-12 [o] the landing carries no meta-disclaimer such as "nothing is saved" or "this is an invented example" ← a marketing page is self-evidently one, and the honesty invariant forbids overclaiming, not confidence →~INV-12
+- MKT-11 [o] never link to repository paths in public copy. Describe any requirement-to-evidence mapping in prose
+- MKT-12 [o] no landing-page meta-disclaimers such as "nothing is saved" or "this is an invented example" →~INV-12
   - the claim classes and the denial exemption stay the gate →=MKT-7
   - the demo carries no standing theory note either; the inspired-by framing and its denial are the landing's →=DEMO
 - MKT-13 [o] the app-store description stands in for a native marketing route and is written under the claim classes; its approved text is fixed →!MKT-7
@@ -103,7 +103,7 @@
   - the link is told by the shared neuron's name, never by similar feelings or time →!UI-60; the two stars get no line of their own, both hang from the shared cell-star →!VIS-6
   - fading shows only as the found memory's state (dim, words eroded); playing with time is the demo's →~DEMO-3
   - the definition is told here and in the demo, never by an affordance over the universe screen's sky →=MOOD-5
-- MKT-18 [o] the experience moves only when the visitor acts, and every act can be undone: no wheel, scroll, swipe, key repeat or timer advances or skips an act ← a visitor carried past a scene by a scroll never learns what it was
+- MKT-18 [o] every act requires visitor input and is reversible. No wheel, scroll, swipe, key repeat or timer advances or skips an act
   - content: `config/experience-content.ts` holds three authored days in both locales, each with a precomputed split (scene names, moods, neurons) and the earlier memories it links to, with their eroded and reconsolidated texts; every run of a day tells the same story
   - inputs: read on, change example, inspect a scene, recall, back and restart. Begin with the first day and first scene. Keep the selected example and scene when stepping back
   - the narrative state is `{ act, day, star }`. Local example and scene selections illustrate it. Restart returns to the introduction
@@ -129,9 +129,9 @@
   - submit the scene on each active frame through `PostFX` before drawing dust (→=VIS-29). Dust takes over automatic drawing even with no controls present
   - the poster blends the weighted emotions into the night with feathered pools of colour, with no hard boundaries
   - the experience draws its staged stars and cell-stars into that same canvas, so the sky is one continuous night and the page has one host →=UI-67; the door adds nothing to it
-  - no colour field, camera controls, simulation bridge or frame pump: the frame budget belongs to the demo one click later
+  - no colour field, camera controls, simulation bridge or frame pump
   - on the door no coordinate source is mounted, so no position exists for a sentence to mis-describe as anatomy →~MKT-7
-  - on first paint the far wash drifts and the web grains twinkle in place, visible within the first seconds without input and slow enough to read over ← a still sky reads as a picture of the product
+  - from first paint, the far wash drifts and web grains twinkle in place. Motion is visible within seconds without input and slow enough for reading
     - nothing a page lays over the sky hides that motion: a reading shade stays local to the words it seats
     - a hidden tab parks the loop and a return resumes it where it was →=VIS-24
   - poster first: `public/landing-hero.png` sits under the canvas as the first paint, so a slow init, missing WebGPU or a rejected init leaves it showing with nothing to detect
@@ -155,7 +155,7 @@
   - the landing names no strand and links only to `/blog/` →=MKT-2
   - what each strand grounds →=SCI
   - links into the blog are plain anchors with an absolute path, never router `Link`s: `/blog/` is static HTML outside the SPA router, and a client navigation lands in the SPA fallback
-- MKT-23 [o] the landing and the empty sky cannot obtain a transport: `pages/landing` and `widgets/empty-sky` sit in the public-page import closure of `apps/web/eslint.config.js` ← the one thing the front door must be unable to do is read somebody's universe →~ACCT-1
+- MKT-23 [o] `pages/landing` and `widgets/empty-sky` must never obtain a transport or read a user's universe. Both fall under the public-page import closure in `apps/web/eslint.config.js` →~ACCT-1
   - banned: `@connectrpc/*`, `@cosimosi/api-client`, `@cosimosi/client-cache`, every server-backed `/react` read mirror, `@cosimosi/demo`
   - a closure, not an allowlist: every RPC function takes an `ApiTransport` and every hook that hides one calls `useTransport()`, so no later barrel export opens a path
   - narrower than the demo's block: the landing is not rule-exempt, so it needs no price, balance or colour-write ban →=DEMO
@@ -171,9 +171,9 @@
   - every absolute URL uses the origin `DEPLOY.md` §1 owns; `lang="en"` is the shell default, corrected once the locale resolves
   - `landing-hero.png` (1600×900) captures the frozen live sky so the poster matches the first rendered view →=MKT-20
   - `landing-og.png` is a committed generated brand illustration with the Cosimosi mark against an indigo night sky
-- MKT-25 [o] the landing is client-rendered with no prerender and no SSR: a crawler that runs no JS sees the shell ← the theory tier is already static HTML on the blog
+- MKT-25 [o] client rendering only, no prerender or SSR. Crawlers without JS see the shell ← the blog already serves theory as static HTML
   - revisit when organic search becomes a real acquisition channel
-- MKT-26 [o] the landing, the blog and the `/blog/$` miss route are web only ← a native app has no marketing or article route, and whoever installed the app has already converted
+- MKT-26 [o] the landing page, blog and `/blog/$` miss route are web only
   - mobile maps every signed-out decision to the login stack through `requiresSignIn` →=AUTH
   - stated in writing because `scripts/lint-fsd-layout.mjs` does not enforce web↔mobile page peering →~ARCH
   - the paired obligation is the store-listing copy →=MKT-13
@@ -191,7 +191,7 @@
   - canonical form `/blog/<slug>/`; it cannot collide with the app router's slashless policy because `/blog/**` never enters the router →=CLIENT
   - the blog emits no `robots.txt` and no `favicon.svg` (origin-root paths →=MKT-24), references `/favicon.svg` same-origin, and publishes only `/blog/sitemap.xml` (the index and every non-draft post)
   - links from the blog to the product go to `/about`, never the origin root: the root is the sign-in door, and a reader who finished an essay is invited to look around
-- MKT-29 [o] one post is one file, `apps/blog/src/content/posts/<slug>.md`, served at `/blog/<slug>/`; the slug is the filename in English kebab-case while the prose may be Korean ← a URL is code
+- MKT-29 [o] each post at `apps/blog/src/content/posts/<slug>.md` serves `/blog/<slug>/`. Use English kebab-case for the filename slug. Prose may be Korean
   - routes: `/blog/` (non-draft posts newest first, grouped under their strand, each with a `lang` chip), `/blog/<slug>/`, `/blog/rss.xml`, `/blog/sitemap.xml`
   - the feed is hand-rolled RSS 2.0 over the newest non-draft posts, capped by `FEED_LIMIT`
   - blog prose is a scanned root of the UL lint (`apps/blog/src`); poetic user-facing words are canonical on this surface →=UL
@@ -209,7 +209,7 @@
   | `draft` | boolean, default false | the only publication switch |
   - `draft: true` excludes a post from the index, its own route, `/blog/rss.xml` and `/blog/sitemap.xml` at once, so the four surfaces cannot disagree
   - a source with no DOI is dropped from `sources`, never replaced by a DOI written from memory; the prose may still credit the work by name, since the schema governs the citation list, not the argument
-- MKT-31 [o] blog posts are not localized: a translation is a separate post with its own slug and `lang`, never a localized variant of one file ← one file carrying two languages is how a half-translated post ships →!MKT-5
+- MKT-31 [o] each translation is a separate post with its own slug and `lang`, never a localized variant in one file →!MKT-5
   - the blog stays outside the i18n seam and its gates (`lint:raw-strings` does not scan it); its chrome is authored in the Astro app →~CLIENT
   - no second-language index: every post lists in the one index with its `lang` chip
 - MKT-32 [o] every post page carries an absolute canonical under `/blog/`, OG/Twitter tags over the committed raster `og-blog.png` (1200×630), an RSS `alternate` link, and `BlogPosting` JSON-LD whose `citation` entries come from `sources[]`
@@ -232,7 +232,7 @@
   - the experience, its scene and the locale switch are single-reference, so no `features/` slice exists for them; the empty sky is a widget because the sign-in door stands on it and a page may not import another page
   - `apps/blog`: the schema in `src/content.config.ts`, posts in `src/content/posts/`, one shared `BaseLayout.astro` (head, header, footer, the one stylesheet) under `PostLayout.astro` (article chrome, citations, JSON-LD), endpoints in `src/pages/`, the one URL helper in `src/site.ts`
   - `pages/blog-not-found` has a `ui` segment only and needs no steiger exemption
-- MKT-36 [o] an empty blog is a valid published state: with no non-draft post, `pnpm build:blog` and `pnpm build:site` still pass and every blog route stays well-formed ← a blog that needed a placeholder post to build would push filler onto a public surface
+- MKT-36 [o] with no published posts, `pnpm build:blog` and `pnpm build:site` still pass and every blog route remains valid
   - the index keeps its hero and shows one empty notice in place of the strand groups; no strand heading is emitted for an empty group →=MKT-22
   - the index's fixed copy names no specific post or strand to start from, since any post may be absent
   - `/blog/rss.xml` is a valid channel with no item; `/blog/sitemap.xml` lists only the index, without `lastmod`

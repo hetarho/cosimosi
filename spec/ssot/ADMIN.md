@@ -1,5 +1,5 @@
 # ADMIN admin console
-> r4 | the operator console: who is an admin, what an admin may read and change (accounts, Twinkle grants, AI provider config, operational health), and how every change is audited
+> r4 | Admin access, account metadata, Twinkle grants, AI configuration, service health and audit records
 
 ## decisions
 - ADMIN-1 [o] the admin console is a web-only operator surface at `/admin`; the web↔mobile parity rule is waived for it →=ARCH
@@ -15,7 +15,7 @@
   - non-admin ⇒ `ADMIN_FORBIDDEN` (PermissionDenied); anonymous ⇒ `PLATFORM_UNAUTHENTICATED` (Unauthenticated) →=AUTH; a failed membership check ⇒ Internal, never a pass
   - `GetAdminSelf` is the "am I admin?" probe: any authenticated caller gets `is_admin`, so a non-admin learns `false` rather than a refusal
   - the page gate is a UX mirror of the interceptor: pending ⇒ a loading line, settled non-admin ⇒ back to `/universe`
-- ADMIN-4 [o] seed admins are the undemotable trust anchor: `RevokeAdmin` refuses an id or email seed with `ADMIN_SEED_ADMIN_UNDEMOTABLE` (FailedPrecondition); a seed changes only through env and redeploy ← the service must never lock itself out of its own console
+- ADMIN-4 [o] `RevokeAdmin` refuses id or email seeds with `ADMIN_SEED_ADMIN_UNDEMOTABLE` (FailedPrecondition). Seeds change only via env and redeploy ← the service must never lock itself out
   - the revoke-time email-seed check fails closed: a directory failure refuses the demotion and writes no audit row
   - `GrantAdmin` (idempotent) adds an `admin_users` row with `granted_by`/`granted_at`; `RevokeAdmin` removes a promoted row; `ListAdmins` lists seeds first, then promoted rows
 - ADMIN-5 [o] the console is metadata-only: no `admin.v1` message carries diary text, emotion, memory meaning, position, connection or any memory content →~INV-2
@@ -27,7 +27,7 @@
   - a page costs a fixed number of batch reads (time zones via account `ZonesFor`, balances, counts, promoted admins), never one per user
   - balances derive per account in its own time zone, as `GetBalance` does; a missing balance row keeps the lazy default →=TWINK; a missing memory row reads as zero counts
   - pages are 0-based; `admin.user_list_page_size` is both the default and the ceiling
-- ADMIN-7 [o] search is an email/id prefix over the live directory, refused rather than shortened when one search would walk more than `admin.search_scan_max_accounts` accounts ← a list silently missing an account reads as proof the account does not exist
+- ADMIN-7 [o] search the live directory by email or id prefix. Refuse scans over `admin.search_scan_max_accounts` accounts without returning partial results
   - refusal: `ADMIN_USER_SEARCH_TOO_BROAD` (ResourceExhausted); the bound is checked one page late, so a directory ending exactly on it still gets the page that reveals its end
   - the directory has no prefix filter: a searched page is an ordinal in the filtered stream, built by walking raw provider pages; `has_more` describes that stream; each provider page honours the caller's deadline
   - tripping the bound signals that a local account projection is due; none exists until then
@@ -36,7 +36,7 @@
   - `0 < amount ≤ twinkle.admin_grant_max`, else `ADMIN_GRANT_AMOUNT_RANGE` (InvalidArgument); a larger gift is several grants, each audited
   - it prices, spends and deletes nothing, and it is not a login bonus; make-goods use it, never payment reversal
   - the response carries the target's balance total after the grant
-- ADMIN-9 [o] a grant is idempotent by its client-supplied `grant_id`, which the server requires and never mints ← a server-minted id would let a retried call double-credit
+- ADMIN-9 [o] grants are idempotent by `grant_id`. The server requires this client-supplied id and never mints one ← retries could double-credit
   - empty ⇒ `ADMIN_GRANT_ID_REQUIRED` (InvalidArgument)
   - record first, credit second: the `admin_stardust_grants` row and its audit row commit in one admin transaction, then `EarnAdminGrant` credits, deduped per user and grant id →=TWINK
   - the globally unique grant row is the lock: an id already recorded for another target or amount ⇒ `ADMIN_GRANT_ID_CONFLICT` (FailedPrecondition) before any credit
@@ -45,7 +45,7 @@
   - `ListTwinkleGrants` returns the grant history, newest first
 - ADMIN-10 [o] the web grant form preserves operator intent before the irreversible append →!ADMIN-9
   - the amount must be decimal digits forming a safe integer in `1..twinkle.admin_grant_max`; a decimal or exponent spelling is refused visibly, never truncated
-  - a new `grant_id` is minted per deliberate submit, after validation; transport retries keep the id already sent
+  - mint a new `grant_id` after validation per deliberate submit. Transport retries reuse it
   - a refusal keeps amount and note; only success clears them; the controls lock while a mutation is pending
 - ADMIN-11 [o] AI provider API keys are managed once per provider and are write-only across the RPC boundary: reads return `key_set` and a masked hint, never plaintext
   - `SetProviderKey` encrypts at rest with `platform/secretbox` (AES-GCM keyed by the server-only `LLM_KEY_ENCRYPTION_KEY`); `ClearProviderKey` removes the row; an unknown slot ⇒ `ADMIN_UNKNOWN_PROVIDER`
@@ -61,7 +61,7 @@
   - embedding: a listing failure ⇒ `ADMIN_MODEL_LISTING_UNAVAILABLE` (Unavailable) and manual entry; the control preselects the saved id, keeps an unlisted id selectable (marked unlisted) and offers manual entry
   - LLM selection is fixed-provider and curated-only →!ADMIN-19
   - a provider endpoint is adapter-owned code, never an env, DB or console setting →=AI-16
-- ADMIN-19 [o] the LLM row is curated-only, and fixed-provider when exactly one LLM provider is registered (`openrouter` after the cutover →=AI-41): a model is saved only from the current curated listing →=AI-18 ← an unreviewed model must never reach a production call
+- ADMIN-19 [o] if exactly one LLM provider is registered, fix the row to it (`openrouter` after cutover →=AI-41). Save only currently listed curated models →=AI-18 ← unreviewed models must never run in production
   - `SetAIConfig(llm)` normalizes an empty provider to the single registered LLM provider (while the transition set is registered the provider is named), requires its stored key and a non-empty model, fetches the current listing and refuses a model outside it →=ERR-12
   - the curated rule comes from the registry's declared policy, so `internal/admin` and the web console name no vendor →=AI-40
   | `SetAIConfig(llm)` refusal | reason |
@@ -70,12 +70,12 @@
   | model outside the current intersection, an empty intersection included | `ADMIN_MODEL_NOT_CURATED` |
   | listing or auth failure | `ADMIN_MODEL_LISTING_UNAVAILABLE` |
   - a refused new save keeps the current selection visible as current state, and it cannot be re-saved outside the intersection
-  - console: with one selectable LLM provider the server-reported identity shows as fixed text, with more a choice among them; the model control offers only the returned list, with no default, unlisted, custom-ID or listing-failure manual path, and saving stays disabled until a listed model is chosen
+  - console: show the single selectable LLM provider as fixed server-reported text or offer a choice when several exist. Allow only listed models, with no default, unlisted, custom-ID or manual fallback on listing failure. Disable saving until selection
   - no model id is copied into TS or i18n; the allowlist is adapter code →=AI-18
   - no RPC, field, table, query or migration changes; the existing rows hold `openrouter` and a `vendor/model` →~AI-24
   - LLM and embedding policies never leak into each other: embedding keeps the advisory flow →~ADMIN-12
   - a stored LLM selection naming a provider not registered for LLM is never reinterpreted with its old key →=AI-23
-- ADMIN-13 [o] every process that resolves runtime AI config (`cmd/api`, `cmd/worker`) carries the same `LLM_KEY_ENCRYPTION_KEY` the console encrypts with; a missing or different value makes every keyed DB selection fail, never fall back to mock ← key drift is an ops misconfiguration to surface, not to mask
+- ADMIN-13 [o] `cmd/api` and `cmd/worker` must resolve AI configuration with the console's `LLM_KEY_ENCRYPTION_KEY`. A missing or different key fails every keyed DB selection and never falls back to mock
   - a console write applies without redeploy: both processes resolve the same tables per call and rebuild on a fingerprint change, a key rotation included, logging each rebuild's mode; resolution order and rebuild →=AI-14 →=AI-15
   - a selection whose key row is absent (cleared or never set) degrades to env → mock, so a clear-then-reselect order never hard-fails the pipeline; an existing but unusable key row is a hard error →=AI-14
   - a stored LLM selection naming a provider not registered for LLM never falls through: it stops both processes before they serve work, checked before key lookup →=AI-23

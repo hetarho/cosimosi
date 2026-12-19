@@ -1,20 +1,20 @@
 # PROD product
-> r6 | what cosimosi is and for whom, its actors and pages, the core concepts and end-to-end flows, and what is in scope, deferred or excluded
+> r6 | Product goals, users, pages, memory lifecycle, flows, scope and exclusions
 
 ## decisions
-- PROD-1 [o] cosimosi is a diary app that pictures the diarist's brain, as a metaphor, as one living 3D universe (the "memory universe") that the scenes of their diaries embroider as stars ← memory science is the inspiration for how that universe changes, never a claim about it: rules borrowed from real findings feel right where invented ones would not, while the aim stays expressive →=SCI-1
-  - definition: it encodes a diary into neuron ensembles (stars); memories connect by sharing neurons and form constellations; a star's brightness, size, shape and position change with time, recall, connection and emotion
+- PROD-1 [o] cosimosi is a diary app. Scenes from each entry become stars in one living 3D "memory universe", a metaphor for the diarist's brain. Memory science inspires the rules but never serves as a product claim →=SCI-1
+  - each star represents a neuron ensemble. Shared neurons link memories into constellations. A star's brightness, size, shape and position change with time, recall, connections and emotion
   - the rules: encoding →=ENC, linking →=LINK, recall →=RECALL, forgetting →=FORGET, consolidation →=CONSOL
-  - the universe is a metaphor for one's own brain, never a map, model or simulation of anyone's brain, and the product claims no therapeutic or efficacy effect →!INV-12 →=SCI-2
+  - the universe is never a map, model or simulation of anyone's brain. The product claims no therapeutic or efficacy effect →!INV-12 →=SCI-2
 - PROD-2 [o] the product answers three diary problems
   | problem | answer |
   |---|---|
-  | writing a diary is a chore: a blank page gives little reason to start | every diary is shown visually the moment it is written; signup asks for a nickname only →=ACCT-6 |
-  | written diaries are never read again | the memories are shown as a living universe: recall brightens them, neglect dims and abstracts them, and they link with one another |
-  | old entries are hard to find in lists by date or title | memories are explored by meaning and context links (shared neurons), not by date, so discoveries cross time and place; the date-ordered archive stays secondary →=DIARY-2 |
-- PROD-3 [o] the goal: the diarist watches their own universe fill as each diary's scenes become stars and embroider it; enjoying the writing and seeing which emotions they keep returning to follow from that universe, whose colour mirrors the emotions recalled, never the average of those written →=MOOD-5
-  - this definition is the core of the product message: the landing experience and the demo deliver it, never an overlay on the universe's sky →=MKT-17 →=DEMO
-- PROD-4 [o] the target users are diarists interested in recording and looking back on their own lives; no neuroscience knowledge is needed, because the science runs only as internal rules →~MKT-2
+  | a blank page makes writing a chore | immediate visualization of every entry and nickname-only signup →=ACCT-6 |
+  | diaries are never reread | linked memories brighten with recall and become dimmer and more abstract with neglect |
+  | date and title lists make old entries hard to find | explore across time and place by meaning and context (shared neurons), not date. The chronological archive stays secondary →=DIARY-2 |
+- PROD-3 [o] diarists watch their universe fill with stars from their entries, enjoy writing and see which emotions they revisit. The sky reflects recalled emotions, never the average of those written →=MOOD-5
+  - deliver this core message through the landing page and demo, never as a sky overlay →=MKT-17 →=DEMO
+- PROD-4 [o] for diarists recording and revisiting their lives. Science informs internal rules only. No neuroscience knowledge required →~MKT-2
 - PROD-5 [o] actors
   | actor | kind | acts | owner |
   |---|---|---|---|
@@ -86,7 +86,7 @@
   | public funnel | the landing, the blog, the demo, the onboarding tour | →=MKT →=DEMO →=ONB |
   | operations | the admin console | →=ADMIN |
   - free palette editing is in scope now, not deferred: the per-mood colour editor offers presets and a free picker →=MOOD-16 →=DECOR-1
-- PROD-15 [o] deferred is not absent: a deferred item keeps a reserved slot in the shipped structure ← filling it later needs no redesign, and no other decision collides with a slot it cannot see
+- PROD-15 [o] reserve a place for each deferred item in the shipped structure to avoid conflicts and future redesign
 - PROD-16 [o] deferred items →!PROD-15
   | item | now | owner |
   |---|---|---|

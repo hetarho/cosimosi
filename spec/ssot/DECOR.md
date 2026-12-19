@@ -1,8 +1,8 @@
 # DECOR customization & decoration
-> r2 | what a user may customize and what they may never buy: the emotion-palette guardrails and 우주 꾸미기 (the ornament catalog, the atomic `Decorate` save, the over-universe decoration panel)
+> r2 | Emotion palette limits, 우주 꾸미기 catalog, preview and atomic `Decorate` save
 
 ## decisions
-- DECOR-1 [o] the user can change the mood ↔ colour mapping; the product ships a good authored default plus the means to change it ← colour perception differs between people and cultures
+- DECOR-1 [o] users can change the default mood ↔ colour mapping ← colour perception varies by person and culture
   - the change is a free per-mood preference (`MoodColor`) on its own surfaces, the first-signin colour screen and My page →=MOOD-9
   - the editing surface offers presets plus a bounded free picker →=MOOD-15
   - it never goes through the decoration panel and is never an ornament →!DECOR-10
@@ -20,12 +20,12 @@
   | `GIST_SHADER` | the body shape its gist is drawn as | `GIST_SHAPES` | `gist_shader.` |
   | `MOTE` | one decorative mote's look | `BACKDROP_MOTES` | `mote.` |
   | `MOTE_FIELD` | the space motes are scattered through | `BACKDROP_FIELDS` | `mote_field.` |
-  - bloom, camera (fov) and the bare-night clear colour stay scene defaults of the skin (`rendering.active_skin`) outside the catalog, in every kind and permanently ← a lower bloom threshold makes every star read brighter, which visually undoes forgetting →~FORGET-15
+  - bloom, camera (fov) and bare-night clear colour always remain skin defaults (`rendering.active_skin`) outside all catalog kinds ← lower bloom thresholds obscure fading →~FORGET-15
   - no theme, effect or camera-mood customization exists beyond the five kinds
   - nothing meaning-bearing (position, strength, emotion, forgetting stage, gist stage) is expressible as a kind; a feeling's colour is not a kind →=DECOR-10
   - the set is closed at once in the Go enum, the DDL CHECK and the proto: a sixth kind needs one reviewed change to all three
   - a kind names the surface, never the look: the renderer nouns (`SkyEffectKey`, `StarShape`, `GistShape`, `BackdropMote`, `BackdropField`) never appear in Go, DB or proto →=UL
-- DECOR-5 [o] decoration is a panel over the universe page, never a page of its own: a sheet at the right edge on a wide screen, the lower third on a narrow one, with the universe visible and camera-interactive beside it ← the point of opening it is to watch the change land in the place it changes
+- DECOR-5 [o] keep the universe visible and the camera interactive beside the decoration panel. It occupies the right edge on wide screens and the lower third on narrow screens, never a separate page
   - no scrim, no focus trap, no Escape binding: hosted by `Sheet`, which has no scrim, overlay or modal prop, never by `Dialog` →=UI
   - the renderer never remounts to show a choice; only the changed layer rebuilds →=VIS
   - entry: one restrained affordance (`store_open_action`) in the HUD's existing row; it opens the panel through the one-slot `useDecorationRequestStore` signal (a widget never imports a widget)
@@ -33,7 +33,7 @@
   - a save in flight disables close (`closeDisabled`) but still allows resizing
   - mobile answers an open request only while the universe screen is focused; losing focus closes the panel, reverting it
   - no decoration lives anywhere else: My page offers no background, shader, camera or effect control →~ACCT-9
-- DECOR-6 [o] the whole catalog, owned and unowned, is listed and selectable, and selecting a row applies it at once to the user's real universe as a preview ← see it, then buy it, never buy to see
+- DECOR-6 [o] list every ornament, owned or unowned. Selecting one immediately previews it in the user's real universe, with no purchase required
   - one `GetCatalog` read answers every row; no owned-only read exists →=DECOR-16
   - groups in one scroll in kind order (`store_group_<kind>_title`): no tabs, no owned filter, no sort or badge by ownership
   - a row shows a name and its price, a name and the achievement line, or a name alone: no thumbnail, blurb or swatch, because the universe is the preview
@@ -41,7 +41,7 @@
   - the live choice wears the selected treatment, and a price stays shown while its row is previewed
   - until the selection read lands each kind shows its free default, the picture an undecorated universe shows
   - the preview reaches the scene through `useWornOrnaments()`, the one translation point →!DECOR-20
-- DECOR-7 [o] no 보관함, inventory or equip concept exists: the user has one world, picks from one list and saves; ownership shows only as the presence or absence of a price
+- DECOR-7 [o] users choose from one list and save to one world. Only the presence or absence of a price indicates ownership. No 보관함, inventory or equip concept
   - the row view model carries the cost discriminant `none | price | condition` (`ornamentCost`) and no `owned` field
   - `OrnamentOwnership` and `OrnamentSelection` are internal data, never UI vocabulary
   - contract guard: `store.v1` has no inventory-shaped message and no equip method (descriptor test `internal/store/rpc/server_test.go`)
@@ -58,7 +58,7 @@
   - no per-row price is representable (`Ornament` has no price field); `FREE` and `ACHIEVEMENT` rows report 0; the client never holds the price table
   - ownership is acquired once per `(user_id, ornament_id)` (`ON CONFLICT DO NOTHING`): a replayed purchase or grant acquires nothing more and never overwrites the original acquisition path
   - Twinkle is the only payment: no real-money or store-receipt purchase path exists →=TWINK
-- DECOR-10 [o] a feeling's colour is not decoration: the per-mood colour preference (`MoodColor`) is free, changeable at any time on its own surface, and has no catalog id, no ownership and no price key, nor may it ever have one →~MOOD-9
+- DECOR-10 [o] `MoodColor` is a free per-mood preference, editable anytime on its own screen. It is never decoration and must never have a catalog id, ownership or price key →~MOOD-9
   - there is no `PALETTE` kind, no palette id and no named palette set; stardust buys only the five staging kinds →!DECOR-4
   - the DECOR-2 guardrail applies unchanged →!INV-11
   - a feeling's colour is never an achievement reward →~ACH-3
@@ -87,7 +87,7 @@
   - drift guard: `internal/store/testdata/ornament-ids.json`, one file read by both runtimes (`catalog_test.go`, `packages/3d-renderer/src/assets/ornament-ids.test.ts`, the names test in `@cosimosi/store`); lengths derived, never asserted
   - a new look in a registry becomes a purchasable ornament (with its name key) by construction, and must fit the renderer's budgets (`rendering.star_shape_triangle_budget`, the backdrop triangle ceiling) →=VIS
   - no TS↔Go golden math exists or may: a price is one server-side lookup and the shared artifact is data
-- DECOR-14 [o] each kind has one free default, owned by everyone with no ownership row ever written. An absent selection uses that default. The former default background.grainient also stays free and selectable so the galaxy launch preserves every existing price and entitlement →=VIS-55
+- DECOR-14 [o] each kind has one free default for absent selections, owned by everyone with no ownership row. Keep background.grainient free and selectable. Preserve all existing prices and entitlements →=VIS-55
   | kind | default id |
   |---|---|
   | `BACKGROUND` | `background.galaxy` |
@@ -109,13 +109,13 @@
   - ownership is never updated or deleted by the system; the only deletes are the withdrawal purge pair, listed in `hardDeleteQueries` →=DECOR-25
 - DECOR-16 [o] reads: `StoreService.GetCatalog` and `GetSelection`, both `NO_SIDE_EFFECTS`, each classified exactly once in `packages/client-cache/src/http-policy.ts` as a user-scoped GET with `sharedCdn: false` →=CLIENT
   - `Ornament` carries exactly `{ornament_id, kind, acquisition, price, owned, selected}`; `owned` = `FREE` or an ownership row exists
-  - `GetSelection` answers exactly one entry per kind: an absent row or an unknown or retired stored id coerces to the kind's default ← a read must always answer, so boot is deterministic and a retired look degrades to the free one
+  - `GetSelection` must return exactly one entry per kind. Missing rows and unknown or retired ids resolve to the free default
   - a write never guesses: an unpublished id is refused (`ErrUnknownOrnamentID`), never coerced
   - `Catalog` reads the selection before the ownerships, so a concurrent save can surface "owned, not yet worn" but never "worn but unowned"
   - no request names a user; scope comes from the authenticated caller
 - DECOR-17 [o] `Decorate(selection)` validates, acquires, prices, spends, applies and records in one transaction; any failure leaves no ownership row, no applied change and no ledger row →!DECOR-8
   - the request is the complete selection, one named id field per kind (a duplicate or unknown kind is unrepresentable); empty means the kind's free default, and an explicitly sent default id normalizes to empty
-  - no amount, price or total field exists ← a stale or tampered client total must never change what is billed
+  - no amount, price or total fields. Client totals must never affect billing
   - validated before any write: an unpublished id, or one on another kind's field, is `STORE_ORNAMENT_UNKNOWN` (InvalidArgument)
   - an unowned `ACHIEVEMENT` row is `STORE_ORNAMENT_NOT_PURCHASABLE` (FailedPrecondition), refused rather than priced
   - the charge sums kind prices over the rows whose `INSERT … ON CONFLICT DO NOTHING` reported acquiring them in this transaction, never a preceding read, so two concurrent identical saves charge once
@@ -142,8 +142,8 @@
   - the payload is `(scope, tx, counterKey, delta)`: no memory id, mood or text field can ride along →~ACH-6
   - a family member is built from the kind enum, never from input; a save whose applied ids did not move records none of the three, so re-saving cannot farm progress
   - the service refuses construction without a recorder (`ErrAchievementsRequired`); `NoAchievementRecorder` serves tests and minimal roots
-  - `GrantOwnership` reports `ornament_owned` in its own transaction, and a failed report fails the whole grant ← a dropped count has no repair path, while the claim's retry replays the idempotent grant →=ACH
-- DECOR-20 [o] the client preview is kept nowhere: `useOrnamentPreviewStore` holds `{previewActive, previewed, confirmed}` in memory, with no persist middleware, no URL parameter and no server write ← a previewed unowned ornament must never survive as a free item; `Decorate` is the only durable write
+  - `GrantOwnership` reports `ornament_owned` in the grant transaction. Report failure aborts the grant so claim retries can replay it idempotently →=ACH
+- DECOR-20 [o] `useOrnamentPreviewStore` holds `{previewActive, previewed, confirmed}` in memory only. No persist middleware, URL parameter or server write. Unowned previews must never persist. Only `Decorate` writes durably
   - `preview()` is a no-op while no panel is open, so nothing else can install a preview
   - every exit restores the confirmed selection: close without saving, route change or unmount, mobile focus loss, reload, process death, sign-out and account switch (`resetStoreUserState()` in the shared user-state reset registry →=CLIENT)
   - another mutation (a recall, a diary write) neither cancels nor captures a live preview; no `memory.v1` or `twinkle.v1` request carries an ornament id
@@ -166,7 +166,7 @@
 - DECOR-22 [o] the save verdict (`saveVerdict`, `packages/store/src/save-eligibility.ts`) is advisory display arithmetic, checked in order: unchanged, locked, free, shortfall, ready
   - `ready` shows the total; `free` and `unchanged` show the bare save label
   - `shortfall` disables the save and names the short item and the missing amount (`store_shortfall_notice`), by the server's cheapest-first rule, so both point at the same row
-  - `shortfall` is claimed only once the `GENERAL` balance is loaded ← an unread balance reads as zero, and the client must not refuse a save the server would accept
+  - report `shortfall` only after loading `GENERAL`. An unread balance appears as zero and must not block a valid save
   - a server refusal renders through the same line; recovery never points at buying Twinkle
   - the authoritative total is the server's: a client divergence can only mislabel the button, never mis-charge
 - DECOR-23 [o] panel copy lives under the `store_*` keys and states what happened and nothing more: plain voice, no sales pressure, no decorative emoji, no ownership words →=UI

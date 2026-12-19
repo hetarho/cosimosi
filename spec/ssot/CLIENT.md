@@ -1,5 +1,5 @@
 # CLIENT client platform
-> r3 | the frontend substrate web and mobile share: provider composition, the server-data cache, the user-scope reset, the state-machine foundation, the i18n seam, web routing and the mobile shell
+> r3 | Shared providers, cache, user-state resets, state machines, i18n, web routing and mobile shell
 
 ## decisions
 - CLIENT-1 [o] each app root composes one provider stack in a fixed order, providers outer and routing inner; feature slices never create long-lived providers →=ARCH
@@ -23,7 +23,7 @@
 - CLIENT-5 [o] an idempotent unary read (`NO_SIDE_EFFECTS`) may travel as HTTP GET, every write stays POST, and user-scoped data is never cacheable on a shared or public CDN →=ARCH
   - each service declares one policy list (`platform`, `memory`, `twinkle`, `account`, `store`, `achievement`, `admin` `RpcCachePolicies`), aggregated into `clientCacheRpcCachePolicies`; a write needs no entry
   - each GET-eligible method appears exactly once; every authenticated read uses `userScopedUnaryReadPolicy` (private GET); `PlatformService.Ping` is the only public read
-  - guards: `defineRpcCachePolicy` refuses GET for a non-idempotent method and a shared CDN for user-scoped data; `createClientCacheRpcPolicyInterceptor` asserts coverage against the generated descriptors when the transport is built and preflights each request before Connect's POST→GET transform, so a missing or duplicate entry fails before any I/O
+  - `defineRpcCachePolicy` rejects GET for non-idempotent methods and shared CDN caching for user-scoped data. `createClientCacheRpcPolicyInterceptor` checks generated descriptor coverage at transport creation and each request before Connect's POST→GET transform. Missing or duplicate entries fail before any I/O
   - a production-composition test drives the real transport through the auth, cache-policy and telemetry interceptors
 - CLIENT-6 [o] each product mutation owns its optimistic lifecycle beside the state it changes: cancel the affected reads, snapshot, patch, call, roll back on error, invalidate or refetch on settle
   - no generic optimistic-transaction helper exists until a real Query-owned mutation needs one
@@ -37,14 +37,14 @@
   - a recall that moves the clock invalidates the cached `SyncStatus` and `GetUniverse` →=TIME-17
   - the recall flow (`RecallFlowSheet`) invalidates the whole `MemoryService`; the whole-diary recall also invalidates balance and achievements and refetches `SyncStatus` at its decision point →~DIARY-22
   - release, restore and letting go invalidate the archive and calendar keys →~DIARY-16
-- CLIENT-10 [o] a change of the auth scope key is a hard client-state boundary: `SessionScopeBoundary` withholds the routed subtree until the old scope's client state is cleared, then commits the new scope ← a loaded snapshot, draft, target or action of user A must never render or fire under B's credentials →~AUTH
+- CLIENT-10 [o] on auth scope change, `SessionScopeBoundary` withholds routes until it clears old client state, then commits the new scope. Snapshots, drafts, targets and actions must never render or fire under another user's credentials →~AUTH
   - the scope key is the session user id, or `anonymous` (`authScopeKey`)
   - the change callback in each app's client-cache provider clears the QueryClient, drops every `SESSION_SCOPED_TOAST_OWNERS` entry, then runs `resetUserState`
   - it is a change callback, not an effect keyed on the identity: it fires once per real change, never on mount and never during render, so a development double-effect cannot discard notices the incoming session queued →~ACH-5
   - the toast queue sits above auth, so unmounting a feature host alone would leave its queued entry for the next user →=UI
   - an injected QueryClient takes part but stays caller-owned; an owned one is also cleared on unmount
   - persisted data is never deleted; this is the presentation-side complement of server user scoping →=ACCT-1
-- CLIENT-11 [o] every scope change runs one ordered set of reset legs on both platforms: `resetUserState` (`@cosimosi/auth/user-state`) first advances the user-scope generation, then runs the app's product legs, ending with account's `signup-completion`, then the app's `locale` leg
+- CLIENT-11 [o] on every scope change, `resetUserState` (`@cosimosi/auth/user-state`) runs in order on both platforms: advance user-scope generation, run product resets ending with account's `signup-completion`, then reset `locale`
   | leg | clears |
   |---|---|
   | `universe` | read mirrors (episodic memories, neurons, synapses, clock, diaries); released groups; recall, open-diary, pending-fly, spotlight and deletion targets; latent-consumed marks, awaken registry; advance announcement, sweep and sky rate; launched-neuron hand-off; diary, proposal, recall and deletion drafts; a pending time-sync consent, settled as `cancel` |
@@ -109,10 +109,10 @@
   - compiled output in `packages/i18n/src/gen` is committed (`pnpm gen:messages`) and freshness-checked by `pnpm check:gen` (a second run is byte-identical)
   - the runtime uses the `globalVariable` strategy, with no DOM global, so the same `m.*` runs on web, React Native and Node
   - no server-side, AI or DB-stored translation; blog posts are not localized →=MKT-31
-- CLIENT-23 [o] a message key is snake_case and names a UI role, never a domain term; renaming a concept renames its keys, never revalues them in place ← a rename makes every stale call site a compile error, a value edit ships silently
+- CLIENT-23 [o] snake_case message keys name UI roles, never domain terms. Rename keys with their concepts, never change values in place ← stale calls then fail to compile
   - a deleted affordance takes its keys with it
   - `pnpm lint:language` scans the catalogues for forbidden synonyms only; rendering words are legitimate inside user-facing copy →=UL
-- CLIENT-24 [o] a domain id becomes copy through a `Record` of static `m.*` accessors owned by the domain package (`moodLabel` in `@cosimosi/emotion/i18n`, the achievement copy map), never a key assembled at runtime ← a constructed key is invisible to `gen:messages`, `check:gen` and `lint:raw-strings` at once
+- CLIENT-24 [o] domain packages map ids to static `m.*` accessors in a `Record` (`moodLabel` in `@cosimosi/emotion/i18n`, achievement copy map). Never construct keys at runtime ← `gen:messages`, `check:gen` and `lint:raw-strings` cannot see them
   - the wire carries ids and enums only, never a title or label
   - a missing entry has an explicit fallback, never a blank (achievements: `achievement_untitled`) →=ACH-36
 - CLIENT-25 [o] product code imports copy only from its app's `shared/i18n` barrel, which re-exports `@cosimosi/i18n/react` and domain projections; a direct `@cosimosi/i18n` import is a lint error outside the platform locale adapters and tests
@@ -131,7 +131,7 @@
   - out of scope: logs, thrown errors, route ids, structural attributes, `{m.x()}`; tests, generated code and stories by path; a line carrying `i18n-ignore`
   - `pnpm lint:raw-strings:probe` proves the rule catches and ignores what it should
   - design-system primitives take copy as props and own no product copy →=UI; error copy selection →=ERR
-- CLIENT-29 [o] web routes with TanStack Router v1: a code-based tree confined to `apps/web/src/app/routes/`, the only code importing `@tanstack/react-router` ← file-based routing scatters route files and fights FSD
+- CLIENT-29 [o] web uses TanStack Router v1 with a code-based tree in `apps/web/src/app/routes/`. Only this directory imports `@tanstack/react-router` ← keep routing within FSD boundaries
   - `pages` and `features` navigate through `routes/navigation.ts` (`Link`, `useAppNavigate`); a route component is a thin app-layer wrapper injecting callbacks (`onExit`, `onOpenReader`) into its page
   - `declare module … Register` makes every `Link`/`navigate` target compile-time checked, the web mirror of mobile's `RootStackParamList`
   - a new product route mounts under the `authenticated` layout, a public one under the root with no `beforeLoad` →=AUTH
@@ -173,7 +173,7 @@
   - API base URL: web `VITE_API_BASE_URL` → `VITE_API_URL` → local default; mobile injected, else `localhost:8080` (iOS) or `10.0.2.2:8080` (Android emulator)
   - a `*.native` sibling exists only where DOM and RN differ →=ARCH
 - CLIENT-38 [o] mobile has a host test gate with no emulator: Jest with the RN preset and Testing Library (`pnpm test:mobile`); the shell smoke test renders the full stack with `createMobileShellFakes`
-- CLIENT-39 [o] the universe read is never refetched just because the window regains focus; on refocus past its stale time the client reads `GetUniverseRevision` and refetches `GetUniverse` only when the revision differs from the cached snapshot's ← the full snapshot grows with the account while a revision read stays constant →!MEM-21
+- CLIENT-39 [o] never refetch the universe on focus alone. On refocus after stale time, read `GetUniverseRevision` and refetch `GetUniverse` only if the cached revision differs ← revision reads stay constant as snapshots grow →!MEM-21
   - `GetUniverseRevision` is a `NO_SIDE_EFFECTS` read classified in the memory policy list →=CLIENT-5
   - post-mutation invalidation and an explicit refresh still refetch the full read →=CLIENT-6
   - other reads keep the default focus behavior; mobile wires no focus source

@@ -1,8 +1,8 @@
 # SCI neuroscience grounding
-> r3 | which memory-neuroscience finding each mechanism follows, what is simplified or still disputed, and what the product may claim about the brain
+> r3 | Scientific sources, simplifications, disputed findings and limits on product claims
 
 ## decisions
-- SCI-1 [o] memory science is the inspiration for the universe's rules, never the product's claim: cosimosi borrows findings from engram theory and memory research to shape how the brain-as-universe picture changes, and never implements or simulates a brain →~PROD-1 ← an analogy drawn from how memory works feels right where a merely plausible one would not, while the goal stays expressive
+- SCI-1 [o] engram theory and memory research inspire the universe's rules. The goal is expressive. Never claim to reproduce a brain or implement or simulate one →~PROD-1
   - not a biophysical simulation: the aim is intuition that is not wrong, not an exact model →~SCI-13
   - a mechanism built on a misconception is never implemented →=INV
 - SCI-2 [o] what the product may and may not claim about the brain →!INV-12
@@ -14,7 +14,7 @@
   | the five strands are the findings its rules were drawn from →~SCI-4 | any therapeutic, clinical or efficacy effect (letting go is symbolic →=DEL-7) |
   | a phenomenon it does not model, named as not modelled →~SCI-13 | a mechanic it does not have: emotion placing or linking memories, memories attracting each other, radius meaning recency |
   - public wording, the blog as the one theory surface and the copy lint →=MKT
-- SCI-3 [o] relational placement is grounded, the coordinates are not: the brain maps concepts and relations the way it maps space, so placing memories by their relations is an honest representation, while the concrete 3D coordinates are an emergent visualization of the relation graph →=INV-5
+- SCI-3 [o] the brain maps concepts and relations like space. This grounds relational placement. The 3D coordinates emerge from the relation graph →=INV-5
   - sources: cognitive map (O'Keefe & Nadel 1978); grid-like coding of conceptual space (Constantinescu 2016, 10.1126/science.aaf0941)
 - SCI-4 [o] five strands ground the product; their ids are the blog's pillars →=MKT-22
   | id | finding | sources | product consequence |
@@ -85,10 +85,10 @@
   | spreading activation, retrieval-induced forgetting | `Recall`'s neighbour forgetting ± |
   | circumplex model of affect | `Emotion` (valence, arousal) |
   | schema | none while reserved |
-- SCI-13 [o] deliberately simplified: neuron counts, synapse chemistry and the division into brain regions are abstracted away
+- SCI-13 [o] the model abstracts away neuron counts, synapse chemistry and divisions between brain regions
   - deliberately not modelled: mood-congruent recall (Bower 1981, 10.1037/0003-066X.36.2.129); the product never reads the user's current mood to surface memories
   - reserved and not modelled yet: schema →=CONSOL-3, persistent interference →=FORGET-8
-- SCI-14 [o] the science the product leans on is partly open; each stance below is a modelling choice, revised through its owning domain when the science moves
+- SCI-14 [o] these modelling choices reflect open scientific questions. Revise each in its owning domain as evidence changes
   | topic | state of the science | product stance |
   |---|---|---|
   | human generalization | neural allocation, silent engrams and short linking windows come mostly from rodent studies; human behavioural evidence is emerging (Yetton 2019) | used as inspiration only |

@@ -124,4 +124,6 @@
 | guidesky | 2 | 1 | 1 | 0 | 0 | 0 | 0 | 2026-12-16T09:04:24.440Z | [history](work/guidesky.json) |
 
 ## next
+- gusta-update-ssot PROD — reconcile PROD-14 “two z layers” with PROD-10 “one volume around the self”. Check “recall (Twinkle…)” and “summed recall cost” in the flows against TWINK-4 “`Recall` and `RecallDiaryStars` are free”.
+- gusta-update-ssot DIARY — reconcile DIARY-1 “recall spends”, DIARY-11 “the paid door” and DIARY-28 “`recall-diary-stars` (the paid door)” with RECALL-1 “free reconstruction”, DIARY-3 “no quote, spend, recall” and DIARY-21 “without an economy check or debit”.
 - no runnable task: resolve blocked, parked or deps

@@ -1,15 +1,15 @@
 # DEMO demo
-> r7 | the signed-out `/demo` trailer: shipped fixture sets played on the real render layers as a step-gated ten-beat tutorial, then free play, walled off so its rule exemption never reaches the real code path
+> r7 | Signed-out `/demo` sandbox, fixture sets, ten tutorial beats, free play and isolation
 
 ## decisions
-- DEMO-1 [o] the demo is signed-out and frontend-only: no auth, no `apps/api` RPC, no DB write, no LLM call ← abuse, cost and privacy problems then cannot arise structurally
+- DEMO-1 [o] signed-out, frontend-only demo. No auth, `apps/api` RPC, DB write or LLM call
   - no AI port is referenced or mirrored (`Extractor`, `Semanticizer`, `Embedder`) →~AI
   - platform telemetry and the app-shell auth-session bootstrap run above every route; they are not product calls and are out of scope
   - `/demo` sits under `rootRoute` beside `/login`, outside the authenticated subtree, with no `beforeLoad` of any kind (no auth guard, no diagnostics gate) →=CLIENT
   - outside the authenticated layout, so `PaletteBootstrap`, `ProfileGate`, `DecorationBootstrap` and `AchievementNoticeHost` never run on it
   - the page imports no router: the app-layer `DemoRoute` hands it `onSignUp`
   - the guarantee is the absence of any way to obtain a transport, not review →!DEMO-10
-- DEMO-2 [o] the demo is exempt from the domain rules: time is pushed forward at will, nothing costs Twinkle, any state may change →!INV-13 ← showing in seconds what the product takes days to produce (forgetting, gist rise) is the demo's reason to exist
+- DEMO-2 [o] the demo may advance time freely and change any state at no Twinkle cost →!INV-13 ← show days of forgetting and gist progression in seconds
   - not a violation: the rules never applied here; the price of the exemption is isolation →!DEMO-9
   - exempt in practice: monotone-time guards (→~INV-10), the past-dated launch rule, sync consent, every spend gate
   - "unlimited stardust" is discharged by absence, never by a large number →=DEMO-8
@@ -32,7 +32,7 @@
   - by the colour beat exactly two diaries have launched
   - the script (`pages/demo/model/script.ts`) is a `SequenceScript<DemoAnchor, DemoSignal>` over host-owned unions that name only the demo's own controls and outcomes, so a typo or a foreign control is a compile error
   - the tour starts on every entry →=ONB-3; skip is always available →=ONB-4; the tour ends in free play →=DEMO-24
-- DEMO-4 [o] the diary pool is hardcoded and entry randomness is set-granular: one `DemoDiarySet` is drawn per entry →~LINK-2 ← independently drawn diaries share no neuron, so beat 4's cluster would never form
+- DEMO-4 [o] randomly draw one `DemoDiarySet` from the hardcoded pool per entry →~LINK-2 ← beat 4 needs diaries with shared neurons
   - `pickDemoDiarySet(sets, draw01)` is pure and total over [0, 1) (out of range or NaN clamps); the page supplies `Math.random()` once per entry
   - inside a run the write control draws one prepared diary at a time from `demoDiaryPool(set)`: the tutorial triple first, then the set's free-play extras
   - `pickDemoDiary(pool, drawNumber)` is deterministic per draw number, cycles, and never repeats back-to-back; beat 1 shows draw 0 and beat 4 draws the authored second diary
@@ -45,7 +45,7 @@
   - no generator, no PRNG and no clock in `@cosimosi/demo`: the set draw, the epoch and today are parameters, so determinism is structural rather than reviewed
   - word-loss ladders are byte-identical `decayStageText(currentText, stage, seed)` outputs, never hand-edited →!DEMO-14
   - a demo recall reshapes deterministically too: its entropy derives from the set id and the recall index, so the same set replayed reshapes the same way →~DEMO-22
-- DEMO-6 [o] the demo re-implements no domain function: every derived value it shows comes from the shared golden-pinned mirrors ← a demo-only formula is a demo-only rule, and the TS mirrors already exist, pinned to the Go fixtures
+- DEMO-6 [o] derive every value through shared TS mirrors pinned to Go fixtures. Never reimplement domain functions in the demo
   - reused: `@cosimosi/memory-logic` (strength, brightness, `slowFactor`, decay stage, depth and text, gist units and stages, plasticity, `reshape`, elapsed days), `@cosimosi/emotion` (`createEmotion`, `arousalToInitialStrength`, `moodColor`)
   - also reused: `@cosimosi/universe` (graph, render channels, sky slices, latent field) and `packages/force-sim`
   - every reused function carries a pin: a golden fixture (→~FORGET-13, →~CONSOL-14), or direct assertions (`slowFactor`, `elapsedUniverseDays`) →=ARCH
@@ -53,26 +53,26 @@
   - not mirrored either: `AdvanceClock` and `CanLaunchAt` (the demo clock is a plain date), `ConsumeGistUnits` (gist texts are precomputed), the AI ports
   - guards: the fixture has no field for a computed value →!DEMO-13; `lint:fsd:layout` R4 fails a copy-pasted pure module
   - `@cosimosi/twinkle-logic` is not reused: no cost figure is ever surfaced →=DEMO-8
-- DEMO-7 [o] nothing made in the demo carries over: leaving it, or signing up from it, starts from a genuinely empty universe →!ACCT-2
+- DEMO-7 [o] leaving the demo or signing up from it starts an empty universe. Nothing carries over →!ACCT-2
   - nothing is ever written to storage, a URL or a server, so there is nothing to persist or migrate
   - entering and leaving both run `resetUniverseUserState()` (every module-level universe store: read models, clock mirror, awaken registry, latent-consumed store); leaving also runs `resetMoodPalette()`
   - the entry reset is why every entry and every start-over plays the awaken choreography again
   - the leave reset is why a tried palette cannot bleed into the landing or a later session
   - no entry in the shared user-state reset registry: the demo mounts no server-backed mirror and cleans up at its own boundary; `PaletteBootstrap` re-applies the account palette on sign-in →=CLIENT
   - the way out the demo offers is the signup CTA, a navigation that hands nothing to the account →~DEMO-33
-- DEMO-8 [o] no currency, price, cost, quote, purchase, achievement or payment surface appears on the demo; ornaments are tried on, never sold ← a free trial that smells of money is worse than none
+- DEMO-8 [o] no currency, price, cost, quote, purchase, achievement or payment UI. Ornaments can be tried, never sold
   - "unlimited stardust" is discharged by absence: no balance, cost or spend gate is rendered or reachable; a balance on a page that never charges is noise at best and a payment smell at worst
   - the absence is structural: the fixture holds no price, Twinkle amount, ornament or achievement data (→=DEMO-13), and the import closure bans every path to a price, a balance or the achievement mirror →!DEMO-10
   - the decoration sheet takes catalog names from `@cosimosi/store/i18n` only (id→name map and group titles); the store barrel, which carries `ornamentCost`, `unownedTotal` and `Decorate`, is banned
   - the renderer key comes from a local helper (`ornamentRendererKey`), not the store's `ornamentRegistryKey`
   - the product decoration panel's preview store is not used: it is coupled to the save flow and the unowned total
   - no achievement can surface: `AchievementNoticeHost` mounts only inside the authenticated subtree `/demo` sits outside, so the demo never fetches the list →~ACH-5
-- DEMO-9 [o] no demo bypass exists in real code: the sandbox lives in `apps/web/src/pages/demo` and `packages/demo`, and shared code does not know a demo exists →!INV-13 ← one demo branch in shared code would let free time and no cost hold for real accounts too
+- DEMO-9 [o] isolate the sandbox in `apps/web/src/pages/demo` and `packages/demo`. No demo bypass in product code and no demo awareness in shared code →!INV-13
   - no `isDemo` flag, prop, parameter or branch in `packages/*`, `features/*` or `entities/*`: a standing ban, discharged by adding none
   - no `apps/demo` app root (it would duplicate the renderer host, build and deploy for a page whose value is the real renderer) and no `entities/demo`
   - no shared type widens for the sandbox: what the mirror lacks travels beside it (→=DEMO-16) or in page state (→=DEMO-17)
   - shipped widgets fused to the transport are twinned read-only inside `pages/demo`, never handed a demo prop →=DEMO-29
-- DEMO-10 [o] `pages/demo` cannot obtain a transport: the same `no-restricted-imports` closure on `src/pages/demo/**` and `src/features/explore-gists/**` in `apps/web/eslint.config.js`, read as a closure, not an allowlist →!DEMO-1 ← every RPC function takes an `ApiTransport` and every hook hiding one calls `useTransport()`, so starving the page of both closes every call path
+- DEMO-10 [o] `pages/demo` cannot obtain transport. Apply the same `no-restricted-imports` closure (no allowlist) to `src/pages/demo/**` and `src/features/explore-gists/**` in `apps/web/eslint.config.js` →!DEMO-1 ← every RPC path needs `ApiTransport` or `useTransport()`
   | banned | what it closes |
   |---|---|
   | `@connectrpc/*` | the only source of `useTransport()` |
@@ -101,12 +101,12 @@
   - fixture text is content, never message keys; `demo_*` keys belong to the captions and controls
   - `reconsolidatedText` is optional and authored only on the scenario's recall target
   - `scenario` (`DemoScenario`) binds `beats` (= `DEMO_BEAT_IDS`), `firstDiaryId` (the pool's draw 0) and `recallMemoryId`; it carries no copy, i18n key, anchor, dwell, engine type, price or ornament id
-- DEMO-13 [o] the fixture has no field for a derived or priced value: no coordinate, `EffectiveBrightness`, `EffectiveStrength`, decay depth, decay or gist stage-at-a-time, accessibility cost weight, Twinkle amount, ornament price, ornament data or achievement data ← a second implementation then has nowhere to write its output, and a price cannot render where none exists
+- DEMO-13 [o] the fixture has no field for a derived or priced value: no coordinate, `EffectiveBrightness`, `EffectiveStrength`, decay depth, decay or gist stage-at-a-time, accessibility cost weight, Twinkle amount, ornament price, ornament data or achievement data
   - no coordinate even in a sandbox exempt from the invariants: positions stay emergent from the force sim →~INV-5
   - `baseStrength` is derived at resolve time as `demoBaseStrength(mood)` = `arousalToInitialStrength(createEmotion(mood).arousal)`: the mood alone, neither valence nor intensity →~INV-3
   - `Neuron.connectivity` is derived at resolve time as the neuron's degree over the set's authored synapses
   - memories resolve unrecalled: `recallCount` 0, `lastRecalledUniverseTime` null, `semanticStage` 0, `forgettingOffsetDays` 0; the run mutates its own copy, never a second fixture variant
-- DEMO-14 [o] a set ships only if the fixture-integrity suite (`packages/demo/src/integrity.test.ts`, run by `pnpm test` through `test:demo`) passes ← shipped content cannot drift, but it can be edited into a set that silently stops demonstrating
+- DEMO-14 [o] ship a set only after `packages/demo/src/integrity.test.ts` passes (`pnpm test` via `test:demo`)
   | check | fails when |
   |---|---|
   | cross-diary reuse | no neuron is activated from two or more tutorial diaries, or a declared `sharedNeuronIds` member is not one (proven over the triple: beat 4 precedes every extra) |
@@ -124,7 +124,7 @@
   - colour headroom exists so that the tutorial's recall visibly moves the sky the colour beat names →~DEMO-32
   - the recall target has both lost and retained words after the first two launches and one month jump, using the real decay projection; the target is authored in the scenario, never substituted at runtime
   - fixture integrity, not golden parity: the math is pinned where it lives →~DEMO-6
-- DEMO-15 [o] fixture dates are integer day offsets stamped from an `epoch` parameter, so the newest fixture diary lands on the visitor's today ← hardcoded dates go stale, and every reused quantity is a difference of dates, so the epoch moves only the calendar
+- DEMO-15 [o] stamp integer day offsets from `epoch` so the newest diary falls on the visitor's today. Only the calendar shifts, preserving all intervals
   - `resolveDemoEpoch(today, set)` = today minus the set's span, the largest day offset over the triple and the extras
   - today is the browser's UTC date, read once per entry at the page boundary; the package reads no clock
   - dates are date-only UTC-midnight values; `shiftIsoDate` is calendar arithmetic, not domain math →~TIME-7
@@ -141,7 +141,7 @@
   - every derived quantity (brightness, size, eroded words, gist stage and coordinate, sky blend) is computed downstream by the shared functions from those facts; free play only ever moves facts
   - the scene holds only launched memories and the neurons they activate
   - the episodic-memory store holds each memory's gist stage at its high-water mark (→~CONSOL-16): the demo's stages never fall within a run, and the entry and leave resets release that floor between runs →~DEMO-7
-- DEMO-18 [o] an edge appears only once its two neurons have co-fired in a memory that has launched →~LINK-2 ← the server's formation rule on the launched subset; "both endpoints exist" would draw every authored edge after one diary and leave beat 4 nothing to add
+- DEMO-18 [o] show an edge only after its two neurons co-fire in a launched memory →~LINK-2 ← checking endpoints alone would reveal all edges after one diary, before beat 4
   - memory↔memory edges cannot exist: synapses are neuron pairs, and the graph builder drops endpoints outside the neuron set →~INV-4/6
 - DEMO-19 [o] the demo clock is a plain mutable ISO date in the run state, passed down as the `universeTime` the render layers already accept; it never touches the real clock →!DEMO-17
   - opens on the first diary's own date, so the first memories go up vivid and time has somewhere to travel from
@@ -158,7 +158,7 @@
   - the data path commits the clock at once; only the displayed date walks
   - reduced motion skips the sweep and lands on the final date, never slows it; unmounting mid-sweep resets the sky rate
   - the HUD clock (`DemoTimeHud`) is the label `demo_time_hud_label` and the displayed date, with no control →~TIME-6
-- DEMO-21 [o] gist stages rise only with time the visitor pushes: a launch's clock jump shifts every gist-timer anchor by the jump, and launched memories start their timers at the arrived clock ← a gist popping because a diary was written reads as a bug
+- DEMO-21 [o] only visitor-driven time advances raise gist stages. On launch, shift all gist anchors by the clock jump and start new timers at the arrival time
   - each memory's stage is `semanticize` over `gistUnitsElapsed` from its own anchor on the demo clock: per memory, never a scripted id →~CONSOL-9
   - a recall re-anchors the timer and keeps the reached stage as `semanticStageFloor`: it delays the next stage and never lowers a risen one
 - DEMO-22 [o] demo recall is per memory, repeatable and free (no quote, no consent, no balance, nothing that can fail) and walks the product recall flow's three steps: the faded words, the sentence sent back, what came back →~RECALL
@@ -168,7 +168,7 @@
   - a never-recalled memory keeps the authored ladder byte for byte
   - the rewrite field is read-only and prefilled with what goes back (the reconsolidated text, else the current words): a box whose contents were silently discarded would be dishonest
   - the diary body is never rewritten →~INV-2
-  - confirmation closes the recall dialog and frames the actual memory at a readable scale; only after the dialog has left and the camera arrives does the recall commit, once
+  - confirmation closes the dialog and frames the recalled memory at a readable scale. Commit recall once, only after the dialog closes and the camera arrives
   - a short neutral expanding ring follows the memory's live simulation position to identify the changed body; it changes no body channel or stored fact and ends before the result returns
   - reduced motion snaps the framing and uses a brief static ring; the result compares the real pre-recall and post-recall bodies at the same preview scale and time, including their actual brightness
   - the result caption names the completed change, and dismissing the result completes the beat; returning to the overview preserves the camera's continuity
@@ -195,7 +195,7 @@
   - the free camera mounts →=DEMO-30
   - a skip lands on a populated overview first; completing the last beat lands on exactly what the visitor made →=DEMO-36
   - nobody has to finish the tour to see the point, and nobody is asked to confirm leaving
-- DEMO-25 [o] the tutorial focus cue is one page-level mask (`DemoTutorialMask`) without backdrop blur, with a hole around the current visible controls; most beats dim lightly and the decorating beat dims more strongly ← the next control must be clear while the universe and selective word loss remain legible
+- DEMO-25 [o] one page-level `DemoTutorialMask` exposes current controls through a cutout without backdrop blur. Dim lightly on most beats and more when decorating. The next control must be clear while the universe and word loss remain legible
   - purely visual (`pointer-events: none`): pressability stays the run machine's, and the mask paints below the sequence chrome (ring, caption, skip)
   - no hole, no mask: a beat that opens nothing (the colour beat), the whole-room beat and free play play unmasked
   - an open diary, proposal, memory-detail or recall dialog stays fully readable under its own scrim; the tutorial mask lifts while those dialogs are open, and the control ring remains
@@ -204,7 +204,7 @@
   - while the scene speaks (a launch's awaken, every time sweep, a completed recall's reshaped star) the mask lifts by fading without unmounting; the next beat's caption and ring hold back, and a surface the beat would stage waits
   - the next guidance resumes `demo.reveal_hold_ms` after a launch and `demo.sweep_settle_ms` after a sweep; recall returns its result on visual-feedback completion rather than a fixed hold; the mask stays lifted when a readable surface owns that screen
   - pressability never rides the lift, and the skip never blinks out
-- DEMO-26 [o] a time jump reports `time_advanced` and `gist_risen` when its sweep lands, not when pressed; the engine advances on the one its current beat waits for and drops the other ← reported at the press, the next beat's caption arrived under the lifted mask and a dwell-only beat spent its whole dwell unread
+- DEMO-26 [o] emit `time_advanced` and `gist_risen` only when the sweep lands, never on press. Advance on the signal the current beat expects and drop the other
   - a jump with nothing to walk, or under reduced motion, reports at once
   - `launched` reports from the press: a launch has a path with no sweep, and every beat it hands to waits on a press of its own
   - `recalled` reports when an applied recall walk closes (dismissing early leaves the beat open); `decorate_closed` when the decoration sheet closes
@@ -223,7 +223,7 @@
   - the staged recall panel never returns once the target has been recalled, which is read off the memory, not a flag
   - a sheet a beat is staged inside cannot strand it: the write sheet's dismiss is inert until the write control could reopen it, the decoration sheet's close until something was tried on
 - DEMO-29 [o] the demo teaches the screen the product ships: its HUD and surfaces are read-only twins of the product's, diverging only where the sandbox cannot honestly carry the product's thing →!DEMO-9
-  - a memory-detail panel puts the current eroded sentence before the preview and metadata; when actual decay spans contain lost words, an explanation distinguishes those blurred words from the clear ones, without revealing the lost text or faking decay
+  - memory detail shows the eroded sentence before preview and metadata. When decay spans contain lost words, distinguish blurred and clear words without revealing lost text or faking decay
   - HUD = the home screen's arrangement: the clock centred over the sky as bare type (from `sm`; on a phone it keeps left because the skip owns the top-right), a borderless icon column at the right edge, the write action alone at the bottom, outlined
   - divergences: no balance (→=DEMO-8), no archive (no route; a memory's diary opens from its panel), time jumps under the clock as quiet text buttons, signup and start-over top-right
   - write flow: the product dialog and `writing_flow_*` labels, split → proposal rows (name, mood chip, source passage, neuron chips) → launch, read-only with no revise and no error arm; a launch closes the dialog before the memory goes up
@@ -246,15 +246,15 @@
   - the background sets `SkySphere`'s effect directly, never `setSkinKey`: a skin swap would also move bloom and `camera.fov`
   - the feeling's colour applies through `applyMoodColors` (the module-level palette, no server) and reverts through `resetMoodPalette`
   - it changes the sky, the shape a memory or gist takes and the backdrop motes, never a memory's position, size, brightness, emotion or seed →=INV-11
-  - the guided beat is open → choose an actually different sky → choose an actually different memory body → return; the return control enables only after both changes, and no selection is made on the visitor's behalf →~VIS-10
+  - open → choose a different sky → choose a different memory body → return. Enable return only after both changes. Never select for the visitor →~VIS-10
   - the current implicit defaults are resolved through the renderer defaults, so choosing Grainient over a default Grainient does not advance the beat; identical choices are disabled during guidance, and examples always differ from the current resolved look
   - after the sky change, the overview and sky group stay put for `demo.decoration_sky_preview_ms`, then the camera frames an existing memory while the panel scrolls to the body group; another sky chosen during that preview restarts it, and closing/skipping cancels its pending handoff
   - geometry changes remain the user's actual selection, not a preview substituted by the guide
   - a compact bottom panel leaves a preview area on narrow screens; the desktop panel retains its full-height side layout, and the rest of the catalogue remains available
-- DEMO-32 [o] the sky carries the universe's colour from the first launch: `EffectiveStrength`-weighted emotion shares over the launched memories (`universeEmotionSlices`), so the tutorial's recall has moved it before the colour beat names it →=MOOD-5 ← a night sky under risen stars reads as a failed renderer, and a visitor who skips early would never see it
+- DEMO-32 [o] from the first launch, colour the sky by launched memories' `EffectiveStrength`-weighted emotion shares (`universeEmotionSlices`). Tutorial recall changes the colour before the colour beat explains it →=MOOD-5
   - an empty universe opens on the night
   - the colour beat applies nothing: its caption states the honest definition (the colour mirrors the emotions re-read, not an average); the demo is one of the two surfaces MOOD-5 makes responsible for saying so →~MOOD-4
-- DEMO-33 [o] the signup CTA and the start-over control sit outside the tour: top-right under the skip's corner, never highlighted, never gated, with no anchor id ← a highlighted signup control would read as the tour ending by leaving
+- DEMO-33 [o] keep the signup CTA and start-over outside the tour at top right below skip, never highlighted or gated and with no anchor id
   - the closing beat rings nothing: its caption names the corner over a room already open, and the visitor leaves when they choose
   - the CTA navigates to `/signup` through the route wrapper's `onSignUp` →~ACCT
   - start-over re-keys the run: a fresh draw, the tour from beat 1, stores cleared by the same unmount cleanup, so a reset cannot differ from an arrival
@@ -268,7 +268,7 @@
   - stated in writing because `lint:fsd:layout` does not enforce web↔mobile page peering, so an unstated waiver is a silently broken rule →=ARCH
   - `steiger` needs no exemption for `pages/demo`: a page slice is not an insignificant slice
   - the fixture package raises no parity question: it is pure and shared by construction
-- DEMO-36 [o] an explicit skip, at any beat, opens free play on a populated overview: every tutorial-triple diary not yet launched launches at once, the room clears, and the camera frames the whole universe before free navigation takes over →!DEMO-24 ← a visitor who skips on arrival otherwise lands on an empty night under an open diary, with nothing of the product in view
+- DEMO-36 [o] skipping any beat immediately launches remaining tutorial-triple diaries, clears the room and frames the whole universe before free navigation →!DEMO-24
   - the seed is the set's `DemoDiaryTriple`: its memories, the neurons they activate and the co-fired synapses (→=DEMO-18) give the cross-diary cluster and a decay spread, while the extras stay in the pool for the write control to add →=DEMO-4
   - seeded diaries launch by the pressed launch's rule, in diary-date order: the clock lands on the newest and never rewinds, gist anchors ride the jump, and a diary dated before the clock arrives aged →=DEMO-19/21
   - progress is kept: a launched diary never launches twice and keeps its facts (recalls, reshaped seeds, gist floors); the clock, the taste and the palette stay as they were

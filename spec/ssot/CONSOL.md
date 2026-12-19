@@ -1,13 +1,13 @@
 # CONSOL consolidation
-> r3 | the universe's sleep: what a clock advance does over its interval (gist rise, replay, homeostatic downscale), the gist timer and texts, and how a risen gist is shown
+> r3 | Clock-driven replay, downscaling and gist progression, text and display
 
 ## decisions
 - CONSOL-1 [o] consolidation runs while the clock advances, with no batch: the `Consolidator` is the production binding of the advance hook and runs inside the advance transaction on both launch and recall sync →!TIME-14
   - no cron, scheduler, sweep or RPC triggers it; consolidation is never a user action →=TIME-4
   - a held clock crosses no interval and consolidates nothing; `to` not after `from` is a total no-op
-  - the first-ever advance (`from` nil) consolidates nothing ← every row was born inside that transaction at `to`, so no interval was slept and a downscale would only weaken synapses created moments ago
+  - the first advance (`from` nil) consolidates nothing ← all rows start at `to`, so no sleep interval elapsed
   - effects: gist rise →~CONSOL-9, decay-stage text fill →=FORGET-11, homeostatic downscale →~CONSOL-4, replay →~CONSOL-2, worker enqueue →~CONSOL-12
-- CONSOL-2 [o] sleep replays related memories together: the replay set is the memories whose gist rose in the interval (visibly or as a pending rise) plus their shared-neuron neighbors, and its synapses are re-activated ← the large companion re-layout is sleep's job, not a single recall's
+- CONSOL-2 [o] sleep reactivates synapses for memories whose gist rose during the interval (visible or pending) and their shared-neuron neighbours. Sleep handles the large companion layout change, not a single recall
   - expansion is bounded by `consolidation.replay_neighbor_hops` shared-neuron hops; the whole universe is never replayed at once
   - an interval in which no gist rose replays nothing
   - the marker is activation recency: every synapse with both endpoints in the set gets `last_activated_universe_time` raised to `to` (`GREATEST`), the same trace a recall's reinforcement leaves
@@ -18,12 +18,13 @@
   - the current expression of that structure is emergent constellation clustering from shared neurons and the layout →=LINK-2
 - CONSOL-4 [o] sleep weakens weak synapses by homeostatic downscaling (SHY): a global, proportional renormalization of every slept synapse, never LTD and never a deletion →=INV-9
   - slept = both endpoint neurons alive and `last_activated_universe_time` before `to`; an edge linked or replay-refreshed at the advance target did not sleep and is skipped
-  - one `Downscale` per advance, whatever the interval's length, scaled by `consolidation.downscale_factor` ← the universe sleeps on every launch and recall, so a gentle factor compounds across sleeps
+  - one `Downscale` per advance regardless of interval length, using `consolidation.downscale_factor` ← the factor compounds across sleeps
   - weak edges lose proportionally more, sharpened by `consolidation.downscale_weak_bias`; strong edges are spared
   - the result never drops below `consolidation.downscale_floor`, an edge already at or below the floor is left as-is, and no synapse, neuron or memory is removed →=INV-1
   - rows update in place; a change invisible on the stored float32 grid is not written
   - `Downscale` is a pure primitive distinct from `Depress` →=LINK; LTD stays the recall-moment competition →=RECALL-5
-- CONSOL-5 [o] the universe is one volume around the self: every `EpisodicMemory` sits in the `Hippocampus` lens, and the `Neocortex` is the inner sky inside one central glow, never a second deck above the lens ← complementary learning systems: the neocortex holds a slowly consolidated representation of the hippocampal map; gathering inward is a visual metaphor, not an anatomical claim
+- CONSOL-5 [o] one volume surrounds the self. Every `EpisodicMemory` sits in the `Hippocampus` lens. The `Neocortex` is the inner sky within one central glow, never a second deck
+  - complementary learning systems: the neocortex slowly consolidates the hippocampal map. Inward motion is a metaphor with no anatomical claim
   - `Hippocampus`: a lens band centered on the world origin, z symmetric (`force_sim.hippocampus_z_min` = −`force_sim.hippocampus_z_max`)
   - `Neocortex`: the inner sky reached through the gist glow at the world origin →!CONSOL-21; its stars carry no outside coordinate
   - no surface draws a gist as a z copy above its episodic star
@@ -92,7 +93,7 @@
   - everything derived from the stage (glow, inner star, softness, which rung a surface offers) is consistent by construction
   - the floor is released with the collection (the user-scope reset); a genuine downward correction arrives on the next full load
   - a surface writing staged fixtures into that store must release them between scenes →~DEMO
-- CONSOL-17 [o] one gist star per risen memory: a memory at `semantic_stage` N ≥ 1 shows a single star at stage N in the inner sky, which deepens rather than stacking rungs ← one gradually consolidated neocortical representation (trace transformation)
+- CONSOL-17 [o] a memory at `semantic_stage` N ≥ 1 has exactly one inner gist star at stage N. Stages deepen a single representation (trace transformation)
   - `gist-star-channels.ts` (`packages/universe`, shared by web and mobile) emits the instances; the inner-sky star layer positions each from the inner layout →=CONSOL-23
   - the position is never stored, server-derived or reverse-projected →=INV-5
   - colour = the memory's mood through the one palette seam, unchanged by a rise →=MOOD-6
@@ -100,7 +101,7 @@
   - abstraction is the glow and a diffuse look, never the seed shape: the gist star is its own TSL body and stage never touches the episodic seed →=VIS-5
   - the gist look is one choice for the whole universe, the worn `GIST_SHADER` ornament (default `DEFAULT_GIST_SHAPE`), worn by every inner star →=DECOR
   - web and mobile share the same channels, body, layout and layer with no native fork
-- CONSOL-18 [o] a rise reads as light gathering at the centre: the episodic star stays where it was, so one memory shows as its star outside and its gist star inside ← a second outside body would split the universe into two decks or make a consolidated memory read as a forgotten one
+- CONSOL-18 [o] as a gist rises, light gathers at the centre. Keep the episodic star in place outside and show its gist star only inside
   - no tether between the two bodies (a filament is a synapse, which this is not)
   - the original is never dimmed: brightness belongs to forgetting →=FORGET-15
   - reflected light from the glow shares the published gists' colours and never changes the rise →=VIS-54
@@ -108,18 +109,18 @@
   - one faint mote travels from the memory's live star inward along its own direction and joins the glow; it is never a pickable body
   - the first non-empty projection seeds silently (no mass rise on page load), an empty interval plays nothing, and a stale read cannot replay a rise
   - the rise never blocks the data path; its length is the layer constant `GIST_RISE_DURATION_SECONDS`
-  - a slept synapse thinning is not animated ← many filaments changing at once would stir the screen; the downscale reads afterwards on the strand
+  - show thinner synapses after downscaling without animating the change
 - CONSOL-20 [o] a gist star is read-only: selecting it opens the paid gist view for that memory, never recall →=RECALL-8
   - the pick id is `gist:<memoryId>` (`gistNodeId`), stable across rises; the server decides which rung the view reaches
   - it routes to the gist-view surface instead of the star-detail panel →=RECALL-31
   - no rewrite, un-rise, placement or stage control exists on it →=INV-11
-- CONSOL-21 [o] the gist glow: from outside, every published gist overlaps as one light at the world origin, the self; it is the only entrance to the inner sky and no gist is picked from outside ← the light would hide competing targets, and an accidental pick could open the wrong paid quote
+- CONSOL-21 [o] outside, all published gists form one light at the origin (the self). This is the only entrance to the inner sky. No outside gist picking ← overlapping targets risk the wrong paid quote
   - shown once at least one live memory has `semantic_stage` ≥ 1; with none the web stays and neither the glow nor the entrance exists
   - its brightness grows with the published count under a cap `GIST_GLOW.maxBloom`, so the web around the centre stays legible
   - its colour is the published gists' moods blended through the one palette seam →=MOOD-6
   - entering is a deliberate press on the glow or its labelled control, never a hover, scroll or zoom past it
   - entering, looking around and leaving are navigation: free, with no Twinkle and no write →=TWINK-4
-- CONSOL-22 [o] the crossing: the viewer shrinks to 1/100 and passes through the glow into the inner sky with one continuous perspective ← the memories should feel entered, not opened in another screen
+- CONSOL-22 [o] the viewer shrinks to 1/100 and passes through the glow into the inner sky in one continuous perspective. It should feel like entering the memories
   - one outside unit spans `INNER_SKY.scale` (100) inner units; the eye's distance to the centre falls geometrically while the field of view holds, so the light opens into separate stars without a cut
   - the overlapping points separate around the viewer as the light fills the frame; the arrival leaves the middle of the view open
   - the same B galaxy sky surrounds both sides of the crossing →=VIS-55
@@ -128,7 +129,7 @@
   - direction = the memory's live direction from the world origin, snapshotted at entry and held while inside; apparent distance = the rank of its live radius, mapped into a shell inside the bounded sphere `INNER_SKY.radius`
   - shared-neuron clusters outside therefore stay clusters inside; no fictional group, spiral arm, title or quote is added
   - a deterministic separation pass keeps hit areas apart; it moves a star only far enough to separate it
-  - distance never encodes gist stage, price, age or importance ← a deeper step must stay navigation only
+  - depth must serve navigation only. Distance never encodes gist stage, price, age or importance
   - no line joins two gist stars →!INV-4; dust, gas and the core light inside are ambience with no data and no picks
   - positions are a frame-local `Float32Array`, never state, stored or sent →=VIS-17
 - CONSOL-24 [o] inside, the viewer moves freely within the bounded sphere: forward and back, sideways, up and down, and turns to look around; the boundary holds the eye without bouncing

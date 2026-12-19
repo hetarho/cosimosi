@@ -1,5 +1,5 @@
 # ONB onboarding
-> r4 | the one guided-step engine the demo and the post-signup tour share, and the tour itself: a script that points at real controls and waits, run once after signup and on replay, and never able to act for the user
+> r4 | Shared demo and tour engine, post-signup guidance and replay
 
 ## decisions
 - ONB-1 [o] the demo and onboarding run on one sequence engine (`@cosimosi/sequence`) and differ only in the injected script and data: the demo's fixtures (→=DEMO-4) or the user's real first diary
@@ -14,7 +14,7 @@
   - "after the details, before the universe" means the tour's first caption is the first thing rendered over the universe on the commit after the profile gate opens (→~ACCT-32); never a blocking interstitial route, which would unmount the canvas step 1 is about
   - entering the universe in any later session starts nothing
   - the shipped first-run welcome and the single write affordance stay untouched beneath the tour →~ACCT-2
-- ONB-4 [o] skip is always visible and never confirmed: every step of every run shows it, no step can opt out, and one press ends the run as `skipped` ← a replay makes a mis-skip cheap, and a confirmation on a tutorial is one more thing to dismiss
+- ONB-4 [o] every step of every run must show skip. One press ends the run as `skipped` with no confirmation
   - no `skippable` field exists, and `SKIP` is accepted in `running` unconditionally →=ONB-8
   - the onboarding tour is never re-offered or nagged; finishing and skipping leave the same after-state, with nothing recorded
   - in the demo, skip sits above the tutorial gate →~DEMO-23
@@ -29,7 +29,7 @@
   - the package root is React-free (machine, selectors, anchor registry, caption placement); `@cosimosi/sequence/react` holds the binding seam (`useSequenceRun`, `useSequenceAnchorRegistration`)
   - the dwell duration is a parameter of `useSequenceRun`, supplied by the host from its configuration, never imported by the engine; onboarding uses `sequence.caption_dwell_ms` and the public demo uses its shorter caption pace →=DEMO-26
   - it defines no domain function, so it owes no golden parity
-- ONB-7 [o] a step can only point and wait: `SequenceStep<Anchor, Signal>` holds exactly an id, a caption accessor, an optional anchor and one of two advance kinds →!INV-13 ← an engine that could act would make the tour an invariant bypass or leak the demo's exemptions into shared code
+- ONB-7 [o] a step can only point and wait. `SequenceStep<Anchor, Signal>` holds exactly an id, caption accessor, optional anchor and one of two advance kinds →!INV-13
   | absent field | what it would allow |
   |---|---|
   | `run`, `onEnter`, `action`, `effect` | the engine performing the step for the user |
@@ -55,11 +55,11 @@
   - on web a control still arriving is measured only once its arrival settles: a rect read mid-transform is the position the surface is leaving
   - an unresolved anchor leaves the ring out and changes nothing else: no timeout, no retry, no error surface, and the step still advances, so the run stays completable
   - anchors register only at composition sites (a page or a widget) by wrapping an existing child in `SequenceAnchor`, passing nothing down →!ONB-11
-- ONB-11 [o] no product slice learns that a guided sequence exists: a `no-restricted-imports` block over `features/**` and `entities/**` in both apps refuses `@cosimosi/sequence` and `@cosimosi/onboarding` ← a slice able to import the engine could register an anchor inside a shipped feature, giving the demo's exemptions a path into real code
+- ONB-11 [o] keep product slices unaware of guided sequences. In both apps, `no-restricted-imports` blocks `@cosimosi/sequence` and `@cosimosi/onboarding` in `features/**` and `entities/**`
   - exempt as the sequence's own surface: `features/highlight-next-control`, `features/show-sequence-caption`, `features/skip-sequence`, `features/replay-onboarding`
   - flat config replaces rule options per file, so the web block restates the `three`/`@react-three/fiber` and `@cosimosi/i18n` bans
   - guard: `scripts/probe-sequence-isolation.mjs` (in `pnpm test:guards`) proves the block bites in each app's own config
-- ONB-12 [o] one caption at a time, never on what it describes: its place is a named room resolved by `resolveCaptionPosition` (`packages/sequence`), and it moves only to get out of the way, never for variety
+- ONB-12 [o] show one caption at a time, never over its subject. `resolveCaptionPosition` (`packages/sequence`) chooses a named room. Move only to avoid obstruction
   | room | where | gives way |
   |---|---|---|
   | `edge` | the bottom band | to the top band when the highlighted control crosses the bottom band |
@@ -90,7 +90,7 @@
   - no onboarding step or anchor may move universe time: the only clock advance during a tour is the real one inside a launch →=TIME-2
   - recall stays paid and consented (→~TWINK-1), the `Diary` stays immutable (→~INV-2), and decoration never touches meaning (→~INV-11, →~DECOR-12)
   - the tour mounts only inside the authenticated subtree, beneath the profile gate →=AUTH
-- ONB-17 [o] the tour's vocabulary is closed: `OnboardingAnchor` has exactly five members and `OnboardingSignal` exactly three, and a step naming anything else is a compile error ← a union is checked on every script edit, a review rule is not
+- ONB-17 [o] `OnboardingAnchor` has exactly five members and `OnboardingSignal` exactly three. Other step references fail compilation
   | anchor | composition site | the control |
   |---|---|---|
   | `universe-write-entry` | `pages/universe` | the write affordance |
@@ -119,9 +119,9 @@
   - a failed split or launch produces no tour-owned error: the caption holds, with no retry and no timeout
   - a past-dated first diary needs no branch: steps 6 and 7 hold whether or not a memory was created, and its notice is the writing flow's →=WRITE
   - step 1 has no anchor, so nothing must be measured before the tour begins
-- ONB-19 [o] the tour names recall at step 8 and never performs it ← a recall needs sync consent and reconstructs the memory it touches, and a first minute is the wrong place for either →~RECALL-1 →~RECALL-9
-  - this is the one legitimate difference from the demo, which does walk a recall (→~DEMO-22), and it is a missing union member, never a conditional step
-- ONB-20 [o] the writing flow reports what it did through `reportSequenceSignal(signal): void` into a one-slot channel (`useOnboardingSignalStore`), and only the run host turns a report into an `ADVANCE` ← one id in and nothing out, so a reporting site cannot learn whether a tour runs, read a step, or branch on either
+- ONB-19 [o] step 8 names recall but never performs it ← recall needs sync consent and reconstructs the memory →~RECALL-1 →~RECALL-9
+  - only the demo walks through recall (→~DEMO-22). Omit the union member, never add a conditional step
+- ONB-20 [o] writing reports via `reportSequenceSignal(signal): void` to the one-slot `useOnboardingSignalStore`. Only the run host converts reports to `ADVANCE`. Reporters cannot read or branch on tour status or steps
   - the three reports come from one effect on the writing-flow machine's real phase transitions (`idle → writing`, `splitting → reviewing`, `launching → done`), never from the request's promise arms: a split resolving after the sheet closed leaves the machine in `idle` and must advance nothing
   - each report carries a strictly increasing nonce, so two identical reports are two writes
   - the host holds a report the current step is not waiting for until the step that waits for it arrives: a user ahead of the caption is not wrong, and dropping it would strand step 2 or 5 forever
@@ -135,7 +135,7 @@
   - `replay`: the `/me` row's request; a pending replay is dropped whether or not it wins, so a request whose route never arrived cannot open a tour in a later session
   - the post-signup colour screen consumes the handoff while shown and re-arms it on release, so the tour still receives its trigger; that screen is not a tour step →~ACCT-33
   - a reload during the first tour ends it, since the handoff lives in module memory; the tour stays one tap away in `/me`
-- ONB-23 [o] no "already seen" record exists, on the server or the client: no `users` column, no `AccountService` field, no `localStorage` key ← a local flag is per device, turning "once, just after signup" into "once per browser", and the server shape is closed
+- ONB-23 [o] no server or client "already seen" record: no `users` column, `AccountService` field or `localStorage` key ← per-device flags repeat the tour and the server schema is closed
   - "once" is a property of the trigger: the profile gate makes `SignUp` reachable only while no `users` row exists, so the handoff has no second occasion →=ACCT-32
   - the engine records nothing durable about a run: no history, no seen flag
 - ONB-24 [o] tour state is per user: `resetSequenceUserState()` (the anchor registry) and `resetOnboardingUserState()` (a pending replay request and the signal channel) are entries of `@cosimosi/auth`'s user-state reset registry →=CLIENT

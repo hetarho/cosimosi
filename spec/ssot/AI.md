@@ -1,5 +1,5 @@
 # AI AI providers & worker
-> r4 | the AI seam behind the memory-owned ports (provider clients, runtime config, metering, keyless mock) and the Postgres job queue and worker that run slow AI work
+> r4 | Memory ports, providers, configuration, metering, keyless mock, Postgres queue and worker
 
 ## decisions
 - AI-1 [o] AI is consumed only through five memory-owned ports; `internal/ai` holds their concrete adapters and no domain behavior (no split, dedup, linking, synapse, gist or diary rule) →=ARCH
@@ -30,20 +30,20 @@
   - `source_text` is the one prose field: the prompt mandates quoting, and whether a passage is the writer's words is judged in `internal/memory` (`sourcetext.go`), never by the adapter →=ENC-1
   - `ReviseSplit` receives the diary body beside the prior result, so a repair re-quotes the diary instead of copying the output it corrects
   - the `Semanticizer` prompt sends the memory's `SemanticizeMemory` (name, current text, mood, neurons), never the `Diary` body, and asks only for four stage texts; what each stage means →=CONSOL-7
-- AI-4 [?] the output language of user-visible model prose is unpinned: the `Semanticizer` and `SealSuggester` prompts are English and name no output language, both mocks answer in English, and gist texts and seal reasons reach users verbatim →~CONSOL-7 →~DEL-15
+- AI-4 [?] model output language is unspecified. English `Semanticizer` and `SealSuggester` prompts specify no output language. Both mocks answer in English. Users see gist texts and seal reasons verbatim →~CONSOL-7 →~DEL-15
   - only the `Extractor` pins a language: `name` is written in the diary's language
   - open: whether these prompts must fix the output to the diary's or the user's language, or the language stays model-chosen
-- AI-5 [o] `internal/ai` has two insulation levels: port adapters own task knowledge, provider clients own vendor knowledge ← a vendor swap then rewrites a thin client, never the prompts, schemas or domain mapping
+- AI-5 [o] `internal/ai` separates task logic in port adapters from vendor logic in provider clients. Vendor swaps never change prompts, schemas or domain mapping
   | level | owns | never holds |
   |---|---|---|
   | port adapter (the five `Real*` types) | prompts, output schemas, DTO mapping, cache keys and hooks | a vendor SDK type, an HTTP header, a model id |
   | provider client (one subpackage per vendor) | transport, auth, model id, native structured output, error normalization, model listing | prompt text, a domain DTO, what a call is for |
   - no per-provider prompt forks: a provider that cannot honour the structured-output contract is not a valid provider
 - AI-6 [o] the capability interfaces are `LLMClient.CompleteJSON` (prompt + output JSON Schema + max output tokens → conforming JSON) and `EmbeddingClient.Embed` (texts + dimension → vectors), declared in `internal/ai` beside the port adapters →!AI-5
-  - minimal by design: no streaming, no tool calling, no chat-session state; a capability is added when a consumer earns it
-  - dependency points inward: provider subpackages import `internal/ai`, never the reverse; the driver registry (one registration per provider and capability carrying its client factory, model lister and model policy, called from each `init`) is filled by blank imports in `cmd/*` →=AI-40
+  - no streaming, tool calling or chat-session state. Add capabilities only for consumer needs
+  - providers import `internal/ai`, never the reverse. Blank imports in `cmd/*` trigger each `init` to register a client factory, model lister and model policy once per provider and capability →=AI-40
   - adding a provider is a new subpackage plus one blank import per root, with no consumer change
-- AI-7 [o] `LLMClient` guarantees full requested-schema conformance: a completion is returned only when it finished and validates locally against the whole requested schema, else `MalformedStructuredOutputError` ← a truncated or filtered body can still be valid JSON →~AI-29
+- AI-7 [o] `LLMClient` returns only completed responses that pass local validation against the entire requested schema. Otherwise raise `MalformedStructuredOutputError` ← truncated or filtered output can be valid JSON →~AI-29
   - native structured output is defense in depth, never the trust boundary; the validator (`santhosh-tekuri/jsonschema`) stays inside the provider package
   - finished = exactly one choice with finish reason `stop`; length, content filter, tool calls, error, empty or unknown states are malformed even with a valid JSON body
   - the client never retries malformed output: the port adapter's caller decides (a job retries with backoff →~AI-35, a sync RPC fails)
@@ -62,7 +62,7 @@
 - AI-10 [o] the daily cap is the one provider-side failure answered with a product refusal: crossing a memory port, `CostLimitError` is wrapped as `memory.ErrAiCallCapReached` (multi-`%w`, `RetryAt` still reachable) →=ERR
   - RPC: `ResourceExhausted` with `MEMORY_AI_CALL_CAP_REACHED`, copy `error_memory_ai_call_cap_reached`; the window is UTC, so copy never promises a local reset time
   - every other provider failure on a sync RPC surfaces as an internal error →=ERR
-- AI-11 [o] OpenRouter (`openrouter`) is the only production LLM provider and Voyage AI (`voyage`) the separate direct embedding provider; the two capabilities stay separate contracts ← one gateway key and a reviewed catalog replace per-vendor adapters and credentials, while OpenRouter becomes the LLM availability and billing dependency and may add latency
+- AI-11 [o] OpenRouter (`openrouter`) is the only production LLM provider. Voyage AI (`voyage`) handles direct embeddings under a separate contract ← one gateway key and reviewed catalog replace vendor adapters and keys but tie LLM availability and billing to OpenRouter and may add latency
   | capability | registry slots | implemented |
   |---|---|---|
   | LLM | `openrouter` | `internal/ai/openrouter` |
@@ -72,8 +72,8 @@
   - no embedding request goes through OpenRouter, and the LLM provider never causes re-embedding →=AI-13
   - no cost, latency or availability improvement is claimed without the evaluation evidence →~AI-19
   - the table is the end state; until the cutover the direct adapters stay registered beside `openrouter` →=AI-41
-- AI-12 [x] direct LLM adapters: Anthropic (`internal/ai/anthropic`, `claude-opus-4-8`, official SDK, native json_schema output) and DeepSeek (`internal/ai/deepseek`, `deepseek-v4-flash`, JSON Output + local schema validation) ← removed in r2: OpenRouter serves the curated models through one adapter, and the Anthropic SDK leaves `go.mod` with them
-- AI-13 [o] the Voyage embedding catalog is exactly one embedding generation wide, the `voyage-4` family (`voyage-4` default, `voyage-4-large`, `voyage-4-lite`) sharing one space ← `embeddings` keeps one vector per neuron with no model column, so a second generation would silently degrade the dedup kNN →=ENC-10
+- AI-12 [x] direct LLM adapters for Anthropic (`internal/ai/anthropic`, `claude-opus-4-8`, official SDK, native json_schema) and DeepSeek (`internal/ai/deepseek`, `deepseek-v4-flash`, JSON Output with local schema validation) ← OpenRouter replaces both and removes the Anthropic SDK from `go.mod`
+- AI-13 [o] the catalog admits exactly one Voyage generation, the `voyage-4` family (`voyage-4` default, `voyage-4-large`, `voyage-4-lite`) in one space ← `embeddings` stores one vector per neuron with no model column. Mixing generations degrades dedup kNN →=ENC-10
   - an unlisted model is rejected at construction, never guessed
   - widening to another generation is not a catalog edit: it requires re-embedding every stored row and re-tuning `encode.dedup_similarity_threshold`
   - requests send `input_type = document` and `output_dimension = ai.embedding_dim`
@@ -133,10 +133,12 @@
   | caller cancellation or deadline | `ctx.Err()` unchanged |
   - credit exhaustion is a provider-operations failure: it never masquerades as the per-call or daily cap →~AI-10
   - the error envelope's message, metadata and body never cross the adapter
-- AI-23 [o] a legacy LLM selection fails closed: a stored LLM selection naming a provider not registered for the LLM capability, or a still-set `COSIMOSI_LLM_PROVIDER` when exactly one LLM provider is registered, stops the API and the worker before they serve work, with an actionable migration error naming the registered provider and an allowlisted `vendor/model`
-  - checked before key lookup and env fallback, so such a selection never becomes OpenRouter, env or mock, and is never reinterpreted with its old key
+- AI-23 [o] stop both API and worker before serving work on either legacy LLM selection. Give migration instructions naming the registered provider and an allowlisted `vendor/model`
+  - stored provider unregistered for LLM
+  - `COSIMOSI_LLM_PROVIDER` still set with exactly one registered LLM provider
+  - check before key lookup and env fallback. Never substitute OpenRouter, env or mock or reuse the old key
   - derived from the registry: removing the direct registrations at the cutover makes a stored `anthropic` or `deepseek` selection fail here with no code edit →=AI-41
-- AI-24 [o] dormant encrypted legacy provider-key rows are never deleted automatically; removing them is an explicit operator action after the rollback window ← a rollback stays possible and no secret vanishes as a migration side effect
+- AI-24 [o] never delete dormant encrypted legacy provider-key rows automatically. Only an operator may remove them after the rollback window
   - the LLM cutover carries no schema change or migration: the existing rows hold `openrouter` + `vendor/model`
 - AI-25 [o] cost metering is a decorator at the capability-interface seam, so its caps and cache apply to every provider alike; the keyless mock bypasses it, unmetered and uncached
   - a real call needs an authenticated user scope in its context (`ErrUserScopeRequired`); the worker runs each handler under its job's user
@@ -150,10 +152,10 @@
 - AI-28 [o] no monthly ceiling, per-provider budget or budget model: the per-call and daily caps are the only spend guards
 - AI-29 [o] identical inputs are served from a bounded, process-local cache keyed by user + the port adapter's content hash, so retries and re-runs never re-bill
   - bound `ai.adapter_cache_max_entries` per metered client; the oldest entry is evicted first
-  - two hooks, two decisions: `Validate` rejects (error, nothing returned, nothing cached); `Cacheable` returns the response but keeps it out of the cache, because a repair loop re-prompts from a sample it cannot accept and an identical retry must re-draw
+  - `Validate` rejects with an error, returning and caching nothing. `Cacheable` can return a response without caching it so a repair can re-prompt and an identical retry must draw again
   - the `Extractor`'s `Cacheable` is the domain's own judgement (`memory.SplitNeedsRepair`) →=ENC
   - embedding responses are validated (count, dimension) before caching
-- AI-30 [o] each port has a keyless deterministic mock: offline, no key, no network, same input → same output, with the same schema-forced shapes and invariants ← tests pass offline, and an adapter swap changes cost and quality, never contract
+- AI-30 [o] each port has an offline deterministic mock with no key or network. Same input → same output, with identical schema and invariants. Adapter changes never alter the contract
   | port | mock |
   |---|---|
   | `Extractor` | `encode.min_memories` memories whose `source_text` values are consecutive verbatim word runs partitioning the diary, each with `encode.min_semantic_neurons` semantic neurons plus one spatial and one entity; revise re-splits the diary |
@@ -197,12 +199,12 @@
   - an error carrying its own retry time reschedules to it without consuming an attempt: the daily cap (next UTC day) and a provider `Retry-After`
   - a handler panic is recovered into an ordinary failure
   - queue I/O errors on claim, complete, retry or fail are logged and polling continues; context cancellation is the shutdown signal, and a row left `running` is reclaimed after its lease
-- AI-36 [o] two terminal transitions, only one of them policy: `Fail` (retry budget spent) may be overridden per kind, `DeadLetter` (a safety stop) never
+- AI-36 [o] two terminal transitions: each kind may override `Fail` (retry budget exhausted), never `DeadLetter` (safety stop)
   - dead-letter causes: re-claimed past `ai.job_max_claims` without finishing (a handler that kills its worker before any failure is recorded), and an unregistered kind, reserved ones included; never a panic
   - the durable kinds (`retriedIndefinitely`: `retention_sweep` →=DEL-14, `withdrawal_sweep` →=ACCT-27, `achievement_settle` →=ACH-23) override `Fail`: a spent budget resets `attempts` and retries after the base backoff, since each is the only durable trigger for something the user cannot re-request
-  - the durable kinds also pass the claim ceiling: the runner reads their claim count as 0 (`Job.JobLeaseGeneration`) while the stored `lease_generation` still fences their writes, so one whose handler kills its worker is re-claimed after every lease, without bound; an unregistered kind still dead-letters them
+  - durable jobs bypass the claim ceiling. The runner reads 0 claims (`Job.JobLeaseGeneration`) but stored `lease_generation` still fences writes. Reclaim after each lease without limit if the worker dies. Unregistered kinds still dead-letter
   - both transitions write the same terminal `failed` row (the dead-letter cause is logged, not stored): nothing is deleted →!INV-1, and an operator may requeue it by hand
-- AI-37 [o] worker effects are fenced to the live source: a handler re-reads its targets (user, id, liveness, expected `representation_revision`) right before the provider call and writes only if they still match, so release, sealing or a concurrent rewrite makes the work a successful no-op
+- AI-37 [o] immediately before the provider call, recheck user, id, liveness and expected `representation_revision`. Write only on a match. Release, sealing or concurrent rewrite makes the job a successful no-op
   - `embed` and `consolidate` upsert an embedding only for a target still live at its revision
   - the `semanticize` completion (one transaction under the per-user graph lock: lease and revision re-validated, ladder merged, pending rise finalized, blank rung retried) →=CONSOL-12
   - a lost fence applies nothing; a replayed completion is a no-op
@@ -215,12 +217,12 @@
   - it governs identity-only metadata, never `Diary` or memory retention
 - AI-39 [o] `cmd/worker` is the production queue process; `cmd/api` runs the same worker as an in-process goroutine only with `COSIMOSI_DEV_WORKER=1` (local `docker-compose.yml`)
   - the production image ships `/api` and `/worker`; `docker-compose.prod.yml` runs them as two services from one image tag
-  - both roots blank-import the same provider subpackages and register the same handlers: a seam bound in one root and forgotten in the other is invisible to a build
+  - both roots blank-import the same provider subpackages and register the same handlers
   - the dev goroutine builds its adapters from env only (`NewAdaptersFromEnv`): DB overrides reach the API's own calls and `cmd/worker`, not the dev worker
   - per-provider `http.Client` timeouts are deployment budgets owned by each composition root (code constants); adapters own endpoints and request shape
   - a queue-contract migration runs only after both old processes stop; a failed migration restores the prior image and only the services that were running →=ARCH
 
-- AI-40 [o] a provider declares each capability's model policy at registration; no consumer decides it ← a provider change or consolidation then edits the provider package and the composition roots, never the admin or web console
+- AI-40 [o] providers declare each capability's model policy at registration. No consumer decides it. Changes stay in provider packages and composition roots, never the admin or web console
   | policy | listing | save |
   |---|---|---|
   | `curated` | the selectable set | a non-empty model inside the current listing; no default, unlisted or custom id; a listing or auth failure blocks a new save |
@@ -229,9 +231,9 @@
   - the LLM slot set is the registered LLM providers, with no dormant LLM-only slot; embedding keeps its dormant slots →=AI-11
   - only provider packages and composition roots name a vendor; `internal/admin` reads the policy and provider set through its catalog ports, and the web console applies each capability's policy and shows the server-reported providers →=ADMIN-19
   - serving another capability through an already-registered provider is one more registration inside that provider package, never a consumer change; AI-11 still decides which capability a provider may serve
-- AI-41 [o] the OpenRouter-only cutover is gated on the evidence gate: until at least one model is approved, the direct adapters (`anthropic`, `deepseek`) stay registered for LLM beside `openrouter` as the transition set →!AI-19 ← an empty allowlist must not leave production without a real LLM
+- AI-41 [o] OpenRouter-only cutover requires at least one approved model. Until then, keep `anthropic` and `deepseek` registered alongside `openrouter` for LLM →!AI-19 ← an empty allowlist must not disable production LLM calls
   - in the transition the direct adapters keep their recorded default models and declare `curated` over their own live listings; AI-17 holds for `openrouter` now and for every LLM call from the cutover
-  - the approval lands with its allowlist rows and deploys while the transition set is still registered, so the LLM selection moves to `openrouter` + an approved model before any direct adapter leaves ← a build with an empty allowlist cannot select `openrouter`, and the cutover's preflight stops both roots on a remaining direct selection →~AI-23
+  - deploy approval and allowlist rows with the transition set registered. Switch to `openrouter` and an approved model before removing direct adapters ← an empty list blocks `openrouter` and preflight stops both roots on a remaining direct selection →~AI-23
   - the cutover is its own later change: it removes the direct adapters, their blank imports and the Anthropic SDK →~AI-12
   - the cutover edits no admin, web, runtime-policy, prompt, schema or port code: the fixed identity (AI-14) and the legacy-selection preflight (AI-23) follow from the registry
   - the gate is never waived to reach the cutover
