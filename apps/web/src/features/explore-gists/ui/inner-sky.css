@@ -44,3 +44,12 @@
     display: none;
   }
 }
+
+/* In phone landscape, reserve the left edge for the floating movement pad. */
+@media (max-height: 30rem) and (any-pointer: coarse) {
+  .inner-sky aside {
+    padding-left: 11rem;
+    padding-bottom: 1rem;
+    gap: 0.5rem;
+  }
+}

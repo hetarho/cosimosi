@@ -6,7 +6,7 @@ import { createEmotion } from '@cosimosi/emotion'
 import type { EpisodicMemory } from '@cosimosi/memory'
 import { tickFlight, useEpisodicMemoryStore, projectFlight } from '@cosimosi/universe'
 import { useInnerSky, type InnerSkyVisit, type SceneAssembly } from '@cosimosi/universe-render'
-import { m } from '../../../shared/i18n/index.ts'
+import { m, moodLabel } from '../../../shared/i18n/index.ts'
 import { GistExplorer } from '../../../features/explore-gists/index.ts'
 import { GistViewSheet } from '../../../widgets/star-detail/index.ts'
 import { createRouterTransport } from '@connectrpc/connect'
@@ -154,4 +154,78 @@ it('removes a vanished pick and leaves an emptied sky', () => {
   set([])
   expect(sky.flight).toBeNull()
   expect(screen.queryByRole('button')).toBeNull()
+})
+
+it('cycles through the chosen mood in arrival order and starts over on a new visit', () => {
+  set(data)
+  render(<Host />)
+  const joy = m.inner_sky_next_mood({ mood: moodLabel('JOY') })
+  expect(screen.queryByRole('group', { name: m.inner_sky_colors() })).toBeNull()
+  click(m.inner_sky_enter())
+  const f = sky.flight!
+  const order = [...f.map.order]
+  const positions = f.map.positions.slice()
+  click(joy)
+  frame()
+  expect(sky.focus).toBe(order[0])
+  expect(f.leg).toBeNull()
+  expect(screen.getByRole('button', { name: joy }).getAttribute('aria-current')).toBe('true')
+  click(joy)
+  frame()
+  expect(sky.focus).toBe(order[1])
+  click(joy)
+  frame()
+  expect(sky.focus).toBe(order[0])
+  expect(f.map.order).toEqual(order)
+  expect(f.map.positions).toEqual(positions)
+  click(m.inner_sky_next())
+  frame()
+  expect(sky.focus).toBe(order[1])
+  click(m.inner_sky_leave())
+  click(m.inner_sky_enter())
+  expect(sky.focus).toBe(-1)
+  click(joy)
+  frame()
+  expect(sky.focus).toBe(order[0])
+  expect(quote).not.toHaveBeenCalled()
+  expect(read).not.toHaveBeenCalled()
+})
+
+it('flies only to published stars of the chosen colour, cancels pending picks and respects an open quote', async () => {
+  const calmStar = { ...data[1], emotion: createEmotion('CALM') }
+  const joy = m.inner_sky_next_mood({ mood: moodLabel('JOY') })
+  const calm = m.inner_sky_next_mood({ mood: moodLabel('CALM') })
+  set([data[0], calmStar])
+  render(<Host />)
+  click(m.inner_sky_enter())
+  const f = sky.flight!
+  act(() => sky.select(f.map.ids.indexOf('a')))
+  click(calm)
+  frame()
+  expect(f.map.ids[sky.focus]).toBe('b')
+  expect(sky.quote).toBeNull()
+  expect(quote).not.toHaveBeenCalled()
+  set([data[0]])
+  expect(screen.queryByRole('button', { name: calm })).toBeNull()
+  click(joy)
+  frame()
+  expect(f.map.ids[sky.focus]).toBe('a')
+  act(() => sky.navigateTo(f.map.ids.indexOf('b')))
+  frame()
+  expect(f.map.ids[sky.focus]).toBe('a')
+  set([data[0], calmStar])
+  fireEvent.click(screen.getByText(m.inner_sky_read()))
+  frame()
+  const cancel = await screen.findByRole('button', { name: m.twinkle_cost_cancel() })
+  act(() => sky.navigateTo(f.map.ids.indexOf('b')))
+  frame()
+  expect(sky.quote).toBe('a')
+  expect(f.map.ids[sky.focus]).toBe('a')
+  fireEvent.click(cancel)
+  frame()
+  click(calm)
+  frame()
+  expect(f.map.ids[sky.focus]).toBe('b')
+  expect(quote).toHaveBeenCalledTimes(1)
+  expect(read).not.toHaveBeenCalled()
 })

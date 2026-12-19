@@ -113,6 +113,14 @@ export function useInnerSky(
     },
     [flight, quote],
   )
+  function navigateTo(index: number) {
+    if (!flight || flight.phase !== 'inside' || quote || flight.paused) return
+    if (!flight.map.active[index] || !live.has(flight.map.ids[index])) return
+    // A navigation request supersedes even a star pick still in flight.
+    pending.current = null
+    flyTo(flight, index)
+    setFocus(flight.focus)
+  }
   function travel(direction: 1 | -1 | 0) {
     if (!flight || flight.phase !== 'inside' || quote) return
     pending.current = null
@@ -155,5 +163,6 @@ export function useInnerSky(
     pick,
     select,
     travel,
+    navigateTo,
   }
 }

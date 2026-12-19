@@ -621,6 +621,8 @@
   "inner_sky_leave": "내 우주로 돌아가기",
   "inner_sky_reset": "처음 위치로",
   "inner_sky_next": "다음 별",
+  "inner_sky_colors": "별빛 색으로 이동",
+  "inner_sky_next_mood": "{mood}의 다음 별로 이동",
   "inner_sky_previous": "이전 별",
   "inner_sky_read": "요지 보기",
   "inner_sky_controls": "드래그로 둘러보기 · 휠로 앞뒤 이동 · WASD 이동 · Q/E 높이 · Shift 가속",

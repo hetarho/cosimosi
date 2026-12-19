@@ -1,7 +1,8 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import type { InnerSkyVisit } from '@cosimosi/universe-render'
-import { INNER_SKY } from '@cosimosi/universe'
-import { flightDirections, m } from '../../../shared/i18n/index.ts'
+import { MOODS, moodColor, type Mood } from '@cosimosi/emotion'
+import { INNER_SKY, published } from '@cosimosi/universe'
+import { flightDirections, m, moodLabel } from '../../../shared/i18n/index.ts'
 import { attachControls } from './inner-sky-controls.ts'
 import './inner-sky.css'
 
@@ -27,6 +28,59 @@ function GalaxyMark() {
 const pill =
   'flex items-center justify-center gap-2 rounded-full bg-bg/70 text-text backdrop-blur-md'
 const action = 'grid size-11 shrink-0 place-items-center rounded-full text-lg hover:bg-text/15'
+function ColourTravel({ visit }: { visit: InnerSkyVisit }) {
+  const { flight, memories, focus, navigateTo } = visit
+  const routes = useMemo(() => {
+    const byMood = new Map<Mood, number[]>()
+    if (!flight) return byMood
+    const live = new Map(
+      memories.filter(published).map((memory) => [memory.id, memory.emotion.mood]),
+    )
+    // The original arrival order stays untouched, including when the visitor changes colour.
+    for (const index of flight.map.order) {
+      const mood = live.get(flight.map.ids[index])
+      if (!mood) continue
+      const indices = byMood.get(mood) ?? []
+      indices.push(index)
+      byMood.set(mood, indices)
+    }
+    return byMood
+  }, [flight, memories])
+  if (!routes.size) return null
+  return (
+    <div
+      role="group"
+      aria-label={m.inner_sky_colors()}
+      className={pill + ' pointer-events-auto max-w-full justify-start! gap-0 overflow-x-auto p-1'}
+    >
+      {MOODS.map((mood) => {
+        const indices = routes.get(mood)
+        if (!indices) return null
+        const current = indices.indexOf(focus)
+        const label = m.inner_sky_next_mood({ mood: moodLabel(mood) })
+        return (
+          <button
+            key={mood}
+            type="button"
+            aria-label={label}
+            aria-current={current >= 0 ? 'true' : undefined}
+            title={label}
+            className="flex min-h-11 min-w-11 shrink-0 flex-col items-center justify-center gap-1 rounded-full px-2 text-xs hover:bg-text/15 aria-[current=true]:bg-text/15"
+            onClick={() => navigateTo(indices[(current + 1) % indices.length])}
+          >
+            <span
+              aria-hidden
+              className="size-3 shrink-0 rounded-full"
+              style={{ backgroundColor: moodColor(mood) }}
+            />
+            <span>{moodLabel(mood)}</span>
+          </button>
+        )
+      })}
+    </div>
+  )
+}
+
 export function GistExplorer({
   visit,
   available = true,
@@ -139,6 +193,7 @@ export function GistExplorer({
                 1 / {INNER_SKY.scale}
               </span>
             </div>
+            <ColourTravel visit={visit} />
             <div className={pill + ' pointer-events-auto max-w-full gap-0 p-1'}>
               <button
                 className={action}

@@ -621,6 +621,8 @@
   "inner_sky_leave": "Return to my universe",
   "inner_sky_reset": "Return to arrival",
   "inner_sky_next": "Next star",
+  "inner_sky_colors": "Travel by star colour",
+  "inner_sky_next_mood": "Fly to the next {mood} star",
   "inner_sky_previous": "Previous star",
   "inner_sky_read": "View gist",
   "inner_sky_controls": "Drag to look · Scroll to fly · WASD to move · Q/E for height · Shift to boost",
