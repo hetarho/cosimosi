@@ -157,14 +157,18 @@
       "branch": "gusta-session-self-improve-gfxlib-624ec393",
       "head": "e013cc2664002318e1689a22bbd6bb42fbf60545",
       "land": "main",
-      "status": "paused",
-      "at": "2026-12-13T14:50:51.818Z",
+      "status": "withdrawn",
+      "at": "2026-12-19T11:23:03.552Z",
       "agentChecks": [],
       "verificationCommands": [
         "pnpm check"
       ],
       "landed": "8d4da508f18e4075296b04b5bcd4206274635113",
-      "reason": "session-ended"
+      "reason": "Closed old plan, no tree delta from main. T346 and T347 remain blocked and their experiments are archived.",
+      "withdrawn": {
+        "at": "2026-12-19T11:23:03.552Z",
+        "from": "paused"
+      }
     },
     "c6f6325486d0dba77bf5953e": {
       "id": "c6f6325486d0dba77bf5953e",
