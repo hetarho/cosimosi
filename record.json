@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "slug": "one-universe-home",
+  "base": "10d8a287c2b5c02675b5eba1f111f6b3cdf81778",
+  "origin": "60ee13a4a56e3290bf12b59d13aba8d0537c9e66",
+  "scaffold": "10d8a287c2b5c02675b5eba1f111f6b3cdf81778",
+  "createdAt": "2026-12-19T11:17:50.963Z",
+  "mode": "balanced",
+  "shared": "Product comparison on the real web home page / from 60ee13a4. No separate design bench. Keep the actual App, universe page, live layout, original web, GistGlowLayer, InnerSkyScene, GistExplorer, original quote/read sheet, palette, font, controls, shortcuts, exit and reduced motion. Use the existing 384 Korean fictional memories through the supplied local Connect transport only. Do not touch the scaffold, tests for E2E, spec or main. Preserve CONSOL-21 to 25, VIS-55, RECALL-31, INV-4/5. No new groups, star positions, prices or login. One optional navigation aid in the existing inner-sky HUD using the existing styling. It must never select for reading or spend. Preserve nearest-first previous/next and ability to visit every star, mouse/touch/keyboard, and the quiet default exterior. The two approaches are the earlier B's spiral journey along live directions and C's travel by the real colours. Test the affected logic and controls without a browser, no servers or commits by variant workers. The host runs node apps/web/preview-home/serve.mjs on the assigned port.\n",
+  "prep": {
+    "setup": "pnpm install --frozen-lockfile --prefer-offline",
+    "basePort": 4152
+  },
+  "variants": {
+    "a": {
+      "branch": "ab/one-universe-home/a",
+      "runs": []
+    },
+    "b": {
+      "branch": "ab/one-universe-home/b",
+      "runs": []
+    }
+  }
+}
