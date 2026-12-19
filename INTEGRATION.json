@@ -342,12 +342,16 @@
       "branch": "gusta-session-start-dustlux-4942df4b",
       "head": "0b2edb0091e6643157f56a0494fb7884eb916676",
       "land": "main",
-      "status": "paused",
-      "at": "2026-12-16T02:19:33.131Z",
+      "status": "withdrawn",
+      "at": "2026-12-19T11:23:30.630Z",
       "agentChecks": [],
       "verificationCommands": [],
       "landed": "6302480f76303b1128efb4d958f4be633ad0f8bf",
-      "reason": "session-ended"
+      "reason": "Session ended with scope done. Implementation is on main, only a final session report differs. Archived before cleanup.",
+      "withdrawn": {
+        "at": "2026-12-19T11:23:30.630Z",
+        "from": "paused"
+      }
     },
     "7fd99579ddeb6c2f2b7ae605": {
       "id": "7fd99579ddeb6c2f2b7ae605",
