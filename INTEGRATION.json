@@ -439,12 +439,16 @@
       "branch": "gusta-session-start-skipview-63f3e42c",
       "head": "3552776880b85f81b20dbaf7e8945bfa46d2a81a",
       "land": "main",
-      "status": "paused",
-      "at": "2026-12-17T01:08:07.404Z",
+      "status": "withdrawn",
+      "at": "2026-12-19T11:23:41.629Z",
       "agentChecks": [],
       "verificationCommands": [],
       "landed": "d5d4fa2b05c72d30b7001f121735f705feca3c48",
-      "reason": "session-ended"
+      "reason": "Session ended with scope done. Implementation is on main, only a final session report differs. Archived before cleanup.",
+      "withdrawn": {
+        "at": "2026-12-19T11:23:41.629Z",
+        "from": "paused"
+      }
     },
     "4acac2a9e4b6028268147aef": {
       "id": "4acac2a9e4b6028268147aef",
