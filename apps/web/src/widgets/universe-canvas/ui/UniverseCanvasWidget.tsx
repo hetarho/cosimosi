@@ -7,6 +7,7 @@ import {
   SkinProvider,
   UniverseCanvas,
   resolveActiveSkin,
+  useDustViewportHost,
   useSkin,
 } from '@cosimosi/3d-renderer'
 import { useObservabilityFacade } from '@cosimosi/observability/react'
@@ -43,6 +44,7 @@ function UniverseCanvasHost({ navigationActorRef, onVisit, Overlay, Quote }: Can
   // and being taken over a moment later.
   const visible = useDocumentVisible()
   useDustHostAnnouncement(visible)
+  useDustViewportHost()
   const observability = useObservabilityFacade()
   // Memoized because the bridge is keyed on this identity: a fresh spawner per render would rebuild
   // the sim on every render.
@@ -78,8 +80,9 @@ function UniverseCanvasHost({ navigationActorRef, onVisit, Overlay, Quote }: Can
       >
         {/* The chrome's dust — the design system's registry meets the renderer here, at the web
             boundary. The scene's PostFX stays the last layer; this one draws after it, over the
-            composed frame, by its own frame priority. */}
-        {!visit.flight && <DustChromeLayer source={dustRegistry} reducedMotion={reducedMotion} />}
+            composed frame, by its own frame priority. The same canvas draws the inner sky
+            and its quote sheet, so it keeps the dust layer through the crossing. */}
+        <DustChromeLayer source={dustRegistry} reducedMotion={reducedMotion} />
         <UniverseSceneLayers
           visit={visit}
           onEnterInnerSky={visit.enter}

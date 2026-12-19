@@ -15,6 +15,7 @@ import {
   StarField,
   UniverseCanvas,
   resolveActiveSkin,
+  useDustViewportHost,
   useSkin,
 } from '@cosimosi/3d-renderer'
 import {
@@ -114,6 +115,7 @@ function DemoCanvasHost({
   // and being taken over a moment later.
   const visible = useDocumentVisible()
   useDustHostAnnouncement(visible)
+  useDustViewportHost()
   // The canvas reapplies this range on host renders. Keep the last sustained step through clock
   // and taste changes while the layer collects individual frame samples outside React state.
   const [pixelRatioCap, setPixelRatioCap] = useState<number>(VALUES.rendering.maxPixelRatio)

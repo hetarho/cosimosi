@@ -36,13 +36,15 @@ export interface ButtonOwnProps {
 }
 
 /**
- * The shared half of an icon's props (icons.tsx / icons.native.tsx). Only the rendered edge length
- * is cross-platform: ink comes from the control the icon sits in — `currentColor` on the web, an
+ * The shared half of an icon's props (icons.tsx / icons.native.tsx). Size and orientation
+ * are cross-platform: ink comes from the control the icon sits in — `currentColor` on the web, an
  * explicit token colour on native, where RN has no inherited colour to read.
  */
 export interface IconOwnProps {
   /** Edge length in px. Defaults to `ICON_SIZE`, the size UI-57 pairs with body text. */
   size?: number
+  /** Clockwise quarter turns for directional controls. */
+  rotate?: 90 | 180 | 270
 }
 
 export interface IconButtonOwnProps {

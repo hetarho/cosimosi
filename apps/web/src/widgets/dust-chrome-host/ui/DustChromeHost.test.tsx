@@ -115,8 +115,14 @@ describe('DustChromeHost', () => {
     render(<DustChromeHost canDraw={canDraw} />)
     const element = host()
     expect(element).not.toBeNull()
+    expect(element!.hasAttribute('inert')).toBe(true)
     expect(element!.className.split(' ')).toEqual(
-      expect.arrayContaining(['pointer-events-none', 'fixed', 'inset-0']),
+      expect.arrayContaining([
+        'pointer-events-none',
+        '**:pointer-events-none!',
+        'fixed',
+        'inset-0',
+      ]),
     )
     // Stacked from the z tokens: one step above a dialog, under the guide and every toast.
     expect(element!.className).toContain('z-[calc(var(--z-modal)_+_1)]')

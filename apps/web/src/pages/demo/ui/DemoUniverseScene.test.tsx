@@ -9,12 +9,14 @@ import {
   ADAPTIVE_DPR_FLOOR,
   AdaptiveDprLayer,
   CameraControls,
+  DustChromeLayer,
   FrameTick,
   PostFX,
   SkySphere,
   StarField,
   UniverseCanvas,
   createAdaptiveDprSampler,
+  dustViewportHosts,
   sampleAdaptiveDpr,
 } from '@cosimosi/3d-renderer'
 import {
@@ -119,9 +121,12 @@ it('parks the scene and its dust when the tab is hidden and resumes the same can
         document.dispatchEvent(new Event('visibilitychange'))
       })
       expect(canvas().active).toBe(state === 'visible')
+      expect(dustViewportHosts.present()).toBe(true)
+      expect(layer(DustChromeLayer).coversViewport ?? true).toBe(true)
       expect(view.container.querySelector('canvas')).toBe(node)
     }
     view.unmount()
+    expect(dustViewportHosts.present()).toBe(false)
     visibility.mockClear()
     document.dispatchEvent(new Event('visibilitychange'))
     expect(visibility).not.toHaveBeenCalled()
