@@ -303,12 +303,16 @@
       "branch": "gusta-session-start-dustall-d3df6e5d",
       "head": "ec6f8f736def4e0d416ef649ec3980554142a380",
       "land": "main",
-      "status": "paused",
-      "at": "2026-12-15T16:03:01.121Z",
+      "status": "withdrawn",
+      "at": "2026-12-19T11:23:25.181Z",
       "agentChecks": [],
       "verificationCommands": [],
       "landed": "a8bc5ea47df39cd6403bfa5c3519256f00cedde9",
-      "reason": "session-ended"
+      "reason": "Session ended with scope done. Implementation is on main, only a final session report differs. Archived before cleanup.",
+      "withdrawn": {
+        "at": "2026-12-19T11:23:25.181Z",
+        "from": "paused"
+      }
     },
     "d585395b4f83e87434bf6e85": {
       "id": "d585395b4f83e87434bf6e85",
