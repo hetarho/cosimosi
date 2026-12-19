@@ -483,12 +483,16 @@
       "branch": "gusta-session-start-starblog-5dc980a1",
       "head": "8364ca1d32251bc92e71b11b4c6127b6bdc3b7ad",
       "land": "main",
-      "status": "paused",
-      "at": "2026-12-17T05:39:18.478Z",
+      "status": "withdrawn",
+      "at": "2026-12-19T11:23:53.512Z",
       "agentChecks": [],
       "verificationCommands": [],
       "landed": "999bec9beaa9984deee0c58d50874fa592504613",
-      "reason": "session-ended"
+      "reason": "Session ended with scope done. Implementation is on main, only a final session report differs. Archived before cleanup.",
+      "withdrawn": {
+        "at": "2026-12-19T11:23:53.512Z",
+        "from": "paused"
+      }
     },
     "43d056b8279b987ae36165ea": {
       "id": "43d056b8279b987ae36165ea",
