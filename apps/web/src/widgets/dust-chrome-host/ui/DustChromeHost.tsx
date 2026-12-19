@@ -53,9 +53,11 @@ function SharedDustCanvas() {
   return (
     <div
       aria-hidden
+      inert
       data-dust-host="shared"
       // Above a dialog so its rim is drawn over its face, below toasts and the guide (UI-50).
-      className="pointer-events-none fixed inset-0 z-[calc(var(--z-modal)_+_1)]"
+      // R3F sets pointer-events:auto inline on its wrapper. Keep the whole decoration click-through.
+      className="pointer-events-none fixed inset-0 z-[calc(var(--z-modal)_+_1)] **:pointer-events-none!"
     >
       <ObservedErrorBoundary fallback={null}>
         <UniverseCanvas transparent active={visible} dpr={DPR}>

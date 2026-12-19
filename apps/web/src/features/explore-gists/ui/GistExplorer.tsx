@@ -1,29 +1,27 @@
 import { useEffect, useMemo, useRef } from 'react'
 import type { InnerSkyVisit } from '@cosimosi/universe-render'
+import {
+  AltitudeIcon,
+  BackIcon,
+  DropdownIcon,
+  GalaxyIcon,
+  ICON_SIZE_LG,
+  ResetIcon,
+  SpiralIcon,
+} from '@cosimosi/ui'
 import { INNER_SKY } from '@cosimosi/universe'
 import { flightDirections, m } from '../../../shared/i18n/index.ts'
 import { spiralOrder } from '../lib/spiral-order.ts'
 import { attachControls } from './inner-sky-controls.ts'
 import './inner-sky.css'
 
-function GalaxyMark() {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 32 32"
-      className="size-7 shrink-0"
-      fill="none"
-      stroke="currentColor"
-    >
-      <ellipse cx="16" cy="16" rx="15" ry="6" transform="rotate(-32 16 16)" />
-      <ellipse cx="16" cy="16" rx="10" ry="3.5" transform="rotate(-32 16 16)" opacity=".6" />
-      <path
-        d="M16 6l1.6 8.4L24 16l-6.4 1.6L16 26l-1.6-8.4L8 16l6.4-1.6z"
-        fill="currentColor"
-        stroke="none"
-      />
-    </svg>
-  )
+const moveIcons = {
+  KeyA: <BackIcon size={ICON_SIZE_LG} />,
+  KeyW: <BackIcon size={ICON_SIZE_LG} rotate={90} />,
+  KeyD: <BackIcon size={ICON_SIZE_LG} rotate={180} />,
+  KeyQ: <AltitudeIcon size={ICON_SIZE_LG} rotate={180} />,
+  KeyS: <BackIcon size={ICON_SIZE_LG} rotate={270} />,
+  KeyE: <AltitudeIcon size={ICON_SIZE_LG} />,
 }
 const pill =
   'flex items-center justify-center gap-2 rounded-full bg-bg/70 text-text backdrop-blur-md'
@@ -54,25 +52,20 @@ function SpiralTour({ visit }: { visit: InnerSkyVisit }) {
         title={m.inner_sky_spiral_previous()}
         onClick={() => move(-1)}
       >
-        ‹
+        <DropdownIcon size={ICON_SIZE_LG} rotate={90} />
       </button>
-      <span className="flex items-center gap-2 px-1 text-sm">
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 24 24"
-          className="size-5"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.6"
-          strokeLinecap="round"
-        >
-          <path d="M2 12C2 3 15 0 18 9C20 15 12 17 12 12C12 7 4 9 6 15C9 24 22 21 22 12" />
-        </svg>
+      <button
+        type="button"
+        aria-label={m.inner_sky_spiral()}
+        onClick={() => move(1)}
+        className="flex min-h-11 items-center gap-2 rounded-full px-1 text-sm hover:bg-text/15"
+      >
+        <SpiralIcon size={ICON_SIZE_LG} />
         {m.inner_sky_spiral()}
         <span className="font-mono text-xs text-text-muted" aria-live="polite" aria-atomic="true">
           {step + 1}/{order.length}
         </span>
-      </span>
+      </button>
       <button
         type="button"
         className={action}
@@ -80,7 +73,7 @@ function SpiralTour({ visit }: { visit: InnerSkyVisit }) {
         title={m.inner_sky_spiral_next()}
         onClick={() => move(1)}
       >
-        ›
+        <DropdownIcon size={ICON_SIZE_LG} rotate={270} />
       </button>
     </div>
   )
@@ -123,7 +116,7 @@ export function GistExplorer({
           ' absolute bottom-24 left-1/2 z-10 -translate-x-1/2 px-4 py-2 text-sm whitespace-nowrap transition-colors hover:bg-bg/90 sm:bottom-auto sm:left-6 sm:top-20 sm:translate-x-0'
         }
       >
-        <GalaxyMark />
+        <GalaxyIcon size={28} className="shrink-0" />
         {m.inner_sky_name()}
         <span className="font-mono text-xs text-text-muted">{count}</span>
       </button>
@@ -143,7 +136,7 @@ export function GistExplorer({
       />
       <header className="pointer-events-none absolute inset-x-0 top-0 flex items-center justify-between gap-3 bg-linear-to-b from-bg/75 to-transparent p-4 pb-12 sm:p-7 sm:pb-16">
         <div className="flex items-center gap-3 drop-shadow-md">
-          <GalaxyMark />
+          <GalaxyIcon size={28} className="shrink-0" />
           <div>
             <h2 className="text-base font-semibold tracking-wide">{m.inner_sky_name()}</h2>
             <p className="text-xs text-text-muted">{m.inner_sky_count({ count })}</p>
@@ -156,7 +149,7 @@ export function GistExplorer({
           title={m.inner_sky_leave()}
           className={pill + ' pointer-events-auto min-h-11 px-4 text-sm'}
         >
-          <span aria-hidden>↩</span>
+          <BackIcon size={ICON_SIZE_LG} />
           <span className="hidden sm:inline">{m.inner_sky_leave()}</span>
         </button>
       </header>
@@ -169,7 +162,7 @@ export function GistExplorer({
           <aside className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-col items-center gap-3 bg-linear-to-t from-bg/85 to-transparent px-3 pt-10 pb-6 sm:pb-9">
             <div className="flex w-full items-end justify-between gap-3 px-2">
               <div className="inner-sky-pad pointer-events-auto grid grid-cols-3 gap-1">
-                {moves.map(([code, name, glyph]) => (
+                {moves.map(([code, name]) => (
                   <button
                     key={code}
                     type="button"
@@ -190,7 +183,7 @@ export function GistExplorer({
                       }
                     }}
                   >
-                    {glyph}
+                    {moveIcons[code]}
                   </button>
                 ))}
               </div>
@@ -206,7 +199,7 @@ export function GistExplorer({
                 title={m.inner_sky_previous()}
                 onClick={() => travel(-1)}
               >
-                ‹
+                <DropdownIcon size={ICON_SIZE_LG} rotate={90} />
               </button>
               <div aria-live="polite" className="flex min-w-0 items-center gap-2 px-2 text-sm">
                 {focus >= 0 ? (
@@ -221,7 +214,14 @@ export function GistExplorer({
                     </span>
                   </button>
                 ) : (
-                  <span>{m.inner_sky_next()}</span>
+                  <button
+                    type="button"
+                    className="min-h-11 rounded-full hover:bg-text/15"
+                    aria-label={`${m.inner_sky_next()} · ${m.inner_sky_name()}`}
+                    onClick={() => travel(1)}
+                  >
+                    {m.inner_sky_next()}
+                  </button>
                 )}
               </div>
               <button
@@ -230,7 +230,7 @@ export function GistExplorer({
                 title={m.inner_sky_next()}
                 onClick={() => travel(1)}
               >
-                ›
+                <DropdownIcon size={ICON_SIZE_LG} rotate={270} />
               </button>
               <button
                 className={action}
@@ -238,7 +238,7 @@ export function GistExplorer({
                 title={m.inner_sky_reset()}
                 onClick={() => travel(0)}
               >
-                ◎
+                <ResetIcon size={ICON_SIZE_LG} />
               </button>
             </div>
             <p className="inner-sky-hint text-center text-xs text-text-muted">

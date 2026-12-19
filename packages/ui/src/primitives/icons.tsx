@@ -11,7 +11,7 @@ export { ICON_SIZE, ICON_SIZE_LG } from './icon-glyphs.ts'
 export type IconProps = IconOwnProps & { className?: string }
 
 function icon({ path, filled }: IconGlyph) {
-  return function Icon({ size = ICON_SIZE, className }: IconProps) {
+  return function Icon({ size = ICON_SIZE, rotate, className }: IconProps) {
     return (
       <svg
         aria-hidden="true"
@@ -23,6 +23,7 @@ function icon({ path, filled }: IconGlyph) {
       >
         <path
           d={path}
+          transform={rotate ? `rotate(${rotate} 12 12)` : undefined}
           fill={filled ? 'currentColor' : 'none'}
           stroke={filled ? 'none' : 'currentColor'}
           strokeWidth={ICON_STROKE_WIDTH}
@@ -47,6 +48,9 @@ export const FreeViewIcon = icon(iconGlyphs.freeView)
 export const StarActionsIcon = icon(iconGlyphs.settings)
 export const NewestFirstIcon = icon(iconGlyphs.newestFirst)
 export const OldestFirstIcon = icon(iconGlyphs.oldestFirst)
+export const GalaxyIcon = icon(iconGlyphs.galaxy)
+export const SpiralIcon = icon(iconGlyphs.spiral)
+export const AltitudeIcon = icon(iconGlyphs.altitude)
 export const BackIcon = icon(iconGlyphs.back)
 export const DropdownIcon = icon(iconGlyphs.dropdown)
 export const AddIcon = icon(iconGlyphs.add)

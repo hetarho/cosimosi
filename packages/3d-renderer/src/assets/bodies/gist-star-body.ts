@@ -1,11 +1,6 @@
-// Gist-star body: the neocortical gist version of an episodic memory — a soft, diffuse glow
-// ball, deliberately a DISTINCT body from the episodic seed-form star: abstraction is expressed
-// by z-rise + this softer look, never by reparameterizing the seed shape [V5]. Color is the
-// memory's emotion tint fed per instance ([M3][I3]); softness is fed per instance so deeper
-// stages read progressively more diffuse. Size is applied by the layer as per-instance scale,
-// so this body is authored at unit radius. TSL only (one source → WGSL + GLSL, §3.3); the
-// falloff graph is code, not config.
-import { float, normalView, positionViewDirection } from 'three/tsl'
+// A memory's hue and strength own the light and its size. The default gist
+// has no seed geometry. Its optical halo widens with the published stage.
+import { float, normalView, positionViewDirection, vec3 } from 'three/tsl'
 import * as THREE from 'three/webgpu'
 
 import type { VisualBodySource } from '../../asset-source.ts'
@@ -27,21 +22,33 @@ function createGistMaterial(): THREE.MeshBasicNodeMaterial {
   const material = new THREE.MeshBasicNodeMaterial()
   const tint = attributeVec3Node(GIST_INSTANCE_TINT)
   const softness = attributeFloatNode(GIST_INSTANCE_DIFFUSE).clamp(0, 1)
-  const radiusSquared = gistRadialDistanceSquared()
+  // Resolve the projected normal in the plane perpendicular to the ray. This
+  // keeps the centre on the pick target even for stars at the edge of the view.
+  const ray = positionViewDirection
+  const right = vec3(ray.z, 0, ray.x.negate()).normalize()
+  const up = ray.cross(right)
+  const u = normalView.dot(right)
+  const v = normalView.dot(up)
+  const radiusSquared = u.mul(u).add(v.mul(v)).clamp(0, 1)
+  const radius = radiusSquared.sqrt()
+  // Keep distant cores and the fine diffraction lines at least a pixel wide.
+  // A brighter point inside a restrained halo leaves dark gaps between neighbours.
+  const pixel = u.fwidth().max(v.fwidth()).min(0.25)
+  const width = softness.mul(softness).mul(0.055).add(0.023).max(pixel.mul(0.72))
+  const core = radiusSquared.div(width.mul(width)).negate().exp2()
+  const wings = radius.mul(softness.mul(4).sub(13)).exp2()
+  const line = pixel.mul(0.52).max(0.008).add(wings.mul(0.036))
+  const horizontal = v.abs().div(line).add(u.abs().mul(4.5)).negate().exp2()
+  const vertical = u.abs().div(line).add(v.abs().mul(3.2)).negate().exp2()
+  const rays = horizontal.add(vertical).mul(float(1.45).sub(softness))
+  const light = core
+    .mul(float(6.5).sub(softness.mul(3)))
+    .add(wings.mul(1.15))
+    .add(rays)
+  material.colorNode = tint.mul(light)
 
-  // A concentrated point with long luminous wings. The integral of 1/(1 + k·r²)² over a disk
-  // scales as 1/(1 + k). Normalizing this central lobe spreads its light as the gist softens.
-  const concentration = float(18).sub(softness.mul(13))
-  const profile = radiusSquared.mul(concentration).add(1)
-  const light = concentration.add(1).mul(0.23).div(profile.mul(profile))
-  // The faint outer light persists below the bloom threshold, even when the wider nucleus no
-  // longer feeds the post-process glow. Stage changes the spread within the strength-owned shell.
-  const haze = softness.mul(softness).mul(softness).mul(0.3).add(0.025)
-  material.colorNode = tint.mul(light.add(haze))
-
-  // The envelope vanishes before the mesh silhouette can trace a hard disk over the background.
-  const envelope = radiusSquared.oneMinus()
-  material.opacityNode = envelope.mul(envelope)
+  // The edge of the shared unit sphere never draws a visible disc.
+  material.opacityNode = radiusSquared.smoothstep(0.16, 1).oneMinus()
   material.transparent = true
   material.blending = THREE.AdditiveBlending
   material.depthWrite = false

@@ -186,3 +186,58 @@ it('flies the spiral without reading, resets with the visit and drops missing st
   click(m.inner_sky_next())
   expect(sky.selected).toBe(data[0].name)
 })
+
+it('draws named SVG controls and makes both centre actions navigate without reading', () => {
+  set(data)
+  render(<Host />)
+  click(m.inner_sky_enter())
+  for (const name of [
+    m.inner_sky_leave(),
+    m.inner_sky_previous(),
+    m.inner_sky_next(),
+    m.inner_sky_reset(),
+    m.inner_sky_forward(),
+    m.inner_sky_left(),
+    m.inner_sky_right(),
+    m.inner_sky_backward(),
+    m.inner_sky_up(),
+    m.inner_sky_down(),
+    m.inner_sky_spiral(),
+  ]) {
+    const icon = screen.getByRole('button', { name }).querySelector('svg[aria-hidden="true"] path')
+    expect(icon).not.toBeNull()
+  }
+  fireEvent.click(screen.getByText(m.inner_sky_next()))
+  expect(sky.focus).toBe(sky.flight!.map.order[0])
+  click(m.inner_sky_reset())
+  click(m.inner_sky_spiral())
+  expect(screen.getByText('1/2')).toBeTruthy()
+  click(m.inner_sky_spiral())
+  expect(screen.getByText('2/2')).toBeTruthy()
+  frame()
+  expect(quote).not.toHaveBeenCalled()
+  expect(read).not.toHaveBeenCalled()
+})
+
+it('identifies and opens a star under the pointer in a scaled comparison panel', async () => {
+  set(data)
+  render(<Host />)
+  click(m.inner_sky_enter())
+  click(m.inner_sky_next())
+  frame()
+  const surface = screen.getByLabelText(m.inner_sky_controls())
+  surface.setPointerCapture = vi.fn()
+  vi.spyOn(surface, 'getBoundingClientRect').mockReturnValue(new DOMRect(30, 50, 200, 350))
+  const tap = { pointerId: 7, pointerType: 'mouse', button: 0, clientX: 130, clientY: 225 }
+  fireEvent.pointerMove(surface, tap)
+  expect(surface.hasAttribute('data-star-hover')).toBe(true)
+  fireEvent.pointerDown(surface, tap)
+  fireEvent.pointerUp(surface, tap)
+  frame()
+  const cancel = await screen.findByRole('button', { name: m.twinkle_cost_cancel() })
+  expect(quote).toHaveBeenCalledTimes(1)
+  expect(read).not.toHaveBeenCalled()
+  fireEvent.click(cancel)
+  click(m.inner_sky_leave())
+  expect(sky.flight).toBeNull()
+})

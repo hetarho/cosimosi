@@ -2,10 +2,27 @@ import { useEffect, useMemo, useRef } from 'react'
 import { View, Text, StyleSheet, Pressable, BackHandler } from 'react-native'
 import { INNER_SKY, stopFlight } from '@cosimosi/universe'
 import type { InnerSkyVisit } from '@cosimosi/universe-render'
-import { tokens } from '@cosimosi/ui'
+import {
+  AltitudeIcon,
+  BackIcon,
+  DropdownIcon,
+  GalaxyIcon,
+  ICON_SIZE_LG,
+  ResetIcon,
+  tokens,
+} from '@cosimosi/ui'
 import { useScreenInsets } from '../../../shared/native/index.ts'
 import { flightDirections, m } from '../../../shared/i18n/index.ts'
 import { innerSkyGestures } from './inner-sky-gestures.ts'
+
+const moveIcons = {
+  KeyA: <BackIcon size={ICON_SIZE_LG} />,
+  KeyW: <BackIcon size={ICON_SIZE_LG} rotate={90} />,
+  KeyD: <BackIcon size={ICON_SIZE_LG} rotate={180} />,
+  KeyQ: <AltitudeIcon size={ICON_SIZE_LG} rotate={180} />,
+  KeyS: <BackIcon size={ICON_SIZE_LG} rotate={270} />,
+  KeyE: <AltitudeIcon size={ICON_SIZE_LG} />,
+}
 
 export function GistExplorer({ visit }: { visit: InnerSkyVisit }) {
   const { flight, phase, quote, count, enter, leave, pick, travel, select, focus, selected } = visit
@@ -46,8 +63,9 @@ export function GistExplorer({ visit }: { visit: InnerSkyVisit }) {
           onPress={enter}
           style={styles.pill}
         >
+          <GalaxyIcon size={ICON_SIZE_LG} />
           <Text style={styles.text}>
-            ✧ {m.inner_sky_name()} · {count}
+            {m.inner_sky_name()} · {count}
           </Text>
         </Pressable>
       </View>
@@ -83,7 +101,7 @@ export function GistExplorer({ visit }: { visit: InnerSkyVisit }) {
           onPress={leave}
           style={styles.pill}
         >
-          <Text style={styles.text}>↩</Text>
+          <BackIcon size={ICON_SIZE_LG} />
         </Pressable>
       </View>
       {phase === 'inside' && (
@@ -92,7 +110,7 @@ export function GistExplorer({ visit }: { visit: InnerSkyVisit }) {
           pointerEvents="box-none"
         >
           <View style={styles.pad} pointerEvents="box-none">
-            {moves.map(([code, label, glyph]) => (
+            {moves.map(([code, label]) => (
               <Pressable
                 key={code}
                 accessibilityRole="button"
@@ -101,7 +119,7 @@ export function GistExplorer({ visit }: { visit: InnerSkyVisit }) {
                 onPressIn={() => flight.keys.add(code)}
                 onPressOut={() => flight.keys.delete(code)}
               >
-                <Text style={styles.text}>{glyph}</Text>
+                {moveIcons[code]}
               </Pressable>
             ))}
           </View>
@@ -112,7 +130,7 @@ export function GistExplorer({ visit }: { visit: InnerSkyVisit }) {
               style={styles.move}
               onPress={() => travel(-1)}
             >
-              <Text style={styles.text}>‹</Text>
+              <DropdownIcon size={ICON_SIZE_LG} rotate={90} />
             </Pressable>
             <Pressable
               accessibilityRole="button"
@@ -131,7 +149,7 @@ export function GistExplorer({ visit }: { visit: InnerSkyVisit }) {
               style={styles.move}
               onPress={() => travel(1)}
             >
-              <Text style={styles.text}>›</Text>
+              <DropdownIcon size={ICON_SIZE_LG} rotate={270} />
             </Pressable>
             <Pressable
               accessibilityRole="button"
@@ -139,7 +157,7 @@ export function GistExplorer({ visit }: { visit: InnerSkyVisit }) {
               style={styles.move}
               onPress={() => travel(0)}
             >
-              <Text style={styles.text}>◎</Text>
+              <ResetIcon size={ICON_SIZE_LG} />
             </Pressable>
           </View>
           <Text style={styles.hint}>{m.inner_sky_touch()}</Text>
@@ -171,7 +189,15 @@ const styles = StyleSheet.create({
   title: { color: tokens.color.text, fontSize: tokens.fontSize.lg, fontWeight: '600' },
   hint: { color: tokens.color['text-muted'], fontSize: tokens.fontSize.xs },
   text: { color: tokens.color.text, fontSize: tokens.fontSize.sm },
-  pill: { ...capsule, paddingHorizontal: edge, minHeight: size, justifyContent: 'center' },
+  pill: {
+    ...capsule,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap,
+    paddingHorizontal: edge,
+    minHeight: size,
+    justifyContent: 'center',
+  },
   row: {
     ...capsule,
     flexDirection: 'row',
