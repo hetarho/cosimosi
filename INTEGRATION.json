@@ -364,12 +364,16 @@
       "branch": "gusta-session-start-stargaze-3f0524d9",
       "head": "306f1bdd550bb1eefcf022600b9da621b077e1e3",
       "land": "main",
-      "status": "paused",
-      "at": "2026-12-16T04:22:27.373Z",
+      "status": "withdrawn",
+      "at": "2026-12-19T11:23:36.149Z",
       "agentChecks": [],
       "verificationCommands": [],
       "landed": "2aaedf3e222ceb11610160a5b9bbb6d14740fc30",
-      "reason": "session-ended"
+      "reason": "Session ended with scope done. Implementation is on main, only a final session report differs. Archived before cleanup.",
+      "withdrawn": {
+        "at": "2026-12-19T11:23:36.149Z",
+        "from": "paused"
+      }
     },
     "66a5ab082a039e43c8dd2fdd": {
       "id": "66a5ab082a039e43c8dd2fdd",
