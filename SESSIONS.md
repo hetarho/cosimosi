@@ -212,6 +212,7 @@
 - 261218 decided T393: T393 runs on codex/gpt-6.1-terra@ultra instead of claude/opus@high: the last unit there ended it unfinished with no commit or newly checked acceptance (alt: the same route again)
 
 ## log
+- 261219 gusta-doc-review ACCT ACH ADMIN AI ARCH AUTH CLIENT CONSOL DECOR DEL DEMO DIARY ENC ERR FORGET INV LINK MEM MKT MOOD OBS ONB PROD RECALL SCI SOCIAL TIME TWINK UI UL VIS WRITE tidied (rev unchanged)
 - 261219 sketch one-universe-home follow-up: A 4ebd9595 and B b797817f pushed and verified against origin. Kept dust out of hit-testing, enabled centre actions and star hover, shared UI glyphs and reworked halo and sky. Local hub 52890 serving both product builds. Component, shader builder, type, lint and HTTP asset checks passed. No browser use. Awaiting selection.
 - 261219 sketch one-universe-home follow-up: make controls clickable, use shared glyphs, refine galaxy and stars on both variants
 - 261219 gusta-doc-review ACCT ACH ADMIN AI ARCH AUTH CLIENT CONSOL DECOR DEL DEMO DIARY ENC ERR FORGET INV LINK MEM MKT MOOD OBS ONB PROD RECALL SCI SOCIAL TIME TWINK UI UL VIS WRITE start
@@ -231,4 +232,3 @@
 - 261217 sketch one-universe: 36 studies, 6 families, 275 views and a shared comparison gallery validated against origin/main c327658a. Stage 2 stays open for selection.
 - 261217 sketch one-universe: expand the open first-person exploration comparison
 - 261217 sketch one-universe: published central entry, orbit and panorama drafts with journey on origin/main ee787959, awaiting view selection in stage 2
-- 261217 sketch one-universe resume: enter the merged central light and choose a surrounding gist star from within
