@@ -212,6 +212,7 @@
 - 261218 decided T393: T393 runs on codex/gpt-6.1-terra@ultra instead of claude/opus@high: the last unit there ended it unfinished with no commit or newly checked acceptance (alt: the same route again)
 
 ## log
+- 261220 sketch one-universe: discard home A and B at user request. Single product preview using a direct inward transition, black interior, new recall-star style around the viewer, direct click to view. No production merge.
 - 261219 sketch one-universe-home recall study: origin A 8bbf7adb B 9125fadb. Existing star materials, sky and exterior layers match 60ee13a4. Inner-only light belt and original episodic shapes. Web visit opens free recall, independent of gist publication. A 54, B 53 affected tests passed and served assets verified. Mock transport and diary samples remain preview only. Candidate decisions CONSOL-20/23/25, VIS-9/29/44, RECALL-31 if chosen. No main merge.
 - 261219 sketch one-universe-home follow-up: restore the unchanged product stars and shared sky. Isolate the memory-galaxy design and align the visit with recall.
 - 261219 gusta-doc-review ACCT ACH ADMIN AI ARCH AUTH CLIENT CONSOL DECOR DEL DEMO DIARY ENC ERR FORGET INV LINK MEM MKT MOOD OBS ONB PROD RECALL SCI SOCIAL TIME TWINK UI UL VIS WRITE tidied (rev unchanged)
@@ -231,4 +232,3 @@
 - 261218 T393 done
 - 261218 gistsky plan: CONSOL r3 VIS r6 PROD r6 INV r2 RECALL r4 UL r4 -> T393-T398
 - 261217 sketch one-universe stage 2 saved: kept panorama depth spectrum horizon (b9403f4d)
-- 261217 sketch one-universe: 36 studies, 6 families, 275 views and a shared comparison gallery validated against origin/main c327658a. Stage 2 stays open for selection.
