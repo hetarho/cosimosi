@@ -12,6 +12,8 @@
 // entry lint holds this list equal to the web entry's, so neither platform publishes what the other lacks.
 export {
   StellarVolume,
+  MemoryPassage,
+  createRecallStarSource,
   type LightCloud,
   FocusPulse,
   ADAPTIVE_DPR_FLOOR,

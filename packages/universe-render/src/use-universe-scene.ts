@@ -82,12 +82,13 @@ export interface UniverseSceneState extends SceneAssembly {
  * shared, because a fork of this hook is a fork that drifts.
  */
 export function useUniverseScene({
+  separateStars,
   simSpawner,
   latentWebDetail,
   navigationActorRef,
 }: UniverseSceneOptions): UniverseSceneState {
   const { universe } = useUniverse()
-  const assembly = useSceneAssembly({ universe, simSpawner, latentWebDetail })
+  const assembly = useSceneAssembly({ universe, simSpawner, latentWebDetail, separateStars })
   const { bridge, nodeIndex } = assembly
 
   const ownActorRef = useActorRef(universeNavigationMachine)
@@ -190,6 +191,12 @@ export function useUniverseScene({
       return pinnedView
     }
     pinnedView.held = false
+    if (separateStars) {
+      // Keep the centre of the unselected web on the entrance. The old gist
+      // height is outside this rendering and would point the lens above it.
+      pinnedView.center.fill(0)
+      return pinnedView
+    }
     // The middle of the stars is the centre of mass of the live layout, measured only when the
     // presented coordinates moved.
     measureLayoutCentroid(centroid, buffer, bridge.coordinates.version)
@@ -215,7 +222,7 @@ export function useUniverseScene({
       pinnedView.center[2] = gistCenter.z
     }
     return pinnedView
-  }, [actorRef, bridge, centroid, nodeIndex, pinnedView, gistHeights, gistCenter])
+  }, [actorRef, bridge, centroid, nodeIndex, pinnedView, gistHeights, gistCenter, separateStars])
 
   const onArrived = useCallback(() => actorRef.send({ type: 'ARRIVED' }), [actorRef])
   const sendNodeCommand = useCallback(

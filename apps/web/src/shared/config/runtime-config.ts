@@ -9,3 +9,5 @@ import { type PlatformFeatureFlagKey } from '@cosimosi/observability'
 
 /** Feature flag that gates whether the /test verification harness is reachable. */
 export const diagnosticsSurfaceFlag: PlatformFeatureFlagKey = 'platform.diagnosticsSurface'
+
+export const memoryGalaxyPreview = import.meta.env.VITE_MEMORY_GALAXY === '1'

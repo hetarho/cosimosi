@@ -1,1 +1,1 @@
-export { diagnosticsSurfaceFlag } from './runtime-config.ts'
+export { diagnosticsSurfaceFlag, memoryGalaxyPreview } from './runtime-config.ts'

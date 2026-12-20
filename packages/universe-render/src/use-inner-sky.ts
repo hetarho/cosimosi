@@ -6,6 +6,7 @@ import {
   flyTo,
   innerSkyLayout,
   nextStar,
+  panoramaLayout,
   published,
   reconcileFlight,
   starsAt,
@@ -30,6 +31,7 @@ export function useInnerSky(
   fov: number,
   reducedMotion: boolean,
   onVisit?: (inside: boolean) => void,
+  panorama = false,
 ) {
   const ids = useEpisodicMemoryStore((s) => s.ids)
   const byId = useEpisodicMemoryStore((s) => s.byId)
@@ -59,17 +61,19 @@ export function useInnerSky(
   const pending = useRef<string | null>(null)
   const enter = useCallback(() => {
     if (flight || !live.size || !nodeIndex) return
-    const map = innerSkyLayout(memories, {
-      current: bridge.coordinates.current,
-      index: nodeIndex.episodicMemories,
-    })
+    const map = panorama
+      ? panoramaLayout([...live])
+      : innerSkyLayout(memories, {
+          current: bridge.coordinates.current,
+          index: nodeIndex.episodicMemories,
+        })
     pending.current = null
     setFocus(-1)
-    const visit = createFlight(map, fov, reducedMotion)
+    const visit = createFlight(map, fov, reducedMotion, panorama)
     cross(visit, true)
     setPhase(visit.phase)
     setFlight(visit)
-  }, [flight, live, nodeIndex, memories, bridge, fov, reducedMotion])
+  }, [flight, live, nodeIndex, memories, bridge, fov, reducedMotion, panorama])
   const leave = useCallback(() => {
     if (!flight || quote || flight.phase === 'leaving') return
     pending.current = null
@@ -107,6 +111,12 @@ export function useInnerSky(
   const select = useCallback(
     (i: number) => {
       if (!flight || flight.phase !== 'inside' || !flight.map.active[i] || quote) return
+      if (flight.panorama) {
+        stopFlight(flight)
+        flight.paused = true
+        setQuote(flight.map.ids[i])
+        return
+      }
       pending.current = flight.map.ids[i]
       if (flight.focus !== i) flyTo(flight, i)
       setFocus(i)
@@ -114,7 +124,7 @@ export function useInnerSky(
     [flight, quote],
   )
   function travel(direction: 1 | -1 | 0) {
-    if (!flight || flight.phase !== 'inside' || quote) return
+    if (!flight || flight.panorama || flight.phase !== 'inside' || quote) return
     pending.current = null
     if (direction === 0) flyTo(flight, -1)
     else nextStar(flight, direction)
@@ -141,6 +151,7 @@ export function useInnerSky(
   if (selected && !live.has(selected)) setFocus(-1)
   return {
     flight,
+    panorama,
     phase,
     focus,
     selected: selected ? byId[selected]?.name : undefined,

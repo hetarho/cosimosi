@@ -19,7 +19,10 @@ import {
   type UniverseSimBridge,
 } from '@cosimosi/universe/scene'
 
+import { spacedBridge } from './space-stars.ts'
+
 export interface SceneAssemblyInputs {
+  readonly separateStars?: boolean
   /** The universe to lay out — the product's GetUniverse read, or a sandbox's own fixtures. */
   readonly universe: UniverseSnapshot | null
   /**
@@ -54,11 +57,15 @@ export function useSceneAssembly({
   universe,
   simSpawner,
   latentWebDetail,
+  separateStars,
 }: SceneAssemblyInputs): SceneAssembly {
   const graph = useMemo(() => (universe ? buildUniverseGraph(universe) : null), [universe])
   const nodeIndex = useMemo(() => (graph ? createForceSimNodeIndex(graph) : null), [graph])
 
-  const bridge = useMemo(() => createUniverseSimBridge(simSpawner), [simSpawner])
+  const bridge = useMemo(() => {
+    const source = createUniverseSimBridge(simSpawner)
+    return separateStars ? spacedBridge(source) : source
+  }, [simSpawner, separateStars])
   useEffect(() => () => bridge.dispose(), [bridge])
   useEffect(() => {
     if (graph) bridge.start(graph)

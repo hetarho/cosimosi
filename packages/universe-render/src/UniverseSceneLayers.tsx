@@ -2,6 +2,7 @@ import {
   AdaptiveDprLayer,
   FrameTick,
   NavigationRig,
+  MemoryPassage,
   PostFX,
   STAR_FIELD_PROFILE,
   SkySphere,
@@ -16,6 +17,8 @@ import {
 } from '@cosimosi/universe/scene'
 import {
   advanceSkyRate,
+  tickFlight,
+  projectFlight,
   useAdvanceAnnouncementStore,
   useAdvanceSweepStore,
   useEpisodicMemoryStore,
@@ -24,6 +27,7 @@ import {
 import { AwakenNeuron } from './AwakenNeuron.tsx'
 import { CellStarLayer } from './CellStarLayer.tsx'
 import { FilamentLayer } from './FilamentLayer.tsx'
+import { GistStarLayer } from './GistStarLayer.tsx'
 import { GistGlowLayer } from './GistGlowLayer.tsx'
 import { InnerSkyScene } from './InnerSkyScene.tsx'
 import type { InnerSkyVisit } from './use-inner-sky.ts'
@@ -116,90 +120,119 @@ export function UniverseSceneLayers({
     resolveAnchors,
   } = scene
 
-  return (
+  const travelling = !visit.panorama && visit.flight
+  const sky = (
+    <SkySphere
+      stops={skyStops}
+      effect={travelling ? 'galaxy' : wearing.BACKGROUND}
+      followCamera={!!travelling}
+      radius={travelling ? 14000 : undefined}
+      reducedMotion={reducedMotion}
+      rateRef={advanceSkyRate}
+    />
+  )
+  const world = (
     <>
-      {/* A chosen backdrop returns with the outer scene after each visit. */}
-      <SkySphere
-        stops={skyStops}
-        effect={visit.flight ? 'galaxy' : wearing.BACKGROUND}
-        followCamera={!!visit.flight}
-        radius={visit.flight ? 14000 : undefined}
-        reducedMotion={reducedMotion}
-        rateRef={advanceSkyRate}
-      />
-      {visit.flight ? (
-        <InnerSkyScene
-          flight={visit.flight}
-          instances={visit.instances}
-          shape={wearing.GIST_SHADER}
-          compact={backdrop === UNIVERSE_BACKDROP.mobile}
-          onFrame={visit.frame}
-        />
-      ) : (
-        <>
-          {/* The backdrop is two worn choices poured together — a mote (form · colour) into a mote
+      {/* The backdrop is two worn choices poured together — a mote (form · colour) into a mote
           field (place · density · twinkle) — over this platform's own count and radius, which are a
           budget rather than a taste and so are never for sale. */}
-          <StarField
-            {...backdrop.starField}
-            mote={wearing.MOTE}
-            field={wearing.MOTE_FIELD}
-            reducedMotion={reducedMotion}
-          />
-          {/* Emotion color field: additive mood-color blend behind the latent web and bodies
+      <StarField
+        {...backdrop.starField}
+        mote={wearing.MOTE}
+        field={wearing.MOTE_FIELD}
+        reducedMotion={reducedMotion}
+      />
+      {/* Emotion color field: additive mood-color blend behind the latent web and bodies
           (renderOrder -2). Memories share the star layer's buffer slots [neuronCount, …). */}
-          <NebulaField
-            paletteVersion={paletteVersion}
-            positions={bridge.coordinates}
-            firstNodeIndex={neuronCount}
-            resolution={nebulaResolution}
-          />
-          {/* The latent web (renderOrder -1): the unlit tissue the latent neurons form, lit where the
+      <NebulaField
+        paletteVersion={paletteVersion}
+        positions={bridge.coordinates}
+        firstNodeIndex={neuronCount}
+        resolution={nebulaResolution}
+      />
+      {/* The latent web (renderOrder -1): the unlit tissue the latent neurons form, lit where the
           memories and their gists are. It runs from well outside the lens up through the gist sheet,
           so the two stores are one tissue with a lit floor and a lit ceiling. */}
-          <LatentWebLayer
-            web={latentWeb}
-            positions={bridge.coordinates}
-            firstNodeIndex={neuronCount}
-            paletteVersion={paletteVersion}
-            reducedMotion={reducedMotion}
-          />
-          <CellStarLayer positions={bridge.coordinates} onFocus={focusNeuron} onFly={flyToNeuron} />
-          <StarLayer
-            paletteVersion={paletteVersion}
-            arrivalPaused={advancePending || sweeping}
-            arrivalIds={arrivalIds}
-            shape={wearing.STAR_SHADER}
-            positions={bridge.coordinates}
-            firstNodeIndex={neuronCount}
-            universeTime={sceneTime}
-            reducedMotion={reducedMotion}
-            onFocus={focusMemory}
-            onFly={flyToMemory}
-          />
-          <FilamentLayer
-            positions={bridge.coordinates}
-            neuronIndexById={nodeIndex?.neurons ?? EMPTY_NODE_INDEX}
-            universeTime={sceneTime}
-            reducedMotion={reducedMotion}
-          />
-          <GistGlowLayer
-            memories={visit.memories}
-            paletteVersion={paletteVersion}
-            positions={bridge.coordinates}
-            memoryIndexById={nodeIndex?.episodicMemories ?? EMPTY_NODE_INDEX}
-            onEnterInnerSky={onEnterInnerSky}
-            reducedMotion={reducedMotion}
-          />
-          <AwakenNeuron
-            field={latentWeb.knots}
-            newNeuronIds={newNeuronIds}
-            resolveAnchors={resolveAnchors}
-            positions={bridge.coordinates}
-            neuronIndexById={nodeIndex?.neurons ?? EMPTY_NODE_INDEX}
-            reducedMotion={reducedMotion}
-          />
-          <SpotlightDim reducedMotion={reducedMotion} />
+      <LatentWebLayer
+        web={latentWeb}
+        positions={bridge.coordinates}
+        firstNodeIndex={neuronCount}
+        paletteVersion={paletteVersion}
+        reducedMotion={reducedMotion}
+      />
+      <CellStarLayer positions={bridge.coordinates} onFocus={focusNeuron} onFly={flyToNeuron} />
+      <StarLayer
+        paletteVersion={paletteVersion}
+        arrivalPaused={advancePending || sweeping}
+        arrivalIds={arrivalIds}
+        shape={wearing.STAR_SHADER}
+        positions={bridge.coordinates}
+        firstNodeIndex={neuronCount}
+        universeTime={sceneTime}
+        reducedMotion={reducedMotion}
+        onFocus={focusMemory}
+        onFly={flyToMemory}
+      />
+      <FilamentLayer
+        positions={bridge.coordinates}
+        neuronIndexById={nodeIndex?.neurons ?? EMPTY_NODE_INDEX}
+        universeTime={sceneTime}
+        reducedMotion={reducedMotion}
+      />
+      <GistGlowLayer
+        memories={visit.memories}
+        paletteVersion={paletteVersion}
+        positions={bridge.coordinates}
+        memoryIndexById={nodeIndex?.episodicMemories ?? EMPTY_NODE_INDEX}
+        onEnterInnerSky={onEnterInnerSky}
+        reducedMotion={reducedMotion}
+      />
+      <AwakenNeuron
+        field={latentWeb.knots}
+        newNeuronIds={newNeuronIds}
+        resolveAnchors={resolveAnchors}
+        positions={bridge.coordinates}
+        neuronIndexById={nodeIndex?.neurons ?? EMPTY_NODE_INDEX}
+        reducedMotion={reducedMotion}
+      />
+      <SpotlightDim reducedMotion={reducedMotion} />
+    </>
+  )
+  const flight = visit.flight
+  return (
+    <>
+      {visit.panorama ? (
+        <MemoryPassage
+          exterior={
+            <>
+              {sky}
+              {world}
+            </>
+          }
+          flight={flight}
+          advance={(dt, w, h) => {
+            if (!flight) return
+            tickFlight(flight, dt)
+            projectFlight(flight, w, h)
+            visit.frame()
+          }}
+        >
+          {flight && <GistStarLayer layout={flight.map} instances={visit.instances} recall />}
+        </MemoryPassage>
+      ) : (
+        <>
+          {sky}
+          {visit.flight ? (
+            <InnerSkyScene
+              flight={visit.flight}
+              instances={visit.instances}
+              shape={wearing.GIST_SHADER}
+              compact={backdrop === UNIVERSE_BACKDROP.mobile}
+              onFrame={visit.frame}
+            />
+          ) : (
+            world
+          )}
         </>
       )}
       <NavigationRig

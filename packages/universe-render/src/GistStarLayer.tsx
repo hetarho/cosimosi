@@ -5,6 +5,7 @@ import {
   GIST_INSTANCE_TINT,
   InstancedNodeLayer,
   createGistShapeBodySource,
+  createRecallStarSource,
   type InstanceChannels,
 } from '@cosimosi/3d-renderer'
 import type { GistStarInstance } from '@cosimosi/universe/scene'
@@ -69,12 +70,17 @@ export function GistStarLayer({
   layout,
   instances,
   shape = DEFAULT_GIST_SHAPE,
+  recall = false,
 }: {
   layout: InnerLayout
   instances: readonly GistStarInstance[]
   shape?: string
+  recall?: boolean
 }) {
-  const source = useMemo(() => createGistShapeBodySource(shape), [shape])
+  const source = useMemo(
+    () => (recall ? createRecallStarSource() : createGistShapeBodySource(shape)),
+    [shape, recall],
+  )
   const positions = useMemo(() => ({ current: layout.positions, version: 0 }), [layout])
   const slots = useMemo(() => Object.fromEntries(layout.ids.map((id, i) => [id, i])), [layout])
   const snapshot = useMemo(

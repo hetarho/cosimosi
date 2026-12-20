@@ -1,4 +1,4 @@
-import { stopFlight, type SkyFlight } from '@cosimosi/universe'
+import { starsAt, stopFlight, type SkyFlight } from '@cosimosi/universe'
 
 const keys = new Set([
   'KeyW',
@@ -30,8 +30,19 @@ export function attachControls(
     const [a, b] = pointers.values()
     return Math.hypot(a.x - b.x, a.y - b.y)
   }
+  function position(event: PointerEvent) {
+    const rect = surface.getBoundingClientRect()
+    return [
+      ((event.clientX - rect.left) * f.width) / rect.width,
+      ((event.clientY - rect.top) * f.height) / rect.height,
+    ] as const
+  }
+  function clearHover() {
+    surface.removeAttribute('data-star-hover')
+  }
   function down(event: PointerEvent) {
     if (event.button !== 0) return
+    clearHover()
     surface.setPointerCapture(event.pointerId)
     surface.focus({ preventScroll: true })
     pointers.set(event.pointerId, { x: event.clientX, y: event.clientY })
@@ -46,7 +57,12 @@ export function attachControls(
   }
   function move(event: PointerEvent) {
     const p = pointers.get(event.pointerId)
-    if (!p) return
+    if (!p) {
+      if (!pointers.size && event.pointerType === 'mouse') {
+        surface.toggleAttribute('data-star-hover', starsAt(f, ...position(event)) >= 0)
+      }
+      return
+    }
     const dx = event.clientX - p.x,
       dy = event.clientY - p.y
     p.x = event.clientX
@@ -65,11 +81,7 @@ export function attachControls(
   }
   function up(event: PointerEvent) {
     if (!pointers.delete(event.pointerId) || moved || event.type !== 'pointerup') return
-    const rect = surface.getBoundingClientRect()
-    pick(
-      ((event.clientX - rect.left) * f.width) / rect.width,
-      ((event.clientY - rect.top) * f.height) / rect.height,
-    )
+    pick(...position(event))
   }
   function wheel(event: WheelEvent) {
     event.preventDefault()
@@ -82,26 +94,34 @@ export function attachControls(
       leave()
       return
     }
-    if (!keys.has(event.code)) return
+    if (f.panorama && event.type === 'keydown' && event.code === 'Enter') {
+      event.preventDefault()
+      if (!event.repeat) pick(f.width / 2, f.height / 2)
+      return
+    }
+    if (!keys.has(event.code) || (f.panorama && !event.code.startsWith('Arrow'))) return
     event.preventDefault()
     if (event.type === 'keydown') f.keys.add(event.code)
     else f.keys.delete(event.code)
   }
   function reset() {
+    clearHover()
     stopFlight(f)
     pointers.clear()
   }
+  surface.addEventListener('pointerleave', clearHover)
   surface.addEventListener('pointerdown', down)
   surface.addEventListener('pointermove', move)
   surface.addEventListener('pointerup', up)
   surface.addEventListener('pointercancel', up)
   surface.addEventListener('lostpointercapture', up)
-  surface.addEventListener('wheel', wheel, { passive: false })
+  if (!f.panorama) surface.addEventListener('wheel', wheel, { passive: false })
   window.addEventListener('keydown', key)
   window.addEventListener('keyup', key)
   window.addEventListener('blur', reset)
   return () => {
     reset()
+    surface.removeEventListener('pointerleave', clearHover)
     surface.removeEventListener('pointerdown', down)
     surface.removeEventListener('pointermove', move)
     surface.removeEventListener('pointerup', up)

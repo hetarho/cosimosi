@@ -159,3 +159,5 @@ export { UniverseCanvas, type UniverseCanvasProps } from './canvas/UniverseCanva
 export type { ToneMappingKey } from './canvas/tone-mapping.ts'
 
 export { StellarVolume, type LightCloud } from './layers/StellarVolume.tsx'
+export { MemoryPassage } from './layers/MemoryPassage.tsx'
+export { createRecallStarSource } from './assets/bodies/recall-star.ts'

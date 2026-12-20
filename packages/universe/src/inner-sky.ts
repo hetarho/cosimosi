@@ -1,3 +1,4 @@
+import { tickPanorama } from './panorama.ts'
 import { INNER_SKY, type InnerLayout } from './inner-sky-layout.ts'
 const { scale: SCALE, radius: RADIUS, arrival: ARRIVAL } = INNER_SKY
 const LIMIT = Math.PI / 2 - 0.008
@@ -10,10 +11,11 @@ type FlightLeg = { start: Pose; end: Pose; elapsed: number; seconds: number }
 export type SkyFlight = ReturnType<typeof createFlight>
 export type FlightPhase = 'outside' | 'entering' | 'inside' | 'leaving'
 const arrival = (): Pose => ({ x: 0, y: 0, z: ARRIVAL, yaw: 0, pitch: 0 })
-export function createFlight(map: InnerLayout, fov: number, reduced = false) {
+export function createFlight(map: InnerLayout, fov: number, reduced = false, panorama = false) {
   return {
     map,
-    eye: { ...arrival(), z: ARRIVAL * SCALE },
+    panorama,
+    eye: { ...arrival(), z: panorama ? 0 : ARRIVAL * SCALE },
     phase: 'outside' as FlightPhase,
     progress: 0,
     leg: null as FlightLeg | null,
@@ -93,7 +95,7 @@ export function cross(f: SkyFlight, into: boolean) {
   f.focus = -1
   f.leg = null
   f.phase = into ? 'entering' : 'leaving'
-  if (!into && f.progress === 1) aim(f, arrival(), 0.72)
+  if (!f.panorama && !into && f.progress === 1) aim(f, arrival(), 0.72)
   if (f.reduced) tickFlight(f, 0)
 }
 const key = (f: SkyFlight, k: string) => Number(f.keys.has(k))
@@ -101,6 +103,7 @@ export function tickFlight(f: SkyFlight, delta: number) {
   if (f.paused) return
   const dt = clamp(delta, 0, 0.06)
   if (!f.reduced) f.time += dt
+  if (f.panorama) return tickPanorama(f, dt)
   const p = f.eye
   if (
     f.phase === 'inside' &&

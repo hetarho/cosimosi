@@ -1,4 +1,5 @@
-import { GistExplorer } from '../../../features/explore-gists/index.ts'
+import { memoryGalaxyPreview } from '../../../shared/config/index.ts'
+import { GistExplorer, MemoryGalaxy } from '../../../features/explore-gists/index.ts'
 import { useState } from 'react'
 import { QueryErrorResetBoundary } from '@tanstack/react-query'
 
@@ -27,7 +28,7 @@ import { SequenceGuide } from '../../../widgets/sequence-guide/index.ts'
 import { DeletionFlowSheet } from '../../../widgets/deletion-flow/index.ts'
 import { RecallFlowSheet } from '../../../widgets/recall-flow/index.ts'
 import { StardustOverlay } from '../../../widgets/stardust/index.ts'
-import { DetailPanel, GistViewSheet } from '../../../widgets/star-detail/index.ts'
+import { DetailPanel, GistViewSheet, MemoryReading } from '../../../widgets/star-detail/index.ts'
 import { UniverseCanvasWidget } from '../../../widgets/universe-canvas/index.ts'
 import { UniverseTimeOverlay } from '../../../widgets/universe-time/index.ts'
 import { WritingFlowSheet } from '../../../widgets/writing-flow/index.ts'
@@ -87,8 +88,9 @@ export function UniversePage({ onOpenDiary, onOpenMe, onOpenAchievements }: Univ
               <UniverseCanvasWidget
                 navigationActorRef={navigationActorRef}
                 onVisit={setInside}
-                Overlay={GistExplorer}
-                Quote={GistViewSheet}
+                panorama={memoryGalaxyPreview}
+                Overlay={memoryGalaxyPreview ? MemoryGalaxy : GistExplorer}
+                Quote={memoryGalaxyPreview ? MemoryReading : GistViewSheet}
               />
             </ObservedErrorBoundary>
           )}
