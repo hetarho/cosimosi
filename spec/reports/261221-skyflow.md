@@ -3,6 +3,7 @@
 
 ## done
 - session T399: failed · claude/opus@high (2562c41f4e85)
+- session T399: failed · claude/opus@high → codex/gpt-6.1-terra@ultra (4a261617363f)
 
 ## decided
 - 261109 decided T250 T251 T252 T253 T254 T255 T256 T257 T258 T259 T260 T261 T262 T263 T264 T265 T266 T267: local13 six-hour run integrated 18 independently reviewed tasks for landing, demo and post-signup tour UX; final pnpm check passes 4a1789fd in 190s; 26 owner options parked in review/landing-tutorial-ux-261109 with a decision page linked from reports/261109-local13
@@ -184,6 +185,7 @@
 - 261221 decided DIARY-15 RECALL-26: archive cards show memory names instead of a body preview, search returns no excerpt and provenance shows kind, source and date with no text; alternative was a short free preview; chosen so no free surface leaks the original
 - 261221 decided CONSOL-26: inside the inner sky a launch returns outside by a direct cut, keyboard flight yields to whatever holds focus, and the scrim-less decoration panel leaves the sky draggable; alternative was pausing all flight input while any panel is open
 - 261221 decided CONSOL-22 T422: the outside universe stays drawn through the far part of the crossing and the swap to the inner sky hides in the swelling glow; alternative was swapping scenes at the press (T399 alone); T422 is the riskiest task because nobody can look at the result before it lands
+- 261221 decided T399: T399 runs on codex/gpt-6.1-terra@ultra instead of claude/opus@high: the last unit there ended it unfinished with no commit or newly checked acceptance (alt: the same route again)
 
 ## parked
 - 261109 parked VIS-46 WRITE-3 ONB-18: on phones the first launched memories sit off-screen under the tour caption (F39, decide with F10/F29), and the revisit caption says a star keeps what you wrote instead of naming fading and recall (F40)
