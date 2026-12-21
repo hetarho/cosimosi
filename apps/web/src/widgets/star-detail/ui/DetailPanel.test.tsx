@@ -5,10 +5,17 @@ import { act, cleanup, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useEffect, type ReactNode } from 'react'
 import { createActor } from 'xstate'
+import { TransportProvider } from '@connectrpc/connect-query'
+import type { Transport } from '@connectrpc/connect'
 
 import { createEmotion } from '@cosimosi/emotion'
 import type { EpisodicMemory } from '@cosimosi/memory'
-import { useEpisodicMemoryStore } from '@cosimosi/universe'
+import {
+  useEpisodicMemoryStore,
+  useInnerSkyTargetStore,
+  useRecallTargetStore,
+  useUniverseClockStore,
+} from '@cosimosi/universe'
 import { useDiaryMemoryNavigationStore } from '@cosimosi/universe/testing'
 import { universeNavigationMachine } from '@cosimosi/universe/scene'
 
@@ -63,6 +70,9 @@ beforeEach(() => {
   preview.mounts = 0
   useEpisodicMemoryStore.getState().clear()
   useEpisodicMemoryStore.getState().reconcile([memory])
+  useRecallTargetStore.getState().clear()
+  useInnerSkyTargetStore.getState().clear()
+  useUniverseClockStore.getState().clear()
 })
 
 afterEach(() => {
@@ -70,17 +80,18 @@ afterEach(() => {
   useEpisodicMemoryStore.getState().clear()
 })
 
-function renderPanel(onRecallRequested = vi.fn()) {
+function renderPanel(onRecallRequested = vi.fn(), transport?: Transport) {
   const navigation = createActor(universeNavigationMachine).start()
-  render(
+  const panel = (
     <DetailPanel
       navigationActorRef={navigation}
       onRecallRequested={onRecallRequested}
       onOpenDiary={vi.fn()}
       onDeleteSourceDiary={vi.fn()}
       onLetGo={vi.fn()}
-    />,
+    />
   )
+  render(transport ? <TransportProvider transport={transport}>{panel}</TransportProvider> : panel)
   act(() => navigation.send({ type: 'SELECT', nodeId: memory.id }))
   return { onRecallRequested, navigation }
 }
@@ -146,5 +157,77 @@ describe('DetailPanel star preview', () => {
 
     expect(shownPreview()).toBe('true')
     expect(preview.mounts).toBe(1)
+  })
+})
+
+// A memory whose stored stage text has lost words reads with a lost run; the whole one reads whole.
+const blurred = {
+  ...memory,
+  baseStrength: 0,
+  createdUniverseTime: '2026-05-18',
+  currentText: 'I met Ada at Seoul today.',
+  decayStages: ['I xxxx at xxxx today.'],
+} as EpisodicMemory
+
+describe('DetailPanel restoration offer', () => {
+  it('offers no restoration for a memory whose text has no lost run', async () => {
+    const user = userEvent.setup()
+    renderPanel()
+    await user.click(screen.getByRole('button', { name: m.star_detail_actions_label() }))
+    expect(screen.getByText(m.star_detail_provenance())).toBeTruthy()
+    expect(screen.queryByText(m.memory_restore_title())).toBeNull()
+  })
+
+  it('offers none while the stage text is not stored yet, since the panel then reads whole', async () => {
+    const user = userEvent.setup()
+    useEpisodicMemoryStore.getState().clear()
+    useEpisodicMemoryStore.getState().reconcile([blurred])
+    // Far enough on for a stage past the one stored string.
+    useUniverseClockStore.getState().setCurrent('2026-12-01')
+    renderPanel()
+    await user.click(screen.getByRole('button', { name: m.star_detail_actions_label() }))
+    expect(screen.queryByText(m.memory_restore_title())).toBeNull()
+  })
+
+  it('offers restoration for a lost run, requests restore mode and keeps the panel in meta', async () => {
+    const user = userEvent.setup()
+    useEpisodicMemoryStore.getState().clear()
+    useEpisodicMemoryStore.getState().reconcile([blurred])
+    useUniverseClockStore.getState().setCurrent('2026-08-01')
+    renderPanel()
+    await user.click(screen.getByRole('button', { name: m.star_detail_actions_label() }))
+    await user.click(screen.getByText(m.memory_restore_title()))
+
+    expect(useRecallTargetStore.getState()).toMatchObject({ memoryId: memory.id, mode: 'restore' })
+    // Still the panel: the star preview stays shown and its title stays.
+    expect(shownPreview()).toBe('true')
+    expect(screen.getByText(memory.name)).toBeTruthy()
+  })
+})
+
+describe('DetailPanel gist action', () => {
+  it('closes the panel and names the memory for the inner sky, with no RPC', async () => {
+    const user = userEvent.setup()
+    const calls: string[] = []
+    const transport = {
+      unary: (...args: unknown[]) => {
+        calls.push(String(args[0]))
+        return Promise.reject(new Error('no call expected'))
+      },
+      stream: (...args: unknown[]) => {
+        calls.push(String(args[0]))
+        throw new Error('no call expected')
+      },
+    } as unknown as Transport
+    useEpisodicMemoryStore.getState().reconcile([{ ...memory, semanticStage: 2 }])
+    const { navigation } = renderPanel(vi.fn(), transport)
+
+    await user.click(screen.getByRole('button', { name: m.star_detail_open_gist() }))
+
+    expect(navigation.getSnapshot().context.selectedNodeId).toBeNull()
+    expect(useInnerSkyTargetStore.getState().memoryId).toBe(memory.id)
+    expect(useRecallTargetStore.getState().memoryId).toBeNull()
+    expect(calls).toEqual([])
+    navigation.stop()
   })
 })

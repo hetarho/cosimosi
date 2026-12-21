@@ -6,7 +6,7 @@ import { getLocale, experimentalStaticLocale } from '../runtime.js';
 /** @typedef {{}} Memory_Restore_ResultInputs */
 
 const en_memory_restore_result = /** @type {(inputs: Memory_Restore_ResultInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`The stored memory is clear again.`)
+	return /** @type {LocalizedString} */ (`The stored memory is back, exactly as it was.`)
 };
 
 const ko_memory_restore_result = /** @type {(inputs: Memory_Restore_ResultInputs) => LocalizedString} */ () => {
@@ -16,7 +16,7 @@ const ko_memory_restore_result = /** @type {(inputs: Memory_Restore_ResultInputs
 /**
 * | output |
 * | --- |
-* | "The stored memory is clear again." |
+* | "The stored memory is back, exactly as it was." |
 *
 * @param {Memory_Restore_ResultInputs} inputs
 * @param {{ locale?: "en" | "ko" }} options

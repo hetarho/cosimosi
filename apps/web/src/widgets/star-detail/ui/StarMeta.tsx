@@ -1,11 +1,14 @@
 import type { ReactNode } from 'react'
 
 import type { EpisodicMemory, Neuron } from '@cosimosi/memory'
-import { useReducedMotion } from '@cosimosi/ui'
+import { Button, useReducedMotion } from '@cosimosi/ui'
+import { published } from '@cosimosi/universe'
 import { StarPreview } from '@cosimosi/universe-render'
 
 import { EpisodicMemoryMeta } from '../../../entities/episodic-memory/index.ts'
 import { NeuronMeta } from '../../../entities/neuron/index.ts'
+import { m } from '../../../shared/i18n/index.ts'
+import { MetaRow } from '../../../shared/ui/MetaRow.tsx'
 
 const FRAME_RIM = 'border border-border' // UI-66 scope: a non-interactive specimen window; the rim keeps the sky's edge readable
 
@@ -17,6 +20,7 @@ export function StarMeta({
   universeTime,
   shape,
   previewAction,
+  onOpenGist,
 }: {
   selection: { kind: 'episodic'; memory: EpisodicMemory } | { kind: 'neuron'; neuron: Neuron }
   // The read-time "now" that drives the forgetting fade + current decay stage [V2][F1].
@@ -25,6 +29,8 @@ export function StarMeta({
   shape?: string
   /** A corner of the preview frame the panel may put a control in. */
   previewAction?: ReactNode
+  /** The gist row's one action: the panel hands it off to the inner sky (RECALL-23). */
+  onOpenGist?: () => void
 }) {
   // Read above the neuron branch, because a hook cannot sit behind an early return. A neuron shows
   // no star, so it simply goes unused there.
@@ -52,7 +58,26 @@ export function StarMeta({
         </div>
         {previewAction ? <div className="absolute top-2 right-2">{previewAction}</div> : null}
       </div>
-      <EpisodicMemoryMeta memory={memory} universeTime={universeTime} />
+      <div className="flex flex-col gap-2">
+        <EpisodicMemoryMeta memory={memory} universeTime={universeTime} />
+        {/* Only once a gist has risen. The stage is the stored field as read, with no gist text, preview
+            or cost here (CONSOL-25); the row carries no ⓘ, since RECALL-22 lists none for it. */}
+        {published(memory) ? (
+          <div className="flex flex-col gap-1">
+            <dl>
+              <MetaRow
+                label={m.star_meta_gist()}
+                value={m.star_meta_gist_stage({ stage: memory.semanticStage })}
+              />
+            </dl>
+            <div className="flex justify-end">
+              <Button variant="text" color="neutral" size="sm" onClick={onOpenGist}>
+                {m.star_detail_open_gist()}
+              </Button>
+            </div>
+          </div>
+        ) : null}
+      </div>
     </div>
   )
 }
