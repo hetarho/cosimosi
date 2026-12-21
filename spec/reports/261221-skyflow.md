@@ -1,5 +1,5 @@
 # REPORT 261221-skyflow
-> mode:autopilot | host:DESKTOP-VKPLS8P | from:2026-12-21T02:38:12.517Z | to:- | push:main
+> mode:autopilot | host:DESKTOP-VKPLS8P | from:2026-12-21T02:38:12.517Z | to:2026-12-21T02:39:56.743Z | push:main
 
 ## done
 - session T399: failed · claude/opus@high (2562c41f4e85)
@@ -219,6 +219,9 @@
 - 261216 parked ARCH-50: gusta 0.23 update audit: Cloudflare Workers Builds builds on every push to a non-main branch (DEPLOY.md section 1), so each gusta-session-*, wip/*, ab/* and yammy/* push builds a preview, and each push of the state-only branches gusta (SESSIONS.md) and gusta-integration (INTEGRATION.json) ends in a failed build: every sampled head that carried a run failed (7 of 12 on gusta, 5 of 7 on gusta-integration; 327 and 232 commits in the last 7 days). 0.23 pushes work branches after every loop unit and at every stop, so the count grows. Recommended: restrict the Worker's non-production builds in its Build settings to the branches that need a preview (develop) (alt: session-push false and coord-push false, which gives up the remote copies other devices resume from)
 
 ## checks
+- time: 2m — failed 0m/2, gate 0m, CI 0m, host 2m
 
 ## next
-- continue remaining work
+- loop stopped: session-failures
+- verification: 0 rounds, 0 failed; pending repair: -; code pushed: false
+- session branch on origin: gusta-session-start-skyflow-e3c45d90 at 95990ca068e9b5762884bbc4fb31deeac0abd6d5
