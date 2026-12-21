@@ -622,72 +622,75 @@
       "head": "4fad8ea0301d6a9863f68781e47eeeb2c2ec328d",
       "land": "main",
       "status": "ready",
-      "at": "2026-12-21T14:42:30.491Z",
+      "at": "2026-12-21T14:49:00.852Z",
       "agentChecks": [],
       "verificationCommands": []
     }
   },
-  "gate": {
-    "token": "03fb34cd-c5ed-4434-8171-aadcc2d7b397",
-    "owner": "gupd0243",
-    "ownerId": "37681a2d347454f948f0b739",
-    "agentExpiry": "exclude",
-    "via": "merge",
-    "executor": {
-      "host": "ihaelam-ui-MacBookPro.local",
-      "pid": 15357
-    },
-    "phase": "checking",
-    "land": "main",
-    "base": "5fcee7f4d3435c0b10cd160b6524f4a81c9b5250",
-    "cohort": [
-      {
-        "id": "37681a2d347454f948f0b739",
-        "tag": "gupd0243",
-        "host": "ihaelam-ui-MacBookPro",
-        "device": "ihaelam-ui-MacBookPro",
-        "branch": "gusta-update-0.24.3",
-        "head": "4fad8ea0301d6a9863f68781e47eeeb2c2ec328d",
-        "agentChecks": [],
-        "verificationCommands": [],
-        "publication": "merge"
-      }
-    ],
-    "deferred": [
-      {
-        "id": "4509d601fbb0ae3b4b154273",
-        "tag": "skyflow",
-        "host": "DESKTOP-VKPLS8P",
-        "branch": "gusta-session-start-skyflow-e3c45d90",
-        "status": "paused",
-        "at": "2026-12-21T07:55:09.234Z",
-        "reason": "session-ended"
-      },
-      {
-        "id": "079b3052d8e1dfe7fe4e298a",
-        "tag": "uipolish",
-        "host": "DESKTOP-VKPLS8P",
-        "branch": "gusta-session-start-uipolish-c96b3d07",
-        "status": "paused",
-        "at": "2026-12-21T10:16:43.611Z",
-        "reason": "session-ended"
-      }
-    ],
-    "at": "2026-12-21T14:42:35.613Z",
-    "deadline": "2026-12-21T15:42:22.726Z",
-    "candidate": "16309852eef795a5d8cdb8508a54a059128f2b09",
-    "checks": [],
-    "agentChecks": [],
-    "rounds": [],
-    "path": "/Users/ihaelam/project/.gusta-worktrees/cosimosi-8f1613ce/integration-03fb34cd-c5ed-4434-8171-aadcc2d7b397",
-    "branch": "integration/03fb34cd-c5ed-4434-8171-aadcc2d7b397",
-    "version": {
-      "level": "patch",
-      "from": "0.10.0",
-      "to": "0.10.1"
-    }
-  },
+  "gate": null,
   "history": [
+    {
+      "token": "03fb34cd-c5ed-4434-8171-aadcc2d7b397",
+      "owner": "gupd0243",
+      "ownerId": "37681a2d347454f948f0b739",
+      "agentExpiry": "exclude",
+      "via": "merge",
+      "executor": {
+        "host": "ihaelam-ui-MacBookPro.local",
+        "pid": 15357
+      },
+      "phase": "abandoned",
+      "land": "main",
+      "base": "5fcee7f4d3435c0b10cd160b6524f4a81c9b5250",
+      "cohort": [
+        {
+          "id": "37681a2d347454f948f0b739",
+          "tag": "gupd0243",
+          "host": "ihaelam-ui-MacBookPro",
+          "device": "ihaelam-ui-MacBookPro",
+          "branch": "gusta-update-0.24.3",
+          "head": "4fad8ea0301d6a9863f68781e47eeeb2c2ec328d",
+          "agentChecks": [],
+          "verificationCommands": [],
+          "publication": "merge"
+        }
+      ],
+      "deferred": [
+        {
+          "id": "4509d601fbb0ae3b4b154273",
+          "tag": "skyflow",
+          "host": "DESKTOP-VKPLS8P",
+          "branch": "gusta-session-start-skyflow-e3c45d90",
+          "status": "paused",
+          "at": "2026-12-21T07:55:09.234Z",
+          "reason": "session-ended"
+        },
+        {
+          "id": "079b3052d8e1dfe7fe4e298a",
+          "tag": "uipolish",
+          "host": "DESKTOP-VKPLS8P",
+          "branch": "gusta-session-start-uipolish-c96b3d07",
+          "status": "paused",
+          "at": "2026-12-21T10:16:43.611Z",
+          "reason": "session-ended"
+        }
+      ],
+      "at": "2026-12-21T14:49:00.852Z",
+      "deadline": "2026-12-21T15:42:22.726Z",
+      "candidate": "16309852eef795a5d8cdb8508a54a059128f2b09",
+      "checks": [],
+      "agentChecks": [],
+      "rounds": [],
+      "path": "/Users/ihaelam/project/.gusta-worktrees/cosimosi-8f1613ce/integration-03fb34cd-c5ed-4434-8171-aadcc2d7b397",
+      "branch": "integration/03fb34cd-c5ed-4434-8171-aadcc2d7b397",
+      "version": {
+        "level": "patch",
+        "from": "0.10.0",
+        "to": "0.10.1"
+      },
+      "from": "checking",
+      "reason": "executor-exited"
+    },
     {
       "token": "986ee175-9480-4558-b734-f24e2b557c19",
       "owner": "gupd0243",
@@ -3731,140 +3734,6 @@
       "branch": "integration/d96099df-7c47-4600-ba51-ce31de2a4eb0",
       "version": {
         "skipped": "bookkeeping-only"
-      },
-      "ciCommands": []
-    },
-    {
-      "token": "a63bd5be-6a77-4e38-90fe-0570aeea4634",
-      "owner": "update-0222",
-      "ownerId": "374f61001df26ef464d9a4c0",
-      "agentExpiry": "exclude",
-      "via": "merge",
-      "executor": {
-        "host": "DESKTOP-VKPLS8P",
-        "pid": 25049
-      },
-      "phase": "landed",
-      "land": "main",
-      "base": "61f578e6c05532512335497654f9f7024482bd6a",
-      "cohort": [
-        {
-          "id": "374f61001df26ef464d9a4c0",
-          "tag": "update-0222",
-          "host": "DESKTOP-VKPLS8P",
-          "device": "DESKTOP-VKPLS8P",
-          "branch": "gusta-update-0.22.2",
-          "head": "82f756594f63738ddd9785aa8278b91303547b0f",
-          "agentChecks": [],
-          "verificationCommands": [],
-          "publication": "merge"
-        }
-      ],
-      "deferred": [
-        {
-          "id": "dbab216760330a3efd05a6ad",
-          "tag": "gfxlib",
-          "host": "ihaelam-ui-MacBookPro",
-          "branch": "gusta-session-self-improve-gfxlib-624ec393",
-          "status": "paused",
-          "at": "2026-12-13T14:50:51.818Z",
-          "reason": "session-ended"
-        }
-      ],
-      "at": "2026-12-15T08:40:04.682Z",
-      "deadline": "2026-12-15T09:32:25.685Z",
-      "candidate": "e658ac2b8f4a0bc6b7bda8270b973ac2deff9aa2",
-      "checks": [
-        {
-          "command": "pnpm check",
-          "schemaVersion": 1,
-          "ok": true,
-          "exitCode": 0,
-          "cached": false,
-          "timedOut": false,
-          "cancelled": false,
-          "stale": false,
-          "ms": 428745,
-          "scope": {
-            "TIER": "batch",
-            "DIFF_BASE": "61f578e6c05532512335497654f9f7024482bd6a",
-            "TASK": "",
-            "TASKS": ""
-          },
-          "stage": "beta",
-          "commit": "e658ac2b8f4a0bc6b7bda8270b973ac2deff9aa2",
-          "tree": "e721763b0ec7a36086f1d3279c058a940761991b",
-          "log": "/home/hrlee/project/cosymosy/.git/gusta/v1/logs/check-d07cde8d-6076-4732-9844-f24de08fa1e1.log",
-          "tail": [
-            "  ✓ wrote 47 token(s) + 1 theme block(s) to packages/ui/src/theme.gen.css",
-            "",
-            "▶ codegen",
-            "  · buf generate (proto → Go·TS)",
-            "  ✓ buf 완료",
-            "  · sqlc generate (apps/api/db schema+queries → Go)",
-            "  ✓ sqlc 완료",
-            "  ✓ generated outputs are fresh"
-          ],
-          "failedTests": [],
-          "cleanup": {
-            "scope": "process-group",
-            "signalled": false,
-            "escalated": false
-          }
-        }
-      ],
-      "agentChecks": [],
-      "rounds": [
-        {
-          "candidate": "e658ac2b8f4a0bc6b7bda8270b973ac2deff9aa2",
-          "checks": [
-            {
-              "command": "pnpm check",
-              "schemaVersion": 1,
-              "ok": true,
-              "exitCode": 0,
-              "cached": false,
-              "timedOut": false,
-              "cancelled": false,
-              "stale": false,
-              "ms": 428745,
-              "scope": {
-                "TIER": "batch",
-                "DIFF_BASE": "61f578e6c05532512335497654f9f7024482bd6a",
-                "TASK": "",
-                "TASKS": ""
-              },
-              "stage": "beta",
-              "commit": "e658ac2b8f4a0bc6b7bda8270b973ac2deff9aa2",
-              "tree": "e721763b0ec7a36086f1d3279c058a940761991b",
-              "log": "/home/hrlee/project/cosymosy/.git/gusta/v1/logs/check-d07cde8d-6076-4732-9844-f24de08fa1e1.log",
-              "tail": [
-                "  ✓ wrote 47 token(s) + 1 theme block(s) to packages/ui/src/theme.gen.css",
-                "",
-                "▶ codegen",
-                "  · buf generate (proto → Go·TS)",
-                "  ✓ buf 완료",
-                "  · sqlc generate (apps/api/db schema+queries → Go)",
-                "  ✓ sqlc 완료",
-                "  ✓ generated outputs are fresh"
-              ],
-              "failedTests": [],
-              "cleanup": {
-                "scope": "process-group",
-                "signalled": false,
-                "escalated": false
-              }
-            }
-          ],
-          "at": "2026-12-15T08:40:00.272Z"
-        }
-      ],
-      "path": "/home/hrlee/project/.gusta-worktrees/cosymosy-374cf989/integration-a63bd5be-6a77-4e38-90fe-0570aeea4634",
-      "branch": "integration/a63bd5be-6a77-4e38-90fe-0570aeea4634",
-      "version": {
-        "level": "patch",
-        "from": "0.2.4",
-        "to": "0.2.5"
       },
       "ciCommands": []
     }
