@@ -592,7 +592,50 @@
       "verificationCommands": []
     }
   },
-  "gate": null,
+  "gate": {
+    "token": "f558de5c-adaf-44c2-89a0-4f6b90b0a3f7",
+    "owner": "gupdate",
+    "ownerId": "94d4c4ad525b462a7b2e76b4",
+    "agentExpiry": "exclude",
+    "via": "merge",
+    "executor": {
+      "host": "DESKTOP-VKPLS8P",
+      "pid": 3503332
+    },
+    "phase": "preparing",
+    "land": "main",
+    "base": "0d30a451da2d3291b35f8c02f9c323d91010099a",
+    "cohort": [
+      {
+        "id": "94d4c4ad525b462a7b2e76b4",
+        "tag": "gupdate",
+        "host": "DESKTOP-VKPLS8P",
+        "device": "DESKTOP-VKPLS8P",
+        "branch": "gusta-update-0.24.2",
+        "head": "2be999e71075f9e76b8b81b6e4356411f4bf70a3",
+        "agentChecks": [],
+        "verificationCommands": [],
+        "publication": "merge"
+      }
+    ],
+    "deferred": [
+      {
+        "id": "4509d601fbb0ae3b4b154273",
+        "tag": "skyflow",
+        "host": "DESKTOP-VKPLS8P",
+        "branch": "gusta-session-start-skyflow-e3c45d90",
+        "status": "paused",
+        "at": "2026-12-21T07:55:09.234Z",
+        "reason": "session-ended"
+      }
+    ],
+    "at": "2026-12-21T08:08:19.041Z",
+    "deadline": "2026-12-21T09:07:45.142Z",
+    "candidate": null,
+    "checks": [],
+    "agentChecks": [],
+    "rounds": []
+  },
   "history": [
     {
       "token": "a91b413b-447a-400a-af64-518cbb991883",
