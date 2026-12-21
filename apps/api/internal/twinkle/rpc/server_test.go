@@ -57,6 +57,7 @@ func TestLedgerEnumMappersAreTotalAndMapUnknownsToUnspecified(t *testing.T) {
 		twinkle.ReasonGistView:         twinklev1.LedgerEntryReason_LEDGER_ENTRY_REASON_GIST_VIEW,
 		twinkle.ReasonOrnamentPurchase: twinklev1.LedgerEntryReason_LEDGER_ENTRY_REASON_ORNAMENT_PURCHASE,
 		twinkle.ReasonPayment:          twinklev1.LedgerEntryReason_LEDGER_ENTRY_REASON_PAYMENT,
+		twinkle.ReasonViewDiary:        twinklev1.LedgerEntryReason_LEDGER_ENTRY_REASON_VIEW_DIARY,
 		twinkle.ReasonDailyGrant:       twinklev1.LedgerEntryReason_LEDGER_ENTRY_REASON_UNSPECIFIED,
 		twinkle.EntryReason("later"):   twinklev1.LedgerEntryReason_LEDGER_ENTRY_REASON_UNSPECIFIED,
 	}

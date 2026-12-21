@@ -137,6 +137,8 @@ func ledgerEntryReason(reason twinkle.EntryReason) twinklev1.LedgerEntryReason {
 		return twinklev1.LedgerEntryReason_LEDGER_ENTRY_REASON_GIST_VIEW
 	case twinkle.ReasonOrnamentPurchase:
 		return twinklev1.LedgerEntryReason_LEDGER_ENTRY_REASON_ORNAMENT_PURCHASE
+	case twinkle.ReasonViewDiary:
+		return twinklev1.LedgerEntryReason_LEDGER_ENTRY_REASON_VIEW_DIARY
 	case twinkle.ReasonPayment:
 		return twinklev1.LedgerEntryReason_LEDGER_ENTRY_REASON_PAYMENT
 	default:

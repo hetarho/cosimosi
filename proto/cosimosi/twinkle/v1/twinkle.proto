@@ -100,6 +100,7 @@ enum LedgerEntryReason {
   LEDGER_ENTRY_REASON_GIST_VIEW = 8;
   LEDGER_ENTRY_REASON_ORNAMENT_PURCHASE = 9;
   LEDGER_ENTRY_REASON_PAYMENT = 10;
+  LEDGER_ENTRY_REASON_VIEW_DIARY = 11;
 }
 
 // No user_id: the scope is the JWT, so a cross-user read is unrepresentable rather than validated.

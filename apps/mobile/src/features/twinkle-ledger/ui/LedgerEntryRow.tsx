@@ -25,6 +25,7 @@ const REASON_LABEL: Readonly<Record<LedgerEntryReason, () => string>> = {
   [LedgerEntryReason.GIST_VIEW]: m.me_stardust_reason_gist_view,
   [LedgerEntryReason.ORNAMENT_PURCHASE]: m.me_stardust_reason_ornament_purchase,
   [LedgerEntryReason.PAYMENT]: m.me_stardust_reason_payment,
+  [LedgerEntryReason.VIEW_DIARY]: m.me_stardust_reason_view_diary,
 }
 
 // One ledger row: its reason, its signed amount, and — for a spend only — which kinds paid. `amount`

@@ -1,5 +1,5 @@
 {
-  "total": 1165,
+  "total": 1166,
   "files": {
     "entities/emotion/ui/MoodChip.tsx": 2,
     "entities/emotion/ui/MoodDot.tsx": 9,
@@ -53,7 +53,7 @@
     "features/sign-up/ui/NicknameStep.tsx": 10,
     "features/skip-sequence/ui/SequenceSkip.tsx": 7,
     "features/spend-cost-display/ui/SpendCostDisplay.tsx": 17,
-    "features/twinkle-ledger/ui/LedgerEntryRow.tsx": 17,
+    "features/twinkle-ledger/ui/LedgerEntryRow.tsx": 18,
     "features/twinkle-ledger/ui/TwinkleLedgerList.tsx": 5,
     "features/twinkle-ledger/ui/TwinkleLedgerTab.tsx": 3,
     "features/twinkle-ledger/ui/TwinkleRefillMarker.tsx": 3,

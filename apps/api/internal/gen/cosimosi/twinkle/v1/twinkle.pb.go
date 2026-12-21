@@ -155,6 +155,7 @@ const (
 	LedgerEntryReason_LEDGER_ENTRY_REASON_GIST_VIEW         LedgerEntryReason = 8
 	LedgerEntryReason_LEDGER_ENTRY_REASON_ORNAMENT_PURCHASE LedgerEntryReason = 9
 	LedgerEntryReason_LEDGER_ENTRY_REASON_PAYMENT           LedgerEntryReason = 10
+	LedgerEntryReason_LEDGER_ENTRY_REASON_VIEW_DIARY        LedgerEntryReason = 11
 )
 
 // Enum value maps for LedgerEntryReason.
@@ -171,6 +172,7 @@ var (
 		8:  "LEDGER_ENTRY_REASON_GIST_VIEW",
 		9:  "LEDGER_ENTRY_REASON_ORNAMENT_PURCHASE",
 		10: "LEDGER_ENTRY_REASON_PAYMENT",
+		11: "LEDGER_ENTRY_REASON_VIEW_DIARY",
 	}
 	LedgerEntryReason_value = map[string]int32{
 		"LEDGER_ENTRY_REASON_UNSPECIFIED":       0,
@@ -184,6 +186,7 @@ var (
 		"LEDGER_ENTRY_REASON_GIST_VIEW":         8,
 		"LEDGER_ENTRY_REASON_ORNAMENT_PURCHASE": 9,
 		"LEDGER_ENTRY_REASON_PAYMENT":           10,
+		"LEDGER_ENTRY_REASON_VIEW_DIARY":        11,
 	}
 )
 
@@ -699,7 +702,7 @@ const file_cosimosi_twinkle_v1_twinkle_proto_rawDesc = "" +
 	"\x0fLedgerEntryKind\x12!\n" +
 	"\x1dLEDGER_ENTRY_KIND_UNSPECIFIED\x10\x00\x12\x1a\n" +
 	"\x16LEDGER_ENTRY_KIND_EARN\x10\x01\x12\x1b\n" +
-	"\x17LEDGER_ENTRY_KIND_SPEND\x10\x02*\xa9\x03\n" +
+	"\x17LEDGER_ENTRY_KIND_SPEND\x10\x02*\xcd\x03\n" +
 	"\x11LedgerEntryReason\x12#\n" +
 	"\x1fLEDGER_ENTRY_REASON_UNSPECIFIED\x10\x00\x12#\n" +
 	"\x1fLEDGER_ENTRY_REASON_WRITE_DIARY\x10\x01\x12\x1e\n" +
@@ -712,7 +715,8 @@ const file_cosimosi_twinkle_v1_twinkle_proto_rawDesc = "" +
 	"\x1dLEDGER_ENTRY_REASON_GIST_VIEW\x10\b\x12)\n" +
 	"%LEDGER_ENTRY_REASON_ORNAMENT_PURCHASE\x10\t\x12\x1f\n" +
 	"\x1bLEDGER_ENTRY_REASON_PAYMENT\x10\n" +
-	"2\xb9\x02\n" +
+	"\x12\"\n" +
+	"\x1eLEDGER_ENTRY_REASON_VIEW_DIARY\x10\v2\xb9\x02\n" +
 	"\x0eTwinkleService\x12b\n" +
 	"\n" +
 	"GetBalance\x12&.cosimosi.twinkle.v1.GetBalanceRequest\x1a'.cosimosi.twinkle.v1.GetBalanceResponse\"\x03\x90\x02\x01\x12b\n" +
