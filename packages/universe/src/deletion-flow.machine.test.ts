@@ -129,19 +129,26 @@ describe('deletionFlowMachine', () => {
 
 describe('remainingRestoreDays', () => {
   const RETENTION = 30
-  it('reads the window from the config value + deleted_at, not a hardcoded 30', () => {
+  it('counts whole days up to the server deadline, ceil, not a hardcoded 30', () => {
     const now = new Date('2026-07-15T00:00:00Z')
-    const deletedAt = '2026-07-05T00:00:00Z'
-    expect(remainingRestoreDays(deletedAt, RETENTION, now)).toBe(20)
-    expect(remainingRestoreDays(deletedAt, 14, now)).toBe(4)
+    expect(remainingRestoreDays('2026-08-04T00:00:00Z', RETENTION, now)).toBe(20)
+    expect(remainingRestoreDays('2026-08-04T00:00:01Z', RETENTION, now)).toBe(21)
+    expect(remainingRestoreDays('2026-07-15T06:00:00Z', RETENTION, now)).toBe(1)
   })
 
-  it('clamps a closed window to 0 (the backend sweep hard-deletes past it)', () => {
+  it('clamps to the retention days', () => {
+    const now = new Date('2026-07-15T00:00:00Z')
+    expect(remainingRestoreDays('2026-09-30T00:00:00Z', RETENTION, now)).toBe(RETENTION)
+    expect(remainingRestoreDays('2026-07-25T00:00:00Z', 5, now)).toBe(5)
+  })
+
+  it('is 0 on the deadline and at a past deadline (the sweep hard-deletes it)', () => {
     const now = new Date('2026-08-20T00:00:00Z')
+    expect(remainingRestoreDays('2026-08-20T00:00:00Z', RETENTION, now)).toBe(0)
     expect(remainingRestoreDays('2026-07-05T00:00:00Z', RETENTION, now)).toBe(0)
   })
 
-  it('is 0 on an unparseable deleted_at rather than throwing', () => {
+  it('is 0 on an unparseable deadline rather than throwing', () => {
     expect(remainingRestoreDays('', RETENTION, new Date())).toBe(0)
   })
 })

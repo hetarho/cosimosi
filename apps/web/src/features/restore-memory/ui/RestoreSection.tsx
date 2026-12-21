@@ -2,25 +2,26 @@ import { useCallback, useState } from 'react'
 
 import { VALUES } from '@cosimosi/config'
 import { Button, Card, Dialog } from '@cosimosi/ui'
-import { remainingRestoreDays, useReleasedGroupsStore } from '@cosimosi/universe'
+import { remainingRestoreDays } from '@cosimosi/universe'
 
 import { m } from '../../../shared/i18n/index.ts'
 import { useErrorToast } from '@cosimosi/errors/react'
-import { useRestoreMemory } from '@cosimosi/universe/react'
+import { useReleases, useRestoreMemory } from '@cosimosi/universe/react'
 
 // features/restore-memory ui ([X2]): the "지운 일기" way back — a plain word the archive header carries,
 // and the list behind it. What was deleted is not what the reader came here for, so it does not hold
-// a panel's worth of the page open: it waits as one line and opens on being asked. The list is this
-// session's released groups (from the Release response — a fresh reload lists none, the accepted v1
-// limit), each with the remaining window derived from `deleted_at` + the generated config retention
-// days (never hardcoded), and a 되돌리기 that re-inserts the affected stars.
+// a panel's worth of the page open: it waits as one line and opens on being asked. The list is the
+// server's `ListReleases` (every release still inside its restore window, on any device and after a
+// reload, [DEL-27]), each row with its memory count, the whole days left to the server's deadline
+// (`remainingRestoreDays`, retention from the generated config, never hardcoded) and a 되돌리기 that
+// re-inserts the affected stars. This session's own Release and Restore change the list at once.
 //
 // With nothing to restore it renders NOTHING rather than a disabled word: on almost every load there
 // is nothing, and a disabled control claims something is here that cannot be reached right now.
 export function RestoreSection() {
   const showError = useErrorToast()
   const [open, setOpen] = useState(false)
-  const groups = useReleasedGroupsStore((state) => state.groups)
+  const groups = useReleases()
   const restore = useRestoreMemory()
   const [pendingId, setPendingId] = useState<string | null>(null)
   const [errorId, setErrorId] = useState<string | null>(null)
@@ -67,14 +68,14 @@ export function RestoreSection() {
         )}
         <ul className="flex flex-col gap-3">
           {groups.map((group) => {
-            const remaining = remainingRestoreDays(group.deletedAt, retentionDays)
+            const remaining = remainingRestoreDays(group.restoreDeadline, retentionDays)
             const busy = pendingId === group.diaryId
             return (
               <li key={group.diaryId}>
                 <Card variant="solid" className="flex items-center justify-between gap-3 px-3 py-2">
                   <div className="flex flex-col gap-0.5">
                     <span className="text-sm text-text">
-                      {m.deletion_restore_group_summary({ count: group.episodicMemoryIds.length })}
+                      {m.deletion_restore_group_summary({ count: group.memoryCount })}
                     </span>
                     <span className="text-xs text-text-muted">
                       {remaining <= 0
