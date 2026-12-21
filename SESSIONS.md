@@ -240,6 +240,7 @@
 - 261221 suggest T412: lift the duplicated restore mutation (web T411 and mobile T412 RestoreAccount) into a useRestoreAccount hook in @cosimosi/account/react, then lower scripts/fsd-duplication-baseline.json
 - 261221 decided T405: T405 integration test split: graph/receipt/replay/release/cross-user invariants in internal/memory/pg/view_diary_test.go with a recording economy, and the real-ledger price, single debit and unaffordable checks in cmd/api/view_diary_integration_test.go (alt: one pg test importing twinkle) chosen because only the composition root may see both contexts
 - 261221 suggest T181 T221 T298 T399 T422: GUSTA now pages a brief over the adapter input cap inside the built-in adapter, so the workarounds these entries chose for that cap no longer apply: run vibe loop or work run without a command adapter, which keeps task run: routing, usage-limit waits, sign-in checks and reviewer routing. Resolve the entries once read.
+- 261221 decided UI-42 T429 T430: 입자 표면 안에 남은 일반 카드의 범위와 대체 방식 → Dialog·Sheet·Menu·Card glass 안의 card-surface와 Card solid를 전수 제거하고 내용을 면 위에 직접 배치하며 구획은 여백과 hairline만 사용 (alt: 스크린샷 1번의 소모 확인만 전환 | 내부 카드를 입자 테두리 카드로 교체) ← 입자 틀 안에 면을 한 겹 더 두지 않는 것이 요청 취지이며, 미리보기 견본(MoodColorDialog)과 콘텐츠 페이지의 불투명 카드는 유지
 
 ## log
 - 261221 gusta-update-ssot UI start
