@@ -25,6 +25,7 @@ gusta-registered: true
 ## ssot
 | id | rev | tasked | pending | [?] |
 | ------ | --- | ------ | ------- | --- |
+| VISION | 1 | 1 | - | 3 |
 | ARCH | 9 | 9 | - | 0 |
 | PROD | 7 | 7 | - | 0 |
 | INV | 2 | 2 | - | 0 |
