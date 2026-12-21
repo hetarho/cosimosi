@@ -111,7 +111,6 @@
 | T222 | LLM calls go through one OpenRouter adapter behind an evidence gate | AI ADMIN | T306 T307 | blocked@261103 |
 | T346 | Restore the glow star cores lost to the occlusion fix | ARCH | T344 | blocked@261213 |
 | T347 | Multisample the web scene pass where it is measured to fit | ARCH | T342 | blocked@261213 |
-| T401 | The web universe chrome stays and works inside the inner sky | CONSOL UI VIS DECOR TIME | - | doing@261221.skyflow |
 | T402 | A click selects a star inside, and the web inner controls wear the icon set | CONSOL UI RECALL | T400 T401 | todo |
 | T403 | The mobile inner sky keeps the chrome and wears the icon set | CONSOL UI CLIENT | T400 T401 T402 | todo |
 | T404 | Twinkle prices and records an original-diary read | TWINK DIARY UL | - | todo |
@@ -151,5 +150,6 @@
 | guidesky | 2 | 1 | 1 | 0 | 0 | 0 | 0 | 2026-12-16T09:04:24.440Z | [history](work/guidesky.json) |
 
 ## next
+- gusta-implement-task T402
 - gusta-implement-task T410
-- gusta-implement-task T401 T404
+- gusta-implement-task T404
