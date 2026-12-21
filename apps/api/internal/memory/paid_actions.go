@@ -41,6 +41,7 @@ const (
 	PaidActionRecall            PaidActionKind = "recall"
 	PaidActionDiaryRecall       PaidActionKind = "diary_recall"
 	PaidActionViewSemantic      PaidActionKind = "view_semantic"
+	PaidActionViewDiary         PaidActionKind = "view_diary"
 )
 
 // PaidActionReceipt is one committed paid action's idempotency record: the client
@@ -96,6 +97,10 @@ func diaryRecallFingerprint(diaryID string) string {
 // rose a rung must still hash to the committed read rather than conflict with it.
 func viewSemanticFingerprint(memoryID string) string {
 	return actionFingerprint(string(PaidActionViewSemantic), memoryID)
+}
+
+func viewDiaryFingerprint(diaryID string) string {
+	return actionFingerprint(string(PaidActionViewDiary), diaryID)
 }
 
 // actionFingerprint hashes length-prefixed parts so no field boundary is ambiguous ("ab"+"c" and

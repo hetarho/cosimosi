@@ -27,8 +27,9 @@ var ErrInsufficientTwinkle = errors.New("insufficient twinkle for this action")
 type SpendKind string
 
 const (
-	SpendKindRecall   SpendKind = "recall"
-	SpendKindViewGist SpendKind = "view_gist"
+	SpendKindRecall    SpendKind = "recall"
+	SpendKindViewGist  SpendKind = "view_gist"
+	SpendKindViewDiary SpendKind = "view_diary"
 )
 
 // SpendIntent tells the economy what is being spent on: the action kind, the target
@@ -40,8 +41,10 @@ const (
 // (0) for a gist view. OperationID + MemoryID derive the spend's per-action/per-member dedup
 // key at the economy seam, so a duplicate spend applies no second balance delta.
 type SpendIntent struct {
-	Kind              SpendKind
-	MemoryID          string
+	Kind     SpendKind
+	MemoryID string
+	// DiaryID is the target of a view_diary spend (no memory is involved); empty otherwise.
+	DiaryID           string
 	OperationID       string
 	Stage             int16
 	AccessibilityCost float64

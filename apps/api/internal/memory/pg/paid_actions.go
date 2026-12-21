@@ -35,6 +35,28 @@ func (s Store) InViewSemanticTx(ctx context.Context, fn func(tx memory.ViewSeman
 	return tx.Commit(ctx)
 }
 
+// InViewDiaryTx implements memory.ViewDiaryRepo with the same mechanics as InViewSemanticTx: the
+// receipt lookup, the body read, the Twinkle spend and the receipt insert commit together.
+func (s Store) InViewDiaryTx(ctx context.Context, fn func(tx memory.ViewDiaryTx) error) error {
+	if s.queries == nil {
+		return ErrQueriesRequired
+	}
+	if s.txer == nil {
+		return ErrTxStarterRequired
+	}
+	tx, err := s.txer.BeginTx(ctx, pgx.TxOptions{})
+	if err != nil {
+		return err
+	}
+	defer func() {
+		_ = tx.Rollback(ctx)
+	}()
+	if err := fn(s.boundTransaction(tx)); err != nil {
+		return err
+	}
+	return tx.Commit(ctx)
+}
+
 // GetPaidActionReceipt reads the receipt for a client operation id, per-user scoped. Absent →
 // found=false (no prior commit; the use-case does the work). The target ids are not read back —
 // the use-case matches only on kind + fingerprint and replays the stored response.

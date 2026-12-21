@@ -56,6 +56,7 @@ export const ERROR_REASONS = {
   memoryRecallMemoryNotFound: 'MEMORY_RECALL_MEMORY_NOT_FOUND',
   memoryRecallNoLiveMemories: 'MEMORY_RECALL_NO_LIVE_MEMORIES',
   memoryViewSemanticMemoryNotFound: 'MEMORY_VIEW_SEMANTIC_MEMORY_NOT_FOUND',
+  memoryViewDiaryNotFound: 'MEMORY_VIEW_DIARY_NOT_FOUND',
   memoryProvenanceMemoryNotFound: 'MEMORY_PROVENANCE_MEMORY_NOT_FOUND',
   memoryReleaseMemoryNotFound: 'MEMORY_RELEASE_MEMORY_NOT_FOUND',
   memoryReleaseNoLiveMemories: 'MEMORY_RELEASE_NO_LIVE_MEMORIES',

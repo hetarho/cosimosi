@@ -10,7 +10,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file cosimosi/memory/v1/memory.proto.
  */
 export const file_cosimosi_memory_v1_memory: GenFile = /*@__PURE__*/
-  fileDesc("Ch9jb3NpbW9zaS9tZW1vcnkvdjEvbWVtb3J5LnByb3RvEhJjb3NpbW9zaS5tZW1vcnkudjEiNQoRU3BsaXREaWFyeVJlcXVlc3QSDAoEYm9keRgBIAEoCRISCgpkaWFyeV9kYXRlGAIgASgJIoUBChJSZXZpc2VTcGxpdFJlcXVlc3QSDAoEYm9keRgBIAEoCRISCgpkaWFyeV9kYXRlGAIgASgJEjgKCHByZXZpb3VzGAMgASgLMiYuY29zaW1vc2kubWVtb3J5LnYxLlNwbGl0RGlhcnlSZXNwb25zZRITCgtpbnN0cnVjdGlvbhgEIAEoCSJKChJTcGxpdERpYXJ5UmVzcG9uc2USNAoIbWVtb3JpZXMYASADKAsyIi5jb3NpbW9zaS5tZW1vcnkudjEuUHJvcG9zZWRNZW1vcnkidgoOUHJvcG9zZWRNZW1vcnkSDAoEbmFtZRgBIAEoCRIMCgRtb29kGAIgASgJEjMKB25ldXJvbnMYAyADKAsyIi5jb3NpbW9zaS5tZW1vcnkudjEuUHJvcG9zZWROZXVyb24SEwoLc291cmNlX3RleHQYBCABKAkiLAoOUHJvcG9zZWROZXVyb24SDAoEbmFtZRgBIAEoCRIMCgR0eXBlGAIgASgJIm0KEkxhdW5jaFN0YXJzUmVxdWVzdBIMCgRib2R5GAEgASgJEhIKCmRpYXJ5X2RhdGUYAiABKAkSNQoIbWVtb3JpZXMYAyADKAsyIy5jb3NpbW9zaS5tZW1vcnkudjEuQ29uZmlybWVkTWVtb3J5IncKD0NvbmZpcm1lZE1lbW9yeRIMCgRuYW1lGAEgASgJEgwKBG1vb2QYAiABKAkSMwoHbmV1cm9ucxgDIAMoCzIiLmNvc2ltb3NpLm1lbW9yeS52MS5Qcm9wb3NlZE5ldXJvbhITCgtzb3VyY2VfdGV4dBgEIAEoCSKeAQoTTGF1bmNoU3RhcnNSZXNwb25zZRISCgptZW1vcnlfaWRzGAEgAygJEhYKDm5ld19uZXVyb25faWRzGAIgAygJEhIKCnBhc3RfZGF0ZWQYAyABKAgSHgoWcHJldmlvdXNfdW5pdmVyc2VfdGltZRgEIAEoCRIVCg11bml2ZXJzZV90aW1lGAUgASgJEhAKCGRpYXJ5X2lkGAYgASgJIhQKEkdldFVuaXZlcnNlUmVxdWVzdCLiAQoTR2V0VW5pdmVyc2VSZXNwb25zZRI3CghtZW1vcmllcxgBIAMoCzIlLmNvc2ltb3NpLm1lbW9yeS52MS5FcGlzb2RpY01lbW9yeUR0bxIuCgduZXVyb25zGAIgAygLMh0uY29zaW1vc2kubWVtb3J5LnYxLk5ldXJvbkR0bxIwCghzeW5hcHNlcxgDIAMoCzIeLmNvc2ltb3NpLm1lbW9yeS52MS5TeW5hcHNlRHRvEhUKDXVuaXZlcnNlX3RpbWUYBCABKAkSGQoRdW5pdmVyc2VfcmV2aXNpb24YBSABKAMiHAoaR2V0VW5pdmVyc2VSZXZpc2lvblJlcXVlc3QiOAobR2V0VW5pdmVyc2VSZXZpc2lvblJlc3BvbnNlEhkKEXVuaXZlcnNlX3JldmlzaW9uGAEgASgDIk8KCkVtb3Rpb25EdG8SDAoEbW9vZBgBIAEoCRIPCgd2YWxlbmNlGAIgASgBEg8KB2Fyb3VzYWwYAyABKAESEQoJaW50ZW5zaXR5GAQgASgBIjgKE05ldXJvbkFjdGl2YXRpb25EdG8SEQoJbmV1cm9uX2lkGAEgASgJEg4KBndlaWdodBgCIAEoAiLEAwoRRXBpc29kaWNNZW1vcnlEdG8SCgoCaWQYASABKAkSDAoEbmFtZRgCIAEoCRIvCgdlbW90aW9uGAMgASgLMh4uY29zaW1vc2kubWVtb3J5LnYxLkVtb3Rpb25EdG8SFQoNYmFzZV9zdHJlbmd0aBgEIAEoARIUCgxyZWNhbGxfY291bnQYBSABKAUSHQoVY3JlYXRlZF91bml2ZXJzZV90aW1lGAYgASgJEigKG2xhc3RfcmVjYWxsZWRfdW5pdmVyc2VfdGltZRgHIAEoCUgAiAEBEhEKBHNlZWQYCCABKANIAYgBARI8CgthY3RpdmF0aW9ucxgJIAMoCzInLmNvc2ltb3NpLm1lbW9yeS52MS5OZXVyb25BY3RpdmF0aW9uRHRvEhQKDGRlY2F5X3N0YWdlcxgKIAMoCRIeChZmb3JnZXR0aW5nX29mZnNldF9kYXlzGAsgASgBEhQKDGN1cnJlbnRfdGV4dBgMIAEoCRIWCg5zZW1hbnRpY19zdGFnZRgNIAEoBRIQCghkaWFyeV9pZBgOIAEoCUIeChxfbGFzdF9yZWNhbGxlZF91bml2ZXJzZV90aW1lQgcKBV9zZWVkIl4KCU5ldXJvbkR0bxIKCgJpZBgBIAEoCRIRCgRuYW1lGAIgASgJSACIAQESEwoLbmV1cm9uX3R5cGUYAyABKAkSFAoMY29ubmVjdGl2aXR5GAQgASgFQgcKBV9uYW1lIpcBCgpTeW5hcHNlRHRvEgoKAmlkGAEgASgJEhMKC25ldXJvbl9hX2lkGAIgASgJEhMKC25ldXJvbl9iX2lkGAMgASgJEhAKCHN0cmVuZ3RoGAQgASgCEhsKE2NvX2FjdGl2YXRpb25fY291bnQYBSABKAUSJAocbGFzdF9hY3RpdmF0ZWRfdW5pdmVyc2VfdGltZRgGIAEoCSJZChhSZXN0b3JlTWVtb3J5VGV4dFJlcXVlc3QSEQoJbWVtb3J5X2lkGAEgASgJEhQKDG9wZXJhdGlvbl9pZBgCIAEoCRIUCgxzeW5jX2NvbnNlbnQYAyABKAgiZAoNUmVjYWxsUmVxdWVzdBIRCgltZW1vcnlfaWQYASABKAkSFAoMcmV3cml0ZV90ZXh0GAIgASgJEhQKDG9wZXJhdGlvbl9pZBgDIAEoCRIUCgxzeW5jX2NvbnNlbnQYBCABKAgitQEKDlJlY2FsbFJlc3BvbnNlEhYKDnJlY29uc29saWRhdGVkGAEgASgIEhQKDGN1cnJlbnRfdGV4dBgCIAEoCRIMCgRzZWVkGAMgASgDEhQKDHJlY2FsbF9jb3VudBgEIAEoBRIaChJlZmZlY3RpdmVfc3RyZW5ndGgYBSABKAISHgoWcHJldmlvdXNfdW5pdmVyc2VfdGltZRgGIAEoCRIVCg11bml2ZXJzZV90aW1lGAcgASgJIlcKF1JlY2FsbERpYXJ5U3RhcnNSZXF1ZXN0EhAKCGRpYXJ5X2lkGAEgASgJEhQKDG9wZXJhdGlvbl9pZBgCIAEoCRIUCgxzeW5jX2NvbnNlbnQYAyABKAgiTQoTVmlld1NlbWFudGljUmVxdWVzdBIaChJlcGlzb2RpY19tZW1vcnlfaWQYASABKAkSFAoMb3BlcmF0aW9uX2lkGAMgASgJSgQIAhADIkEKFFZpZXdTZW1hbnRpY1Jlc3BvbnNlEgwKBHRleHQYASABKAkSFQoNcmVhY2hlZF9zdGFnZRgDIAEoBUoECAIQAyKAAQoYUmVjYWxsRGlhcnlTdGFyc1Jlc3BvbnNlEhAKCGRpYXJ5X2lkGAEgASgJEhsKE2VwaXNvZGljX21lbW9yeV9pZHMYAiADKAkSHgoWcHJldmlvdXNfdW5pdmVyc2VfdGltZRgDIAEoCRIVCg11bml2ZXJzZV90aW1lGAQgASgJIhMKEVN5bmNTdGF0dXNSZXF1ZXN0IjcKElN5bmNTdGF0dXNSZXNwb25zZRINCgV0b2RheRgBIAEoCRISCgpuZWVkc19zeW5jGAIgASgIIjIKFEdldFByb3ZlbmFuY2VSZXF1ZXN0EhoKEmVwaXNvZGljX21lbW9yeV9pZBgBIAEoCSJNChVHZXRQcm92ZW5hbmNlUmVzcG9uc2USNAoHZW50cmllcxgBIAMoCzIjLmNvc2ltb3NpLm1lbW9yeS52MS5Qcm92ZW5hbmNlRW50cnkiVAoPUHJvdmVuYW5jZUVudHJ5EgwKBGtpbmQYASABKAkSDgoGc291cmNlGAIgASgJEgwKBHRleHQYAyABKAkSFQoNdW5pdmVyc2VfdGltZRgEIAEoCSJBCg1FeHBvcnRSZXF1ZXN0EjAKBmZvcm1hdBgBIAEoDjIgLmNvc2ltb3NpLm1lbW9yeS52MS5FeHBvcnRGb3JtYXQiSQoORXhwb3J0UmVzcG9uc2USDwoHY29udGVudBgBIAEoDBIUCgxjb250ZW50X3R5cGUYAiABKAkSEAoIZmlsZW5hbWUYAyABKAki9wEKEUdldERpYXJpZXNSZXF1ZXN0EhEKCXBhZ2Vfc2l6ZRgBIAEoBRISCgpwYWdlX3Rva2VuGAIgASgJEg0KBXF1ZXJ5GAMgASgJEg0KBW1vb2RzGAQgAygJEgwKBGZyb20YBSABKAkSCgoCdG8YBiABKAkSKwoEc29ydBgHIAEoDjIdLmNvc2ltb3NpLm1lbW9yeS52MS5EaWFyeVNvcnQSGQoMbWluX21lbW9yaWVzGAggASgFSACIAQESGQoMbWF4X21lbW9yaWVzGAkgASgFSAGIAQFCDwoNX21pbl9tZW1vcmllc0IPCg1fbWF4X21lbW9yaWVzIlwKEkdldERpYXJpZXNSZXNwb25zZRItCgdkaWFyaWVzGAEgAygLMhwuY29zaW1vc2kubWVtb3J5LnYxLkRpYXJ5RHRvEhcKD25leHRfcGFnZV90b2tlbhgCIAEoCSKMAQoIRGlhcnlEdG8SCgoCaWQYASABKAkSDAoEYm9keRgCIAEoCRISCgpkaWFyeV9kYXRlGAMgASgJEh0KFWNyZWF0ZWRfdW5pdmVyc2VfdGltZRgEIAEoCRIzCghtZW1vcmllcxgFIAMoCzIhLmNvc2ltb3NpLm1lbW9yeS52MS5EaWFyeVNwbGl0UmVmIkcKDURpYXJ5U3BsaXRSZWYSGgoSZXBpc29kaWNfbWVtb3J5X2lkGAEgASgJEgwKBG5hbWUYAiABKAkSDAoEbW9vZBgDIAEoCSJHChdHZXREaWFyeUNhbGVuZGFyUmVxdWVzdBIMCgRmcm9tGAEgASgJEgoKAnRvGAIgASgJEhIKCnBhZ2VfdG9rZW4YAyABKAkiYgoYR2V0RGlhcnlDYWxlbmRhclJlc3BvbnNlEi0KBGRheXMYASADKAsyHy5jb3NpbW9zaS5tZW1vcnkudjEuRGlhcnlEYXlEdG8SFwoPbmV4dF9wYWdlX3Rva2VuGAIgASgJIlUKC0RpYXJ5RGF5RHRvEhIKCmRpYXJ5X2RhdGUYASABKAkSMgoFbW9vZHMYAiADKAsyIy5jb3NpbW9zaS5tZW1vcnkudjEuRGlhcnlEYXlNb29kRHRvIi8KD0RpYXJ5RGF5TW9vZER0bxIMCgRtb29kGAEgASgJEg4KBndlaWdodBgCIAEoAiIiCg5SZWxlYXNlUmVxdWVzdBIQCghkaWFyeV9pZBgBIAEoCSJUCg9SZWxlYXNlUmVzcG9uc2USEAoIZGlhcnlfaWQYASABKAkSGwoTZXBpc29kaWNfbWVtb3J5X2lkcxgCIAMoCRISCgpkZWxldGVkX2F0GAMgASgJIiIKDlJlc3RvcmVSZXF1ZXN0EhAKCGRpYXJ5X2lkGAEgASgJIkAKD1Jlc3RvcmVSZXNwb25zZRIQCghkaWFyeV9pZBgBIAEoCRIbChNlcGlzb2RpY19tZW1vcnlfaWRzGAIgAygJIhUKE0xpc3RSZWxlYXNlc1JlcXVlc3QiTAoUTGlzdFJlbGVhc2VzUmVzcG9uc2USNAoIcmVsZWFzZXMYASADKAsyIi5jb3NpbW9zaS5tZW1vcnkudjEuUmVsZWFzZVN1bW1hcnkiUgoOUmVsZWFzZVN1bW1hcnkSEAoIZGlhcnlfaWQYASABKAkSFAoMbWVtb3J5X2NvdW50GAIgASgFEhgKEHJlc3RvcmVfZGVhZGxpbmUYAyABKAkiQAoTU3VnZ2VzdExldEdvUmVxdWVzdBIaChJlcGlzb2RpY19tZW1vcnlfaWQYASABKAkSDQoFd29yZHMYAiABKAkiggEKFFN1Z2dlc3RMZXRHb1Jlc3BvbnNlEjUKCmNhbmRpZGF0ZXMYASADKAsyIS5jb3NpbW9zaS5tZW1vcnkudjEuU2VhbENhbmRpZGF0ZRIzCgtoZWF2eV9zdGF0ZRgCIAEoCzIeLmNvc2ltb3NpLm1lbW9yeS52MS5IZWF2eVN0YXRlIkAKDVNlYWxDYW5kaWRhdGUSEQoJbmV1cm9uX2lkGAEgASgJEgwKBG5hbWUYAiABKAkSDgoGcmVhc29uGAMgASgJIjAKCkhlYXZ5U3RhdGUSEAoIZGV0ZWN0ZWQYASABKAgSEAoIc2V2ZXJpdHkYAiABKAkiRwoMTGV0R29SZXF1ZXN0EhoKEmVwaXNvZGljX21lbW9yeV9pZBgBIAEoCRIbChNhcHByb3ZlZF9uZXVyb25faWRzGAIgAygJIioKDUxldEdvUmVzcG9uc2USGQoRc2VhbGVkX25ldXJvbl9pZHMYASADKAkqWgoMRXhwb3J0Rm9ybWF0Eh0KGUVYUE9SVF9GT1JNQVRfVU5TUEVDSUZJRUQQABIVChFFWFBPUlRfRk9STUFUX0NTVhABEhQKEEVYUE9SVF9GT1JNQVRfTUQQAipVCglEaWFyeVNvcnQSGgoWRElBUllfU09SVF9VTlNQRUNJRklFRBAAEhUKEURJQVJZX1NPUlRfTkVXRVNUEAESFQoRRElBUllfU09SVF9PTERFU1QQAjLRDgoNTWVtb3J5U2VydmljZRJbCgpTcGxpdERpYXJ5EiUuY29zaW1vc2kubWVtb3J5LnYxLlNwbGl0RGlhcnlSZXF1ZXN0GiYuY29zaW1vc2kubWVtb3J5LnYxLlNwbGl0RGlhcnlSZXNwb25zZRJdCgtSZXZpc2VTcGxpdBImLmNvc2ltb3NpLm1lbW9yeS52MS5SZXZpc2VTcGxpdFJlcXVlc3QaJi5jb3NpbW9zaS5tZW1vcnkudjEuU3BsaXREaWFyeVJlc3BvbnNlEl4KC0xhdW5jaFN0YXJzEiYuY29zaW1vc2kubWVtb3J5LnYxLkxhdW5jaFN0YXJzUmVxdWVzdBonLmNvc2ltb3NpLm1lbW9yeS52MS5MYXVuY2hTdGFyc1Jlc3BvbnNlEmMKC0dldFVuaXZlcnNlEiYuY29zaW1vc2kubWVtb3J5LnYxLkdldFVuaXZlcnNlUmVxdWVzdBonLmNvc2ltb3NpLm1lbW9yeS52MS5HZXRVbml2ZXJzZVJlc3BvbnNlIgOQAgESewoTR2V0VW5pdmVyc2VSZXZpc2lvbhIuLmNvc2ltb3NpLm1lbW9yeS52MS5HZXRVbml2ZXJzZVJldmlzaW9uUmVxdWVzdBovLmNvc2ltb3NpLm1lbW9yeS52MS5HZXRVbml2ZXJzZVJldmlzaW9uUmVzcG9uc2UiA5ACARJPCgZSZWNhbGwSIS5jb3NpbW9zaS5tZW1vcnkudjEuUmVjYWxsUmVxdWVzdBoiLmNvc2ltb3NpLm1lbW9yeS52MS5SZWNhbGxSZXNwb25zZRJlChFSZXN0b3JlTWVtb3J5VGV4dBIsLmNvc2ltb3NpLm1lbW9yeS52MS5SZXN0b3JlTWVtb3J5VGV4dFJlcXVlc3QaIi5jb3NpbW9zaS5tZW1vcnkudjEuUmVjYWxsUmVzcG9uc2USbQoQUmVjYWxsRGlhcnlTdGFycxIrLmNvc2ltb3NpLm1lbW9yeS52MS5SZWNhbGxEaWFyeVN0YXJzUmVxdWVzdBosLmNvc2ltb3NpLm1lbW9yeS52MS5SZWNhbGxEaWFyeVN0YXJzUmVzcG9uc2USYQoMVmlld1NlbWFudGljEicuY29zaW1vc2kubWVtb3J5LnYxLlZpZXdTZW1hbnRpY1JlcXVlc3QaKC5jb3NpbW9zaS5tZW1vcnkudjEuVmlld1NlbWFudGljUmVzcG9uc2USYAoKU3luY1N0YXR1cxIlLmNvc2ltb3NpLm1lbW9yeS52MS5TeW5jU3RhdHVzUmVxdWVzdBomLmNvc2ltb3NpLm1lbW9yeS52MS5TeW5jU3RhdHVzUmVzcG9uc2UiA5ACARJpCg1HZXRQcm92ZW5hbmNlEiguY29zaW1vc2kubWVtb3J5LnYxLkdldFByb3ZlbmFuY2VSZXF1ZXN0GikuY29zaW1vc2kubWVtb3J5LnYxLkdldFByb3ZlbmFuY2VSZXNwb25zZSIDkAIBElQKBkV4cG9ydBIhLmNvc2ltb3NpLm1lbW9yeS52MS5FeHBvcnRSZXF1ZXN0GiIuY29zaW1vc2kubWVtb3J5LnYxLkV4cG9ydFJlc3BvbnNlIgOQAgESYAoKR2V0RGlhcmllcxIlLmNvc2ltb3NpLm1lbW9yeS52MS5HZXREaWFyaWVzUmVxdWVzdBomLmNvc2ltb3NpLm1lbW9yeS52MS5HZXREaWFyaWVzUmVzcG9uc2UiA5ACARJyChBHZXREaWFyeUNhbGVuZGFyEisuY29zaW1vc2kubWVtb3J5LnYxLkdldERpYXJ5Q2FsZW5kYXJSZXF1ZXN0GiwuY29zaW1vc2kubWVtb3J5LnYxLkdldERpYXJ5Q2FsZW5kYXJSZXNwb25zZSIDkAIBElIKB1JlbGVhc2USIi5jb3NpbW9zaS5tZW1vcnkudjEuUmVsZWFzZVJlcXVlc3QaIy5jb3NpbW9zaS5tZW1vcnkudjEuUmVsZWFzZVJlc3BvbnNlElIKB1Jlc3RvcmUSIi5jb3NpbW9zaS5tZW1vcnkudjEuUmVzdG9yZVJlcXVlc3QaIy5jb3NpbW9zaS5tZW1vcnkudjEuUmVzdG9yZVJlc3BvbnNlEmYKDExpc3RSZWxlYXNlcxInLmNvc2ltb3NpLm1lbW9yeS52MS5MaXN0UmVsZWFzZXNSZXF1ZXN0GiguY29zaW1vc2kubWVtb3J5LnYxLkxpc3RSZWxlYXNlc1Jlc3BvbnNlIgOQAgESYQoMU3VnZ2VzdExldEdvEicuY29zaW1vc2kubWVtb3J5LnYxLlN1Z2dlc3RMZXRHb1JlcXVlc3QaKC5jb3NpbW9zaS5tZW1vcnkudjEuU3VnZ2VzdExldEdvUmVzcG9uc2USTAoFTGV0R28SIC5jb3NpbW9zaS5tZW1vcnkudjEuTGV0R29SZXF1ZXN0GiEuY29zaW1vc2kubWVtb3J5LnYxLkxldEdvUmVzcG9uc2VC0QEKFmNvbS5jb3NpbW9zaS5tZW1vcnkudjFCC01lbW9yeVByb3RvUAFaQGdpdGh1Yi5jb20vY29zaW1vc2kvYXBpL2ludGVybmFsL2dlbi9jb3NpbW9zaS9tZW1vcnkvdjE7bWVtb3J5djGiAgNDTViqAhJDb3NpbW9zaS5NZW1vcnkuVjHKAhJDb3NpbW9zaVxNZW1vcnlcVjHiAh5Db3NpbW9zaVxNZW1vcnlcVjFcR1BCTWV0YWRhdGHqAhRDb3NpbW9zaTo6TWVtb3J5OjpWMWIGcHJvdG8z");
+  fileDesc("Ch9jb3NpbW9zaS9tZW1vcnkvdjEvbWVtb3J5LnByb3RvEhJjb3NpbW9zaS5tZW1vcnkudjEiNQoRU3BsaXREaWFyeVJlcXVlc3QSDAoEYm9keRgBIAEoCRISCgpkaWFyeV9kYXRlGAIgASgJIoUBChJSZXZpc2VTcGxpdFJlcXVlc3QSDAoEYm9keRgBIAEoCRISCgpkaWFyeV9kYXRlGAIgASgJEjgKCHByZXZpb3VzGAMgASgLMiYuY29zaW1vc2kubWVtb3J5LnYxLlNwbGl0RGlhcnlSZXNwb25zZRITCgtpbnN0cnVjdGlvbhgEIAEoCSJKChJTcGxpdERpYXJ5UmVzcG9uc2USNAoIbWVtb3JpZXMYASADKAsyIi5jb3NpbW9zaS5tZW1vcnkudjEuUHJvcG9zZWRNZW1vcnkidgoOUHJvcG9zZWRNZW1vcnkSDAoEbmFtZRgBIAEoCRIMCgRtb29kGAIgASgJEjMKB25ldXJvbnMYAyADKAsyIi5jb3NpbW9zaS5tZW1vcnkudjEuUHJvcG9zZWROZXVyb24SEwoLc291cmNlX3RleHQYBCABKAkiLAoOUHJvcG9zZWROZXVyb24SDAoEbmFtZRgBIAEoCRIMCgR0eXBlGAIgASgJIm0KEkxhdW5jaFN0YXJzUmVxdWVzdBIMCgRib2R5GAEgASgJEhIKCmRpYXJ5X2RhdGUYAiABKAkSNQoIbWVtb3JpZXMYAyADKAsyIy5jb3NpbW9zaS5tZW1vcnkudjEuQ29uZmlybWVkTWVtb3J5IncKD0NvbmZpcm1lZE1lbW9yeRIMCgRuYW1lGAEgASgJEgwKBG1vb2QYAiABKAkSMwoHbmV1cm9ucxgDIAMoCzIiLmNvc2ltb3NpLm1lbW9yeS52MS5Qcm9wb3NlZE5ldXJvbhITCgtzb3VyY2VfdGV4dBgEIAEoCSKeAQoTTGF1bmNoU3RhcnNSZXNwb25zZRISCgptZW1vcnlfaWRzGAEgAygJEhYKDm5ld19uZXVyb25faWRzGAIgAygJEhIKCnBhc3RfZGF0ZWQYAyABKAgSHgoWcHJldmlvdXNfdW5pdmVyc2VfdGltZRgEIAEoCRIVCg11bml2ZXJzZV90aW1lGAUgASgJEhAKCGRpYXJ5X2lkGAYgASgJIhQKEkdldFVuaXZlcnNlUmVxdWVzdCLiAQoTR2V0VW5pdmVyc2VSZXNwb25zZRI3CghtZW1vcmllcxgBIAMoCzIlLmNvc2ltb3NpLm1lbW9yeS52MS5FcGlzb2RpY01lbW9yeUR0bxIuCgduZXVyb25zGAIgAygLMh0uY29zaW1vc2kubWVtb3J5LnYxLk5ldXJvbkR0bxIwCghzeW5hcHNlcxgDIAMoCzIeLmNvc2ltb3NpLm1lbW9yeS52MS5TeW5hcHNlRHRvEhUKDXVuaXZlcnNlX3RpbWUYBCABKAkSGQoRdW5pdmVyc2VfcmV2aXNpb24YBSABKAMiHAoaR2V0VW5pdmVyc2VSZXZpc2lvblJlcXVlc3QiOAobR2V0VW5pdmVyc2VSZXZpc2lvblJlc3BvbnNlEhkKEXVuaXZlcnNlX3JldmlzaW9uGAEgASgDIk8KCkVtb3Rpb25EdG8SDAoEbW9vZBgBIAEoCRIPCgd2YWxlbmNlGAIgASgBEg8KB2Fyb3VzYWwYAyABKAESEQoJaW50ZW5zaXR5GAQgASgBIjgKE05ldXJvbkFjdGl2YXRpb25EdG8SEQoJbmV1cm9uX2lkGAEgASgJEg4KBndlaWdodBgCIAEoAiLEAwoRRXBpc29kaWNNZW1vcnlEdG8SCgoCaWQYASABKAkSDAoEbmFtZRgCIAEoCRIvCgdlbW90aW9uGAMgASgLMh4uY29zaW1vc2kubWVtb3J5LnYxLkVtb3Rpb25EdG8SFQoNYmFzZV9zdHJlbmd0aBgEIAEoARIUCgxyZWNhbGxfY291bnQYBSABKAUSHQoVY3JlYXRlZF91bml2ZXJzZV90aW1lGAYgASgJEigKG2xhc3RfcmVjYWxsZWRfdW5pdmVyc2VfdGltZRgHIAEoCUgAiAEBEhEKBHNlZWQYCCABKANIAYgBARI8CgthY3RpdmF0aW9ucxgJIAMoCzInLmNvc2ltb3NpLm1lbW9yeS52MS5OZXVyb25BY3RpdmF0aW9uRHRvEhQKDGRlY2F5X3N0YWdlcxgKIAMoCRIeChZmb3JnZXR0aW5nX29mZnNldF9kYXlzGAsgASgBEhQKDGN1cnJlbnRfdGV4dBgMIAEoCRIWCg5zZW1hbnRpY19zdGFnZRgNIAEoBRIQCghkaWFyeV9pZBgOIAEoCUIeChxfbGFzdF9yZWNhbGxlZF91bml2ZXJzZV90aW1lQgcKBV9zZWVkIl4KCU5ldXJvbkR0bxIKCgJpZBgBIAEoCRIRCgRuYW1lGAIgASgJSACIAQESEwoLbmV1cm9uX3R5cGUYAyABKAkSFAoMY29ubmVjdGl2aXR5GAQgASgFQgcKBV9uYW1lIpcBCgpTeW5hcHNlRHRvEgoKAmlkGAEgASgJEhMKC25ldXJvbl9hX2lkGAIgASgJEhMKC25ldXJvbl9iX2lkGAMgASgJEhAKCHN0cmVuZ3RoGAQgASgCEhsKE2NvX2FjdGl2YXRpb25fY291bnQYBSABKAUSJAocbGFzdF9hY3RpdmF0ZWRfdW5pdmVyc2VfdGltZRgGIAEoCSJZChhSZXN0b3JlTWVtb3J5VGV4dFJlcXVlc3QSEQoJbWVtb3J5X2lkGAEgASgJEhQKDG9wZXJhdGlvbl9pZBgCIAEoCRIUCgxzeW5jX2NvbnNlbnQYAyABKAgiZAoNUmVjYWxsUmVxdWVzdBIRCgltZW1vcnlfaWQYASABKAkSFAoMcmV3cml0ZV90ZXh0GAIgASgJEhQKDG9wZXJhdGlvbl9pZBgDIAEoCRIUCgxzeW5jX2NvbnNlbnQYBCABKAgitQEKDlJlY2FsbFJlc3BvbnNlEhYKDnJlY29uc29saWRhdGVkGAEgASgIEhQKDGN1cnJlbnRfdGV4dBgCIAEoCRIMCgRzZWVkGAMgASgDEhQKDHJlY2FsbF9jb3VudBgEIAEoBRIaChJlZmZlY3RpdmVfc3RyZW5ndGgYBSABKAISHgoWcHJldmlvdXNfdW5pdmVyc2VfdGltZRgGIAEoCRIVCg11bml2ZXJzZV90aW1lGAcgASgJIlcKF1JlY2FsbERpYXJ5U3RhcnNSZXF1ZXN0EhAKCGRpYXJ5X2lkGAEgASgJEhQKDG9wZXJhdGlvbl9pZBgCIAEoCRIUCgxzeW5jX2NvbnNlbnQYAyABKAgiTQoTVmlld1NlbWFudGljUmVxdWVzdBIaChJlcGlzb2RpY19tZW1vcnlfaWQYASABKAkSFAoMb3BlcmF0aW9uX2lkGAMgASgJSgQIAhADIkEKFFZpZXdTZW1hbnRpY1Jlc3BvbnNlEgwKBHRleHQYASABKAkSFQoNcmVhY2hlZF9zdGFnZRgDIAEoBUoECAIQAyI6ChBWaWV3RGlhcnlSZXF1ZXN0EhAKCGRpYXJ5X2lkGAEgASgJEhQKDG9wZXJhdGlvbl9pZBgCIAEoCSIhChFWaWV3RGlhcnlSZXNwb25zZRIMCgRib2R5GAEgASgJIoABChhSZWNhbGxEaWFyeVN0YXJzUmVzcG9uc2USEAoIZGlhcnlfaWQYASABKAkSGwoTZXBpc29kaWNfbWVtb3J5X2lkcxgCIAMoCRIeChZwcmV2aW91c191bml2ZXJzZV90aW1lGAMgASgJEhUKDXVuaXZlcnNlX3RpbWUYBCABKAkiEwoRU3luY1N0YXR1c1JlcXVlc3QiNwoSU3luY1N0YXR1c1Jlc3BvbnNlEg0KBXRvZGF5GAEgASgJEhIKCm5lZWRzX3N5bmMYAiABKAgiMgoUR2V0UHJvdmVuYW5jZVJlcXVlc3QSGgoSZXBpc29kaWNfbWVtb3J5X2lkGAEgASgJIk0KFUdldFByb3ZlbmFuY2VSZXNwb25zZRI0CgdlbnRyaWVzGAEgAygLMiMuY29zaW1vc2kubWVtb3J5LnYxLlByb3ZlbmFuY2VFbnRyeSJUCg9Qcm92ZW5hbmNlRW50cnkSDAoEa2luZBgBIAEoCRIOCgZzb3VyY2UYAiABKAkSDAoEdGV4dBgDIAEoCRIVCg11bml2ZXJzZV90aW1lGAQgASgJIkEKDUV4cG9ydFJlcXVlc3QSMAoGZm9ybWF0GAEgASgOMiAuY29zaW1vc2kubWVtb3J5LnYxLkV4cG9ydEZvcm1hdCJJCg5FeHBvcnRSZXNwb25zZRIPCgdjb250ZW50GAEgASgMEhQKDGNvbnRlbnRfdHlwZRgCIAEoCRIQCghmaWxlbmFtZRgDIAEoCSL3AQoRR2V0RGlhcmllc1JlcXVlc3QSEQoJcGFnZV9zaXplGAEgASgFEhIKCnBhZ2VfdG9rZW4YAiABKAkSDQoFcXVlcnkYAyABKAkSDQoFbW9vZHMYBCADKAkSDAoEZnJvbRgFIAEoCRIKCgJ0bxgGIAEoCRIrCgRzb3J0GAcgASgOMh0uY29zaW1vc2kubWVtb3J5LnYxLkRpYXJ5U29ydBIZCgxtaW5fbWVtb3JpZXMYCCABKAVIAIgBARIZCgxtYXhfbWVtb3JpZXMYCSABKAVIAYgBAUIPCg1fbWluX21lbW9yaWVzQg8KDV9tYXhfbWVtb3JpZXMiXAoSR2V0RGlhcmllc1Jlc3BvbnNlEi0KB2RpYXJpZXMYASADKAsyHC5jb3NpbW9zaS5tZW1vcnkudjEuRGlhcnlEdG8SFwoPbmV4dF9wYWdlX3Rva2VuGAIgASgJIowBCghEaWFyeUR0bxIKCgJpZBgBIAEoCRIMCgRib2R5GAIgASgJEhIKCmRpYXJ5X2RhdGUYAyABKAkSHQoVY3JlYXRlZF91bml2ZXJzZV90aW1lGAQgASgJEjMKCG1lbW9yaWVzGAUgAygLMiEuY29zaW1vc2kubWVtb3J5LnYxLkRpYXJ5U3BsaXRSZWYiRwoNRGlhcnlTcGxpdFJlZhIaChJlcGlzb2RpY19tZW1vcnlfaWQYASABKAkSDAoEbmFtZRgCIAEoCRIMCgRtb29kGAMgASgJIkcKF0dldERpYXJ5Q2FsZW5kYXJSZXF1ZXN0EgwKBGZyb20YASABKAkSCgoCdG8YAiABKAkSEgoKcGFnZV90b2tlbhgDIAEoCSJiChhHZXREaWFyeUNhbGVuZGFyUmVzcG9uc2USLQoEZGF5cxgBIAMoCzIfLmNvc2ltb3NpLm1lbW9yeS52MS5EaWFyeURheUR0bxIXCg9uZXh0X3BhZ2VfdG9rZW4YAiABKAkiVQoLRGlhcnlEYXlEdG8SEgoKZGlhcnlfZGF0ZRgBIAEoCRIyCgVtb29kcxgCIAMoCzIjLmNvc2ltb3NpLm1lbW9yeS52MS5EaWFyeURheU1vb2REdG8iLwoPRGlhcnlEYXlNb29kRHRvEgwKBG1vb2QYASABKAkSDgoGd2VpZ2h0GAIgASgCIiIKDlJlbGVhc2VSZXF1ZXN0EhAKCGRpYXJ5X2lkGAEgASgJIlQKD1JlbGVhc2VSZXNwb25zZRIQCghkaWFyeV9pZBgBIAEoCRIbChNlcGlzb2RpY19tZW1vcnlfaWRzGAIgAygJEhIKCmRlbGV0ZWRfYXQYAyABKAkiIgoOUmVzdG9yZVJlcXVlc3QSEAoIZGlhcnlfaWQYASABKAkiQAoPUmVzdG9yZVJlc3BvbnNlEhAKCGRpYXJ5X2lkGAEgASgJEhsKE2VwaXNvZGljX21lbW9yeV9pZHMYAiADKAkiFQoTTGlzdFJlbGVhc2VzUmVxdWVzdCJMChRMaXN0UmVsZWFzZXNSZXNwb25zZRI0CghyZWxlYXNlcxgBIAMoCzIiLmNvc2ltb3NpLm1lbW9yeS52MS5SZWxlYXNlU3VtbWFyeSJSCg5SZWxlYXNlU3VtbWFyeRIQCghkaWFyeV9pZBgBIAEoCRIUCgxtZW1vcnlfY291bnQYAiABKAUSGAoQcmVzdG9yZV9kZWFkbGluZRgDIAEoCSJAChNTdWdnZXN0TGV0R29SZXF1ZXN0EhoKEmVwaXNvZGljX21lbW9yeV9pZBgBIAEoCRINCgV3b3JkcxgCIAEoCSKCAQoUU3VnZ2VzdExldEdvUmVzcG9uc2USNQoKY2FuZGlkYXRlcxgBIAMoCzIhLmNvc2ltb3NpLm1lbW9yeS52MS5TZWFsQ2FuZGlkYXRlEjMKC2hlYXZ5X3N0YXRlGAIgASgLMh4uY29zaW1vc2kubWVtb3J5LnYxLkhlYXZ5U3RhdGUiQAoNU2VhbENhbmRpZGF0ZRIRCgluZXVyb25faWQYASABKAkSDAoEbmFtZRgCIAEoCRIOCgZyZWFzb24YAyABKAkiMAoKSGVhdnlTdGF0ZRIQCghkZXRlY3RlZBgBIAEoCBIQCghzZXZlcml0eRgCIAEoCSJHCgxMZXRHb1JlcXVlc3QSGgoSZXBpc29kaWNfbWVtb3J5X2lkGAEgASgJEhsKE2FwcHJvdmVkX25ldXJvbl9pZHMYAiADKAkiKgoNTGV0R29SZXNwb25zZRIZChFzZWFsZWRfbmV1cm9uX2lkcxgBIAMoCSpaCgxFeHBvcnRGb3JtYXQSHQoZRVhQT1JUX0ZPUk1BVF9VTlNQRUNJRklFRBAAEhUKEUVYUE9SVF9GT1JNQVRfQ1NWEAESFAoQRVhQT1JUX0ZPUk1BVF9NRBACKlUKCURpYXJ5U29ydBIaChZESUFSWV9TT1JUX1VOU1BFQ0lGSUVEEAASFQoRRElBUllfU09SVF9ORVdFU1QQARIVChFESUFSWV9TT1JUX09MREVTVBACMqsPCg1NZW1vcnlTZXJ2aWNlElsKClNwbGl0RGlhcnkSJS5jb3NpbW9zaS5tZW1vcnkudjEuU3BsaXREaWFyeVJlcXVlc3QaJi5jb3NpbW9zaS5tZW1vcnkudjEuU3BsaXREaWFyeVJlc3BvbnNlEl0KC1JldmlzZVNwbGl0EiYuY29zaW1vc2kubWVtb3J5LnYxLlJldmlzZVNwbGl0UmVxdWVzdBomLmNvc2ltb3NpLm1lbW9yeS52MS5TcGxpdERpYXJ5UmVzcG9uc2USXgoLTGF1bmNoU3RhcnMSJi5jb3NpbW9zaS5tZW1vcnkudjEuTGF1bmNoU3RhcnNSZXF1ZXN0GicuY29zaW1vc2kubWVtb3J5LnYxLkxhdW5jaFN0YXJzUmVzcG9uc2USYwoLR2V0VW5pdmVyc2USJi5jb3NpbW9zaS5tZW1vcnkudjEuR2V0VW5pdmVyc2VSZXF1ZXN0GicuY29zaW1vc2kubWVtb3J5LnYxLkdldFVuaXZlcnNlUmVzcG9uc2UiA5ACARJ7ChNHZXRVbml2ZXJzZVJldmlzaW9uEi4uY29zaW1vc2kubWVtb3J5LnYxLkdldFVuaXZlcnNlUmV2aXNpb25SZXF1ZXN0Gi8uY29zaW1vc2kubWVtb3J5LnYxLkdldFVuaXZlcnNlUmV2aXNpb25SZXNwb25zZSIDkAIBEk8KBlJlY2FsbBIhLmNvc2ltb3NpLm1lbW9yeS52MS5SZWNhbGxSZXF1ZXN0GiIuY29zaW1vc2kubWVtb3J5LnYxLlJlY2FsbFJlc3BvbnNlEmUKEVJlc3RvcmVNZW1vcnlUZXh0EiwuY29zaW1vc2kubWVtb3J5LnYxLlJlc3RvcmVNZW1vcnlUZXh0UmVxdWVzdBoiLmNvc2ltb3NpLm1lbW9yeS52MS5SZWNhbGxSZXNwb25zZRJtChBSZWNhbGxEaWFyeVN0YXJzEisuY29zaW1vc2kubWVtb3J5LnYxLlJlY2FsbERpYXJ5U3RhcnNSZXF1ZXN0GiwuY29zaW1vc2kubWVtb3J5LnYxLlJlY2FsbERpYXJ5U3RhcnNSZXNwb25zZRJhCgxWaWV3U2VtYW50aWMSJy5jb3NpbW9zaS5tZW1vcnkudjEuVmlld1NlbWFudGljUmVxdWVzdBooLmNvc2ltb3NpLm1lbW9yeS52MS5WaWV3U2VtYW50aWNSZXNwb25zZRJYCglWaWV3RGlhcnkSJC5jb3NpbW9zaS5tZW1vcnkudjEuVmlld0RpYXJ5UmVxdWVzdBolLmNvc2ltb3NpLm1lbW9yeS52MS5WaWV3RGlhcnlSZXNwb25zZRJgCgpTeW5jU3RhdHVzEiUuY29zaW1vc2kubWVtb3J5LnYxLlN5bmNTdGF0dXNSZXF1ZXN0GiYuY29zaW1vc2kubWVtb3J5LnYxLlN5bmNTdGF0dXNSZXNwb25zZSIDkAIBEmkKDUdldFByb3ZlbmFuY2USKC5jb3NpbW9zaS5tZW1vcnkudjEuR2V0UHJvdmVuYW5jZVJlcXVlc3QaKS5jb3NpbW9zaS5tZW1vcnkudjEuR2V0UHJvdmVuYW5jZVJlc3BvbnNlIgOQAgESVAoGRXhwb3J0EiEuY29zaW1vc2kubWVtb3J5LnYxLkV4cG9ydFJlcXVlc3QaIi5jb3NpbW9zaS5tZW1vcnkudjEuRXhwb3J0UmVzcG9uc2UiA5ACARJgCgpHZXREaWFyaWVzEiUuY29zaW1vc2kubWVtb3J5LnYxLkdldERpYXJpZXNSZXF1ZXN0GiYuY29zaW1vc2kubWVtb3J5LnYxLkdldERpYXJpZXNSZXNwb25zZSIDkAIBEnIKEEdldERpYXJ5Q2FsZW5kYXISKy5jb3NpbW9zaS5tZW1vcnkudjEuR2V0RGlhcnlDYWxlbmRhclJlcXVlc3QaLC5jb3NpbW9zaS5tZW1vcnkudjEuR2V0RGlhcnlDYWxlbmRhclJlc3BvbnNlIgOQAgESUgoHUmVsZWFzZRIiLmNvc2ltb3NpLm1lbW9yeS52MS5SZWxlYXNlUmVxdWVzdBojLmNvc2ltb3NpLm1lbW9yeS52MS5SZWxlYXNlUmVzcG9uc2USUgoHUmVzdG9yZRIiLmNvc2ltb3NpLm1lbW9yeS52MS5SZXN0b3JlUmVxdWVzdBojLmNvc2ltb3NpLm1lbW9yeS52MS5SZXN0b3JlUmVzcG9uc2USZgoMTGlzdFJlbGVhc2VzEicuY29zaW1vc2kubWVtb3J5LnYxLkxpc3RSZWxlYXNlc1JlcXVlc3QaKC5jb3NpbW9zaS5tZW1vcnkudjEuTGlzdFJlbGVhc2VzUmVzcG9uc2UiA5ACARJhCgxTdWdnZXN0TGV0R28SJy5jb3NpbW9zaS5tZW1vcnkudjEuU3VnZ2VzdExldEdvUmVxdWVzdBooLmNvc2ltb3NpLm1lbW9yeS52MS5TdWdnZXN0TGV0R29SZXNwb25zZRJMCgVMZXRHbxIgLmNvc2ltb3NpLm1lbW9yeS52MS5MZXRHb1JlcXVlc3QaIS5jb3NpbW9zaS5tZW1vcnkudjEuTGV0R29SZXNwb25zZULRAQoWY29tLmNvc2ltb3NpLm1lbW9yeS52MUILTWVtb3J5UHJvdG9QAVpAZ2l0aHViLmNvbS9jb3NpbW9zaS9hcGkvaW50ZXJuYWwvZ2VuL2Nvc2ltb3NpL21lbW9yeS92MTttZW1vcnl2MaICA0NNWKoCEkNvc2ltb3NpLk1lbW9yeS5WMcoCEkNvc2ltb3NpXE1lbW9yeVxWMeICHkNvc2ltb3NpXE1lbW9yeVxWMVxHUEJNZXRhZGF0YeoCFENvc2ltb3NpOjpNZW1vcnk6OlYxYgZwcm90bzM");
 
 /**
  * @generated from message cosimosi.memory.v1.SplitDiaryRequest
@@ -830,6 +830,49 @@ export const ViewSemanticResponseSchema: GenMessage<ViewSemanticResponse> = /*@_
   messageDesc(file_cosimosi_memory_v1_memory, 22);
 
 /**
+ * @generated from message cosimosi.memory.v1.ViewDiaryRequest
+ */
+export type ViewDiaryRequest = Message<"cosimosi.memory.v1.ViewDiaryRequest"> & {
+  /**
+   * @generated from field: string diary_id = 1;
+   */
+  diaryId: string;
+
+  /**
+   * Client-minted idempotency key: a retry under the same id returns the body with no second debit.
+   *
+   * @generated from field: string operation_id = 2;
+   */
+  operationId: string;
+};
+
+/**
+ * Describes the message cosimosi.memory.v1.ViewDiaryRequest.
+ * Use `create(ViewDiaryRequestSchema)` to create a new message.
+ */
+export const ViewDiaryRequestSchema: GenMessage<ViewDiaryRequest> = /*@__PURE__*/
+  messageDesc(file_cosimosi_memory_v1_memory, 23);
+
+/**
+ * @generated from message cosimosi.memory.v1.ViewDiaryResponse
+ */
+export type ViewDiaryResponse = Message<"cosimosi.memory.v1.ViewDiaryResponse"> & {
+  /**
+   * The diary's original body, verbatim.
+   *
+   * @generated from field: string body = 1;
+   */
+  body: string;
+};
+
+/**
+ * Describes the message cosimosi.memory.v1.ViewDiaryResponse.
+ * Use `create(ViewDiaryResponseSchema)` to create a new message.
+ */
+export const ViewDiaryResponseSchema: GenMessage<ViewDiaryResponse> = /*@__PURE__*/
+  messageDesc(file_cosimosi_memory_v1_memory, 24);
+
+/**
  * @generated from message cosimosi.memory.v1.RecallDiaryStarsResponse
  */
 export type RecallDiaryStarsResponse = Message<"cosimosi.memory.v1.RecallDiaryStarsResponse"> & {
@@ -863,7 +906,7 @@ export type RecallDiaryStarsResponse = Message<"cosimosi.memory.v1.RecallDiarySt
  * Use `create(RecallDiaryStarsResponseSchema)` to create a new message.
  */
 export const RecallDiaryStarsResponseSchema: GenMessage<RecallDiaryStarsResponse> = /*@__PURE__*/
-  messageDesc(file_cosimosi_memory_v1_memory, 23);
+  messageDesc(file_cosimosi_memory_v1_memory, 25);
 
 /**
  * @generated from message cosimosi.memory.v1.SyncStatusRequest
@@ -876,7 +919,7 @@ export type SyncStatusRequest = Message<"cosimosi.memory.v1.SyncStatusRequest"> 
  * Use `create(SyncStatusRequestSchema)` to create a new message.
  */
 export const SyncStatusRequestSchema: GenMessage<SyncStatusRequest> = /*@__PURE__*/
-  messageDesc(file_cosimosi_memory_v1_memory, 24);
+  messageDesc(file_cosimosi_memory_v1_memory, 26);
 
 /**
  * @generated from message cosimosi.memory.v1.SyncStatusResponse
@@ -904,7 +947,7 @@ export type SyncStatusResponse = Message<"cosimosi.memory.v1.SyncStatusResponse"
  * Use `create(SyncStatusResponseSchema)` to create a new message.
  */
 export const SyncStatusResponseSchema: GenMessage<SyncStatusResponse> = /*@__PURE__*/
-  messageDesc(file_cosimosi_memory_v1_memory, 25);
+  messageDesc(file_cosimosi_memory_v1_memory, 27);
 
 /**
  * @generated from message cosimosi.memory.v1.GetProvenanceRequest
@@ -921,7 +964,7 @@ export type GetProvenanceRequest = Message<"cosimosi.memory.v1.GetProvenanceRequ
  * Use `create(GetProvenanceRequestSchema)` to create a new message.
  */
 export const GetProvenanceRequestSchema: GenMessage<GetProvenanceRequest> = /*@__PURE__*/
-  messageDesc(file_cosimosi_memory_v1_memory, 26);
+  messageDesc(file_cosimosi_memory_v1_memory, 28);
 
 /**
  * Baseline first, then universe-time ascending order [R8a]. No separate distortion
@@ -941,7 +984,7 @@ export type GetProvenanceResponse = Message<"cosimosi.memory.v1.GetProvenanceRes
  * Use `create(GetProvenanceResponseSchema)` to create a new message.
  */
 export const GetProvenanceResponseSchema: GenMessage<GetProvenanceResponse> = /*@__PURE__*/
-  messageDesc(file_cosimosi_memory_v1_memory, 27);
+  messageDesc(file_cosimosi_memory_v1_memory, 29);
 
 /**
  * @generated from message cosimosi.memory.v1.ProvenanceEntry
@@ -979,7 +1022,7 @@ export type ProvenanceEntry = Message<"cosimosi.memory.v1.ProvenanceEntry"> & {
  * Use `create(ProvenanceEntrySchema)` to create a new message.
  */
 export const ProvenanceEntrySchema: GenMessage<ProvenanceEntry> = /*@__PURE__*/
-  messageDesc(file_cosimosi_memory_v1_memory, 28);
+  messageDesc(file_cosimosi_memory_v1_memory, 30);
 
 /**
  * @generated from message cosimosi.memory.v1.ExportRequest
@@ -996,7 +1039,7 @@ export type ExportRequest = Message<"cosimosi.memory.v1.ExportRequest"> & {
  * Use `create(ExportRequestSchema)` to create a new message.
  */
 export const ExportRequestSchema: GenMessage<ExportRequest> = /*@__PURE__*/
-  messageDesc(file_cosimosi_memory_v1_memory, 29);
+  messageDesc(file_cosimosi_memory_v1_memory, 31);
 
 /**
  * @generated from message cosimosi.memory.v1.ExportResponse
@@ -1023,7 +1066,7 @@ export type ExportResponse = Message<"cosimosi.memory.v1.ExportResponse"> & {
  * Use `create(ExportResponseSchema)` to create a new message.
  */
 export const ExportResponseSchema: GenMessage<ExportResponse> = /*@__PURE__*/
-  messageDesc(file_cosimosi_memory_v1_memory, 30);
+  messageDesc(file_cosimosi_memory_v1_memory, 32);
 
 /**
  * @generated from message cosimosi.memory.v1.GetDiariesRequest
@@ -1096,7 +1139,7 @@ export type GetDiariesRequest = Message<"cosimosi.memory.v1.GetDiariesRequest"> 
  * Use `create(GetDiariesRequestSchema)` to create a new message.
  */
 export const GetDiariesRequestSchema: GenMessage<GetDiariesRequest> = /*@__PURE__*/
-  messageDesc(file_cosimosi_memory_v1_memory, 31);
+  messageDesc(file_cosimosi_memory_v1_memory, 33);
 
 /**
  * Chronological in the requested direction. next_page_token empty = the last page.
@@ -1120,7 +1163,7 @@ export type GetDiariesResponse = Message<"cosimosi.memory.v1.GetDiariesResponse"
  * Use `create(GetDiariesResponseSchema)` to create a new message.
  */
 export const GetDiariesResponseSchema: GenMessage<GetDiariesResponse> = /*@__PURE__*/
-  messageDesc(file_cosimosi_memory_v1_memory, 32);
+  messageDesc(file_cosimosi_memory_v1_memory, 34);
 
 /**
  * @generated from message cosimosi.memory.v1.DiaryDto
@@ -1166,7 +1209,7 @@ export type DiaryDto = Message<"cosimosi.memory.v1.DiaryDto"> & {
  * Use `create(DiaryDtoSchema)` to create a new message.
  */
 export const DiaryDtoSchema: GenMessage<DiaryDto> = /*@__PURE__*/
-  messageDesc(file_cosimosi_memory_v1_memory, 33);
+  messageDesc(file_cosimosi_memory_v1_memory, 35);
 
 /**
  * @generated from message cosimosi.memory.v1.DiarySplitRef
@@ -1195,7 +1238,7 @@ export type DiarySplitRef = Message<"cosimosi.memory.v1.DiarySplitRef"> & {
  * Use `create(DiarySplitRefSchema)` to create a new message.
  */
 export const DiarySplitRefSchema: GenMessage<DiarySplitRef> = /*@__PURE__*/
-  messageDesc(file_cosimosi_memory_v1_memory, 34);
+  messageDesc(file_cosimosi_memory_v1_memory, 36);
 
 /**
  * @generated from message cosimosi.memory.v1.GetDiaryCalendarRequest
@@ -1226,7 +1269,7 @@ export type GetDiaryCalendarRequest = Message<"cosimosi.memory.v1.GetDiaryCalend
  * Use `create(GetDiaryCalendarRequestSchema)` to create a new message.
  */
 export const GetDiaryCalendarRequestSchema: GenMessage<GetDiaryCalendarRequest> = /*@__PURE__*/
-  messageDesc(file_cosimosi_memory_v1_memory, 35);
+  messageDesc(file_cosimosi_memory_v1_memory, 37);
 
 /**
  * @generated from message cosimosi.memory.v1.GetDiaryCalendarResponse
@@ -1248,7 +1291,7 @@ export type GetDiaryCalendarResponse = Message<"cosimosi.memory.v1.GetDiaryCalen
  * Use `create(GetDiaryCalendarResponseSchema)` to create a new message.
  */
 export const GetDiaryCalendarResponseSchema: GenMessage<GetDiaryCalendarResponse> = /*@__PURE__*/
-  messageDesc(file_cosimosi_memory_v1_memory, 36);
+  messageDesc(file_cosimosi_memory_v1_memory, 38);
 
 /**
  * @generated from message cosimosi.memory.v1.DiaryDayDto
@@ -1270,7 +1313,7 @@ export type DiaryDayDto = Message<"cosimosi.memory.v1.DiaryDayDto"> & {
  * Use `create(DiaryDayDtoSchema)` to create a new message.
  */
 export const DiaryDayDtoSchema: GenMessage<DiaryDayDto> = /*@__PURE__*/
-  messageDesc(file_cosimosi_memory_v1_memory, 37);
+  messageDesc(file_cosimosi_memory_v1_memory, 39);
 
 /**
  * @generated from message cosimosi.memory.v1.DiaryDayMoodDto
@@ -1292,7 +1335,7 @@ export type DiaryDayMoodDto = Message<"cosimosi.memory.v1.DiaryDayMoodDto"> & {
  * Use `create(DiaryDayMoodDtoSchema)` to create a new message.
  */
 export const DiaryDayMoodDtoSchema: GenMessage<DiaryDayMoodDto> = /*@__PURE__*/
-  messageDesc(file_cosimosi_memory_v1_memory, 38);
+  messageDesc(file_cosimosi_memory_v1_memory, 40);
 
 /**
  * @generated from message cosimosi.memory.v1.ReleaseRequest
@@ -1309,7 +1352,7 @@ export type ReleaseRequest = Message<"cosimosi.memory.v1.ReleaseRequest"> & {
  * Use `create(ReleaseRequestSchema)` to create a new message.
  */
 export const ReleaseRequestSchema: GenMessage<ReleaseRequest> = /*@__PURE__*/
-  messageDesc(file_cosimosi_memory_v1_memory, 39);
+  messageDesc(file_cosimosi_memory_v1_memory, 41);
 
 /**
  * @generated from message cosimosi.memory.v1.ReleaseResponse
@@ -1338,7 +1381,7 @@ export type ReleaseResponse = Message<"cosimosi.memory.v1.ReleaseResponse"> & {
  * Use `create(ReleaseResponseSchema)` to create a new message.
  */
 export const ReleaseResponseSchema: GenMessage<ReleaseResponse> = /*@__PURE__*/
-  messageDesc(file_cosimosi_memory_v1_memory, 40);
+  messageDesc(file_cosimosi_memory_v1_memory, 42);
 
 /**
  * @generated from message cosimosi.memory.v1.RestoreRequest
@@ -1355,7 +1398,7 @@ export type RestoreRequest = Message<"cosimosi.memory.v1.RestoreRequest"> & {
  * Use `create(RestoreRequestSchema)` to create a new message.
  */
 export const RestoreRequestSchema: GenMessage<RestoreRequest> = /*@__PURE__*/
-  messageDesc(file_cosimosi_memory_v1_memory, 41);
+  messageDesc(file_cosimosi_memory_v1_memory, 43);
 
 /**
  * @generated from message cosimosi.memory.v1.RestoreResponse
@@ -1377,7 +1420,7 @@ export type RestoreResponse = Message<"cosimosi.memory.v1.RestoreResponse"> & {
  * Use `create(RestoreResponseSchema)` to create a new message.
  */
 export const RestoreResponseSchema: GenMessage<RestoreResponse> = /*@__PURE__*/
-  messageDesc(file_cosimosi_memory_v1_memory, 42);
+  messageDesc(file_cosimosi_memory_v1_memory, 44);
 
 /**
  * @generated from message cosimosi.memory.v1.ListReleasesRequest
@@ -1390,7 +1433,7 @@ export type ListReleasesRequest = Message<"cosimosi.memory.v1.ListReleasesReques
  * Use `create(ListReleasesRequestSchema)` to create a new message.
  */
 export const ListReleasesRequestSchema: GenMessage<ListReleasesRequest> = /*@__PURE__*/
-  messageDesc(file_cosimosi_memory_v1_memory, 43);
+  messageDesc(file_cosimosi_memory_v1_memory, 45);
 
 /**
  * @generated from message cosimosi.memory.v1.ListReleasesResponse
@@ -1407,7 +1450,7 @@ export type ListReleasesResponse = Message<"cosimosi.memory.v1.ListReleasesRespo
  * Use `create(ListReleasesResponseSchema)` to create a new message.
  */
 export const ListReleasesResponseSchema: GenMessage<ListReleasesResponse> = /*@__PURE__*/
-  messageDesc(file_cosimosi_memory_v1_memory, 44);
+  messageDesc(file_cosimosi_memory_v1_memory, 46);
 
 /**
  * @generated from message cosimosi.memory.v1.ReleaseSummary
@@ -1438,7 +1481,7 @@ export type ReleaseSummary = Message<"cosimosi.memory.v1.ReleaseSummary"> & {
  * Use `create(ReleaseSummarySchema)` to create a new message.
  */
 export const ReleaseSummarySchema: GenMessage<ReleaseSummary> = /*@__PURE__*/
-  messageDesc(file_cosimosi_memory_v1_memory, 45);
+  messageDesc(file_cosimosi_memory_v1_memory, 47);
 
 /**
  * @generated from message cosimosi.memory.v1.SuggestLetGoRequest
@@ -1462,7 +1505,7 @@ export type SuggestLetGoRequest = Message<"cosimosi.memory.v1.SuggestLetGoReques
  * Use `create(SuggestLetGoRequestSchema)` to create a new message.
  */
 export const SuggestLetGoRequestSchema: GenMessage<SuggestLetGoRequest> = /*@__PURE__*/
-  messageDesc(file_cosimosi_memory_v1_memory, 46);
+  messageDesc(file_cosimosi_memory_v1_memory, 48);
 
 /**
  * @generated from message cosimosi.memory.v1.SuggestLetGoResponse
@@ -1486,7 +1529,7 @@ export type SuggestLetGoResponse = Message<"cosimosi.memory.v1.SuggestLetGoRespo
  * Use `create(SuggestLetGoResponseSchema)` to create a new message.
  */
 export const SuggestLetGoResponseSchema: GenMessage<SuggestLetGoResponse> = /*@__PURE__*/
-  messageDesc(file_cosimosi_memory_v1_memory, 47);
+  messageDesc(file_cosimosi_memory_v1_memory, 49);
 
 /**
  * @generated from message cosimosi.memory.v1.SealCandidate
@@ -1515,7 +1558,7 @@ export type SealCandidate = Message<"cosimosi.memory.v1.SealCandidate"> & {
  * Use `create(SealCandidateSchema)` to create a new message.
  */
 export const SealCandidateSchema: GenMessage<SealCandidate> = /*@__PURE__*/
-  messageDesc(file_cosimosi_memory_v1_memory, 48);
+  messageDesc(file_cosimosi_memory_v1_memory, 50);
 
 /**
  * @generated from message cosimosi.memory.v1.HeavyState
@@ -1539,7 +1582,7 @@ export type HeavyState = Message<"cosimosi.memory.v1.HeavyState"> & {
  * Use `create(HeavyStateSchema)` to create a new message.
  */
 export const HeavyStateSchema: GenMessage<HeavyState> = /*@__PURE__*/
-  messageDesc(file_cosimosi_memory_v1_memory, 49);
+  messageDesc(file_cosimosi_memory_v1_memory, 51);
 
 /**
  * @generated from message cosimosi.memory.v1.LetGoRequest
@@ -1563,7 +1606,7 @@ export type LetGoRequest = Message<"cosimosi.memory.v1.LetGoRequest"> & {
  * Use `create(LetGoRequestSchema)` to create a new message.
  */
 export const LetGoRequestSchema: GenMessage<LetGoRequest> = /*@__PURE__*/
-  messageDesc(file_cosimosi_memory_v1_memory, 50);
+  messageDesc(file_cosimosi_memory_v1_memory, 52);
 
 /**
  * @generated from message cosimosi.memory.v1.LetGoResponse
@@ -1580,7 +1623,7 @@ export type LetGoResponse = Message<"cosimosi.memory.v1.LetGoResponse"> & {
  * Use `create(LetGoResponseSchema)` to create a new message.
  */
 export const LetGoResponseSchema: GenMessage<LetGoResponse> = /*@__PURE__*/
-  messageDesc(file_cosimosi_memory_v1_memory, 51);
+  messageDesc(file_cosimosi_memory_v1_memory, 53);
 
 /**
  * @generated from enum cosimosi.memory.v1.ExportFormat
@@ -1748,6 +1791,17 @@ export const MemoryService: GenService<{
     methodKind: "unary";
     input: typeof ViewSemanticRequestSchema;
     output: typeof ViewSemanticResponseSchema;
+  },
+  /**
+   * 원본 일기 열람 — returns a diary's immutable body; spends Twinkle, so NOT NO_SIDE_EFFECTS.
+   * Advances no universe revision and keeps no copy of the body [DIARY-29].
+   *
+   * @generated from rpc cosimosi.memory.v1.MemoryService.ViewDiary
+   */
+  viewDiary: {
+    methodKind: "unary";
+    input: typeof ViewDiaryRequestSchema;
+    output: typeof ViewDiaryResponseSchema;
   },
   /**
    * Server-authoritative sync status: the UTC "today" a recall/whole-diary-recall sync advances

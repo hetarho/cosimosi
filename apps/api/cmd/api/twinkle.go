@@ -90,21 +90,29 @@ func twinkleIntent(spend memory.SpendIntent) (twinkle.SpendIntent, error) {
 		return twinkle.RecallSpendIntent(spend.AccessibilityCost, spendDedupKey(spend)), nil
 	case memory.SpendKindViewGist:
 		return twinkle.GistViewSpendIntent(int(spend.Stage), spendDedupKey(spend)), nil
+	case memory.SpendKindViewDiary:
+		return twinkle.DiaryViewSpendIntent(spendDedupKey(spend)), nil
 	default:
 		return twinkle.SpendIntent{}, fmt.Errorf("%w: %q", twinkle.ErrSpendIntentInvalid, spend.Kind)
 	}
 }
 
 // spendDedupKey derives the twinkle spend row's idempotency key from the paid action's operation
-// id and target memory. One recall/view spends once (its op id + memory id); a whole-diary
+// id and target (TWINK-16). One recall/view spends once (its op id + memory id); a whole-diary
 // recall spends once per member under one op id, so folding the member id in gives each member a
-// distinct key — a replayed diary recall re-charges no member. Empty when no operation id rode
-// along (a non-paid path); the append then only guards backend id collisions.
+// distinct key — a replayed diary recall re-charges no member. An original-diary read's target is
+// its diary id. The payload format is unchanged for the memory kinds, so in-flight retries hash the
+// same. Empty when no operation id rode along (a non-paid path); the append then only guards
+// backend id collisions.
 func spendDedupKey(spend memory.SpendIntent) string {
 	if spend.OperationID == "" {
 		return ""
 	}
-	payload := fmt.Sprintf("%d:%s%d:%s", len(spend.OperationID), spend.OperationID, len(spend.MemoryID), spend.MemoryID)
+	target := spend.MemoryID
+	if spend.Kind == memory.SpendKindViewDiary {
+		target = spend.DiaryID
+	}
+	payload := fmt.Sprintf("%d:%s%d:%s", len(spend.OperationID), spend.OperationID, len(target), target)
 	digest := sha256.Sum256([]byte(payload))
 	return "spend:" + hex.EncodeToString(digest[:])
 }

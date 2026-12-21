@@ -38,6 +38,11 @@ type semanticViewReceipt struct {
 	ReachedStage int16  `json:"reached_stage"`
 }
 
+// diaryViewReceipt is the ONLY value the codec takes for a view_diary receipt, and it is empty:
+// a paid diary read stores no body (DIARY-29, MEM-20). A replay reads the body again from the
+// immutable Diary. The codec has no arm for ViewDiaryResult, so a body cannot reach a receipt.
+type diaryViewReceipt struct{}
+
 // These closed DTOs retain the original unversioned keys, including nested keys.
 type legacySyncReceipt struct {
 	Previous *time.Time `json:"Previous"`
@@ -74,6 +79,9 @@ func encodeReceiptResponse(result any) ([]byte, error) {
 	case ViewSemanticResult:
 		kind = PaidActionViewSemantic
 		dto = semanticViewReceipt{value.Text, value.ReachedStage}
+	case diaryViewReceipt:
+		kind = PaidActionViewDiary
+		dto = value
 	default:
 		return nil, ErrReceiptFormat
 	}
@@ -100,6 +108,9 @@ func encodeReceiptResponse(result any) ([]byte, error) {
 			receiptEnvelope
 			legacySemanticViewReceipt
 		}{envelope, legacySemanticViewReceipt{value.Text, value.ReachedStage}})
+	case diaryViewReceipt:
+		// Introduced after the versioned envelope: no legacy top-level keys to keep.
+		return json.Marshal(envelope)
 	}
 	return nil, ErrReceiptFormat
 }
@@ -147,6 +158,16 @@ func decodeReceiptResponse(data []byte, out any) error {
 			return err
 		}
 		*result = ViewSemanticResult{dto.Text, dto.ReachedStage}
+	case *diaryViewReceipt:
+		if envelope.Kind != PaidActionViewDiary {
+			return ErrReceiptFormat
+		}
+		// No required key; DisallowUnknownFields refuses a result carrying any field.
+		var dto diaryViewReceipt
+		if err := decodeReceiptDTO(envelope.Result, &dto); err != nil {
+			return err
+		}
+		*result = dto
 	default:
 		return ErrReceiptFormat
 	}

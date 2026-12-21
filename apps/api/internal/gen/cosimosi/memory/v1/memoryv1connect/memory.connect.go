@@ -59,6 +59,8 @@ const (
 	// MemoryServiceViewSemanticProcedure is the fully-qualified name of the MemoryService's
 	// ViewSemantic RPC.
 	MemoryServiceViewSemanticProcedure = "/cosimosi.memory.v1.MemoryService/ViewSemantic"
+	// MemoryServiceViewDiaryProcedure is the fully-qualified name of the MemoryService's ViewDiary RPC.
+	MemoryServiceViewDiaryProcedure = "/cosimosi.memory.v1.MemoryService/ViewDiary"
 	// MemoryServiceSyncStatusProcedure is the fully-qualified name of the MemoryService's SyncStatus
 	// RPC.
 	MemoryServiceSyncStatusProcedure = "/cosimosi.memory.v1.MemoryService/SyncStatus"
@@ -117,6 +119,9 @@ type MemoryServiceClient interface {
 	// 요지 열람 — read-only gist-stage view; spends Twinkle (via the SpendGate) — NOT NO_SIDE_EFFECTS.
 	// It never rewrites, never reconsolidates, and never advances the clock [R8][I2][I10].
 	ViewSemantic(context.Context, *connect.Request[v1.ViewSemanticRequest]) (*connect.Response[v1.ViewSemanticResponse], error)
+	// 원본 일기 열람 — returns a diary's immutable body; spends Twinkle, so NOT NO_SIDE_EFFECTS.
+	// Advances no universe revision and keeps no copy of the body [DIARY-29].
+	ViewDiary(context.Context, *connect.Request[v1.ViewDiaryRequest]) (*connect.Response[v1.ViewDiaryResponse], error)
 	// Server-authoritative sync status: the UTC "today" a recall/whole-diary-recall sync advances
 	// to, and whether the clock currently lags it (needs_sync). The consent decision is derived
 	// from the SERVER clock here, never a client Date — client skew / UTC boundaries can neither
@@ -216,6 +221,12 @@ func NewMemoryServiceClient(httpClient connect.HTTPClient, baseURL string, opts 
 			connect.WithSchema(memoryServiceMethods.ByName("ViewSemantic")),
 			connect.WithClientOptions(opts...),
 		),
+		viewDiary: connect.NewClient[v1.ViewDiaryRequest, v1.ViewDiaryResponse](
+			httpClient,
+			baseURL+MemoryServiceViewDiaryProcedure,
+			connect.WithSchema(memoryServiceMethods.ByName("ViewDiary")),
+			connect.WithClientOptions(opts...),
+		),
 		syncStatus: connect.NewClient[v1.SyncStatusRequest, v1.SyncStatusResponse](
 			httpClient,
 			baseURL+MemoryServiceSyncStatusProcedure,
@@ -296,6 +307,7 @@ type memoryServiceClient struct {
 	restoreMemoryText   *connect.Client[v1.RestoreMemoryTextRequest, v1.RecallResponse]
 	recallDiaryStars    *connect.Client[v1.RecallDiaryStarsRequest, v1.RecallDiaryStarsResponse]
 	viewSemantic        *connect.Client[v1.ViewSemanticRequest, v1.ViewSemanticResponse]
+	viewDiary           *connect.Client[v1.ViewDiaryRequest, v1.ViewDiaryResponse]
 	syncStatus          *connect.Client[v1.SyncStatusRequest, v1.SyncStatusResponse]
 	getProvenance       *connect.Client[v1.GetProvenanceRequest, v1.GetProvenanceResponse]
 	export              *connect.Client[v1.ExportRequest, v1.ExportResponse]
@@ -351,6 +363,11 @@ func (c *memoryServiceClient) RecallDiaryStars(ctx context.Context, req *connect
 // ViewSemantic calls cosimosi.memory.v1.MemoryService.ViewSemantic.
 func (c *memoryServiceClient) ViewSemantic(ctx context.Context, req *connect.Request[v1.ViewSemanticRequest]) (*connect.Response[v1.ViewSemanticResponse], error) {
 	return c.viewSemantic.CallUnary(ctx, req)
+}
+
+// ViewDiary calls cosimosi.memory.v1.MemoryService.ViewDiary.
+func (c *memoryServiceClient) ViewDiary(ctx context.Context, req *connect.Request[v1.ViewDiaryRequest]) (*connect.Response[v1.ViewDiaryResponse], error) {
+	return c.viewDiary.CallUnary(ctx, req)
 }
 
 // SyncStatus calls cosimosi.memory.v1.MemoryService.SyncStatus.
@@ -433,6 +450,9 @@ type MemoryServiceHandler interface {
 	// 요지 열람 — read-only gist-stage view; spends Twinkle (via the SpendGate) — NOT NO_SIDE_EFFECTS.
 	// It never rewrites, never reconsolidates, and never advances the clock [R8][I2][I10].
 	ViewSemantic(context.Context, *connect.Request[v1.ViewSemanticRequest]) (*connect.Response[v1.ViewSemanticResponse], error)
+	// 원본 일기 열람 — returns a diary's immutable body; spends Twinkle, so NOT NO_SIDE_EFFECTS.
+	// Advances no universe revision and keeps no copy of the body [DIARY-29].
+	ViewDiary(context.Context, *connect.Request[v1.ViewDiaryRequest]) (*connect.Response[v1.ViewDiaryResponse], error)
 	// Server-authoritative sync status: the UTC "today" a recall/whole-diary-recall sync advances
 	// to, and whether the clock currently lags it (needs_sync). The consent decision is derived
 	// from the SERVER clock here, never a client Date — client skew / UTC boundaries can neither
@@ -528,6 +548,12 @@ func NewMemoryServiceHandler(svc MemoryServiceHandler, opts ...connect.HandlerOp
 		connect.WithSchema(memoryServiceMethods.ByName("ViewSemantic")),
 		connect.WithHandlerOptions(opts...),
 	)
+	memoryServiceViewDiaryHandler := connect.NewUnaryHandler(
+		MemoryServiceViewDiaryProcedure,
+		svc.ViewDiary,
+		connect.WithSchema(memoryServiceMethods.ByName("ViewDiary")),
+		connect.WithHandlerOptions(opts...),
+	)
 	memoryServiceSyncStatusHandler := connect.NewUnaryHandler(
 		MemoryServiceSyncStatusProcedure,
 		svc.SyncStatus,
@@ -614,6 +640,8 @@ func NewMemoryServiceHandler(svc MemoryServiceHandler, opts ...connect.HandlerOp
 			memoryServiceRecallDiaryStarsHandler.ServeHTTP(w, r)
 		case MemoryServiceViewSemanticProcedure:
 			memoryServiceViewSemanticHandler.ServeHTTP(w, r)
+		case MemoryServiceViewDiaryProcedure:
+			memoryServiceViewDiaryHandler.ServeHTTP(w, r)
 		case MemoryServiceSyncStatusProcedure:
 			memoryServiceSyncStatusHandler.ServeHTTP(w, r)
 		case MemoryServiceGetProvenanceProcedure:
@@ -677,6 +705,10 @@ func (UnimplementedMemoryServiceHandler) RecallDiaryStars(context.Context, *conn
 
 func (UnimplementedMemoryServiceHandler) ViewSemantic(context.Context, *connect.Request[v1.ViewSemanticRequest]) (*connect.Response[v1.ViewSemanticResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("cosimosi.memory.v1.MemoryService.ViewSemantic is not implemented"))
+}
+
+func (UnimplementedMemoryServiceHandler) ViewDiary(context.Context, *connect.Request[v1.ViewDiaryRequest]) (*connect.Response[v1.ViewDiaryResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("cosimosi.memory.v1.MemoryService.ViewDiary is not implemented"))
 }
 
 func (UnimplementedMemoryServiceHandler) SyncStatus(context.Context, *connect.Request[v1.SyncStatusRequest]) (*connect.Response[v1.SyncStatusResponse], error) {

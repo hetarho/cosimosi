@@ -110,6 +110,7 @@ type PaidActionService struct {
 	graphClock
 	recalls         RecallRepo
 	viewSemantics   ViewSemanticRepo
+	viewDiaries     ViewDiaryRepo
 	predictionError PredictionError
 	newSeed         func() int64
 }
@@ -117,6 +118,7 @@ type PaidActionService struct {
 type PaidActionDeps struct {
 	Recalls         RecallRepo
 	ViewSemantics   ViewSemanticRepo
+	ViewDiaries     ViewDiaryRepo
 	PredictionError PredictionError
 	Progression     AdvanceProgression
 	UserZone        UserZone
@@ -132,6 +134,9 @@ func NewPaidActionService(deps PaidActionDeps) (*PaidActionService, error) {
 	if deps.ViewSemantics == nil {
 		return nil, ErrViewSemanticsRequired
 	}
+	if deps.ViewDiaries == nil {
+		return nil, ErrViewDiariesRequired
+	}
 	if deps.PredictionError == nil {
 		return nil, ErrPredictionErrorRequired
 	}
@@ -143,6 +148,7 @@ func NewPaidActionService(deps PaidActionDeps) (*PaidActionService, error) {
 		graphClock:      clock,
 		recalls:         deps.Recalls,
 		viewSemantics:   deps.ViewSemantics,
+		viewDiaries:     deps.ViewDiaries,
 		predictionError: deps.PredictionError,
 		newSeed:         seedOrRandom(deps.NewSeed),
 	}, nil

@@ -392,3 +392,30 @@ func (q *Queries) ListDiarySplitRefs(ctx context.Context, arg ListDiarySplitRefs
 	}
 	return items, nil
 }
+
+const loadDiaryBody = `-- name: LoadDiaryBody :one
+SELECT d.body
+FROM diaries AS d
+WHERE d.user_id = $1
+  AND d.id = $2
+  AND NOT EXISTS (
+    SELECT 1
+    FROM release_groups AS rg
+    WHERE rg.user_id = $1
+      AND rg.diary_id = d.id
+  )
+`
+
+type LoadDiaryBodyParams struct {
+	UserID  string
+	DiaryID string
+}
+
+// The immutable body for a paid original-diary read (DIARY-29). SELECT only (DIARY-4):
+// a released diary is invisible, like in the page queries.
+func (q *Queries) LoadDiaryBody(ctx context.Context, arg LoadDiaryBodyParams) (string, error) {
+	row := q.db.QueryRow(ctx, loadDiaryBody, arg.UserID, arg.DiaryID)
+	var body string
+	err := row.Scan(&body)
+	return body, err
+}

@@ -183,6 +183,7 @@ func memoryServiceOption(logger *log.Logger, store memorypg.Store, adapters ai.A
 	paid, err := memory.NewPaidActionService(memory.PaidActionDeps{
 		Recalls:         store,
 		ViewSemantics:   store,
+		ViewDiaries:     store,
 		PredictionError: adapters.PredictionError,
 		Progression:     progression,
 		UserZone:        zone,

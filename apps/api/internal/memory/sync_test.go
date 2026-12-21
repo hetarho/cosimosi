@@ -197,7 +197,7 @@ func TestNewMemoryServicesRefuseMissingUserZone(t *testing.T) {
 		t.Errorf("NewLaunchService without a zone err = %v, want ErrUserZoneRequired", err)
 	}
 	if _, err := NewPaidActionService(PaidActionDeps{
-		Recalls: fixture.launches, ViewSemantics: fixture.launches, PredictionError: fixture.predictionError,
+		Recalls: fixture.launches, ViewSemantics: fixture.launches, ViewDiaries: &fakeViewDiaryStore{}, PredictionError: fixture.predictionError,
 		Progression: fixture.progression,
 	}); !errors.Is(err, ErrUserZoneRequired) {
 		t.Errorf("NewPaidActionService without a zone err = %v, want ErrUserZoneRequired", err)

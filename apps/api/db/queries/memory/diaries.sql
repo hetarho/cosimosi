@@ -164,3 +164,17 @@ WHERE d.user_id = sqlc.arg(user_id)
     WHERE rg.user_id = sqlc.arg(user_id)
       AND rg.diary_id = d.id
   );
+
+-- name: LoadDiaryBody :one
+-- The immutable body for a paid original-diary read (DIARY-29). SELECT only (DIARY-4):
+-- a released diary is invisible, like in the page queries.
+SELECT d.body
+FROM diaries AS d
+WHERE d.user_id = sqlc.arg(user_id)
+  AND d.id = sqlc.arg(diary_id)
+  AND NOT EXISTS (
+    SELECT 1
+    FROM release_groups AS rg
+    WHERE rg.user_id = sqlc.arg(user_id)
+      AND rg.diary_id = d.id
+  );
