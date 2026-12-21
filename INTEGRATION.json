@@ -603,8 +603,8 @@
       "branch": "gusta-session-start-uipolish-c96b3d07",
       "head": "85fe99e07f0a24ff906fe6f0de21775666ccb5b2",
       "land": "main",
-      "status": "working",
-      "at": "2026-12-21T10:07:15.032Z",
+      "status": "ready",
+      "at": "2026-12-21T10:07:25.463Z",
       "agentChecks": [],
       "verificationCommands": []
     }
