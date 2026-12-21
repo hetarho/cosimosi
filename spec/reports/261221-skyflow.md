@@ -9,6 +9,7 @@
 - task T400: completed · codex/gpt-6.2-sol@medium (e1b7ec13362a)
 - task T401: completed · claude/opus@medium (25c7fef4943f)
 - task T402: completed · claude/opus@medium (995330f61c76)
+- task T427: completed · claude (acf7cefac604)
 
 ## decided
 - 261109 decided T250 T251 T252 T253 T254 T255 T256 T257 T258 T259 T260 T261 T262 T263 T264 T265 T266 T267: local13 six-hour run integrated 18 independently reviewed tasks for landing, demo and post-signup tour UX; final pnpm check passes 4a1789fd in 190s; 26 owner options parked in review/landing-tutorial-ux-261109 with a decision page linked from reports/261109-local13
@@ -197,6 +198,7 @@
 - 261221 decided T399 CONSOL-24: T399 the arrival point now moves with the entry direction, so beginCrossing re-sorts flight.map.order nearest-first from the actual arrival point (nearestOrder, shared with innerSkyLayout, which keeps the +z order for flights that never begin a crossing) so next and previous keep CONSOL-24's nearest-first order from where the viewer arrives; the stream cloud re-uploads once through a one-shot LightCloud.moved flag instead of dynamic (alt: keep the layout's +z order | dynamic re-upload every frame)
 - 261221 decided T400: How should T400 satisfy its export acceptance before its consumers exist? Keep all eleven required exports and record the ARCH-27 lint failure for T402/T403 and the shared final gate. Alternatives were moving the exports into dependent tasks, which would leave T400 acceptance unmet, or editing apps in T400, which its scope forbids.
 - 261221 decided T402: T402 AC2 asked to name the cause of the blocked inner click with a test that failed before the fix, but the real-pointer component test under normal motion (GistExplorer.test.tsx, features/explore-gists) passes on the base too: flight size, chrome overlap, the quote dialog host and leg cancellation all read sound in code, so the defect only shows in a browser this session may not start -> rewrote AC2 as findings in result plus an owner browser observation at the final gate (alt: park T402 | claim a cause unseen)
+- 261221 decided T427 ARCH-47: phase gate 1 failed at check:node because the phase worktree had no installed dependencies: 5756b3d5 (doc trim) rewrote ARCH-47's prepare sub-line as prose, so the CLI read an empty prepare list. How to repair it? → restore the leading prepare label on that sub-line with the same command and scope, plus the reason the label must stay; ARCH stays r9 with no chg line because the rule itself is unchanged (alt: rev+1 with a chg line, rejected: no decision changed, T296 precedent / a repo guard test that re-states the CLI label grammar, rejected: it would only add a clearer message in CI and couples pnpm test:guards to the gusta notation). Evidence: vibe brief verify.prepare went from empty to the frozen offline install; the host's next phase gate proves it end to end
 
 ## parked
 - 261109 parked VIS-46 WRITE-3 ONB-18: on phones the first launched memories sit off-screen under the tour caption (F39, decide with F10/F29), and the revisit caption says a star keeps what you wrote instead of naming fading and recall (F40)
@@ -231,6 +233,7 @@
 
 ## checks
 - time: 2m — failed 0m/2, gate 0m, CI 0m, host 2m
+- phase gate 1 1eb8e549: fail (/home/hrlee/project/cosymosy/.git/gusta/v1/logs/check-18143362-73f2-4f94-81a4-d594b0577817.log)
 
 ## next
 - loop stopped: session-failures
