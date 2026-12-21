@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "tag": "uipolish",
+  "branch": "gusta-session-start-uipolish-c96b3d07",
+  "host": "DESKTOP-VKPLS8P",
+  "report": "spec/reports/261221-uipolish.md",
+  "priorityTask": null,
+  "recovery": null,
+  "stalled": {},
+  "specRepairs": {},
+  "specRejected": {},
+  "gateRepair": null,
+  "scope": [
+    "T429",
+    "T430",
+    "T431",
+    "T432",
+    "T433",
+    "T434",
+    "T435",
+    "T436",
+    "T437"
+  ],
+  "request": {
+    "digest": "f12423a227bcbab8",
+    "planned": true
+  },
+  "requiredVerificationTiers": true
+}
