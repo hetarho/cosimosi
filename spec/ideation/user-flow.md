@@ -51,12 +51,30 @@
 - -
 
 ## domains
-- [o] UL PROD: `ViewDiary`, the spend kind and ledger reason, the page map, scope and the flow →UL →PROD
-- [o] DIARY RECALL FORGET: the paid original read, 변천사 without text, whole-diary recall dropped, restoration and the offset, star detail's gist action →DIARY →RECALL →FORGET
-- [o] TWINK TIME WRITE ERR CLIENT ACH MEM: the paid retrievals, the clock's movers, the draft guard, the date default, the skipped-dates notice, stale paid-recall wording →TWINK →TIME →WRITE →ERR →CLIENT →ACH →MEM
-- [o] CONSOL VIS UI: the straight crossing, inertia and float, click selection, the chrome inside, the chrome list, the icon set →CONSOL →VIS →UI
-- [o] ACCT AUTH ONB MKT DEMO DECOR DEL ADMIN: the withdrawal restore screen, sign-in as built, the restore list for the whole window, stale names →ACCT →ONB →MKT →DEMO →DECOR →DEL
-
+- [o] UL: `ViewDiary`, the `DIARY_VIEW` spend kind, the `view_diary` ledger reason and `ListReleases` →UL
+- [o] PROD: the page map, scope and the flow rewritten to the current journeys →PROD
+- [o] DIARY: the paid original read, cards without a body preview and whole-diary recall dropped →DIARY
+- [o] RECALL: 변천사 without text, restoration offered only for a blurred memory and star detail's gist action →RECALL
+- [o] FORGET: the forgetting offset is cleared only by paid restoration →FORGET
+- [o] TWINK: the paid retrievals and their price keys →TWINK
+- [o] TIME: what moves the clock and the skipped-dates notice →TIME
+- [o] WRITE: the draft guard, the date default and cap, the skipped-dates notice →WRITE
+- [o] ERR: the paid read's refusals and the restore refusals →ERR
+- [o] CLIENT: the mobile design gate and the reader machine's owner →CLIENT
+- [o] ACH: stale paid-recall wording aligned to what is built →ACH
+- [o] MEM: the `view_diary` receipt with no body and no graph lock →MEM
+- [o] CONSOL: the straight crossing, inertia and float, click selection and the chrome inside →CONSOL
+- [o] VIS: the latent web as one volume and the chrome pass over either frame →VIS
+- [o] UI: the universe chrome list and the inner-sky icons →UI
+- [o] ACCT: the withdrawal restore screen →ACCT
+- [o] AUTH: sign-in as built and the profile gate's restore arm →AUTH
+- [o] ONB: stale wording aligned →ONB
+- [o] MKT: stale wording aligned →MKT
+- [o] DEMO: the demo keeps an unlocked body on its own type →DEMO
+- [o] DECOR: the preview applies inside the inner sky →DECOR
+- [o] DEL: the restore list covers the whole window from a server read →DEL
+- [o] ADMIN: stale transition wording aligned →ADMIN
+- [o] MOOD: the first colour screen's name →MOOD
 ## open
 - Is any redesign of the journey still wanted after the tidy-up?
 - Which backlog items in `## explored` should be decided next?
