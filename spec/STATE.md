@@ -111,7 +111,6 @@
 | T222 | LLM calls go through one OpenRouter adapter behind an evidence gate | AI ADMIN | T306 T307 | blocked@261103 |
 | T346 | Restore the glow star cores lost to the occlusion fix | ARCH | T344 | blocked@261213 |
 | T347 | Multisample the web scene pass where it is measured to fit | ARCH | T342 | blocked@261213 |
-| T409 | `GetDiaries` and `GetProvenance` stop sending diary text | DIARY RECALL UL | T408 | todo |
 | T426 | The Twinkle history names an original-diary read | TWINK UL | T404 | todo |
 
 ## work
@@ -127,5 +126,4 @@
 | guidesky | 2 | 1 | 1 | 0 | 0 | 0 | 0 | 2026-12-16T09:04:24.440Z | [history](work/guidesky.json) |
 
 ## next
-- gusta-implement-task T409
 - gusta-implement-task T426
