@@ -140,7 +140,6 @@ export {
   beginCrossing,
   createFlight,
   cross,
-  INNER_SKY_CROSSING,
   flyTo,
   nextStar,
   projectFlight,
