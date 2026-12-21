@@ -252,19 +252,6 @@
 - 261221 decided T436: T436 now depends on T437: the narrow-layout test must assert the inner-sky control hidden whole, and it is a raw blurred button until T437 makes it a primitive (alt: wire it with useCoveredChrome inside GistExplorer, outside T436 touches, replaced one task later)
 - 261221 suggest UI-65: T431: a text cloud mote's core now carries its gathered share, and its seat ring shrinks with it, but the seat's alpha is still min(1, core alpha / SEAT_PRESENCE 0.4) in the point shader (DustChromeLayer.tsx, outside T431 touches), so a mote whose resting core is above 0.4 keeps a seat above rest-seat x share while gathering. Exact fix: pass the share to the shader as a third falloff component and multiply the seat by it (alt: leave, the thinner ring already reads faint). Owner check on screen first.
 
-## unlanded
-| id | tag | branch | commit | at |
-|---|---|---|---|---|
-| T429 | uipolish | gusta-session-start-uipolish-c96b3d07 | fa0fae911f0e | 2026-12-21T08:36Z |
-| T430 | uipolish | gusta-session-start-uipolish-c96b3d07 | 026e174b9644 | 2026-12-21T08:40Z |
-| T432 | uipolish | gusta-session-start-uipolish-c96b3d07 | e786de30f68a | 2026-12-21T08:50Z |
-| T433 | uipolish | gusta-session-start-uipolish-c96b3d07 | c09b1bca94bc | 2026-12-21T09:03Z |
-| T434 | uipolish | gusta-session-start-uipolish-c96b3d07 | 103803f14ecd | 2026-12-21T09:15Z |
-| T435 | uipolish | gusta-session-start-uipolish-c96b3d07 | 1c84a232c74b | 2026-12-21T09:28Z |
-| T437 | uipolish | gusta-session-start-uipolish-c96b3d07 | 9548fe50cfca | 2026-12-21T09:49Z |
-| T436 | uipolish | gusta-session-start-uipolish-c96b3d07 | 9548fe50cfca | 2026-12-21T09:53Z |
-| T431 | uipolish | gusta-session-start-uipolish-c96b3d07 | d4bc832906ba | 2026-12-21T10:06Z |
-
 ## log
 - 261221 T431 done
 - 261221 T436 done
