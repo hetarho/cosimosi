@@ -240,6 +240,7 @@
 - 261221 suggest T181 T221 T298 T399 T422: GUSTA now pages a brief over the adapter input cap inside the built-in adapter, so the workarounds these entries chose for that cap no longer apply: run vibe loop or work run without a command adapter, which keeps task run: routing, usage-limit waits, sign-in checks and reviewer routing. Resolve the entries once read.
 
 ## log
+- 261221 gusta-update-ssot ARCH start
 - 261221 T426 done
 - 261221 T409 done
 - 261221 T408 done
@@ -259,4 +260,3 @@
 - 261221 T417 done
 - 261221 T416 done
 - 261221 T415 done
-- 261221 T414 done
