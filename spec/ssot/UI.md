@@ -1,5 +1,5 @@
 # UI 2D UI design
-> r9 | Web and mobile design principles, review, `@cosimosi/ui`, tokens, components, accessibility and the universe chrome list
+> r10 | Web and mobile design principles, review, `@cosimosi/ui`, tokens, components, accessibility and the universe chrome list
 
 ## decisions
 - UI-1 [o] 2D chrome supports reading and actions while keeping the universe visible
@@ -207,12 +207,16 @@
 - UI-42 [o] two materials, opaque and dust, share one depth model, and both cast the theme's `depth` colour
   | material | class | for |
   |---|---|---|
-  | opaque surface | `card-surface`, `Card` `solid` | content that must stay readable: lists, forms, panels |
+  | opaque surface | `card-surface`, `Card` `solid` | content that must stay readable on a content page's ground: lists, forms, panels |
   | dust, reading | `dust-surface`, `Card` `glass` (the variant's kept name), `Dialog`, `Sheet`, `Menu` | a floating panel or popover over the scene: a near-black face, points on the rim →!UI-65 |
   | dust, control | `btn-contained`, `btn-outlined`, `field-surface`, `toast-surface`, `tooltip-surface`, `badge`, `segment-thumb` | a control or a small notice: a thin seam of points, a face only where text needs one |
   | dust, cue | `cue` | a ring of points round another surface, pointing it out →=ONB-2 |
   | bloom | `bloom-soft` | an element that reads as a light source, not a surface |
   - use dust for chrome over the universe, never for a content page
+  - a dust reading surface holds no second surface: no `card-surface`, `Card` `solid` or other filled or bordered rounded block sits inside a `Dialog`, `Sheet`, `Menu` or `Card` `glass`
+    - its content lies on the face itself, grouped by spacing (→=UI-41) and divided, where a division is needed, by a hairline separator (`border` role →=UI-33)
+    - inside one stay only controls and notices in their own dust (buttons, fields, segmented controls, badges, inline alerts) and a fill that is the content itself (a colour swatch, an image, a preview specimen)
+    - web only: native has no dust and keeps its cards →=UI-65
   - no refraction or blur of the scene and no `backdrop-filter` on any surface ← each costs a GPU pass for little visible effect
   - shadow steps encode distance, not importance: `sm` resting, `md` a panel, `lg` a floating surface
 - UI-43 [x] glass is a CSS-only material and chrome is never drawn through WebGL or a canvas
@@ -220,6 +224,7 @@
   - one `contained` button per group; everything else is outlined or text
   - contained and outlined use the same dust with no filled face (→!UI-65). Distinguish by label weight and colour. `contained` uses its role colour. Text is a bare label without a seam
   - on hover or keyboard focus, gather dense role-coloured dust near `text` labels and round icon controls, never a stroke (`button-text` →=UI-65). Motes drift independently, yield slightly to the pointer and disperse on exit
+    - keyboard focus means `:focus-visible` alone: a control that keeps focus after a pointer press shows no cloud once the pointer has left it
     - no hover or focus state gives the label a border colour, outline, underline, text stroke or blur filter: the glyphs are as sharp hovered as at rest
     - the label's seat stays a soft `depth` shade under the glyphs for contrast over a bright sky, never a traced outline round them →~UI-7
   - a control's dust is drawn in its role tone; the `dust` prop adjusts the dust alone (`color` a theme role, `brightness` 0–2, `emphasis` `normal` or `accent`) and the label keeps its role and contrast
@@ -250,12 +255,14 @@
   - alert rims use role-coloured dust like badges (points under a host, CSS stipple otherwise →!UI-65), never solid lines
 - UI-50 [o] overlays: a tooltip explains, a toast reports, a dialog interrupts; all three are dust surfaces (→!UI-65), portalled, and return focus where they found it
   - a `Dialog`'s face is near-black (`depth`) and what is behind it dims strongly: the viewport host darkens the sky and thins every other surface's dust while it is open, and a DOM scrim (`dust-modal-scrim`) does the same where no host draws it
+  - what lies under the dialog's own box is hidden whole, never dimmed in place →=UI-70
   - a `Dialog` is bounded by the viewport and scrolls its own body, so it never pushes its actions past the bottom edge
   - it is a centred modal at `md` and above and a bottom sheet below (`ui.sheet_breakpoint_rem`): the breakpoint changes where it sits, never what it promises (same scrim, focus trap and Escape); the bottom form adds a swipe-down exit (`lib/use-sheet-drag.ts`)
   - every bottom-anchored surface adds its control room on top of the safe-area inset: web `calc(env(safe-area-inset-bottom) + …)`, RN two spacing steps
   - stacking order (`tokens.z`, read as `var(--z-*)`, never a raw number): base → dropdown → overlay → modal → guide → toast → tooltip
   - `z.guide` holds the guided-step chrome, above `modal` so a caption and its always-available skip stay readable over the dialog they point at, below `toast` so an error still speaks over guidance; where a caption sits →=ONB-12
 - UI-51 [o] `Sheet` opens beside its subject without backdrop, focus trap or portal. No `scrim`, `overlay` or `modal` props. Interruptions require `Dialog`
+  - nothing is dimmed, and what lies under the sheet's own box is hidden whole and inert →=UI-70
   - Escape is unbound (nothing is dimmed to escape from); `closeDisabled` blocks every way out, the dismissing throw included, while a commit is in flight, and resizing stays
   - on its bottom-edge shape a handle resizes it: a tap collapses and restores it (no drag-only function, WCAG 2.5.7), a pull past the short end dismisses it; a sheet whose content never filled the short end is never grown
 - UI-52 [o] `Menu` is a short command list behind one control; the primitive owns only showing, the keyboard position and the three ways out (a choice, Escape, a press elsewhere)
@@ -331,6 +338,10 @@
   - the face is a dark reading body (`depth`), the boundary a seam of points thickest on the rim; the surface has no border or rim of its own, and its one shadow is the lift below, a distance cue, never an edge
   - kinds: `panel`, `popover` (reading surfaces), `field`, `button-contained`, `button-outlined`, `button-text`, `toast`, `tooltip` (controls), `cue` (a ring round another surface); points per kind come from one shared pool →=VIS-52
   - `button-text` has no seam and no body: at rest it holds no points; hovered or focused it gathers a dense cloud inside and around the control padding that never settles into a line and never crosses the glyphs; reduced motion shows the cloud still, with no drift and no parting →=UI-44
+    - a cloud is as visible as it is gathered: no mote's core or seat is more opaque than the cloud's gathered share, so a cloud caught gathering or dispersing reads fainter than a gathered one and never as a sharp partial ring
+    - at rest means no points: a control that is neither hovered nor keyboard-focused only fades, and once its disperse has run it holds none, however briefly or often the pointer crossed it
+    - each control's cloud answers its own hover and focus alone: a neighbour's hover never holds or relights it
+    - guard: a unit test over the dust arithmetic sweeps a pointer across neighbouring text controls and fails on a mote brighter than its cloud's gathered share or a point left after the disperse
   - `normal` emphasis settles into a seam one or two pixels wide that reads almost as a line; `accent` fans into one wide band; a cue is always `accent`
   - one choreography for every surface: scattered → gathering → settled → scattering; a surface the viewer has seen whole is never taken apart to be gathered again, and a surface pressed open from another takes over the first one's points
   - the DOM content arrives as the dust settles and goes before it scatters (`--dust-content`, `data-dust-phase`)
@@ -349,13 +360,16 @@
   - covered: rimmed buttons and icon-button variants, fields and selects, cards and reading panels floating over the scene (a public page's scene sections included), dialogs, sheets, menus, toasts, tooltips, badges, inline alerts, segmented controls, HUD panels and per-screen custom controls
   - a translucent pane (a rounded block on a see-through ground) is never a stand-in for a dust panel; a blurred dark vignette with no edge, behind bare text on the scene, is not a pane
   - no app slice draws a border, ring or box-shadow of its own on such a surface; the primitive wears the material and owns the CSS form
-  - exceptions: plain text and labels; deliberately borderless controls (round icon controls →=UI-44, the way back →=UI-45, `text` buttons); the keyboard focus ring, which stays CSS →=UI-9; hairline separators between list rows (`border` role →=UI-33); opaque content surfaces (`card-surface`, `Card` `solid`); the CSS form where no host runs →~UI-65
+  - exceptions: plain text and labels; deliberately borderless controls (round icon controls →=UI-44, the way back →=UI-45, `text` buttons); the keyboard focus ring, which stays CSS →=UI-9; hairline separators between list rows (`border` role →=UI-33); opaque content surfaces (`card-surface`, `Card` `solid`) on a content page's ground, never inside a dust reading surface (→=UI-42); the CSS form where no host runs →~UI-65
   - a surface a host draws carries no second edge: its CSS border is declared but transparent while `data-dust='canvas'` →~UI-7
   - guard: a unit test over the web app's source lists every interactive element carrying a border, ring or shadow utility, and every translucent rounded pane, outside the exceptions, and fails on a new one
   - guard: a static check over `base.css` fails on a hover or focus rule that gives `.btn-text` a border colour, outline, underline or blur filter
+  - guard: the web app's unit tests fail when a rendered dust reading surface contains a `card-surface` →=UI-42
 - UI-67 [o] routes without a viewport universe canvas mount one shared transparent host fixed to the viewport. It draws only the dust pass
   - one host per document: a canvas that covers the viewport (universe, demo, the empty sky on login and signup, the landing backdrop, a design bench that fills the viewport) announces itself and draws the page's chrome, and the shared host stays unmounted while one runs; a specimen canvas inside a page draws its own surfaces only
   - draw only points above page content, without pointer events. The primitive keeps its CSS `depth` face
+    - nothing the host mounts is a pointer target: the canvas and every wrapper round it are `pointer-events: none`, so a press reaches the page beneath on every route the host runs on
+    - guard: a unit test fails when an element under the shared host can take the pointer
   - when the host draws bodies, suppress the CSS edge and face. With a points-only host, suppress only the edge. Keep the face, field `well`, button body and badge fill in CSS
   - it follows scroll and resize because surfaces are measured in viewport pixels every frame; a surface behind an open `Dialog` is drawn thinned, the dim itself being the DOM scrim →=UI-50
   - a hidden tab parks it (→=VIS-24), a route with no registered surface steps and draws nothing, a lost device or no WebGPU and WebGL2 hands every surface its CSS form, and unmounting disposes device, buffers and listeners
@@ -382,6 +396,19 @@
   - the first-run line `universe_first_run_welcome` sits above writing and is no control →=AUTH-21
   - outside the list: a surface that a control or a selection opens, the guided-step chrome →=ONB-13, the canvas error fallback →=VIS-0, the dev-only perf HUD →=VIS-24 and the inner sky's own movement controls →=CONSOL-26
   - a toolbar control is icon-only and carries its name →=UI-57; its look →=UI-44
+  - a control or readout of this list that lies under an open `Dialog` or `Sheet` is hidden whole and inert until that surface goes →=UI-70
+- UI-70 [o] what lies under an open `Dialog` or `Sheet` is never seen through its face and never answers under it
+  - in the canvas form and the CSS form alike ← under a host that draws bodies the DOM face is transparent, so any DOM between the canvas and the surface would read through it →~UI-65
+  - a control, readout or other surface any part of whose box lies under the face is hidden whole, its dust with it, and is inert (no pointer, no focus, absent from the accessibility tree); it is never shown cut by the surface's edge or printed over its content
+  - order: a `Dialog` covers a `Sheet` and never the reverse; of two dialogs the later-opened covers the earlier
+  - the cover starts as the surface starts to gather and lifts as it starts to scatter or moves off; reduced motion makes both instant →=UI-10
+  - exempt: the surface's own content (a `Menu` or control inside it included) and whatever stacks above the modal layer (guide, toast, tooltip →=UI-50)
+  - a `Menu`, `Toast`, `Tooltip`, guide caption or in-flow `Card` `glass` covers nothing: nothing under one is hidden or made inert
+  - chrome with no dust of its own (the Twinkle balance, the time HUD, the first-run line) follows the same rule as a dust control →=UI-69
+  - a control that held focus when it became covered hands focus to the covering surface and has it back when that surface closes →~UI-50
+  - beside a `Sheet` the universe stays visible and the camera interactive; only what the sheet covers goes →=UI-51 →=DECOR-5
+  - slices measure and declare nothing: the design system measures cover the way it measures surfaces →=UI-65
+  - guard: unit tests over the dust arithmetic and over the universe chrome with an open `Sheet` fail when a covered control stays visible, focusable or pressable
 
 ## flow
 - design change: decide in the language → express in `packages/ui` (`tokens.ts` → `pnpm gen:tokens`, primitives, `base.css`) → render on `/design` → review round(score every dimension, log every note) → (any Needs-work or Blocking: fix → round | all Meets: sign-off)
@@ -391,6 +418,7 @@
 - every string lives in `packages/i18n/messages/*.json` and reaches a primitive through props; no copy lives in `packages/ui` →=CLIENT
 
 ## chg
+- r10 261221 UI-42✎ UI-66✎ opaque card anywhere→content page ground only, +nested card guard ; UI-44✎ UI-65✎ +cloud on hover and `:focus-visible` only, as visible as gathered, none at rest ; UI-67✎ +host never a pointer target ; UI-50✎ UI-51✎ UI-69✎ UI-70+ what an open `Dialog` or `Sheet` covers is hidden whole and inert
 - r9 261221 UI-57✎ +inner-sky meanings, no text character or emoji as an icon ; UI-69+ the universe chrome list ; UI-18✎ UI-33✎ UI-35✎ glass→chrome, surface, lit rims ; UI-44✎ HUD toolbar→toolbar ; stale wording and repeated text trimmed
 - r8 261216 UI-44✎ UI-65✎ sparse text hover outside the hit box→dense motes gathering into the padding around the glyphs
 - r7 261216 UI-44✎ text hover dotted ring and blooming glyphs→dust motes that part around the pointer, sharp label ; UI-65✎ +`button-text` kind, text CSS form wash with no hairline ; UI-66✎ +static `.btn-text` hover guard
