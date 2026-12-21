@@ -241,6 +241,7 @@
 - 261221 decided T417: T417 split request on a finished task: every acceptance item was implemented at b1f1749c and the task-tier check passed again (exit 0, 142s), so the unit closed T417 instead of splitting it (alt: split into a done first part plus todo tasks for already-done acceptance, rejected: it would plan work that exists)
 - 261221 suggest T425: shared web/mobile ui logic ratchet (scripts/fsd-duplication-baseline.json) was raised 1085 to 1097 for the mirrored star detail gist/restore fork; lift the shared handlers (lost-run offer, gist action) into packages/universe to lower it again
 - 261221 suggest T412: lift the duplicated restore mutation (web T411 and mobile T412 RestoreAccount) into a useRestoreAccount hook in @cosimosi/account/react, then lower scripts/fsd-duplication-baseline.json
+- 261221 decided T405: T405 integration test split: graph/receipt/replay/release/cross-user invariants in internal/memory/pg/view_diary_test.go with a recording economy, and the real-ledger price, single debit and unaffordable checks in cmd/api/view_diary_integration_test.go (alt: one pg test importing twinkle) chosen because only the composition root may see both contexts
 
 ## unlanded
 | id | tag | branch | commit | at |
