@@ -222,6 +222,7 @@
 - 261221 suggest T415: every todo task reports briefChars over (about 730k chars of canonical SSOT per brief); a gusta-doc-review pass on the largest domains would bring briefs back under the limit
 
 ## log
+- 261221 ACH r2..r3 no-op (no code impact: wording aligned to what is built)
 - 261221 gusta-create-task ACCT ACH ADMIN AUTH CLIENT CONSOL DECOR DEL DEMO DIARY ERR FORGET MEM MKT MOOD ONB PROD RECALL TIME TWINK UI UL VIS WRITE start
 - 261221 gusta-update-ssot user-flow: 24 domains revised (paid original read DIARY-29, chrome inside the inner sky CONSOL-26, chrome list UI-69, skipped-dates notice WRITE-13, withdrawal restore ACCT-25), stale paid-recall and two-layer wording reconciled
 - 261221 sketch user-flow start
@@ -241,4 +242,3 @@
 - 261218 T398 done
 - 261218 T397 done
 - 261218 T396 done
-- 261218 T395 done
