@@ -264,6 +264,8 @@ func spendPrice(intent SpendIntent) (int, error) {
 		return RecallCost(intent.accessibilityCost), nil
 	case ReasonGistView:
 		return GistViewCost(intent.semanticStage), nil
+	case ReasonViewDiary:
+		return values.TwinkleDiaryViewCost, nil
 	case ReasonOrnamentPurchase:
 		if intent.amount <= 0 {
 			return 0, fmt.Errorf("%w: %d", ErrPurchaseAmountInvalid, intent.amount)
@@ -484,6 +486,10 @@ func (s *Service) quoteCost(ctx context.Context, scope platform.UserScope, kind 
 			return 0, err
 		}
 		return GistViewCost(reachedStage), nil
+	case SpendKindDiaryView:
+		// Flat price (DIARY-29): no target read. A missing or released diary is refused by the
+		// authoritative ViewDiary, as TWINK-18 allows for a stale quote.
+		return values.TwinkleDiaryViewCost, nil
 	case SpendKindDiaryRecall:
 		weights, err := s.signals.DiaryRecallAccessibilities(ctx, scope, targetID)
 		if err != nil {

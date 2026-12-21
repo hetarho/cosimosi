@@ -16,6 +16,7 @@
     "@cosimosi/api-client": "workspace:*",
     "@cosimosi/auth": "workspace:*",
     "@cosimosi/config": "workspace:*",
+    "@cosimosi/errors": "workspace:*",
     "@cosimosi/state-machine": "workspace:*",
     "xstate": "^5.32.2"
   },
@@ -23,6 +24,7 @@
     "react": ">=19"
   },
   "devDependencies": {
+    "@connectrpc/connect": "^2.1.2",
     "@types/node": "^24.13.2",
     "@types/react": "^19.2.17",
     "react": "^19.2.7",

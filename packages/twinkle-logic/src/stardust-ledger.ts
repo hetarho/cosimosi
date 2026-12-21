@@ -9,7 +9,7 @@ import { VALUES } from '@cosimosi/config'
 // The purpose a spend is planned against ([G4][P9]) — the mirror of the Go SpendKind. It is what
 // smallEligible reads. Kept a closed union rather than a widened string: a typo'd kind would compile
 // and then silently price as GENERAL-only, showing the wrong paying tier in the pre-spend preview.
-export type SpendKind = 'recall' | 'gist_view' | 'diary_recall' | 'purchase'
+export type SpendKind = 'recall' | 'gist_view' | 'diary_view' | 'diary_recall' | 'purchase'
 
 // planSpend's per-kind draw: how much of a cost comes from SMALL and how much from GENERAL, plus
 // whether the GENERAL part actually fits. It plans; it never writes.
@@ -75,7 +75,7 @@ export function smallRemaining(
 // purpose be paid from today's recall allowance? A closed list with a FALSE default — an unlisted or
 // later-added kind is ineligible by construction, mirroring the Go switch's default arm ([I11]).
 export function smallEligible(kind: SpendKind): boolean {
-  return kind === 'recall' || kind === 'gist_view' || kind === 'diary_recall'
+  return kind === 'recall' || kind === 'gist_view' || kind === 'diary_view'
 }
 
 // planSpend plans how a cost is drawn from the two kinds ([G2][G5][P9]). For the recall family SMALL

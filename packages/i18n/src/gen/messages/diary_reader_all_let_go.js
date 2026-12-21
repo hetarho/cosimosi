@@ -6,17 +6,17 @@ import { getLocale, experimentalStaticLocale } from '../runtime.js';
 /** @typedef {{}} Diary_Reader_All_Let_GoInputs */
 
 const en_diary_reader_all_let_go = /** @type {(inputs: Diary_Reader_All_Let_GoInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Every star from this diary has been let go.`)
+	return /** @type {LocalizedString} */ (`No star was born from this diary.`)
 };
 
 const ko_diary_reader_all_let_go = /** @type {(inputs: Diary_Reader_All_Let_GoInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`이 일기의 별은 모두 놓아주었어요.`)
+	return /** @type {LocalizedString} */ (`이 일기에서 태어난 별은 없어요.`)
 };
 
 /**
 * | output |
 * | --- |
-* | "Every star from this diary has been let go." |
+* | "No star was born from this diary." |
 *
 * @param {Diary_Reader_All_Let_GoInputs} inputs
 * @param {{ locale?: "en" | "ko" }} options

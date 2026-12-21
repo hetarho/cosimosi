@@ -60,6 +60,7 @@ function reasonMessage(reason: string): string | undefined {
       return m.error_memory_operation_conflict()
     case ERROR_REASONS.memoryRecallMemoryNotFound:
     case ERROR_REASONS.memoryViewSemanticMemoryNotFound:
+    case ERROR_REASONS.memoryViewDiaryNotFound:
     case ERROR_REASONS.memoryReleaseMemoryNotFound:
       return m.error_memory_target_not_found()
     case ERROR_REASONS.memoryRecallSourceChanged:

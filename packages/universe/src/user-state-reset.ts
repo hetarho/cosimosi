@@ -12,6 +12,7 @@ import { useInnerSkyTargetStore } from './inner-sky-target-store.ts'
 import { useLaunchedNeuronsStore } from './launched-neurons-store.ts'
 import { useNeuronStore } from './neuron-store.ts'
 import { useOpenDiaryTargetStore } from './open-diary-target-store.ts'
+import { useOpenedDiaryBodyStore } from './opened-diary-body-store.ts'
 import { usePendingFlyTargetStore } from './pending-fly-target-store.ts'
 import { useProposalStore } from './proposal-store.ts'
 import { useRecallTargetStore } from './recall-target-store.ts'
@@ -40,6 +41,7 @@ export function resetUniverseUserState(): void {
   useReleasedGroupsStore.getState().reset()
   useRecallTargetStore.getState().clear()
   useOpenDiaryTargetStore.getState().clear()
+  useOpenedDiaryBodyStore.getState().clear()
   useInnerSkyTargetStore.getState().clear()
   usePendingFlyTargetStore.getState().clear()
   useSpotlightStore.getState().clear()

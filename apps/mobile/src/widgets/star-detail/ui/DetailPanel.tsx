@@ -20,6 +20,7 @@ import {
   resolveSelection,
   starDetailMachine,
   useEpisodicMemoryStore,
+  useInnerSkyTargetStore,
   useRecallTargetStore,
   useNeuronStore,
   useUniverseClockStore,
@@ -104,6 +105,25 @@ export function DetailPanel({
     navigationActorRef.send({ type: 'CLEAR_SELECTION' })
   }, [navigationActorRef, clearDiaryNavigation])
 
+  // The lost run the panel is about to draw decides the restoration offer: one computation serves
+  // the text and the menu, so the offer never disagrees with what the diarist can see (RECALL-23).
+  const decaySpans = useMemo(
+    () => (selection.kind === 'episodic' ? currentDecaySpans(selection.memory, universeTime) : []),
+    [selection, universeTime],
+  )
+  const hasLostRun = decaySpans.some((span) => span.lost)
+
+  // The gist action is free navigation: close the panel, then name the memory whose gist star the
+  // inner sky should select. The paid gist view keeps its own confirmation (RECALL-31).
+  const openGist = useCallback(
+    (memoryId: string) => {
+      send({ type: 'OPEN_GIST' })
+      clearSelection()
+      useInnerSkyTargetStore.getState().request(memoryId)
+    },
+    [send, clearSelection],
+  )
+
   const episodicId = selection.kind === 'episodic' ? selection.memory.id : null
   const provenance = useProvenanceQuery(episodicId, phase === 'provenance')
 
@@ -170,6 +190,9 @@ export function DetailPanel({
               selection={selection}
               universeTime={universeTime}
               shape={worn.STAR_SHADER}
+              onOpenGist={
+                selection.kind === 'episodic' ? () => openGist(selection.memory.id) : undefined
+              }
               previewAction={
                 selection.kind === 'episodic' ? (
                   <Menu
@@ -189,12 +212,20 @@ export function DetailPanel({
                         label: m.star_detail_provenance(),
                         onSelect: () => send({ type: 'SHOW_PROVENANCE' }),
                       },
-                      {
-                        value: 'restore-text',
-                        label: m.memory_restore_title(),
-                        onSelect: () =>
-                          useRecallTargetStore.getState().request(selection.memory.id, 'restore'),
-                      },
+                      ...(hasLostRun
+                        ? [
+                            {
+                              value: 'restore-text',
+                              label: m.memory_restore_title(),
+                              onSelect: () => {
+                                send({ type: 'RESTORE_TEXT' })
+                                useRecallTargetStore
+                                  .getState()
+                                  .request(selection.memory.id, 'restore')
+                              },
+                            },
+                          ]
+                        : []),
                       {
                         value: 'diary',
                         label: m.star_detail_open_diary(),
@@ -219,7 +250,7 @@ export function DetailPanel({
           </StarPreviewActivity>
           {selection.kind === 'episodic' && (
             <>
-              <CurrentMemoryText spans={currentDecaySpans(selection.memory, universeTime)} />
+              <CurrentMemoryText spans={decaySpans} />
               <View style={styles.actions}>
                 <Button
                   color="primary"

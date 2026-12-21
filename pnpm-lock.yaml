@@ -481,6 +481,9 @@ importers:
       '@cosimosi/config':
         specifier: workspace:*
         version: link:../config
+      '@cosimosi/errors':
+        specifier: workspace:*
+        version: link:../errors
       '@cosimosi/state-machine':
         specifier: workspace:*
         version: link:../state-machine
@@ -488,6 +491,9 @@ importers:
         specifier: ^5.32.2
         version: 5.32.2
     devDependencies:
+      '@connectrpc/connect':
+        specifier: ^2.1.2
+        version: 2.1.2(@bufbuild/protobuf@2.12.1)
       '@types/node':
         specifier: ^24.13.2
         version: 24.13.2

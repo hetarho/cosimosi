@@ -1,4 +1,4 @@
-import { render } from '@testing-library/react-native'
+import { fireEvent, render } from '@testing-library/react-native'
 
 import { createEmotion } from '@cosimosi/emotion'
 import { defaultLocale, setActiveLocale } from '@cosimosi/i18n'
@@ -75,5 +75,48 @@ describe('StarMeta (mobile)', () => {
     const view = render(<StarMeta selection={{ kind: 'neuron', neuron }} universeTime={null} />)
     expect(view.getByText('market')).toBeTruthy()
     expect(view.queryByText(moodLabel('JOY'))).toBeNull()
+  })
+
+  it('shows no gist row while no gist has risen, and one action once it has, after the current state', () => {
+    const none = render(
+      <StarMeta
+        selection={{ kind: 'episodic', memory }}
+        universeTime="2026-06-25"
+        onOpenGist={() => undefined}
+      />,
+    )
+    expect(none.queryByText(m.star_meta_gist())).toBeNull()
+    expect(none.queryByText(m.star_detail_open_gist())).toBeNull()
+
+    const onOpenGist = jest.fn()
+    const risen = render(
+      <StarMeta
+        selection={{ kind: 'episodic', memory: { ...memory, semanticStage: 2 } }}
+        universeTime="2026-06-25"
+        onOpenGist={onOpenGist}
+      />,
+    )
+    expect(risen.getByText(m.star_meta_gist())).toBeTruthy()
+    expect(risen.getByText(m.star_meta_gist_stage({ stage: 2 }))).toBeTruthy()
+    fireEvent.press(risen.getByText(m.star_detail_open_gist()))
+    expect(onOpenGist).toHaveBeenCalledTimes(1)
+
+    // After 지금 상태 in reading order, and no hint of its own (RECALL-22 lists four).
+    const texts = JSON.stringify(risen.toJSON())
+    expect(texts.indexOf(m.star_meta_gist_stage({ stage: 2 }))).toBeGreaterThan(
+      texts.indexOf(m.star_meta_hint_forgetting_state()),
+    )
+  })
+
+  it('never shows the gist row for a neuron', () => {
+    const view = render(
+      <StarMeta
+        selection={{ kind: 'neuron', neuron }}
+        universeTime={null}
+        onOpenGist={() => undefined}
+      />,
+    )
+    expect(view.queryByText(m.star_meta_gist())).toBeNull()
+    expect(view.queryByText(m.star_detail_open_gist())).toBeNull()
   })
 })

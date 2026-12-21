@@ -1,30 +1,56 @@
 // @vitest-environment jsdom
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, render, screen, waitFor } from '@testing-library/react'
+import { act, cleanup, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createRouterTransport } from '@connectrpc/connect'
 import { TransportProvider } from '@connectrpc/connect-query'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 
-import { MemoryService } from '@cosimosi/api-client'
+import { MemoryService, TwinkleService } from '@cosimosi/api-client'
 import { ErrorToastContext } from '@cosimosi/errors/react'
+import { useEarnRequestStore } from '@cosimosi/twinkle'
+import { useOpenDiaryTargetStore } from '@cosimosi/universe'
 
 import { defaultLocale, m, setActiveLocale } from '../../../shared/i18n/index.ts'
 import { DiaryReaderBlock } from './DiaryReaderBlock.tsx'
 
 afterEach(cleanup)
 
+// What the ViewDiary handler answers: the original body alone.
+interface ViewDiaryResponse {
+  body: string
+}
+
 // One written day in May 2026, so the calendar has a mark and the list has a row to show.
 const DIARY_DATE = '2026-05-04'
 
-function mount(
-  view: 'list' | 'calendar',
-  overrides: { onViewChange?: (v: 'list' | 'calendar') => void } = {},
-) {
+interface MountOptions {
+  onViewChange?: (v: 'list' | 'calendar') => void
+  onExit?: () => void
+  keyword?: string
+  covered?: boolean
+  viewDiary?: () => Promise<ViewDiaryResponse>
+}
+
+function mount(view: 'list' | 'calendar', overrides: MountOptions = {}) {
   const calls: string[] = []
+  const reads: string[] = []
   const transport = createRouterTransport(({ service }) => {
+    service(TwinkleService, {
+      quoteSpend: () => {
+        calls.push('quoteSpend')
+        const covered = overrides.covered ?? true
+        return { cost: 10n, covered, shortfall: covered ? 0n : 4n }
+      },
+    })
     service(MemoryService, {
+      viewDiary: (request) => {
+        reads.push(request.operationId)
+        return overrides.viewDiary
+          ? overrides.viewDiary()
+          : Promise.resolve({ body: 'the sea was cold' })
+      },
       // One release inside its window, so the restore section has a row to prove it SURVIVES the
       // view switch rather than merely being absent from both branches.
       listReleases: () => ({
@@ -69,8 +95,8 @@ function mount(
       <QueryClientProvider client={queryClient}>
         <ErrorToastContext.Provider value={() => {}}>
           <DiaryReaderBlock
-            onExit={() => {}}
-            query={{}}
+            onExit={overrides.onExit ?? (() => {})}
+            query={{ query: overrides.keyword ?? '' }}
             onQueryChange={() => {}}
             view={view}
             onViewChange={overrides.onViewChange ?? (() => {})}
@@ -81,7 +107,14 @@ function mount(
       </QueryClientProvider>
     </TransportProvider>,
   )
-  return { ...result, calls }
+  return { ...result, calls, reads, queryClient }
+}
+
+const user = () => userEvent.setup()
+
+async function openCard() {
+  await user().click(await screen.findByRole('button', { name: /sea/ }))
+  return screen.findByRole('dialog')
 }
 
 describe('DiaryReaderBlock — the archive’s two shapes ([D12][A1])', () => {
@@ -103,7 +136,7 @@ describe('DiaryReaderBlock — the archive’s two shapes ([D12][A1])', () => {
 
   it('swaps only the body: the list’s rows for the month grid', async () => {
     const list = mount('list')
-    await waitFor(() => expect(list.container.textContent).toContain('the sea was cold'))
+    await waitFor(() => expect(list.container.textContent).toContain('sea'))
     expect(list.container.querySelector('.grid-cols-7')).toBeNull()
     list.unmount()
     cleanup()
@@ -149,7 +182,7 @@ describe('DiaryReaderBlock — the archive’s two shapes ([D12][A1])', () => {
 
   it('issues no calendar read at all while the list is showing', async () => {
     const list = mount('list')
-    await waitFor(() => expect(list.container.textContent).toContain('the sea was cold'))
+    await waitFor(() => expect(list.container.textContent).toContain('sea'))
     expect(list.calls).toContain('getDiaries')
     expect(list.calls).not.toContain('getDiaryCalendar')
   })
@@ -157,8 +190,110 @@ describe('DiaryReaderBlock — the archive’s two shapes ([D12][A1])', () => {
   it('spends nothing and shows no paid affordance in the calendar ([D11][T3][A8])', async () => {
     const calendar = mount('calendar')
     await waitFor(() => expect(calendar.container.querySelector('.grid-cols-7')).not.toBeNull())
-    // The list's one paid door is the whole-diary recall; the calendar exposes no slot for it.
+    // The grid itself exposes no entry action: the read, the jump and the delete live in the day modal.
     expect(calendar.container.textContent).not.toContain(m.diary_reader_recall_action())
     expect(calendar.container.textContent).not.toContain(m.deletion_delete_entry_action())
+  })
+})
+
+describe('DiaryReaderBlock — the paid original-diary read (DIARY-29)', () => {
+  beforeEach(() => {
+    setActiveLocale(defaultLocale)
+    useEarnRequestStore.getState().clear()
+    useOpenDiaryTargetStore.getState().clear()
+  })
+
+  async function expectLocked(dialog: HTMLElement, reads: string[]) {
+    await waitFor(() =>
+      expect(dialog.textContent).toContain(m.diary_reader_read_price({ cost: 10 })),
+    )
+    expect(dialog.textContent).toContain(m.diary_reader_body_locked())
+    expect(dialog.textContent).not.toContain('the sea was cold')
+    expect(reads).toEqual([])
+  }
+
+  it('opens an entry from a card locked, with the quoted price and no read', async () => {
+    const { reads } = mount('list')
+    await expectLocked(await openCard(), reads)
+  })
+
+  it('opens a calendar day locked', async () => {
+    const { reads, container } = mount('calendar')
+    await waitFor(() => expect(container.querySelector('.grid-cols-7')).not.toBeNull())
+    const day = await screen.findByRole('button', { name: new RegExp(DIARY_DATE) })
+    await user().click(day)
+    await expectLocked(await screen.findByRole('dialog'), reads)
+  })
+
+  it('opens the star-detail deep link locked', async () => {
+    const { reads, container } = mount('list')
+    await waitFor(() => expect(container.textContent).toContain('sea'))
+    act(() => useOpenDiaryTargetStore.getState().request('m1'))
+    await expectLocked(await screen.findByRole('dialog'), reads)
+  })
+
+  it('reveals the body verbatim with the keyword marked after one read', async () => {
+    const { reads, queryClient } = mount('list', { keyword: 'cold' })
+    const dialog = await openCard()
+    await user().click(await screen.findByRole('button', { name: m.diary_reader_read_action() }))
+    const invalidate = vi.spyOn(queryClient, 'invalidateQueries')
+    await user().click(await screen.findByRole('button', { name: m.twinkle_cost_proceed() }))
+
+    await waitFor(() => expect(dialog.textContent).toContain('the sea was cold'))
+    expect(dialog.querySelector('mark')?.textContent).toBe('cold')
+    expect(reads).toHaveLength(1)
+    // The balance seam invalidates the whole Twinkle service: the balance and any open quote.
+    expect(JSON.stringify(invalidate.mock.calls)).toContain('cosimosi.twinkle.v1.TwinkleService')
+  })
+
+  it('cancel returns to the locked entry and sends nothing', async () => {
+    const { reads } = mount('list')
+    const dialog = await openCard()
+    await user().click(await screen.findByRole('button', { name: m.diary_reader_read_action() }))
+    await user().click(await screen.findByRole('button', { name: m.twinkle_cost_cancel() }))
+    await expectLocked(dialog, reads)
+    expect(screen.queryByRole('button', { name: m.diary_reader_read_action() })).not.toBeNull()
+  })
+
+  it('shows the shortfall and leaves for the earn guide when the quote is not covered', async () => {
+    const onExit = vi.fn()
+    const { reads } = mount('list', { covered: false, onExit })
+    const dialog = await openCard()
+    await user().click(await screen.findByRole('button', { name: m.diary_reader_read_action() }))
+    await waitFor(() => expect(dialog.textContent).toContain(m.twinkle_cost_shortfall_label()))
+    expect(dialog.textContent).toContain('10')
+    expect(dialog.textContent).toContain('4')
+
+    await user().click(screen.getByRole('button', { name: m.twinkle_cost_earn() }))
+    expect(useEarnRequestStore.getState().requested).toBe(true)
+    expect(onExit).toHaveBeenCalledOnce()
+    expect(reads).toEqual([])
+  })
+
+  it('cannot be dismissed while the read is in flight', async () => {
+    let finish!: (response: ViewDiaryResponse) => void
+    const pending = new Promise<ViewDiaryResponse>((resolve) => (finish = resolve))
+    mount('list', { viewDiary: () => pending })
+    const dialog = await openCard()
+    await user().click(await screen.findByRole('button', { name: m.diary_reader_read_action() }))
+    await user().click(await screen.findByRole('button', { name: m.twinkle_cost_proceed() }))
+    await waitFor(() => expect(dialog.textContent).toContain(m.diary_reader_reading()))
+
+    await user().click(screen.getByRole('button', { name: m.common_dismiss() }))
+    await user().keyboard('{Escape}')
+    expect(screen.queryByRole('dialog')).not.toBeNull()
+    expect(screen.getByRole('button', { name: m.deletion_delete_entry_action() })).toHaveProperty(
+      'disabled',
+      true,
+    )
+    expect(screen.getByRole('button', { name: m.diary_reader_recall_action() })).toHaveProperty(
+      'disabled',
+      true,
+    )
+
+    finish({ body: 'the sea was cold' })
+    await waitFor(() => expect(dialog.textContent).toContain('the sea was cold'))
+    await user().click(screen.getByRole('button', { name: m.common_dismiss() }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
   })
 })

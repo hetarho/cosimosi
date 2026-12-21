@@ -98,4 +98,41 @@ describe('StarMeta', () => {
     expect(html).not.toContain(moodLabel('JOY'))
     expect(html).not.toContain('<canvas')
   })
+
+  it('shows no gist row while no gist has risen, and one action once it has, after the current state', () => {
+    const render = (semanticStage: number) =>
+      renderToString(
+        createElement(StarMeta, {
+          selection: { kind: 'episodic', memory: { ...memory, semanticStage } },
+          universeTime: '2026-06-25',
+          onOpenGist: () => undefined,
+        }),
+      )
+
+    const none = render(0)
+    expect(none).not.toContain(m.star_meta_gist())
+    expect(none).not.toContain(m.star_detail_open_gist())
+
+    const risen = render(2)
+    expect(risen).toContain(m.star_meta_gist())
+    expect(risen).toContain(m.star_meta_gist_stage({ stage: 2 }))
+    expect(risen).toContain(m.star_detail_open_gist())
+    expect(risen.indexOf(m.star_meta_gist_stage({ stage: 2 }))).toBeGreaterThan(
+      risen.indexOf(m.star_meta_forgetting_state()),
+    )
+    // No ⓘ on the gist row: RECALL-22 lists four hints and none for the gist.
+    expect(risen).not.toContain(m.star_meta_hint_label({ label: m.star_meta_gist() }))
+  })
+
+  it('never shows the gist row for a neuron', () => {
+    const html = renderToString(
+      createElement(StarMeta, {
+        selection: { kind: 'neuron', neuron },
+        universeTime: null,
+        onOpenGist: () => undefined,
+      }),
+    )
+    expect(html).not.toContain(m.star_meta_gist())
+    expect(html).not.toContain(m.star_detail_open_gist())
+  })
 })

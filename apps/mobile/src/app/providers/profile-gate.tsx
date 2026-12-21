@@ -8,6 +8,7 @@ import { createGetProfileQueryOptions } from '@cosimosi/api-client'
 import {
   hasSignupCompletion,
   pendingInvite,
+  readWithdrawnRefusal,
   recordSignupCompletion,
   takeSignupCompletion,
 } from '@cosimosi/account'
@@ -17,6 +18,7 @@ import { Button, Card, tokens } from '@cosimosi/ui'
 
 import { NicknameStep } from '../../features/sign-up/index.ts'
 import { ChooseMoodColors } from '../../features/choose-mood-colors/index.ts'
+import { RestoreAccount } from '../../features/restore-account/index.ts'
 
 export function MobileProfileGate({ children }: { children?: ReactNode }) {
   const transport = useTransport()
@@ -39,6 +41,15 @@ export function MobileProfileGate({ children }: { children?: ReactNode }) {
 
   if (profile.isPending) return <ProfileGateHold />
   if (profile.isError) {
+    const withdrawn = readWithdrawnRefusal(profile.error)
+    if (withdrawn) {
+      return (
+        <RestoreAccount
+          restoreDeadlineAt={withdrawn.restoreDeadlineAt}
+          onRestored={() => profile.refetch()}
+        />
+      )
+    }
     return (
       <View style={styles.root}>
         <Card style={styles.card}>

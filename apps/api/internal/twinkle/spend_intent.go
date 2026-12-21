@@ -37,6 +37,12 @@ func GistViewSpendIntent(semanticStage int, dedupKey string) SpendIntent {
 	return SpendIntent{reason: ReasonGistView, semanticStage: semanticStage, dedupKey: dedupKey}
 }
 
+// DiaryViewSpendIntent meters an original-diary read (DIARY-29). It carries no amount, depth or
+// stage: the flat price comes from spendPrice, never from the caller (TWINK-15).
+func DiaryViewSpendIntent(dedupKey string) SpendIntent {
+	return SpendIntent{reason: ReasonViewDiary, dedupKey: dedupKey}
+}
+
 // PurchaseSpendIntent meters an ornament purchase ([P9]). `amount` is the caller's AUTHORITATIVE
 // catalog total — twinkle is told what it costs and never learns what was bought, so an ornament id,
 // kind or color cannot reach the ledger ([I11]).
@@ -55,9 +61,11 @@ func PurchaseSpendIntent(amount int, dedupKey string) SpendIntent {
 type SpendKind string
 
 const (
-	SpendKindRecall      SpendKind = "recall"
-	SpendKindGistView    SpendKind = "gist_view"
+	SpendKindRecall   SpendKind = "recall"
+	SpendKindGistView SpendKind = "gist_view"
+	// SpendKindDiaryRecall is retired (TWINK-13): no flow constructs it and it is SMALL-ineligible.
 	SpendKindDiaryRecall SpendKind = "diary_recall"
+	SpendKindDiaryView   SpendKind = "diary_view"
 	SpendKindPurchase    SpendKind = "purchase"
 )
 

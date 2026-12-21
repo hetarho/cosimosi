@@ -111,17 +111,9 @@
 | T222 | LLM calls go through one OpenRouter adapter behind an evidence gate | AI ADMIN | T306 T307 | blocked@261103 |
 | T346 | Restore the glow star cores lost to the occlusion fix | ARCH | T344 | blocked@261213 |
 | T347 | Multisample the web scene pass where it is measured to fit | ARCH | T342 | blocked@261213 |
-| T404 | Twinkle prices and records an original-diary read | TWINK DIARY UL | - | todo |
-| T405 | `ViewDiary` returns a diary's body for a Twinkle spend | DIARY MEM TWINK ERR UL | T404 | todo |
-| T406 | The web diary reader keeps the body locked until a paid read | DIARY TWINK ERR CLIENT UL | T404 T405 | todo |
 | T407 | The mobile diary reader keeps the body locked until a paid read | DIARY TWINK ERR CLIENT | T406 | todo |
 | T408 | Client read models carry no diary body and no provenance text | DIARY RECALL DEMO | T406 T407 | todo |
 | T409 | `GetDiaries` and `GetProvenance` stop sending diary text | DIARY RECALL UL | T408 | todo |
-| T410 | One shared account module reads a withdrawn refusal and runs the restore | ACCT ERR CLIENT UI | - | todo |
-| T411 | Web: a withdrawn sign-in lands on the restore screen and can come back | ACCT AUTH ERR UI | T410 | todo |
-| T412 | Mobile: a withdrawn sign-in lands on the restore screen and can come back | ACCT AUTH ERR UI | T410 T411 | todo |
-| T418 | Web star detail offers restoration only for a blurred memory and leads a risen memory to its gist star | RECALL CONSOL DIARY | T417 T424 T401 | todo |
-| T425 | Mobile star detail offers restoration only for a blurred memory and leads a risen memory to its gist star | RECALL CONSOL DIARY | T418 T403 | todo |
 | T426 | The Twinkle history names an original-diary read | TWINK UL | T404 | todo |
 
 ## work
@@ -137,6 +129,5 @@
 | guidesky | 2 | 1 | 1 | 0 | 0 | 0 | 0 | 2026-12-16T09:04:24.440Z | [history](work/guidesky.json) |
 
 ## next
-- gusta-implement-task T418
-- gusta-implement-task T410
-- gusta-implement-task T404
+- gusta-implement-task T407
+- gusta-implement-task T426

@@ -6,9 +6,9 @@ export interface HighlightedBodyProps {
   query: string
 }
 
-// widgets/diary-reader ui ([D9][D10]): marks the keyword inside text the row is already showing.
-// It highlights in place and never re-centres on the hit, so the preview stays the prefix
-// diaryPreview produced — a match-centred excerpt is the snippet [D10] rules out.
+// widgets/diary-reader ui ([D9][D10]): marks the keyword inside the original body an opened entry
+// shows once it has been read. It highlights in place and never excerpts around the hit — a
+// match-centred excerpt is the snippet [D10] rules out.
 export function HighlightedBody({ text, query }: HighlightedBodyProps) {
   const segments = highlightSegments(text, query)
   if (segments.length === 1 && !segments[0]?.match) return text

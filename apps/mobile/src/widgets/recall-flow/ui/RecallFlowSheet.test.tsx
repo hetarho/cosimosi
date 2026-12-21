@@ -219,4 +219,56 @@ describe('RecallFlowSheet (mobile)', () => {
     })
     expect(useEpisodicMemoryStore.getState().byId.m1?.currentText).toBe('the whole vivid afternoon')
   })
+
+  it('says only that the stored text is back after a restoration', async () => {
+    useEpisodicMemoryStore.getState().setAll([fadedMemory])
+    const transport = createRouterTransport(({ service }) => {
+      service(MemoryService, {
+        syncStatus: () => ({ today: '2026-07-02', needsSync: false }),
+        restoreMemoryText: () => ({
+          reconsolidated: false,
+          currentText: fadedMemory.currentText,
+          seed: 7n,
+          recallCount: 1,
+          effectiveStrength: 0.9,
+          previousUniverseTime: '2026-07-02',
+          universeTime: '2026-07-02',
+        }),
+      })
+    })
+    useRecallTargetStore.getState().request('m1', 'restore')
+    const view = renderSheet(transport)
+
+    fireEvent.press(await view.findByText(m.twinkle_cost_proceed()))
+    // The dialog title and the confirm button share one label; the button is the one pressed.
+    fireEvent.press(await view.findByRole('button', { name: m.memory_restore_confirm() }))
+
+    await waitFor(() => expect(view.getAllByText(m.memory_restore_result())).toHaveLength(1))
+    expect(view.queryByText(m.recall_result_reinforced())).toBeNull()
+    expect(view.queryByText(m.recall_result_reconsolidated())).toBeNull()
+  })
+
+  it('leaves a free recall result as it was', async () => {
+    const transport = createRouterTransport(({ service }) => {
+      service(MemoryService, {
+        syncStatus: () => ({ today: '2026-07-02', needsSync: false }),
+        recall: () => ({
+          reconsolidated: false,
+          currentText: vividMemory.currentText,
+          seed: 7n,
+          recallCount: 1,
+          effectiveStrength: 0.9,
+          previousUniverseTime: '2026-07-02',
+          universeTime: '2026-07-02',
+        }),
+      })
+    })
+    useRecallTargetStore.getState().request('m1')
+    const view = renderSheet(transport)
+
+    fireEvent.press(await view.findByText(m.recall_confirm()))
+
+    await waitFor(() => expect(view.getByText(m.recall_result_reinforced())).toBeTruthy())
+    expect(view.queryByText(m.memory_restore_result())).toBeNull()
+  })
 })

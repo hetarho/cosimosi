@@ -74,9 +74,9 @@ function mount(view: 'list' | 'calendar') {
 describe('DiaryReaderPage under a drawing host (UI-66)', () => {
   it('seats the search controls and the list in the canvas form, with the rows left opaque', async () => {
     const { container } = mount('list')
-    await waitFor(() => expect(container.textContent).toContain('the sea was cold'))
+    // A card carries no body text (DIARY-6), so the row's arrival is the card itself.
+    await waitFor(() => expect(container.querySelector('.card-surface')).not.toBeNull())
     await act(async () => {})
-    expect(container.querySelector('.card-surface')).not.toBeNull()
     // The keyword field is a dust surface, and no control of the page keeps a CSS edge of its own.
     expect(screen.getByLabelText(m.diary_search_keyword_label()).getAttribute('data-dust')).toBe(
       'canvas',

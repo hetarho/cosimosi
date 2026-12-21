@@ -20,6 +20,7 @@ var (
 	ErrPredictionErrorRequired  = errors.New("memory service requires a prediction-error port")
 	ErrGistsRequired            = errors.New("memory service requires a gist reader")
 	ErrViewSemanticsRequired    = errors.New("memory service requires a view-semantic repo")
+	ErrViewDiariesRequired      = errors.New("memory service requires a view-diary repo")
 	ErrSignalsRequired          = errors.New("memory service requires a spend-signal repo")
 	ErrProvenanceRequired       = errors.New("memory service requires a provenance reader")
 	ErrExportsRequired          = errors.New("memory service requires an export reader")

@@ -65,6 +65,16 @@ describe('toAppError', () => {
     expect(giveUpCopy).not.toContain('source_text')
   })
 
+  it('shows the shared target-not-found copy for a diary that cannot be read', () => {
+    const missingDiary = connectError(Code.NotFound, {
+      reason: ERROR_REASONS.memoryViewDiaryNotFound,
+      domain: 'memory',
+      requestId: 'request-missing-diary',
+    })
+    expect(ERROR_REASONS.memoryViewDiaryNotFound).toBe('MEMORY_VIEW_DIARY_NOT_FOUND')
+    expect(presentAppError(missingDiary).message).toBe(m.error_memory_target_not_found())
+  })
+
   it('tells the operator to narrow a search instead of blaming an allowance', () => {
     const tooBroad = connectError(Code.ResourceExhausted, {
       reason: ERROR_REASONS.adminUserSearchTooBroad,

@@ -47,6 +47,15 @@ func (s *paidStub) ViewSemantic(_ context.Context, scope platform.UserScope, ope
 	return memory.ViewSemanticResult{Text: "gist", ReachedStage: 2}, s.err
 }
 
+func (s *paidStub) ViewDiary(_ context.Context, scope platform.UserScope, operation, target string) (memory.ViewDiaryResult, error) {
+	s.calls++
+	s.scope, s.operation, s.target = scope.UserID(), operation, target
+	if s.err != nil {
+		return memory.ViewDiaryResult{}, s.err
+	}
+	return memory.ViewDiaryResult{Body: "original body"}, nil
+}
+
 func TestPaidHandlersForwardIdentityConsentAndCanonicalErrors(t *testing.T) {
 	stub := &paidStub{}
 	server, err := NewPaidServer(stub)
@@ -86,6 +95,20 @@ func TestPaidHandlersForwardIdentityConsentAndCanonicalErrors(t *testing.T) {
 	gist, err := client.ViewSemantic(context.Background(), view)
 	if err != nil || stub.operation != "gist-intent" || gist.Msg.Text != "gist" || gist.Msg.ReachedStage != 2 {
 		t.Fatalf("gist contract: %+v / %v", stub, err)
+	}
+	read := connect.NewRequest(&memoryv1.ViewDiaryRequest{OperationId: "read-intent", DiaryId: "entry"})
+	read.Header().Set("X-Test-User", "owner")
+	body, err := client.ViewDiary(context.Background(), read)
+	if err != nil || stub.operation != "read-intent" || stub.target != "entry" || body.Msg.Body != "original body" {
+		t.Fatalf("diary read contract: %+v / %v", stub, err)
+	}
+	stub.err = memory.ErrInsufficientTwinkle
+	if _, err := client.ViewDiary(context.Background(), read); connect.CodeOf(err) != connect.CodeResourceExhausted || errorReason(t, err) != reasonInsufficientTwinkle {
+		t.Fatalf("unaffordable diary read: %v", err)
+	}
+	stub.err = memory.ErrViewDiaryNotFound
+	if _, err := client.ViewDiary(context.Background(), read); connect.CodeOf(err) != connect.CodeNotFound || errorReason(t, err) != reasonViewDiaryNotFound {
+		t.Fatalf("missing diary read: %v", err)
 	}
 	stub.err = memory.ErrSyncConsentRequired
 	_, err = client.Recall(context.Background(), req)

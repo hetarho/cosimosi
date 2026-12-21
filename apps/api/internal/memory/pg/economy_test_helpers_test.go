@@ -75,6 +75,7 @@ func newGraphServices(t *testing.T, deps graphServiceDeps) *graphServices {
 	services.PaidActionService, err = memory.NewPaidActionService(memory.PaidActionDeps{
 		Recalls:         store,
 		ViewSemantics:   store,
+		ViewDiaries:     store,
 		PredictionError: adapters.PredictionError,
 		Progression:     progression,
 		UserZone:        memory.UTCUserZone{},

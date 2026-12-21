@@ -1,13 +1,14 @@
 import { Linking, Share, TextInput } from 'react-native'
 
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native'
-import { createRouterTransport } from '@connectrpc/connect'
+import { Code, ConnectError, createRouterTransport } from '@connectrpc/connect'
 
 import type { LinkingOptions } from '@react-navigation/native'
 
 import {
   AccountService,
   AuthProviderKind,
+  ErrorInfoSchema,
   createGetUniverseQueryKey,
   createGetBalanceQueryOptions,
   createQuoteSpendQueryOptions,
@@ -64,10 +65,26 @@ const emptyUniverse = {
   universeTime: '',
 } as unknown as GetUniverseResponse
 
+function refusal(
+  code: Code,
+  reason: string,
+  domain: string,
+  metadata: Record<string, string> = {},
+) {
+  return new ConnectError('refused', code, undefined, [
+    { desc: ErrorInfoSchema, value: { reason, domain, metadata } },
+  ])
+}
+
 function createMobileAppTransport(
   options: {
     profilePresent?: boolean
     profileError?: boolean
+    // The profile read is refused as withdrawn until `restoreAccount` flips it.
+    withdrawn?: boolean
+    // `restoreAccount` answers the window-expired refusal instead of restoring.
+    restoreExpired?: boolean
+    onRestore?: () => void
     onGetProfile?: () => void
     onGetUniverse?: () => void
     onGetMoodColors?: () => void
@@ -85,6 +102,7 @@ function createMobileAppTransport(
   } = {},
 ) {
   let profilePresent = options.profilePresent !== false
+  let withdrawn = options.withdrawn === true
   let currentProfile = {
     nickname: 'Test user',
     timezone: 'UTC',
@@ -96,6 +114,12 @@ function createMobileAppTransport(
     service(AccountService, {
       getProfile: () => {
         options.onGetProfile?.()
+        if (withdrawn) {
+          throw refusal(Code.PermissionDenied, 'PLATFORM_ACCOUNT_WITHDRAWN', 'platform', {
+            withdrawn_at: '2026-07-26T00:00:00Z',
+            restore_deadline_at: '2026-08-25T12:00:00Z',
+          })
+        }
         if (options.profileError) throw new Error('profile refused')
         return !profilePresent
           ? {}
@@ -144,6 +168,14 @@ function createMobileAppTransport(
         token: 'invite-token',
         expiresAt: '2026-08-02T00:00:00Z',
       }),
+      restoreAccount: () => {
+        options.onRestore?.()
+        if (options.restoreExpired) {
+          throw refusal(Code.FailedPrecondition, 'ACCOUNT_RESTORE_WINDOW_EXPIRED', 'account')
+        }
+        withdrawn = false
+        return {}
+      },
       withdraw: () => {
         options.onWithdraw?.()
         return {
@@ -434,6 +466,73 @@ describe('mobile auth gate', () => {
       expect(screen.getByText(m.signup_profile_retry())).toBeTruthy()
       expect(screen.getByText(m.signup_profile_sign_out())).toBeTruthy()
       expect(screen.queryByText(m.signup_nickname_title())).toBeNull()
+    } finally {
+      view.unmount()
+      fakes.dispose()
+    }
+  })
+
+  it('lands a withdrawn sign-in on the restore screen with no palette or universe read', async () => {
+    let paletteReads = 0
+    let universeReads = 0
+    const fakes = createMobileShellFakes({
+      userId: 'withdrawn-user',
+      transport: createMobileAppTransport({
+        withdrawn: true,
+        onGetMoodColors: () => (paletteReads += 1),
+        onGetUniverse: () => (universeReads += 1),
+      }),
+    })
+    const view = renderShell(fakes)
+    try {
+      await waitFor(() => expect(screen.getByText(m.restore_account_title())).toBeTruthy())
+      expect(screen.getByText(/^It will be permanently removed on 2026-08-2[56]\.$/)).toBeTruthy()
+      expect(screen.getByText(m.restore_account_action())).toBeTruthy()
+      expect(screen.getByText(m.signup_profile_sign_out())).toBeTruthy()
+      expect(screen.queryByText(m.signup_profile_refused())).toBeNull()
+      expect(paletteReads).toBe(0)
+      expect(universeReads).toBe(0)
+    } finally {
+      view.unmount()
+      fakes.dispose()
+    }
+  })
+
+  it('restores once and goes on to the universe screen', async () => {
+    let restores = 0
+    const fakes = createMobileShellFakes({
+      userId: 'withdrawn-user',
+      transport: createMobileAppTransport({ withdrawn: true, onRestore: () => (restores += 1) }),
+    })
+    setClientCacheData(fakes.queryClient, createGetUniverseQueryKey(fakes.transport), emptyUniverse)
+    const view = renderShell(fakes)
+    try {
+      await waitFor(() => expect(screen.getByText(m.restore_account_action())).toBeTruthy())
+      fireEvent.press(screen.getByText(m.restore_account_action()))
+      await waitFor(() =>
+        expect(screen.getByRole('button', { name: m.diary_reader_title() })).toBeTruthy(),
+      )
+      expect(restores).toBe(1)
+      expect(screen.queryByText(m.restore_account_title())).toBeNull()
+    } finally {
+      view.unmount()
+      fakes.dispose()
+    }
+  })
+
+  it('offers sign-out only once the restore window has closed, and sign-out returns to login', async () => {
+    const fakes = createMobileShellFakes({
+      userId: 'withdrawn-user',
+      transport: createMobileAppTransport({ withdrawn: true, restoreExpired: true }),
+    })
+    const view = renderShell(fakes)
+    try {
+      await waitFor(() => expect(screen.getByText(m.restore_account_action())).toBeTruthy())
+      fireEvent.press(screen.getByText(m.restore_account_action()))
+      await waitFor(() => expect(screen.getByText(m.restore_account_expired())).toBeTruthy())
+      expect(screen.queryByText(m.restore_account_action())).toBeNull()
+      fireEvent.press(screen.getByText(m.signup_profile_sign_out()))
+      await waitFor(() => expect(screen.getByText(m.login_title())).toBeTruthy())
     } finally {
       view.unmount()
       fakes.dispose()

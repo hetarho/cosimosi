@@ -7,8 +7,10 @@ import { createGetProfileQueryOptions } from '@cosimosi/api-client'
 import {
   hasSignupCompletion,
   pendingInvite,
+  readWithdrawnRefusal,
   recordSignupCompletion,
   takeSignupCompletion,
+  type WithdrawnRefusal,
 } from '@cosimosi/account'
 import { useAuthFacade } from '@cosimosi/auth/react'
 import { m } from '../../shared/i18n/index.ts'
@@ -16,6 +18,7 @@ import { Button, Card } from '@cosimosi/ui'
 
 import { NicknameStep } from '../../features/sign-up/index.ts'
 import { ChooseMoodColors } from '../../features/choose-mood-colors/index.ts'
+import { RestoreAccount } from '../../features/restore-account/index.ts'
 
 export function ProfileGate({ children }: { children?: ReactNode }) {
   const transport = useTransport()
@@ -25,6 +28,9 @@ export function ProfileGate({ children }: { children?: ReactNode }) {
     retry: false,
   })
   const profilePresent = profile.data?.profile !== undefined
+  // A query that never held data returns to `pending` while it refetches, so the gate keeps the
+  // refusal it is restoring from to hold the restore screen on screen until the re-read settles.
+  const [restoring, setRestoring] = useState<WithdrawnRefusal | null>(null)
   const [colorGate, setColorGate] = useState<'show' | 'done'>(() =>
     hasSignupCompletion() ? 'show' : 'done',
   )
@@ -36,6 +42,22 @@ export function ProfileGate({ children }: { children?: ReactNode }) {
     if (colorGate === 'show') takeSignupCompletion()
   }, [colorGate])
 
+  const withdrawn = (profile.isError ? readWithdrawnRefusal(profile.error) : null) ?? restoring
+  if (withdrawn && !profile.isSuccess) {
+    return (
+      <RestoreAccount
+        restoreDeadlineAt={withdrawn.restoreDeadlineAt}
+        onRestored={async () => {
+          setRestoring(withdrawn)
+          try {
+            await profile.refetch()
+          } finally {
+            setRestoring(null)
+          }
+        }}
+      />
+    )
+  }
   if (profile.isPending) return <ProfileGateHold />
   if (profile.isError) {
     return (

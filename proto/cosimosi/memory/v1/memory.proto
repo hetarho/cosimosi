@@ -45,6 +45,9 @@ service MemoryService {
   // 요지 열람 — read-only gist-stage view; spends Twinkle (via the SpendGate) — NOT NO_SIDE_EFFECTS.
   // It never rewrites, never reconsolidates, and never advances the clock [R8][I2][I10].
   rpc ViewSemantic(ViewSemanticRequest) returns (ViewSemanticResponse);
+  // 원본 일기 열람 — returns a diary's immutable body; spends Twinkle, so NOT NO_SIDE_EFFECTS.
+  // Advances no universe revision and keeps no copy of the body [DIARY-29].
+  rpc ViewDiary(ViewDiaryRequest) returns (ViewDiaryResponse);
   // Server-authoritative sync status: the UTC "today" a recall/whole-diary-recall sync advances
   // to, and whether the clock currently lags it (needs_sync). The consent decision is derived
   // from the SERVER clock here, never a client Date — client skew / UTC boundaries can neither
@@ -329,6 +332,17 @@ message ViewSemanticResponse {
   reserved 2;
   // memory.semantic_stage — how far it has risen, and therefore what was read [C6][V9].
   int32 reached_stage = 3;
+}
+
+message ViewDiaryRequest {
+  string diary_id = 1;
+  // Client-minted idempotency key: a retry under the same id returns the body with no second debit.
+  string operation_id = 2;
+}
+
+message ViewDiaryResponse {
+  // The diary's original body, verbatim.
+  string body = 1;
 }
 
 message RecallDiaryStarsResponse {

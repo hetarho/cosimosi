@@ -439,6 +439,8 @@ func domainError(err error) error {
 		return apperr.Domain(connect.CodeNotFound, reasonRecallNoLiveMemories, err, nil)
 	case errors.Is(err, memory.ErrViewSemanticMemoryNotFound):
 		return apperr.Domain(connect.CodeNotFound, reasonViewSemanticMemoryNotFound, err, nil)
+	case errors.Is(err, memory.ErrViewDiaryNotFound):
+		return apperr.Domain(connect.CodeNotFound, reasonViewDiaryNotFound, err, nil)
 	case errors.Is(err, memory.ErrProvenanceMemoryNotFound):
 		return apperr.Domain(connect.CodeNotFound, reasonProvenanceMemoryNotFound, err, nil)
 	case errors.Is(err, memory.ErrReleaseMemoryNotFound):

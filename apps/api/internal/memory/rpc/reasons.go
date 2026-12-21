@@ -22,6 +22,7 @@ const (
 	reasonRecallMemoryNotFound       = "MEMORY_RECALL_MEMORY_NOT_FOUND"
 	reasonRecallNoLiveMemories       = "MEMORY_RECALL_NO_LIVE_MEMORIES"
 	reasonViewSemanticMemoryNotFound = "MEMORY_VIEW_SEMANTIC_MEMORY_NOT_FOUND"
+	reasonViewDiaryNotFound          = "MEMORY_VIEW_DIARY_NOT_FOUND"
 	reasonProvenanceMemoryNotFound   = "MEMORY_PROVENANCE_MEMORY_NOT_FOUND"
 	reasonReleaseMemoryNotFound      = "MEMORY_RELEASE_MEMORY_NOT_FOUND"
 	reasonReleaseNoLiveMemories      = "MEMORY_RELEASE_NO_LIVE_MEMORIES"

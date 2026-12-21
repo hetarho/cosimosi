@@ -23,6 +23,14 @@
 - task T419: completed · claude/sonnet@high (78d3c54a57d3)
 - task T421: completed · claude/sonnet@medium (bce1db54c2b1)
 - task T423: completed · claude/sonnet@high (f805e29d8d22)
+- task T424: completed · claude/sonnet@medium (3f40b390263f)
+- task T418: completed · claude/sonnet@high (d5d04269f699)
+- task T425: completed · claude/sonnet@high (140f90bbc9bc)
+- task T410: completed · claude/sonnet@high (a5ddb668fef1)
+- task T411: completed · claude/sonnet@high (e6244ed8574d)
+- task T412: completed · claude/sonnet@high (fe3cd873ecfa)
+- task T404: completed · claude/sonnet@high (90dc1dc11653)
+- task T405: completed · claude/opus@medium (2cf7e81dc10d)
 
 ## decided
 - 261109 decided T250 T251 T252 T253 T254 T255 T256 T257 T258 T259 T260 T261 T262 T263 T264 T265 T266 T267: local13 six-hour run integrated 18 independently reviewed tasks for landing, demo and post-signup tour UX; final pnpm check passes 4a1789fd in 190s; 26 owner options parked in review/landing-tutorial-ux-261109 with a decision page linked from reports/261109-local13
@@ -216,6 +224,7 @@
 - 261221 decided T422 CONSOL-22 VIS-28: T422 the demo (DemoUniverseScene, outside touches) mounts InnerSkyScene at the press with no CrossingCamera of its own and its CameraControls and UniverseFraming in the outside branch: how does it follow the handoff? -> InnerSkyScene keeps an optional onFrame; a host passing it gets the camera held from the press on the near rule, and its inner core stands in for the outside glow beyond the handoff (outside swell, then inside), so the demo loses the removed synthetic disc but keeps one light; the demo passes gistGlow(visit.memories) (alt: move the demo to the far-part handoff now, rejected: its outside branch carries two more camera drivers to suspend | leave the demo without a core, rejected: its far view would be empty sky). INNER_SKY and INNER_SKY_CROSSING are now exported from @cosimosi/universe (outside touches) because the acceptance reads them
 - 261221 decided T417: T417 react-hooks/set-state-in-effect bans entering from the gist-request effect (useEffectEvent and a render-phase enter are flagged too; the eslint.config.packages.mjs file list may only shrink) -> inside, frame() serves the request; outside, the effect only drops it or schedules enter() as a queueMicrotask callback its cleanup cancels, as SkySphere and use-dust-surface do (alt: list use-inner-sky.ts in COMPILER_MODEL_FILES, rejected: outside touches and the list only shrinks)
 - 261221 decided T417: T417 split request on a finished task: every acceptance item was implemented at b1f1749c and the task-tier check passed again (exit 0, 142s), so the unit closed T417 instead of splitting it (alt: split into a done first part plus todo tasks for already-done acceptance, rejected: it would plan work that exists)
+- 261221 decided T405: T405 integration test split: graph/receipt/replay/release/cross-user invariants in internal/memory/pg/view_diary_test.go with a recording economy, and the real-ledger price, single debit and unaffordable checks in cmd/api/view_diary_integration_test.go (alt: one pg test importing twinkle) chosen because only the composition root may see both contexts
 
 ## parked
 - 261109 parked VIS-46 WRITE-3 ONB-18: on phones the first launched memories sit off-screen under the tour caption (F39, decide with F10/F29), and the revisit caption says a star keeps what you wrote instead of naming fading and recall (F40)
@@ -256,6 +265,8 @@
 - time: 1h39m — implementation 1h24m/9 (model 1h00m, task checks 24m), gate 0m, CI 0m, host 15m, phase gates 8m/2 (beside units); slowest T403 17m; input 43.4M tokens, cache read 98%
 - task checks: 18 runs, 24m; avg over 60s: `pnpm lint && pnpm typecheck:affected && pnpm test:affected && pnpm gates:affected` avg 84s ×9, `sh -c 'pnpm lint && pnpm typecheck:affected && pnpm test:affected && pnpm gates:affected'` avg 98s ×5 — suggested for the batch gate (inbox)
 - phase gate 1 53d51c37: flaky (-)
+- phase gate 2 1eea85b3: flaky (-)
+- phase gate 3 0aa9fbdc: pass (-)
 
 ## next
 - loop stopped: scope-done

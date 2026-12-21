@@ -241,6 +241,7 @@ func newFixture(t *testing.T) *serviceFixture {
 	fixture.paid, err = NewPaidActionService(PaidActionDeps{
 		Recalls:         fixture.launches,
 		ViewSemantics:   fixture.launches,
+		ViewDiaries:     &fakeViewDiaryStore{},
 		PredictionError: fixture.predictionError,
 		Progression:     fixture.progression,
 		UserZone:        zone,

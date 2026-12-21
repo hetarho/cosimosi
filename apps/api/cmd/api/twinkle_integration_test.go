@@ -394,6 +394,15 @@ func TestTwinkleIntentMapsKindsAndSignals(t *testing.T) {
 	if err != nil || gist != twinkle.GistViewSpendIntent(3, gistKey) {
 		t.Fatalf("gist intent = %+v (err %v), want a gist-view intent carrying stage 3 and its op key", gist, err)
 	}
+	// An original-diary read keys its spend on the diary, not a memory (TWINK-16).
+	diaryKey := spendDedupKey(memory.ViewDiarySpendIntent("op-3", "d1"))
+	diary, err := twinkleIntent(memory.ViewDiarySpendIntent("op-3", "d1"))
+	if err != nil || diary != twinkle.DiaryViewSpendIntent(diaryKey) {
+		t.Fatalf("diary intent = %+v (err %v), want a diary-view intent carrying its op key", diary, err)
+	}
+	if diaryKey == spendDedupKey(memory.ViewDiarySpendIntent("op-3", "d2")) || diaryKey != spendDedupKey(memory.GistViewSpendIntent("op-3", "d1", 1)) {
+		t.Fatal("the diary read must hash its diary id exactly as the memory kinds hash theirs")
+	}
 	// Field boundaries are unambiguous: delimiter-like ids cannot alias another operation/target.
 	if spendDedupKey(memory.RecallSpendIntent("a:b", "c", 0)) == spendDedupKey(memory.RecallSpendIntent("a", "b:c", 0)) {
 		t.Fatal("length-delimited operation/target pairs must derive distinct dedup keys")

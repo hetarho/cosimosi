@@ -273,6 +273,7 @@ func TestDomainErrorMapsCanonicalErrors(t *testing.T) {
 		{memory.ErrRecallMemoryNotFound, connect.CodeNotFound, reasonRecallMemoryNotFound},
 		{memory.ErrRecallNoLiveMemories, connect.CodeNotFound, reasonRecallNoLiveMemories},
 		{memory.ErrViewSemanticMemoryNotFound, connect.CodeNotFound, reasonViewSemanticMemoryNotFound},
+		{memory.ErrViewDiaryNotFound, connect.CodeNotFound, reasonViewDiaryNotFound},
 		{memory.ErrProvenanceMemoryNotFound, connect.CodeNotFound, reasonProvenanceMemoryNotFound},
 		{memory.ErrReleaseMemoryNotFound, connect.CodeNotFound, reasonReleaseMemoryNotFound},
 		{memory.ErrReleaseNoLiveMemories, connect.CodeNotFound, reasonReleaseNoLiveMemories},

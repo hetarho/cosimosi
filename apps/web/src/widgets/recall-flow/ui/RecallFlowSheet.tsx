@@ -91,8 +91,11 @@ export function RecallFlowSheet() {
           ))}
         {phase === 'result' && result && (
           <>
-            {mode === 'restore' ? <p>{m.memory_restore_result()}</p> : null}
-            <RecallResult outcome={result.outcome} currentText={result.currentText} />
+            {result.outcome === 'restored' ? (
+              <p className="text-sm leading-relaxed text-text-muted">{m.memory_restore_result()}</p>
+            ) : (
+              <RecallResult outcome={result.outcome} currentText={result.currentText} />
+            )}
             <div className="flex justify-end">
               <Button color="neutral" onClick={close}>
                 {m.common_dismiss()}
