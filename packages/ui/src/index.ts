@@ -35,6 +35,7 @@ export { useReducedMotion } from './a11y/use-reduced-motion.ts'
 export {
   dustRegistry,
   type DustAppearance,
+  type DustChromeHandle,
   type DustRegistry,
   type DustHost,
   type DustPalette,
@@ -50,6 +51,7 @@ export {
 } from './material/dust-registry.ts'
 export {
   useDustHostAnnouncement,
+  useCoveredChrome,
   useDustSurface,
   type DustSurface,
   type DustSurfaceOptions,

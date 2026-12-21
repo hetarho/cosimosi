@@ -161,6 +161,11 @@ export interface DustSurfaceHandle {
   remove(): void
 }
 
+export interface DustChromeHandle {
+  readonly element: Element
+  remove(): void
+}
+
 export interface DustHost {
   claim(id: number, drawn: boolean): void
   release(): void
@@ -219,6 +224,12 @@ export interface DustRegistry {
    */
   announceHost(): () => void
   add(element: Element, kind: DustSurfaceKind, options?: DustRegistration): DustSurfaceHandle
+  /**
+   * Put an element that wears no dust under the cover rule (UI-70): while a `Dialog` or `Sheet`
+   * overlaps it, it wears `data-dust-covered`. It is never a surface: `surfaces()` does not list it,
+   * a host never claims or draws it, and it takes no points from the pool.
+   */
+  addChrome(element: Element): DustChromeHandle
   /** Whether any canvas host is attached right now. */
   hosted(): boolean
   /** Which form a surface registered this instant would start in. */
@@ -257,6 +268,16 @@ interface Entry {
   waitUntil: number
   /** When a covering surface last opened: of two of the same rank, the later covers. */
   opened: number
+  /** Whether the element wears `data-dust-covered` now. */
+  covered: boolean
+}
+
+/** A covering surface as the pass found it. */
+type CoverFound = DustCoverer & { readonly element: Element }
+
+/** Whatever the cover rule marks: a surface's entry or a chrome element. */
+interface Coverable {
+  readonly element: Element
   /** Whether the element wears `data-dust-covered` now. */
   covered: boolean
 }
@@ -330,7 +351,8 @@ export interface DustCoverer {
 /** A surface the cover rule is asked about. */
 export interface DustCoverTarget {
   readonly id: number
-  readonly kind: DustSurfaceKind
+  /** `chrome` is an element that wears no dust (`addChrome`). */
+  readonly kind: DustSurfaceKind | 'chrome'
   readonly aboveScrim: boolean
   readonly rect: DustCoverBox
   /** Set when the target covers too: then only a surface that outranks it covers it. */
@@ -362,14 +384,22 @@ function outranks(
  * one that outranks it.
  */
 export function dustCovered(target: DustCoverTarget, coverers: readonly DustCoverer[]): boolean {
-  if (target.kind === 'toast' || target.kind === 'tooltip' || target.aboveScrim) return false
+  return dustCoveredBy(target, coverers) !== null
+}
+
+/** The surface that covers the target by the cover rule, the first by the order given, or null. */
+export function dustCoveredBy<C extends DustCoverer>(
+  target: DustCoverTarget,
+  coverers: readonly C[],
+): C | null {
+  if (target.kind === 'toast' || target.kind === 'tooltip' || target.aboveScrim) return null
   for (const over of coverers) {
     if (over.leaving || over.id === target.id) continue
     if (target.within.has(over.id) || over.ancestors.has(target.id)) continue
     if (target.cover && !outranks(over, target.cover)) continue
-    if (dustIntrudes(over.rect, target.rect)) return true
+    if (dustIntrudes(over.rect, target.rect)) return over
   }
-  return false
+  return null
 }
 
 /** A `border-*-radius` computed value in px. Percentages and ellipses are read as their first length. */
@@ -459,6 +489,10 @@ export function createDustRegistry(): DustRegistry {
   let coverWatch: { readonly stop: () => void; readonly observer: ResizeObserver | null } | null =
     null
   let coverQueued = false
+  /** Elements that wear no dust and follow the cover rule alone (`addChrome`). */
+  const chromes = new Set<Coverable & { readonly id: number }>()
+  /** Per covering surface, what held focus when it became covered, to give back on close. */
+  const handoffs = new Map<number, Element[]>()
 
   const notify = () => {
     for (const listener of listeners) listener()
@@ -646,7 +680,35 @@ export function createDustRegistry(): DustRegistry {
     queueMicrotask(() => {
       coverPass = null
     })
+    // The chrome rides the same pass, so a host's frame and the CSS form's recovery both reach it.
+    coverChromes(found)
     return found
+  }
+
+  /** Chrome has no surface for a host to measure: it is read with the pass that finds the coverers. */
+  const coverChromes = (coverers: readonly (DustCoverer & { readonly element: Element })[]) => {
+    for (const chrome of chromes) {
+      if (coverers.length === 0 || !chrome.element.isConnected) {
+        markCovered(chrome, null)
+        continue
+      }
+      const within = new Set<number>()
+      for (const over of coverers) if (over.element.contains(chrome.element)) within.add(over.id)
+      markCovered(
+        chrome,
+        dustCoveredBy(
+          {
+            id: chrome.id,
+            kind: 'chrome',
+            aboveScrim: false,
+            rect: boxOf(chrome.element),
+            cover: null,
+            within,
+          },
+          coverers,
+        ),
+      )
+    }
   }
 
   /** The surface an entry sits inside, through the registry's own links. */
@@ -658,9 +720,9 @@ export function createDustRegistry(): DustRegistry {
   /** Whether the rule covers this entry now. Its own content is what sits inside a coverer in the
    *  DOM or through the registry's parent links, and — for a surface that is not itself a covering
    *  one — what a press inside a coverer brought up (a portalled `Menu`), through origin links. */
-  const coveredNow = (entry: Entry, rect: DustCoverBox): boolean => {
+  const coveredNow = (entry: Entry, rect: DustCoverBox): CoverFound | null => {
     const coverers = coverersNow()
-    if (coverers.length === 0) return false
+    if (coverers.length === 0) return null
     const { record } = entry
     const within = new Set<number>()
     for (const over of coverers) if (over.element.contains(entry.element)) within.add(over.id)
@@ -679,7 +741,7 @@ export function createDustRegistry(): DustRegistry {
           : undefined
       if (origin) pending.push(origin)
     }
-    return dustCovered(
+    return dustCoveredBy(
       {
         id: record.id,
         kind: record.kind,
@@ -692,11 +754,43 @@ export function createDustRegistry(): DustRegistry {
     )
   }
 
-  const markCovered = (entry: Entry, covered: boolean) => {
-    if (covered === entry.covered) return
-    entry.covered = covered
-    if (covered) entry.element.setAttribute(DUST_COVERED_ATTRIBUTE, '')
-    else entry.element.removeAttribute(DUST_COVERED_ATTRIBUTE)
+  /** Hand focus to the covering surface when the element that held it is about to be hidden:
+   *  `visibility: hidden` would drop it to the body and lose the keyboard user's place (UI-70). */
+  const handOffFocus = (element: Element, by: CoverFound) => {
+    const page = (globalThis as { document?: Document }).document
+    const active = page?.activeElement
+    if (!page || !active || active === page.body || !element.contains(active)) return
+    const held = handoffs.get(by.id) ?? []
+    held.push(active)
+    handoffs.set(by.id, held)
+    ;(by.element as HTMLElement).focus?.({ preventScroll: true })
+  }
+
+  /** The covering surface is closing: focus goes back to what held it, unless the viewer has
+   *  already put it somewhere else (the opener a dialog returns to, say). */
+  const giveFocusBack = (id: number, surface: Element) => {
+    const held = handoffs.get(id)
+    if (!held) return
+    handoffs.delete(id)
+    const page = (globalThis as { document?: Document }).document
+    const active = page?.activeElement
+    if (!page || (active && active !== page.body && !surface.contains(active))) return
+    for (let i = held.length - 1; i >= 0; i--) {
+      const element = held[i] as HTMLElement
+      if (!element.isConnected || element.closest(`[${DUST_COVERED_ATTRIBUTE}]`)) continue
+      element.focus?.()
+      return
+    }
+  }
+
+  const markCovered = (target: Coverable, by: CoverFound | null) => {
+    const covered = by !== null
+    if (covered === target.covered) return
+    // Before the attribute lands: a hidden element can no longer be told to give up focus.
+    if (by) handOffFocus(target.element, by)
+    target.covered = covered
+    if (covered) target.element.setAttribute(DUST_COVERED_ATTRIBUTE, '')
+    else target.element.removeAttribute(DUST_COVERED_ATTRIBUTE)
   }
 
   /** The cover pass with no host's frame to ride on (the CSS form), and the immediate one when a
@@ -704,9 +798,10 @@ export function createDustRegistry(): DustRegistry {
    *  coverers once. Nothing loops here; resizes and the covering boxes' own changes call it. */
   const recover = () => {
     coverPass = null
+    coverersNow()
     for (const entry of entries.values()) {
       if (entry.standing === 'hidden' || !entry.element.isConnected) {
-        markCovered(entry, false)
+        markCovered(entry, null)
         continue
       }
       markCovered(entry, coveredNow(entry, boxOf(entry.element)))
@@ -806,7 +901,7 @@ export function createDustRegistry(): DustRegistry {
     const boxless = !box || (box.width === 0 && box.height === 0)
     stand(entry, boxless ? 'hidden' : standing)
     if (boxless || standing !== 'present') {
-      markCovered(entry, false)
+      markCovered(entry, null)
       return null
     }
     resolveParent(entry)
@@ -1034,6 +1129,7 @@ export function createDustRegistry(): DustRegistry {
             // Reopened, it is the latest; leaving, it lifts its cover at once (UI-70).
             if (!leaving) entry.opened = ++opening
             recover()
+            if (leaving) giveFocusBack(id, element)
           }
           notify()
         },
@@ -1047,6 +1143,7 @@ export function createDustRegistry(): DustRegistry {
           if (entry.record.covers !== covered) {
             coverPass = null
             if (entry.record.covers) entry.opened = ++opening
+            else giveFocusBack(id, element)
             queueRecover()
           }
           if (nextKind === 'button-text') writeReadout(entry, 'settled', 1)
@@ -1057,8 +1154,11 @@ export function createDustRegistry(): DustRegistry {
           revision++
           if (byElement.get(element) === entry) byElement.delete(element)
           claims.delete(id)
-          markCovered(entry, false)
-          if (entry.record.covers) recover()
+          markCovered(entry, null)
+          if (entry.record.covers) {
+            recover()
+            giveFocusBack(id, element)
+          }
           element.removeAttribute(DUST_PHASE_ATTRIBUTE)
           ;(element as Element & { style?: CSSStyleDeclaration }).style?.removeProperty(
             DUST_CONTENT_PROPERTY,
@@ -1066,6 +1166,20 @@ export function createDustRegistry(): DustRegistry {
           if (entries.size === 0) listen(false)
           schedule()
           notify()
+        },
+      }
+    },
+
+    addChrome(element) {
+      const chrome = { id: nextId++, element, covered: false }
+      chromes.add(chrome)
+      // Appearing while a covering surface is open: read it with the next pass.
+      if (coverWatch) queueRecover()
+      return {
+        element,
+        remove() {
+          if (!chromes.delete(chrome)) return
+          markCovered(chrome, null)
         },
       }
     },

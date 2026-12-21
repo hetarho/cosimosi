@@ -15,6 +15,7 @@ import {
   dustBrightness,
   dustRegistry,
   type DustAppearance,
+  type DustChromeHandle,
   type DustSurfaceHandle,
   type DustSurfaceKind,
   type DustSurfaceTone,
@@ -277,4 +278,31 @@ export function useDustSurface<T extends Element>(
  */
 export function useDustHostAnnouncement(enabled = true): void {
   useLayoutEffect(() => (enabled ? dustRegistry.announceHost() : undefined), [enabled])
+}
+
+/**
+ * Put an element that wears no dust under the cover rule (UI-70): the universe's raw markup, such
+ * as a plain button or a text readout. Put the returned ref on that element. While an open `Dialog`
+ * or `Sheet` overlaps any part of it, it is hidden whole, inert and absent from the accessibility
+ * tree, by the same predicate as a dust control, and it returns when the surface leaves. It is
+ * never a surface: it takes no points and draws nothing, with a host attached or without one.
+ *
+ * It takes no rect, no flag and no "is open" input: the registry measures and decides. A control
+ * that holds focus when it becomes covered hands focus to the covering surface and has it back
+ * when that surface closes.
+ */
+export function useCoveredChrome<T extends Element>(): (node: T | null) => void | (() => void) {
+  const handle = useRef<DustChromeHandle | null>(null)
+  return useCallback((node: T | null) => {
+    handle.current?.remove()
+    handle.current = null
+    if (node === null) return undefined
+    const own = dustRegistry.addChrome(node)
+    handle.current = own
+    // React 19 calls this instead of `ref(null)` when the node goes.
+    return () => {
+      own.remove()
+      if (handle.current === own) handle.current = null
+    }
+  }, [])
 }

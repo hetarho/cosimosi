@@ -133,6 +133,7 @@
     "isThemeKey",
     "parseHex",
     "relativeLuminance",
+    "useCoveredChrome",
     "useFocusTrap",
     "usePushToast"
   ],

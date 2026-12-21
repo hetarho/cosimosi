@@ -13,7 +13,7 @@ import { Dialog } from '../primitives/dialog.tsx'
 import { Sheet } from '../primitives/sheet.tsx'
 
 import { dustRegistry } from './dust-registry.ts'
-import { useDustHostAnnouncement, useDustSurface } from './use-dust-surface.ts'
+import { useCoveredChrome, useDustHostAnnouncement, useDustSurface } from './use-dust-surface.ts'
 
 function Surface({ leaving = false }: { leaving?: boolean }) {
   const { register, material } = useDustSurface<HTMLDivElement>('panel', { leaving })
@@ -331,6 +331,112 @@ describe('covering surfaces (UI-70)', () => {
     } finally {
       rects.mockRestore()
       style.remove()
+    }
+  })
+})
+
+describe('useCoveredChrome (UI-70)', () => {
+  function Chrome() {
+    const ref = useCoveredChrome<HTMLButtonElement>()
+    return (
+      <button ref={ref} type="button">
+        balance
+      </button>
+    )
+  }
+  function Screen({ open }: { open: boolean }) {
+    return (
+      <>
+        <Chrome />
+        <Sheet open={open} onClose={() => {}} closeLabel="close" ariaLabel="sheet">
+          body
+        </Sheet>
+      </>
+    )
+  }
+  const hideRule = () => {
+    const css = readFileSync(join(process.cwd(), 'src', 'base.css'), 'utf8')
+    const style = document.createElement('style')
+    style.textContent = /\[data-dust-covered\],\s*\[data-dust-covered\] \*\s*\{[^}]*\}/.exec(
+      css,
+    )![0]
+    document.head.append(style)
+    return style
+  }
+  const layout = () =>
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (
+      this: Element,
+    ) {
+      if (this.closest('section') === this && this.tagName === 'SECTION')
+        return { left: 600, top: 0, width: 300, height: 800 } as DOMRect
+      return { left: 620, top: 20, width: 80, height: 30 } as DOMRect
+    })
+
+  it.each([
+    ['without a host', false],
+    ['with a host attached', true],
+  ])(
+    'hides an element that wears no dust under an open Sheet and gives it back, %s',
+    async (_name, hosted) => {
+      const style = hideRule()
+      const rects = layout()
+      const host = hosted ? dustRegistry.attachHost() : null
+      const user = userEvent.setup()
+      try {
+        const before = dustRegistry.surfaces().length
+        const view = render(<Screen open={false} />)
+        await flush()
+        const chrome = screen.getByRole('button', { name: 'balance' })
+        // Registered as nothing a host could draw.
+        expect(dustRegistry.surfaces()).toHaveLength(before)
+        expect(chrome.hasAttribute('data-dust')).toBe(false)
+
+        view.rerender(<Screen open />)
+        await flush()
+        await flush()
+        if (host) {
+          // A host's frame measures the covering surface and carries the pass.
+          for (const record of dustRegistry.surfaces().slice(before)) record.measure()
+        }
+        expect(chrome.hasAttribute('data-dust-covered')).toBe(true)
+        expect(getComputedStyle(chrome).visibility).toBe('hidden')
+        expect(screen.queryByRole('button', { name: 'balance' })).toBeNull()
+        await user.tab()
+        expect(document.activeElement).toBe(screen.getByRole('button', { name: 'close' }))
+
+        view.rerender(<Screen open={false} />)
+        await flush()
+        expect(chrome.hasAttribute('data-dust-covered')).toBe(false)
+        expect(screen.getByRole('button', { name: 'balance' })).toBeTruthy()
+        view.unmount()
+        await act(async () => {
+          await new Promise((resolve) => setTimeout(resolve, SHEET_GESTURE.settleMs + 50))
+        })
+      } finally {
+        host?.release()
+        rects.mockRestore()
+        style.remove()
+      }
+    },
+  )
+
+  it('registers with the registry while mounted alone, through StrictMode', async () => {
+    const add = vi.spyOn(dustRegistry, 'addChrome')
+    try {
+      const view = render(
+        <StrictMode>
+          <Chrome />
+        </StrictMode>,
+      )
+      await flush()
+      const handles = add.mock.results.map((result) => result.value as { element: Element })
+      expect(handles.length).toBeGreaterThan(0)
+      view.unmount()
+      await flush()
+      // Every handle went with its element: nothing is left to cover a removed node.
+      expect(handles.every((handle) => !handle.element.isConnected)).toBe(true)
+    } finally {
+      add.mockRestore()
     }
   })
 })

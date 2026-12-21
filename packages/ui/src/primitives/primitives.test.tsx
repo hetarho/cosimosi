@@ -30,6 +30,7 @@ import { Tooltip } from './tooltip.tsx'
 import { VisuallyHidden } from './visually-hidden.tsx'
 import { SHEET_GESTURE } from '../lib/sheet-geometry.ts'
 import { dustRegistry } from '../material/dust-registry.ts'
+import { useCoveredChrome } from '../material/use-dust-surface.ts'
 import { contrastRatio, parseHex, relativeLuminance, WCAG_AA_TEXT } from '../a11y/contrast.ts'
 import { oklchToLinearRgb, parseOklch } from '../lib/oklch.ts'
 import { themes } from '../palette.ts'
@@ -1850,5 +1851,134 @@ describe('presentational primitives', () => {
       </>,
     )
     expect(screen.getByText('New')).toBeInTheDocument()
+  })
+})
+
+// UI-70: a control that holds focus when a Dialog or Sheet covers it hands focus to that surface and
+// has it back when the surface closes. jsdom lays nothing out, so the boxes are given.
+describe('focus under a covering surface (UI-70)', () => {
+  function CoveredChrome() {
+    const ref = useCoveredChrome<HTMLButtonElement>()
+    return (
+      <button ref={ref} type="button">
+        balance
+      </button>
+    )
+  }
+
+  function Screen({ surface, open }: { surface: 'sheet' | 'dialog'; open: boolean }) {
+    return (
+      <>
+        <Button>press</Button>
+        <CoveredChrome />
+        {surface === 'sheet' ? (
+          <Sheet open={open} onClose={() => {}} closeLabel="close" ariaLabel="side">
+            <button type="button">inner</button>
+          </Sheet>
+        ) : (
+          <Dialog open={open} onClose={() => {}} closeLabel="close" ariaLabel="modal">
+            <button type="button">inner</button>
+          </Dialog>
+        )}
+      </>
+    )
+  }
+
+  // Spied on `HTMLElement.prototype`, where an earlier suite's spy lives: a spy on the parent
+  // prototype would never be reached.
+  const layout = () =>
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (
+      this: Element,
+    ) {
+      const surface = this.closest('section, [role="dialog"]')
+      if (surface === this) return { left: 600, top: 0, width: 300, height: 800 } as DOMRect
+      if (surface) return { left: 620, top: 100, width: 80, height: 30 } as DOMRect
+      return { left: 620, top: 20, width: 80, height: 30 } as DOMRect
+    })
+  const settle = () =>
+    act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, SHEET_GESTURE.settleMs + 100))
+    })
+
+  it.each([
+    ['sheet', 'dust control', 'press'],
+    ['sheet', 'element that wears no dust', 'balance'],
+    ['dialog', 'dust control', 'press'],
+    ['dialog', 'element that wears no dust', 'balance'],
+  ] as const)(
+    'a %s takes focus from a covered %s and gives it back on close',
+    async (surface, _kind, name) => {
+      const rects = layout()
+      try {
+        const view = render(<Screen surface={surface} open={false} />)
+        await act(async () => {})
+        const control = screen.getByRole('button', { name })
+        control.focus()
+        expect(document.activeElement).toBe(control)
+
+        view.rerender(<Screen surface={surface} open />)
+        await act(async () => {})
+        await act(async () => {})
+        expect(control.hasAttribute('data-dust-covered')).toBe(true)
+        // Not dropped to the body: it sits in the surface that covers it.
+        const covering = document.querySelector(
+          surface === 'sheet' ? 'section' : '[role="dialog"]',
+        )!
+        expect(document.activeElement).not.toBe(document.body)
+        expect(covering.contains(document.activeElement)).toBe(true)
+
+        view.rerender(<Screen surface={surface} open={false} />)
+        await act(async () => {})
+        await settle()
+        expect(control.hasAttribute('data-dust-covered')).toBe(false)
+        expect(document.activeElement).toBe(control)
+      } finally {
+        rects.mockRestore()
+      }
+    },
+  )
+
+  it('leaves focus alone for a control that did not hold it', async () => {
+    const rects = layout()
+    try {
+      const view = render(<Screen surface="sheet" open={false} />)
+      await act(async () => {})
+      const other = screen.getByRole('button', { name: 'balance' })
+      screen.getByRole('button', { name: 'press' }).focus()
+      view.rerender(<Screen surface="sheet" open />)
+      await act(async () => {})
+      await act(async () => {})
+      view.rerender(<Screen surface="sheet" open={false} />)
+      await act(async () => {})
+      await settle()
+      expect(document.activeElement).toBe(screen.getByRole('button', { name: 'press' }))
+      expect(document.activeElement).not.toBe(other)
+    } finally {
+      rects.mockRestore()
+    }
+  })
+
+  it('a Sheet takes focus by hand-over alone: no trap and no Escape binding (UI-51)', async () => {
+    const onClose = vi.fn()
+    const user = userEvent.setup()
+    render(
+      <>
+        <button type="button">outside</button>
+        <Sheet open onClose={onClose} closeLabel="close" ariaLabel="side">
+          <button type="button">inner</button>
+        </Sheet>
+      </>,
+    )
+    await act(async () => {})
+    const panel = document.querySelector('section')!
+    expect(panel.tabIndex).toBe(-1)
+    // Nothing moved focus in on open: the sheet traps nothing.
+    expect(panel.contains(document.activeElement)).toBe(false)
+    screen.getByRole('button', { name: 'inner' }).focus()
+    await user.tab()
+    // Past the last control, Tab leaves the sheet rather than wrapping.
+    expect(panel.contains(document.activeElement)).toBe(false)
+    await user.keyboard('{Escape}')
+    expect(onClose).not.toHaveBeenCalled()
   })
 })

@@ -1032,4 +1032,136 @@ describe('dust cover (UI-70)', () => {
         .measure()?.covered,
     ).toBe(false)
   })
+
+  describe('chrome with no dust of its own', () => {
+    it('is covered and uncovered by the same rule as a control, with no host attached', async () => {
+      const registry = createDustRegistry()
+      const under = at(box(620, 20, 80, 30))
+      const edge = at(box(899, 20, 80, 30))
+      const beside = at(box(10, 20, 80, 30))
+      registry.addChrome(under)
+      registry.addChrome(edge)
+      registry.addChrome(beside)
+      const panel = at(sheet.rect)
+      const inside = at(box(620, 100, 80, 30), panel)
+      registry.addChrome(inside)
+      const handle = registry.add(panel, 'panel', { covers: true })
+      await flushMicrotasks()
+      expect(under.hasAttribute(DUST_COVERED_ATTRIBUTE)).toBe(true)
+      // Abutting within the tolerance is not covering; the surface's own content is exempt.
+      expect(edge.hasAttribute(DUST_COVERED_ATTRIBUTE)).toBe(false)
+      expect(beside.hasAttribute(DUST_COVERED_ATTRIBUTE)).toBe(false)
+      expect(inside.hasAttribute(DUST_COVERED_ATTRIBUTE)).toBe(false)
+
+      handle.setLeaving(true)
+      expect(under.hasAttribute(DUST_COVERED_ATTRIBUTE)).toBe(false)
+      handle.setLeaving(false)
+      expect(under.hasAttribute(DUST_COVERED_ATTRIBUTE)).toBe(true)
+      handle.remove()
+      expect(under.hasAttribute(DUST_COVERED_ATTRIBUTE)).toBe(false)
+    })
+
+    it('rides the host frame of a covering surface, and is read on arrival while one is open', async () => {
+      const registry = createDustRegistry()
+      registry.attachHost()
+      let rect = sheet.rect
+      const panel = document.createElement('div')
+      panel.getBoundingClientRect = () =>
+        ({ left: rect.x, top: rect.y, width: rect.width, height: rect.height }) as DOMRect
+      document.body.append(panel)
+      const handle = registry.add(panel, 'panel', { covers: true })
+      await flushMicrotasks()
+      const late = at(box(620, 20, 80, 30))
+      const chrome = registry.addChrome(late)
+      await flushMicrotasks()
+      expect(late.hasAttribute(DUST_COVERED_ATTRIBUTE)).toBe(true)
+
+      // A host's frame measures the covering surface; the chrome follows the box it moved to.
+      rect = box(800, 0, 300, 800)
+      await flushMicrotasks()
+      registry
+        .surfaces()
+        .find((record) => record.id === handle.id)!
+        .measure()
+      expect(late.hasAttribute(DUST_COVERED_ATTRIBUTE)).toBe(false)
+
+      chrome.remove()
+      handle.remove()
+    })
+
+    it('is never a surface: not listed, no claim, no points for a host to draw', async () => {
+      const registry = createDustRegistry()
+      const host = registry.attachHost()
+      const claim = vi.spyOn(host, 'claim')
+      const element = at(box(620, 20, 80, 30))
+      const before = registry.surfaces().length
+      const chrome = registry.addChrome(element)
+      expect(registry.surfaces()).toHaveLength(before)
+      const panel = at(sheet.rect)
+      const handle = registry.add(panel, 'panel', { covers: true })
+      await flushMicrotasks()
+      expect(element.hasAttribute(DUST_COVERED_ATTRIBUTE)).toBe(true)
+      // Only the panel is a surface; the chrome has no record, phase attribute or content ramp.
+      expect(registry.surfaces()).toHaveLength(before + 1)
+      expect(element.hasAttribute(DUST_PHASE_ATTRIBUTE)).toBe(false)
+      expect(element.style.getPropertyValue(DUST_CONTENT_PROPERTY)).toBe('')
+      expect(claim).not.toHaveBeenCalled()
+      chrome.remove()
+      handle.remove()
+      expect(element.hasAttribute(DUST_COVERED_ATTRIBUTE)).toBe(false)
+      expect(registry.surfaces()).toHaveLength(before)
+    })
+
+    it('hands focus to the covering surface and gives it back as that surface leaves', async () => {
+      const registry = createDustRegistry()
+      const button = at(box(620, 20, 80, 30))
+      button.tabIndex = 0
+      registry.addChrome(button)
+      const panel = at(sheet.rect)
+      panel.tabIndex = -1
+      button.focus()
+      expect(document.activeElement).toBe(button)
+      const handle = registry.add(panel, 'panel', { covers: true })
+      await flushMicrotasks()
+      expect(button.hasAttribute(DUST_COVERED_ATTRIBUTE)).toBe(true)
+      expect(document.activeElement).toBe(panel)
+
+      handle.setLeaving(true)
+      expect(button.hasAttribute(DUST_COVERED_ATTRIBUTE)).toBe(false)
+      expect(document.activeElement).toBe(button)
+      handle.remove()
+    })
+
+    it('does not take focus back from where the viewer has put it, nor from a removed element', async () => {
+      const registry = createDustRegistry()
+      const button = at(box(620, 20, 80, 30))
+      button.tabIndex = 0
+      const elsewhere = at(box(10, 20, 80, 30))
+      elsewhere.tabIndex = 0
+      registry.addChrome(button)
+      const panel = at(sheet.rect)
+      panel.tabIndex = -1
+      button.focus()
+      const handle = registry.add(panel, 'panel', { covers: true })
+      await flushMicrotasks()
+      elsewhere.focus()
+      handle.setLeaving(true)
+      expect(document.activeElement).toBe(elsewhere)
+      handle.remove()
+
+      // A remembered element that is gone is skipped.
+      const gone = at(box(620, 80, 80, 30))
+      gone.tabIndex = 0
+      registry.addChrome(gone)
+      const next = at(sheet.rect)
+      next.tabIndex = -1
+      gone.focus()
+      const second = registry.add(next, 'panel', { covers: true })
+      await flushMicrotasks()
+      gone.remove()
+      next.remove()
+      second.remove()
+      expect(document.activeElement).toBe(document.body)
+    })
+  })
 })

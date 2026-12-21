@@ -71,11 +71,14 @@ export function Sheet({
       aria-labelledby={title ? titleId : undefined}
       aria-label={title ? undefined : ariaLabel}
       aria-describedby={description ? descriptionId : undefined}
+      // Focus can be handed here, never trapped: a control the sheet covers gives its focus to the
+      // panel and has it back when the sheet closes (UI-70). No trap and no Escape (UI-51).
+      tabIndex={-1}
       // `h-[var(--sheet-height,auto)]`: the height the handle chose, and nothing at all until it has
       // chosen one. It is a class rather than an inline height so the `md:` rule can take it away —
       // the wide-screen shape is the right edge, top to bottom, and must not wear a phone's number.
       className={cx(
-        'dust-surface pointer-events-auto fixed inset-x-0 bottom-0 z-[var(--z-overlay)] flex h-[var(--sheet-height,auto)] flex-col rounded-t-2xl px-5 pt-2 pb-[calc(env(safe-area-inset-bottom)+2.5rem)] md:inset-y-0 md:left-auto md:right-0 md:h-auto md:max-h-none md:w-[22rem] md:rounded-l-2xl md:rounded-tr-none md:p-5',
+        'dust-surface pointer-events-auto fixed focus-visible:outline-none inset-x-0 bottom-0 z-[var(--z-overlay)] flex h-[var(--sheet-height,auto)] flex-col rounded-t-2xl px-5 pt-2 pb-[calc(env(safe-area-inset-bottom)+2.5rem)] md:inset-y-0 md:left-auto md:right-0 md:h-auto md:max-h-none md:w-[22rem] md:rounded-l-2xl md:rounded-tr-none md:p-5',
         size === 'standard'
           ? 'max-h-[min(70dvh,calc(100dvh-var(--surface-top-clearance,0px)))]'
           : 'max-h-[min(45dvh,calc(100dvh-var(--surface-top-clearance,0px)))]',
