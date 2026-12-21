@@ -71,15 +71,17 @@ teardown은 `dev-` 접두사 행만 지우므로, **dev 앱에서 손으로 쓴 
 
 단계와 각 명령이 하는 일은 [ARCH-40·41·47](spec/ssot/ARCH.md)이 정한다.
 
-| 단계  | 명령                                                                             | 언제                         |
-| ----- | -------------------------------------------------------------------------------- | ---------------------------- |
-| task  | `pnpm lint` `pnpm typecheck:affected` `pnpm test:affected` `pnpm gates:affected` | 태스크 커밋 직전 한 번       |
-| batch | `pnpm check`                                                                     | push 전, 최종 후보에서 한 번 |
-| CI    | `pnpm check` (`.github/workflows/ci.yml`)                                        | `main`·`develop` push·PR마다 |
+| 단계  | 명령                                                                                             | 언제                         |
+| ----- | ------------------------------------------------------------------------------------------------ | ---------------------------- |
+| task  | `pnpm lint` `pnpm typecheck:affected` `pnpm test:affected` (Go 태스크는 AC가 명시한 Go 테스트도) | 태스크 커밋 직전 한 번       |
+| batch | `pnpm check`                                                                                     | push 전, 최종 후보에서 한 번 |
+| CI    | `pnpm check` (`.github/workflows/ci.yml`)                                                        | `main`·`develop` push·PR마다 |
 
 `*:affected`는 `GUSTA_DIFF_BASE`(없으면 `HEAD`) 이후의 추적된 변경으로 대상을 고른다. `--base <ref>`로
 기준을 바꾸고, `--list`를 붙이면 실행 없이 고른 결과(JSON)만 출력한다 — 예: `pnpm gates:affected --base HEAD~1 --list`.
-새 파일은 stage해야 선택에 들어간다. `gates:affected`는 그 diff가 고른 `pnpm check:api`·`pnpm test:guards`만 돌린다.
+새 파일은 stage해야 선택에 들어간다. `gates:affected`는 단계에 속하지 않는 조기 확인용 명령으로, 그 diff가 고른
+`pnpm check:api`·`pnpm test:guards`만 돌린다. 이 조건부 게이트는 batch의 `pnpm check`가 전체 트리에 대해 돌린다.
+생성기 입력을 바꾼 태스크는 `pnpm gen`을 돌려 재생성 결과를 함께 커밋한다.
 pre-commit 훅은 `lint-staged`(포맷)만 돌린다.
 
 백엔드 검사는 호스트 Go가 있으면 그걸로, 없으면 같은 명령을 Docker `golang:1.26`으로 돌린다(ARCH-46). 배치 검사는
