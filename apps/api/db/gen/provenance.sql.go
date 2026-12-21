@@ -65,7 +65,6 @@ SELECT
     id,
     kind,
     source,
-    text,
     universe_time,
     created_at
 FROM memory_provenance
@@ -83,7 +82,6 @@ type ListMemoryProvenanceRow struct {
 	ID           string
 	Kind         string
 	Source       string
-	Text         string
 	UniverseTime pgtype.Date
 	CreatedAt    pgtype.Timestamptz
 }
@@ -92,6 +90,7 @@ type ListMemoryProvenanceRow struct {
 // created_at the tiebreak for same-universe-day events, then the primary-key id as a final total-order
 // tiebreak so the read is fully deterministic even if two appends share a clock_timestamp() (otherwise
 // Postgres could flip same-day entries between reads). Backed by the memory_provenance_timeline index.
+// The read carries no text: memory_provenance rows keep theirs in storage (DIARY-13).
 // Empty when the memory has never been reconsolidated/semanticized — the use-case still returns the baseline.
 func (q *Queries) ListMemoryProvenance(ctx context.Context, arg ListMemoryProvenanceParams) ([]ListMemoryProvenanceRow, error) {
 	rows, err := q.db.Query(ctx, listMemoryProvenance, arg.UserID, arg.EpisodicMemoryID)
@@ -106,7 +105,6 @@ func (q *Queries) ListMemoryProvenance(ctx context.Context, arg ListMemoryProven
 			&i.ID,
 			&i.Kind,
 			&i.Source,
-			&i.Text,
 			&i.UniverseTime,
 			&i.CreatedAt,
 		); err != nil {
@@ -123,13 +121,8 @@ func (q *Queries) ListMemoryProvenance(ctx context.Context, arg ListMemoryProven
 const loadMemoryProvenanceBaseline = `-- name: LoadMemoryProvenanceBaseline :one
 
 SELECT
-    em.created_universe_time,
-    em.source_text,
-    d.body AS diary_body
+    em.created_universe_time
 FROM episodic_memories em
-JOIN diaries d
-  ON d.id = em.diary_id
- AND d.user_id = em.user_id
 WHERE em.user_id = $1
   AND em.id = $2
   AND em.deleted_at IS NULL
@@ -140,25 +133,16 @@ type LoadMemoryProvenanceBaselineParams struct {
 	MemoryID string
 }
 
-type LoadMemoryProvenanceBaselineRow struct {
-	CreatedUniverseTime pgtype.Date
-	SourceText          pgtype.Text
-	DiaryBody           string
-}
-
 // Provenance + export reads. SELECTs only: this unit reads and exports the append-only history, it
 // never writes it — the only INSERT on memory_provenance is the reconsolidation/semanticization append
 // path (reconsolidation.sql). Every statement is scoped to the authenticated user
 // ([U1], §4, lint:persistence).
-// The creation facts the created/original baseline is synthesized from at read ([I2]): the
-// memory's created_universe_time and the passage it was encoded from — never current_text (which
-// reconsolidation moves), never a stored row. The immutable Diary body comes along as the fallback
-// for memories encoded before per-memory passages existed, whose source_text is NULL. A soft-deleted
-// memory is invisible, so the panel that opens it is not-found. The join is user-scoped on both sides
-// so no cross-user diary body can leak.
-func (q *Queries) LoadMemoryProvenanceBaseline(ctx context.Context, arg LoadMemoryProvenanceBaselineParams) (LoadMemoryProvenanceBaselineRow, error) {
+// The creation fact the created/original baseline is synthesized from at read (DIARY-13): the
+// memory's created_universe_time, never a stored row. The baseline carries no text, so no passage and
+// no Diary body is read. A soft-deleted memory is invisible, so the panel that opens it is not-found.
+func (q *Queries) LoadMemoryProvenanceBaseline(ctx context.Context, arg LoadMemoryProvenanceBaselineParams) (pgtype.Date, error) {
 	row := q.db.QueryRow(ctx, loadMemoryProvenanceBaseline, arg.UserID, arg.MemoryID)
-	var i LoadMemoryProvenanceBaselineRow
-	err := row.Scan(&i.CreatedUniverseTime, &i.SourceText, &i.DiaryBody)
-	return i, err
+	var created_universe_time pgtype.Date
+	err := row.Scan(&created_universe_time)
+	return created_universe_time, err
 }

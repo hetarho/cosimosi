@@ -13,7 +13,7 @@ import (
 // canonical not-found (another user's row and a soft-deleted row are indistinguishable here, §4).
 type fakeProvenanceReader struct {
 	origin       map[string]MemoryOrigin
-	history      map[string][]MemoryProvenance
+	history      map[string][]ProvenanceEntry
 	originCalls  []string
 	historyCalls []string
 }
@@ -30,7 +30,7 @@ func (f *fakeProvenanceReader) MemoryOrigin(_ context.Context, scope platform.Us
 	return origin, nil
 }
 
-func (f *fakeProvenanceReader) MemoryProvenanceHistory(_ context.Context, scope platform.UserScope, memoryID string) ([]MemoryProvenance, error) {
+func (f *fakeProvenanceReader) MemoryProvenanceHistory(_ context.Context, scope platform.UserScope, memoryID string) ([]ProvenanceEntry, error) {
 	if scope.UserID() == "" {
 		return nil, errors.New("scope missing")
 	}
@@ -46,11 +46,7 @@ func TestGetProvenanceSynthesizesCreatedBaselineForAZeroRowStar(t *testing.T) {
 	t.Parallel()
 	fixture := newFixture(t)
 	fixture.provenance.origin = map[string]MemoryOrigin{
-		"m1": {
-			SourceText:          "the passage this memory was encoded from",
-			DiaryBody:           "the original diary body, of which the passage is one scene",
-			CreatedUniverseTime: day(2026, 6, 1),
-		},
+		"m1": {CreatedUniverseTime: day(2026, 6, 1)},
 	}
 
 	entries, err := fixture.reads.GetProvenance(context.Background(), testScope(t), "m1")
@@ -58,54 +54,25 @@ func TestGetProvenanceSynthesizesCreatedBaselineForAZeroRowStar(t *testing.T) {
 		t.Fatalf("GetProvenance failed: %v", err)
 	}
 	// A2: a memory that has never been reconsolidated/semanticized still returns a one-entry history,
-	// synthesized at read — created/original, whose text is the passage this memory was encoded from
-	// ([CC5][I2]). Two memories from one diary therefore no longer share a baseline.
-	if len(entries) != 1 {
-		t.Fatalf("entries = %d, want a single synthesized baseline", len(entries))
-	}
-	baseline := entries[0]
-	if baseline.Kind != ProvenanceKindCreated || baseline.Source != ProvenanceSourceOriginal {
-		t.Fatalf("baseline = %s/%s, want created/original", baseline.Kind, baseline.Source)
-	}
-	if baseline.Text != "the passage this memory was encoded from" {
-		t.Fatalf("baseline text = %q, want this memory's own passage", baseline.Text)
-	}
-	if !baseline.UniverseTime.Equal(day(2026, 6, 1)) {
-		t.Fatalf("baseline universe_time = %v, want the creation date", baseline.UniverseTime)
+	// synthesized at read as created/original at its creation universe-time, with no text (DIARY-13).
+	want := []ProvenanceEntry{{Kind: ProvenanceKindCreated, Source: ProvenanceSourceOriginal, UniverseTime: day(2026, 6, 1)}}
+	if len(entries) != 1 || entries[0] != want[0] {
+		t.Fatalf("entries = %+v, want the single synthesized baseline %+v", entries, want)
 	}
 }
 
-func TestGetProvenanceBaselineFallsBackToTheDiaryForAMemoryWithoutAPassage(t *testing.T) {
-	t.Parallel()
-	fixture := newFixture(t)
-	// A memory launched before per-memory passages existed: its source_text is NULL and its
-	// current_text was the whole diary, so the whole diary IS what it was created with.
-	// Retconning a passage onto it would make its history read false.
-	fixture.provenance.origin = map[string]MemoryOrigin{
-		"m1": {DiaryBody: "the original diary body", CreatedUniverseTime: day(2026, 6, 1)},
-	}
-
-	entries, err := fixture.reads.GetProvenance(context.Background(), testScope(t), "m1")
-	if err != nil {
-		t.Fatalf("GetProvenance failed: %v", err)
-	}
-	if len(entries) != 1 || entries[0].Text != "the original diary body" {
-		t.Fatalf("baseline = %+v, want the Diary body as the pre-passage fallback", entries)
-	}
-}
-
-func TestGetProvenanceOrdersBaselineFirstThenAppendedRowsAndBaselineIsTheOriginNotCurrentText(t *testing.T) {
+func TestGetProvenanceOrdersBaselineFirstThenAppendedRows(t *testing.T) {
 	t.Parallel()
 	fixture := newFixture(t)
 	fixture.provenance.origin = map[string]MemoryOrigin{
-		"m1": {SourceText: "born from the diary", DiaryBody: "the whole day", CreatedUniverseTime: day(2026, 6, 1)},
+		"m1": {CreatedUniverseTime: day(2026, 6, 1)},
 	}
 	// The reader returns the appended rows already universe-time ordered (its contract, backed by the
-	// timeline index). The rewritten narrative differs from the Diary body.
-	fixture.provenance.history = map[string][]MemoryProvenance{
+	// timeline index) and with no text.
+	fixture.provenance.history = map[string][]ProvenanceEntry{
 		"m1": {
-			{Kind: ProvenanceKindSemanticized, Source: ProvenanceSourceSystem, Text: "the gist", UniverseTime: day(2026, 6, 10)},
-			{Kind: ProvenanceKindReconsolidated, Source: ProvenanceSourceUser, Text: "rewritten narrative", UniverseTime: day(2026, 6, 20)},
+			{Kind: ProvenanceKindSemanticized, Source: ProvenanceSourceSystem, UniverseTime: day(2026, 6, 10)},
+			{Kind: ProvenanceKindReconsolidated, Source: ProvenanceSourceUser, UniverseTime: day(2026, 6, 20)},
 		},
 	}
 
@@ -113,11 +80,11 @@ func TestGetProvenanceOrdersBaselineFirstThenAppendedRowsAndBaselineIsTheOriginN
 	if err != nil {
 		t.Fatalf("GetProvenance failed: %v", err)
 	}
-	// A1: baseline first, then the appended events in universe-time order.
+	// A1: baseline first, then the appended events in the reader's order.
 	want := []ProvenanceEntry{
-		{Kind: ProvenanceKindCreated, Source: ProvenanceSourceOriginal, Text: "born from the diary", UniverseTime: day(2026, 6, 1)},
-		{Kind: ProvenanceKindSemanticized, Source: ProvenanceSourceSystem, Text: "the gist", UniverseTime: day(2026, 6, 10)},
-		{Kind: ProvenanceKindReconsolidated, Source: ProvenanceSourceUser, Text: "rewritten narrative", UniverseTime: day(2026, 6, 20)},
+		{Kind: ProvenanceKindCreated, Source: ProvenanceSourceOriginal, UniverseTime: day(2026, 6, 1)},
+		{Kind: ProvenanceKindSemanticized, Source: ProvenanceSourceSystem, UniverseTime: day(2026, 6, 10)},
+		{Kind: ProvenanceKindReconsolidated, Source: ProvenanceSourceUser, UniverseTime: day(2026, 6, 20)},
 	}
 	if len(entries) != len(want) {
 		t.Fatalf("entries = %d, want %d", len(entries), len(want))
@@ -127,21 +94,15 @@ func TestGetProvenanceOrdersBaselineFirstThenAppendedRowsAndBaselineIsTheOriginN
 			t.Fatalf("entry[%d] = %+v, want %+v", i, entry, want[i])
 		}
 	}
-	// A2/[I2] honesty: even after a reconsolidation the baseline reads the encode-time passage,
-	// never the mutated representation — the origin is not overwritten in the history. This is why
-	// source_text is stored rather than read back off current_text, which reconsolidation moves.
-	if entries[0].Text != "born from the diary" {
-		t.Fatalf("baseline text = %q, want the immutable encode-time passage", entries[0].Text)
-	}
-	// A3: the entry shape is exactly {kind, source, text, universe_time} — there is no distortion flag
-	// on the domain result (guaranteed by the ProvenanceEntry type; distortion is read, not announced).
+	// A3: the entry shape is exactly {kind, source, universe_time} — no text, no distortion flag
+	// (guaranteed by the ProvenanceEntry type; distortion is read, not announced).
 }
 
 func TestGetProvenanceRefusesUnknownInputAndScope(t *testing.T) {
 	t.Parallel()
 	fixture := newFixture(t)
 	fixture.provenance.origin = map[string]MemoryOrigin{
-		"m1": {DiaryBody: "body", CreatedUniverseTime: day(2026, 6, 1)},
+		"m1": {CreatedUniverseTime: day(2026, 6, 1)},
 	}
 
 	// A10: a memory that is not the caller's (or is soft-deleted) is the canonical not-found.
@@ -166,10 +127,10 @@ func TestGetProvenanceIsReadOnly(t *testing.T) {
 	before := day(2026, 7, 2)
 	fixture.launches.clock = &before
 	fixture.provenance.origin = map[string]MemoryOrigin{
-		"m1": {DiaryBody: "body", CreatedUniverseTime: day(2026, 6, 1)},
+		"m1": {CreatedUniverseTime: day(2026, 6, 1)},
 	}
-	fixture.provenance.history = map[string][]MemoryProvenance{
-		"m1": {{Kind: ProvenanceKindReconsolidated, Source: ProvenanceSourceUser, Text: "rewrite", UniverseTime: day(2026, 6, 5)}},
+	fixture.provenance.history = map[string][]ProvenanceEntry{
+		"m1": {{Kind: ProvenanceKindReconsolidated, Source: ProvenanceSourceUser, UniverseTime: day(2026, 6, 5)}},
 	}
 
 	if _, err := fixture.reads.GetProvenance(context.Background(), testScope(t), "m1"); err != nil {

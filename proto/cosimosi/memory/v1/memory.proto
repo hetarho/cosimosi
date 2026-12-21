@@ -380,7 +380,9 @@ message ProvenanceEntry {
   string kind = 1;
   // original | system | user [R8a].
   string source = 2;
-  string text = 3;
+  // Tag 3 held the entry's text. The history tells when and how a memory changed, never its words;
+  // reserved, never reused (DIARY-13).
+  reserved 3;
   // ISO DATE (universe-time [T]).
   string universe_time = 4;
 }
@@ -436,8 +438,9 @@ message GetDiariesResponse {
 
 message DiaryDto {
   string id = 1;
-  // The immutable original body, returned verbatim — never a derived or mutated value [I2][D4].
-  string body = 2;
+  // Tag 2 held the verbatim body. It crosses the wire only in ViewDiary and Export, never in the
+  // archive list; reserved, never reused (DIARY-4).
+  reserved 2;
   // ISO DATE (the user-entered diary date [W5]).
   string diary_date = 3;
   // ISO DATE (universe-time the diary's stars were launched at).

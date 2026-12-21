@@ -59,12 +59,11 @@ type DiarySplitRef struct {
 	Mood             Mood
 }
 
-// DiaryEntry is one archived diary in the reader ([D2]): its immutable body ([I2][D4]), the date the
-// user wrote it for, the universe-time its stars were launched at (all a diary's memories share it —
+// DiaryEntry is one archived diary in the reader ([D2]): carrying no body (the verbatim text crosses the
+// wire only in ViewDiary and Export, DIARY-4), the date the user wrote it for, the universe-time its stars were launched at (all a diary's memories share it —
 // nil when the diary launched none), and its split membership.
 type DiaryEntry struct {
 	ID                  string
-	Body                string
 	DiaryDate           time.Time
 	CreatedUniverseTime *time.Time
 	Memories            []DiarySplitRef
@@ -86,7 +85,6 @@ type DiaryCursor struct {
 // DiaryPageRow / DiarySplitRow are the reader port's domain-shaped rows (no proto/sqlc type crosses).
 type DiaryPageRow struct {
 	ID        string
-	Body      string
 	DiaryDate time.Time
 }
 
@@ -164,7 +162,7 @@ func (s *ReadService) GetDiaries(ctx context.Context, scope platform.UserScope, 
 
 	entries := make([]DiaryEntry, 0, len(rows))
 	for _, row := range rows {
-		entry := DiaryEntry{ID: row.ID, Body: row.Body, DiaryDate: row.DiaryDate}
+		entry := DiaryEntry{ID: row.ID, DiaryDate: row.DiaryDate}
 		if diaryRefs := byDiary[row.ID]; len(diaryRefs) > 0 {
 			// All of a diary's memories launched together, so they share created_universe_time.
 			launched := diaryRefs[0].CreatedUniverseTime

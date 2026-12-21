@@ -23,52 +23,37 @@ var (
 	ErrProvenanceMemoryNotFound = errors.New("get provenance target memory not found")
 )
 
-// ProvenanceEntry is one entry in a memory's read-time variant history: the representation text at one
-// event, tagged kind × source and anchored in universe-time. The baseline (created/original) is
+// ProvenanceEntry is one entry in a memory's read-time variant history: one representational
+// event, tagged kind × source and anchored in universe-time. It carries no text (DIARY-13). The baseline (created/original) is
 // synthesized; the rest mirror the appended memory_provenance rows. No distortion flag — distortion is
 // found by reading the list, not announced ([R8a]).
 type ProvenanceEntry struct {
 	Kind         ProvenanceKind
 	Source       ProvenanceSource
-	Text         string
 	UniverseTime time.Time
 }
 
-// MemoryOrigin holds the creation facts the created/original baseline is synthesized from: the
-// passage this memory was encoded from and its creation universe-time. It is never current_text
-// (reconsolidation moves that, and the baseline must still read true afterwards) and never a
-// stored memory_provenance row ([A2]). DiaryBody is the immutable objective record via
-// diary_id ([I2][D4]), carried as the fallback for memories encoded before per-memory passages.
+// MemoryOrigin holds the creation fact the created/original baseline is synthesized from: the
+// memory's creation universe-time. It is never a stored memory_provenance row ([A2]) and carries no
+// text (DIARY-13).
 type MemoryOrigin struct {
-	SourceText          string
-	DiaryBody           string
 	CreatedUniverseTime time.Time
-}
-
-// BaselineText is what the created/original entry shows: this memory's own passage, or the whole
-// Diary for a memory that predates per-memory passages — which is what that memory was actually
-// created with, so its history stays truthful instead of retconned.
-func (o MemoryOrigin) BaselineText() string {
-	if o.SourceText != "" {
-		return o.SourceText
-	}
-	return o.DiaryBody
 }
 
 // ProvenanceReader is the GetProvenance use-case's consumer-owned read port (§2.4): the baseline
 // creation facts and the appended history rows, per-user scoped, read-only. The concrete is memory/pg,
 // which implements this implicitly.
 type ProvenanceReader interface {
-	// MemoryOrigin loads one memory's creation facts (Diary body + created universe-time), per-user
+	// MemoryOrigin loads one memory's creation facts (created universe-time), per-user
 	// scoped; another user's or a soft-deleted memory returns ErrProvenanceMemoryNotFound.
 	MemoryOrigin(ctx context.Context, scope platform.UserScope, memoryID string) (MemoryOrigin, error)
 	// MemoryProvenanceHistory lists the appended variant rows for one memory in universe-time order
-	// (created_at tiebreak), per-user scoped. Empty when it has never been reconsolidated/semanticized.
-	MemoryProvenanceHistory(ctx context.Context, scope platform.UserScope, memoryID string) ([]MemoryProvenance, error)
+	// (created_at tiebreak), as entries with no text, per-user scoped. Empty when it has never been reconsolidated/semanticized.
+	MemoryProvenanceHistory(ctx context.Context, scope platform.UserScope, memoryID string) ([]ProvenanceEntry, error)
 }
 
 // GetProvenance returns one memory's variant history: load the creation facts (per-user scoped) →
-// synthesize the created/original baseline from the immutable Diary body → prepend it to the appended
+// synthesize the created/original baseline from the creation time → prepend it to the appended
 // rows (already universe-time ordered). The baseline is the earliest event ([T]), so prepending it is
 // the time order the panel renders ([R8a]). No write, no clock, no spend.
 func (s *ReadService) GetProvenance(ctx context.Context, scope platform.UserScope, memoryID string) ([]ProvenanceEntry, error) {
@@ -90,16 +75,8 @@ func (s *ReadService) GetProvenance(ctx context.Context, scope platform.UserScop
 	entries = append(entries, ProvenanceEntry{
 		Kind:         ProvenanceKindCreated,
 		Source:       ProvenanceSourceOriginal,
-		Text:         origin.BaselineText(),
 		UniverseTime: origin.CreatedUniverseTime,
 	})
-	for _, row := range rows {
-		entries = append(entries, ProvenanceEntry{
-			Kind:         row.Kind,
-			Source:       row.Source,
-			Text:         row.Text,
-			UniverseTime: row.UniverseTime,
-		})
-	}
+	entries = append(entries, rows...)
 	return entries, nil
 }

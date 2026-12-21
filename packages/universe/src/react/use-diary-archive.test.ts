@@ -60,7 +60,6 @@ it('reuses unchanged page projections while appending and replaces refreshed ent
   const map = createDiaryPageMapper()
   const dto = (id: string): DiaryDto => ({
     ...diary(id),
-    body: '',
     $typeName: 'cosimosi.memory.v1.DiaryDto',
     memories: [],
   })

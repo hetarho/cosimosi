@@ -539,14 +539,13 @@ func provenanceEntries(entries []memory.ProvenanceEntry) []*memoryv1.ProvenanceE
 		out = append(out, &memoryv1.ProvenanceEntry{
 			Kind:         string(entry.Kind),
 			Source:       string(entry.Source),
-			Text:         entry.Text,
 			UniverseTime: entry.UniverseTime.Format(time.DateOnly),
 		})
 	}
 	return out
 }
 
-// diariesResponse maps one archive page onto the wire DTOs: the verbatim body, ISO-DATE fields
+// diariesResponse maps one archive page onto the wire DTOs: no body (DIARY-4), ISO-DATE fields
 // (created_universe_time empty-until-set for a memory-less diary), and the split refs (mood as its bare
 // enum name, mapped to a color client-side).
 func diariesResponse(page memory.DiaryPage) *memoryv1.GetDiariesResponse {
@@ -562,7 +561,6 @@ func diariesResponse(page memory.DiaryPage) *memoryv1.GetDiariesResponse {
 		}
 		diaries = append(diaries, &memoryv1.DiaryDto{
 			Id:                  diary.ID,
-			Body:                diary.Body,
 			DiaryDate:           diary.DiaryDate.Format(time.DateOnly),
 			CreatedUniverseTime: dateValue(diary.CreatedUniverseTime),
 			Memories:            refs,

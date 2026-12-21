@@ -11,7 +11,7 @@ import (
 )
 
 // MemoryOrigin implements memory.ProvenanceReader: the creation facts the created/original baseline is
-// synthesized from ([I2]) — the memory's created_universe_time and its immutable Diary body.
+// synthesized from (DIARY-13) — the memory's created_universe_time; no text is read.
 // Per-user scoped; a missing, other-user, or soft-deleted memory is the canonical not-found (§4).
 func (s Store) MemoryOrigin(ctx context.Context, scope platform.UserScope, memoryID string) (memory.MemoryOrigin, error) {
 	if err := s.ready(scope); err != nil {
@@ -28,16 +28,14 @@ func (s Store) MemoryOrigin(ctx context.Context, scope platform.UserScope, memor
 		return memory.MemoryOrigin{}, err
 	}
 	return memory.MemoryOrigin{
-		SourceText:          row.SourceText.String,
-		DiaryBody:           row.DiaryBody,
-		CreatedUniverseTime: dateValue(row.CreatedUniverseTime),
+		CreatedUniverseTime: dateValue(row),
 	}, nil
 }
 
 // MemoryProvenanceHistory implements memory.ProvenanceReader: the appended variant rows for one memory
 // in universe-time order (created_at tiebreak), per-user scoped. Read-only — the reconsolidation/
 // semanticization append is the only writer of memory_provenance; this read adds no write.
-func (s Store) MemoryProvenanceHistory(ctx context.Context, scope platform.UserScope, memoryID string) ([]memory.MemoryProvenance, error) {
+func (s Store) MemoryProvenanceHistory(ctx context.Context, scope platform.UserScope, memoryID string) ([]memory.ProvenanceEntry, error) {
 	if err := s.ready(scope); err != nil {
 		return nil, err
 	}
@@ -48,16 +46,12 @@ func (s Store) MemoryProvenanceHistory(ctx context.Context, scope platform.UserS
 	if err != nil {
 		return nil, err
 	}
-	entries := make([]memory.MemoryProvenance, 0, len(rows))
+	entries := make([]memory.ProvenanceEntry, 0, len(rows))
 	for _, row := range rows {
-		entries = append(entries, memory.MemoryProvenance{
-			ID:               row.ID,
-			EpisodicMemoryID: memoryID,
-			Kind:             memory.ProvenanceKind(row.Kind),
-			Source:           memory.ProvenanceSource(row.Source),
-			Text:             row.Text,
-			UniverseTime:     dateValue(row.UniverseTime),
-			CreatedAt:        timeValue(row.CreatedAt),
+		entries = append(entries, memory.ProvenanceEntry{
+			Kind:         memory.ProvenanceKind(row.Kind),
+			Source:       memory.ProvenanceSource(row.Source),
+			UniverseTime: dateValue(row.UniverseTime),
 		})
 	}
 	return entries, nil

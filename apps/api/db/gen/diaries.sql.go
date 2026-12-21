@@ -14,7 +14,6 @@ import (
 const listDiariesPageAsc = `-- name: ListDiariesPageAsc :many
 SELECT
     d.id,
-    d.body,
     d.diary_date
 FROM diaries AS d
 LEFT JOIN LATERAL (
@@ -79,7 +78,6 @@ type ListDiariesPageAscParams struct {
 
 type ListDiariesPageAscRow struct {
 	ID        string
-	Body      string
 	DiaryDate pgtype.Date
 }
 
@@ -103,7 +101,7 @@ func (q *Queries) ListDiariesPageAsc(ctx context.Context, arg ListDiariesPageAsc
 	var items []ListDiariesPageAscRow
 	for rows.Next() {
 		var i ListDiariesPageAscRow
-		if err := rows.Scan(&i.ID, &i.Body, &i.DiaryDate); err != nil {
+		if err := rows.Scan(&i.ID, &i.DiaryDate); err != nil {
 			return nil, err
 		}
 		items = append(items, i)
@@ -118,7 +116,6 @@ const listDiariesPageDesc = `-- name: ListDiariesPageDesc :many
 
 SELECT
     d.id,
-    d.body,
     d.diary_date
 FROM diaries AS d
 LEFT JOIN LATERAL (
@@ -183,7 +180,6 @@ type ListDiariesPageDescParams struct {
 
 type ListDiariesPageDescRow struct {
 	ID        string
-	Body      string
 	DiaryDate pgtype.Date
 }
 
@@ -210,7 +206,7 @@ func (q *Queries) ListDiariesPageDesc(ctx context.Context, arg ListDiariesPageDe
 	var items []ListDiariesPageDescRow
 	for rows.Next() {
 		var i ListDiariesPageDescRow
-		if err := rows.Scan(&i.ID, &i.Body, &i.DiaryDate); err != nil {
+		if err := rows.Scan(&i.ID, &i.DiaryDate); err != nil {
 			return nil, err
 		}
 		items = append(items, i)

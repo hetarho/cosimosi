@@ -2055,7 +2055,6 @@ type ProvenanceEntry struct {
 	Kind string `protobuf:"bytes,1,opt,name=kind,proto3" json:"kind,omitempty"`
 	// original | system | user [R8a].
 	Source string `protobuf:"bytes,2,opt,name=source,proto3" json:"source,omitempty"`
-	Text   string `protobuf:"bytes,3,opt,name=text,proto3" json:"text,omitempty"`
 	// ISO DATE (universe-time [T]).
 	UniverseTime  string `protobuf:"bytes,4,opt,name=universe_time,json=universeTime,proto3" json:"universe_time,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -2102,13 +2101,6 @@ func (x *ProvenanceEntry) GetKind() string {
 func (x *ProvenanceEntry) GetSource() string {
 	if x != nil {
 		return x.Source
-	}
-	return ""
-}
-
-func (x *ProvenanceEntry) GetText() string {
-	if x != nil {
-		return x.Text
 	}
 	return ""
 }
@@ -2397,8 +2389,6 @@ func (x *GetDiariesResponse) GetNextPageToken() string {
 type DiaryDto struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	Id    string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	// The immutable original body, returned verbatim — never a derived or mutated value [I2][D4].
-	Body string `protobuf:"bytes,2,opt,name=body,proto3" json:"body,omitempty"`
 	// ISO DATE (the user-entered diary date [W5]).
 	DiaryDate string `protobuf:"bytes,3,opt,name=diary_date,json=diaryDate,proto3" json:"diary_date,omitempty"`
 	// ISO DATE (universe-time the diary's stars were launched at).
@@ -2443,13 +2433,6 @@ func (*DiaryDto) Descriptor() ([]byte, []int) {
 func (x *DiaryDto) GetId() string {
 	if x != nil {
 		return x.Id
-	}
-	return ""
-}
-
-func (x *DiaryDto) GetBody() string {
-	if x != nil {
-		return x.Body
 	}
 	return ""
 }
@@ -3551,12 +3534,11 @@ const file_cosimosi_memory_v1_memory_proto_rawDesc = "" +
 	"\x14GetProvenanceRequest\x12,\n" +
 	"\x12episodic_memory_id\x18\x01 \x01(\tR\x10episodicMemoryId\"V\n" +
 	"\x15GetProvenanceResponse\x12=\n" +
-	"\aentries\x18\x01 \x03(\v2#.cosimosi.memory.v1.ProvenanceEntryR\aentries\"v\n" +
+	"\aentries\x18\x01 \x03(\v2#.cosimosi.memory.v1.ProvenanceEntryR\aentries\"h\n" +
 	"\x0fProvenanceEntry\x12\x12\n" +
 	"\x04kind\x18\x01 \x01(\tR\x04kind\x12\x16\n" +
-	"\x06source\x18\x02 \x01(\tR\x06source\x12\x12\n" +
-	"\x04text\x18\x03 \x01(\tR\x04text\x12#\n" +
-	"\runiverse_time\x18\x04 \x01(\tR\funiverseTime\"I\n" +
+	"\x06source\x18\x02 \x01(\tR\x06source\x12#\n" +
+	"\runiverse_time\x18\x04 \x01(\tR\funiverseTimeJ\x04\b\x03\x10\x04\"I\n" +
 	"\rExportRequest\x128\n" +
 	"\x06format\x18\x01 \x01(\x0e2 .cosimosi.memory.v1.ExportFormatR\x06format\"i\n" +
 	"\x0eExportResponse\x12\x18\n" +
@@ -3578,14 +3560,13 @@ const file_cosimosi_memory_v1_memory_proto_rawDesc = "" +
 	"\r_max_memories\"t\n" +
 	"\x12GetDiariesResponse\x126\n" +
 	"\adiaries\x18\x01 \x03(\v2\x1c.cosimosi.memory.v1.DiaryDtoR\adiaries\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xc0\x01\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xb2\x01\n" +
 	"\bDiaryDto\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
-	"\x04body\x18\x02 \x01(\tR\x04body\x12\x1d\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1d\n" +
 	"\n" +
 	"diary_date\x18\x03 \x01(\tR\tdiaryDate\x122\n" +
 	"\x15created_universe_time\x18\x04 \x01(\tR\x13createdUniverseTime\x12=\n" +
-	"\bmemories\x18\x05 \x03(\v2!.cosimosi.memory.v1.DiarySplitRefR\bmemories\"e\n" +
+	"\bmemories\x18\x05 \x03(\v2!.cosimosi.memory.v1.DiarySplitRefR\bmemoriesJ\x04\b\x02\x10\x03\"e\n" +
 	"\rDiarySplitRef\x12,\n" +
 	"\x12episodic_memory_id\x18\x01 \x01(\tR\x10episodicMemoryId\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x12\n" +

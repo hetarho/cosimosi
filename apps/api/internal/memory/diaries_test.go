@@ -114,8 +114,8 @@ func TestGetDiariesReturnsReverseChronPageWithSplitRefs(t *testing.T) {
 	t.Parallel()
 	fixture := newFixture(t)
 	fixture.diaries.pages = []DiaryPageRow{
-		{ID: "d2", Body: "the newer entry", DiaryDate: day(2026, 6, 10)},
-		{ID: "d1", Body: "the older, past-dated entry", DiaryDate: day(2026, 6, 1)},
+		{ID: "d2", DiaryDate: day(2026, 6, 10)},
+		{ID: "d1", DiaryDate: day(2026, 6, 1)},
 	}
 	fixture.diaries.splits = map[string][]DiarySplitRow{
 		"d2": {
@@ -132,9 +132,9 @@ func TestGetDiariesReturnsReverseChronPageWithSplitRefs(t *testing.T) {
 	if len(page.Diaries) != 2 || page.NextPageToken != "" {
 		t.Fatalf("page = %d entries, token %q; want 2 entries and no next page", len(page.Diaries), page.NextPageToken)
 	}
-	// A1/A2: reverse-chronological, verbatim body.
-	if page.Diaries[0].ID != "d2" || page.Diaries[0].Body != "the newer entry" {
-		t.Fatalf("first entry = %+v, want the newer diary verbatim", page.Diaries[0])
+	// A1/A2: reverse-chronological; the entry carries no body (DIARY-4).
+	if page.Diaries[0].ID != "d2" || page.Diaries[1].ID != "d1" {
+		t.Fatalf("entries = %+v, want the newer diary first", page.Diaries)
 	}
 	// A4: the split membership + a derived created_universe_time from the (shared) launch time.
 	if len(page.Diaries[0].Memories) != 2 || page.Diaries[0].Memories[0].Name != "the market" {
@@ -157,9 +157,9 @@ func TestGetDiariesPaginatesWithKeysetToken(t *testing.T) {
 	t.Parallel()
 	fixture := newFixture(t)
 	fixture.diaries.pages = []DiaryPageRow{
-		{ID: "d3", Body: "three", DiaryDate: day(2026, 6, 30)},
-		{ID: "d2", Body: "two", DiaryDate: day(2026, 6, 20)},
-		{ID: "d1", Body: "one", DiaryDate: day(2026, 6, 10)},
+		{ID: "d3", DiaryDate: day(2026, 6, 30)},
+		{ID: "d2", DiaryDate: day(2026, 6, 20)},
+		{ID: "d1", DiaryDate: day(2026, 6, 10)},
 	}
 
 	first, err := fixture.reads.GetDiaries(context.Background(), testScope(t), DiaryQuery{PageSize: 2})

@@ -241,7 +241,6 @@ export const VALUES = {
     calendarStaleMs: 10000,
     calendarPrefetchMonths: 1,
     calendarWeekStartDay: 0,
-    bodyPreviewLength: 100,
     rowMoodDotMax: 4,
     infiniteScrollRootMarginPx: 400,
     rowEstimateHeightPx: 92,

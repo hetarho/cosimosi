@@ -733,10 +733,6 @@ diary_reader:
   # [D12] The weekday in the grid's first column (0 = Sunday … 6 = Saturday). One product-wide calendar
   # shape on both locales; deriving it from the active locale would make it a formula, not a value.
   calendar_week_start_day: 0
-  # [D6] Code points of the immutable body a closed row previews before the ellipsis. The row has no
-  # title, so the preview carries the recognition load; the length is the contract and CSS clamping /
-  # numberOfLines is only a narrow-viewport guard.
-  body_preview_length: 100
   # Distinct mood dots a row draws before collapsing the rest into "+N". One below encode.max_memories
   # so a diary that launched five differently-felt stars still reveals the marker rather than silently
   # dropping a mood.
@@ -745,7 +741,7 @@ diary_reader:
   # screen of prefetch, so the list grows before the reader reaches the bottom.
   infinite_scroll_root_margin_px: 400
   # [D6] The web list windows its rows, and these three drive that window. The height a CLOSED row is
-  # assumed to have before it has been measured — one date line, ONE clamped preview line and the
+  # assumed to have before it has been measured — one date line, ONE clamped name line and the
   # star/mood footer, measured at 92px in a browser at the reader's max width. Every row carries the
   # same three single lines, so this is the height every row actually has rather than an average over
   # a ragged list; it stays an estimate only in that a mounted row still reports its own measurement.
@@ -758,8 +754,8 @@ diary_reader:
   row_gap_px: 8
   # [D6] The narrowest a web archive column may become before the grid drops a column. The list grows
   # its column count by dividing the measured width by this, so the archive gains columns as the
-  # window widens instead of stepping at named breakpoints — a card holds a date, ONE clamped preview
-  # line and the star/mood footer, and below this the preview stops being a preview.
+  # window widens instead of stepping at named breakpoints — a card holds a date, ONE clamped name
+  # line and the star/mood footer, and below this the name line stops being readable.
   row_min_width_px: 288
   # The mobile FlatList onEndReachedThreshold: a ratio of visible length, not pixels, which is why it
   # cannot share the key above.

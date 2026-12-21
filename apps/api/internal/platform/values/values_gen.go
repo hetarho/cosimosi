@@ -354,7 +354,6 @@ const (
 	DiaryReaderCalendarStaleMs            = 10000
 	DiaryReaderCalendarPrefetchMonths     = 1
 	DiaryReaderCalendarWeekStartDay       = 0
-	DiaryReaderBodyPreviewLength          = 100
 	DiaryReaderRowMoodDotMax              = 4
 	DiaryReaderInfiniteScrollRootMarginPx = 400
 	DiaryReaderRowEstimateHeightPx        = 92

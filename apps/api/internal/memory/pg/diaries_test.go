@@ -171,7 +171,7 @@ func TestDiaryPageMemoryCountBoundsUseLiveSplitRefsAcrossPages(t *testing.T) {
 	}
 }
 
-func TestDiarySplitRefsExcludeSoftDeletedAndVerbatimBody(t *testing.T) {
+func TestDiarySplitRefsExcludeSoftDeletedAndCarryNoBody(t *testing.T) {
 	pool := openMemoryTestPool(t)
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
@@ -214,7 +214,7 @@ func TestDiarySplitRefsExcludeSoftDeletedAndVerbatimBody(t *testing.T) {
 		t.Fatalf("InsertDiary empty failed: %v", err)
 	}
 
-	// The body is byte-verbatim — never the memory's mutated current_text ([I2][D4]).
+	// The page rows carry no body (DIARY-4); the body stays readable through ViewDiary and Export only.
 	page, err := store.DiaryPage(ctx, scope, memory.DiaryFilter{}, memory.DiarySortNewest, nil, 10)
 	if err != nil {
 		t.Fatalf("DiaryPage failed: %v", err)
@@ -222,12 +222,12 @@ func TestDiarySplitRefsExcludeSoftDeletedAndVerbatimBody(t *testing.T) {
 	if len(page) != 2 {
 		t.Fatalf("diaries = %d, want 2 (the split-bearing + the empty)", len(page))
 	}
-	var bodyByID = map[string]string{}
+	listed := map[string]bool{}
 	for _, row := range page {
-		bodyByID[row.ID] = row.Body
+		listed[row.ID] = true
 	}
-	if bodyByID[diaryID] != "the immutable diary body" {
-		t.Fatalf("diary body = %q, want it verbatim (not current_text)", bodyByID[diaryID])
+	if !listed[diaryID] || !listed[emptyDiaryID] {
+		t.Fatalf("listed = %v, want both the split-bearing and the empty diary (rows carry no body)", listed)
 	}
 
 	refs, err := store.DiarySplitRefs(ctx, scope, []string{diaryID, emptyDiaryID})

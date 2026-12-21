@@ -5,7 +5,6 @@
 -- name: ListDiariesPageDesc :many
 SELECT
     d.id,
-    d.body,
     d.diary_date
 FROM diaries AS d
 LEFT JOIN LATERAL (
@@ -57,7 +56,6 @@ LIMIT sqlc.arg(page_limit);
 -- name: ListDiariesPageAsc :many
 SELECT
     d.id,
-    d.body,
     d.diary_date
 FROM diaries AS d
 LEFT JOIN LATERAL (

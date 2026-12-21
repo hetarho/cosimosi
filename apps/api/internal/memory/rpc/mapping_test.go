@@ -168,8 +168,8 @@ func TestProvenanceEntriesMapDomainHistory(t *testing.T) {
 	created := time.Date(2026, 6, 1, 0, 0, 0, 0, time.UTC)
 	rewritten := time.Date(2026, 6, 20, 0, 0, 0, 0, time.UTC)
 	entries := []memory.ProvenanceEntry{
-		{Kind: memory.ProvenanceKindCreated, Source: memory.ProvenanceSourceOriginal, Text: "born", UniverseTime: created},
-		{Kind: memory.ProvenanceKindReconsolidated, Source: memory.ProvenanceSourceUser, Text: "rewrite", UniverseTime: rewritten},
+		{Kind: memory.ProvenanceKindCreated, Source: memory.ProvenanceSourceOriginal, UniverseTime: created},
+		{Kind: memory.ProvenanceKindReconsolidated, Source: memory.ProvenanceSourceUser, UniverseTime: rewritten},
 	}
 
 	got := provenanceEntries(entries)
@@ -177,7 +177,7 @@ func TestProvenanceEntriesMapDomainHistory(t *testing.T) {
 	if len(got) != 2 {
 		t.Fatalf("want 2 wire entries, got %d", len(got))
 	}
-	if got[0].GetKind() != "created" || got[0].GetSource() != "original" || got[0].GetText() != "born" || got[0].GetUniverseTime() != "2026-06-01" {
+	if got[0].GetKind() != "created" || got[0].GetSource() != "original" || got[0].GetUniverseTime() != "2026-06-01" {
 		t.Fatalf("baseline entry not mapped: %+v", got[0])
 	}
 	if got[1].GetKind() != "reconsolidated" || got[1].GetSource() != "user" || got[1].GetUniverseTime() != "2026-06-20" {

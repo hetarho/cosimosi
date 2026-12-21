@@ -58,7 +58,6 @@ func (s Store) DiaryPage(
 		for _, row := range rows {
 			diaries = append(diaries, memory.DiaryPageRow{
 				ID:        row.ID,
-				Body:      row.Body,
 				DiaryDate: dateValue(row.DiaryDate),
 			})
 		}
@@ -84,7 +83,6 @@ func (s Store) DiaryPage(
 	for _, row := range rows {
 		diaries = append(diaries, memory.DiaryPageRow{
 			ID:        row.ID,
-			Body:      row.Body,
 			DiaryDate: dateValue(row.DiaryDate),
 		})
 	}
