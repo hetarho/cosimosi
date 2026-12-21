@@ -1,5 +1,5 @@
 # REPORT 261221-skyflow
-> mode:autopilot | host:DESKTOP-VKPLS8P | from:2026-12-21T02:38:12.517Z | to:- | push:main
+> mode:autopilot | host:DESKTOP-VKPLS8P | from:2026-12-21T02:38:12.517Z | to:2026-12-21T04:19:51.364Z | push:main
 
 ## done
 - session T399: failed · claude/opus@high (2562c41f4e85)
@@ -237,11 +237,12 @@
 - 261216 parked ARCH-50: gusta 0.23 update audit: Cloudflare Workers Builds builds on every push to a non-main branch (DEPLOY.md section 1), so each gusta-session-*, wip/*, ab/* and yammy/* push builds a preview, and each push of the state-only branches gusta (SESSIONS.md) and gusta-integration (INTEGRATION.json) ends in a failed build: every sampled head that carried a run failed (7 of 12 on gusta, 5 of 7 on gusta-integration; 327 and 232 commits in the last 7 days). 0.23 pushes work branches after every loop unit and at every stop, so the count grows. Recommended: restrict the Worker's non-production builds in its Build settings to the branches that need a preview (develop) (alt: session-push false and coord-push false, which gives up the remote copies other devices resume from)
 
 ## checks
-- time: 2m — failed 0m/2, gate 0m, CI 0m, host 2m
 - phase gate 1 1eb8e549: fail (/home/hrlee/project/cosymosy/.git/gusta/v1/logs/check-18143362-73f2-4f94-81a4-d594b0577817.log)
 - phase gate 2 76f27f60: pass (-)
+- time: 1h30m — implementation 1h24m/9 (model 1h00m, task checks 24m), gate 0m, CI 0m, host 6m, phase gates 8m/2 (beside units); slowest T403 17m; input 43.4M tokens, cache read 98%
+- task checks: 18 runs, 24m; avg over 60s: `pnpm lint && pnpm typecheck:affected && pnpm test:affected && pnpm gates:affected` avg 84s ×9, `sh -c 'pnpm lint && pnpm typecheck:affected && pnpm test:affected && pnpm gates:affected'` avg 98s ×5 — suggested for the batch gate (inbox)
 
 ## next
-- loop stopped: session-failures
+- loop stopped: scope-done
 - verification: 0 rounds, 0 failed; pending repair: -; code pushed: false
-- session branch on origin: gusta-session-start-skyflow-e3c45d90 at 95990ca068e9b5762884bbc4fb31deeac0abd6d5
+- session branch on origin: gusta-session-start-skyflow-e3c45d90 at 88e96fd884fef918b01cd1aaad4401dfbfdfd3fe
