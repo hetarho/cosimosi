@@ -4,7 +4,7 @@
 ## active
 | tag | host | mode | since | at | doing | branch | commit | session |
 |---|---|---|---|---|---|---|---|---|
-| skyflow | DESKTOP-VKPLS8P | autopilot | 2026-12-21T04:58Z | 2026-12-21T05:55Z | T423 | gusta-session-start-skyflow-e3c45d90 | 3037ebb508e3 | 4509d601fbb0ae3b4b154273 |
+| skyflow | DESKTOP-VKPLS8P | autopilot | 2026-12-21T04:58Z | 2026-12-21T05:55Z | - | gusta-session-start-skyflow-e3c45d90 | 3037ebb508e3 | 4509d601fbb0ae3b4b154273 |
 
 ## inbox
 - 261109 decided T250 T251 T252 T253 T254 T255 T256 T257 T258 T259 T260 T261 T262 T263 T264 T265 T266 T267: local13 six-hour run integrated 18 independently reviewed tasks for landing, demo and post-signup tour UX; final pnpm check passes 4a1789fd in 190s; 26 owner options parked in review/landing-tutorial-ux-261109 with a decision page linked from reports/261109-local13
@@ -250,8 +250,10 @@
 | T417 | skyflow | gusta-session-start-skyflow-e3c45d90 | 1b88adf56fa3 | 2026-12-21T05:37Z |
 | T419 | skyflow | gusta-session-start-skyflow-e3c45d90 | f27a86712ba1 | 2026-12-21T05:42Z |
 | T421 | skyflow | gusta-session-start-skyflow-e3c45d90 | 1eea85b34653 | 2026-12-21T05:47Z |
+| T423 | skyflow | gusta-session-start-skyflow-e3c45d90 | 3037ebb508e3 | 2026-12-21T05:55Z |
 
 ## log
+- 261221 T423 done
 - 261221 T421 done
 - 261221 T419 done
 - 261221 T417 done
@@ -271,4 +273,3 @@
 - 261221 ONB r4..r5 no-op (no code impact: wording aligned to what is built)
 - 261221 MOOD r3..r4 no-op (no code impact: wording aligned to what is built)
 - 261221 MKT r8..r9 no-op (no code impact: wording aligned to what is built)
-- 261221 FORGET r3..r4 no-op (no code impact: wording aligned to what is built)
