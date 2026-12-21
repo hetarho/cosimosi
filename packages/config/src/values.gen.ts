@@ -187,6 +187,7 @@ export const VALUES = {
     gistBaseCost: 10,
     gistStageDiscount: 3,
     gistMinCost: 3,
+    diaryViewCost: 10,
     earnWrite: 100,
     earnInviteInviter: 500,
     earnInviteInvitee: 500,

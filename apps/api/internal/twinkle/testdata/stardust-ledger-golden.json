@@ -195,6 +195,48 @@
     {
       "function": "plan_spend",
       "inputs": {
+        "small_remaining": 30,
+        "general": 50,
+        "cost": 40,
+        "kind": "diary_view"
+      },
+      "expected_plan": {
+        "from_small": 30,
+        "from_general": 10,
+        "ok": true
+      }
+    },
+    {
+      "function": "plan_spend",
+      "inputs": {
+        "small_remaining": 0,
+        "general": 40,
+        "cost": 10,
+        "kind": "diary_view"
+      },
+      "expected_plan": {
+        "from_small": 0,
+        "from_general": 10,
+        "ok": true
+      }
+    },
+    {
+      "function": "plan_spend",
+      "inputs": {
+        "small_remaining": 5,
+        "general": 0,
+        "cost": 10,
+        "kind": "diary_view"
+      },
+      "expected_plan": {
+        "from_small": 5,
+        "from_general": 5,
+        "ok": false
+      }
+    },
+    {
+      "function": "plan_spend",
+      "inputs": {
         "small_remaining": 50,
         "general": 10,
         "cost": -5,

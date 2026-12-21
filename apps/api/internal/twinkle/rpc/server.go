@@ -162,6 +162,8 @@ func quoteTarget(msg *twinklev1.QuoteSpendRequest) (twinkle.SpendKind, string, e
 		return twinkle.SpendKindRecall, msg.GetEpisodicMemoryId(), nil
 	case twinklev1.SpendKind_SPEND_KIND_GIST_VIEW:
 		return twinkle.SpendKindGistView, msg.GetEpisodicMemoryId(), nil
+	case twinklev1.SpendKind_SPEND_KIND_DIARY_VIEW:
+		return twinkle.SpendKindDiaryView, msg.GetDiaryId(), nil
 	case twinklev1.SpendKind_SPEND_KIND_DIARY_RECALL:
 		return twinkle.SpendKindDiaryRecall, msg.GetDiaryId(), nil
 	default:

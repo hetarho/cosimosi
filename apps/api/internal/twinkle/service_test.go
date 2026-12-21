@@ -587,6 +587,90 @@ func TestCheckAndSpendIsIdempotentPerDedupKey(t *testing.T) {
 	}
 }
 
+func TestCheckAndSpendDiaryViewChargesTheFlatPriceSmallFirstOnce(t *testing.T) {
+	t.Parallel()
+	fixture := newTwinkleFixture(t)
+	scope := twinkleScope(t, "user-1")
+	if _, err := fixture.ledger.ApplyBalanceDelta(context.Background(), scope, twinkleToday(), 50, 0); err != nil {
+		t.Fatalf("seed general failed: %v", err)
+	}
+	intent := DiaryViewSpendIntent("spend:op-1:d1")
+
+	if err := fixture.service.CheckAndSpend(context.Background(), scope, fixture.ledger, intent); err != nil {
+		t.Fatalf("CheckAndSpend failed: %v", err)
+	}
+	entries := fixture.ledger.userEntries("user-1")
+	if len(entries) != 1 {
+		t.Fatalf("entries = %d, want 1 view_diary spend row", len(entries))
+	}
+	cost := values.TwinkleDiaryViewCost
+	entry := entries[0]
+	if entry.Kind != EntryKindSpend || entry.Reason != ReasonViewDiary || entry.Amount != cost || entry.FromSmall != cost || entry.FromGeneral != 0 {
+		t.Fatalf("entry = %+v, want a SMALL-first view_diary spend of the flat %d", entry, cost)
+	}
+	after := fixture.ledger.records["user-1"]
+	if after.General != 50 || after.SmallSpentThisWindow != cost {
+		t.Fatalf("record = %+v, want general preserved and small spent %d", after, cost)
+	}
+
+	if err := fixture.service.CheckAndSpend(context.Background(), scope, fixture.ledger, intent); err != nil {
+		t.Fatalf("replayed spend failed: %v", err)
+	}
+	if fixture.ledger.records["user-1"] != after || len(fixture.ledger.userEntries("user-1")) != 1 {
+		t.Fatal("a second call with the same dedup key must debit nothing")
+	}
+}
+
+func TestCheckAndSpendDiaryViewUnaffordableIsRefusedWhole(t *testing.T) {
+	t.Parallel()
+	fixture := newTwinkleFixture(t)
+	scope := twinkleScope(t, "user-1")
+	// SMALL has 4 left and GENERAL holds 3: together 7, below the flat price.
+	if _, err := fixture.ledger.ApplyBalanceDelta(context.Background(), scope, twinkleToday(), 3, values.TwinkleSmallDailyAmount-4); err != nil {
+		t.Fatalf("seed failed: %v", err)
+	}
+	before := fixture.ledger.records["user-1"]
+	writesBefore := fixture.ledger.writes
+
+	err := fixture.service.CheckAndSpend(context.Background(), scope, fixture.ledger, DiaryViewSpendIntent("spend:op-2:d1"))
+	var insufficient *InsufficientTwinkle
+	if !errors.As(err, &insufficient) || !errors.Is(err, ErrInsufficientTwinkle) {
+		t.Fatalf("err = %v, want *InsufficientTwinkle wrapping ErrInsufficientTwinkle", err)
+	}
+	if insufficient.Cost != values.TwinkleDiaryViewCost || insufficient.Eligible != 7 {
+		t.Fatalf("refusal = %+v, want cost %d and eligible SMALL+GENERAL = 7", insufficient, values.TwinkleDiaryViewCost)
+	}
+	if fixture.ledger.writes != writesBefore || len(fixture.ledger.userEntries("user-1")) != 0 || fixture.ledger.records["user-1"] != before {
+		t.Fatal("a refused spend must write no row and move no balance")
+	}
+}
+
+func TestQuoteSpendDiaryViewIsFlatAndWritesNothing(t *testing.T) {
+	t.Parallel()
+	fixture := newTwinkleFixture(t)
+	scope := twinkleScope(t, "user-1")
+	// SMALL has 4 left and GENERAL holds 3: the quote must show the same shortfall the spend would.
+	if _, err := fixture.ledger.ApplyBalanceDelta(context.Background(), scope, twinkleToday(), 3, values.TwinkleSmallDailyAmount-4); err != nil {
+		t.Fatalf("seed failed: %v", err)
+	}
+	writesBefore := fixture.ledger.writes
+
+	quote, err := fixture.service.QuoteSpend(context.Background(), scope, SpendKindDiaryView, "d-any")
+	if err != nil {
+		t.Fatalf("QuoteSpend failed: %v", err)
+	}
+	cost := values.TwinkleDiaryViewCost
+	if quote.Cost != cost || quote.Covered || quote.Shortfall != cost-7 {
+		t.Fatalf("quote = %+v, want flat cost %d, uncovered, shortfall %d", quote, cost, cost-7)
+	}
+	if fixture.ledger.writes != writesBefore || len(fixture.ledger.entries) != 0 {
+		t.Fatal("a quote must write nothing")
+	}
+	if _, err := fixture.service.QuoteSpend(context.Background(), scope, SpendKindDiaryView, ""); !errors.Is(err, ErrQuoteInputRequired) {
+		t.Fatalf("empty target err = %v, want ErrQuoteInputRequired", err)
+	}
+}
+
 func newExhaustedSpendFixture(t *testing.T, ownTx bool) (*twinkleFixture, platform.UserScope, SpendIntent, int) {
 	t.Helper()
 	fixture := newTwinkleFixture(t)
@@ -1264,7 +1348,7 @@ func TestEveryUseCaseRejectsAMissingScope(t *testing.T) {
 func TestEntryReasonsAreAClosedSetWithNoLoginBonus(t *testing.T) {
 	t.Parallel()
 
-	// The whole set, enumerated with its classification. A twelfth reason fails this test, which is
+	// The whole set, enumerated with its classification. A thirteenth reason fails this test, which is
 	// what makes "one plan owns the set" enforceable rather than merely documented ([G7]).
 	classification := map[EntryReason]struct {
 		spend         bool
@@ -1280,10 +1364,11 @@ func TestEntryReasonsAreAClosedSetWithNoLoginBonus(t *testing.T) {
 		ReasonPayment:          {spend: false, smallEligible: false},
 		ReasonRecall:           {spend: true, smallEligible: true},
 		ReasonGistView:         {spend: true, smallEligible: true},
+		ReasonViewDiary:        {spend: true, smallEligible: true},
 		ReasonOrnamentPurchase: {spend: true, smallEligible: false},
 	}
-	if len(classification) != 11 {
-		t.Fatalf("the reason set has %d members, want exactly 11 — a new reason belongs to plan 66 alone", len(classification))
+	if len(classification) != 12 {
+		t.Fatalf("the reason set has %d members, want exactly 12 — a new reason belongs to plan 66 alone", len(classification))
 	}
 	for reason, want := range classification {
 		if got := reason.IsSpend(); got != want.spend {

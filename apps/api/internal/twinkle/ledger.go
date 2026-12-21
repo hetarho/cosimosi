@@ -116,6 +116,8 @@ const (
 
 	ReasonRecall   EntryReason = "recall"
 	ReasonGistView EntryReason = "gist_view"
+	// ReasonViewDiary is an original-diary read (DIARY-29): a flat-priced, SMALL-eligible spend.
+	ReasonViewDiary EntryReason = "view_diary"
 	// ReasonOrnamentPurchase is the decoration debit ([P9]): GENERAL only, guarded both by PlanSpend's
 	// purpose argument and by the migration CHECK — prose in neither place.
 	ReasonOrnamentPurchase EntryReason = "ornament_purchase"
@@ -126,7 +128,7 @@ const (
 // classification test is what keeps this honest, not the default arm.
 func (r EntryReason) IsSpend() bool {
 	switch r {
-	case ReasonRecall, ReasonGistView, ReasonOrnamentPurchase:
+	case ReasonRecall, ReasonGistView, ReasonViewDiary, ReasonOrnamentPurchase:
 		return true
 	default:
 		return false
@@ -143,6 +145,8 @@ func (r EntryReason) SpendKind() SpendKind {
 		return SpendKindRecall
 	case ReasonGistView:
 		return SpendKindGistView
+	case ReasonViewDiary:
+		return SpendKindDiaryView
 	case ReasonOrnamentPurchase:
 		return SpendKindPurchase
 	default:
@@ -247,7 +251,7 @@ func DeriveBalance(now time.Time, zone *time.Location, record BalanceRecord) Bal
 // diary jump as the sum of its per-memory recalls, so a diary recall IS a recall.
 func SmallEligible(kind SpendKind) bool {
 	switch kind {
-	case SpendKindRecall, SpendKindGistView, SpendKindDiaryRecall:
+	case SpendKindRecall, SpendKindGistView, SpendKindDiaryView:
 		return true
 	default:
 		return false

@@ -158,14 +158,14 @@ func TestDeriveBalanceReadsBothKinds(t *testing.T) {
 func TestSmallEligibleIsClosedAndFailsClosed(t *testing.T) {
 	t.Parallel()
 
-	for _, kind := range []SpendKind{SpendKindRecall, SpendKindGistView, SpendKindDiaryRecall} {
+	for _, kind := range []SpendKind{SpendKindRecall, SpendKindGistView, SpendKindDiaryView} {
 		if !SmallEligible(kind) {
 			t.Fatalf("SmallEligible(%q) = false, want true (the recall family)", kind)
 		}
 	}
 	// A8/[I11]: the default arm returns false, so an UNLISTED kind — a purchase today, whatever is
 	// added tomorrow — cannot reach today's recall allowance by omission.
-	for _, kind := range []SpendKind{SpendKindPurchase, SpendKind(""), SpendKind("recall "), SpendKind("ornament_purchase"), SpendKind("a_future_kind")} {
+	for _, kind := range []SpendKind{SpendKindPurchase, SpendKindDiaryRecall, SpendKind(""), SpendKind("recall "), SpendKind("ornament_purchase"), SpendKind("a_future_kind")} {
 		if SmallEligible(kind) {
 			t.Fatalf("SmallEligible(%q) = true, want false (unlisted kinds are ineligible)", kind)
 		}
@@ -178,7 +178,7 @@ func TestPlanSpendInvariants(t *testing.T) {
 	// Property sweep over both eligibility branches: SMALL drains before GENERAL for the recall
 	// family and is untouched otherwise, the draw always sums to the (bounded) cost, and neither
 	// kind can go negative (A5, A7).
-	for _, kind := range []SpendKind{SpendKindRecall, SpendKindGistView, SpendKindDiaryRecall, SpendKindPurchase, SpendKind("unknown")} {
+	for _, kind := range []SpendKind{SpendKindRecall, SpendKindGistView, SpendKindDiaryView, SpendKindDiaryRecall, SpendKindPurchase, SpendKind("unknown")} {
 		eligible := SmallEligible(kind)
 		for _, small := range []int{0, 1, 10, 50, 100} {
 			for _, general := range []int{0, 1, 25, 500} {
@@ -373,6 +373,9 @@ func TestWriteStardustLedgerGolden(t *testing.T) {
 		{0, 0, 0, SpendKindRecall},
 		{100, 20, 15, SpendKindGistView},
 		{0, 40, 25, SpendKindDiaryRecall},
+		{30, 50, 40, SpendKindDiaryView},
+		{0, 40, 10, SpendKindDiaryView},
+		{5, 0, 10, SpendKindDiaryView},
 		{50, 10, -5, SpendKindRecall},
 		{100, 60, 40, SpendKindRecall},
 		{100, 60, 40, SpendKindPurchase},

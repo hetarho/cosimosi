@@ -561,6 +561,8 @@ twinkle:
   # [G4][G1] Floor for gist-view price: cheap but never free (the free surface is meta info
   # and the forgotten current text, not a gist read).
   gist_min_cost: 3
+  # [DIARY-29] Flat price of one ViewDiary (the original-diary read), charged on every reader visit.
+  diary_view_cost: 10
   # [G3] Twinkle granted per launched diary (the write earn path) — once per diary, not per
   # star, credited to GENERAL; a past-dated diary that launches no star earns nothing.
   earn_write: 100

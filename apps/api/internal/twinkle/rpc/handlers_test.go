@@ -100,3 +100,15 @@ func TestHandlersMapUseCaseRefusals(t *testing.T) {
 		rpctest.RequireCode(t, handler.Call(rpctest.UserContext()), connect.CodeNotFound)
 	}
 }
+
+func TestQuoteTargetMapsDiaryViewToItsDiaryID(t *testing.T) {
+	t.Parallel()
+	kind, target, err := quoteTarget(&twinklev1.QuoteSpendRequest{Kind: twinklev1.SpendKind_SPEND_KIND_DIARY_VIEW, DiaryId: "diary-9"})
+	if err != nil || kind != twinkle.SpendKindDiaryView || target != "diary-9" {
+		t.Fatalf("quoteTarget = %q/%q/%v, want diary view of diary-9", kind, target, err)
+	}
+	// An empty diary id reaches the service as an empty target, which it refuses as input-required.
+	if _, target, err := quoteTarget(&twinklev1.QuoteSpendRequest{Kind: twinklev1.SpendKind_SPEND_KIND_DIARY_VIEW}); err != nil || target != "" {
+		t.Fatalf("empty diary id: target %q err %v, want an empty target for the service to refuse", target, err)
+	}
+}

@@ -290,6 +290,7 @@ const (
 	TwinkleGistBaseCost              = 10
 	TwinkleGistStageDiscount         = 3
 	TwinkleGistMinCost               = 3
+	TwinkleDiaryViewCost             = 10
 	TwinkleEarnWrite                 = 100
 	TwinkleEarnInviteInviter         = 500
 	TwinkleEarnInviteInvitee         = 500

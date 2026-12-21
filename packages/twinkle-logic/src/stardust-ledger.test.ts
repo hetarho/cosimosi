@@ -115,13 +115,20 @@ describe('stardust ledger', () => {
   })
 
   it('keeps smallEligible closed with a false default', () => {
-    for (const kind of ['recall', 'gist_view', 'diary_recall'] satisfies SpendKind[]) {
+    for (const kind of ['recall', 'gist_view', 'diary_view'] satisfies SpendKind[]) {
       expect(smallEligible(kind)).toBe(true)
     }
     // [P9][I11]: an unlisted kind is ineligible. The casts are the point — the union keeps a typo
     // out at compile time, and these prove the RUNTIME default is still false for anything the
     // server might one day send that this build has never heard of.
-    for (const kind of ['purchase', '', 'recall ', 'ornament_purchase', 'a_future_kind']) {
+    for (const kind of [
+      'purchase',
+      'diary_recall',
+      '',
+      'recall ',
+      'ornament_purchase',
+      'a_future_kind',
+    ]) {
       expect(smallEligible(kind as SpendKind)).toBe(false)
     }
   })
@@ -130,6 +137,7 @@ describe('stardust ledger', () => {
     for (const kind of [
       'recall',
       'gist_view',
+      'diary_view',
       'diary_recall',
       'purchase',
       'a_future_kind',
