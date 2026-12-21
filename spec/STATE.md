@@ -111,7 +111,6 @@
 | T222 | LLM calls go through one OpenRouter adapter behind an evidence gate | AI ADMIN | T306 T307 | blocked@261103 |
 | T346 | Restore the glow star cores lost to the occlusion fix | ARCH | T344 | blocked@261213 |
 | T347 | Multisample the web scene pass where it is measured to fit | ARCH | T342 | blocked@261213 |
-| T403 | The mobile inner sky keeps the chrome and wears the icon set | CONSOL UI CLIENT | T400 T401 T402 | todo |
 | T404 | Twinkle prices and records an original-diary read | TWINK DIARY UL | - | todo |
 | T405 | `ViewDiary` returns a diary's body for a Twinkle spend | DIARY MEM TWINK ERR UL | T404 | todo |
 | T406 | The web diary reader keeps the body locked until a paid read | DIARY TWINK ERR CLIENT UL | T404 T405 | todo |
@@ -149,6 +148,6 @@
 | guidesky | 2 | 1 | 1 | 0 | 0 | 0 | 0 | 2026-12-16T09:04:24.440Z | [history](work/guidesky.json) |
 
 ## next
-- gusta-implement-task T403
+- gusta-implement-task T413
 - gusta-implement-task T410
 - gusta-implement-task T404
