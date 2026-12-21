@@ -205,7 +205,7 @@ export function useRecallFlowController(ports: RecallFlowPorts) {
       const advance = recallAdvanceAnnouncement(response)
       if (advance) useAdvanceAnnouncementStore.getState().announce(advance)
       useRecallDraftStore.getState().setResult({
-        outcome: recallOutcome(response.reconsolidated),
+        outcome: recallOutcome(response.reconsolidated, restoring),
         currentText: response.currentText,
       })
       invalidateMemory()

@@ -85,6 +85,36 @@ describe('useRecallFlowController', () => {
     expect(restore).toHaveBeenCalledOnce()
     expect(recall).not.toHaveBeenCalled()
     expect(restore.mock.calls[0]?.[0]).not.toHaveProperty('rewriteText')
+    expect(useRecallDraftStore.getState().result).toEqual({
+      outcome: 'restored',
+      currentText: recalled.currentText,
+    })
+  })
+
+  it('a failed restoration stores no result', async () => {
+    const restore = vi.fn<(input: unknown) => RecallResponse>(() => {
+      throw new ConnectError('down', Code.Unavailable)
+    })
+    const { wrapper } = createFlowHarness({ memory: { restoreMemoryText: restore } })
+    const ports = {
+      onError: vi.fn(),
+      invalidateBalance: vi.fn(),
+      invalidateAchievements: vi.fn(),
+      requestEarnGuide: vi.fn(),
+    }
+    const { result } = renderHook(() => useRecallFlowController(ports), { wrapper })
+    act(() => useRecallTargetStore.getState().request('memory-1', 'restore'))
+    await waitFor(() => expect(result.current.phase).toBe('quoting'))
+    act(() => result.current.acceptQuote())
+    await act(() => result.current.confirmRecall())
+    expect(useRecallDraftStore.getState().result).toBeNull()
+  })
+
+  it('recall mode stores the outcome from the server flag alone', async () => {
+    const { result } = renderRecallFlow(async () => ({ ...recalled, reconsolidated: true }))
+    await openToRewrite(result)
+    await act(() => result.current.confirmRecall())
+    expect(useRecallDraftStore.getState().result?.outcome).toBe('reconsolidated')
   })
 
   it('keeps the operation id after an ambiguous failure, so the retry replays the receipt', async () => {

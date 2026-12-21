@@ -126,4 +126,9 @@ describe('recallOutcome', () => {
     expect(recallOutcome(true)).toBe('reconsolidated')
     expect(recallOutcome(false)).toBe('reinforced')
   })
+
+  it('a restoration is selected by intent, whatever the flag says', () => {
+    expect(recallOutcome(false, true)).toBe('restored')
+    expect(recallOutcome(true, true)).toBe('restored')
+  })
 })
