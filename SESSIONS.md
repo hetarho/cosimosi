@@ -250,6 +250,7 @@
 - 261221 parked UI-70: Menu·Toast·Tooltip·가이드 캡션 같은 작은 오버레이도 캔버스가 면을 그리는 화면에서는 DOM 면이 투명해서 아래 내용(예: 별 상세 다이얼로그 안 메뉴 아래의 글)이 비칠 가능성이 있음. 코드로 추정했고 화면에서는 확인하지 못함. 고치려면 이 표면들의 DOM 면을 불투명하게 유지해야 해서 테두리 입자 모습이 바뀌므로 이번에는 적용하지 않음. 실행 화면에서 확인한 뒤 /gusta sketch로 결정 필요
 - 261221 decided T434: UI-70 T434: a Sheet covered by a Dialog loses its face, lift, dust and content, but its own scrim dim stays (alt: drop the covered Sheet scrim too) ← the Dialog dims the sky as well, two scrims already stacked before, and the sky should not flash lighter as the Sheet goes out of sight
 - 261221 decided T436: T436 now depends on T437: the narrow-layout test must assert the inner-sky control hidden whole, and it is a raw blurred button until T437 makes it a primitive (alt: wire it with useCoveredChrome inside GistExplorer, outside T436 touches, replaced one task later)
+- 261221 suggest UI-65: T431: a text cloud mote's core now carries its gathered share, and its seat ring shrinks with it, but the seat's alpha is still min(1, core alpha / SEAT_PRESENCE 0.4) in the point shader (DustChromeLayer.tsx, outside T431 touches), so a mote whose resting core is above 0.4 keeps a seat above rest-seat x share while gathering. Exact fix: pass the share to the shader as a third falloff component and multiply the seat by it (alt: leave, the thinner ring already reads faint). Owner check on screen first.
 
 ## unlanded
 | id | tag | branch | commit | at |
