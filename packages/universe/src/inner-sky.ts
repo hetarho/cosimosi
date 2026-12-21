@@ -13,6 +13,28 @@ export const INNER_SKY_CROSSING = {
   handoff: 600,
 } as const
 
+// How moving inside feels (CONSOL-24): inner units, seconds and radians. `accel`, `coast`,
+// `turnEase` and `wheelEase` are exponential rates per second; `settle` is a small constant
+// deceleration (units/s²) added while coasting, so a glide ends in finite time instead of
+// approaching rest forever. The float bound `floatMaxAngle` keeps a star under the pointer.
+export const INNER_SKY_FEEL = {
+  speed: 13,
+  fastSpeed: 30,
+  accel: 2.4,
+  coast: 1.4,
+  settle: 0.3,
+  turnRate: 1.2,
+  turnEase: 5,
+  wheelEase: 4,
+  floatAfter: 0.4,
+  floatAmplitude: 0.5,
+  floatMaxAngle: 0.006,
+  floatPeriods: [7.3, 9.7],
+} as const
+const FLOAT_IN_SECONDS = 1.2
+const FLOAT_OUT_SECONDS = 0.3
+const REST = 0.001
+
 type Vec3 = [number, number, number]
 // The outside camera in outside world units: plain numbers, so this package stays free of three.
 export interface OutsideView {
@@ -46,7 +68,12 @@ export function createFlight(map: InnerLayout, fov: number, reduced = false) {
     thrust: 0,
     strafe: 0,
     lift: 0,
-    speed: 0,
+    // Velocity in the eye's own axes: `vx` right (level), `vy` the flight's up, `vz` forward.
+    vx: 0,
+    vy: 0,
+    vz: 0,
+    yawRate: 0,
+    pitchRate: 0,
     wheel: 0,
     dragX: 0,
     dragY: 0,
@@ -59,6 +86,14 @@ export function createFlight(map: InnerLayout, fov: number, reduced = false) {
     projected: new Float32Array(map.positions.length),
     width: 0,
     height: 0,
+    // Smallest positive depth among active stars, measured by the last projectFlight.
+    nearest: Infinity,
+    // Rest float: seconds spent still, its 0..1 weight, and the view-only offset in the local frame.
+    still: 0,
+    floatWeight: 0,
+    driftX: 0,
+    driftY: 0,
+    driftZ: 0,
   }
 }
 const dot = (a: readonly number[], b: readonly number[]) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
@@ -89,7 +124,10 @@ function turnOf(r: Vec3, u: Vec3, b: Vec3): Basis['turn'] {
 function writeView(f: SkyFlight) {
   const { eye, view } = f
   const { right: r, up: u, back: b, turn: q } = f.basis
-  for (let i = 0; i < 3; i++) view[i] = r[i] * eye.x + u[i] * eye.y + b[i] * eye.z
+  const x = eye.x + f.driftX,
+    y = eye.y + f.driftY,
+    z = eye.z + f.driftZ
+  for (let i = 0; i < 3; i++) view[i] = r[i] * x + u[i] * y + b[i] * z
   // YXZ eye turn (yaw about local +y, then pitch about local +x, no roll), composed after the basis.
   const sy = Math.sin(eye.yaw / 2),
     cy = Math.cos(eye.yaw / 2),
@@ -164,7 +202,8 @@ export function beginCrossing(f: SkyFlight, camera: OutsideView) {
 }
 export function stopFlight(f: SkyFlight) {
   f.keys.clear()
-  f.touchPinch = f.thrust = f.strafe = f.lift = f.wheel = f.speed = f.dragX = f.dragY = 0
+  f.touchPinch = f.thrust = f.strafe = f.lift = f.wheel = f.dragX = f.dragY = 0
+  f.vx = f.vy = f.vz = f.yawRate = f.pitchRate = 0
 }
 function poseAt(out: Pose, p: Pose, q: Pose, t: number): void {
   const turn = q.yaw - p.yaw
@@ -227,25 +266,89 @@ export function cross(f: SkyFlight, into: boolean) {
 const key = (f: SkyFlight, k: string) => Number(f.keys.has(k))
 export function tickFlight(f: SkyFlight, delta: number) {
   if (f.paused) return
-  step(f, delta)
+  const dt = clamp(delta, 0, 0.06)
+  const input = hasInput(f)
+  step(f, dt)
+  float(f, dt, input)
   writeView(f)
 }
-function step(f: SkyFlight, delta: number) {
-  const dt = clamp(delta, 0, 0.06)
+const hasInput = (f: SkyFlight) =>
+  f.keys.size > 0 ||
+  f.dragX !== 0 ||
+  f.dragY !== 0 ||
+  f.wheel !== 0 ||
+  f.touchPinch !== 0 ||
+  f.thrust !== 0 ||
+  f.strafe !== 0 ||
+  f.lift !== 0
+// One axis eased toward its target: `accel` while it has input, else `coast`.
+function ease(v: number, target: number, driven: boolean, dt: number, reduced: boolean) {
+  if (reduced) return target
+  const { accel, coast } = INNER_SKY_FEEL
+  return v + (target - v) * (1 - Math.exp(-dt * (driven ? accel : coast)))
+}
+function turnEase(v: number, target: number, dt: number, reduced: boolean) {
+  if (reduced) return target
+  const next = v + (target - v) * (1 - Math.exp(-dt * INNER_SKY_FEEL.turnEase))
+  return Math.abs(next) < REST ? 0 : next
+}
+// The view drifts at rest along the eye's right and up, never moving `eye` itself, so legs, the
+// close-return pose and leaving stay exact; reduced motion and any input or leg take it away.
+function float(f: SkyFlight, dt: number, input: boolean) {
+  const calm =
+    f.phase === 'inside' &&
+    !f.reduced &&
+    !f.leg &&
+    !input &&
+    !f.vx &&
+    !f.vy &&
+    !f.vz &&
+    !f.yawRate &&
+    !f.pitchRate &&
+    !f.wheel
+  f.still = calm ? f.still + dt : 0
+  const { floatAfter, floatAmplitude, floatMaxAngle, floatPeriods } = INNER_SKY_FEEL
+  f.floatWeight =
+    calm && f.still >= floatAfter
+      ? Math.min(1, f.floatWeight + dt / FLOAT_IN_SECONDS)
+      : f.reduced
+        ? 0
+        : Math.max(0, f.floatWeight - dt / FLOAT_OUT_SECONDS)
+  if (f.floatWeight === 0) {
+    f.driftX = f.driftY = f.driftZ = 0
+    return
+  }
+  const a = Math.sin((2 * Math.PI * f.time) / floatPeriods[0]),
+    b = Math.sin((2 * Math.PI * f.time) / floatPeriods[1] + 1.3)
+  // The offset's length stays within the amplitude, so the nearest star moves at most
+  // `floatMaxAngle` of the view height.
+  const k =
+    (smooth(f.floatWeight) * Math.min(floatAmplitude, floatMaxAngle * f.nearest)) /
+    Math.max(1, Math.hypot(a, b))
+  const p = f.eye,
+    s = Math.sin(p.yaw),
+    c = Math.cos(p.yaw),
+    sp = Math.sin(p.pitch),
+    cp = Math.cos(p.pitch)
+  // eye right (c, 0, -s) and the view's up (s·sp, cp, c·sp), both orthogonal to the view direction
+  f.driftX = k * (a * c + b * s * sp)
+  f.driftY = k * b * cp
+  f.driftZ = k * (-a * s + b * c * sp)
+}
+function step(f: SkyFlight, dt: number) {
   if (!f.reduced) f.time += dt
   const p = f.eye
-  if (
-    f.phase === 'inside' &&
-    f.leg &&
-    (f.keys.size || f.dragX || f.dragY || f.wheel || f.touchPinch || f.thrust || f.strafe || f.lift)
-  )
-    f.leg = null
+  if (f.phase === 'inside' && f.leg && hasInput(f)) f.leg = null
   if (f.leg) {
     const leg = f.leg
     leg.elapsed += dt
     const u = f.reduced ? 1 : Math.min(1, leg.elapsed / leg.seconds)
     poseAt(p, leg.start, leg.end, smooth(u))
-    if (u >= 1) f.leg = null
+    // A finished leg lands exactly on its end pose, free of interpolation rounding.
+    if (u >= 1) {
+      Object.assign(p, leg.end)
+      f.leg = null
+    }
     return
   }
   if (f.phase !== 'inside') {
@@ -270,31 +373,68 @@ function step(f: SkyFlight, delta: number) {
   const right = clamp(f.strafe + key(f, 'KeyD') - key(f, 'KeyA'), -1, 1)
   const up = clamp(f.lift + key(f, 'KeyE') - key(f, 'KeyQ'), -1, 1)
   if (horiz || vert || f.dragX || f.dragY || forward || right || up || f.wheel) f.focus = -1
-  p.yaw += horiz * dt * 1.2 + f.dragX
-  p.pitch = clamp(p.pitch + vert * dt + f.dragY, -LIMIT, LIMIT)
+  const { turnRate, speed, fastSpeed, wheelEase } = INNER_SKY_FEEL
+  // A drag stays under the pointer, so it turns directly; the arrows ease in and out.
+  f.yawRate = turnEase(f.yawRate, horiz * turnRate, dt, f.reduced)
+  f.pitchRate = turnEase(f.pitchRate, vert * turnRate, dt, f.reduced)
+  p.yaw += f.yawRate * dt + f.dragX
+  const pitch = p.pitch + f.pitchRate * dt + f.dragY
+  p.pitch = clamp(pitch, -LIMIT, LIMIT)
+  if (pitch !== p.pitch && Math.sign(f.pitchRate) === Math.sign(pitch)) f.pitchRate = 0
   f.dragX = f.dragY = 0
-  const travel =
-    (dt * (key(f, 'ShiftLeft') || key(f, 'ShiftRight') ? 30 : 13)) /
+  const top =
+    (key(f, 'ShiftLeft') || key(f, 'ShiftRight') ? fastSpeed : speed) /
     Math.max(1, Math.hypot(forward, right, up))
-  const glide = f.reduced ? 1 : 1 - Math.exp(-dt * 10)
-  f.speed = lerp(f.speed, dt ? (forward * travel) / dt : 0, glide)
-  if (Math.abs(f.speed) < 0.001) f.speed = 0
-  const walk = f.speed * dt + glide * f.wheel
-  f.wheel *= 1 - glide
-  if (Math.abs(f.wheel) < 0.001) f.wheel = 0
+  f.vx = ease(f.vx, right * top, right !== 0, dt, f.reduced)
+  f.vy = ease(f.vy, up * top, up !== 0, dt, f.reduced)
+  f.vz = ease(f.vz, forward * top, forward !== 0, dt, f.reduced)
+  // `settle` shortens the coasting axes together, so a glide keeps its direction and one held
+  // tangent to the boundary never turns inward.
+  const cx = right ? 0 : f.vx,
+    cy = up ? 0 : f.vy,
+    cz = forward ? 0 : f.vz
+  const coasting = Math.hypot(cx, cy, cz)
+  if (coasting > 0) {
+    const left = coasting - INNER_SKY_FEEL.settle * dt
+    const keep = left < REST ? 0 : left / coasting
+    if (!right) f.vx *= keep
+    if (!up) f.vy *= keep
+    if (!forward) f.vz *= keep
+  }
+  const drain = f.reduced ? 1 : 1 - Math.exp(-dt * wheelEase)
+  const walk = f.vz * dt + drain * f.wheel
+  f.wheel *= 1 - drain
+  if (Math.abs(f.wheel) < REST) f.wheel = 0
   const s = Math.sin(p.yaw),
     c = Math.cos(p.yaw),
     sp = Math.sin(p.pitch),
     cp = Math.cos(p.pitch)
-  p.x += c * right * travel - s * cp * walk
-  p.z -= s * right * travel + c * cp * walk
-  p.y += up * travel + sp * walk
+  // forward follows pitch, strafe stays level, lift follows the flight's up
+  p.x += c * f.vx * dt - s * cp * walk
+  p.z -= s * f.vx * dt + c * cp * walk
+  p.y += f.vy * dt + sp * walk
   const d = Math.hypot(p.x, p.y, p.z)
   if (d > RADIUS) {
     const scale = RADIUS / d
     p.x *= scale
     p.y *= scale
     p.z *= scale
+    // The boundary holds without a bounce: remove the outward part of the velocity. g holds the
+    // outward normal's component along each eye axis, so v·g is the outward speed.
+    const nx = p.x / RADIUS,
+      ny = p.y / RADIUS,
+      nz = p.z / RADIUS
+    const gx = c * nx - s * nz,
+      gy = ny,
+      gz = -s * cp * nx + sp * ny - c * cp * nz
+    const out = f.vx * gx + f.vy * gy + f.vz * gz
+    if (out > 0) {
+      const k = out / (gx * gx + gy * gy + gz * gz)
+      f.vx -= k * gx
+      f.vy -= k * gy
+      f.vz -= k * gz
+    }
+    if (f.wheel * gz > 0) f.wheel = 0
   }
 }
 
@@ -309,22 +449,29 @@ export function projectFlight(f: SkyFlight, width: number, height: number) {
     c = Math.cos(p.yaw),
     sp = Math.sin(p.pitch),
     cp = Math.cos(p.pitch)
+  const ex = p.x + f.driftX,
+    ey = p.y + f.driftY,
+    ez = p.z + f.driftZ
   const points = f.map.positions,
-    out = f.projected
+    out = f.projected,
+    active = f.map.active
+  let nearest = Infinity
   for (let i = 0; i < points.length; i += 3) {
     const wx = points[i],
       wy = points[i + 1],
       wz = points[i + 2]
-    const x = wx * r[0] + wy * r[1] + wz * r[2] - p.x,
-      y = wx * u[0] + wy * u[1] + wz * u[2] - p.y,
-      z = wx * b[0] + wy * b[1] + wz * b[2] - p.z
+    const x = wx * r[0] + wy * r[1] + wz * r[2] - ex,
+      y = wx * u[0] + wy * u[1] + wz * u[2] - ey,
+      z = wx * b[0] + wy * b[1] + wz * b[2] - ez
     const back = s * x + c * z
     const depth = sp * y - cp * back
     const k = (height * f.focal) / Math.max(0.01, depth)
     out[i] = width * 0.5 + (c * x - s * z) * k
     out[i + 1] = height * 0.5 - (cp * y + sp * back) * k
     out[i + 2] = depth
+    if (active[i / 3] && depth > 0 && depth < nearest) nearest = depth
   }
+  f.nearest = nearest
 }
 export function starsAt(f: SkyFlight, x: number, y: number, radius = 23) {
   const p = f.projected

@@ -8,6 +8,7 @@ import {
   cross,
   createFlight,
   INNER_SKY_CROSSING,
+  INNER_SKY_FEEL,
   flyTo,
   projectFlight,
   starsAt,
@@ -314,5 +315,234 @@ it('stays finite for a camera at the centre or looking along its own line', () =
     expect(Array.from(f.view).every(Number.isFinite)).toBe(true)
     expectVec(turn(f.view, [0, 0, -1]), unitOf(view.forward), 4)
     expectVec(turn(f.view, [1, 0, 0]), unitOf(view.right), 4)
+  }
+})
+
+const TICK = 1 / 60
+const run = (f: ReturnType<typeof visit>, seconds: number, each?: () => void) => {
+  for (let i = 0; i < Math.round(seconds / TICK); i++) {
+    tickFlight(f, TICK)
+    each?.()
+  }
+}
+function arrived(reduced = false) {
+  const f = visit(reduced)
+  cross(f, true)
+  while (f.phase === 'entering') tickFlight(f, 0.05)
+  return f
+}
+const eyeAt = (f: ReturnType<typeof visit>): V => [f.eye.x, f.eye.y, f.eye.z]
+
+it('accelerates on every axis toward its speed and glides to rest on release', () => {
+  const { speed } = INNER_SKY_FEEL
+  const axes: [string, V][] = [
+    ['KeyW', [0, 0, -1]],
+    ['KeyS', [0, 0, 1]],
+    ['KeyA', [-1, 0, 0]],
+    ['KeyD', [1, 0, 0]],
+    ['KeyQ', [0, -1, 0]],
+    ['KeyE', [0, 1, 0]],
+  ]
+  for (const [code, dir] of axes) {
+    const f = arrived()
+    const along = (from: V) =>
+      dotV(
+        eyeAt(f).map((c, i) => c - from[i]),
+        dir,
+      )
+    const start = eyeAt(f)
+    f.keys.add(code)
+    run(f, 0.1)
+    expect(along(start)).toBeGreaterThan(0)
+    expect(along(start)).toBeLessThan(0.25 * speed * 0.1)
+    run(f, 1.9)
+    expect(Math.hypot(f.vx, f.vy, f.vz)).toBeGreaterThanOrEqual(0.95 * speed)
+    f.keys.clear()
+    run(f, 0.3)
+    const glide = eyeAt(f)
+    tickFlight(f, TICK)
+    expect(along(glide)).toBeGreaterThan(0)
+    run(f, 3.7 - TICK)
+    expect([f.vx, f.vy, f.vz]).toEqual([0, 0, 0])
+    const rest = eyeAt(f)
+    tickFlight(f, TICK)
+    expect(eyeAt(f)).toEqual(rest)
+  }
+})
+
+it('Shift raises the target, arrows ease in and out, and a drag turns 1:1', () => {
+  const { fastSpeed, turnRate } = INNER_SKY_FEEL
+  const f = arrived()
+  f.keys.add('KeyW')
+  f.keys.add('ShiftLeft')
+  run(f, 2)
+  expect(f.vz).toBeGreaterThanOrEqual(0.95 * fastSpeed)
+  expect(f.vz).toBeLessThanOrEqual(fastSpeed)
+  f.keys.clear()
+  run(f, 5)
+  f.keys.add('ArrowLeft')
+  tickFlight(f, TICK)
+  expect(f.yawRate).toBeGreaterThan(0)
+  expect(f.yawRate).toBeLessThan(0.2 * turnRate)
+  run(f, 2)
+  expect(f.yawRate).toBeCloseTo(turnRate, 3)
+  f.keys.delete('ArrowLeft')
+  const yaw = f.eye.yaw
+  tickFlight(f, TICK)
+  expect(f.yawRate).toBeGreaterThan(0.5 * turnRate)
+  expect(f.eye.yaw).toBeGreaterThan(yaw)
+  run(f, 3)
+  expect(f.yawRate).toBe(0)
+  f.keys.add('ArrowUp')
+  tickFlight(f, TICK)
+  expect(f.pitchRate).toBeGreaterThan(0)
+  expect(f.pitchRate).toBeLessThan(0.2 * turnRate)
+  f.keys.clear()
+  run(f, 3)
+  const turned = { ...f.eye }
+  f.dragX = 0.3
+  f.dragY = -0.2
+  tickFlight(f, TICK)
+  expect(f.eye.yaw).toBe(turned.yaw + 0.3)
+  expect(f.eye.pitch).toBe(turned.pitch - 0.2)
+})
+
+it('glides one wheel notch or pinch step, and the pad eases exactly as the keys do', () => {
+  for (const input of ['wheel', 'touchPinch'] as const) {
+    const f = arrived()
+    const z = f.eye.z
+    f[input] = 4
+    tickFlight(f, TICK)
+    expect(z - f.eye.z).toBeGreaterThan(0)
+    expect(z - f.eye.z).toBeLessThan(0.25 * 4)
+    run(f, 0.25)
+    expect(z - f.eye.z).toBeLessThan(4 * 0.75)
+    run(f, 4)
+    expect(z - f.eye.z).toBeCloseTo(4, 2)
+    expect(f.wheel).toBe(0)
+  }
+  const keys = arrived()
+  const pad = arrived()
+  const analog = arrived()
+  for (let i = 0; i < 240; i++) {
+    if (i === 0) {
+      keys.keys.add('KeyW')
+      keys.keys.add('KeyE')
+      pad.keys.add('KeyW')
+      pad.keys.add('KeyE')
+      analog.thrust = analog.lift = 1
+    }
+    if (i === 120) {
+      keys.keys.clear()
+      pad.keys.clear()
+      analog.thrust = analog.lift = 0
+    }
+    tickFlight(keys, TICK)
+    tickFlight(pad, TICK)
+    tickFlight(analog, TICK)
+    expect(eyeAt(pad)).toEqual(eyeAt(keys))
+    expect(eyeAt(analog)).toEqual(eyeAt(keys))
+  }
+})
+
+it('holds the eye on the boundary with no outward velocity, no inward step and no bounce', () => {
+  for (const [codes, yaw, pitch] of [
+    [['KeyS'], 0, 0],
+    [['KeyS', 'KeyD', 'KeyE'], 0.7, 0.4],
+    [['KeyW'], Math.PI - 0.3, -0.2],
+  ] as const) {
+    const f = arrived()
+    f.eye.yaw = yaw
+    f.eye.pitch = pitch
+    codes.forEach((c) => f.keys.add(c))
+    let reached = -1
+    let last = 0
+    for (let i = 0; i < 900; i++) {
+      tickFlight(f, TICK)
+      const d = Math.hypot(...eyeAt(f))
+      expect(d).toBeLessThanOrEqual(INNER_SKY.radius + 1e-9)
+      if (reached < 0 && d > INNER_SKY.radius - 1e-9) reached = i
+      if (reached >= 0) {
+        expect(d).toBeGreaterThanOrEqual(last - 1e-9)
+        // world velocity in the local frame: right (c, 0, -s), up (0, 1, 0), forward
+        const s = Math.sin(f.eye.yaw),
+          c = Math.cos(f.eye.yaw),
+          sp = Math.sin(f.eye.pitch),
+          cp = Math.cos(f.eye.pitch)
+        const w: V = [c * f.vx - s * cp * f.vz, f.vy + sp * f.vz, -s * f.vx - c * cp * f.vz]
+        expect(dotV(w, unitOf(eyeAt(f)))).toBeLessThan(1e-9)
+      }
+      last = d
+    }
+    expect(reached).toBeGreaterThan(0)
+    f.keys.clear()
+    run(f, 5, () => {
+      expect(Math.hypot(...eyeAt(f))).toBeCloseTo(INNER_SKY.radius, 9)
+    })
+  }
+})
+
+it('floats the view at rest within the pick bound, leaves eye alone and yields to input', () => {
+  const { floatAfter, floatMaxAngle } = INNER_SKY_FEEL
+  const f = arrived()
+  const h = 1000
+  run(f, 0.05)
+  projectFlight(f, 600, h)
+  const rest = Float32Array.from(f.projected)
+  const eye = { ...f.eye }
+  const view = Array.from(f.view)
+  run(f, floatAfter - 0.1, () => projectFlight(f, 600, h))
+  expect(Array.from(f.view)).toEqual(view)
+  let moved = 0
+  const bound = floatMaxAngle * h * f.focal + 1
+  run(f, 30, () => {
+    projectFlight(f, 600, h)
+    expect(f.eye).toEqual(eye)
+    for (let i = 0; i < f.map.ids.length; i++) {
+      if (!f.map.active[i] || rest[i * 3 + 2] <= 0) continue
+      const off = Math.hypot(
+        f.projected[i * 3] - rest[i * 3],
+        f.projected[i * 3 + 1] - rest[i * 3 + 1],
+      )
+      expect(off).toBeLessThanOrEqual(bound)
+      moved = Math.max(moved, off)
+    }
+  })
+  expect(moved).toBeGreaterThan(0.5)
+  expect(Math.hypot(f.driftX, f.driftY, f.driftZ)).toBeGreaterThan(0)
+  f.keys.add('KeyD')
+  run(f, 0.5)
+  expect([f.driftX, f.driftY, f.driftZ]).toEqual([0, 0, 0])
+})
+
+it('reduced motion: no float, an instant stop, exact legs and the close return', () => {
+  const f = arrived(true)
+  f.keys.add('KeyW')
+  tickFlight(f, TICK)
+  expect(f.vz).toBe(INNER_SKY_FEEL.speed)
+  f.keys.clear()
+  tickFlight(f, TICK)
+  expect(f.vz).toBe(0)
+  const still = eyeAt(f)
+  const view = Array.from(f.view)
+  run(f, 30, () => projectFlight(f, 600, 1000))
+  expect(eyeAt(f)).toEqual(still)
+  expect(Array.from(f.view)).toEqual(view)
+  expect([f.driftX, f.driftY, f.driftZ]).toEqual([0, 0, 0])
+
+  for (const reduced of [true, false]) {
+    const g = arrived(reduced)
+    run(g, 3, () => projectFlight(g, 600, 1000))
+    flyTo(g, 1)
+    const end = { ...(g.leg?.end ?? g.eye) }
+    run(g, 3, () => projectFlight(g, 600, 1000))
+    expect(g.leg).toBeNull()
+    const pose = (e: typeof end) => Object.values(e).map((v) => v + 0)
+    expect(pose(g.eye)).toEqual(pose(end))
+    g.paused = true
+    run(g, 10)
+    g.paused = false
+    tickFlight(g, TICK)
+    expect(pose(g.eye)).toEqual(pose(end))
   }
 })
