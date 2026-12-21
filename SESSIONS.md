@@ -4,7 +4,7 @@
 ## active
 | tag | host | mode | since | at | doing | branch | commit | session |
 |---|---|---|---|---|---|---|---|---|
-| uipolish | DESKTOP-VKPLS8P | autopilot | 2026-12-21T08:13Z | 2026-12-21T08:34Z | T429 | gusta-session-start-uipolish-c96b3d07 | fa0fae911f0e | 079b3052d8e1dfe7fe4e298a |
+| uipolish | DESKTOP-VKPLS8P | autopilot | 2026-12-21T08:13Z | 2026-12-21T08:36Z | - | gusta-session-start-uipolish-c96b3d07 | fa0fae911f0e | 079b3052d8e1dfe7fe4e298a |
 
 ## inbox
 - 261109 decided T250 T251 T252 T253 T254 T255 T256 T257 T258 T259 T260 T261 T262 T263 T264 T265 T266 T267: local13 six-hour run integrated 18 independently reviewed tasks for landing, demo and post-signup tour UX; final pnpm check passes 4a1789fd in 190s; 26 owner options parked in review/landing-tutorial-ux-261109 with a decision page linked from reports/261109-local13
@@ -249,7 +249,13 @@
 - 261221 decided UI-63: 화면 확인이 필요한 변경의 검증 방식 → 단위 테스트와 정적 검사로 검증하고, 눈으로 볼 항목은 각 태스크 result limits에 사용자 확인 항목으로 기록 (alt: 세션에서 브라우저로 확인) ← 세션은 브라우저와 E2E를 실행하지 않음
 - 261221 parked UI-70: Menu·Toast·Tooltip·가이드 캡션 같은 작은 오버레이도 캔버스가 면을 그리는 화면에서는 DOM 면이 투명해서 아래 내용(예: 별 상세 다이얼로그 안 메뉴 아래의 글)이 비칠 가능성이 있음. 코드로 추정했고 화면에서는 확인하지 못함. 고치려면 이 표면들의 DOM 면을 불투명하게 유지해야 해서 테두리 입자 모습이 바뀌므로 이번에는 적용하지 않음. 실행 화면에서 확인한 뒤 /gusta sketch로 결정 필요
 
+## unlanded
+| id | tag | branch | commit | at |
+|---|---|---|---|---|
+| T429 | uipolish | gusta-session-start-uipolish-c96b3d07 | fa0fae911f0e | 2026-12-21T08:36Z |
+
 ## log
+- 261221 T429 done
 - 261221 gusta-create-task UI r10 → T429 T430 T431 T432 T433 T434 T435 T436 T437
 - 261221 gusta-update-ssot UI r9→r10: UI-42✎ UI-44✎ UI-50✎ UI-51✎ UI-65✎ UI-66✎ UI-67✎ UI-69✎ UI-70+ (request uipolish)
 - 261221 gusta-update-ssot UI start
@@ -269,4 +275,3 @@
 - 261221 T411 done
 - 261221 T410 done
 - 261221 T425 done
-- 261221 T418 done
