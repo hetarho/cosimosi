@@ -627,7 +627,59 @@
       "verificationCommands": []
     }
   },
-  "gate": null,
+  "gate": {
+    "token": "986ee175-9480-4558-b734-f24e2b557c19",
+    "owner": "gupd0243",
+    "ownerId": "37681a2d347454f948f0b739",
+    "agentExpiry": "exclude",
+    "via": "merge",
+    "executor": {
+      "host": "ihaelam-ui-MacBookPro.local",
+      "pid": 89105
+    },
+    "phase": "preparing",
+    "land": "main",
+    "base": "5fcee7f4d3435c0b10cd160b6524f4a81c9b5250",
+    "cohort": [
+      {
+        "id": "37681a2d347454f948f0b739",
+        "tag": "gupd0243",
+        "host": "ihaelam-ui-MacBookPro",
+        "device": "ihaelam-ui-MacBookPro",
+        "branch": "gusta-update-0.24.3",
+        "head": "4fad8ea0301d6a9863f68781e47eeeb2c2ec328d",
+        "agentChecks": [],
+        "verificationCommands": [],
+        "publication": "merge"
+      }
+    ],
+    "deferred": [
+      {
+        "id": "4509d601fbb0ae3b4b154273",
+        "tag": "skyflow",
+        "host": "DESKTOP-VKPLS8P",
+        "branch": "gusta-session-start-skyflow-e3c45d90",
+        "status": "paused",
+        "at": "2026-12-21T07:55:09.234Z",
+        "reason": "session-ended"
+      },
+      {
+        "id": "079b3052d8e1dfe7fe4e298a",
+        "tag": "uipolish",
+        "host": "DESKTOP-VKPLS8P",
+        "branch": "gusta-session-start-uipolish-c96b3d07",
+        "status": "paused",
+        "at": "2026-12-21T10:16:43.611Z",
+        "reason": "session-ended"
+      }
+    ],
+    "at": "2026-12-21T14:30:31.890Z",
+    "deadline": "2026-12-21T15:30:19.426Z",
+    "candidate": null,
+    "checks": [],
+    "agentChecks": [],
+    "rounds": []
+  },
   "history": [
     {
       "token": "134190d2-0bce-4962-9de5-2b33a6499f04",
