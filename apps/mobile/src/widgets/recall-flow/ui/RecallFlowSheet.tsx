@@ -89,10 +89,11 @@ export function RecallFlowSheet() {
           ))}
         {phase === 'result' && result && (
           <>
-            {mode === 'restore' ? (
+            {result.outcome === 'restored' ? (
               <Text style={styles.description}>{m.memory_restore_result()}</Text>
-            ) : null}
-            <RecallResult outcome={result.outcome} currentText={result.currentText} />
+            ) : (
+              <RecallResult outcome={result.outcome} currentText={result.currentText} />
+            )}
             <View style={styles.done}>
               <Button color="neutral" onPress={close}>
                 {m.common_dismiss()}
