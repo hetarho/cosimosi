@@ -250,6 +250,7 @@
 - 261221 parked UI-70: Menu·Toast·Tooltip·가이드 캡션 같은 작은 오버레이도 캔버스가 면을 그리는 화면에서는 DOM 면이 투명해서 아래 내용(예: 별 상세 다이얼로그 안 메뉴 아래의 글)이 비칠 가능성이 있음. 코드로 추정했고 화면에서는 확인하지 못함. 고치려면 이 표면들의 DOM 면을 불투명하게 유지해야 해서 테두리 입자 모습이 바뀌므로 이번에는 적용하지 않음. 실행 화면에서 확인한 뒤 /gusta sketch로 결정 필요
 
 ## log
+- 261221 gusta-create-task UI r10 → T429 T430 T431 T432 T433 T434 T435 T436 T437
 - 261221 gusta-update-ssot UI r9→r10: UI-42✎ UI-44✎ UI-50✎ UI-51✎ UI-65✎ UI-66✎ UI-67✎ UI-69✎ UI-70+ (request uipolish)
 - 261221 gusta-update-ssot UI start
 - 261221 ARCH-47 r10 applied in the gusta 0.24.2 update (67995775): task tier drops pnpm gates:affected; owner approved 261221
@@ -269,4 +270,3 @@
 - 261221 T410 done
 - 261221 T425 done
 - 261221 T418 done
-- 261221 T424 done
