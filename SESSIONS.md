@@ -251,6 +251,7 @@
 - 261221 decided T434: UI-70 T434: a Sheet covered by a Dialog loses its face, lift, dust and content, but its own scrim dim stays (alt: drop the covered Sheet scrim too) ← the Dialog dims the sky as well, two scrims already stacked before, and the sky should not flash lighter as the Sheet goes out of sight
 - 261221 decided T436: T436 now depends on T437: the narrow-layout test must assert the inner-sky control hidden whole, and it is a raw blurred button until T437 makes it a primitive (alt: wire it with useCoveredChrome inside GistExplorer, outside T436 touches, replaced one task later)
 - 261221 suggest UI-65: T431: a text cloud mote's core now carries its gathered share, and its seat ring shrinks with it, but the seat's alpha is still min(1, core alpha / SEAT_PRESENCE 0.4) in the point shader (DustChromeLayer.tsx, outside T431 touches), so a mote whose resting core is above 0.4 keeps a seat above rest-seat x share while gathering. Exact fix: pass the share to the shader as a third falloff component and multiply the seat by it (alt: leave, the thinner ring already reads faint). Owner check on screen first.
+- 261221 suggest ARCH-47: move task check `sh -c 'pnpm lint && pnpm typecheck:affected && pnpm test:affected'` to the final gate (ARCH batch): it averaged 84s over 11 runs
 
 ## log
 - 261221 T431 done
