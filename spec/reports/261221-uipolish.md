@@ -2,7 +2,7 @@
 gusta-kind: report
 ---
 # REPORT 261221-uipolish
-> mode:autopilot | host:DESKTOP-VKPLS8P | from:2026-12-21T08:12:38.215Z | to:- | push:main
+> mode:autopilot | host:DESKTOP-VKPLS8P | from:2026-12-21T08:12:38.215Z | to:2026-12-21T10:06:49.764Z | push:main
 
 ## done
 - planning T429 T430 T431 T432 T433 T434 T435 T436 T437: completed · claude (2c140181e1cd)
@@ -253,6 +253,10 @@ gusta-kind: report
 ## checks
 - phase gate 1 cab0168b: pass (-)
 - phase gate 2 202dd541: pass (-)
+- time: 1h54m — planning 21m/1, implementation 1h28m/9 (model 56m, task checks 31m), gate 0m, CI 0m, host 6m, phase gates 15m/2 (beside units); slowest T429 T430 T431 T432 T433 T434 T435 T436 T437 21m; input 35.0M tokens, cache read 97%
+- task checks: 22 runs, 31m; avg over 60s: `sh -c 'pnpm lint && pnpm typecheck:affected && pnpm test:affected'` avg 84s ×11, `sh -c 'pnpm lint && pnpm typecheck:affected && pnpm test:affected && pnpm gates:affected'` avg 205s ×2, `pnpm lint && pnpm typecheck:affected && pnpm test:affected` avg 122s ×2 — suggested for the batch gate (inbox)
 
 ## next
-- continue remaining work
+- loop stopped: scope-done
+- verification: 0 rounds, 0 failed; pending repair: -; code pushed: false
+- session branch on origin: gusta-session-start-uipolish-c96b3d07 at 258b907f35c8ed012a1b5eeeff2f9f4ff3445a2b
