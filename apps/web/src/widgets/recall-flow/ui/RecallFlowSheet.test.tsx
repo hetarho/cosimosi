@@ -19,6 +19,7 @@ import { useRecallDraftStore } from '@cosimosi/universe/testing'
 import { ErrorToastContext } from '@cosimosi/errors/react'
 
 import { defaultLocale, m, setActiveLocale } from '../../../shared/i18n/index.ts'
+import { expectNoCardInDust } from '../../../shared/testing/index.ts'
 
 // Only stored-text restoration quotes a price; the quote itself is not what this suite is about.
 vi.mock('@cosimosi/twinkle/react', () => ({
@@ -100,7 +101,9 @@ describe('RecallFlowSheet result', () => {
     useRecallTargetStore.getState().request('m1', 'restore')
     renderSheet(transport)
 
-    await user.click(await screen.findByRole('button', { name: m.twinkle_cost_proceed() }))
+    const proceed = await screen.findByRole('button', { name: m.twinkle_cost_proceed() })
+    expectNoCardInDust()
+    await user.click(proceed)
     await user.click(await screen.findByRole('button', { name: m.memory_restore_confirm() }))
 
     await waitFor(() => expect(screen.getAllByText(m.memory_restore_result())).toHaveLength(1))

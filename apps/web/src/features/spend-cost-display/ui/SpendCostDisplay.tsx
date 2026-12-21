@@ -1,6 +1,6 @@
 import { spendCostLabel, type PendingSpend } from '@cosimosi/twinkle'
 import { useSpendQuote } from '@cosimosi/twinkle/react'
-import { Button, Card } from '@cosimosi/ui'
+import { Button } from '@cosimosi/ui'
 
 import { m } from '../../../shared/i18n/index.ts'
 
@@ -9,7 +9,8 @@ import { m } from '../../../shared/i18n/index.ts'
 // price (recall costlier the deeper the decay, gist cheaper the deeper the gist), whether
 // the balance covers it, and on a shortfall the amount short + a charge affordance rather
 // than a dead end ([G3]). It returns a decision only through onProceed/onCancel/onEarn
-// and never calls spend itself (A4); the composing flow fires the spend on proceed.
+// and never calls spend itself (A4); the composing flow fires the spend on proceed. It draws
+// no surface of its own: it lies on the face of the dialog that hosts it (UI-42, UI-66).
 export function SpendCostDisplay({
   pending,
   onProceed,
@@ -26,27 +27,27 @@ export function SpendCostDisplay({
 
   if (query.isError) {
     return (
-      <Card variant="solid" className="flex flex-col gap-3 px-3 py-3">
+      <div className="flex flex-col gap-3">
         <p className="text-sm text-text-muted">{m.twinkle_cost_error()}</p>
         <div className="flex justify-end">
           <Button color="neutral" size="sm" onClick={onCancel}>
             {m.twinkle_cost_cancel()}
           </Button>
         </div>
-      </Card>
+      </div>
     )
   }
 
   if (!quote) {
     return (
-      <Card variant="solid" className="px-3 py-3">
+      <div>
         <p className="text-sm text-text-muted">{m.twinkle_cost_loading()}</p>
-      </Card>
+      </div>
     )
   }
 
   return (
-    <Card variant="solid" className="flex flex-col gap-3 px-3 py-3">
+    <div className="flex flex-col gap-3">
       <div className="flex items-baseline justify-between gap-3">
         <span className="text-sm text-text-muted">{spendCostLabel(pending.kind, m)}</span>
         <span className="text-base font-medium text-text tabular-nums">{String(quote.cost)}</span>
@@ -78,6 +79,6 @@ export function SpendCostDisplay({
           </div>
         </>
       )}
-    </Card>
+    </div>
   )
 }

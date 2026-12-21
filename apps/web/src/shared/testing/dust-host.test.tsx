@@ -5,7 +5,7 @@ import { act, cleanup, render, screen } from '@testing-library/react'
 
 import { Button, Card, dustRegistry } from '@cosimosi/ui'
 
-import { attachDrawingHost, expectDustSeated } from './dust-host.ts'
+import { attachDrawingHost, expectDustSeated, expectNoCardInDust } from './dust-host.ts'
 
 afterEach(cleanup)
 
@@ -42,5 +42,33 @@ describe('the drawing-host stand-in', () => {
     await act(async () => {})
     expect(() => expectDustSeated(document.body)).toThrow()
     release()
+  })
+})
+
+describe('the nested-card guard', () => {
+  it('fires on a card-surface inside a dust surface, however deep', () => {
+    render(
+      <Card variant="glass">
+        <div>
+          <Card variant="solid">nested</Card>
+        </div>
+      </Card>,
+    )
+    expect(() => expectNoCardInDust()).toThrow()
+  })
+
+  it('stays quiet for a card beside a dust surface and for a dust surface with no card', () => {
+    render(
+      <>
+        <Card variant="glass">face</Card>
+        <Card variant="solid">beside</Card>
+      </>,
+    )
+    expect(() => expectNoCardInDust()).not.toThrow()
+  })
+
+  it('reads only the root it is given', () => {
+    const { container } = render(<Card variant="solid">alone</Card>)
+    expect(() => expectNoCardInDust(container)).not.toThrow()
   })
 })

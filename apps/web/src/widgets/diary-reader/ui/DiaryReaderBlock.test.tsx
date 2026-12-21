@@ -13,6 +13,7 @@ import { useEarnRequestStore } from '@cosimosi/twinkle'
 import { useOpenDiaryTargetStore } from '@cosimosi/universe'
 
 import { defaultLocale, m, setActiveLocale } from '../../../shared/i18n/index.ts'
+import { expectNoCardInDust } from '../../../shared/testing/index.ts'
 import { DiaryReaderBlock } from './DiaryReaderBlock.tsx'
 
 afterEach(cleanup)
@@ -237,7 +238,9 @@ describe('DiaryReaderBlock — the paid original-diary read (DIARY-29)', () => {
     const dialog = await openCard()
     await user().click(await screen.findByRole('button', { name: m.diary_reader_read_action() }))
     const invalidate = vi.spyOn(queryClient, 'invalidateQueries')
-    await user().click(await screen.findByRole('button', { name: m.twinkle_cost_proceed() }))
+    const proceed = await screen.findByRole('button', { name: m.twinkle_cost_proceed() })
+    expectNoCardInDust()
+    await user().click(proceed)
 
     await waitFor(() => expect(dialog.textContent).toContain('the sea was cold'))
     expect(dialog.querySelector('mark')?.textContent).toBe('cold')
@@ -262,6 +265,7 @@ describe('DiaryReaderBlock — the paid original-diary read (DIARY-29)', () => {
     await user().click(await screen.findByRole('button', { name: m.diary_reader_read_action() }))
     await waitFor(() => expect(dialog.textContent).toContain(m.twinkle_cost_shortfall_label()))
     expect(dialog.textContent).toContain('10')
+    expectNoCardInDust()
     expect(dialog.textContent).toContain('4')
 
     await user().click(screen.getByRole('button', { name: m.twinkle_cost_earn() }))

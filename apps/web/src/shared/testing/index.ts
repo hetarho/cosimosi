@@ -3,4 +3,4 @@ export {
   type CreateTestHarnessFakesOptions,
   type TestHarnessFakes,
 } from './fakes.ts'
-export { attachDrawingHost, expectDustSeated } from './dust-host.ts'
+export { attachDrawingHost, expectDustSeated, expectNoCardInDust } from './dust-host.ts'

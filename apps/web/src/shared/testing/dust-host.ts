@@ -37,3 +37,16 @@ export function expectDustSeated(root: ParentNode, minimumSurfaces = 1): void {
     expect(opaque.hasAttribute('data-dust')).toBe(false)
   }
 }
+
+/**
+ * A dust reading surface (`Dialog`, `Sheet`, `Menu`, `Card` glass) holds no second surface: an
+ * opaque `card-surface` found inside a `.dust-surface` fails (UI-42, UI-66). A card beside a dust
+ * surface is fine. `Dialog` is portalled, so the default root is the whole document body.
+ */
+export function expectNoCardInDust(root: ParentNode = document.body): void {
+  const nested = [...root.querySelectorAll('.dust-surface .card-surface')]
+  expect(
+    nested.map((element) => element.outerHTML.slice(0, 120)),
+    'a card-surface sits inside a dust reading surface',
+  ).toEqual([])
+}
