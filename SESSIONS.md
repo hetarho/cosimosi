@@ -221,6 +221,7 @@
 - 261221 suggest RECALL-25: the gist branch of DetailPanel is unreachable: no code sets a gist node id as the selection; decide whether the kind stays
 - 261221 suggest T415: every todo task reports briefChars over (about 730k chars of canonical SSOT per brief); a gusta-doc-review pass on the largest domains would bring briefs back under the limit
 - 261221 decided T399: T399 runs on codex/gpt-6.1-terra@ultra instead of claude/opus@high: the last unit there ended it unfinished with no commit or newly checked acceptance (alt: the same route again)
+- 261221 decided T399 T422: how to run the inner-sky tasks after vibe loop stopped twice with session-failures (both units were refused in under 300 ms before any model call: the unit job is about 1.8 MB as JSON, past the built-in adapter's 1 MiB input cap, as on 261103, 261202 and 261217) → relaunch the same tag, deadline and unit budget with --adapter: a pass-through command adapter writes the complete brief to a file, keeps the cited domains, the global rules and what the cited decisions reference inline (about 207 KB), and hands the job to the built-in adapter on the host's route (alt: implement in the start conversation | switch cfg brief to cited | stop and report) ← the 261216-261218 loops ran the same way, unit sessions keep the work, and the brief scope is a project-wide setting the owner decides
 
 ## log
 - 261221 gusta-create-task userflow: T399-T426 created from 24 pending domains (416a028c); CONSOL r5, DIARY r4, MEM r7, DEMO r9, CLIENT r5, TWINK r6
