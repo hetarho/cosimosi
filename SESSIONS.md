@@ -4,7 +4,7 @@
 ## active
 | tag | host | mode | since | at | doing | branch | commit | session |
 |---|---|---|---|---|---|---|---|---|
-| skyflow | DESKTOP-VKPLS8P | autopilot | 2026-12-21T04:58Z | 2026-12-21T05:06Z | T414 | gusta-session-start-skyflow-e3c45d90 | 495bf98d50d5 | 4509d601fbb0ae3b4b154273 |
+| skyflow | DESKTOP-VKPLS8P | autopilot | 2026-12-21T04:58Z | 2026-12-21T05:11Z | - | gusta-session-start-skyflow-e3c45d90 | 495bf98d50d5 | 4509d601fbb0ae3b4b154273 |
 
 ## inbox
 - 261109 decided T250 T251 T252 T253 T254 T255 T256 T257 T258 T259 T260 T261 T262 T263 T264 T265 T266 T267: local13 six-hour run integrated 18 independently reviewed tasks for landing, demo and post-signup tour UX; final pnpm check passes 4a1789fd in 190s; 26 owner options parked in review/landing-tutorial-ux-261109 with a decision page linked from reports/261109-local13
@@ -242,8 +242,10 @@
 | id | tag | branch | commit | at |
 |---|---|---|---|---|
 | T413 | skyflow | gusta-session-start-skyflow-e3c45d90 | a04e5e7a9ab2 | 2026-12-21T05:05Z |
+| T414 | skyflow | gusta-session-start-skyflow-e3c45d90 | 495bf98d50d5 | 2026-12-21T05:11Z |
 
 ## log
+- 261221 T414 done
 - 261221 T413 done
 - 261221 T422 done
 - 261221 T420 done
@@ -263,4 +265,3 @@
 - 261221 gusta-create-task ACCT ACH ADMIN AUTH CLIENT CONSOL DECOR DEL DEMO DIARY ERR FORGET MEM MKT MOOD ONB PROD RECALL TIME TWINK UI UL VIS WRITE start
 - 261221 gusta-update-ssot user-flow: 24 domains revised (paid original read DIARY-29, chrome inside the inner sky CONSOL-26, chrome list UI-69, skipped-dates notice WRITE-13, withdrawal restore ACCT-25), stale paid-recall and two-layer wording reconciled
 - 261221 sketch user-flow start
-- 261220 sketch one-universe: both one-universe-home variants discarded by owner. Removed comparison servers and remote refs. Single web preview origin/preview/memory-galaxy dfbbace0, 48 fictional readings using the product screen. Projected star separation, straight continuous approach, dark full-sphere interior, new recall light, direct read and return. Unit, component, TypeScript, lint and HTTP checks passed. No browser, no production merge.
