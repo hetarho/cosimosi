@@ -568,11 +568,11 @@
       "branch": "gusta-session-start-skyflow-e3c45d90",
       "head": "668e4e0c4f0627ba816575fe2960dbea0e705c85",
       "land": "main",
-      "status": "working",
-      "at": "2026-12-21T04:29:07.688Z",
+      "status": "paused",
+      "at": "2026-12-21T04:29:14.589Z",
       "agentChecks": [],
       "verificationCommands": [],
-      "reason": "session-failures",
+      "reason": "session-ended",
       "landed": "967b13711635db1e6e4aab8f93aecb8c38fe5c37"
     }
   },
