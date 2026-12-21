@@ -11,6 +11,7 @@ export {
 export {
   spendCostLabel,
   restoreMemoryTextSpend,
+  diaryViewSpend,
   gistViewSpend,
   recallSpend,
   type PendingSpend,

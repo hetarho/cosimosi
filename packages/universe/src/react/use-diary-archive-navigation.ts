@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import type { GetDiariesInput } from '@cosimosi/api-client'
 import { resolveCalendarMonth } from '../diary-calendar.ts'
 import { useOpenDiaryTargetStore } from '../open-diary-target-store.ts'
+import { useOpenedDiaryBodyStore } from '../opened-diary-body-store.ts'
 import { useDiaryArchive } from './use-diary-archive.ts'
 import { useDiaryCalendar } from './use-diary-calendar.ts'
 import type { DiaryConditionsUpdate } from './use-diary-conditions.ts'
@@ -38,6 +39,9 @@ export function useDiaryArchiveNavigation({
   month,
 }: DiaryArchiveNavigationInput) {
   const archive = useDiaryArchive(query)
+  // A body paid for stays readable until the diarist leaves the reader (DIARY-29); both reader blocks
+  // mount this hook once, so its unmount is the reader's.
+  useEffect(() => () => useOpenedDiaryBodyStore.getState().clear(), [])
   const { diaries, isLoading, hasMore, isLoadingMore, loadMore } = archive
   const [openedDiaryId, setOpenedDiaryId] = useState<string | null>(null)
 

@@ -135,18 +135,19 @@ describe('DiaryList (web)', () => {
     expect(filtered).not.toContain(m.diary_reader_empty())
   })
 
-  it('shows a row preview whether or not its entry is open — the row never expands', () => {
-    const rendered = html({ diaries: [joyful('d1', ['sea', 'cold'])], openedDiaryId: 'd1' })
-    expect(rendered).toContain('verbatim body of d1')
-    // The body and the split live in the entry surface now, so no chip reaches the row.
-    expect(rendered).not.toContain('sea')
+  it('names the live memories in split order on one line and shows no body text (DIARY-6)', () => {
+    show({ diaries: [joyful('d1', ['sea', 'cold', 'harbour'])], openedDiaryId: 'd1' })
+    const line = screen.getByText('sea, cold, harbour')
+    expect(line.className).toContain('line-clamp-1')
+    expect(document.body.textContent).not.toContain('verbatim body of d1')
   })
 
-  it('previews a bounded prefix of the body, not the whole of it ([D6])', () => {
-    const body = 'ㄱ'.repeat(VALUES.diaryReader.bodyPreviewLength + 20)
-    const rendered = html({ diaries: [diary('d1', [], body)] })
-    expect(rendered).toContain('…')
-    expect(rendered).not.toContain(body)
+  it('keeps the names line, empty, when no memory is left', () => {
+    show({ diaries: [joyful('d1', [])] })
+    const line = rows()[0]!.querySelector('.line-clamp-1')
+    expect(line).not.toBeNull()
+    expect(line!.textContent).toBe('')
+    expect(document.body.textContent).not.toContain('verbatim body of d1')
   })
 
   it('carries no title and no price on a closed row ([D6][D11])', () => {
@@ -203,15 +204,12 @@ describe('DiaryList (web)', () => {
     expect(ended).not.toContain(m.diary_reader_loading_more())
   })
 
-  it('marks the keyword only through the injected body renderer ([D10])', () => {
+  it('marks no search hit on a card, since a card carries no body text (DIARY-10)', () => {
     const rendered = html({
       diaries: [diary('d1', [{ name: 'sea', mood: 'JOY' }], 'coffee and rain')],
-      renderBodyText: (text) => `[${text}]`,
     })
-    // The list hands the renderer its own preview and nothing else — there is no query prop to
-    // pass on, and no seam through which one could reach a memory's text.
-    expect(rendered).toContain('[coffee and rain]')
-    expect(Object.keys({} as DiaryListProps)).not.toContain('query')
+    expect(rendered).not.toContain('coffee and rain')
+    expect(rendered).not.toContain('<mark')
   })
 
   it('mounts a viewport of rows, not the archive, however many pages are in hand', () => {

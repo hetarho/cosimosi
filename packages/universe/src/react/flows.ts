@@ -6,3 +6,4 @@ export { useRecallFlowController } from './use-recall-flow.ts'
 export { useDiaryJump } from './use-diary-jump.ts'
 
 export { useGistViewController, type GistViewPorts } from './use-gist-view.ts'
+export { useDiaryReadController, type DiaryReadPorts } from './use-diary-read.ts'

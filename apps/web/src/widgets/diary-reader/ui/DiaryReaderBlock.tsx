@@ -1,23 +1,15 @@
-import { useCallback } from 'react'
+import { useCallback, useState } from 'react'
 
 import type { GetDiariesInput } from '@cosimosi/api-client'
 import type { Diary } from '@cosimosi/memory'
-import {
-  BackIcon,
-  Button,
-  DeleteIcon,
-  Dialog,
-  IconButton,
-  SegmentedControl,
-  Tooltip,
-} from '@cosimosi/ui'
+import { useEarnRequestStore } from '@cosimosi/twinkle'
+import { BackIcon, Button, Dialog, SegmentedControl } from '@cosimosi/ui'
 import { useDeletionTargetStore } from '@cosimosi/universe'
 
 import { RestoreSection } from '../../../features/restore-memory/index.ts'
-import { DiaryEntry, DiaryList } from '../../../features/read-diary-list/index.ts'
+import { DiaryList } from '../../../features/read-diary-list/index.ts'
 import { SearchDiary } from '../../../features/search-diary/index.ts'
-import { HighlightedBody } from './HighlightedBody.tsx'
-import { RecallDiaryStarsAction } from '../../../features/recall-diary-stars/index.ts'
+import { OpenedDiaryEntry } from './OpenedDiaryEntry.tsx'
 import { DiaryCalendar } from '../../../features/diary-calendar/index.ts'
 import { m } from '../../../shared/i18n/index.ts'
 import { useDiaryArchiveNavigation, type DiaryConditionsUpdate } from '@cosimosi/universe/react'
@@ -68,44 +60,44 @@ export function DiaryReaderBlock({
 
   const openFullDelete = useDeletionTargetStore((state) => state.openFullDelete)
   const { exit, initiateJump } = useDiaryJump({ onExit })
+  const requestEarnGuide = useEarnRequestStore((state) => state.request)
 
-  const openedEntry = useCallback(
-    (diary: Diary, dismiss: () => void) => (
-      <div className="relative">
-        <div className="absolute top-0 right-0">
-          <Tooltip content={m.deletion_delete_entry_action()} align="end">
-            <IconButton
-              color="danger"
-              size="sm"
-              label={m.deletion_delete_entry_action()}
-              icon={<DeleteIcon />}
-              onClick={() => {
-                dismiss()
-                openFullDelete(diary.id)
-              }}
-              disabled={diary.memories.length === 0}
-            />
-          </Tooltip>
-        </div>
-        {/* Held clear of the corner control, so a long first line never runs under it. */}
-        <div className="pr-10">
-          <DiaryEntry
-            diary={diary}
-            renderBodyText={(text) => <HighlightedBody text={text} query={query.query ?? ''} />}
-            actions={
-              <RecallDiaryStarsAction
-                liveCount={diary.memories.length}
-                onInitiate={() => {
-                  dismiss()
-                  initiateJump(diary)
-                }}
-              />
-            }
-          />
-        </div>
-      </div>
-    ),
-    [initiateJump, openFullDelete, query.query],
+  // The entries whose paid body read is in flight. While any is, its dialog ignores every way of
+  // closing: unmounting mid-read would drop the paid body together with its operation id.
+  const [readingIds, setReadingIds] = useState<ReadonlySet<string>>(() => new Set())
+  const reading = readingIds.size > 0
+  const changeReading = useCallback((diaryId: string, busy: boolean) => {
+    setReadingIds((current) => {
+      if (current.has(diaryId) === busy) return current
+      const next = new Set(current)
+      if (busy) next.add(diaryId)
+      else next.delete(diaryId)
+      return next
+    })
+  }, [])
+
+  const openedEntry = (diary: Diary, dismiss: () => void) => (
+    <OpenedDiaryEntry
+      diary={diary}
+      query={query.query ?? ''}
+      dialogBusy={reading}
+      onBusyChange={changeReading}
+      onDelete={() => {
+        dismiss()
+        openFullDelete(diary.id)
+      }}
+      onSeeStars={() => {
+        dismiss()
+        initiateJump(diary)
+      }}
+      // A shortfall opens the earn guide where it lives, on the universe page (DIARY-29, TWINK-32):
+      // the request is raised here and consumed there, so the reader mounts no Twinkle surface.
+      onEarn={() => {
+        requestEarnGuide()
+        dismiss()
+        exit()
+      }}
+    />
   )
 
   return (
@@ -196,7 +188,6 @@ export function DiaryReaderBlock({
             query.minMemories,
             query.maxMemories,
           ])}
-          renderBodyText={(text) => <HighlightedBody text={text} query={query.query ?? ''} />}
         />
       )}
 
@@ -207,7 +198,9 @@ export function DiaryReaderBlock({
       {openedDiary && (
         <Dialog
           open
-          onClose={() => setOpenedDiaryId(null)}
+          onClose={() => {
+            if (!reading) setOpenedDiaryId(null)
+          }}
           title={openedDiary.diaryDate}
           closeLabel={m.common_dismiss()}
         >
@@ -221,7 +214,9 @@ export function DiaryReaderBlock({
       {dayModalDate && (
         <Dialog
           open
-          onClose={() => closeDay()}
+          onClose={() => {
+            if (!reading) closeDay()
+          }}
           title={m.calendar_day_title({ date: dayModalDate })}
           closeLabel={m.common_dismiss()}
         >

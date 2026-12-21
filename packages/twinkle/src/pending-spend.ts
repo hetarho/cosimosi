@@ -2,7 +2,7 @@ import { SpendKind } from '@cosimosi/api-client'
 
 // The pending spend a cost display is asked to price ([G4]): only *what action on which
 // target* — a recall or gist-view of one episodic memory (episodicMemoryId), or the
-// whole-diary recall batch (diaryId, [D3]). The price, coverage, and shortfall are the
+// read of one diary's original body (diaryId, DIARY-29). The price, coverage, and shortfall are the
 // server quote's; this carries no figure of its own (CC3 — the FE never prices).
 export interface PendingSpend {
   readonly kind: SpendKind
@@ -22,6 +22,11 @@ export function gistViewSpend(episodicMemoryId: string): PendingSpend {
   return { kind: SpendKind.GIST_VIEW, episodicMemoryId }
 }
 
+// A read of one diary's original body. The server holds the price, a flat one per read (DIARY-29).
+export function diaryViewSpend(diaryId: string): PendingSpend {
+  return { kind: SpendKind.DIARY_VIEW, diaryId }
+}
+
 export function restoreMemoryTextSpend(episodicMemoryId: string): PendingSpend {
   return { kind: SpendKind.RESTORE_MEMORY_TEXT, episodicMemoryId }
 }
@@ -32,12 +37,12 @@ export function spendCostLabel(
   copy: {
     memory_restore_cost_label(): string
     twinkle_cost_gist_label(): string
-    twinkle_cost_diary_label(): string
+    diary_reader_read_cost_label(): string
     twinkle_cost_recall_label(): string
   },
 ): string {
   if (kind === SpendKind.RESTORE_MEMORY_TEXT) return copy.memory_restore_cost_label()
   if (kind === SpendKind.GIST_VIEW) return copy.twinkle_cost_gist_label()
-  if (kind === SpendKind.DIARY_RECALL) return copy.twinkle_cost_diary_label()
+  if (kind === SpendKind.DIARY_VIEW) return copy.diary_reader_read_cost_label()
   return copy.twinkle_cost_recall_label()
 }

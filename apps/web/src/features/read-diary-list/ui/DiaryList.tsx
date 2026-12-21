@@ -1,10 +1,10 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 
 import { defaultRangeExtractor, useWindowVirtualizer } from '@tanstack/react-virtual'
 
 import { VALUES } from '@cosimosi/config'
 import { moodColor } from '@cosimosi/emotion'
-import { diaryMoods, diaryPreview, type Diary, type DiarySplitMember } from '@cosimosi/memory'
+import { diaryMoods, type Diary, type DiarySplitMember } from '@cosimosi/memory'
 import { Button, VisuallyHidden } from '@cosimosi/ui'
 
 import { m, moodLabel } from '../../../shared/i18n/index.ts'
@@ -27,16 +27,13 @@ export interface DiaryListProps {
   // Changes whenever the archive's conditions do. A fresh keyset page starts at the top, so the
   // reader should be looking there rather than mid-way down the previous result set ([D7]).
   scrollResetKey?: string
-  // Renders a stretch of the diary's own body — the seam the search feature marks its hits through.
-  // The list never sees the keyword, so no query can reach a memory's text ([D10]).
-  renderBodyText?: (text: string) => ReactNode
 }
 
-// features/read-diary-list ui ([D2][D6][D7]): the immutable archive. A closed card is date + a bounded
-// preview of the verbatim body + the count of stars born from it + its distinct mood dots — no title
-// exists at any layer. A card opens to the whole body ([I2][D4]) and its split membership as
-// mood-colored chips ([D3]). Reading, previewing and scrolling are free: this surface spends nothing
-// and moves no clock ([D11][T3]).
+// features/read-diary-list ui ([D2][D6][D7]): the immutable archive. A closed card is date + the names
+// of the memories still alive from it + the count of stars born from it + its distinct mood dots — no
+// title and no body text exist on a card (DIARY-6). A card opens to the entry, where the original body
+// is a paid read (DIARY-29). Browsing and scrolling are free: this surface spends nothing and moves no
+// clock ([D11][T3]).
 //
 // The archive lays itself out in as many columns as the width HOLDS, not as many as a breakpoint
 // names: the column count is the measured width divided by `rowMinWidthPx`, so one phone column
@@ -55,7 +52,6 @@ export function DiaryList({
   emptyState,
   onClearConditions,
   scrollResetKey,
-  renderBodyText,
 }: DiaryListProps) {
   // Where the list begins in the document. Rows are positioned relative to the list, so this never
   // moves them — it is what tells the virtualizer which slice of the archive the page's scroll
@@ -209,7 +205,6 @@ export function DiaryList({
         {virtualizer.getVirtualItems().map((row) => {
           const diary = diaries[row.index]
           if (!diary) return null
-          const preview = diaryPreview(diary.body, VALUES.diaryReader.bodyPreviewLength)
           // The lane is the column. Width and offset are PERCENTAGES of the list, so a card follows a
           // resize without waiting for the measurement pass, and the horizontal gap is carved out of
           // the cell by an inset rather than by shrinking the track — a percentage track minus a pixel
@@ -248,10 +243,11 @@ export function DiaryList({
                   >
                     {diary.diaryDate}
                   </time>
-                  {/* The three-line preview has a fixed reading height to keep
-                      dates and recognition lines aligned while the virtualizer measures the cards. */}
-                  <span className="line-clamp-1 text-sm text-text-muted">
-                    {renderBodyText ? renderBodyText(preview) : preview}
+                  {/* The live memories' names in split order on one truncated line. The line keeps its
+                      height when no memory is left, so every card is the same height and the dates
+                      stay aligned while the virtualizer measures the cards. */}
+                  <span className="line-clamp-1 min-h-[1lh] text-sm text-text-muted">
+                    {diary.memories.map((member) => member.name).join(', ')}
                   </span>
                   <DiaryRowFooter memories={diary.memories} />
                 </button>
