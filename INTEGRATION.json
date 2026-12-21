@@ -603,11 +603,12 @@
       "branch": "gusta-session-start-uipolish-c96b3d07",
       "head": "82b7455c164c8fe189ef0258641afb4635b19eca",
       "land": "main",
-      "status": "working",
-      "at": "2026-12-21T10:16:38.216Z",
+      "status": "paused",
+      "at": "2026-12-21T10:16:43.611Z",
       "agentChecks": [],
       "verificationCommands": [],
-      "landed": "5fcee7f4d3435c0b10cd160b6524f4a81c9b5250"
+      "landed": "5fcee7f4d3435c0b10cd160b6524f4a81c9b5250",
+      "reason": "session-ended"
     }
   },
   "gate": null,
