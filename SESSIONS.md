@@ -222,6 +222,7 @@
 - 261221 suggest T415: every todo task reports briefChars over (about 730k chars of canonical SSOT per brief); a gusta-doc-review pass on the largest domains would bring briefs back under the limit
 
 ## log
+- 261221 gusta-create-task userflow: T399-T426 created from 24 pending domains (416a028c); CONSOL r5, DIARY r4, MEM r7, DEMO r9, CLIENT r5, TWINK r6
 - 261221 ONB r4..r5 no-op (no code impact: wording aligned to what is built)
 - 261221 MOOD r3..r4 no-op (no code impact: wording aligned to what is built)
 - 261221 MKT r8..r9 no-op (no code impact: wording aligned to what is built)
@@ -241,4 +242,3 @@
 - 261219 gusta-doc-review ACCT ACH ADMIN AI ARCH AUTH CLIENT CONSOL DECOR DEL DEMO DIARY ENC ERR FORGET INV LINK MEM MKT MOOD OBS ONB PROD RECALL SCI SOCIAL TIME TWINK UI UL VIS WRITE start
 - 261219 sketch one-universe-home stage 3: current product /universe, A spiral tour and B mood navigation, 384 sample gists, await owner choice
 - 261219 sketch one-universe-home start
-- 261219 sketch one-universe stage 3: comparing B and C only, both previews ready for owner selection
