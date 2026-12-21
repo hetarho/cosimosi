@@ -1,18 +1,29 @@
-import { useCallback, useEffect, useRef } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTransport } from '@connectrpc/connect-query'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { createGetUniverseQueryKey, createGetUniverseQueryOptions } from '@cosimosi/api-client'
+import {
+  createGetUniverseQueryKey,
+  createGetUniverseQueryOptions,
+  createSyncStatusQueryOptions,
+} from '@cosimosi/api-client'
 import { requestSplitDiary, requestReviseSplit } from '@cosimosi/memory'
 import { useMachine } from '@cosimosi/state-machine/react'
 import { advanceAnnouncementFromLaunch } from '../advance-interval.ts'
 import { useAdvanceAnnouncementStore } from '../advance-announcement-store.ts'
-import { insertLaunchedMemories, isPastDated, requestLaunchStars } from '../launch-stars.ts'
+import {
+  insertLaunchedMemories,
+  isPastDated,
+  requestLaunchStars,
+  skipsUnwrittenDates,
+} from '../launch-stars.ts'
 import { writingFlowMachine, type WritingFlowStatus } from '../writing-flow.machine.ts'
 import { useDiaryDraftStore } from '../diary-draft-store.ts'
 import { useProposalStore } from '../proposal-store.ts'
 import { useLaunchedNeuronsStore } from '../launched-neurons-store.ts'
 import { useCompletionScope } from './use-completion-scope.ts'
 
+// Fallback seed only, for a pending or failed SyncStatus read: the server's profile-zone today is
+// the authority ([W5][T12]); the launch refusal of a future date stays the enforcement ([T13]).
 const todayIso = () => {
   const now = new Date()
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
@@ -60,9 +71,21 @@ export function useWritingFlowController({
       ? universeQuery.data.universeTime
       : null
 
+  // The profile zone's today comes from the server, never from a client zone conversion ([T11]);
+  // it shares the recall flow's SyncStatus cache entry (that flow forwards a failed read, so this
+  // one stays silent). Empty or failed ⇒ null ⇒ the device-local day seeds and caps the date.
+  const syncStatusQuery = useQuery(createSyncStatusQueryOptions(transport))
+  const serverToday = syncStatusQuery.data?.today || null
+  const maxDiaryDate = serverToday ?? todayIso()
+
   const body = useDiaryDraftStore((state) => state.body)
   const diaryDate = useDiaryDraftStore((state) => state.diaryDate)
   const resetDraft = useDiaryDraftStore((state) => state.reset)
+  const setDiaryDate = useDiaryDraftStore((state) => state.setDiaryDate)
+  // The day the draft was last seeded with: tells "the writer has not changed the date" apart.
+  const seededDay = useRef('')
+  // Only a full ISO date can be "after": anything else is the server's MEMORY_DIARY_DATE_INVALID.
+  const dateAfterMax = /^\d{4}-\d{2}-\d{2}$/.test(diaryDate) && diaryDate > maxDiaryDate
 
   const proposal = useProposalStore((state) => state.memories)
   const setFromResponse = useProposalStore((state) => state.setFromResponse)
@@ -76,21 +99,52 @@ export function useWritingFlowController({
   const announce = useLaunchedNeuronsStore((state) => state.announce)
   const announceAdvance = useAdvanceAnnouncementStore((state) => state.announce)
 
+  // The one-shot "discard what you wrote?" question: local, like WRITE-9's confirming step.
+  const [discardAsked, setDiscardAsked] = useState(false)
+
+  const seedDraft = useCallback(() => {
+    seededDay.current = maxDiaryDate
+    resetDraft(maxDiaryDate)
+  }, [maxDiaryDate, resetDraft])
+
   const open = useCallback(() => {
     generation.current += 1
-    resetDraft(todayIso())
+    setDiscardAsked(false)
+    seedDraft()
     resetProposal()
     send({ type: 'OPEN' })
-  }, [resetDraft, resetProposal, send])
+    // A session opened after midnight must not seed yesterday: refresh a stale read; the effect
+    // below moves an untouched date when the new day arrives.
+    queryClient.fetchQuery(createSyncStatusQueryOptions(transport)).catch(() => undefined)
+  }, [seedDraft, resetProposal, send, queryClient, transport])
 
   const close = useCallback(() => {
     generation.current += 1
+    setDiscardAsked(false)
     send({ type: 'CLOSE' })
     resetProposal()
   }, [resetProposal, send])
 
+  const hasUnsavedWork = body.trim().length > 0 || proposal.length > 0
+  const requestClose = useCallback(() => {
+    if (hasUnsavedWork) setDiscardAsked(true)
+    else close()
+  }, [hasUnsavedWork, close])
+  const confirmDiscard = close
+  const keepWriting = useCallback(() => setDiscardAsked(false), [])
+
+  // The server's day arrived while the writer is still on the seeded date: follow it. A date the
+  // writer changed is never overwritten.
+  useEffect(() => {
+    if (status !== 'writing' || serverToday === null) return
+    if (serverToday === seededDay.current || diaryDate !== seededDay.current) return
+    seededDay.current = serverToday
+    setDiaryDate(serverToday)
+  }, [status, serverToday, diaryDate, setDiaryDate])
+
   const runSplit = useCallback(() => {
     if (actor.getSnapshot().value !== 'writing') return
+    if (dateAfterMax) return
     const isCurrent = captureIntent()
     send({ type: 'SPLIT' })
     requests
@@ -105,7 +159,18 @@ export function useWritingFlowController({
         showError(caught)
         send({ type: 'SPLIT_ERR', error: 'split' })
       })
-  }, [requests, transport, body, diaryDate, setFromResponse, showError, send, actor, captureIntent])
+  }, [
+    requests,
+    transport,
+    body,
+    diaryDate,
+    dateAfterMax,
+    setFromResponse,
+    showError,
+    send,
+    actor,
+    captureIntent,
+  ])
 
   const runRevise = useCallback(
     (instruction: string) => {
@@ -200,10 +265,13 @@ export function useWritingFlowController({
   useEffect(() => {
     if (status !== 'done') return
     resetProposal()
-    resetDraft(todayIso())
+    seedDraft()
     send({ type: 'RESET' })
-  }, [status, resetProposal, resetDraft, send])
+  }, [status, resetProposal, seedDraft, send])
 
+  // The question belongs to a live session: it is gone once the phase is idle or done, including a
+  // launch that lands while it is up.
+  const discardPending = discardAsked && status !== 'idle' && status !== 'done'
   const busy = status === 'splitting' || status === 'revising' || status === 'launching'
   return {
     status,
@@ -212,6 +280,10 @@ export function useWritingFlowController({
     proposal,
     open,
     close,
+    requestClose,
+    confirmDiscard,
+    keepWriting,
+    discardPending,
     runSplit,
     runRevise,
     runLaunch,
@@ -224,5 +296,8 @@ export function useWritingFlowController({
     busy,
     back: () => send({ type: 'BACK' }),
     pastDated: isPastDated(diaryDate, universeTime),
+    skipsDates: skipsUnwrittenDates(diaryDate, universeTime),
+    maxDiaryDate,
+    dateAfterMax,
   }
 }
