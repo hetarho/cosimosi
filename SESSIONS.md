@@ -218,6 +218,7 @@
 - 261221 decided CONSOL-22 T422: the outside universe stays drawn through the far part of the crossing and the swap to the inner sky hides in the swelling glow; alternative was swapping scenes at the press (T399 alone); T422 is the riskiest task because nobody can look at the result before it lands
 - 261221 suggest VIS-15 CONSOL-5: design-bench gist specimens in packages/universe/src/showcase-scene.ts are still lifted by GistStarInstance.zOffset (pinned by showcase-scene.test.ts), against the one-volume decisions; needs a layout decision
 - 261221 suggest VIS-54: VIS-54 says the web-light reach of the glow grows with the published count, but latentWebLights uses a constant; LatentWebLights.lifts and the lift in 3d-renderer web-light.ts are always zero and can be removed
+- 261221 suggest RECALL-25: the gist branch of DetailPanel is unreachable: no code sets a gist node id as the selection; decide whether the kind stays
 
 ## log
 - 261221 gusta-create-task ACCT ACH ADMIN AUTH CLIENT CONSOL DECOR DEL DEMO DIARY ERR FORGET MEM MKT MOOD ONB PROD RECALL TIME TWINK UI UL VIS WRITE start
