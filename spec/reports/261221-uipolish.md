@@ -12,6 +12,7 @@ gusta-kind: report
 - task T433: completed · claude/opus@medium (a6ddd573d0c3)
 - task T434: completed · claude/sonnet@xhigh (ca929fe8573a)
 - task T435: completed · claude/sonnet@high (25f1101e54eb)
+- task T436: continue · claude/sonnet@high (4a6125640447)
 
 ## decided
 - 261109 decided T250 T251 T252 T253 T254 T255 T256 T257 T258 T259 T260 T261 T262 T263 T264 T265 T266 T267: local13 six-hour run integrated 18 independently reviewed tasks for landing, demo and post-signup tour UX; final pnpm check passes 4a1789fd in 190s; 26 owner options parked in review/landing-tutorial-ux-261109 with a decision page linked from reports/261109-local13
@@ -213,6 +214,7 @@ gusta-kind: report
 - 261221 decided UI-66 T437: 전수 조사에서 추가로 찾은 전환되지 않은 표면 → 내부 하늘 컨트롤의 반투명 blur 알약(GistExplorer)을 기존 프리미티브로 전환하는 태스크를 추가 (alt: 이번 범위에서 제외) ← UI-42·UI-66 기존 규칙 위반이고 요청의 일반 카드 UI 정리에 해당하며, 스캐너가 상수로 조립한 클래스를 읽지 못해 누락됨
 - 261221 decided UI-63: 화면 확인이 필요한 변경의 검증 방식 → 단위 테스트와 정적 검사로 검증하고, 눈으로 볼 항목은 각 태스크 result limits에 사용자 확인 항목으로 기록 (alt: 세션에서 브라우저로 확인) ← 세션은 브라우저와 E2E를 실행하지 않음
 - 261221 decided T434: UI-70 T434: a Sheet covered by a Dialog loses its face, lift, dust and content, but its own scrim dim stays (alt: drop the covered Sheet scrim too) ← the Dialog dims the sky as well, two scrims already stacked before, and the sky should not flash lighter as the Sheet goes out of sight
+- 261221 decided T436: T436 now depends on T437: the narrow-layout test must assert the inner-sky control hidden whole, and it is a raw blurred button until T437 makes it a primitive (alt: wire it with useCoveredChrome inside GistExplorer, outside T436 touches, replaced one task later)
 
 ## parked
 - 261109 parked VIS-46 WRITE-3 ONB-18: on phones the first launched memories sit off-screen under the tour caption (F39, decide with F10/F29), and the revisit caption says a star keeps what you wrote instead of naming fading and recall (F40)
