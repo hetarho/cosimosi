@@ -19,6 +19,7 @@
 - task T416: completed · claude/sonnet@high (a11f29ce2bd8)
 - task T417: continue · claude/opus@medium (be1c3c41a2a3)
 - task T417: continue · claude/opus@medium (b1f1749cbb40)
+- task T417: completed · claude/opus@medium (d0638097279b)
 
 ## decided
 - 261109 decided T250 T251 T252 T253 T254 T255 T256 T257 T258 T259 T260 T261 T262 T263 T264 T265 T266 T267: local13 six-hour run integrated 18 independently reviewed tasks for landing, demo and post-signup tour UX; final pnpm check passes 4a1789fd in 190s; 26 owner options parked in review/landing-tutorial-ux-261109 with a decision page linked from reports/261109-local13
@@ -211,6 +212,7 @@
 - 261221 decided T420: T420 CONSOL-24: with the impl-note numbers a pure exponential coast (rate 1.4) from speed 13 falls under the 0.001 snap only after about 6.8 s, so the acceptance "at rest within 4 s" cannot hold -> added INNER_SKY_FEEL.settle = 0.3 units/s2, a constant deceleration applied to the length of the coasting velocity (rest after about 2.9 s from speed, 3.5 s from fastSpeed; still moving at 300 ms), and the coasting axes snap to rest together so a glide along the boundary never turns inward (alt: a larger per-axis snap threshold, rejected: a visible velocity jump and a direction tilt at the boundary | a faster coast, rejected: shortens the glide the owner asked for). Also: the float offset's length is capped at its amplitude (the per-axis form could reach sqrt(2) of the bound the acceptance names), a finished leg lands exactly on its end pose (lerp left 1 ulp), and a paused flight (quote open) holds its float still instead of easing it out
 - 261221 decided T422 CONSOL-22 VIS-28: T422 the demo (DemoUniverseScene, outside touches) mounts InnerSkyScene at the press with no CrossingCamera of its own and its CameraControls and UniverseFraming in the outside branch: how does it follow the handoff? -> InnerSkyScene keeps an optional onFrame; a host passing it gets the camera held from the press on the near rule, and its inner core stands in for the outside glow beyond the handoff (outside swell, then inside), so the demo loses the removed synthetic disc but keeps one light; the demo passes gistGlow(visit.memories) (alt: move the demo to the far-part handoff now, rejected: its outside branch carries two more camera drivers to suspend | leave the demo without a core, rejected: its far view would be empty sky). INNER_SKY and INNER_SKY_CROSSING are now exported from @cosimosi/universe (outside touches) because the acceptance reads them
 - 261221 decided T417: T417 react-hooks/set-state-in-effect bans entering from the gist-request effect (useEffectEvent and a render-phase enter are flagged too; the eslint.config.packages.mjs file list may only shrink) -> inside, frame() serves the request; outside, the effect only drops it or schedules enter() as a queueMicrotask callback its cleanup cancels, as SkySphere and use-dust-surface do (alt: list use-inner-sky.ts in COMPILER_MODEL_FILES, rejected: outside touches and the list only shrinks)
+- 261221 decided T417: T417 split request on a finished task: every acceptance item was implemented at b1f1749c and the task-tier check passed again (exit 0, 142s), so the unit closed T417 instead of splitting it (alt: split into a done first part plus todo tasks for already-done acceptance, rejected: it would plan work that exists)
 
 ## parked
 - 261109 parked VIS-46 WRITE-3 ONB-18: on phones the first launched memories sit off-screen under the tour caption (F39, decide with F10/F29), and the revisit caption says a star keeps what you wrote instead of naming fading and recall (F40)
@@ -250,6 +252,7 @@
 - shared integration: landed (967b13711635db1e6e4aab8f93aecb8c38fe5c37); full verification is not repeated automatically.
 - time: 1h39m — implementation 1h24m/9 (model 1h00m, task checks 24m), gate 0m, CI 0m, host 15m, phase gates 8m/2 (beside units); slowest T403 17m; input 43.4M tokens, cache read 98%
 - task checks: 18 runs, 24m; avg over 60s: `pnpm lint && pnpm typecheck:affected && pnpm test:affected && pnpm gates:affected` avg 84s ×9, `sh -c 'pnpm lint && pnpm typecheck:affected && pnpm test:affected && pnpm gates:affected'` avg 98s ×5 — suggested for the batch gate (inbox)
+- phase gate 1 53d51c37: flaky (-)
 
 ## next
 - loop stopped: scope-done
