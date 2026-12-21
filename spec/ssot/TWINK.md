@@ -1,31 +1,29 @@
 # TWINK Twinkle economy
-> r4 | Two Twinkle (별가루) balances, daily refill, spending, earnings, ledger and display
+> r5 | Two Twinkle (별가루) balances, daily refill, paid stored-text retrieval and purchases, earnings, ledger and display
 
 ## decisions
-- TWINK-1 [o] reconstructing a memory through `Recall` is free; retrieving its stored text through `RestoreMemoryText` spends Twinkle
+- TWINK-1 [o] reconstructing a memory through `Recall` is free; retrieving stored text spends Twinkle →=TWINK-4
   - free recall calls neither affordability nor spend, shows no quote, and works at zero balance →=RECALL-1
-  - metadata, forgotten text, archive reading and navigation among a diary's stars are free
-  - the gist view remains a paid stored-text read →=RECALL-8
+  - metadata and forgotten text are free
 - TWINK-2 [o] Twinkle has two kinds, told apart by what they may buy, not by how they were obtained: `SMALL` (작은 별가루) pays only for stored-text retrieval and refills daily with no carry-over; `GENERAL` (별가루) pays for anything and carries forever →~TWINK-8
-  - `SMALL`: a fixed daily grant `twinkle.small_daily_amount`; unspent remainder is discarded when the day turns; it pays only for stored-text restoration and gist viewing; legacy economy purpose names remain wire/storage compatibility details →!TWINK-13
-  - `GENERAL`: every earn credits it →~TWINK-19; it pays every purpose, present and future
+  - `SMALL`: a fixed daily grant `twinkle.small_daily_amount`; unspent remainder is discarded when the day turns; it pays only for restoration, the gist view and the original-diary read →!TWINK-13
   - spend order for stored-text retrieval: `SMALL` first, `GENERAL` covers the overflow; every other purpose draws `GENERAL` alone →=TWINK-14
   - the refill boundary is the start of the user's own local calendar day in `User.Timezone` (`ResetWindowOf(now, zone)`) →!ACCT-7
   - that boundary is a real-clock economy window, not a clock of the universe: universe time never paces the refill →!TWINK-10 →~TIME-5
-- TWINK-3 [o] only five earn paths: daily `SMALL` refill, diary writing, achievement claims, friend invites (both sides) and a one-time signup bonus. No login or attendance bonus and no payment
+- TWINK-3 [o] only five earn paths: daily `SMALL` refill, diary writing, achievement claims, friend invites (both sides) and a one-time signup bonus. No login or attendance bonus and no payment →=TWINK-26
   - every earn credits `GENERAL`; `SMALL` is never earned →!TWINK-19
   - write: `twinkle.earn_write` once per launched diary, not per memory, inside the launch transaction; a past-dated save that launches no `EpisodicMemory` earns nothing →~TIME-1
   - achievement: a `GENERAL` reward credited on the explicit claim, never `SMALL` →=ACH-3; a rare ornament reward is an ownership grant and never touches the ledger; the claim and payout lifecycle →=ACH-21–23
   - invite: the inviter gets `twinkle.earn_invite_inviter` and the invitee `twinkle.earn_invite_invitee`, only for a valid signup →!TWINK-6
   - signup bonus: `twinkle.earn_signup_bonus` once per account, settled after a launch that raises a memory (the first pays, later attempts replay as no-ops), never at signup or login, independent of any invite →=ACCT-11
   - beyond the five, an operator may gift `GENERAL` (`admin_grant`): a discretionary support grant, not a path a user can pursue →=ADMIN
-  - payment is not a v2 earn path →=TWINK-26
-- TWINK-4 [o] three actions spend Twinkle: stored-memory text restoration, gist viewing and ornament purchasing
-  - restoration uses the existing `RecallCost` curve and `twinkle.recall_*` values, non-decreasing with forgetting depth
-  - its quote and debit use the same pre-action accessibility signal →!FORGET-4
-  - gist pricing, purchase pricing, currency draw order and all curve coefficients remain as defined by their existing contracts
-  - `Recall` and `RecallDiaryStars` are free and never call the gate; seeing a diary's stars is navigation only
-  - original-diary archive reading/search/export and deletion/undo remain free; restoration concerns the star's memory representation, never rewrites the diary
+- TWINK-4 [o] four actions spend Twinkle: stored-memory text restoration (`RestoreMemoryText`), gist viewing (`ViewSemantic`), the original-diary read (`ViewDiary`) and ornament purchasing
+  - restoration uses the `RecallCost` curve and `twinkle.recall_*` values, non-decreasing with forgetting depth; its quote and debit use the same pre-action accessibility signal →!FORGET-4
+  - the gist view is priced by `GistViewCost` from the memory's gist stage →=RECALL-8
+  - the original-diary read costs the flat `twinkle.diary_view_cost` (10 Twinkle) →=DIARY-29
+  - an ornament costs its catalog price →=DECOR; the draw order across the two kinds →=TWINK-14
+  - the compatibility `RecallDiaryStars` is free and never calls the gate →=DIARY-21
+  - the archive's list, conditions, search, calendar and jump to a diary's stars, export, and deletion with its undo stay free; restoration concerns the star's memory representation and never rewrites the `Diary`
 - TWINK-5 [o] free reconstruction cannot be blocked by spending elsewhere; the daily `SMALL` grant supports paid stored-text retrieval
   - the existing grant/cheapest-price relationship remains asserted, with restoration as its priced action
   - `SMALL` remains unavailable to ornament purchases
@@ -39,10 +37,8 @@
   - the balance row and its log row change in one transaction; `GENERAL` is reconstructable by folding the log, whose arithmetic invariants are DB CHECKs →=TWINK-21
   - no system `UPDATE` or `DELETE` touches a ledger row; the only removal is the withdrawal purge →=TWINK-25
   - no second ledger, no achievement-specific balance, and no reward or purchase path that bypasses this table
-  - readable newest first in `/me`'s stardust tab →=TWINK-36
 - TWINK-8 [o] Twinkle is cosimosi's only currency: every paid feature, present or future, charges `GENERAL` and never mints a second currency; `SMALL` is a purpose-restricted sub-kind of it, not a second currency
   - the restriction is the core-loop guard →=TWINK-5
-  - the general kind carries the unmarked user-facing name →=TWINK-31
 - TWINK-9 [o] the balance is one stored row per user plus a derivation: `GENERAL` is a stored carrying counter, `SMALL` is derived at read and never stored →!TWINK-2
   - `Balance{Small, General}` in whole Twinkle units; `TwinkleKind` (`SMALL`, `GENERAL`) is a way of reading the row, never a persisted column value
   - `SmallRemaining(now, zone, anchor, spentThisWindow)`: the full grant when the local date of `now` is after the anchor date, else `grant − spent` clamped to `[0, grant]`; at or before the anchor it derives the anchored window, so it never over-grants
@@ -53,7 +49,7 @@
   - this is the engine's one intentional real-time crossing, isolated to `internal/twinkle`, which never reads universe time →~TIME-4
   - the pure functions take `now` as an argument; the service clock is a seam
   - real time paces the grant and is never a measured condition: nothing counts days, streaks or elapsed real time →~ACH-7
-- TWINK-11 [o] unresolved time zones use UTC and may never block a refill or deny a day's recall →!TWINK-5
+- TWINK-11 [o] unresolved time zones use UTC and may never block a refill or the day's `SMALL`-funded retrieval →!TWINK-5
   - `LocationOf(name)`: an empty, blank or unknown name, and a user with no profile row, resolve to UTC without an error; only a failing zone read (a DB error) propagates
   - `"Local"` resolves to UTC: Go's alias for the process zone would tie a user's day to the server's location, and the TS mirror has no such alias
   - the derivation has no zone-free variant, so no caller can silently read a UTC day
@@ -65,35 +61,36 @@
   - no rate limit on the time-zone control is needed or specified; the `/me` time-zone row says a change does not refill today's `SMALL` (`me_timezone_notice`) →=ACCT-9
   - an earn resolves the zone of the credited user, not the caller's (an invite credits the inviter too), and takes one clock read for both the entry time and the anchor
 - TWINK-13 [o] `SpendKind` alone determines `SMALL` eligibility through the closed switch `SmallEligible` (default false). Unlisted purposes never qualify →!INV-11
-  - stored-text restoration → `RECALL`, gist viewing → `GIST_VIEW`, purchases → `PURCHASE`
-  - eligible: the legacy `RECALL`, `GIST_VIEW`, `DIARY_RECALL` economy purposes, retained for stored-text retrieval and compatibility; free recall never constructs a spend; `PURCHASE` and every unlisted kind are ineligible
+  - eligible, the retrieval family: `RECALL` (stored-text restoration; a legacy name kept for wire and storage compatibility), `GIST_VIEW` (the gist view) and `DIARY_VIEW` (the original-diary read)
+  - ineligible: `PURCHASE` and every unlisted kind; free recall never constructs a spend
+  - `DIARY_RECALL` is retired: no flow constructs it, and it stays readable for historical rows only
   - ineligibility is not an error: an ineligible purpose draws zero `SMALL`, and the only denial stays insufficiency →=TWINK-17
   - `SpendKind` stays distinct from the persisted `EntryReason`; `EntryReason.SpendKind()` is the one bridge, so a spend's price and its eligibility come from the same value
   - the eligible list is code, never a values key: a tunable list would make the purchase guard tunable
-- TWINK-14 [o] `PlanSpend(smallRemaining, general, cost, kind)` plans the draw: the recall family exhausts `SMALL` before touching `GENERAL`, every other kind draws `FromSmall = 0`, and the plan fits only when the `GENERAL` part does →!TWINK-13
+- TWINK-14 [o] `PlanSpend(smallRemaining, general, cost, kind)` plans the draw: the retrieval family exhausts `SMALL` before touching `GENERAL`, every other kind draws `FromSmall = 0`, and the plan fits only when the `GENERAL` part does →!TWINK-13
   - inputs are floored at 0, so neither kind can plan negative; it plans and never writes
-  - `ShortfallFor` = the `GENERAL` part minus the `GENERAL` balance when the plan does not fit, else 0; `SMALL` counts only for an eligible kind, so a purchase never reports itself covered by the recall allowance
+  - `ShortfallFor` = the `GENERAL` part minus the `GENERAL` balance when the plan does not fit, else 0; `SMALL` counts only for an eligible kind, so a purchase never reports itself covered by the retrieval allowance
 - TWINK-15 [o] `Spend` and the paid action must commit together, never separately. `CheckAndSpend` prices the caller's intent, plans the draw and deducts within the caller's transaction
   - a rolled-back action (a refused restoration, a failed decoration save) leaves no ledger row and no balance change
-  - an intent is opaque, built only by `RecallSpendIntent(accessibilityCost, key)`, `GistViewSpendIntent(stage, key)` or `PurchaseSpendIntent(amount, key)`
-  - a recall or gist intent has no amount field, so no caller sets its own price; a purchase intent has no depth or stage field and no ornament id, kind or colour, so no curve prices an ornament and no item reaches the ledger →~INV-11
+  - an intent is opaque, built only by `RecallSpendIntent(accessibilityCost, key)` (restoration; a legacy name), `GistViewSpendIntent(stage, key)`, `PurchaseSpendIntent(amount, key)` or the `DIARY_VIEW` builder
+  - a retrieval intent has no amount field, so no caller sets its own price; a purchase intent has no depth or stage field and no ornament id, kind or colour, so no curve prices an ornament and no item reaches the ledger →~INV-11
   - `spendPrice` is the only place a metered action is priced; a purchase amount is the caller's catalog total, refused when not positive (`ErrPurchaseAmountInvalid`); a zero price writes nothing
   - the transaction is shared, never the queries: the composition root binds the twinkle store onto the caller's pgx transaction (an `EconomyTx` carrier exposing `DB()`); a caller with no transaction gets the gate's own
-  - recall and gist view load their target before spending, so a missing or unrisen target never charges →=RECALL
-- TWINK-16 [o] a spend is idempotent per paid operation: its row carries a dedup key derived from the client operation id and the member memory id (`spendDedupKey`, a hash), so a retried or duplicated action draws the balance once
+  - restoration and the gist view load their target before spending, so a missing or unrisen target never charges →=RECALL
+- TWINK-16 [o] a spend is idempotent per paid operation: its row carries a dedup key derived from the client operation id and the target's id (`spendDedupKey`, a hash), so a retried or duplicated action draws the balance once
   - append-first: the dedup-keyed row is appended before the balance delta, and an append that reports a replay skips the delta (the same pairing as every earn)
-  - a whole-diary recall shares one operation id, so each member gets its own key and a replay re-charges no member
   - it backstops memory's paid-action receipt, which replays a committed action's response →=RECALL
   - a purchase carries the store's own purchase key →=DECOR
 - TWINK-17 [o] an unaffordable spend is refused whole: nothing is written, nothing is deleted, and the refusal states how much is missing, counting only the kinds that may pay for that purpose →!TWINK-14
-  - typed `*InsufficientTwinkle{Cost, Eligible, Shortfall}` wrapping `ErrInsufficientTwinkle`; `Eligible` is `GENERAL` for a purchase and `SMALL + GENERAL` for the recall family
+  - typed `*InsufficientTwinkle{Cost, Eligible, Shortfall}` wrapping `ErrInsufficientTwinkle`; `Eligible` is `GENERAL` for a purchase and `SMALL + GENERAL` for the retrieval family
   - the same balance can cover a restoration and refuse a purchase: that is the core-loop guard, not a bug →~TWINK-5
   - the numbers travel as error metadata (`Detail()`), never as a message to parse; transport reason `TWINKLE_INSUFFICIENT` (ResourceExhausted); memory surfaces `MEMORY_INSUFFICIENT_TWINKLE`, the store `STORE_INSUFFICIENT_TWINKLE` naming the item →=DECOR
   - a `SMALL` draw that races past the daily grant at write time surfaces as the same insufficiency →=TWINK-22
   - client recovery points at earning, never at buying →=ERR
 - TWINK-18 [o] `QuoteSpend` is the spend's read-only twin: the same pricing and balance derivation, returning `{cost, covered, shortfall}` with no row written, no window rolled and no clock advanced
-  - current quotes: `RESTORE_MEMORY_TEXT` and `GIST_VIEW` by `episodic_memory_id`; `RECALL` and `DIARY_RECALL` wire quotes remain compatibility reads and are never mounted by the free flows; the wire enum has no `PURCHASE` and the quote has no purchase arm (`ErrQuoteInputRequired`)
-  - the depth signal is resolved server-side through the consumer-owned `SpendSignalReader` over memory's published reads, at the clock a real recall would sync to: the later of the clock baseline and the user's today →~TIME-15
+  - current quotes: `RESTORE_MEMORY_TEXT` and `GIST_VIEW` by `episodic_memory_id`, and the original-diary read by `diary_id` →=DIARY-29
+  - the `RECALL` and `DIARY_RECALL` wire quotes remain compatibility reads that no flow mounts; the wire enum has no `PURCHASE` and the quote has no purchase arm (`ErrQuoteInputRequired`)
+  - the depth signal is resolved server-side through the consumer-owned `SpendSignalReader` over memory's published reads, at the clock a restoration would sync to: the later of the clock baseline and the user's today →~TIME-15
   - the gist depth comes from the memory, never from the request; `QuoteSpendRequest` tag 4 (a client-supplied stage) is reserved
   - a stale quote is refused later by the authoritative spend, which re-derives everything at action time
   - a purchase is previewed on the client from `GENERAL` and the catalog, never by a server quote, so the price table never rides a second contract →=DECOR
@@ -110,11 +107,12 @@
   - running outside the causing transaction makes each pairing heal on replay (a claim stamped before its credit, an invite credited before its settlement stamp) instead of making another context the owner of twinkle's tables
   - an invite's two legs carry different reasons so each side's history names its own moment; a replay that applies one leg but not the other rolls back (`ErrInviteGrantConflict`)
   - `ClaimInvite` has no wire RPC; its only caller is the account settlement adapter →!TWINK-6
-- TWINK-20 [o] `EntryReason` is a closed set of exactly eleven values, defined once in `internal/twinkle/ledger.go`; a new economic event is a new TWINK decision, never a reason added in passing →!TWINK-7
-  - writable earns: `write_diary`, `invite`, `invite_signup`, `signup_bonus`, `achievement_claim`, `admin_grant`; writable spends: `recall`, `gist_view`, `ornament_purchase`
+- TWINK-20 [o] `EntryReason` is a closed set of exactly twelve values, defined once in `internal/twinkle/ledger.go`; a new economic event is a new TWINK decision, never a reason added in passing →!TWINK-7
+  - writable earns: `write_diary`, `invite`, `invite_signup`, `signup_bonus`, `achievement_claim`, `admin_grant`
+  - writable spends: `recall` (a restoration row; a legacy name), `gist_view`, `view_diary` (an original-diary read), `ornament_purchase`
   - `daily_grant` is reserved and never written. It has no entry point or wire value. The store rejects it with `ErrUnwritableReason`
   - `payment` is retained for historical rows with no write path →=TWINK-26
-  - guards: `TestEntryReasonsAreAClosedSetWithNoLoginBonus` enumerates the set with each reason's earn/spend direction and fails on a twelfth or a login-shaped reason; `TestDailyGrantAndPaymentAreReachableFromNoEntryPoint` drives every entry point
+  - guards: `TestEntryReasonsAreAClosedSetWithNoLoginBonus` enumerates the set with each reason's earn/spend direction and fails on a reason outside it or a login-shaped one; `TestDailyGrantAndPaymentAreReachableFromNoEntryPoint` drives every entry point
   - no PG enum and no membership `CHECK` on `reason`: on an append-only ledger it costs a migration per reason and risks failing historical rows; the domain owns the set, the schema owns the arithmetic
 - TWINK-21 [o] the DB enforces arithmetic for `twinkle_balances` (primary key `user_id`) and append-only `twinkle_ledger_entries` ← one lookup for balance, a log for audit, idempotency and reconstruction
   - `twinkle_balances`: `CHECK (additional >= 0)`, `CHECK (basic_spent_this_window >= 0)`; the daily-grant figure never appears in DDL and reaches the write as a query argument
@@ -155,7 +153,7 @@
 - TWINK-27 [o] `twinkle.v1.TwinkleService` is read-only: `GetBalance`, `QuoteSpend` and `GetLedger` are all `NO_SIDE_EFFECTS`. Other actions trigger all balance changes
   - each is classified once in `packages/client-cache/src/http-policy.ts` with `userScopedUnaryReadPolicy` (authenticated GET, never shared-CDN cacheable) →=CLIENT
   - `GetBalanceResponse{small, general, total}`
-  - no wire RPC earns or spends: the write earn rides the launch (`EarnPort`), a spend rides recall, gist view and decoration save (`SpendGate`), and claim, settlement and gift credits are composition-root calls
+  - no wire RPC earns or spends: the write earn rides the launch (`EarnPort`), a spend rides restoration, the gist view, the original-diary read and the decoration save (`SpendGate`), and claim, settlement and gift credits are composition-root calls
   - no `buf breaking` gate runs: wire compatibility is a review duty, and `pnpm gen` with `pnpm check:gen` are the contract gates →~ARCH
 - TWINK-28 [o] `internal/twinkle` is a standalone core context: it imports no other context, no context imports it, and they meet only in composition-root adapters under `apps/api/cmd/api` →=ARCH
   - `internal/twinkle` holds the domain and use-cases with no proto, sqlc or pgx; `internal/twinkle/pg` is the only sqlc/pgx package; `internal/twinkle/rpc` holds thin handlers
@@ -177,7 +175,6 @@
   - `GetBalanceResponse.total` stays on the wire and no Twinkle surface reads it
 - TWINK-31 [o] display `SMALL` as "작은 별가루" (`twinkle_balance_small_label`) and `GENERAL` as "별가루" (`twinkle_balance_general_label`). `twinkle_balance_title` names the currency →!TWINK-8
   - "기본 별가루" and "추가 별가루" name the kinds by provenance and must not appear: `pnpm lint:language` rejects them in source and in `packages/i18n/messages/*.json`
-  - poetic names stay user-facing; code says `Twinkle`, `SMALL`, `GENERAL` →=UL
 - TWINK-32 [o] pressing the balance opens `TwinkleDetailSheet` in this order
   - held: both kinds, named, with no total (`twinkle_detail_held_label`)
   - show the disabled charge action and reason together (`twinkle_charge_action`, `twinkle_charge_unavailable`). Nothing purchases or charges. No recovery flow points here →=TWINK-26
@@ -188,18 +185,18 @@
 - TWINK-33 [o] the earn guide explains and never transacts: it lists the four repeatable paths (daily `SMALL` refill, writing, achievements, inviting) with figures from generated config, and its one affordance opens `/me`'s achievements tab →!TWINK-3
   - figures: `twinkle.small_daily_amount`, `twinkle.earn_write`, `twinkle.earn_invite_invitee`; the client holds no economy constant
   - the one-time signup bonus is not listed: naming a grant the reader already received, and cannot receive again, reads as an offer
-  - no mutation, no request and so no failure state; no login or attendance bonus anywhere
+  - no mutation, no request and so no failure state
   - the affordance lands on `/me?tab=achievements` on web and the `Me` route's achievements tab on mobile →=ACH-4
   - the route reaches the widget as an intent callback (`onOpenAchievements`) supplied by the app layer, never a route name →=CLIENT
   - copy keys `twinkle_earn_*`
-- TWINK-34 [o] a paid action shows its server-quoted price before it happens: `features/spend-cost-display` fronts stored-text restoration and the gist view, and the client never computes a price →!TWINK-18
-  - it returns a decision only (proceed, cancel or earn) and never spends; the composing flow fires the spend on proceed →=RECALL
-  - covered: the price with proceed and cancel; short: the price, the amount missing (`twinkle_cost_shortfall_label`) and a way to the earn guide (`twinkle_cost_earn`), never a purchase and never a dead end
+- TWINK-34 [o] a paid retrieval shows its server-quoted price before it happens: `features/spend-cost-display` fronts stored-text restoration, the gist view and the original-diary read, and the client never computes a price →!TWINK-18
+  - it returns a decision only (proceed, cancel or earn) and never spends; the composing flow fires the spend on proceed →=RECALL →=DIARY-29
+  - covered: the price with proceed and cancel; short, for all three retrievals: the price, the amount missing (`twinkle_cost_shortfall_label`) and a way to the earn guide (`twinkle_cost_earn`), never a purchase and never a dead end
   - the shortfall copy states the number and never implies the user did something wrong
   - the shortfall requests the guide through `useEarnRequestStore`, so the spend flows and `widgets/stardust` never import each other
   - a spend refused at commit (balance or depth changed after the quote) resets the gate and re-quotes into the same path →=RECALL
   - a failed quote shows an error line with cancel only; free surfaces never show a cost display →=TWINK-1
-  - labels per purpose: `memory_restore_cost_label`, `twinkle_cost_gist_label`
+  - labels per purpose: `memory_restore_cost_label`, `twinkle_cost_gist_label`; the original-diary read's label →=DIARY-29
 - TWINK-35 [o] a launch that earned Twinkle shows one restrained notice (`twinkle_write_earn_notice`, figure `twinkle.earn_write`) and refetches the balance; it rides the launched-neurons announcement, so it lands with the star's reveal, after any acceleration →~TIME-19
   - a past-dated save launches nothing and shows no notice →~TIME-1
 - TWINK-36 [o] `/me`'s stardust tab (`features/twinkle-ledger`) shows the two kind figures with no sum, the refill marker, then the history newest first under day headers →~ACCT-9
@@ -210,11 +207,11 @@
   - the list (`TwinkleLedgerList`) is not windowed: rows are cut into day sections and grow by one per event; windowing waits until real ledgers reach the low thousands of rows
 - TWINK-37 [o] show only the reason caption and signed amount. For spends, append the split by kind in parentheses, one step smaller and quieter
   - the split is `me_stardust_spend_split` (both kind names with their figures) with no introducing label; an earn row shows no split, since every ledgered earn credits `GENERAL`
-  - the reason-to-caption map is a total `Record` over the generated enum (`me_stardust_reason_*`), so a reason without copy fails typecheck; a value outside the enum reads `me_stardust_reason_unknown`
+  - the reason-to-caption map is a total `Record` over the generated enum (`me_stardust_reason_*`, `view_diary` included), so a reason without copy fails typecheck; a value outside the enum reads `me_stardust_reason_unknown`
   - a `payment` row still renders (`me_stardust_reason_payment`): hiding a removed feature's rows would be a quieter deletion →~INV-1
-  - a row is never a link into a memory: the entry carries no memory or diary id (→!TWINK-24), and the jump would bypass the stored-text restoration price →~INV-11
+  - a row is never a link into a memory or a diary: the entry carries no memory or diary id (→!TWINK-24), and the jump would bypass the retrieval price →~INV-11
   - captions narrate the moment, never the mechanism; no row reads as a transaction receipt
-- TWINK-38 [o] show the daily refill exactly once as a marker above history, never as a row. The marker should explain why the ledger must omit it →!TWINK-7
+- TWINK-38 [o] show the daily refill exactly once as a marker above history, never as a row →!TWINK-7
   - its own component (`TwinkleRefillMarker`) taking no reason and no entry id, in distinct chrome, so it cannot be produced from a row or mistaken for one
   - figure: the grant `twinkle.small_daily_amount`, not the remainder; copy `me_stardust_refill_marker` plus `me_stardust_refill_note`, which says it leaves no record
   - no date: its place is positional, since the client cannot know the user's today without device-clock arithmetic
@@ -224,22 +221,23 @@
   - slices on both apps: `entities/twinkle` (the one balance readout: the over-canvas reading and the panel's held figures), `features/spend-cost-display`, `features/earn-twinkle`, `features/twinkle-ledger`, `features/charge-twinkle` (the disabled control), `widgets/stardust` (the overlay and the panel) →~ARCH-21
   - no XState machine for the economy overlay: it issues no request, so its only state is an open flag, which is data →~CLIENT
   - `resetTwinkleUserState()` clears the balance mirror and the earn request at user-scope reset →=CLIENT
-  - a pending spend names only the action and its target (`recallSpend`, `gistViewSpend`, `diaryRecallSpend`) and carries no figure
+  - a pending spend names only the action and its target (`restoreMemoryTextSpend`, `gistViewSpend`, and the original-diary read's) and carries no figure; `recallSpend` is a legacy constructor with no caller
   - no Twinkle slice imports `three` or a visual entity, and no Twinkle surface calls `memory.v1`
-- TWINK-40 [o] no Twinkle surface exposes a meaning-layer or placement control, and none mutates a `Diary`: the economy gates access to a recall, never what a memory is →!INV-11
+- TWINK-40 [o] no Twinkle surface exposes a meaning-layer or placement control, and none mutates a `Diary`: the economy gates access to stored text, never what a memory is →!INV-11
   - no mood, position, strength or other meaning-layer word crosses the balance reading, the panel, the cost display or the stardust tab →~INV-2
   - Twinkle reads and writes no emotion, coordinate, colour or synapse →~INV-3
 
 ## flow
-- spend: cost display(`QuoteSpend`; covered: proceed | short: earn guide) → paid action transaction → `CheckAndSpend`(price → derive balance → `PlanSpend`; fits: append dedup-keyed row, apply delta | short: refuse, write nothing) → commit with the action → balance invalidation
+- paid retrieval (restoration | gist view | original-diary read): cost display(`QuoteSpend`; covered: proceed | short: earn guide) → paid action transaction → `CheckAndSpend`(price → derive balance → `PlanSpend`; fits: append dedup-keyed row, apply delta | short: refuse, write nothing) → commit with the action → balance invalidation
 - earn: event(launch | settlement | claim | gift) → append dedup-keyed row(replay: skip the credit) → credit `GENERAL` → client refetch
 
 ## constraints
 - all Twinkle copy goes through the i18n seam, plain and unpressured about price: state the cost, offer the path, no sales language, no decorative emoji →=UI
 - the demo reaches no Twinkle package, price, quote, balance or spend gate; its unlimited Twinkle is discharged by absence →=DEMO-8 →~DEMO-2
-- the `twinkle.*` values group holds only coefficients, earn amounts, caps and the page size; formulas, closed sets, the eligible list, dedup-key formats and catalogs (ornament prices →=DECOR, reward tiers →=ACH) are not values
+- the `twinkle.*` values group holds only coefficients, the flat `diary_view_cost`, earn amounts, caps and the page size; formulas, closed sets, the eligible list, dedup-key formats and catalogs (ornament prices →=DECOR, reward tiers →=ACH) are not values
 
 ## chg
+- r5 261221 TWINK-4✎ three spending actions→four, +`ViewDiary` at the flat `twinkle.diary_view_cost` ; TWINK-2✎ TWINK-13✎ TWINK-14✎ `SMALL` family→restoration, gist view and `DIARY_VIEW`, `DIARY_RECALL` retired ; TWINK-20✎ TWINK-37✎ eleven reasons→twelve, +`view_diary` ; TWINK-15✎ TWINK-18✎ TWINK-34✎ intent, quote and cost display→also the original-diary read ; TWINK-1✎ TWINK-11✎ TWINK-16✎ TWINK-17✎ TWINK-27✎ TWINK-39✎ TWINK-40✎ paid recall and whole-diary recall→paid retrievals ; stale wording and repeated text trimmed
 - r4 261108 TWINK-4✎ forgetting-input reference canonical→requires; economy price ownership and forgetting weight ownership unchanged
 - r3 261103 TWINK-1✎ TWINK-4✎ TWINK-5✎ paid reconstruction and diary jump→free reconstruction/navigation with separate paid stored-text restoration
 - r2 261103 TWINK-32✎ mobile "earn guide only, a parity gap"→"the same panel as a bottom sheet"; TWINK-39✎ balance readout `features/twinkle-balance-hud`→`entities/twinkle`, `features/charge-twinkle` and the panel "web only"→"both apps"

@@ -1,5 +1,5 @@
 # MOOD emotion & colour
-> r3 | Primary emotion, its colour projection and free per-mood preferences
+> r4 | Primary emotion, its colour projection and free per-mood preferences
 
 ## decisions
 - MOOD-1 [o] every `EpisodicMemory` carries exactly one primary emotion, the value object `Emotion {mood, valence, arousal, intensity}`; it is a field of the memory, never an aggregate of its own
@@ -124,7 +124,7 @@
   - live writes recolour through the seam with no `GetUniverse` refetch
   - failed save: palette and sky roll back to the confirmed colours; the dialog stays open with the draft intact and an assertive danger notice inside it above its actions (`palette_save_failed`); a notice on the tab is never the only failure surface
   - warnings use a polite live status; web and native alike
-- MOOD-19 [o] the first-signin colour screen offers every mood its colour on a real sky, web and mobile alike; when it shows, how it is left and why nothing records it as seen →=ACCT-33
+- MOOD-19 [o] the first colour screen after signup offers every mood its colour on a real sky, web and mobile alike; when it shows, how it is left and why nothing records it as seen →=ACCT-33
   - thirteen real star bodies (`universe-render` `MoodStarLayer`) on a real sky, placed by the shared deterministic field generator within `palette.onboarding_field_radius`; it reads no universe memory, and the layer receives only a resolved table and `onSelect`
   - selecting a star selects its mood; a preset applies live and persists only that mood, the other twelve stay visible for comparison
   - the editor's preset row with no free picker and no risk gate; a near-duplicate after the choice shows `palette_near_duplicate`
@@ -151,6 +151,7 @@
 - the demo applies palettes only in memory and never reaches `AccountService` →=DEMO
 
 ## chg
+- r4 261221 MOOD-19✎ first-signin colour screen→first colour screen after signup
 - r3 261217 MOOD-3✎ neutral gap haze→neutral web with reflected mood colour
 - r2 261216 MOOD-5✎ telling owner: landing walkthrough last step→landing experience `recalled` act
 - r1 261102 initial

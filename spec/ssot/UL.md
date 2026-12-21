@@ -1,5 +1,5 @@
 # UL ubiquitous language
-> r4 | Canonical terms for code, data, specs and conversation, with separate science, copy and rendering vocabularies
+> r5 | Canonical terms for code, data, specs and conversation, with separate science, copy and rendering vocabularies
 
 ## decisions
 - UL-1 [o] use one canonical name per concept across Go types, DB tables, proto, the FE domain mirror, specs, planning and conversation
@@ -90,7 +90,7 @@
   | visitor | - | the signed-out human of the landing, the blog and the demo; never touches a real universe →=PROD-5 | the actor of the web-only demo →=DEMO-35 |
   | invited friend | - | a human arriving through an invite link that binds itself at signup →=PROD-5 | - |
   | operator | - | the human admin of the web-only console, who never reads what a user wrote →=PROD-5 | →=ADMIN |
-  | research strand | - | one of five ids shared by the landing cards and the blog `PILLARS` enum: `engram`, `spatial-representation`, `synapse-time`, `reconstructive-recall`, `forgetting-accessibility` →=MKT-22 | inspiration-register ids →~UL-2: `engram` names the theory there, never a memory |
+  | research strand | - | one of the five ids of the blog `PILLARS` enum: `engram`, `spatial-representation`, `synapse-time`, `reconstructive-recall`, `forgetting-accessibility` →=MKT-22 | inspiration-register ids →~UL-2: `engram` names the theory there, never a memory |
   | tour | - | the product name for one guided run of a script: the onboarding tour, the demo tutorial →=ONB-3 | allowed in copy, message keys and hosts (`startTour`); inside `packages/sequence` it is always `SequenceRun` |
 - UL-13 [o] memory-model nouns, storage name in parentheses →=MEM
   | term (storage) | Korean (concept / user-facing) | meaning | notes |
@@ -125,7 +125,7 @@
   | `operation_id` | - | the client-minted idempotency key of one paid intent →=RECALL-13 | never an entity id |
   | `ViolationKind` | - | the closed set naming which encode invariant a split missed (`count_under`, `count_over`, `semantic_neuron_missing`, `source_text_novel_token`, `source_text_reworded`, `source_text_coverage`, `output_too_large`) →=ENC-16 | the only half of a violation that may leave the process |
   | `SignalKind` | - | why a synapse formed: `same_memory`, `shared_neuron`, `temporal` →=LINK-10 | read by `InitialStrength` |
-  | `Hippocampus` / `Neocortex` | `2-저장` / `얕은바다`, `중간바다` | the coordinate convention of one volume: the lens where a memory is born, and the inner sky inside the gist glow where its gist star shows →=CONSOL-5 | not entities →!UL-7; code spells the inner layer `inner-sky`; `GistZOffset` survives only in golden parity |
+  | `Hippocampus` / `Neocortex` | `해마`, `신피질` / `얕은바다`, `중간바다` | the coordinate convention of one volume: the lens where a memory is born, and the inner sky inside the gist glow where its gist star shows →=CONSOL-5 | not entities →!UL-7; code spells the inner layer `inner-sky`; `GistZOffset` survives only in golden parity |
 - UL-14 [o] emotion and colour terms →=MOOD
   | term (storage) | Korean (concept / user-facing) | meaning | notes |
   |---|---|---|---|
@@ -143,7 +143,7 @@
   | `DiaryQuery` | - | one `GetDiaries` read: a `DiaryFilter`, a `DiarySort`, a keyset cursor, a bounded page size | never a write, clock or spend input |
   | `DiaryFilter` | - | optional `Diary.body` keyword, live-memory mood set, inclusive date bounds, inclusive live-memory count bounds →=DIARY-8 | searches the `Diary` only →=DIARY-10 |
   | `DiarySort` | - | closed chronological order: `NEWEST`, `OLDEST` | never relevance |
-  | `DiaryEntry` | - | one archived diary: body, diary date, launch universe time (nil when none launched), split membership | wire `DiaryDto` |
+  | `DiaryEntry` | - | one archived diary: diary date, launch universe time (nil when none launched), split membership; its body arrives only through `ViewDiary` →=DIARY-29 | wire `DiaryDto` |
   | `DiarySplitRef` | - | one still-live memory a diary launched: id, name, mood | - |
   | `DiaryDay` | - | one written day with its `DiaryDayMood` weights →=DIARY-17 | wire `DiaryDayDto` |
   | `DiaryDayMood` | - | one mood's summed `EffectiveStrength` on a written day | a weight, never a colour or a diary id |
@@ -166,16 +166,16 @@
   | term (storage) | Korean (concept / user-facing) | meaning | notes |
   |---|---|---|---|
   | `Twinkle` (`twinkle_balances`, `twinkle_ledger_entries`) | `화폐` / `별가루` | the product's only currency →=TWINK-8 | `stardust` is its poetic alias, never a code name →!UL-6 |
-  | `TwinkleKind` | `별가루 종류` / `작은 별가루`, `별가루` | `SMALL` (recall-only, refilled daily) and `GENERAL` (any use, permanent) →=TWINK-2 | Go values `small`, `general`; a way of reading the balance, never a stored column value |
+  | `TwinkleKind` | `별가루 종류` / `작은 별가루`, `별가루` | `SMALL` (stored-text retrieval only: restoration, the gist view and the original-diary read; refilled daily) and `GENERAL` (any use, permanent) →=TWINK-2 | Go values `small`, `general`; a way of reading the balance, never a stored column value |
   | `Balance` | - | `{Small, General}` in whole units; `SMALL` derived at read, `GENERAL` stored →=TWINK-9 | - |
   | `BalanceRecord` | - | the stored balance facts: the `GENERAL` counter and the `SMALL` window anchor with its in-window spend →=TWINK-9 | - |
-  | `SpendKind` | `소모 용도` | what one `Spend` is for: `RECALL`, `GIST_VIEW`, `DIARY_RECALL`, `PURCHASE`; it alone decides whether `SMALL` may pay →=TWINK-13 | distinct from `EntryReason`; the wire enum has no `PURCHASE` |
-  | `SpendIntent` | - | the opaque spend request a paid action hands the gate, built only by `RecallSpendIntent`, `GistViewSpendIntent`, `PurchaseSpendIntent` →=TWINK-15 | a recall or gist intent carries no price |
+  | `SpendKind` | `소모 용도` | what one `Spend` is for: `RECALL` (restoration), `GIST_VIEW`, `DIARY_VIEW`, `PURCHASE`; it alone decides whether `SMALL` may pay →=TWINK-13 | distinct from `EntryReason`; the wire enum has no `PURCHASE`; `DIARY_RECALL` is retired and readable in historical rows only |
+  | `SpendIntent` | - | the opaque spend request a paid action hands the gate, built only by `RecallSpendIntent`, `GistViewSpendIntent`, `PurchaseSpendIntent` and the `DIARY_VIEW` builder →=TWINK-15 | a retrieval intent carries no price |
   | `SpendPlan` | - | the per-kind draw `PlanSpend` returns for one cost →=TWINK-14 | - |
   | `InsufficientTwinkle` | - | the whole refusal of an unaffordable spend, `{Cost, Eligible, Shortfall}` →=TWINK-17 | wraps `ErrInsufficientTwinkle` |
   | `LedgerEntry` (`twinkle_ledger_entries`) | `원장 항목` | one append-only ledger row: `EntryKind`, `EntryReason`, amount, per-kind split →=TWINK-7 | the daily `SMALL` refill has no row; wire `LedgerEntryKind`, `LedgerEntryReason` |
   | `EntryKind` | - | a ledger row's direction: `earn` or `spend`; the amount stays positive | - |
-  | `EntryReason` | `원장 사유` | the closed set of ledger reasons, defined once in the `twinkle` context →=TWINK-20 | one `DIARY_RECALL` writes one `recall` row per member |
+  | `EntryReason` | `원장 사유` | the closed set of ledger reasons, defined once in the `twinkle` context →=TWINK-20 | `recall` is the legacy name of a restoration row; an original-diary read writes `view_diary` |
 - UL-19 [o] supporting-context nouns, in plain product English →!UL-3
   | term (storage) | Korean (concept / user-facing) | meaning | notes |
   |---|---|---|---|
@@ -208,10 +208,11 @@
   | `Link` | `연결` | grow synapses from shared neurons and temporal proximity; never memory to memory, never from emotion →=LINK | Go `LinkService.LinkLaunched` |
   | `Recall` | `회상 (재공고화)` / `회고하기` | recall one episodic memory: `Reinforce`, and `Reconsolidate` on a prediction error →=RECALL | - |
   | `RestoreMemoryText` | `원문 되살리기` | paid recovery of stored current-memory text without a rewrite →=RECALL-34 | distinct from deletion undo |
-  | `RecallDiaryStars` | compatibility reinforcement | recall every still-live memory of one diary without a rewrite: each is reinforced, none reconsolidated →=DIARY-3 | free compatibility transaction; the archive navigates existing membership →=DIARY-21/22 |
+  | `RecallDiaryStars` | compatibility reinforcement | recall every still-live memory of one diary without a rewrite: each is reinforced, none reconsolidated →=DIARY-3 | free compatibility transaction no product surface calls; the archive navigates existing membership →=DIARY-21/22 |
   | `Reinforce` | `강화` | the per-memory recall effects: reset anchors, `Potentiate` co-activated synapses, raise strength, nudge neighbours →=RECALL-3 | a step of `Recall` (Go `reinforce`), idempotent per recall; no `batch_id` exists |
   | `Reconsolidate` | `재공고화` | on a prediction error only: new `CurrentText`, the remaining `SemanticStages` regenerated, `Reshape` →=RECALL-6 | gated by `PredictionError` |
   | `ViewSemantic` | `의미기억 열람` / `요지 보기` | view one gist stage: paid, never rewriting, never advancing the clock →=RECALL-8 | spend kind `GIST_VIEW` |
+  | `ViewDiary` | `원본 열람` / `원본 일기 보기` | read one diary's verbatim body: paid, never rewriting, never advancing the clock →=DIARY-29 | spend kind `DIARY_VIEW`; the archive's only paid act |
   | `Consolidate` | `공고화 (수면)` / `우주의 잠` | the read-time progression an advance triggers: replay, `Semanticize`, `Downscale` →=CONSOL-1 | Go `Consolidator.OnAdvance`, the `AdvanceProgression` binding; never a user action |
   | `Forget` | `망각` | brightness decay and word loss held at a floor, against universe time →=FORGET-1 | no method: forgetting is the read-time `Decay` family →=UL-22 |
   | `Release` | `삭제` / `지우기` | full delete of one diary: soft-delete its live memories, seal orphan neurons, weaken shared ones →=DEL-1 | never `놓아주기` →!UL-4 |
@@ -220,7 +221,7 @@
   | `LetGo` | `놓아주기` | seal the user-approved neurons, permanently →=DEL-16 | the memory stays live, a silent engram →=DEL-4 |
   | `SyncToToday` | - | advance the clock to the user's today; idempotent within a day →=TIME-15 | no RPC, no button →=TIME-2 |
   | `Earn` | `별가루 적립` | credit `GENERAL` Twinkle on an earn path →=TWINK-3 | no generic `Earn(reason)`: one entry point per reason →=TWINK-19 |
-  | `Spend` | `별가루 소모` | debit Twinkle for stored-text restoration, a gist view or an ornament purchase →=TWINK-4 | Go `CheckAndSpend` behind the `SpendGate` →=TWINK-15 |
+  | `Spend` | `별가루 소모` | debit Twinkle for stored-text restoration, a gist view, an original-diary read or an ornament purchase →=TWINK-4 | Go `CheckAndSpend` behind the `SpendGate` →=TWINK-15 |
   | `SignUp` | `가입` | create the account from a nickname, the detected time zone and locale, binding an optional invite link; credits nothing →=ACCT-19 | - |
   | `SettleSignup` | - | settle a signup after a launch that is not past-dated: judge the valid signup, pay both invite legs, credit the signup bonus; the first pays, later calls replay as no-ops →=ACCT-21 | called through `SignupSettlementPort`; valid signup →=ACCT-20 |
   | `Withdraw` | `탈퇴` | stamp the account's soft delete and schedule its sweep at the deadline →=ACCT-22 | window `account.withdrawal_retention_days` |
@@ -236,10 +237,11 @@
   |---|---|---|---|
   | `GetUniverse` | - | the per-user universe read: stored facts only, no position or derived value →=INV-5 | - |
   | `SyncStatus` | - | `{today, needs_sync}`: whether a recall now needs sync consent →=TIME-17 | clients decide consent from it, never from a local date |
-  | `QuoteSpend` | - | the spend's read-only twin: `{cost, covered, shortfall}` for a recall, gist view or whole-diary recall →=TWINK-18 | no purchase arm |
-  | `GetDiaries` | - | the single archive list read, keyset-paged over a `DiaryQuery` →=DIARY-15 | - |
+  | `QuoteSpend` | - | the spend's read-only twin: `{cost, covered, shortfall}` for a restoration, a gist view or an original-diary read →=TWINK-18 | no purchase arm |
+  | `GetDiaries` | - | the single archive list read, keyset-paged over a `DiaryQuery` →=DIARY-15 | carries no body →=DIARY-4 |
   | `GetDiaryCalendar` | - | the written days of a window with their mood weights →=DIARY-17 | colourless |
-  | `GetProvenance` | `변천사 보기` | one memory's provenance history →=DIARY-13 | - |
+  | `GetProvenance` | `변천사 보기` | when and how one memory changed →=DIARY-13 | carries no text |
+  | `ListReleases` | - | the caller's releases still inside their restore window →=DEL-19 | feeds the reader's restore section →=DEL-27 |
   | `Export` | `일기 내보내기` | the whole account's retained diaries as one CSV or Markdown file →=DIARY-14 | takes an `ExportFormat` |
   | `ListAchievements` | - | every catalog row for the caller, in server order →=ACH-25 | - |
 - UL-22 [o] domain pure functions: no IO; the Go functions are the source of truth and the TS mirrors (`packages/memory-logic`, `packages/twinkle-logic`) are pinned to them by golden fixtures →=ARCH
@@ -304,7 +306,7 @@
   | `constellation` | `별자리` | a memory cluster: emergent, the force-sim output | never a domain type →!UL-7 |
   | `nebula` | `성운` | the strength-weighted `Emotion` blend: the global tint emerges from the local colours →=MOOD-4 | - |
   | `latent-star` | `이름 없는 먼지` | a lens knot from which a new `cell-star` awakens →=VIS-34 | render-only |
-  | `latent-web` | - | the background field of curved dust strands and soft knots crossing the two depth layers →=VIS-7 | carries no synapse →=VIS-31 |
+  | `latent-web` | - | the background field of curved dust strands and soft knots filling the hippocampal lens and thinning beyond it →=VIS-7 | carries no synapse →=VIS-31 |
   | `gist-star` | `요지 별` | the body of one risen `SemanticMemory`: no seed, every gist star shares one form, shown only in the `inner-sky`, told apart by emotion tint and gist-stage diffusion; size = `EffectiveStrength`, diffusion = gist stage | never drawn outside the `gist-glow` |
   | `gist-glow` | `요지의 빛` | the one light at the world origin where every published gist overlaps; the only entrance to the `inner-sky` →=CONSOL-21 | not a body and never picked as a gist |
   | `inner-sky` | `내부 하늘` | the bounded space inside the `gist-glow`, entered at 1/100 scale, where each `gist-star` sits →=CONSOL-22 | not an entity; inner positions are never stored |
@@ -316,7 +318,7 @@
   | `UniverseSkin` | - | the non-domain scene default: the default sky effect, the opaque bare night, bloom and camera fov; only the `emotion` skin is authored →=VIS-41 | never for sale; reads no memory meaning |
   | `awaken-flare` | - | the entry flare of a genuinely new neuron: it wakes one lens knot and hands off to the real `cell-star` →=VIS-34 | - |
   | `spotlight` | - | the light on named stars arriving from a jump: the scene dims and their drawn brightness lifts →=VIS-50 | not the sequence chrome's control highlight, which is `SequenceSpotlight` →=ONB-2 |
-  | depth layers | `깊이 층` (`z축 2층`) | shallow, middle and deep sea = `Hippocampus`, `Neocortex`, schema: an origin-centred hippocampal lens (`force_sim.hippocampus_z_*`) →=VIS-15, and the `inner-sky` inside the `gist-glow` →=CONSOL-22 | a memory's gist shows inside once its stage is ≥ 1, never by `SemanticStages` text; no render position is stored →=INV-5; the deep sea (schema) is not built →=CONSOL-3 |
+  | depth layers | `깊이 층` | shallow, middle and deep sea = `Hippocampus`, `Neocortex`, schema: an origin-centred hippocampal lens (`force_sim.hippocampus_z_*`) →=VIS-15, and the `inner-sky` inside the `gist-glow` →=CONSOL-22 | a memory's gist shows inside once its stage is ≥ 1, never by `SemanticStages` text; no render position is stored →=INV-5; the deep sea (schema) is not built →=CONSOL-3 |
   - decoration changes only this layer's render parameters: no backdrop or shader overwrites position, brightness, size, the meaning of emotion colour or the form seed, and no rendering word flows back into the domain →=DECOR-12
   - an emotion-colour change (`MoodColor`) is not decoration: it swaps only the single mood → colour entry point →=MOOD-6
 
@@ -332,6 +334,7 @@
 - this domain owns names only: a term's grounding →=SCI, its rules belong to the domain its row points to, its copy to the message catalogues
 
 ## chg
+- r5 261221 UL-20✎ `ViewDiary`+ paid original-diary read, `RecallDiaryStars` no caller ; UL-18✎ `SMALL` recall-only→stored-text retrieval, `SpendKind` `DIARY_RECALL`→`DIARY_VIEW`, `EntryReason` `view_diary`+ ; UL-15✎ `DiaryEntry` body→body only through `ViewDiary` ; UL-21✎ `QuoteSpend` whole-diary recall→original-diary read, `GetProvenance` carries no text, `ListReleases`+ ; UL-12✎ landing cards dropped from the research strand ; UL-13✎ UL-25✎ two-store Korean dropped, `latent-web` two depth layers→the lens and beyond
 - r4 261218 UL-25✎ `gist-star` risen depth→inner-sky only, `gist-glow`+ `inner-sky`+, depth layers z copy→lens and inner sky, Hippocampus/Neocortex two-store→one volume
 - r3 261217 UL-7✎ grey dot→eligible lens knot, UL-25✎ `BandFog`→`latent-web`, `latent-star` point→wake knot
 - r2 261103 UL-20✎ paid recall→free reconstruction and separate paid `RestoreMemoryText`

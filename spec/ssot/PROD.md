@@ -1,5 +1,5 @@
 # PROD product
-> r6 | Product goals, users, pages, memory lifecycle, flows, scope and exclusions
+> r7 | Product goals, users, pages, memory lifecycle, flows, scope and exclusions
 
 ## decisions
 - PROD-1 [o] cosimosi is a diary app. Scenes from each entry become stars in one living 3D "memory universe", a metaphor for the diarist's brain. Memory science inspires the rules but never serves as a product claim →=SCI-1
@@ -23,19 +23,19 @@
   | invited friend | human | arrives through an invite link that binds itself at signup; receives no shared star while sharing is deferred | →=ACCT-8 |
   | operator | human, admin | the web-only admin console: account metadata, admin grants, Twinkle grants, AI provider keys and settings, AI usage, job health; never reads what a user wrote | →=ADMIN |
   | AI | system | proposes the split with names, moods, passages and neurons; embeds neurons; writes gist stage texts; judges whether a rewrite differs; suggests letting-go candidates; it proposes and the domain decides | →=AI →=ENC |
-  | universe clock | system | moves only on a launch or a recall; each advance drives forgetting and consolidation over the crossed interval | →=TIME |
+  | universe clock | system | moves only on a launch or a recall, and stored-text restoration syncs as a recall does; each advance drives forgetting and consolidation over the crossed interval | →=TIME |
   | background worker | system | drains the job queue: AI work, consolidation follow-ups, deletion and withdrawal sweeps, achievement settlement | →=AI |
   - no payment provider acts on the product →~PROD-16
 - PROD-6 [o] page map
   | page | path | access | role | owner |
   |---|---|---|---|---|
   | door | `/`, `/login` | public | the way in: sign-in, with the demo and the landing as side doors; a signed-in visitor goes on to the universe | →=ACCT-30 →=AUTH |
-  | signup | `/signup`, `/invite/$token` | public | the door in signup mode, asking only a nickname; an invite link is captured, then signup opens | →=ACCT-6 →=ACCT-8 |
+  | signup | `/signup`, `/invite/$token` | public | the door in signup mode: a credential, then only a nickname at the profile gate, then the first colour screen; an invite link is captured, then signup opens | →=ACCT-31 →=ACCT-6 →=ACCT-8 |
   | landing | `/about` | public | what the product is: a hands-on experience ending in the demo and signup calls | →=MKT-15 |
   | blog | `/blog/` | public | the theory in depth, with papers and DOIs; static, same origin | →=MKT-5 |
   | demo | `/demo` | public | a frontend-only sandbox on fixed fixtures | →=DEMO-1 |
-  | universe | `/universe` | signed in | the home and core surface: 3D navigation, star detail, writing, recall, the decoration panel, the time HUD | →=VIS-0 →=WRITE-1 |
-  | diary archive | `/diary` | signed in | secondary: list, search, filters, calendar, the original, the whole-diary recall | →=DIARY-2 |
+  | universe | `/universe` | signed in | the home and core surface: 3D navigation, star detail, writing, recall, the inner sky, the decoration panel, the time HUD | →=VIS-0 →=WRITE-1 →=UI-69 |
+  | diary archive | `/diary` | signed in | secondary: the list, search, filters, calendar and the jump to a diary's stars are free; the original is a paid read | →=DIARY-2 →=DIARY-29 |
   | my page | `/me` | signed in | profile and account, mood colours, Twinkle, achievements, export | →=ACCT-9 |
   | admin console | `/admin` | operator | operations over metadata | →=ADMIN |
   - decoration is a panel over the universe, never a page →=DECOR-5
@@ -54,6 +54,7 @@
   - relations around the self and gist depth are independent axes: a gist adds no second weight to the outside sky →~VIS-9
 - PROD-11 [o] the record is kept and the memory lives: the `Diary` is preserved as written, while its memories brighten when recalled, fade and abstract when left, link with others, and sit nearer the centre the more connected they are →!INV-2 →~INV-7
   - memories change but never vanish: the system deletes nothing, and only the user's explicit deletion removes →!INV-1 →=DEL
+  - reading the record back costs Twinkle; recalling from memory is free →=DIARY-29 →=RECALL-1
 - PROD-12 [o] the life of a memory, each stage owned by its mechanism domain
   | stage | product fact | owner |
   |---|---|---|
@@ -65,22 +66,22 @@
   | sleep | while time advances, related memories replay, weak synapses downscale and gist versions rise into the neocortex | →=CONSOL |
 - PROD-13 [o] the core loop is write, launch, let time pass, recall: what the user recalls grows, and the universe's colour follows it; spending elsewhere never blocks the day's recall →=TWINK-5
   - only looking changes nothing: no time passes and nothing fades →!INV-10
-  - `SMALL` Twinkle refills daily for stored-text restoration; `GENERAL` Twinkle comes from writing, achievements, invites and the signup bonus →=TWINK-3
+  - `SMALL` Twinkle refills daily for stored-text retrieval: restoration, the gist view and the original diary; `GENERAL` Twinkle comes from writing, achievements, invites and the signup bonus →=TWINK-3
 - PROD-14 [o] the product in scope now
   | area | what the user gets | owner |
   |---|---|---|
-  | account | Google or email-and-password sign-in, nickname-only signup, auto-detected time zone, invite links, `/me`, withdrawal, a signup bonus | →=ACCT →=AUTH |
+  | account | Google sign-in, with email and password on mobile; a nickname-only profile, auto-detected time zone, invite links, `/me`, withdrawal with a 30-day restore, a signup bonus | →=ACCT →=AUTH |
   | writing | write with a diary date, split into scenes (usually 2–5, one for a single-scene day), review names, moods and passages, revise in natural language, launch | →=WRITE →=ENC |
-  | universe | 3D navigation, star detail, the latent field, the nebula colour, two z layers | →=VIS |
+  | universe | 3D navigation, star detail, the latent field, the nebula colour, the gist glow and the inner sky | →=VIS →=CONSOL-21 |
   | time | the diary-driven clock, the acceleration, sync consent | →=TIME |
   | linking | synapses from co-firing, sharing and temporal proximity | →=LINK |
-  | recall | recall with reconsolidation, the gist view | →=RECALL |
+  | recall | free recall with reconsolidation, paid stored-text restoration, the paid gist view | →=RECALL |
   | forgetting | dimming with word loss, the accessibility cost, whole recovery on recall | →=FORGET |
   | consolidation | replay, downscaling, the gist rise and its timer | →=CONSOL |
   | emotion | 13 moods, mood colour, the per-mood colour editor | →=MOOD |
   | deletion | full delete with a restore window, permanent letting go | →=DEL |
   | Twinkle | the single currency in two kinds, its ledger | →=TWINK |
-  | archive | the original reader, provenance, export, the list, keyword search, filters, a calendar | →=DIARY |
+  | archive | the list, keyword search, filters and a calendar, the paid original reader, provenance without text, export | →=DIARY |
   | decoration | the panel over the universe, the full catalog with live preview, an atomic save | →=DECOR |
   | achievements | naturally reached achievements with an explicit claim | →=ACH |
   | public funnel | the landing, the blog, the demo, the onboarding tour | →=MKT →=DEMO →=ONB |
@@ -95,19 +96,23 @@
   | cumulative interference over time | not built; the recall-time neighbour adjustment is | →=FORGET-8 |
   | consolidation choreography (replay visuals, the rise into the neocortex) | a reserved slot in the advance seam | →=VIS-8 |
   | semantic diary search | keyword search only | →=DIARY-9 |
+  | password reset, and email-and-password sign-in on web | not offered: web signs in with Google only, and mobile keeps email and password with no recovery | →=ACCT-5 |
   | blog posts in more languages | not yet; a translation would be a separate post | →=MKT-5 |
   | in-session edit gestures beyond the shipped merge, split and natural-language revise | not built | →=WRITE-4 |
   | schema, a structure over many memories | no concept; constellations express it emergently | →=CONSOL-3 |
 - PROD-17 [o] non-goals: real-time multi-user collaboration (no live subscription, co-presence or shared editing), a simulation of the brain →=SCI, and any therapeutic or clinical purpose →=DEL-7
 
 ## flow
-- entry: `/` (signed in: universe | signed out: sign in | side doors: `/demo`, `/about`) → signup (nickname; an invite link binds itself) → onboarding tour (once) → an empty universe with the latent web
-- write: write (date, default today) → split (memories with name, mood and passage; edit | natural-language revise) → launch (dated before the clock: the diary is saved, no star) → clock moves to the diary date → acceleration → the star appears as a latent star wakes
-- look and recall: tap a star → detail (free: meta, forgotten text) → recall (Twinkle; clock behind today: consent | cancel) → rewrite (differs: reconsolidate | same: reinforce); a gist star → gist view (Twinkle)
-- archive: list, search, filters, calendar (free, no time) → the original → the stars born from that diary (summed recall cost) → whole-diary recall
-- time: only looking → nothing changes; launch | recall → clock advance → forgetting and consolidation over the interval
+- entry: `/` (signed in: universe | signed out: the door with Google sign-in | side doors: `/demo`, `/about`) → signup (credential → nickname; an invite link binds itself) → first colour screen → an empty universe with the latent web → onboarding tour (once)
+- write: write (date, default the profile zone's today) → split (memories with name, mood and passage; edit | natural-language revise) → launch (first diary: the clock is born | dated on or after the clock: the clock moves to the diary date → acceleration → the star appears as a latent star wakes | dated before the clock: the diary is saved, no star | future: refused)
+- look and recall: tap a star → detail (free: meta, forgotten text) → recall (free; clock behind today: consent | cancel) → fill the lost runs (differs: reconsolidate | same: reinforce) | restoration (Twinkle; consent → quote → the stored text) | original diary → the paid read in the archive
+- gist: time passes → a gist publishes into the glow → press the glow or the inner-sky control → fly straight in at 1/100 → float among the gist stars → select one → gist view (Twinkle) → leave to the outside
+- archive: list, search, filters, calendar (free, no time) → open an entry → read the original (Twinkle) | see its stars (free jump) → recall per star
+- time: only looking → nothing changes; launch | recall | restoration → clock advance → forgetting and consolidation over the interval
+- account: `/me` → withdraw (30 days) → sign in inside the window → restore | sign out
 
 ## chg
+- r7 261221 PROD-6✎ signup asking only a nickname→credential, nickname and the colour screen, archive whole-diary recall→paid original and free jump ; PROD-11✎ PROD-13✎ PROD-14✎ free original→paid original read, two z layers→gist glow and inner sky, password sign-in everywhere→Google with mobile password ; PROD-16✎ password reset deferred+ ; PROD-5✎ restoration syncs the clock as a recall does ; flow rewritten to the current journeys
 - r6 261218 PROD-10✎ two stores along z→one volume with the gist light at the centre and the inner sky entered at 1/100
 - r5 261217 PROD-1✎ diary app with rules drawn from memory science→the diarist's brain pictured as one universe their diary scenes embroider as stars, science as inspiration only ; PROD-3✎ goal enjoy writing and see returning emotions→watch one's universe fill with diary scenes as stars, enjoyment and the emotion mirror following from it
 - r4 261217 PROD-7✎ grey points→unlit web on first entry

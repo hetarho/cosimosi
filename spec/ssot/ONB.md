@@ -1,5 +1,5 @@
 # ONB onboarding
-> r4 | Shared demo and tour engine, post-signup guidance and replay
+> r5 | Shared demo and tour engine, post-signup guidance and replay
 
 ## decisions
 - ONB-1 [o] the demo and onboarding run on one sequence engine (`@cosimosi/sequence`) and differ only in the injected script and data: the demo's fixtures (→=DEMO-4) or the user's real first diary
@@ -11,7 +11,7 @@
   - the caption is the guaranteed channel and the highlight an enhancement →~ONB-10
   - where the line sits is a named room, not a fixed bottom-centre band →=ONB-12
 - ONB-3 [o] a tour starts on every entry to the demo (→~DEMO-3) and, on a signed-in account, exactly once at the moment signup completes, plus on explicit replay →!ONB-22
-  - "after the details, before the universe" means the tour's first caption is the first thing rendered over the universe on the commit after the profile gate opens (→~ACCT-32); never a blocking interstitial route, which would unmount the canvas step 1 is about
+  - the tour runs over the universe after the first colour screen (→=ACCT-33): its first caption is the first thing rendered over the universe on the commit after the profile gate opens (→~ACCT-32); never a blocking interstitial route, which would unmount the canvas step 1 is about
   - entering the universe in any later session starts nothing
   - the shipped first-run welcome and the single write affordance stay untouched beneath the tour →~ACCT-2
 - ONB-4 [o] every step of every run must show skip. One press ends the run as `skipped` with no confirmation
@@ -47,7 +47,7 @@
   - the machine never reads a clock: dwell is a timer in the React seam keyed on the step index and cleared on every change and on unmount
   - the host owns the actor and observes the outcome; `abandon()` is the host's call, because only the host knows it is going away and the hook's actor is already stopped at unmount
 - ONB-9 [o] `dwell` is reading time and `signal` waits on the world: a step whose progress the user must make always advances on a signal, and a dwell step never fakes progress →!ONB-7
-  - a dwell step holds the host-supplied reading time, then advances itself; onboarding uses `sequence.caption_dwell_ms`
+  - a dwell step holds the host-supplied reading time, then advances itself →=ONB-6
   - a signal the current step does not wait for is not progress: the engine drops it; holding it for a later step is the host's choice (onboarding holds →=ONB-20, the demo drops →~DEMO-26)
 - ONB-10 [o] the engine points at controls it does not own through an anchor registry: `anchorId → { measure(): Promise<SequenceRect | null> }`, rects in logical pixels relative to the app window
   - web measures with `getBoundingClientRect()`, native with `measureInWindow`; the promise is what lets one seam serve both
@@ -88,7 +88,7 @@
   - this package imports neither `@cosimosi/auth` nor `@cosimosi/account`; the app passes the signup handoff in →!ONB-22
 - ONB-16 [o] the tour never acts and relaxes no rule: it issues no RPC, writes no read model, seeds no memory, moves no clock, spends no Twinkle and deletes nothing; every change during a run is the user's own press through the shipped writing flow →!INV-10
   - no onboarding step or anchor may move universe time: the only clock advance during a tour is the real one inside a launch →=TIME-2
-  - recall stays paid and consented (→~TWINK-1), the `Diary` stays immutable (→~INV-2), and decoration never touches meaning (→~INV-11, →~DECOR-12)
+  - recall still asks sync consent (→~RECALL-9), every spend stays priced (→~TWINK-1), the `Diary` stays immutable (→~INV-2), and decoration never touches meaning (→~INV-11, →~DECOR-12)
   - the tour mounts only inside the authenticated subtree, beneath the profile gate →=AUTH
 - ONB-17 [o] `OnboardingAnchor` has exactly five members and `OnboardingSignal` exactly three. Other step references fail compilation
   | anchor | composition site | the control |
@@ -117,7 +117,7 @@
   | 9 | `closing` | none | dwell | the tour can be walked again at any time |
   - every caption must hold both for an empty first universe and for a replay over a full one, so no caption quotes a value: no name, count, date or balance
   - a failed split or launch produces no tour-owned error: the caption holds, with no retry and no timeout
-  - a past-dated first diary needs no branch: steps 6 and 7 hold whether or not a memory was created, and its notice is the writing flow's →=WRITE
+  - a past-dated diary needs no branch: an empty universe always launches its first diary (→=TIME-1/9), so only a replay can meet one; steps 6 and 7 hold whether or not a memory was created, and its notice is the writing flow's →=WRITE
   - step 1 has no anchor, so nothing must be measured before the tour begins
 - ONB-19 [o] step 8 names recall but never performs it ← recall needs sync consent and reconstructs the memory →~RECALL-1 →~RECALL-9
   - only the demo walks through recall (→~DEMO-22). Omit the union member, never add a conditional step
@@ -158,6 +158,7 @@
 - the engine and the tour speak anchors and captions, never rendering vocabulary →=UL
 
 ## chg
+- r5 261221 ONB-3✎ "after the details, before the universe"→over the universe after the first colour screen ; ONB-18✎ past-dated first diary→only a replay can meet a past-dated diary ; ONB-16✎ recall paid and consented→recall consented, spends priced ; stale wording and repeated text trimmed
 - r4 261109 ONB-18✎ step 8 meaning "its own act and costs Twinkle"→"its own act" (회고하기 is free since RECALL@3); ONB-19✎ rationale "a recall costs Twinkle"→"a recall needs sync consent and reconstructs the memory"
 - r3 261103 ONB-6✎ both hosts read sequence dwell→host supplies reading time; ONB-9✎ shared dwell→onboarding default retained, demo pace independent
 - r2 261103 ONB-15✎ "auth → onboarding reset edge"→"imports neither auth nor account"; ONB-22✎ signup handoff `packages/auth`→`packages/account`

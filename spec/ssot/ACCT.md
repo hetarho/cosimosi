@@ -1,6 +1,6 @@
 # ACCT account & access
 
-> r5 | Per-user isolation, signup, invites, profile, sign-in and withdrawal
+> r6 | Per-user isolation, signup, invites, profile, sign-in, withdrawal and restore
 
 ## decisions
 - ACCT-1 [o] only an authenticated user reaches their own universe, and every product row is isolated per user by `user_id` →!AUTH
@@ -14,25 +14,27 @@
   - the first-run view is the empty sky over the latent field →~VIS-7
   - the demo's sample universe never reaches a real account →=DEMO
 - ACCT-3 [o] the universe is a navigable 3D space: camera movement, focus and flight →=VIS
-- ACCT-4 [o] the landing page is v2 scope: a hands-on product introduction ending in the demo and signup calls for signed-out visitors →=MKT
+- ACCT-4 [o] the landing page is a hands-on product introduction for signed-out visitors, ending in the demo and signup calls →=MKT
   - on web it lives at `/about`; the first screen a signed-out visitor meets at `/` is the entry screen, which links to the demo and to `/about` →=ACCT-30
   - native has no marketing route →=MKT
-- ACCT-5 [o] two ways in, the closed `AuthProvider` set `GOOGLE | PASSWORD`, and one user may have both linked
+- ACCT-5 [o] two sign-in methods, the closed `AuthProvider` set `GOOGLE | PASSWORD`, and one user may have both linked
+  - which of the two each app's door offers →=ACCT-30
   - the set is written three times and never widened: Go constants, the `auth_providers` CHECK, the proto enum `AuthProviderKind` (`AUTH_PROVIDER_KIND_UNSPECIFIED = 0`)
   - current membership is what the Supabase directory reports; `auth_providers.linked_at` is when the product first observed a linkage
   - directory unavailable ⇒ `ListAuthProviders` falls back to the stored rows
   - signup records the provider the directory reports for the subject, never a client claim →=ACCT-19; nothing records a later linkage, so a provider linked afterwards lists with an empty `linked_at`
   - linkage is append-only: no link, unlink or merge RPC, message, query or UI; a Google sign-in matching an existing email is settled by Supabase's identity-linking setting
-  - password strength is the Supabase project setting: the client holds no password rule, and there is no in-app password reset or email OTP
-  - which methods each app's entry offers →=ACCT-30
-- ACCT-6 [o] signup asks only for a nickname, editable in `/me`
+  - password strength is the Supabase project setting: the client holds no password rule
+  - no password reset or recovery and no email OTP exist; reset is deferred →=PROD-16
+- ACCT-6 [o] the profile asks only for a nickname, editable in `/me`
+  - the credential step comes first (→=ACCT-31); the nickname is asked afterwards, at the profile gate →=ACCT-32
   - accepted: trimmed, length in Unicode code points within `account.nickname_min_length`..`account.nickname_max_length`, no control character, no Unicode line or paragraph separator
   - refused ⇒ `ACCOUNT_NICKNAME_INVALID` (InvalidArgument)
   - not unique, since no surface shows one user's nickname to another: no availability check, no lookup RPC, no unique index
   - the TS predicate (`packages/account/src/nickname.ts`) is advisory and the server is authoritative; both run the case table `packages/account/fixtures/nickname-validation.json`
   - the time zone and the locale are never questions →=ACCT-7/15
 - ACCT-7 [o] signup detects `users.timezone` (IANA) without asking. Users can change it in `/me`. All real-clock day boundaries must use this zone alone
-  - "today" = the calendar day in that zone; it is the only real-clock day input: the `SMALL` reset →=TWINK-2, the launch future-date bound →=TIME-13, `SyncStatus.today` and the recall sync target →=TIME-12, the post-sync date a recall cost quote prices
+  - "today" = the calendar day in that zone; it is the only real-clock day input: the `SMALL` reset →=TWINK-2, the launch future-date bound →=TIME-13, `SyncStatus.today` and the recall sync target →=TIME-12, the post-sync date a stored-text restoration quote prices →=RECALL-12
   - published as `account.Service.ZoneFor` (the name only; `ZonesFor` is the batch form for the admin list); each consumer declares its own port (`memory.UserZone`, twinkle's zone port) and resolves the name at the composition root
   - no profile row, an empty name, or a name that no longer resolves ⇒ `UTC` on read; the stored value is not rewritten
   - the port does not fail closed: memory's `UTCUserZone` default loses no data and serves minimal and test roots, while production binds the account-backed reader
@@ -40,7 +42,7 @@
   - detection: `resolveDeviceTimeZone()` (`packages/i18n`, `Intl`) on both apps; no zone reported ⇒ the client sends `UTC`, never an empty string
   - universe dates stay zone-free: the monotonic launch rule, elapsed days, forgetting and semanticization compare stored dates with no zone →=TIME-7
   - a zone change writes only `users`: no grant window, balance, ledger entry or clock moves, so switching zones mints no second `SMALL` grant →~TWINK-2
-  - the diary default date is a client default taken from the device's local calendar day, not the profile zone →=WRITE-5; the server's future-date bound is the enforcement
+  - the writing flow's diary date defaults to and is capped at this zone's today →=WRITE-5; the server's future-date bound is the enforcement
   - both Go binaries embed `time/tzdata`: the distroless static image has no zoneinfo, and without it every zone reads as `UTC` (guard `cmd/api/timezone_test.go`)
 - ACCT-8 [o] an invite binds through a link, never a typed code: signing up after arriving through an invite link binds it automatically (`AcceptInvite`), and rewards follow →=TWINK-3/6
   - the only field on the account surface that takes a token is `SignUpRequest.invite_token`, filled by link capture; no code-entry field exists in either app and there is no `AcceptInvite` RPC
@@ -61,15 +63,15 @@
 - ACCT-10 [o] a user may withdraw from `/me`; withdrawal reuses the 30-day soft-delete promise at account scope: restorable inside the window, hard-deleted after it →~DEL-2
   - window: `account.withdrawal_retention_days` of real-clock UTC time, independent of `release.soft_delete_retention_days`; the use-cases, the sweep and the admission metadata share one Go duration derived from it
   - the confirmation must offer Export (CSV or Markdown) in place before withdrawing →=WRITE-6; the export itself →=DIARY-14
-  - during the window every product procedure refuses the owner, except restore →=ACCT-23
+  - during the window every product procedure refuses the owner, except restore →=ACCT-23; signing in lands on the restore screen →=ACCT-25
   - at the deadline the sweep hard-deletes every per-user product row, the clock row `universe_state` included, then the credential →=ACCT-27
   - no client can shorten the window: no `PurgeAccount` RPC and no immediate-delete field on `WithdrawRequest` →!INV-1
   - operators get no withdraw, restore or purge action →~ADMIN
-  - withdraw →=ACCT-22, restore →=ACCT-24, the client entry to restore →~ACCT-25
+  - withdraw →=ACCT-22, restore →=ACCT-24
 - ACCT-11 [o] each new account receives `twinkle.earn_signup_bonus` `GENERAL` Twinkle once. No login bonus exists →~TWINK-3
   - signup pays nothing: the bonus settles after the account's first non-past-dated launch →=ACCT-21
   - at most once per account: dedup key `signup_bonus:<userID>`, ledger reason `signup_bonus` →=TWINK
-  - paid whether or not an invite qualifies, so onboarding is never empty
+  - paid whether or not an invite qualifies
   - withdrawing cannot re-arm it: a withdrawn scope cannot call `SignUp` →=ACCT-23, and a swept subject never recurs →~ACCT-26
 - ACCT-12 [o] Supabase Auth owns credentials, email, email verification and provider membership; the product `users` row owns only nickname, time zone, locale, `created_at`, the withdrawal marker `deleted_at` and the settlement marker `signup_settled_at` ← a copied email can go stale
   - no email column: profile responses join the current directory email at read time
@@ -140,7 +142,7 @@
   - dedup keys `invite:<inviteID>` (inviter), `invite_signup:<inviteID>` (invitee), `signup_bonus:<userID>`; twinkle enforces the cap again inside its ledger transaction
   - run settlement after every admitted launch until complete. Stamp `users.signup_settled_at` on completion and skip both legs thereafter
   - complete means the bonus leg succeeded and the invite leg found no settleable invite or credited it; a refused invite leaves the account unsettled, because the refusal does not say whether the transient email condition (ACCT-20 #4) failed
-  - the bonus is attempted after every admitted launch; its dedup key makes the steady state a no-op
+  - the bonus is attempted on every unsettled pass; its dedup key makes a repeat a no-op
   - no settled reward is ever reversed, by withdrawal or anything else →!INV-1
 - ACCT-22 [o] `Withdraw` stamps `users.deleted_at` with real-clock UTC and schedules one deduplicated `withdrawal_sweep` job due at the deadline; `deleted_at` is the only withdrawal fact and the source of the deadline →!ACCT-10
   - order: prove the profile exists (none ⇒ `ACCOUNT_SIGNUP_REQUIRED` and nothing scheduled), schedule, then mark: an idempotent pairing, not a shared transaction
@@ -152,19 +154,22 @@
   - refusal `PLATFORM_ACCOUNT_WITHDRAWN` (PermissionDenied, never Unauthenticated, which would drive session refresh) with metadata `withdrawn_at` and `restore_deadline_at`
   - `platform.WithdrawnScopeInterceptor` runs directly after authentication, consumes only `AccountStatusReader`, and exempts exactly `AccountServiceRestoreAccountProcedure`
   - an absent `users` row is unprovisioned, not withdrawn; a reader error or a missing reader refuses the request (fail closed)
-  - no status RPC: the withdrawn state reaches a client only as this refusal
+  - no status RPC: the withdrawn state reaches a client only as this refusal, whose metadata drives the restore screen →=ACCT-25
   - the status is cached per user for `account.withdrawal_status_cache_ttl_ms` in an LRU of `account.withdrawal_status_cache_max_entries`, generation-fenced; `Withdraw` replaces the entry and `RestoreAccount` drops it right after its commit
   - the cache is process-local and holds only while one API container serves an environment; a multi-replica API needs a shared, coherently invalidated status source first
 - ACCT-24 [o] `RestoreAccount` clears `deleted_at` only before the deadline, then cancels the sweep job, and writes no compensation
+  - its only caller is the restore screen →=ACCT-25
   - refusals (FailedPrecondition): not withdrawn ⇒ `ACCOUNT_NOT_WITHDRAWN`; at or past the deadline ⇒ `ACCOUNT_RESTORE_WINDOW_EXPIRED`
   - restore and sweep serialize on the locked `users` row and are disjoint: the sweep refuses before the deadline, restore from the deadline on
   - a failed cancel is safe: the stale job finds a live account and completes as a no-op
   - the account returns whole: ledger and balances untouched, a stale `SMALL` anchor yields a fresh full grant with no carry →=TWINK-2, ornaments and claimed achievements restored, never granted again →~ACH-28
   - a diary release whose own window ends inside the account window is swept by its own job and does not come back →=DEL-2
-- ACCT-25 [?] how a withdrawn user reaches `RestoreAccount`: no client calls it, and the profile gate's refused arm offers only retry and sign-out
-  - the server side exists: the admission exemption and the `withdrawn_at` / `restore_deadline_at` metadata on `PLATFORM_ACCOUNT_WITHDRAWN`
-  - the intended shape, a restore screen on both apps driven by that refusal's metadata, has no client wrapper, screen or reason-specific handling
-  - until it exists, a withdrawn user cannot restore by themselves
+- ACCT-25 [o] a withdrawn user who signs in inside the window lands on the restore screen instead of the profile gate's refused arm →!ACCT-23
+  - it shows the deletion date from `restore_deadline_at`, a restore action that calls `RestoreAccount` (→=ACCT-24), and sign-out
+  - after a restore the gate continues as for any returning user →=ACCT-32
+  - driven by the `PLATFORM_ACCOUNT_WITHDRAWN` metadata on the gate's read
+  - web and mobile alike
+  - `ACCOUNT_RESTORE_WINDOW_EXPIRED` says the window has closed and offers sign-out only
 - ACCT-26 [o] credentials remain usable during the restore window because restore requires sign-in. The sweep bans then deletes the Supabase user
   - at withdrawal only `deleted_at` changes; a valid session still reads nothing because of the admission gate →=ACCT-23
   - at the sweep the ban comes first, so no new session starts during the purge, and the credential delete comes last; a missing user counts as deleted; un-banning exists only for operator recovery after a failed sweep
@@ -195,31 +200,32 @@
   - `pnpm lint:persistence`: a `DELETE` on a `user_id`-bearing product table must appear by exact name in the hard-delete allowlist
   - a DB integration test derives every `user_id` table from the migrations, cross-checks the live schema, seeds each, sweeps, and lets only the in-flight job row survive; a new per-user table fails until its leg is registered
 - ACCT-30 [o] on web the entry screen is the origin root: `/`, `/login` and `/signup` render one screen in sign-in or sign-up mode
-  - the screen: the empty sky, the large brand mark, the mode's one sentence (`login_title`, `signup_title`) as the screen's `h1`, not the panel's heading, and the credential form in a glass card beneath it; one lockup, read like the hero
+  - the screen: the empty sky, the large brand mark, the mode's one sentence (`login_title`, `signup_title`) as the screen's `h1`, not the panel's heading, and the credential form in a dust card (`Card` `glass` →=UI-42) beneath it; one lockup
   - one screen with nothing below the fold; a short viewport grows and scrolls instead of clipping the submit
   - the sky is the shared `widgets/empty-sky`, never a second copy, and the page imports neither `pages/landing` nor a router: every destination (mode switch, demo, `/about`) arrives as a callback from `app/routes` →=MKT
   - two side doors under the panel, the quietest shape (small text outside the card) separated by colour, not weight, so neither competes with Google: the demo (`primary`) before `/about` (`secondary`) →=MKT-3
   - while `CREDENTIAL_ENTRY_ENABLED` (`pages/login`) is off, web allows only Google sign-in. Show `login_google_only` below the Google button, before the visible but disabled email, password and submit controls. Enabling the flag reactivates the form
-  - mobile offers Google and password and has no marketing route: a plain centred card; this is the one flagged parity divergence
+  - mobile offers Google and email with password and has no marketing route: a plain centred card; this is the one flagged parity divergence
   - mobile's login stack holds `Login` and `SignUp`, and neither screen is a deep-link target
   - sign-in and sign-up link to each other on both apps
-  - which screen a session status gets at `/` →=AUTH; `/login` exists to carry the `from` return target, and a target of `/`, `/login`, `/signup` or `/invite/…` resolves to `/universe`
+  - which screen a session status gets at `/` →=AUTH; `/login` exists to carry the `from` return target, which only the password path honours (→=AUTH-7), and a target of `/`, `/login`, `/signup` or `/invite/…` resolves to `/universe`
   - an authenticated session at `/signup` goes on to `/universe`, where the profile gate takes over →=ACCT-32
-  - the entry screen and the landing stand on the same night sky, whichever a visitor meets first →~MKT
 - ACCT-31 [o] a password sign-up ends in `signedIn` or `confirmationRequired`; confirmation required settles the session signed out and shows a confirmation-sent state, never a failure →=AUTH
+  - reachable on mobile, and on web only while `CREDENTIAL_ENTRY_ENABLED` is on →=ACCT-30
   - `AuthFacade.signUpWithPassword` adds no session status and no gate decision
   - the credential step's control state is `signupCredentialMachine`: `form → creating → confirmationSent | failed`
   - Google has no separate sign-up: `signInWithGoogle` creates the Supabase user through the fixed, allowlisted redirect
-- ACCT-32 [o] an app-layer profile gate reads `GetProfile` before any product route, palette read or universe read mounts, and resolves to exactly one arm →!ACCT-13
+- ACCT-32 [o] an app-layer profile gate reads `GetProfile` before any product route, the decoration bootstrap (→=AUTH-20) or a universe read mounts, and resolves to exactly one arm →!ACCT-13
   | read | renders |
   | ------------------------------- | -------------------------------------- |
   | pending | a hold |
   | profile absent | the nickname step |
   | present, signup handoff waiting | the first colour screen →=ACCT-33 |
   | present | the routed children |
-  | refused | a neutral line with retry and sign-out |
-  - web `app/providers/profile-gate.tsx` sits above `PaletteBootstrap`, mobile's twin above `MobilePaletteBootstrap`; the arms are the same on both apps
-  - absence is the unset field; the gate never interprets an error reason or text
+  | refused as withdrawn | the restore screen →=ACCT-25 |
+  | refused otherwise | a neutral line with retry and sign-out |
+  - web `app/providers/profile-gate.tsx` sits above `DecorationBootstrap`, mobile's twin above `MobileDecorationBootstrap`; the arms are the same on both apps
+  - absence is the unset field, never an error reason; the one refusal the gate tells apart is `PLATFORM_ACCOUNT_WITHDRAWN`, by its reason code and never by text
   - mounted only for authenticated or refreshing sessions, it reads unconditionally, so no disabled-query branch can hold forever
   - the nickname step is a component, not a route: it cannot be linked or skipped, and every entry path converges on it with no wizard state (password sign-up, first Google sign-in, a late confirmation link, a force-quit)
   - it submits `SignUp` with the trimmed nickname, the detected time zone, the negotiated locale and any held invite token, through `asyncCommandMachine`
@@ -250,7 +256,7 @@
 - ACCT-37 [o] profile facts are edited one at a time: nickname, language and time zone are separate rows, each saving with one complete `UpdateProfile` →!ACCT-14
   - nickname: guided by the generated length bounds; the server's refusal is authoritative
   - language: two options labelled by autonym; a choice applies at once, then persists, and a failed write restores the previous locale and shows the error; web also stores it in `localStorage["cosimosi.locale"]`, mobile stores nothing locally
-  - on an authenticated boot the non-blocking `LocaleBootstrap` applies the server locale beside the palette bootstrap →=CLIENT
+  - on an authenticated boot the non-blocking `LocaleBootstrap` applies the server locale beside the decoration bootstrap →=CLIENT
   - time zone: one action, "match this device" (`resolveDeviceTimeZone()`); no free-text field and no zone list; read-only when the device reports no zone or it already matches
   - the time-zone row states that changing it does not refill today's small stardust (`me_timezone_notice`)
   - a successful update invalidates the `GetProfile` query; nothing polls
@@ -261,12 +267,13 @@
 - ACCT-39 [o] the profile footer shows read-only identity (email, else subject), read-only linked providers and one-press sign-out. Users can sign back in from the login screen
   - no provider link or unlink, no email or password change, no billing
   - sign-out deletes nothing and asks no confirmation; withdrawal keeps its own →=ACCT-40
-  - `/me` offers no restore control, no hard delete and no client-supplied user scope
+  - `/me` offers no restore control (restore is the restore screen's →=ACCT-25), no hard delete and no client-supplied user scope
 - ACCT-40 [o] withdrawal takes two presses: a start press opens a confirmation that states the retention period, offers Export in place, and then withdraws →!ACCT-10
   - the period is interpolated from `account.withdrawal_retention_days`, never a literal (`withdraw_description`)
   - the offer (`withdraw_export_offer`) asks whether to export the diaries now as CSV or Markdown, with the Export control beside it →=ACCT-41
   - on confirm: `Withdraw`, then `commitWithdrawalAndEndSession` (`@cosimosi/account`) ends the session through the auth facade; only a failed `Withdraw` is a failed mutation, and a failed remote sign-out falls back to local teardown
-  - after a withdrawal every request is refused, so no withdrawn session stays on screen
+  - after a withdrawal every request but restore is refused, so no withdrawn session stays on a product screen
+  - inside the stated period, signing in again reaches the restore screen →=ACCT-25
 - ACCT-41 [o] the diary-management tab and the withdrawal confirmation share one Export feature: CSV or Markdown through the account-scoped `Export` RPC →=DIARY-14
   - the tab shows the reassurance line, the format choice and one action (`me_export_*`) →~WRITE-6
   - an imperative call through a mutation, never a cached query, so no diary text stays in the query cache
@@ -303,19 +310,19 @@
   - `ACCOUNT_MOOD_COLOR_INVALID` →=MOOD
 
 ## flow
-- signup: entry screen(Google | password: signedIn | confirmationRequired → later confirmation link) → session → profile gate(absent: nickname step → `SignUp`(held token: bound | inert) → colour screen → universe | present: universe | refused: retry or sign-out)
+- signup: entry screen(Google | password, on mobile or with the web flag on: signedIn | confirmationRequired → later confirmation link) → session → profile gate(absent: nickname step → `SignUp`(held token: bound | inert) → colour screen → universe | present: universe | withdrawn: restore screen | refused: retry or sign-out)
 - invite reward: the invitee's first non-past-dated launch → `SettleSignup` → valid signup(no: neither leg | yes: both legs → `rewarded_at`) → signup bonus(once)
-- withdrawal: `/me` profile foot → confirmation(Export offer) → `Withdraw`(schedule → mark) → session ends → admission gate(only `RestoreAccount`) → before the deadline: restore(clear → cancel) | at the deadline: sweep(legs → account rows → ban → credential delete → `users`)
+- withdrawal: `/me` profile foot → confirmation(Export offer) → `Withdraw`(schedule → mark) → session ends → admission gate(only `RestoreAccount`) → sign-in before the deadline: restore screen(restore: clear → cancel → gate continues | sign-out) | at the deadline: sweep(legs → account rows → ban → credential delete → `users`)
 
 ## constraints
-- every account surface (entry, signup, profile gate, `/me`) exists on web and mobile; the web Google-only entry is the one flagged divergence →=ARCH
-- TS and Go agree through shared fixtures, not a golden-parity harness: the nickname case table and the byte-identical locale set; no zone-to-date conversion is mirrored, since it is a tzdata lookup and the client's date is only a default
+- every account surface (entry, signup, profile gate, restore screen, `/me`) exists on web and mobile; the web Google-only entry is the one flagged divergence →=ARCH
+- TS and Go agree through shared fixtures, not a golden-parity harness: the nickname case table and the byte-identical locale set; no zone-to-date conversion is mirrored, since it is a tzdata lookup and the server's date bound is the enforcement
 - account numbers live in the `account` values group (nickname bounds, invite TTL, withdrawal window, status cache); a new account scalar joins that group, never a new one →=ARCH
 - reward numbers are Twinkle keys read here: `twinkle.earn_signup_bonus`, `twinkle.invite_reward_max_per_inviter`, `twinkle.earn_invite_inviter`, `twinkle.earn_invite_invitee` →=TWINK
 
 ## chg
+- r6 261221 ACCT-25✎ open restore entry→restore screen on a withdrawn sign-in ; ACCT-10✎ ACCT-23✎ ACCT-24✎ ACCT-32✎ ACCT-39✎ ACCT-40✎ follow (the gate gains a restore arm) ; ACCT-5✎ ACCT-30✎ ACCT-31✎ two ways in→as built (web Google only while the flag is off, mobile Google and email with password, no password reset) ; ACCT-6✎ signup asks a nickname→the profile asks it after the credential step ; ACCT-7✎ diary date default device day→profile zone's today ; ACCT-21✎ bonus per launch→per unsettled pass ; stale wording and repeated text trimmed
 - r5 261216 ACCT-4✎ introduction, theory summary and demo CTA→hands-on introduction ending in the demo and signup calls
-
 - r4 261103 ACCT-12✎ `users` columns +`signup_settled_at` ; ACCT-21✎ settlement re-run after every launch→stops once completed (bonus applied and no settleable or a credited invite)
 - r3 261103 ACCT-6✎ ACCT-33✎ ACCT-34✎ ACCT-40✎ ACCT-42✎ FE account pieces `packages/auth`→`packages/account`
 - r2 261102 ACCT-22✎ memory-owned withdrawal scheduling→account-owned identity and handler over the infrastructure queue; persisted kind, dedup key and target unchanged

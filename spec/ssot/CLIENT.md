@@ -1,5 +1,5 @@
 # CLIENT client platform
-> r3 | Shared providers, cache, user-state resets, state machines, i18n, web routing and mobile shell
+> r4 | Shared providers, cache, user-state resets, state machines, i18n, web routing and mobile shell
 
 ## decisions
 - CLIENT-1 [o] each app root composes one provider stack in a fixed order, providers outer and routing inner; feature slices never create long-lived providers →=ARCH
@@ -34,8 +34,9 @@
   - an owner settlement never erases the contributions; a disabled read writes nothing
   - lookups by id read the union of both segments, so a confirm that lists affected items finds every one the screen shows (`useDiaryStore`, `syncDiaryArchiveMirror`)
 - CLIENT-9 [o] a write invalidates every read it changes through the read's input-less key, which matches every input variant; nothing polls
-  - a recall that moves the clock invalidates the cached `SyncStatus` and `GetUniverse` →=TIME-17
-  - the recall flow (`RecallFlowSheet`) invalidates the whole `MemoryService`; the whole-diary recall also invalidates balance and achievements and refetches `SyncStatus` at its decision point →~DIARY-22
+  - a sync that moves the clock invalidates the cached `SyncStatus` and `GetUniverse` →=TIME-17
+  - the recall flow (`RecallFlowSheet`) invalidates the whole `MemoryService` after a recall or a restoration
+  - each paid retrieval (restoration, the gist view, the original-diary read) also invalidates the Twinkle balance →=TWINK-30
   - release, restore and letting go invalidate the archive and calendar keys →~DIARY-16
 - CLIENT-10 [o] on auth scope change, `SessionScopeBoundary` withholds routes until it clears old client state, then commits the new scope. Snapshots, drafts, targets and actions must never render or fire under another user's credentials →~AUTH
   - the scope key is the session user id, or `anonymous` (`authScopeKey`)
@@ -149,7 +150,8 @@
   - an unknown path renders the localized not-found screen; route render errors surface through `ObservedErrorBoundary`
 - CLIENT-31 [o] URL semantics: query strings never affect matching; trailing slash is pinned to `never` (the root excepted) to agree with the canonical URLs and sitemap; `/blog/` lies outside this router →~MKT-28
 - CLIENT-32 [o] dev-only surfaces are unreachable without the diagnostics flag: `/test` and `/design` throw `notFound()` unless `import.meta.env.DEV` or `platform.diagnosticsSurface` is on, and sit outside the authenticated subtree since they read no product data →=OBS
-  - mobile `Diagnostics` and `Test` check the same flag key
+  - mobile `Diagnostics`, `Test` and `Design` check the same flag key →=UI-59
+  - parity gap: mobile `Design` is still registered in the signed-in and signed-out stacks and checks no flag
   - the diagnostics surface shows locale, theme, session status, API base URL, a live ping, cache size and flag defaults, never tokens or product data
 - CLIENT-33 [o] the route seam is also the chunk boundary: what a cold visitor lands on ships in the entry chunk, everything reached later loads dynamically
   | loaded | routes |
@@ -186,6 +188,7 @@
 - canonical domain terms are owned by the UL and never become message keys →=UL
 
 ## chg
+- r4 261221 CLIENT-9✎ whole-diary recall invalidation→recall flow after a recall or a restoration, paid retrievals also invalidate the balance ; CLIENT-32✎ mobile `Design` unstated→gated like the others, with its as-built gap named ; stale wording trimmed
 - r3 261103 CLIENT-11✎ order "product legs, auth's own leg, locale"→"product legs ending with account's `signup-completion`, locale"; auth holds no leg
 - r2 261103 CLIENT-11✎ generation advance "by the universe leg"→"by `resetUserState` before any leg", signup-completion leg auth→account, +inventory path and store-registration rule ; CLIENT-39+ refocus revision read before the full universe read
 - r1 261102 initial

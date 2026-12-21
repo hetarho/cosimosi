@@ -1,5 +1,5 @@
 # UI 2D UI design
-> r8 | Web and mobile design principles, review, `@cosimosi/ui`, tokens, components and accessibility
+> r9 | Web and mobile design principles, review, `@cosimosi/ui`, tokens, components, accessibility and the universe chrome list
 
 ## decisions
 - UI-1 [o] 2D chrome supports reading and actions while keeping the universe visible
@@ -37,7 +37,7 @@
   - the scene may be black, a text surface may not: text surfaces sit at `#121212`-class lightness and elevation is a lighter step ← white on black blooms, hardest on astigmatic readers
   - de-emphasized text on a tinted ground keeps its hue: hold OKLCH H, lower L and C (convention)
   - a text-bearing dust surface declares a contrast floor (a `depth`-class face at a minimum opacity) against the brightest state the scene behind it can reach, never a typical sky
-  - every surface and control keeps a real border (transparent when the look demands), so `forced-colors: active` still draws an edge once dust, shadows and canvas drawing are stripped; the same CSS form (`data-dust='css'`) is what a lost GPU device and a page with no running host show →~UI-65
+  - every surface and control keeps a real border (transparent when the look demands), so `forced-colors: active` still draws an edge once dust, shadows and canvas drawing are stripped; the CSS form →=UI-65
 - UI-8 [o] ask for one decision per step. Separate two questions into two steps (Hick, research)
   - complexity is conserved: what the system does not absorb, the user does (Tesler, canon)
   - chunk into grouped, labelled structure; "seven items" is not a cap (research)
@@ -59,7 +59,7 @@
   - persuasion never deceives →=UI-12
 - UI-12 [o] never use deceptive patterns (research, FTC, EU DSA Art. 25)
   - banned: fake urgency or scarcity, countdowns that reset, confirmshaming ("no, I prefer to lose my memories"), asymmetric exits (one click in, a maze out), preselected extras
-  - it binds product chrome and public pages alike; the public-copy honesty rules are its copy-side twin →~MKT-14
+  - the public-copy honesty rules are its copy-side twin →~MKT-14
 - UI-13 [o] give long surfaces one designed peak and a composed ending, never uniform spectacle ← peak and end dominate recall, especially negative moments (Kahneman, research)
   - the exit moment is part of the design
   - emotional fit is audited at three levels, and a note names its level: visceral (the first frame), behavioural (the feel of use), reflective (what the product lets someone believe about themselves) (canon)
@@ -95,7 +95,7 @@
   | 3 | background & depth | do the sky, the layers and the atmosphere give depth without hiding what sits in front? |
   | 4 | state legibility | do dimming, word loss, gist rising and awakening read as what they are? |
   | 5 | choreography | do time acceleration and consolidation read as one motion, not a jump cut? |
-  | 6 | 2D ↔ 3D coherence | do chrome and scene look like one product: is the glass lit by the sky it floats on? |
+  | 6 | 2D ↔ 3D coherence | do chrome and scene look like one product: is the chrome lit by the sky it floats on? |
   | 7 | performance floor | does it hold the frame budget on the reference device, at the reference pixel ratio? |
 - UI-19 [o] scoring: Meets (ships; any note is preference, not defect), Needs-work (a real defect; ships once resolved or deferred), Blocking (cannot ship; never deferred)
   - score every dimension each round, including untouched ones
@@ -111,7 +111,7 @@
   - the full rubric re-runs only when the language itself is revised
 - UI-23 [o] the design system is one cross-app package, `@cosimosi/ui` (`packages/ui`), the platform-aware exception to the DOM/native-free packages rule →=ARCH
   - each primitive is a DOM `*.tsx` and an RN `*.native.tsx` sibling selected by the package `exports` conditions; the web barrel `index.ts` and the native barrel `index.native.ts` export the same API
-  - it imports no auth, client-cache, api-client, state-machine or i18n package (guard `packages/ui/src/guards.test.ts`); copy arrives through props
+  - it imports no auth, client-cache, api-client, state-machine or i18n package (guard `packages/ui/src/guards.test.ts`) →~UI-28
   - generated config is the one exception: only `lib/sheet-geometry.ts` reads it, and only the `ui` values group
 - UI-24 [o] `packages/ui/src/tokens.ts` is the single token source: `pnpm gen:tokens` (`scripts/gen-tokens.mjs`) emits the committed Tailwind v4 `@theme` file `theme.gen.css`, which is never hand-edited (`pnpm check:gen` holds it fresh)
   - emitted groups (`CSS_TOKEN_GROUPS`): color, container, font, radius, shadow, duration, ease, ring, z; spacing and font-size stay TS-only, covered by Tailwind's own scales
@@ -162,7 +162,7 @@
   | `danger`, `success`, `warning` | status, each with a `-foreground` pair |
   | `focus-ring` | the keyboard focus indicator, one colour for every control |
   | `overlay` | the scrim behind a modal surface |
-  | `specular` | the lit edge of the glass material, physical light owned by the theme |
+  | `specular` | the lit edge of a surface (a rim highlight, a wash, a thumb), physical light owned by the theme |
   | `depth` | the colour every shadow is mixed from, the theme's ground pushed to black |
   - `specular` and `depth` are roles, not raw white and black, so a theme's light and darkness move with its ground
 - UI-34 [o] colour application
@@ -173,7 +173,7 @@
 - UI-35 [o] a theme is a complete role map registered in `palette.ts`; adding one is a data change in that file and nothing else
   - `pnpm gen:tokens` emits one `[data-theme='<key>']` block per theme; `ThemeKey` and the showcase's theme list derive from the registry; the contrast suite covers it at once →~UI-29
   - the active theme is `defaultThemeKey`, stamped on the document root at the web composition boundary (`apps/web/src/main.tsx`) so portalled chrome re-skins; RN resolves the registry statically
-  - shadows mix `var(--color-depth)` and the glass rim `var(--color-specular)`, so elevation follows the theme
+  - shadows mix `var(--color-depth)` and lit rims `var(--color-specular)`, so elevation follows the theme
   - shipped theme: `aurora` (navy ground; lavender, chartreuse, mint)
 - UI-36 [o] `primaryRamp` is the one ramp visible above the palette, for a shaded solid that needs the ladder a role's step sits on; its consumer picks steps and still names no colour
   - a theme whose `primary` moves to another hue family must move `primaryRamp` with it
@@ -194,7 +194,7 @@
   | small | `text-sm leading-6 text-text-muted` | secondary copy, descriptions |
   | eyebrow | `text-xs font-semibold uppercase tracking-wide text-text-subtle` | a category label above a group |
   - every prose column is capped with `max-w-measure` (the `container.measure` token)
-  - leading: `leading-7` body prose, `leading-6` secondary copy, the default for single-line labels
+  - single-line labels keep the default leading
   - an eyebrow labels a group and stays out of the document outline; a real heading uses a heading element
   - a locally invented `text-*` / `font-*` combination is a finding, not a style
 - UI-40 [?] a display tier for public pages above the chrome roles is required (→=UI-3) but not yet decided: a larger ratio at desktop widths (≥1.333) interpolated with `clamp()` between a phone and a desktop scale, not stepped at breakpoints
@@ -208,7 +208,7 @@
   | material | class | for |
   |---|---|---|
   | opaque surface | `card-surface`, `Card` `solid` | content that must stay readable: lists, forms, panels |
-  | dust, reading | `dust-surface`, `Card` `glass`, `Dialog`, `Sheet`, `Menu` | a floating panel or popover over the scene: a near-black face, points on the rim →!UI-65 |
+  | dust, reading | `dust-surface`, `Card` `glass` (the variant's kept name), `Dialog`, `Sheet`, `Menu` | a floating panel or popover over the scene: a near-black face, points on the rim →!UI-65 |
   | dust, control | `btn-contained`, `btn-outlined`, `field-surface`, `toast-surface`, `tooltip-surface`, `badge`, `segment-thumb` | a control or a small notice: a thin seam of points, a face only where text needs one |
   | dust, cue | `cue` | a ring of points round another surface, pointing it out →=ONB-2 |
   | bloom | `bloom-soft` | an element that reads as a light source, not a surface |
@@ -225,9 +225,8 @@
   - a control's dust is drawn in its role tone; the `dust` prop adjusts the dust alone (`color` a theme role, `brightness` 0–2, `emphasis` `normal` or `accent`) and the label keeps its role and contrast
   - `normal` is every button's default, the universe's start action and start-over included; `accent` is spent once, on the screen's committing action or the tour cue →~UI-3
   - universe icon controls are round and borderless, lit only by a dark shadow hugging the strokes. No rim or plate
-  - the transparent border every control keeps for `forced-colors` stays: it is structure, not look →~UI-7
-  - parity gap: the mobile HUD toolbar and the universe view toggle still use `IconButton variant="outlined"`, where web uses round `text` controls in a `drop-shadow` column
-  - the HUD toolbar carries no contained button; the home screen's committing action, writing a diary, is outlined at the largest size →~WRITE-1
+  - parity gap: the mobile toolbar and view toggle use `IconButton variant="outlined"`, where web uses round `text` controls under a `drop-shadow` halo →~UI-69
+  - the toolbar carries no contained button; the home screen's committing action, writing a diary, is outlined at the largest size →~WRITE-1
 - UI-45 [o] back navigation always shows a bare left arrow and the destination name (`variant="text"`, `color="neutral"`, leading `BackIcon`). No fill or rim
   - pulled left by its own padding so the glyph lines up with the content beneath; the arrow points left on every surface, since every back navigation returns the way it came
   - the label names the destination, never the gesture
@@ -278,10 +277,12 @@
 - UI-56 [o] motion confirms a change that already happened: it never delays the user, never loops and never carries information absent from the static frame
   - durations by the size of the change: `duration.fast` state feedback, `duration.base` chrome entering or leaving, `duration.slow` a surface crossing the screen
   - `ease.standard` everywhere; `ease.emphasized` only where something should feel picked up (a checkbox tick, a springing control)
-  - reduced motion is global (`base.css` collapses transitions and animations, `useReducedMotion` drops JS motion); if something would be lost, the motion carried meaning it should not have →~UI-10
+  - reduced motion is global →=UI-29; if something would be lost, the motion carried meaning it should not have →~UI-10
 - UI-57 [o] web and native use the same Cosimosi vector control glyphs from `packages/ui/src/primitives/icon-glyphs.ts`; the platform renderers expose product meanings (`DiaryIcon`, `BackIcon`, …) to consumers
   - the set uses rounded strokes on a 24-unit grid and keeps each action recognizable at toolbar size
   - two meanings can share a glyph and stay two exports (`StarActionsIcon`, `SettingsIcon`); daily Twinkle is outlined and permanent Twinkle is filled
+  - the inner-sky meanings belong to the set: move forward, back, left, right, up and down, previous star, next star, return to the arrival, the inner sky (enter) and leave →~CONSOL-24 →~UI-69
+  - no control uses a text character or an emoji as its icon
   - size `ICON_SIZE` in `currentColor` (RN: an explicit token colour, default neutral text); `ICON_SIZE_LG` only for a glyph standing alone with no rim or plate, where only the ink grows, never the touch target
   - `aria-hidden` on every icon; an icon-only control carries its name in `label`; icons clarify a label and never replace it, except in a dense toolbar, where the tooltip is then mandatory
   - the showcase's own outline glyphs are anatomy specimens, imported by nothing outside it
@@ -312,7 +313,6 @@
   - no decorative emoji in labels, buttons or status lines; meaning goes into the words
   - restraint holds on screen too: few always-visible controls over the universe, occasional functions behind a menu or a non-blocking surface →~UI-1
   - the brain-model denial sentences are an exact-match allowlist (`REVIEWED_DENIALS` in `apps/web/src/pages/landing/model/copy-honesty.test.ts`): re-voicing one updates the list →=MKT
-  - copy lives in `packages/i18n/messages/*.json` and reaches primitives through props →=CLIENT
 - UI-62 [o] user-facing Korean copy speaks one register, the friendly `해요체` of the Toss blog voice (`-어요`, `-죠`, `-거든요`), talking to the reader the way a person would →!UI-61
   - forbidden: literary question endings (`~왔나`, `~인가`); the stiff `-습니다` style; calling the reader `당신` (drop the subject, or use `직접` / `내`); translation-ese (`~를 통해`, `가지다`, `~에 있어`, `하기 위하여`); heavy nominalization; office-speak (`매핑된다`, `동작한다`)
   - actions use the product's own verbs (`별 쪼개기`, `별 띄우기`), never terse functional labels →~WRITE-2/3
@@ -365,15 +365,33 @@
   - the registry reads held state from ARIA. Slices never declare it or use `accent` for it ← accent is reserved for one use per screen →=UI-44
   - the CSS form says held with a denser stipple in the role tone; held moves nothing, so reduced motion shows it unchanged
   - a `text` control wears no seam (→=UI-44), so it says held with the design system's held wash (`item-selected`: the role's colour, a whisper of fill, a soft glow) and its label at full weight, never a slice's own background step
+- UI-69 [o] the universe chrome is one closed list on web and mobile: a new control enters this list before it appears on screen
+  | control | web | mobile | on press |
+  |---|---|---|---|
+  | view toggle | top-left | top-left | switches the pinned or free hold →=VIS-47 |
+  | time HUD | top centre; under the view toggle below `sm` | under the view toggle | nothing: a readout →=TIME-6 |
+  | Twinkle balance | top-right | top-right | opens `TwinkleDetailSheet` →=TWINK-32 |
+  | `/me` (`SettingsIcon`, `universe_home_settings`) | toolbar, first | toolbar, first | opens `/me` →=ACCT-36 |
+  | decoration (`DecorateIcon`, `store_open_action`) | toolbar, second | toolbar, second | opens the decoration panel →=DECOR-5 |
+  | archive (`DiaryIcon`, `diary_reader_title`) | toolbar, third | toolbar, third | opens the diary archive →=DIARY-5 |
+  | writing (`universe_home_write`) | bottom centre | bottom centre | opens the writing-flow dialog →=WRITE-1 |
+  | inner-sky control | under the view toggle; above writing below `sm` | above writing | enters or leaves the inner sky →=CONSOL-21 |
+  - "the time HUD" names the date readout →=TIME-6; "the toolbar" names the row or column of icon controls, a column under the Twinkle balance on both apps
+  - the inner-sky control enters outside, labelled `inner_sky_name` with the published count (accessible name `inner_sky_enter`), and leaves inside, labelled `inner_sky_leave`, in the same place →=CONSOL-26
+  - the inner-sky control shows only while a gist is published →=CONSOL-21
+  - the first-run line `universe_first_run_welcome` sits above writing and is no control →=AUTH-21
+  - outside the list: a surface that a control or a selection opens, the guided-step chrome →=ONB-13, the canvas error fallback →=VIS-0, the dev-only perf HUD →=VIS-24 and the inner sky's own movement controls →=CONSOL-26
+  - a toolbar control is icon-only and carries its name →=UI-57; its look →=UI-44
 
 ## flow
 - design change: decide in the language → express in `packages/ui` (`tokens.ts` → `pnpm gen:tokens`, primitives, `base.css`) → render on `/design` → review round(score every dimension, log every note) → (any Needs-work or Blocking: fix → round | all Meets: sign-off)
 
 ## constraints
 - the only `values.yaml` group UI owns is `ui.sheet_*`; tokens, theme CSS, motion timing and copy are never values →=UI-25
-- every string reaches a primitive through props from `packages/i18n`; no copy lives in `packages/ui` →=CLIENT
+- every string lives in `packages/i18n/messages/*.json` and reaches a primitive through props; no copy lives in `packages/ui` →=CLIENT
 
 ## chg
+- r9 261221 UI-57✎ +inner-sky meanings, no text character or emoji as an icon ; UI-69+ the universe chrome list ; UI-18✎ UI-33✎ UI-35✎ glass→chrome, surface, lit rims ; UI-44✎ HUD toolbar→toolbar ; stale wording and repeated text trimmed
 - r8 261216 UI-44✎ UI-65✎ sparse text hover outside the hit box→dense motes gathering into the padding around the glyphs
 - r7 261216 UI-44✎ text hover dotted ring and blooming glyphs→dust motes that part around the pointer, sharp label ; UI-65✎ +`button-text` kind, text CSS form wash with no hairline ; UI-66✎ +static `.btn-text` hover guard
 - r6 261216 UI-49✎ alert rim→dust ; UI-65✎ +seat (3:1 over the brightest sky), +band depth, +lift shadow ; UI-66✎ +alerts and scene panels, +translucent pane guard ; UI-67✎ +points-only host keeps the CSS face ; UI-68+ held state

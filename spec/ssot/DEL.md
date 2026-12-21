@@ -1,5 +1,5 @@
 # DEL deletion & letting go
-> r1 | Restorable diary deletion, retention sweep and permanent sealing of one memory through letting go
+> r2 | Restorable diary deletion, retention sweep and permanent sealing of one memory through letting go
 
 ## decisions
 - DEL-1 [o] full delete is diary-scoped: `Release(diary_id)` soft-deletes every live `EpisodicMemory` born from the `Diary`, seals the orphan neurons and keeps every shared neuron, weakening only the removed memories' contribution to its synapses (LTD) →!DEL-9
@@ -115,6 +115,7 @@
   - targets, orphan-ness and approved-id validity are server decisions, never taken from client state
   - all four are mutations (never `NO_SIDE_EFFECTS`, never GET) and carry no `operation_id`: a retried Release refuses as already released, a retried Restore as not released, a retried LetGo is a no-op
   - handlers stay thin (proto↔domain map and call); every read, seal, unseal, delete and suggestion is scoped to the authenticated user →=ACCT-1
+  - one read beside them, `ListReleases`: the caller's releases still inside their restore window, each with its `diary_id`, memory count and restore deadline, for the reader's restore section →=DEL-27; free and `NO_SIDE_EFFECTS`
 - DEL-20 [o] removal is never priced: `Release`, `Restore`, `SuggestLetGo` and `LetGo` spend no Twinkle and take no `SpendGate` →~TWINK-4
 - DEL-21 [o] every removal transaction (Release, Restore, LetGo, both sweeps) first takes the per-user graph-mutation lock `LockGraphMutation`, in the global order graph lock → release-group row → graph rows →=MEM
   - the same lock serializes launch, recall sync and consolidation, so a removal and a recall compose serially →~TIME-8
@@ -148,13 +149,13 @@
   - no "delete permanently now" control exists anywhere →!DEL-8
 - DEL-26 [o] the client applies a removal only on success and lets the next read settle the rest →=CLIENT
   - `Release`: remove the returned ids from the episodic-memory mirror at once (no residual pull), record the group for restore, invalidate `GetUniverse`, both `GetDiaries` keys (finite and infinite), the calendar and achievements
-  - `Restore`: re-insert the group's captured memories (deduped by id), drop the group, invalidate the same reads
+  - `Restore`: re-insert the memories this session captured for the group, if any (deduped by id), drop the group, invalidate the same reads
   - `LetGo`: no optimistic mark; invalidate `GetUniverse` and the calendar so the sealed neurons drop on the next read
   - failure applies nothing: an error toast, and the step stays open and retriable (`deletion_delete_error`, `deletion_letgo_suggest_error`, `deletion_letgo_seal_error`, which says nothing was blurred)
   - sealing, weakening and the layout re-settle arrive with the next `GetUniverse`; no polling, no streaming
-- DEL-27 [o] the diary reader's `RestoreSection` (`deletion_restore_section_title`) lists only groups returned by `Release` in the current session ← v1 has no release-group list RPC
-  - a reload or another device lists none, though the server still accepts `Restore(diary_id)` until the deadline
-  - shown as one text control above the archive's conditions only while the session holds a group; with none it is absent, not a disabled control →=DIARY-18
+- DEL-27 [o] the diary reader's `RestoreSection` (`deletion_restore_section_title`) lists every release still inside its restore window, read from the server, on any device and after a reload
+  - shown as one text control above the archive's conditions only while at least one such release exists; with none it is absent, not a disabled control →=DIARY-18
+  - this session's own `Release` and `Restore` apply to the list at once →=DEL-26
   - each row: the memory count (`deletion_restore_group_summary`), the days left from `remainingRestoreDays` (ceil, clamped to [0, retention]; 0 shows `deletion_restore_window_today`) and `deletion_restore_action`
   - the user-scope reset (`resetUniverseUserState`) clears the released-groups store and the deletion target, so a release never shows to another user in one process →=CLIENT
 - DEL-28 [o] the letting-go UI runs four steps — say the words → suggest → approve → seal — with no undo after the seal →!DEL-6
@@ -184,7 +185,7 @@
   - every string comes from the `deletion_*` i18n keys, in the product's most restrained voice →=UI
 
 ## flow
-- full delete: delete affordance(reader entry | star source diary) → confirm(cancel: bare canvas | confirm) → `Release`(refused: confirm stays | ok: stars removed, group recorded) → window(`Restore` before the deadline: stars back | deadline: retention sweep hard-deletes)
+- full delete: delete affordance(reader entry | star source diary) → confirm(cancel: bare canvas | confirm) → `Release`(refused: confirm stays | ok: stars removed, group recorded) → window(reader restore section, any device: `Restore` before the deadline: stars back | deadline: retention sweep hard-deletes)
 - letting-go: star detail `star_detail_letgo` → words → `SuggestLetGo`(error: words) → approve(heavy: resource notice | back: words | cancel) → `LetGo`(error: approve, nothing sealed | ok: silent engram) → no undo
 
 ## constraints
@@ -192,4 +193,5 @@
 - removal is the user's explicit act only: `Release` and `LetGo` are reached only through their RPCs, and the worker only executes the sweep a user's Release scheduled →=INV-1
 
 ## chg
+- r2 261221 DEL-27✎ restore section lists this session's releases only→every release inside its window, read from the server, on any device ; DEL-26✎ follow ; DEL-19✎ `ListReleases` read+
 - r1 261102 initial

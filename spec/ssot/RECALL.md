@@ -1,6 +1,6 @@
 # RECALL recall & reconsolidation
 
-> r4 | Recall, reinforcement, reconsolidation, stored-text restoration, gist views, 변천사 and star detail
+> r5 | Recall, reinforcement, reconsolidation, stored-text restoration, gist views, 변천사 and star detail
 
 ## decisions
 - RECALL-1 [o] 회고하기 is free reconstruction: the diarist fills only the lost runs of the decay-eroded memory, and `Recall` never checks or spends Twinkle
@@ -9,12 +9,11 @@
   - a vivid memory has no blanks and can be reinforced as it reads; metadata and forgotten text remain free
   - paid restoration of the stored text is a separate action →!RECALL-34
   - target: a live episodic memory of the caller; blank input, foreign and deleted targets retain their typed refusals →=RECALL-14
-- RECALL-2 [o] a recall restarts the memory's forgetting clock: brightness returns to full and the decay stage to 0, short only by a net positive neighbour offset the memory still carries →~FORGET-5
+- RECALL-2 [o] a recall restarts the memory's forgetting clock: brightness returns to full and the decay stage to 0, short only by a net positive neighbour offset the memory still carries →=RECALL-5 →~FORGET-5
   - recall writes anchors, not pixels: `last_recalled_universe_time` = the post-sync clock; brightness and stage are read-time functions of it →~FORGET-1
   - at stage 0 the whole current text returns: recovery is a re-render, never a rewrite →~INV-8
-  - the memory takes no offset from its own recall, and its accumulated `forgetting_offset_days` is not cleared →~FORGET-5
 - RECALL-3 [o] every recall reinforces the memory: its co-activated synapses are potentiated, its strength grows slightly and its gist timer resets
-  - `Reinforce` (Go `reinforce`) is the recall-effects bundle, applied once per recalled memory: on both branches of `Recall` and to each member of a whole-diary recall →~DIARY-3
+  - `Reinforce` (Go `reinforce`) is the recall-effects bundle, applied once per recalled memory: on both branches of `Recall`, by `RestoreMemoryText` →~RECALL-34 and to each member of the compatibility `RecallDiaryStars` →~DIARY-21
   - one write (`ResetRecallAnchors`) sets `last_recalled_universe_time` and `semanticize_timer_reset_at` to the post-sync clock and adds 1 to `recall_count`
   - batch LTP: each synapse whose both endpoints are the memory's unsealed member neurons is `Potentiate`d once toward the cap, `co_activation_count` +1, `last_activated_universe_time` = the recall time →!LINK-8
   - only neuron↔neuron synapses are touched; no memory↔memory edge exists →=INV-6
@@ -33,18 +32,19 @@
   | exactly 1 | `reconsolidation.neighbor_slow_days` (negative) | forgetting slows |
   | ≥ `reconsolidation.neighbor_speed_threshold` | `reconsolidation.neighbor_speed_days` (positive) | forgetting speeds |
   - neighbour = another live episodic memory sharing an unsealed semantic neuron; spatial and entity neurons never count, emotion is never a neuron →=INV-3
-  - the delta is added to the neighbour's `forgetting_offset_days` (`REAL NOT NULL DEFAULT 0`, signed universe-days), which nothing resets; the decay read adds it to elapsed days, floored at 0 →~FORGET-1
+  - the delta is added to the neighbour's `forgetting_offset_days` (`REAL NOT NULL DEFAULT 0`, signed universe-days); the decay read adds it to elapsed days, floored at 0 →~FORGET-1
+  - the offset is cleared only by paid restoration →=RECALL-34; a free recall never clears it
   - the recalled memory takes no offset of its own
-  - applied on every recall: both branches, and each member of a whole-diary recall →~RECALL-33
+  - applied on every recall, both branches
   - LTD-style local weakening, never `Downscale` (consolidation's homeostatic scale-down) →!INV-9
 - RECALL-6 [o] reconsolidate only on prediction error (a change in content). Replace the current text with the rewrite and change the seed ← Nader 2000 and Sinclair & Barense 2019
   - the judgement is the LLM port `PredictionError.Differs(currentText, rewrite) → bool` →!RECALL-15
   - on true, set `current_text` to the trimmed rewrite and `seed` to `Reshape` (new form →~VIS-5). Append one `reconsolidated`/`user` 변천사 row at post-sync universe time and increment `representation_revision` by 1
   - the gist stages not yet risen regenerate from the new text through the `semanticize` job fenced by that revision; risen stages stay →!CONSOL-7
-  - stored decay-stage texts are not re-derived: filled slots keep the earlier erosion, later slots erode the new text →=FORGET-11
+  - stored decay-stage texts are not re-derived →=FORGET-11
   - a reconsolidation is also a recall: the reinforce bundle runs first →!RECALL-11
 - RECALL-7 [o] recall, reconsolidation and the gist view never change the `Diary`: only the representation moves (current text, seed, stage texts, anchors, synapses, 변천사) →!INV-2
-  - structural guard: `RecallTx` and `ViewSemanticTx` expose no `Diary` write and no delete, so these paths cannot express the violation →~RECALL-19
+  - structural guard: `RecallTx` and `ViewSemanticTx` expose no `Diary` write and no delete →~RECALL-19
   - the `Diary` is never a mutable 변천사 entry →~DIARY-4
 - RECALL-8 [o] a `SemanticMemory` is only viewed, never recalled: `ViewSemantic` returns the pregenerated text of the memory's current gist rung, spends Twinkle, is cheaper the deeper the gist, and rewrites nothing
   - no anchor moves (gist timer, last-recalled date, recall count), no 변천사 row, no LLM call, no reconsolidation
@@ -54,6 +54,7 @@
   - the quote's `ViewableGistStage` uses the same function, so the quoted rung is the charged rung →!TWINK-4
   - no rung (no stage texts yet, or stage 0) ⇒ `MEMORY_VIEW_SEMANTIC_STAGE_NOT_RISEN`, never a fabricated text; soft-deleted, foreign or missing ⇒ `MEMORY_VIEW_SEMANTIC_MEMORY_NOT_FOUND`
   - the load precedes the spend and the spend precedes the read: an unrisen memory never charges, and a refused spend returns no text
+  - each `ViewSemantic` is charged; an opened gist text stays readable until its view closes
   - the read runs in `InViewSemanticTx`: graph lock → receipt replay → load → derive rung → spend → achievement counter → receipt
   - wire: `ViewSemantic{episodic_memory_id, operation_id} → {text, reached_stage}`, not `NO_SIDE_EFFECTS`; tag 2 is reserved in both messages (the former client stage)
 - RECALL-9 [o] 회고하기 is the trigger of the sync-consent modal: when the server says the clock lags today, the recall flow asks consent before the rewrite →!TIME-18
@@ -62,15 +63,15 @@
   - reject or any ambiguous exit ⇒ the whole recall is abandoned with the clock unmoved and nothing spent
   - a server consent refusal (`MEMORY_SYNC_CONSENT_REQUIRED`) re-opens the modal under a fresh operation id; once consent was given, other refusals never loop back to it →=TIME-16
   - the flow never calls the clock or a sync itself; the committed interval plays after the result →=TIME-19
-- RECALL-10 [o] an `EpisodicMemory` keeps its current text, gist-stage texts and decay-stage texts as separate representations, all distinct from the immutable `Diary`, and the 변천사 records how that representation changed →~INV-2
-  | kind | source | event | entry text |
-  | ---------------- | ---------- | ------------------------------------------------------ | ------------------------------------------------------------------------------------- |
-  | `created` | `original` | the memory was born; synthesized at read, never stored | its `SourceText` (the `Diary` body only for a memory encoded before passages existed) |
+- RECALL-10 [o] an `EpisodicMemory` keeps its current text, gist-stage texts and decay-stage texts as separate representations, all distinct from the immutable `Diary`, and the 변천사 records when and how that representation changed →~INV-2
+  | kind | source | event | stored text |
+  | ---------------- | ---------- | ------------------------------------------------------ | ---------------------- |
+  | `created` | `original` | the memory was born; synthesized at read, never stored | - |
   | `semanticized` | `system` | a gist stage rose →~CONSOL-11 | that stage's gist text |
   | `reconsolidated` | `user` | a recall rewrote the current text →!RECALL-6 | the rewrite |
+  - entries are stored with their text, but the read serves none →=DIARY-13
   - current text (`current_text`) = the narrative as last reconstructed; it starts as the memory's `SourceText`, the diary passage it was encoded from, not the whole diary →~ENC-1
   - gist-stage texts (`semantic_stages`) →~CONSOL-7; decay-stage texts (`decay_stages`) →~FORGET-11
-  - the creation entry keeps reading `SourceText` after reconsolidation moved the current text, so where the memory was born stays readable
   - distortion is never announced: no flag, no warning; the diarist finds it by opening the 변천사
   - storage →=MEM; the `GetProvenance` read →!DIARY-13
 - RECALL-11 [o] a free recall prepares under a short graph lock, compares outside the transaction, then commits atomically →!TIME-15
@@ -86,13 +87,13 @@
 - RECALL-13 [o] every mutating memory action (free recall, compatibility whole-diary recall, paid restoration and gist view) is idempotent on a client operation id: a retry with the same id and input replays the committed response, with no second spend or effect →~MEM
   - `operation_id` is required: missing ⇒ `MEMORY_OPERATION_ID_REQUIRED`
   - receipt: one row in `memory_paid_action_receipts` per `(user_id, operation_id)`, `action_kind` `recall` | `diary_recall` | `view_semantic` | `restore_memory_text`, a canonical request fingerprint and the typed response as domain JSON (never proto)
-  - fingerprint: recall = memory id + rewrite; whole-diary recall = diary id; gist view = memory id only, so a memory that rose a rung between a lost response and its retry still replays what was paid for
+  - fingerprint: recall = memory id + rewrite; whole-diary recall = diary id; restoration = memory id; gist view = memory id only, so a memory that rose a rung between a lost response and its retry still replays what was paid for
   - the fingerprint hashes length-prefixed parts, so no field boundary is ambiguous
   - same id with another kind or fingerprint ⇒ `MEMORY_OPERATION_CONFLICT`; the client mints a fresh id
   - the lookup runs first under the graph lock, before the consent gate: a committed recall's retry never re-asks consent, and a concurrent duplicate waits and replays
   - the receipt is written last in the action's transaction, so it exists iff the action committed
   - exactly one retained target (`episodic_memory_id` XOR `diary_id`, CHECK); never updated, removed only by its target's hard delete (`ON DELETE CASCADE`), with no timer of its own →=DEL-2
-- RECALL-14 [o] `Recall` carries only the target, the rewrite and two control fields: shape, strength, anchors and price are server-derived →~INV-11
+- RECALL-14 [o] `Recall` carries only the target, the rewrite and two control fields: shape, strength and anchors are server-derived, and it has no price →~INV-11
   | refusal (nothing commits) | reason | code |
   | ------------------------------------- | ---------------------------------- | ------------------ |
   | blank target or rewrite | `MEMORY_RECALL_INPUT_REQUIRED` | InvalidArgument |
@@ -102,26 +103,24 @@
   | target missing or foreign | `MEMORY_RECALL_MEMORY_NOT_FOUND` | NotFound |
   | compared representation changed       | `MEMORY_RECALL_SOURCE_CHANGED`     | FailedPrecondition |
   | target soft-deleted | `MEMORY_RECALL_MEMORY_UNAVAILABLE` | FailedPrecondition |
-  | balance short | `MEMORY_INSUFFICIENT_TWINKLE` | ResourceExhausted |
   | the compare hit the daily AI cap | `MEMORY_AI_CALL_CAP_REACHED` | ResourceExhausted |
   - `Recall{memory_id, rewrite_text, operation_id, sync_consent} → {reconsolidated, current_text, seed, recall_count, effective_strength, previous_universe_time, universe_time}` (`memory.v1.MemoryService`, unary)
   - no seed, strength, decay, price, time or diary field exists in the request
-  - not `NO_SIDE_EFFECTS` (it spends, syncs and writes); the handler only maps proto↔domain and calls the use-case
+  - not `NO_SIDE_EFFECTS` (it syncs and writes); the handler only maps proto↔domain and calls the use-case
+  - `MEMORY_INSUFFICIENT_TWINKLE` (ResourceExhausted) is never a `Recall` refusal: it belongs to restoration →=RECALL-34, the gist view →=RECALL-8 and the original-diary read →=DIARY-29
   - no RPC reconsolidates on its own: reconsolidation is reachable only through `Recall`
   - `RecallDiaryStars` shares the receipt, consent and refusal shape →=DIARY-21; the reason registry →=ERR
 - RECALL-15 [o] the LLM prompt distinguishes content changes from wording changes. The prediction-error port returns a boolean with no similarity score or values threshold
   - port `PredictionError.Differs(ctx, currentText, rewrite) (bool, error)`, declared in `internal/memory` (`reconsolidation.go`); the domain imports no LLM SDK
   - adapter `RealPredictionError` in `internal/ai`: one schema-forced boolean compare, metered and cached by the wrapped client →=AI
   - keyless fallback `MockPredictionError`: a normalized word-token-set compare (reorder, spacing, case ⇒ false; different words ⇒ true), deterministic
-  - the daily AI cap surfaces as `MEMORY_AI_CALL_CAP_REACHED` and rolls the recall back
   - not golden-parity (server-only, non-deterministic); covered by contract tests with a deterministic fake
 - RECALL-16 [o] `Reshape(currentSeed, newSeed)` returns the caller's fresh seed, guaranteed different from the current one, and runs only on reconsolidation →=VIS-5
   - pure: the recall use-case mints the entropy; a client never mints a seed
   - on a collision it adds a constant nudge, never a 64-bit bitwise op, so the TS mirror stays exact within the safe-integer range
-  - a re-worded recall leaves the seed and so the shape alone →!RECALL-4
 - RECALL-17 [o] the numeric reconsolidation rules are golden-parity Go↔TS; the orchestration and the gate are not →=ARCH
   - pinned: `EffectiveStrength` (cases in `synapse-plasticity-golden.json`), `Reshape` and `NeighborForgettingDelta` (`reconsolidation-golden.json`), asserted byte-equal by `internal/memory` and `packages/memory-logic`
-  - not parity: `Recall`, `RecallDiaryStars`, `ViewSemantic` (server-authoritative spend, LLM, clock and writes) and `PredictionError`
+  - not parity: `Recall`, `RestoreMemoryText`, `RecallDiaryStars`, `ViewSemantic` (server-authoritative spend, LLM, clock and writes) and `PredictionError`
   - values: only the four `reconsolidation.*` coefficients; the `EffectiveStrength` shape, the `Reshape` guarantee and the 변천사 enums are code
 - RECALL-18 [o] every recall and gist-view read, spend, compare and write is scoped to the authenticated user; another user's target reads as not found →=ACCT-1
   - every query filters `user_id` (guard: `pnpm lint:persistence`)
@@ -129,15 +128,15 @@
 - RECALL-19 [o] BE placement: recall, reconsolidation and the gist view are behaviour of the core `internal/memory` context, not a context of their own →=ARCH
   - use-cases, pure rules and consumer-owned ports (`SpendGate`, `PredictionError`, the receipt, 변천사 and offset stores) sit in the context package, free of proto and sqlc types
   - the schema and queries live only in `memory/pg`; no `dbgen` row reaches the domain
-  - `RecallTx` embeds `ProgressionTx` (clock and job queue), the 변천사, offset and receipt stores and the recall reads; it has no `Diary` write and no delete
+  - `RecallTx` embeds `ProgressionTx` (clock and job queue), the 변천사, offset and receipt stores and the recall reads →~RECALL-7
   - `ViewSemanticTx` is graph lock, gist read and receipt store only: a view cannot express a rewrite
   - the Twinkle economy is reached only through `SpendGate`, never by importing `internal/twinkle`; handlers stay thin
 - RECALL-20 [o] selecting a node opens star detail in the shared `Dialog` over the running canvas without remounting the renderer →~DIARY-1
   - web: a centred modal on a wide screen, a bottom sheet on a narrow one; mobile: a bottom panel
   - exits: the close control, the scrim, Escape, and on a sheet a swipe down; each clears the canvas selection
   - the selection belongs to `universeNavigationMachine`; the panel reads it and never keeps a second copy →!RECALL-25
-- RECALL-21 [o] the panel shows what the selection is: an episodic memory gets its star, its readings and its forgotten current text; a neuron gets information without emotion; a gist body opens the gist view instead →!RECALL-31
-  - episodic: the rendered star (the universe's body, tint, brightness and seed, wearing the universe's `STAR_SHADER`, slowly turning) above the rows 감정, 밝기, 적은 날, 강도, 지금 상태, then the eroded current text →=VIS
+- RECALL-21 [o] the panel shows what the selection is: an episodic memory gets its star, its readings and its forgotten current text; a neuron gets information without emotion; an inner gist star opens the gist view instead →!RECALL-31
+  - episodic: the rendered star (the universe's body, tint, brightness and seed, wearing the universe's `STAR_SHADER`, slowly turning) above the rows 감정, 밝기, 적은 날, 강도, 지금 상태 and, once a gist has risen, the gist row →~RECALL-23, then the eroded current text →=VIS
   - the preview drops one channel, size: strength only means something next to other stars, so the panel states it as a number
   - the eroded text and its smeared runs →=FORGET-17; the forgetting-state words →=FORGET-16
   - neuron: name (`star_meta_neuron_unnamed` when it has none), type and connectivity; no emotion, no actions →=INV-3
@@ -157,9 +156,13 @@
   | ------------------------------------------------- | ------ | ------------------------------------------------------------------------------- |
   | 회고하기 (`star_detail_recall`) | footer | the recall flow, through `useRecallTargetStore` →~RECALL-27 |
   | 변천사 보기 (`star_detail_provenance`) | menu | the in-panel 변천사 view →~RECALL-26 |
-  | 원본 일기 보기 (`star_detail_open_diary`) | menu | the reader at the memory's origin diary →=DIARY-5 |
+  | 원문 되살리기 (`memory_restore_title`) | menu | the recall host with the restoration intent →=RECALL-34 |
+  | 원본 일기 보기 (`star_detail_open_diary`) | menu | the reader at the memory's origin diary, where the body is a paid read →=DIARY-5 →=DIARY-29 |
   | 놓아주기 (`star_detail_letgo`) | menu | the letting-go flow for this memory →=DEL-6 |
   | 이 별의 일기 지우기 (`star_detail_delete_source`) | menu | the full delete of the source diary, reaching every memory born from it →=DEL-1 |
+  - 원문 되살리기 is offered only when the memory has a lost run (decay stage ≥ 1); at stage 0 it is absent or disabled
+  - gist row: when `semantic_stage` ≥ 1 the detail shows the gist stage and one action that closes the detail, enters the inner sky and selects that memory's gist star →=CONSOL-25
+  - the gist action is free navigation; the paid gist view still needs its own confirmation →=RECALL-31
   - every action is episodic-only; the panel performs, prices and spends nothing: each emits an intent
   - the menu control is named `star_detail_actions_label`
   - it sits on a wrapper outside the preview frame: that frame is `aria-hidden` and clips, so a control inside would be unreachable or cut; `features/star-meta` reserves the corner and never fills it
@@ -174,10 +177,11 @@
   | `meta` | star, readings, text and actions | `SHOW_PROVENANCE` → `provenance`; `OPEN` re-enters `meta`; `CLOSE` → `closed` |
   | `provenance` | the 변천사 list | `BACK` or `OPEN` → `meta`; `CLOSE` → `closed` |
   - `RECALL` and `OPEN_DIARY` are emitted intents, self-handled no-ops that keep the phase
+  - 원문 되살리기 is an intent that keeps the phase; the gist action closes the panel →~RECALL-23
   - re-selecting a star re-enters `meta`, dropping a stale 변천사 view
   - `resolveSelection(selectedNodeId, stores)` maps the id to `episodic` | `neuron` | `gist` | `none` over the read-model mirrors
   - gist ids are recognized by the injected `parseGistNodeId`, so the resolver never knows their format
-- RECALL-26 [o] the 변천사 view lists exactly the entries `GetProvenance` returns, each labelled with its kind and source, and flags no distortion →!DIARY-13
+- RECALL-26 [o] the 변천사 view lists exactly the entries `GetProvenance` returns, each as its kind, source and universe date, never text, and flags no distortion →!DIARY-13
   - labels: kind `star_provenance_kind_*` (생성, 요지화, 재공고화), source `star_provenance_source_*` (원본, 시스템, 사용자); what each means →!RECALL-10
   - fetched on entering the view (a cached Query read), not on every panel open
   - the read's states stay distinct: loading (`star_provenance_loading`), retrying (`star_provenance_retrying`), error with retry (`star_provenance_error`), success
@@ -186,22 +190,20 @@
 - RECALL-27 [o] 회고하기 opens over the running canvas: sync consent if needed, then the forgotten passage with editable lost runs, then one free `Recall` →!RECALL-9
   - the target and session-only blank answers live in the target/draft stores; closing or changing the target clears them
   - the displayed spans are captured for the editing session; a background refresh never moves blanks under a draft
-  - legible text cannot be edited; blank answers assemble the complete narrative for the existing comparison contract
   - no quote, balance requirement or earn-guide branch belongs to free recall
   - the same host may present the distinct paid restoration intent, with its own title, quote, explanation and confirmation, and no rewrite inputs →!RECALL-34
 - RECALL-28 [o] `recallFlowMachine` owns the flow phase, intent identity and consent; text, blank answers and results live in the draft store →=ARCH
   - free intent: idle → consent when needed → rewriting → reconsolidating → result
   - restoration intent: idle → consent when needed → quoting → confirmation → reconsolidating → result
   - in-flight actions cannot be dismissed or submitted twice; target change, scope reset and unmount fence stale completions
-  - `SyncStatus` decides consent; both apps share the same machine and controller
+  - both apps share the same machine and controller
 - RECALL-29 [o] mutating memory actions keep an operation id per intent and reuse it only to recover an ambiguous failure →!RECALL-13
-  - the receipt contract applies to free recall as well as paid restoration and gist viewing
   - ambiguous failure keeps the submitted input and id; known refusal mints a fresh id
   - free recall returns to its inputs without quoting or opening an earn guide; restoration re-quotes after a known refusal
-  - consent refusal reopens consent; scope changes and unmount fence late completions
 - RECALL-30 [o] the client never decides the branch: the result reflects the server's `reconsolidated` flag, and the distortion is never announced →!RECALL-6
   - reconsolidated: `recall_result_reconsolidated` (the memory now stays as written) above the new current text
   - reinforced: `recall_result_reinforced`, saying plainly the memory is vivid again and unchanged
+  - restored: `memory_restore_result`, saying the stored text is back and nothing was rewritten; the flow's intent selects it, since a restoration also returns `reconsolidated = false` →~RECALL-34
   - success: `applyRecallResult` writes `seed`, `recall_count`, `last_recalled_universe_time` and `current_text` into the read-model mirror, so the star reshapes and the panel reads the new text
   - the sync interval goes through the shared advance announcement with no reveal ids, since a recall births no star →=TIME-19
   - success invalidates every memory-service read (`GetUniverse`, the 변천사, `SyncStatus`) and the achievements; the balance is invalidated after success and failure alike
@@ -219,30 +221,28 @@
   - non-ui public names go by role (`DetailPanel`, `MetaBlock`, `CurrentMemoryText`, `ProvenanceList`), so the rendering word "star" stays in `ui/` and slice names (guard: `pnpm lint:language`)
   - these slices import no `three` and no visual entity; the preview body comes from `@cosimosi/universe-render` →=VIS
   - all copy goes through the i18n seam (guard: `pnpm lint:raw-strings`), in a plain, restrained voice
-- RECALL-33 [?] whether a whole-diary recall should nudge the forgetting of its own members →~DIARY-3
-  - as built each member's reinforce counts the other members as neighbours, so siblings sharing semantic neurons nudge each other within one recall
-  - the offset survives the members' own recalls →~FORGET-5, so siblings sharing two or more semantic neurons leave the recall reading older than wholly recalled
-
+- RECALL-33 [x] no rule is needed for a whole-diary recall's sibling nudges: no surface offers a whole-diary recall →=DIARY-21
+  - the compatibility RPC reinforces each member in turn, so members sharing semantic neurons nudge each other within one call
 - RECALL-34 [o] `RestoreMemoryText` (원문 되살리기) restores access to one memory's stored `current_text` without asking the diarist to rewrite it
-  - distinct from reading the immutable `Diary` in the archive and from undoing a deletion; it does not roll a reconstructed narrative back to the diary's creation text
-  - consent if needed → quote → transactional spend and reinforcement → the unchanged complete stored text; the restored memory's forgetting offset is cleared; no prediction-error provider, reconsolidation, seed change or provenance rewrite
+  - distinct from the paid original read →=DIARY-29 and from undoing a deletion; it does not roll a reconstructed narrative back to the diary's creation text
+  - consent if needed → quote → transactional spend and the reinforce bundle →=RECALL-3 → the unchanged complete stored text; the restored memory's forgetting offset is cleared; no prediction-error provider, reconsolidation, seed change or provenance rewrite
   - request `{memory_id, operation_id, sync_consent}`; response uses the recall result shape with `reconsolidated = false`
   - the spend and all effects commit together; missing, foreign, deleted or unaffordable targets apply nothing; retries replay a distinct `restore_memory_text` receipt
-  - the star detail menu offers this action separately from the free recall footer; both platforms use the shared controller
+  - offered from the star detail menu, never the recall footer, and only when the memory has a lost run →=RECALL-23; both platforms use the shared controller
 
 ## flow
 - recall flow: 회고하기 → `SyncStatus.needs_sync`(false | true: consent(reject: cancel | accept)) → fill lost runs → `Recall` → result → acceleration
 - `Recall`: lock → receipt replay(match: stored response) → sync → load → compare → reinforce → (differs: reconsolidate) → achievement counters → receipt
-- gist view: gist body → gist quote(cancel | proceed) → `ViewSemantic`(lock → receipt replay → rung(none: refused) → spend → text) → read-only text
+- restoration: 원문 되살리기 → consent as in recall → quote(cancel | short: earn guide | confirm) → `RestoreMemoryText`(lock → receipt replay → sync → load → spend → reinforce → clear offset → receipt) → stored text → acceleration
+- gist view: inner gist star → gist quote(cancel | proceed) → `ViewSemantic`(lock → receipt replay → rung(none: refused) → spend → text) → read-only text
 
 ## constraints
-- the only RECALL values keys are `reconsolidation.recall_strength_gain`, `.neighbor_slow_days`, `.neighbor_speed_days` and `.neighbor_speed_threshold`; recall and gist-view prices belong to the economy →=TWINK
-- recall writes anchors, not visuals: every visible recovery is a read-time projection of stored facts →=FORGET
+- the only RECALL values keys are `reconsolidation.recall_strength_gain`, `.neighbor_slow_days`, `.neighbor_speed_days` and `.neighbor_speed_threshold`; recall has no price, and restoration and gist-view prices belong to the economy →=TWINK
 - the demo never mounts `RecallFlowSheet` and never calls `Recall`, `ViewSemantic` or `GetProvenance`; its recall runs locally over fixtures →=DEMO
 
 ## chg
+- r5 261221 RECALL-5✎ offset never reset→cleared only by paid restoration ; RECALL-8✎ +each view charged ; RECALL-10✎ RECALL-26✎ 변천사 text served→kind, source and date only ; RECALL-14✎ balance refusal and spend→no price ; RECALL-23✎ RECALL-25✎ menu without restoration→원문 되살리기 at decay stage ≥ 1, paid original link, gist row ; RECALL-30✎ two results→three with restoration ; RECALL-33✎ [?]→[x] ; RECALL-34✎ free archive read→paid original read, only with a lost run ; flow✎ +restoration ; constraints✎ recall prices→recall has no price ; stale wording and repeated text trimmed
 - r4 261218 RECALL-31✎ outside gist body→inner gist star, close clears selection→close keeps the star and heading
 - r3 261103 RECALL-1✎ RECALL-11✎ RECALL-12✎ RECALL-27✎ RECALL-28✎ RECALL-29✎ RECALL-34+ paid reconstruction and diary jump→free reconstruction/navigation with separate paid stored-text restoration
-
 - r2 261102 RECALL-11✎ provider inside graph transaction→read-only preparation, unlocked comparison and source-revalidated atomic commit; RECALL-12✎ spend-only port→read-only affordability plus commit; RECALL-14✎ add changed-source refusal
 - r1 261102 initial

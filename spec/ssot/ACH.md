@@ -1,6 +1,6 @@
 # ACH achievements
 
-> r2 | Achievement catalog, progress counters, claims, rewards and notifications
+> r3 | Achievement catalog, progress counters, claims, rewards and notifications
 
 ## decisions
 - ACH-1 [o] an achievement condition is a point reached by using the product normally: every target counts something a diarist does anyway (write, launch, recall, view a gist, release a diary, decorate, invite)
@@ -39,7 +39,7 @@
 - ACH-5 [o] after the qualifying action, announce the achievement with a quiet toast that must not interrupt the universe. Confirm and claim only in the tab →!ACH-32
   - the notice is a diff of the list read, never a push: ids that flipped to achieved since the previous resolution and are still unclaimed (`newlyAchieved`, `packages/achievement`)
   - the recorder returns `error` only, so no write pushes an outcome back; no subscription, no polling, no extra fetch →!ACH-15
-  - every in-session progress-recording action invalidates the list on success through `useInvalidateAchievements`: launch, recall, whole-diary recall, gist view, diary release, decoration save; a failed action recorded nothing and refetches nothing
+  - every in-session progress-recording action invalidates the list on success through `useInvalidateAchievements`: launch, recall, gist view, diary release, decoration save; a failed action recorded nothing and refetches nothing
   - the first resolution of a session announces nothing, so a returning user with unclaimed rewards sees no burst at sign-in
   - at most `achievement.unlock_notice_max` notices per resolution; the rest are dropped, not queued
   - content: the achievement's title and where it waits (`achievement_notice`); no reward figure, no button, no navigation
@@ -47,7 +47,6 @@
   - it pushes into the app's single toast queue →=UI; entries carry `ACHIEVEMENT_NOTICE_TOAST_OWNER` and are dropped at the session boundary →=CLIENT
   - `AchievementNoticeHost` mounts once inside the authenticated subtree (web `AuthenticatedLayout`, mobile authenticated navigator), so signed-out visitors and `/demo` never fetch the list
   - the previous snapshot is a ref inside the host, never a store: sign-out unmounts it and no achievement state outlives the session that earned it
-  - no badge, dot or count on the tab label or the universe HUD
 - ACH-6 [o] achieving and claiming change no meaning-layer field: no `EpisodicMemory`'s position, strength, emotion, forgetting state or gist stage →!INV-11
   - the recorder payload is `(scope, tx, counterKey, delta)` and returns `error` only: nothing can name an `EpisodicMemory`, a mood, a strength, a stage, a text or a timestamp, and no outcome flows back into the producing write →=ACH-15
   - the context's only tables are its own two; it declares no port into `memory`, `twinkle`, `store` or `account` and reads none of their tables →=ACH-29
@@ -82,8 +81,8 @@
   | `neuron_shared` | accumulate | a neuron crossing to ≥2 memories | `memory.PersistEncoded` | +neurons whose membership crossed 2 in this launch |
   | `neuron_share_depth` | reach | the most memories sharing one `Neuron` | `memory.PersistEncoded` | deepest membership among this launch's neurons |
   | `mood_recorded:<MOOD>` | accumulate, family of 13 | memories recorded with that mood | `memory.PersistEncoded` | +memories per mood |
-  | `recall_performed` | accumulate | one recall of one memory | `memory.Recall`, `memory.RecallDiaryStars` | +recalled memories (a whole-diary recall counts per member) |
-  | `decay_recovered` | accumulate | a recall of a visibly forgotten memory | `memory.Recall`, `memory.RecallDiaryStars` | +recalled memories past the stage minimum →=ACH-18 |
+  | `recall_performed` | accumulate | one recall or restoration of one memory | `memory.Recall`, `memory.RestoreMemoryText`, `memory.RecallDiaryStars` | +recalled memories (`RecallDiaryStars` counts per member)   |
+  | `decay_recovered` | accumulate | a recall or restoration of a visibly forgotten memory | `memory.Recall`, `memory.RestoreMemoryText`, `memory.RecallDiaryStars` | +recalled memories past the stage minimum →=ACH-18 |
   | `gist_viewed` | accumulate | one gist view | `memory.ViewSemantic` | +1 |
   | `semantic_stage_depth` | reach | the deepest gist stage viewed (1–4) | `memory.ViewSemantic` | the stage served →=ACH-19 |
   | `episodic_memory_released` | accumulate | an `EpisodicMemory` removed by a whole-diary release | `memory.Release` | +released memories |
@@ -93,7 +92,7 @@
   | `invite_settled` | accumulate | a settled valid signup, for the inviter | account invite settlement | +1 under the inviter's scope →=ACH-20 |
   | `mood_variety` | accumulate, derived | distinct moods recorded | `achievement` itself →=ACH-11 | +1 on a family member's first touch |
   | `ornament_kind_variety` | accumulate, derived | distinct kinds decorated | `achievement` itself →=ACH-11 | +1 on a family member's first touch |
-  - a whole-diary recall (`RecallDiaryStars`) reports once through `recordRecallProgress`: `recall_performed` += its live members, `decay_recovered` += the members whose forgetting it recovered, matching the ledger's one row per member →~DIARY-3
+  - the compatibility `RecallDiaryStars` (no caller →=DIARY-21) reports once through `recordRecallProgress`: `recall_performed` += its live members, `decay_recovered` += the members whose forgetting it recovered
   - accumulate adds the delta; reach keeps `GREATEST(value, level)`, the high-water mark that expresses a reached stage without a rate or a window
   - a statement is bound to its key's declared mode (`RequireCounterMode`): adding to a reach key would let four stage-1 gist views unlock the stage-4 row
   - one key per observable fact, many rows per key: tiers are catalog rows, never new keys, and a first row and a totals row may share a counter
@@ -121,7 +120,7 @@
   - the producer reduces its measurement (decay stage, gist stage, mood, kind) to a count before the port; `achievement` never receives a measurement
   - a recorder error aborts the causing transaction: a counter that silently diverged could never be recomputed, so loud failure beats silent loss
   - no pull, recompute, backfill or cron: nothing reads another context's tables to derive progress
-  - a replayed paid action (same `operation_id`) returns its stored response before any effect and records nothing again
+  - a replayed action (same `operation_id`) returns its stored response before any effect and records nothing again
   - `NoAchievementRecorder` exists for tests only; every producing service requires a bound recorder →=ACH-30
 - ACH-16 [o] `RecordProgress` composes each report on the caller's transaction: validate, touch the counter, write it by its mode, mark reached rows →!ACH-10
   - refuses an empty scope, an unknown key (`ErrUnknownCounterKey`), a derived key, an accumulate delta ≤ 0 or a reach level < 0 (`ErrProgressDeltaInvalid`); each is a wiring fault that fails the producer's transaction
@@ -133,15 +132,14 @@
   - only a launch with ≥1 memory reports
 - ACH-18 [o] `decay_recovered` counts recalls with pre-recall `DecayStage` at least `achievement.recovery_decay_stage_min` (`recallRecoversDecay`, `internal/memory`) ← reinforcement irreversibly resets the stage →!FORGET-1
   - the stage is forgetting's own function, never a copy: `DecayStage(EffectiveElapsedDays(…), arousal, EffectiveStrength(…))` over the pre-recall anchors at the post-sync clock →~TIME-15
-  - it reads the same anchor snapshot the spend is priced from, with no extra read →~FORGET-4
-  - a whole-diary recall judges each live member from its own pre-recall snapshot →~DIARY-3
+  - it reads the anchor snapshot the action already loaded, with no extra read →~FORGET-4
+  - the compatibility `RecallDiaryStars` judges each live member from its own pre-recall snapshot →~DIARY-21
   - only the count crosses the port, never the stage
   - the threshold is a values key because `memory` reads it at its own call site
 - ACH-19 [o] `ViewSemantic` reports the served stage to `semantic_stage_depth`, keeping the deepest stage viewed. Consolidation alone reports nothing →~CONSOL-6
   - the served stage is the memory's risen `semantic_stage`, server-derived and clamped to the pregenerated texts (`viewableGistStage`), never client-supplied →=RECALL-8
   - an unrisen memory is refused before any spend and reports nothing
   - every view also adds 1 to `gist_viewed`
-  - no advance-hook, consolidation or worker path reports progress →~CONSOL-1
 - ACH-20 [o] `invite_settled` belongs to the inviter: the settlement reports +1 under a scope minted from the resolved inviter id, and the invitee gets no invite counter →=ACCT-8
   - account's settlement is a locked sequence of statements, not one transaction: its report is written over the pool and lands before `rewarded_at` is stamped
   - a failed report leaves the invite settleable and the next settlement heals it; a retry counting twice is harmless because the only row reading this counter targets 1
@@ -277,5 +275,6 @@
 
 ## chg
 
+- r3 261221 ACH-5✎ invalidating actions incl. whole-diary recall→launch, recall, gist view, release, decoration save ; ACH-10✎ recall counters' producers +`RestoreMemoryText` as built ; ACH-10✎ ACH-18✎ whole-diary recall matched to ledger rows and spend pricing→compatibility `RecallDiaryStars` with no caller, no ledger wording ; stale wording and repeated text trimmed
 - r2 261102 ACH-23✎ memory-owned settlement job→achievement-owned identity and handler over infrastructure; ACH-29✎ opaque DB assertions→typed transaction-bound capabilities, with unchanged atomicity and dedup
 - r1 261102 initial

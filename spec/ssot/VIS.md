@@ -1,20 +1,21 @@
 # VIS visual expression
 
-> r7 | 3D navigation, visual meanings, emergent layout, sky and shared rendering on web and mobile
+> r8 | 3D navigation, visual meanings, emergent layout, sky and shared rendering on web and mobile
 
 ## decisions
 - VIS-0 [o] the universe page is a rendered 3D space: memories float in it as shader-built 3D bodies, the viewer moves through it with standard 3D navigation (zoom, rotate, pan), and one central glow opens inward into the gist stars →~VIS-9
   - web `pages/universe` and mobile `UniversePage` render the same full-bleed shared scene →!VIS-27
   - one scene and one camera rig outside: no second deck for gists, no view that flattens the universe; the two ways of holding it →=VIS-46
   - shader technique, gestures and camera feel are code constants (`UNIVERSE_CAMERA_RIG`), not product rules
-  - native waiver: the drag, zoom and pan control families are DOM-pointer driven and take no input on native; pinned framing and machine-driven focus and fly glides run on both platforms; native gesture input is a reserved input sibling behind the rig seam
+  - native waiver, outside camera only: the drag, zoom and pan control families are DOM-pointer driven and take no input on native; pinned framing and machine-driven focus and fly glides run on both platforms; native gesture input is a reserved input sibling behind the rig seam
+  - inside the inner sky, gestures on both platforms →=CONSOL-24
   - a renderer or read failure stays inside the canvas area: an error boundary shows a fallback with retry (`common_retry`; native adds `universe_renderer_unavailable`), and retry refetches `GetUniverse` →=ERR
 - VIS-1 [o] the centre is the self, never time. Greater connectivity and self-relevance mean smaller radius. Shared neurons determine angle and cluster ← autobiographical memory centres on the self (Conway & Pleydell-Pearce 2000) →!INV-7
   - time is a link signal, never a position axis: memories of one period cluster through shared temporal context →=LINK-4
   - position is the force-sim's output: emergent, never stored, never authored →!INV-5
   - constellations are emergent clusters: no type, no table, no stored membership
   - position never encodes date, emotion, palette, diary wording or decoration →!INV-3
-  - copy that explains proximity names shared meaning or shared neurons, never similar feelings or chronological order
+  - copy that explains proximity →=UI-60
   - the forces that realize it →=VIS-13
 - VIS-2 [o] brightness = recall recency: a star's brightness channel is its read-time `EffectiveBrightness` →!FORGET-1, which fades more slowly at high arousal →~FORGET-6
   - the value already spans [`rendering.star_brightness_min`, `rendering.star_brightness_max`] (`forgetting.brightness_floor` equals the min): `starChannels` clamps it in place and never re-lerps a [0,1] fraction, which would lift the silent-engram floor (guard: `star-channels.test.ts`, an ancient star renders at the min)
@@ -26,7 +27,7 @@
 - VIS-3 [o] size = strength: a star's read-time `EffectiveStrength` (arousal-set initial strength →=ENC-13 plus recall accumulation →=RECALL-3), mapped into `rendering.star_size_min`…`rendering.star_size_max`
   - size grows slowly with recall and almost never shrinks
   - the same `EffectiveStrength` weights the memory's share of the universe colour, in the nebula bleed and in the sky shares alike →=MOOD-4
-  - size means strength only by comparison: a body drawn alone takes a fixed preview size →=VIS-33
+  - a body drawn alone takes a fixed preview size →=VIS-33
 - VIS-4 [o] colour = emotion: a star wears its primary mood's colour, the universe's colour is those emotions blended in the nebula and the sky, and colour carries nothing else →!INV-3
   - stars, nebula kernels, gist stars, the sky ramp and reflected light on the latent web all use `moodColor(mood)` →=MOOD-6
   - emotion reaches no geometry, coordinate, size, edge or neuron →=MOOD-7
@@ -44,22 +45,21 @@
   - a synapse has no direction: the shimmer travels inward from both ends together and nothing flows one way
   - body: one batched camera-billboarded ribbon (4 vertices, 2 triangles per edge), additive; never three's `Line2`, whose transparent path samples a viewport texture the post pipeline never exposes and WebGPU rejects
 - VIS-7 [o] the latent field is a `latent-web` of curved dust strands and knots, visible from first login even with no memories →~ENC-12
-  - static geometry seeded by `force_sim.seed` fills the hippocampal lens of radius `rendering.latent_field_radius` and the gist layer. A looser weave bridges them, extends beyond the lens and fades to zero inside the star backdrop →!VIS-9/42
+  - static geometry seeded by `force_sim.seed` fills the hippocampal lens of radius `rendering.latent_field_radius`. A looser weave extends beyond the lens and fades to zero inside the star backdrop →!VIS-9/42
   - each strand carries grains of varied sizes and a faint hairline tapering into soft knots at both ends. Grains twinkle independently, knots breathe more gently and reduced motion holds the shared frozen frame →=VIS-40
-  - the cool, dim web catches local light only from memories and risen gists →=VIS-54
+  - the cool, dim web catches local light only from memories and the gist glow →=VIS-54
   - the web has no identity, force, pick target, DB row, RPC, Go, proto, sqlc or FE domain-mirror type. Only lens knots are latent stars eligible to awaken →=VIS-34
   - copy calls the field dormant memory, never empty or deleted
 - VIS-8 [o] the consolidation replay choreography is a reserved slot inside the advance interval: the visual model fixes that related stars replay and reorganize while time is accelerated, and the concrete choreography lands later without redesign →~CONSOL-2
-  - built inside the interval: risen gists ease up →=CONSOL-19, the stars quiet as the sampled clock walks forward →~TIME-20, and the sky's time runs fast →=VIS-40
-  - the booked seam is `GistStarLayer.onStageRise`, the per-interval rise events; it has no consumer yet
-  - reserved, not built: sequential replay flashes of related stars and the pulled-upward rise into the neocortex →~CONSOL-8
+  - built inside the interval: a mote travels inward from each newly risen memory's star and joins the glow →=CONSOL-19, the stars quiet as the sampled clock walks forward →~TIME-20, and the sky's time runs fast →=VIS-40
+  - reserved, not built: sequential replay flashes of related stars and the authored inward choreography; the booked seam →=CONSOL-8
   - a slept synapse's thinning is not animated during the sweep →~CONSOL-19
 - VIS-9 [o] the universe is one navigable volume: the hippocampus lens holds the episodic stars around the self, every published gist gathers into one glow at the centre, and pressing the glow carries the viewer inside to the gist stars →!CONSOL-5
   - no deck above the lens and no gist body outside the glow →=CONSOL-21
   - the inner sky runs no force-sim and holds no coordinate of its own; it is read from the live layout at entry →!INV-5 →=CONSOL-23
   - the latent web never ties a memory to its gist →=VIS-7 →=CONSOL-18
   - the web never intercepts a pick or obscures a body through depth →=VIS-29
-  - the band and its lens →=VIS-15; the glow, crossing, inner movement and read-only pick →=CONSOL-21–25
+  - the band and its lens →=VIS-15; the glow, crossing, inner movement, read-only pick and the chrome inside →=CONSOL-21–26
 - VIS-10 [o] decoration sits on top of the meaning layer: backdrop, star shader, gist shader and motes are render parameters only and never override position, brightness, size, the meaning of emotion colour, or seed →!INV-11
   - a palette swap replaces only the single `mood → color` entry point; rendering code is palette-agnostic →=MOOD-6
   - per-mood colour is a free preference, not decoration →=DECOR-10
@@ -90,8 +90,7 @@
   - the band's mid-plane is the origin the centre pull targets, so radius from the centre reads in all three axes
   - the centre pull's z term carries `force_sim.z_center_gain`, so the cloud tapers instead of piling on the clamp faces; seeds span the band's half-thickness
   - only the knots available to awaken are confined to the lens volume. The wider web has no influence on the sim →=VIS-7
-  - the neocortex lift (`gistZOffset` over `force_sim.gist_z_offset_*`) is added by the renderer on top of the live coordinates and never read by the sim →=CONSOL-6
-  - the layer-separation guard →~CONSOL-5
+  - `gistZOffset` (over `force_sim.gist_z_offset_*`) is golden parity only: it places no body on any surface, no gist is drawn outside the glow, and the sim never reads it →=CONSOL-5 →=CONSOL-6
 - VIS-16 [o] identical graph, `force_sim.seed` and tick sequence must yield byte-identical coordinates on every client
   - every stochastic choice comes from the seeded PRNG, with seed streams derived per node id, so an unrelated new node does not move existing seed placement
   - no `Math.random`, trigonometric placement or logarithmic connectivity formula in the deterministic path
@@ -152,7 +151,7 @@
   - `rendering.latent_web_mote_spacing` and `latent_web_reach` use world units, `latent_web_knot_motes` counts grains per knot and `latent_web_strand_segments` counts segments per curve
   - the `_mobile` variants widen grain spacing, reduce knot and segment counts and fade sooner. Both profiles give the same lens knots for the same seed
   - `UniverseSceneLayers` requires the bundle with no default, so a host cannot wear the web budget on a phone; standalone mobile benches pass the mobile bundle too
-- VIS-29 [o] the scene's layer order is load-bearing and the same on every universe surface: enclosing sky, star backdrop, nebula colour field, latent web, bodies, gist glow, awaken flares, then `PostFX` last; the inner sky composes galaxy sky, inner ambience, gist stars, then `PostFX`; over the composed frame the dust chrome pass draws the page's chrome, outside the scene →!VIS-52
+- VIS-29 [o] the scene's layer order is load-bearing and the same on every universe surface: enclosing sky, star backdrop, nebula colour field, latent web, bodies, gist glow, awaken flares, then `PostFX` last; the inner sky composes galaxy sky, inner ambience, gist stars, then `PostFX`; over either composed frame the dust chrome pass draws the page's chrome, outside the scene →!VIS-52 →~CONSOL-26
   - the sky draws at renderOrder −3, testing depth without writing it, so it fails behind already-drawn stars
   - the nebula (−2) and the web (−1) draw additively without testing or writing depth. One instanced grain draw and one batched hairline draw sit behind every body and take no picks →=VIS-30
   - `PostFX` takes over the render loop, so it mounts last among scene layers; `DustChromeLayer` is declared before it and draws after it by frame priority
@@ -183,7 +182,7 @@
   - fixed polyhedra turn in place from a seed-derived pose; irregular bodies hold still and evolve their surface instead
   - an animated feature stays within 80–100% of its authored form
   - reduced motion freezes a body at its seed-derived pose
-  - an unknown or retired key falls back to the default by name, never to the registry's first row
+  - an unknown or retired key falls back to the default →=VIS-44
 - VIS-33 [o] a star shown away from the universe (`StarPreview`) is the same body, projection, skin and post chain, differing only by a fixed preview size and a slow spin →~RECALL-21
   - size means strength only by comparison and one star alone has nothing to compare with; the panel states strength as a number
   - `SpinGroup` turns the body about the vertical axis per frame, never through React state; reduced motion stops it
@@ -202,7 +201,7 @@
   - kernels sum in the framebuffer (additive, no depth, renderOrder −2), so many colours coexist and bleed instead of averaging
   - over `nebula.max_contributors` the strongest memories are kept
   - each kernel is a camera-facing disc centred on its contributor's coordinate, so the peak stays on its star; falloff `nebula.falloff_exponent`, amplitude `nebula.base_intensity`, tessellation `nebula.field_resolution_web` / `field_resolution_mobile`
-  - the amplitude stays under the bloom threshold: the field is bled colour, never a bloom source burying star surfaces
+  - the amplitude stays under the bloom threshold: the field is bled colour, never a bloom source →=VIS-25
   - the layer imports no emotion, palette or domain module (colours in, pixels out) and feeds nothing into layout, clustering or strength →~MOOD-7
   - the universe screen shows no notice explaining the colour →=MOOD-5
 - VIS-36 [o] draw the backdrop inside the 3D scene with stars and an enclosing `SkySphere` painted on its inner face. DOM or CSS backdrops behind transparent canvases must never return
@@ -232,7 +231,7 @@
   - `advanceSkyRate` is a plain mutable ref the acceleration hosts (product and demo) write every frame and `SkySphere` reads in its own `useFrame`; never React state
   - a non-finite or non-positive rate is coerced to 1, so the sky never stalls or rewinds; the rate returns to 1 when a sweep ends and on the account-scope reset
   - reduced motion freezes the sky at `REDUCED_MOTION_FROZEN_TIME`, one developed nonzero frame shared by every frozen ambient layer
-  - no sheet or veil covers the canvas while time passes; both platforms drive the same channels (sampled clock, sky rate) and render nothing over the scene →~TIME-20
+  - both platforms drive the same channels (sampled clock, sky rate) and render no sheet or veil over the scene while time passes →~TIME-20
 - VIS-41 [o] a skin is the non-domain scene default: `UniverseSkin` holds the default sky effect, the opaque bare night, bloom and camera fov; the active skin is `rendering.active_skin` and only the `emotion` skin is authored
   - bloom, camera and the bare night are never for sale; the sky effect a universe wears is a per-user selection over the skin's default →~VIS-44
   - a skin reads no memory meaning and writes nothing to the domain →!INV-11
@@ -264,9 +263,9 @@
   | `flying` | gliding to a node | `ARRIVED` or `CANCEL` → `idle`; `FLY` re-enters; `FOCUS` → `focusing` |
   - `SELECT` and `CLEAR_SELECTION` apply in every state; in either hold, a click on a body selects and focuses it and a double click flies to it
   - glides disable the controls and drive the camera; arrival is a pure latch (`navigation-latch.ts`) that fires once inside `arriveEpsilon`, re-arms when the camera drifts out or the target changes, and force-arrives after `arriveTimeoutSeconds`
-  - a gist pick sends `SELECT` with `gist:<memoryId>` (`gistNodeId`) and no glide, since a gist body is not a sim node; the star-detail resolver recognizes it only through the injected `parseGistNodeId` →=CONSOL-20
+  - a gist is never picked outside →=CONSOL-21; inside, selecting a gist star flies to it →=CONSOL-25; the star-detail resolver recognizes the pick id `gist:<memoryId>` (`gistNodeId`) only through the injected `parseGistNodeId` →=CONSOL-20
   - the rig polls the machine with `getSnapshot()` each frame; the page lifts the actor so the star-detail panel shares the one selection →~RECALL-21
-  - rig feel (`UNIVERSE_CAMERA_RIG`) is code constants; no `rendering.camera.*` values group exists until a scalar needs cross-surface tuning
+  - no `rendering.camera.*` values group exists until a rig scalar needs cross-surface tuning →~VIS-0
 - VIS-46 [o] start pinned, holding the universe flat around the stars' midpoint. Free mode rotates in any direction ← band depth reads as height only with a stable horizon →~VIS-9
   - pinned: `OrbitControls` orbiting the world's +z (set before construction), no pan, tilt clamped to `pinnedTiltUp` above the flat (the larger allowance) and `pinnedTiltDown` below; azimuth and zoom remain
   - pinned opens at `pinnedOpeningElevation`, a modest rise inside the allowance, never level: a level eye sits in the lens's mid-plane, where its depth collapses to a line
@@ -306,7 +305,7 @@
   - the arithmetic (`layers/dust-chrome.ts`) imports no `three` and no DOM and runs in a unit test; the draw (`DustChromeLayer.tsx`) only uploads and submits
   - reuse the pool and GPU buffers across opens and closes. Parked hosts (hidden tab, inactive canvas) step nothing. Dispose geometry, materials and host registration. Repeated use must not leak
   - cost is read from `dustChromeStats` (points, bodies, step and submit ms); the pass adds no render target and no post pass
-  - it names no colour: palette values arrive from the registry →~UI-32
+  - it names no colour →=UI-65
 - VIS-53 [o] each visible artwork is finished on its own terms: the sky recipes, the star backdrop, the nebula and the latent web each read as a distinct thing in depth, light, space, form, motion and colour harmony, and finishing changes render parameters and the artwork's own shader only →!VIS-10
   - no new pass, render target, draw-call kind or per-frame allocation; instance ceilings, sky headroom and the bloom threshold stay →=VIS-35 →=VIS-39 →=VIS-43
   - evidence is non-browser: pure sampling of recipes, ramps and fields (coverage, luminance headroom, hue spread, depth distribution, motion amplitude) pinned in unit tests beside the artwork, with the before and after values recorded; a live look is a sign-off round on `/design` (→=VIS-51), never the gate
@@ -337,6 +336,7 @@
 - the demo draws the same layers and projections over its own fixtures →~DEMO-30
 
 ## chg
+- r8 261221 VIS-0✎ native waiver→outside camera only, inner-sky gestures by CONSOL-24 ; VIS-7✎ lens, gist layer and bridge→lens and outer weave, risen-gist light→glow light ; VIS-8✎ risen gists ease up→mote joins the glow, upward rise→inward choreography ; VIS-15✎ renderer `gistZOffset` lift→golden parity only, no body ; VIS-29✎ chrome pass over the composed frame→over either frame ; VIS-45✎ gist pick with no glide→no outside pick, inside pick flies ; stale wording and repeated text trimmed
 - r7 261218 VIS-55✎ animated cloud light and local dust at rest and in flight, with a reduced-motion hold
 - r6 261218 VIS-0✎ two z-layers→central glow opening inward, VIS-5✎ z rise→glow and inner star, VIS-9✎ two z-stores→one volume with one entrance, VIS-29✎ gist bodies→gist glow plus inner order, VIS-38✎ galaxy painting exception, VIS-39✎ default `grainient`→`galaxy`, VIS-44✎ `GistStarLayer`→inner-sky gist star, VIS-54✎ risen gist lights→glow light, VIS-55+ galaxy sky
 - r5 261217 VIS-4✎ grey→reflected tint, VIS-7✎ points→web, VIS-9✎ fog→weave, VIS-15✎ lens field→lens knots, VIS-28✎ counts→detail, VIS-29✎ fog and field→web, VIS-31✎ all differences→fact channels, VIS-34✎ exhaustion→reuse, VIS-44✎ palette remount→also relight web, VIS-53✎ field and fog→web, VIS-54+ local light

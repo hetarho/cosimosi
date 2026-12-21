@@ -1,5 +1,5 @@
 # ADMIN admin console
-> r4 | Admin access, account metadata, Twinkle grants, AI configuration, service health and audit records
+> r5 | Admin access, account metadata, Twinkle grants, AI configuration, service health and audit records
 
 ## decisions
 - ADMIN-1 [o] the admin console is a web-only operator surface at `/admin`; the web↔mobile parity rule is waived for it →=ARCH
@@ -51,7 +51,7 @@
   - `SetProviderKey` encrypts at rest with `platform/secretbox` (AES-GCM keyed by the server-only `LLM_KEY_ENCRYPTION_KEY`); `ClearProviderKey` removes the row; an unknown slot ⇒ `ADMIN_UNKNOWN_PROVIDER`
   - key env unset ⇒ the fail-closed `Disabled` cipher refuses key writes (`ADMIN_SECRETBOX_DISABLED`, FailedPrecondition) while the rest of the console runs
   - provider slots, capability support, adapter implementation and each capability's model policy come from the AI registry through the `ProviderCatalog` port →=AI-11 →=AI-40
-  - LLM: one `openrouter` key serves every curated model; no per-vendor LLM key and no BYOK fan-out →=AI-11; the direct transition keys serve only until the cutover →=AI-41
+  - LLM: one `openrouter` key serves every curated model, with no per-vendor key and no BYOK fan-out →=AI-11; a direct LLM provider keeps a key slot only while it stays registered →=AI-41
   - dormant legacy provider-key rows stay until an operator removes them; nothing deletes them automatically →=AI-24
 - ADMIN-12 [o] each capability (`llm`, `embedding`) selects one provider and model via `SetAIConfig`, only among providers that support it, have an adapter and hold a stored key →!ADMIN-11
   - refusals: `ADMIN_UNKNOWN_CAPABILITY`, `ADMIN_UNKNOWN_PROVIDER`, `ADMIN_PROVIDER_CAPABILITY_MISMATCH` (InvalidArgument); `ADMIN_PROVIDER_NOT_IMPLEMENTED`, `ADMIN_PROVIDER_KEY_MISSING` (FailedPrecondition)
@@ -59,10 +59,10 @@
   - `ListProviderModels` sits behind the same eligibility chain; the stored key is used server-side only and never crosses the contract
   - embedding: the listing (Voyage's catalog) is advisory and `SetAIConfig` does no model-list validation; the dimension is enforced when the client is built →=AI-8
   - embedding: a listing failure ⇒ `ADMIN_MODEL_LISTING_UNAVAILABLE` (Unavailable) and manual entry; the control preselects the saved id, keeps an unlisted id selectable (marked unlisted) and offers manual entry
-  - LLM selection is fixed-provider and curated-only →!ADMIN-19
+  - LLM selection follows the registered provider set and is curated-only →!ADMIN-19
   - a provider endpoint is adapter-owned code, never an env, DB or console setting →=AI-16
-- ADMIN-19 [o] if exactly one LLM provider is registered, fix the row to it (`openrouter` after cutover →=AI-41). Save only currently listed curated models →=AI-18 ← unreviewed models must never run in production
-  - `SetAIConfig(llm)` normalizes an empty provider to the single registered LLM provider (while the transition set is registered the provider is named), requires its stored key and a non-empty model, fetches the current listing and refuses a model outside it →=ERR-12
+- ADMIN-19 [o] if exactly one LLM provider is registered, the row is fixed to it; with several, the operator names one (the registered set →=AI-41). Save only currently listed curated models →=AI-18 ← unreviewed models must never run in production
+  - `SetAIConfig(llm)` normalizes an empty provider to the single registered LLM provider (with several registered the request names one), requires its stored key and a non-empty model, fetches the current listing and refuses a model outside it →=ERR-12
   - the curated rule comes from the registry's declared policy, so `internal/admin` and the web console name no vendor →=AI-40
   | `SetAIConfig(llm)` refusal | reason |
   |---|---|
@@ -72,7 +72,7 @@
   - a refused new save keeps the current selection visible as current state, and it cannot be re-saved outside the intersection
   - console: show the single selectable LLM provider as fixed server-reported text or offer a choice when several exist. Allow only listed models, with no default, unlisted, custom-ID or manual fallback on listing failure. Disable saving until selection
   - no model id is copied into TS or i18n; the allowlist is adapter code →=AI-18
-  - no RPC, field, table, query or migration changes; the existing rows hold `openrouter` and a `vendor/model` →~AI-24
+  - curated selection adds no RPC, field, table, query or migration: an `openrouter` row holds the provider and a `vendor/model` →~AI-24
   - LLM and embedding policies never leak into each other: embedding keeps the advisory flow →~ADMIN-12
   - a stored LLM selection naming a provider not registered for LLM is never reinterpreted with its old key →=AI-23
 - ADMIN-13 [o] `cmd/api` and `cmd/worker` must resolve AI configuration with the console's `LLM_KEY_ENCRYPTION_KEY`. A missing or different key fails every keyed DB selection and never falls back to mock
@@ -110,6 +110,7 @@
 - DB-backed admin and Twinkle integration tests run only with a local database (`COSIMOSI_TEST_DATABASE_URL` or `DATABASE_URL`); CI has no Postgres, so a green CI never proves the admin transaction paths
 
 ## chg
+- r5 261221 ADMIN-11✎ ADMIN-12✎ ADMIN-19✎ transition and cutover wording→standing registry rule: one registered LLM provider is fixed, several are named, a direct key slot lasts while its provider is registered
 - r4 261202 ADMIN-19✎ provider always `openrouter`→fixed when one LLM provider is registered, a choice in the transition, curated rule from the registry policy, no vendor name in admin or web · ADMIN-11✎ +model policy via `ProviderCatalog`, +transition keys · ADMIN-13✎ non-`openrouter`→not registered for LLM
 - r3 261103 ADMIN-19✎ one unnamed typed refusal→empty model `ADMIN_MODEL_REQUIRED`, outside the intersection (empty included) `ADMIN_MODEL_NOT_CURATED`, listing or auth failure `ADMIN_MODEL_LISTING_UNAVAILABLE`
 - r2 261102 ADMIN-12✎ advisory model list + manual entry for both capabilities→embedding only · ADMIN-19+ LLM fixed `openrouter`, curated-only save, outage blocks a new save · ADMIN-11✎ any LLM provider key→one `openrouter` key, legacy rows kept · ADMIN-13✎ legacy LLM selection falls through→fails closed

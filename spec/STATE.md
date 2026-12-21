@@ -22,37 +22,37 @@
 | id | rev | tasked | pending | [?] |
 | ------ | --- | ------ | ------- | --- |
 | ARCH | 9 | 9 | - | 0 |
-| PROD | 6 | 6 | - | 0 |
+| PROD | 7 | 6 | PROD-6✎ PROD-11✎ PROD-13✎ PROD-14✎ PROD-16✎ PROD-5✎ | 0 |
 | INV | 2 | 2 | - | 0 |
 | SCI | 3 | 3 | - | 0 |
-| UL | 4 | 4 | - | 0 |
-| MEM | 5 | 5 | - | 0 |
+| UL | 5 | 4 | UL-20✎ UL-18✎ UL-15✎ UL-21✎ UL-12✎ UL-13✎ UL-25✎ | 0 |
+| MEM | 6 | 5 | MEM-20✎ MEM-14✎ | 0 |
 | ENC | 2 | 2 | - | 0 |
 | LINK | 1 | 1 | - | 0 |
-| WRITE | 1 | 1 | - | 0 |
-| TIME | 2 | 2 | - | 0 |
-| RECALL | 4 | 4 | - | 1 |
-| FORGET | 3 | 3 | - | 0 |
-| CONSOL | 3 | 3 | - | 0 |
-| MOOD | 3 | 3 | - | 0 |
-| DECOR | 2 | 2 | - | 0 |
-| DEL | 1 | 1 | - | 1 |
-| DIARY | 2 | 2 | - | 0 |
+| WRITE | 2 | 1 | WRITE-1✎ WRITE-3✎ WRITE-5✎ WRITE-13+ | 0 |
+| TIME | 3 | 2 | TIME-2✎ TIME-15✎ TIME-18✎ TIME-20✎ TIME-21✎ | 0 |
+| RECALL | 5 | 4 | RECALL-5✎ RECALL-8✎ RECALL-10✎ RECALL-26✎ RECALL-14✎ RECALL-23✎ RECALL-25✎ RECALL-30✎ RECALL-33✎ RECALL-34✎ | 0 |
+| FORGET | 4 | 3 | FORGET-1✎ FORGET-5✎ FORGET-18✎ | 0 |
+| CONSOL | 4 | 3 | CONSOL-21✎ CONSOL-22✎ CONSOL-24✎ CONSOL-25✎ CONSOL-26+ | 0 |
+| MOOD | 4 | 3 | MOOD-19✎ | 0 |
+| DECOR | 3 | 2 | DECOR-1✎ DECOR-5✎ DECOR-14✎ DECOR-20✎ DECOR-9✎ | 0 |
+| DEL | 2 | 1 | DEL-27✎ DEL-26✎ DEL-19✎ | 1 |
+| DIARY | 3 | 2 | DIARY-29+ DIARY-1✎ DIARY-2✎ DIARY-11✎ DIARY-4✎ DIARY-15✎ DIARY-6✎ DIARY-10✎ DIARY-13✎ DIARY-19✎ DIARY-21✎ DIARY-27✎ DIARY-28✎ | 0 |
 | SOCIAL | 1 | 1 | - | 0 |
-| TWINK | 4 | 4 | - | 0 |
-| ACH    | 2   | 2      | -       | 0   |
-| MKT | 8 | 8 | - | 0 |
-| DEMO | 7 | 7 | - | 0 |
-| ONB | 4 | 4 | - | 1 |
-| VIS | 7 | 7 | - | 0 |
-| ACCT | 5 | 5 | - | 1 |
-| AUTH | 3 | 3 | - | 0 |
-| CLIENT | 3 | 3 | - | 0 |
-| UI | 8 | 8 | - | 2 |
-| ERR | 3 | 3 | - | 0 |
+| TWINK | 5 | 4 | TWINK-4✎ TWINK-2✎ TWINK-13✎ TWINK-14✎ TWINK-20✎ TWINK-37✎ TWINK-15✎ TWINK-18✎ TWINK-34✎ TWINK-1✎ TWINK-11✎ TWINK-16✎ TWINK-17✎ TWINK-27✎ TWINK-39✎ TWINK-40✎ | 0 |
+| ACH | 3 | 2 | ACH-5✎ ACH-10✎ ACH-18✎ | 0 |
+| MKT | 9 | 8 | MKT-6✎ MKT-24✎ MKT-30✎ MKT-16✎ | 0 |
+| DEMO | 8 | 7 | DEMO-1✎ DEMO-7✎ DEMO-35✎ DEMO-29✎ | 0 |
+| ONB | 5 | 4 | ONB-3✎ ONB-18✎ ONB-16✎ | 1 |
+| VIS | 8 | 7 | VIS-0✎ VIS-7✎ VIS-8✎ VIS-15✎ VIS-29✎ VIS-45✎ | 0 |
+| ACCT | 6 | 5 | ACCT-25✎ ACCT-10✎ ACCT-23✎ ACCT-24✎ ACCT-32✎ ACCT-39✎ ACCT-40✎ ACCT-5✎ ACCT-30✎ ACCT-31✎ ACCT-6✎ ACCT-7✎ ACCT-21✎ | 0 |
+| AUTH | 4 | 3 | AUTH-20✎ | 0 |
+| CLIENT | 4 | 3 | CLIENT-9✎ CLIENT-32✎ | 0 |
+| UI | 9 | 8 | UI-57✎ UI-69+ UI-18✎ UI-33✎ UI-35✎ UI-44✎ | 2 |
+| ERR | 4 | 3 | ERR-12✎ ERR-18✎ ERR-16✎ | 0 |
 | OBS | 1 | 1 | - | 0 |
 | AI | 4 | 4 | - | 1 |
-| ADMIN | 4 | 4 | - | 0 |
+| ADMIN | 5 | 4 | ADMIN-11✎ ADMIN-12✎ ADMIN-19✎ | 0 |
 
 ## review
 | id | st |
@@ -125,6 +125,4 @@
 | guidesky | 2 | 1 | 1 | 0 | 0 | 0 | 0 | 2026-12-16T09:04:24.440Z | [history](work/guidesky.json) |
 
 ## next
-- gusta-update-ssot PROD — reconcile PROD-14 “two z layers” with PROD-10 “one volume around the self”. Check “recall (Twinkle…)” and “summed recall cost” in the flows against TWINK-4 “`Recall` and `RecallDiaryStars` are free”.
-- gusta-update-ssot DIARY — reconcile DIARY-1 “recall spends”, DIARY-11 “the paid door” and DIARY-28 “`recall-diary-stars` (the paid door)” with RECALL-1 “free reconstruction”, DIARY-3 “no quote, spend, recall” and DIARY-21 “without an economy check or debit”.
-- no runnable task: resolve blocked, parked or deps
+- gusta-create-task ACCT ACH ADMIN AUTH CLIENT CONSOL DECOR DEL DEMO DIARY ERR FORGET MEM MKT MOOD ONB PROD RECALL TIME TWINK UI UL VIS WRITE

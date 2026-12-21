@@ -1,18 +1,17 @@
 # DEMO demo
-> r7 | Signed-out `/demo` sandbox, fixture sets, ten tutorial beats, free play and isolation
+> r8 | Signed-out `/demo` sandbox, fixture sets, ten tutorial beats, free play and isolation
 
 ## decisions
 - DEMO-1 [o] signed-out, frontend-only demo. No auth, `apps/api` RPC, DB write or LLM call
   - no AI port is referenced or mirrored (`Extractor`, `Semanticizer`, `Embedder`) →~AI
   - platform telemetry and the app-shell auth-session bootstrap run above every route; they are not product calls and are out of scope
   - `/demo` sits under `rootRoute` beside `/login`, outside the authenticated subtree, with no `beforeLoad` of any kind (no auth guard, no diagnostics gate) →=CLIENT
-  - outside the authenticated layout, so `PaletteBootstrap`, `ProfileGate`, `DecorationBootstrap` and `AchievementNoticeHost` never run on it
+  - outside the authenticated layout, so `ProfileGate`, `DecorationBootstrap` and `AchievementNoticeHost` never run on it
   - the page imports no router: the app-layer `DemoRoute` hands it `onSignUp`
   - the guarantee is the absence of any way to obtain a transport, not review →!DEMO-10
 - DEMO-2 [o] the demo may advance time freely and change any state at no Twinkle cost →!INV-13 ← show days of forgetting and gist progression in seconds
   - not a violation: the rules never applied here; the price of the exemption is isolation →!DEMO-9
   - exempt in practice: monotone-time guards (→~INV-10), the past-dated launch rule, sync consent, every spend gate
-  - "unlimited stardust" is discharged by absence, never by a large number →=DEMO-8
   - every exemption is page state in `pages/demo/model`; none is expressible in shared code →=DEMO-17
 - DEMO-3 [o] the demo runs ten fixed beats in order as a step-gated tutorial on the real controls, and the visitor performs each one →!ONB-1
   | # | beat id | what the visitor does (anchor) | advances on | what it shows |
@@ -58,10 +57,10 @@
   - entering and leaving both run `resetUniverseUserState()` (every module-level universe store: read models, clock mirror, awaken registry, latent-consumed store); leaving also runs `resetMoodPalette()`
   - the entry reset is why every entry and every start-over plays the awaken choreography again
   - the leave reset is why a tried palette cannot bleed into the landing or a later session
-  - no entry in the shared user-state reset registry: the demo mounts no server-backed mirror and cleans up at its own boundary; `PaletteBootstrap` re-applies the account palette on sign-in →=CLIENT
+  - no entry in the shared user-state reset registry: the demo mounts no server-backed mirror and cleans up at its own boundary; `DecorationBootstrap` re-applies the account palette as the authenticated subtree mounts →=CLIENT
   - the way out the demo offers is the signup CTA, a navigation that hands nothing to the account →~DEMO-33
 - DEMO-8 [o] no currency, price, cost, quote, purchase, achievement or payment UI. Ornaments can be tried, never sold
-  - "unlimited stardust" is discharged by absence: no balance, cost or spend gate is rendered or reachable; a balance on a page that never charges is noise at best and a payment smell at worst
+  - "unlimited stardust" is discharged by absence, never by a large number: no balance, cost or spend gate is rendered or reachable; a balance on a page that never charges is noise at best and a payment smell at worst
   - the absence is structural: the fixture holds no price, Twinkle amount, ornament or achievement data (→=DEMO-13), and the import closure bans every path to a price, a balance or the achievement mirror →!DEMO-10
   - the decoration sheet takes catalog names from `@cosimosi/store/i18n` only (id→name map and group titles); the store barrel, which carries `ornamentCost`, `unownedTotal` and `Decorate`, is banned
   - the renderer key comes from a local helper (`ornamentRendererKey`), not the store's `ornamentRegistryKey`
@@ -174,7 +173,7 @@
   - the result caption names the completed change, and dismissing the result completes the beat; returning to the overview preserves the camera's continuity
 - DEMO-23 [o] the run's phase is one XState machine, `demoRunMachine` (`pages/demo/model/run-machine.ts`): `tutorial(<beat>)` steps beat by beat into `freePlay`, which no transition leaves; `SKIP` reaches it from every beat →!DEMO-3
   - every tour control's pressability derives from this machine alone (`isDemoAnchorInteractive`): while the tutorial runs only the current beat's controls are pressable, the rest render disabled
-  - skip, the signup CTA and start-over are not tour controls: they sit above the gate →~DEMO-33
+  - skip, the signup CTA and start-over are not tour controls: they sit above the gate, always visible and pressable →~DEMO-33 →=ONB-4
   | beat | pressable while it runs |
   |---|---|
   | `diary_appears` | the diary card and its read control |
@@ -187,7 +186,6 @@
   | `signup_cta` | the whole room |
   - `syncDemoRunMachine` is the one seam that walks the phase in step with the sequence engine (N advances → N `NEXT`, skip or abandon → `SKIP`, completion → the final `NEXT`); idempotent
   - the gate is the demo's own layer over the engine, whose chrome stays non-modal →=ONB
-  - skip sits above the gate, always visible and pressable →=ONB-4
 - DEMO-24 [o] completing the last beat or pressing skip moves the run to free play for good: every control opens and no tutorial chrome lingers →!DEMO-23
   - the write control keeps drawing prepared diaries, cycling through the pool, through the same entry → split → launch walk; a dismissed sheet reopens on the write control with its draft
   - the three time grains, per-memory repeatable recall, per-memory gist timers and decoration stay open in any order
@@ -228,7 +226,7 @@
   - divergences: no balance (→=DEMO-8), no archive (no route; a memory's diary opens from its panel), time jumps under the clock as quiet text buttons, signup and start-over top-right
   - write flow: the product dialog and `writing_flow_*` labels, split → proposal rows (name, mood chip, source passage, neuron chips) → launch, read-only with no revise and no error arm; a launch closes the dialog before the memory goes up
   - a picked memory opens a star-detail twin: the star in its own frame at the demo clock, meta rows from the shipped read-time functions, current words with the forgetting shown (`currentDecaySpans`), two labelled actions: recall and the original diary
-  - `DemoEntryReader` is the read-only twin of the opened diary entry (→~DIARY-19): a dialog titled by the diary date, the body verbatim, its memories as mood chips, and no action slot; the demo has no archive route and calls no archive RPC
+  - `DemoEntryReader` is the read-only twin of the opened diary entry (→~DIARY-19): a dialog titled by the diary date, the body verbatim with no lock or price (the product's paid read →~DIARY-29 has no twin →=DEMO-8), its memories as mood chips, and no action slot; the demo has no archive route and calls no archive RPC
   - one surface at a time: each opens by closing the one it came from, so the canvas is never under two scrims
   - picking a star or its gist body on the canvas is the one way into its panel; the demo has no gist-view twin and shows no gist text →~CONSOL-20
 - DEMO-30 [o] the demo mounts its own canvas host (`DemoUniverseScene`) over the real render layers and the real force sim, composed like the product universe widget →=VIS
@@ -264,10 +262,10 @@
   - no standing theory note on the page: honesty is the review of every sentence, and the inspired-by framing with its denial belongs to the landing →~MKT
   - no sentence may let the visitor conclude they are looking at a brain: no "works like a brain", no positions as the brain's coordinates, no therapeutic claim
   - voice: restrained and literary, no translation-ese, no decorative emoji, no sales pressure; fixture text reads as entries someone wrote
-- DEMO-35 [o] `/demo` is web-only by explicit waiver: a Visitor surface reached from the landing page, and the Visitor gets web-funnel behaviour only →~MKT-3
+- DEMO-35 [o] `/demo` is web-only by explicit waiver: a Visitor surface reached from the sign-in door, the landing and the blog (→~ACCT-30 →~MKT-3 →~MKT-32), and the Visitor gets web-funnel behaviour only
   - stated in writing because `lint:fsd:layout` does not enforce web↔mobile page peering, so an unstated waiver is a silently broken rule →=ARCH
   - `steiger` needs no exemption for `pages/demo`: a page slice is not an insignificant slice
-  - the fixture package raises no parity question: it is pure and shared by construction
+  - the fixture package raises no parity question →=DEMO-11
 - DEMO-36 [o] skipping any beat immediately launches remaining tutorial-triple diaries, clears the room and frames the whole universe before free navigation →!DEMO-24
   - the seed is the set's `DemoDiaryTriple`: its memories, the neurons they activate and the co-fired synapses (→=DEMO-18) give the cross-diary cluster and a decay spread, while the extras stay in the pool for the write control to add →=DEMO-4
   - seeded diaries launch by the pressed launch's rule, in diary-date order: the clock lands on the newest and never rewinds, gist anchors ride the jump, and a diary dated before the clock arrives aged →=DEMO-19/21
@@ -276,7 +274,7 @@
   - the room clears: the open surface closes (write flow, a memory's panel, the recall walk, the diary reader, the decoration sheet), and no tour focus, ring, mask or caption remains →=DEMO-25
   - in-flight moments land: a committed recall keeps its effect and an uncommitted one is dropped, a running time sweep lands on its final date without reporting, and a pending scene hold or sky-preview handoff is cancelled
   - the overview frames every launched memory, both bands, clear of the HUD's rendered top and bottom bands at every width including narrow side-by-side windows; it holds for `demo.reveal_hold_ms` while the new memories settle, then hands its pose to free navigation →=DEMO-30
-  - only the skip press seeds: completing the last beat or the host's abandon adds nothing, and normal beats, real-account onboarding and the rendering style are unchanged →~ONB
+  - only the demo's skip press seeds: completing the last beat or the host's abandon adds nothing, and an onboarding skip seeds nothing →~ONB
   - the seed is page state like every other demo fact: no storage, URL, server or account write →=DEMO-7; start-over re-enters the tour from beat 1 on an unseeded universe →=DEMO-33
 
 ## flow
@@ -292,6 +290,7 @@
 - the demo runs on the shared sequence engine and chrome (`@cosimosi/sequence`, `widgets/sequence-guide`, `features/highlight-next-control`); demo and onboarding differ only in the injected script and data →=ONB-1
 
 ## chg
+- r8 261221 DEMO-1✎ DEMO-7✎ `PaletteBootstrap`→`DecorationBootstrap` ; DEMO-35✎ reached from the landing page→from the sign-in door, the landing and the blog ; DEMO-29✎ +the twin's diary body has no lock or price ; stale wording and repeated text trimmed
 - r7 261218 DEMO-10✎ include the shared flight controls in the demo import closure
 - r6 261217 DEMO-36+ skip seeds the triple, clears the room, frames the overview before free camera; DEMO-19✎ one diary at a time→except the skip's triple; DEMO-20✎ every clock move sweeps→seed lands at once; DEMO-24✎ skip→seeded overview; DEMO-30✎ free camera on free play→after the overview hold
 - r5 261103 DEMO-25✎ continuous row cue→uncovered changed-sky preview; DEMO-31✎ immediate zoom/scroll after sky choice→1000ms overview, restart on another sky and cancel on leaving

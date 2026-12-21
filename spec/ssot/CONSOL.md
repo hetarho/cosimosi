@@ -1,5 +1,5 @@
 # CONSOL consolidation
-> r3 | Clock-driven replay, downscaling and gist progression, text and display
+> r4 | Clock-driven replay, downscaling, gist progression and text, the gist glow and the inner sky
 
 ## decisions
 - CONSOL-1 [o] consolidation runs while the clock advances, with no batch: the `Consolidator` is the production binding of the advance hook and runs inside the advance transaction on both launch and recall sync →!TIME-14
@@ -47,7 +47,7 @@
   - gist texts are LLM output with no golden parity
 - CONSOL-8 [o] an authored inward choreography and the sequential replay of related stars are reserved, not built: the slot exists so the authored choreography drops in without re-plumbing →=VIS-8
   - built today: the neutral rise →!CONSOL-19
-  - the booked seam: per-interval rise events (memory id, stage) on `GistStarLayer.onStageRise`, with no consumer yet
+  - the booked seam: the newly risen ids per read, from `risenIds` in `GistGlowLayer`, with no other consumer yet
   - timing the rise inside the acceleration sweep belongs to this slot →~TIME-20
 - CONSOL-9 [o] the gist timer: each memory counts down to its next gist stage in universe time, one stage per `semantic.gist_units_per_stage` modulated universe-days; recall resets it to delay the next stage but never lowers a risen one →!TIME-10
   - `GistUnitsElapsed(now, resetAt, arousal, strength)` = floor(whole universe-days since the anchor ÷ slow ÷ `semantic.gist_units_per_stage`); 0 at the anchor
@@ -55,7 +55,6 @@
   - slow is the forgetting slow factor (arousal and `EffectiveStrength`) →=FORGET-6; arousal only, never valence →=INV-3; no second modulation coefficient
   - `Semanticize(stage, units)` = min(stage + units, 4): monotone, total; one advance may cross several stages
   - recall and reconsolidation write the anchor = the post-sync clock →=RECALL-3; nothing lowers `semantic_stage` →=INV-10
-  - a frequently recalled memory gistifies and forgets slower
   - independent of forgetting: a different anchor →=FORGET-10
   - a materialized crossing consumes its units from the anchor (`ConsumeGistUnits`): the anchor moves forward by exactly the days those units spanned and residual sub-unit days carry →!CONSOL-10
 - CONSOL-10 [o] consolidation is exactly-once per slept interval: the per-user watermark `universe_state.consolidated_through` clamps every invocation to its unprocessed suffix
@@ -94,7 +93,7 @@
   - the floor is released with the collection (the user-scope reset); a genuine downward correction arrives on the next full load
   - a surface writing staged fixtures into that store must release them between scenes →~DEMO
 - CONSOL-17 [o] a memory at `semantic_stage` N ≥ 1 has exactly one inner gist star at stage N. Stages deepen a single representation (trace transformation)
-  - `gist-star-channels.ts` (`packages/universe`, shared by web and mobile) emits the instances; the inner-sky star layer positions each from the inner layout →=CONSOL-23
+  - `gist-star-channels.ts` (`packages/universe`) emits the instances; the inner-sky star layer positions each from the inner layout →=CONSOL-23
   - the position is never stored, server-derived or reverse-projected →=INV-5
   - colour = the memory's mood through the one palette seam, unchanged by a rise →=MOOD-6
   - size = `EffectiveStrength` in `rendering.gist_star_size_*`; softness `rendering.gist_star_diffuse` at stage 1, deepening to fully diffuse at the top stage
@@ -108,7 +107,7 @@
 - CONSOL-19 [o] the neutral rise is one-way and plays when a newly risen stage lands in the read model →!INV-10
   - one faint mote travels from the memory's live star inward along its own direction and joins the glow; it is never a pickable body
   - the first non-empty projection seeds silently (no mass rise on page load), an empty interval plays nothing, and a stale read cannot replay a rise
-  - the rise never blocks the data path; its length is the layer constant `GIST_RISE_DURATION_SECONDS`
+  - the rise never blocks the data path; its length is fixed inside `GistGlowLayer` (1.4 s)
   - show thinner synapses after downscaling without animating the change
 - CONSOL-20 [o] a gist star is read-only: selecting it opens the paid gist view for that memory, never recall →=RECALL-8
   - the pick id is `gist:<memoryId>` (`gistNodeId`), stable across rises; the server decides which rung the view reaches
@@ -118,13 +117,15 @@
   - shown once at least one live memory has `semantic_stage` ≥ 1; with none the web stays and neither the glow nor the entrance exists
   - its brightness grows with the published count under a cap `GIST_GLOW.maxBloom`, so the web around the centre stays legible
   - its colour is the published gists' moods blended through the one palette seam →=MOOD-6
-  - entering is a deliberate press on the glow or its labelled control, never a hover, scroll or zoom past it
+  - entering is a deliberate press on the glow or on the universe chrome's inner-sky control →=UI-69, never a hover, scroll or zoom past it
   - entering, looking around and leaving are navigation: free, with no Twinkle and no write →=TWINK-4
-- CONSOL-22 [o] the viewer shrinks to 1/100 and passes through the glow into the inner sky in one continuous perspective. It should feel like entering the memories
+- CONSOL-22 [o] the viewer shrinks to 1/100 and flies straight through the glow into the inner sky in one continuous perspective. It should feel like entering the memories
+  - the crossing starts from the current camera pose and carries the eye straight to the glow: no cut, no jump to a preset angle, no orbit or roll, and no turn before the approach
+  - any aim correction blends into the approach itself
   - one outside unit spans `INNER_SKY.scale` (100) inner units; the eye's distance to the centre falls geometrically while the field of view holds, so the light opens into separate stars without a cut
   - the overlapping points separate around the viewer as the light fills the frame; the arrival leaves the middle of the view open
   - the same B galaxy sky surrounds both sides of the crossing →=VIS-55
-  - leaving reverses the crossing; reduced motion cuts directly between the same two views
+  - leaving reverses the same line; reduced motion cuts directly between the same two views
 - CONSOL-23 [o] the inner layout is read from the live universe, never invented: one star per live memory with `semantic_stage` ≥ 1, placed so the outside relations hold inside →=VIS-1
   - direction = the memory's live direction from the world origin, snapshotted at entry and held while inside; apparent distance = the rank of its live radius, mapped into a shell inside the bounded sphere `INNER_SKY.radius`
   - shared-neuron clusters outside therefore stay clusters inside; no fictional group, spiral arm, title or quote is added
@@ -135,23 +136,36 @@
 - CONSOL-24 [o] inside, the viewer moves freely within the bounded sphere: forward and back, sideways, up and down, and turns to look around; the boundary holds the eye without bouncing
   - keyboard: W/S forward and back, A/D sideways, Q/E down and up, arrow keys turn, Shift moves faster
   - pointer: drag turns, the wheel moves forward and back
-  - touch: one-finger drag turns, a two-finger pinch moves forward and back; on-screen controls move, return to the arrival and leave
+  - touch: one-finger drag turns, a two-finger pinch moves forward and back; on-screen controls move and return to the arrival
+  - movement has inertia: a held key or control accelerates the eye toward its speed and releasing lets it glide to rest; the wheel, the pinch and the on-screen controls use the same easing ← it should feel like floating through space
+  - at rest the eye floats: a slow, small drift up, down and sideways that never carries a star out from under the pointer
+  - reduced motion removes the float and the glide
   - pitch stops short of straight up and down; turning changes the view alone
+  - a click or a tap on a star without a drag selects it →=CONSOL-25; no layer above the sky may swallow that input
+  - the on-screen controls use the product icon set →=UI-57, never a text character or an emoji
   - every star stays reachable by touch and keyboard as the sky grows: a labelled next and previous control flies to each star in a stable nearest-first order
   - hundreds of stars stay smooth: projection and hit testing are one pass over typed arrays with no per-frame allocation, and hit testing runs only on input
-- CONSOL-25 [o] selecting an inner star flies to it and opens its existing gist quote; closing returns to the same star and heading, and leaving restores the outside →!RECALL-31
+- CONSOL-25 [o] selecting an inner star flies to it and opens its existing gist quote; closing returns to the same star and heading →!RECALL-31
   - a quote cancel is navigation; only an explicit confirmation requests `ViewSemantic` →=RECALL-8
-  - no gist text appears in a preview, label or list; a star is named only by its memory's existing title
-  - leaving restores the prior outer camera, pinned or free hold and focus →=VIS-46
+  - star detail's gist action arrives here as a selection of that memory's star →=RECALL-23
+  - no gist text appears in a preview, label or list; a star is named only by its memory's `name`
+  - leaving restores the prior outer camera and focus, under the hold the view toggle then shows →=VIS-46
   - a selected gist that disappears clears its selection; when none remain the viewer returns outside, with no entrance
   - loading shows no glow until the universe read lands; a read error keeps the existing canvas error and retry →=VIS-0
+- CONSOL-26 [o] inside the inner sky the universe chrome stays and works: the time HUD, writing, the archive, `/me`, the Twinkle balance, decoration and the view toggle keep their places, and only the inner-sky control changes, from entering (`inner_sky_name`) to leaving (`inner_sky_leave`) →=UI-69
+  - the inner sky adds only what moving inside needs: the on-screen movement, next, previous and arrival controls →!CONSOL-24; no second header, title or leave button
+  - the decoration panel previews on the inner sky while inside →=DECOR-20
+  - a launch from inside returns outside before its acceleration and reveal →=TIME-19
+  - a dialog, sheet or panel opened inside pauses flight input and resumes it on close
+  - the view toggle keeps setting the outside view's pinned or free hold
+  - web and mobile alike →~CONSOL-17
 
 ## flow
 - advance: `OnAdvance(from, to]`(from nil or to ≤ from: nothing) → watermark clamp(covered: nothing) → per memory: gist units → `Semanticize`(text present: publish stage + provenance | missing: pending rise) → repair enqueue → decay-stage fill
 - advance, batched: stage and pending writes → `Downscale` slept synapses → replay touch → `consolidate` enqueue → watermark = `to`
 - `Downscale` runs before the replay touch so the slept-edge filter sees pre-replay recency
 - regen: reconsolidation(revision + 1) → `semanticize` job → completion(fence lost: nothing | merge kept stages → finalize pending → job done)
-- read: `semantic_stage` → high-water mirror → glow at the self (none: no entrance) → press → crossing → inner layout snapshot → look and move → select star → gist quote(cancel: stay | confirm: `ViewSemantic`) → close at the same heading → leave → prior outer view
+- read: `semantic_stage` → high-water mirror → glow at the self (none: no entrance) → press the glow or the inner-sky control → straight crossing from the current pose → inner layout snapshot → float and move, chrome kept → select star(click, tap or star detail's gist action; next and previous only fly) → fly → gist quote(cancel: stay | confirm: `ViewSemantic`) → close at the same heading → leave by the inner-sky control → the same line back → prior outer view
 
 ## constraints
 - `values.yaml` keys owned here: `semantic.gist_units_per_stage`, `consolidation.downscale_factor`, `consolidation.downscale_floor`, `consolidation.downscale_weak_bias`, `consolidation.replay_neighbor_hops`, `force_sim.gist_z_offset_min`, `force_sim.gist_z_offset_max` (golden parity only), `rendering.gist_star_size_min`, `rendering.gist_star_size_max`, `rendering.gist_star_diffuse`
@@ -162,6 +176,7 @@
 - `INNER_SKY.*` and `GIST_GLOW.*` are code constants in `packages/universe`, not values
 
 ## chg
+- r4 261221 CONSOL-21✎ labelled control→universe chrome's inner-sky control ; CONSOL-22✎ +straight crossing from the current pose, no cut, orbit or roll ; CONSOL-24✎ +inertia, rest float, click and tap select, icon-set controls, leave moved to the chrome ; CONSOL-25✎ title→`name`, +star detail's gist action ; CONSOL-26+ universe chrome stays inside the inner sky ; stale wording and repeated text trimmed
 - r3 261218 CONSOL-5✎ z decks→one volume, CONSOL-6✎ z copy→glow, CONSOL-8✎ upward→inward, CONSOL-17✎ z offset→inner layout, CONSOL-18✎ height→glow, CONSOL-19✎ ease up→mote, CONSOL-20✎ outside→inner pick, CONSOL-21+ gist glow, CONSOL-22+ crossing, CONSOL-23+ inner layout, CONSOL-24+ inner movement, CONSOL-25+ select and return
 - r2 261217 CONSOL-5✎ scattered stars→lens knots, CONSOL-17✎ shared fog→shared web, CONSOL-18✎ neutral gap fog and its intensity key→locally lit web
 - r1 261102 initial

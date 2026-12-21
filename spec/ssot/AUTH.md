@@ -1,9 +1,8 @@
 # AUTH authentication
-> r3 | Client sessions, bearer verification, request identity and access to the universe
+> r4 | Client sessions, bearer verification, request identity and access to the universe
 
 ## decisions
-- AUTH-1 [o] Supabase Auth is the only identity provider. Sessions and API access tokens must come from Supabase. Stored account data →=ACCT-12
-  - the request identity carries the Supabase subject alone →!AUTH-12
+- AUTH-1 [o] Supabase Auth is the only identity provider. Sessions and API access tokens must come from Supabase. Stored account data →=ACCT-12; the request identity →=AUTH-12
 - AUTH-2 [o] the adapter contract offers two sign-in methods behind the facade, email+password and Google OAuth; which ones each app's entry offers →=ACCT-30 →~ACCT-5
   - `signUpWithPassword` resolves `signedIn` or `confirmationRequired`; confirmation-required settles the session `signedOut` through the existing transition and adds no status and no gate decision →~ACCT-31
 - AUTH-3 [o] the client session lifecycle is one XState machine, `sessionMachine` (`packages/auth`), whose context holds only `status`, `userId`, `expiresAt`, `error` →=ARCH
@@ -82,7 +81,7 @@
   - no mobile landing page (waiver) →=MKT-26
   - an invite link while signed out opens the stack on `SignUp`; while authenticated the captured token is dropped →=ACCT-34
 - AUTH-20 [o] an authenticated session passes the profile gate, then the decoration bootstrap, before any product screen mounts; the door and diagnostics surfaces wait for neither
-  - the profile gate's arms (hold, nickname step, first colour screen, children, refused) →=ACCT-32; it mounts only for `authenticated`/`refreshing`
+  - the profile gate's arms (hold, nickname step, first colour screen, children, restore screen for a withdrawn sign-in, refused) →=ACCT-32; it mounts only for `authenticated`/`refreshing`
   - decoration bootstrap (`DecorationBootstrap`, mobile `MobileDecorationBootstrap`): mood colours and ornament selection both settle before the product paints; an error settles too, entering on defaults →=MOOD →=DECOR
   - `LocaleBootstrap` and the achievement notice host mount only inside this subtree →=ACH
 - AUTH-21 [o] a first-run user (a settled `GetUniverse` with zero memories) lands on the same universe scene, not a separate route: the latent field plus `universe_first_run_welcome` above the diary-writing entry →=ACCT-2
@@ -98,7 +97,7 @@
   - Go `internal/platform`: `AuthInterceptor`, `SupabaseJWTVerifier`, `UserScope`; context packages consume `UserScope`, never tokens
 
 ## flow
-- sign-in: door(`login`) → Google(web redirect | system browser → `cosimosi://auth-callback` → PKCE exchange) or password → `authenticated` → `loginReturnTarget(from)` → profile gate(no profile: nickname step) → decoration bootstrap → product
+- sign-in: door(`login`) → Google(web redirect | system browser → `cosimosi://auth-callback` → PKCE exchange) or password → `authenticated` → `loginReturnTarget(from)` → profile gate(no profile: nickname step | withdrawn: restore screen →=ACCT-25) → decoration bootstrap → product
 - RPC: `getAccessToken`(refresh within skew) → `Bearer` → `AuthInterceptor`(public: pass | invalid: Unauthenticated | JWKS down: Unavailable | valid: `UserScope`) → withdrawn scope → handler
 
 ## constraints
@@ -106,6 +105,7 @@
 - environment, not values: the Supabase project URL and keys, `SUPABASE_JWT_SECRET`, JWT audience and issuer, the token storage choice
 
 ## chg
+- r4 261221 AUTH-20✎ profile gate arms +restore screen for a withdrawn sign-in ; repeated text trimmed
 - r3 261103 AUTH-3✎ OAuth "add no states or events"→"add no statuses"; sign-in attempt, local/forced sign-out, bootstrap settling and disposal→machine states
 - r2 261103 AUTH-24✎ `packages/auth` "session + pending invite, signup flag, withdrawal coordinator"→"session only"; account lifecycle pieces→`packages/account`
 - r1 261102 initial

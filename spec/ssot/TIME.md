@@ -1,5 +1,5 @@
 # TIME universe time
-> r2 | Universe clock, date rules, sync consent and advance effects
+> r3 | Universe clock, date rules, sync consent and advance effects
 
 ## decisions
 - TIME-1 [o] a diary dated before the universe clock is saved but launches no `EpisodicMemory`, and the clock stays unmoved →!INV-10
@@ -13,16 +13,15 @@
   - the server outcome is authoritative: `LaunchStarsResponse.past_dated` with the interval `{clock, clock}`; clients key off the flag, never off an empty `memory_ids`
   - the FE `isPastDated` (`packages/universe`) only predicts the outcome for the pre-launch notice →=WRITE
   - a past-dated save is not a launch: no Twinkle earn →=TWINK-3, no achievement counter →=ACH, no invite settlement →=ACCT
-  - consequence: days written late but in date order each launch; a diary older than the clock (a retrospective years back) never raises memories
-- TIME-2 [o] launch advances to the diary date. Recovery (free reconstruction or paid stored-text restoration) advances to today with consent ← syncing to today closes off unwritten past dates
-  - launch: the advance is the last step of the launch transaction, atomic with the launch rows →=ENC
-  - recall: `Recall`, `RestoreMemoryText` and compatibility `RecallDiaryStars` (→~DIARY-3) sync to today inside their own transaction →!TIME-15, gated by consent →!TIME-16
-  - `ViewSemantic` never advances the clock and takes no consent; its transaction surface has no clock advance →=RECALL-8
-  - nothing else moves the clock: no read →=TIME-3, no cron or worker job →=TIME-4, no admin action, no onboarding step →=ONB
+- TIME-2 [o] two things move the clock: a launch dated on or after it moves it to the diary date; `Recall` and `RestoreMemoryText` sync it to today with consent ← syncing to today closes off unwritten past dates
+  - launch: the advance is the last step of the launch transaction, atomic with the launch rows →=ENC; a launch that skips unwritten dates says so first, with no consent press →=WRITE-13
+  - `Recall` and `RestoreMemoryText` sync inside their own transaction →!TIME-15, gated by consent →!TIME-16
+  - no surface offers a whole-diary recall; `RecallDiaryStars` keeps its consent contract only as a compatibility RPC with no caller →=DIARY-21
+  - nothing else moves it: not `ViewSemantic` (no consent field, no clock advance on its transaction surface →=RECALL-8), `ViewDiary` →=DIARY-29, the archive, navigation, deletion, decoration or `/me`; no read →=TIME-3, cron or worker job →=TIME-4, admin action or onboarding step →=ONB
   - `SyncToToday` is a service capability, not a user action: no RPC and no button sync the clock on their own
   - every advance returns its interval: `previous_universe_time` / `universe_time` on `LaunchStarsResponse`, `RecallResponse` (also used by restoration), `RecallDiaryStarsResponse` (empty `previous` = unborn clock) →~TIME-19
 - TIME-3 [o] viewing never advances time: while the user only looks, the universe stays at its last clock value and nothing forgets →!INV-10
-  - coming back after real-world days or weeks and only viewing leaves every memory exactly as bright as it was; forgetting follows universe time, never real time →=FORGET-1
+  - forgetting follows universe time, never real time →=FORGET-1
   - viewing metadata and the current (forgotten) text is free and effect-free →~RECALL-1
   - read RPCs are `NO_SIDE_EFFECTS` and advance no clock: `GetUniverse`, `SyncStatus`, `GetProvenance`, `Export`, `GetDiaries`, `GetDiaryCalendar`
   - structural guard: read ports carry no clock-advance method (`AdvanceUniverseClock` exists only on `LaunchTx` and `ProgressionTx`); the archive reads' guard →=DIARY
@@ -40,7 +39,7 @@
   - label `universe_time_hud_label`; the value is the ISO date from `GetUniverse.universe_time` via `entities/universe-clock`
   - unborn clock ⇒ the empty-universe line `universe_time_hud_empty`, never a date and never blank
   - while an acceleration plays it shows the sweeping date, then the committed value →~TIME-19
-  - label and value only: no control on the HUD can rewind time, place a memory or edit meaning →!INV-11
+  - label and value only, with no control →=TIME-19
 - TIME-7 [o] the clock is stored as one `universe_state` row per user: `user_id` primary key, `current_universe_time DATE NOT NULL` →!TIME-5
   - day granularity, like every universe-time column (`created_universe_time`, `last_recalled_universe_time`, `semanticize_timer_reset_at`, `last_activated_universe_time`); a finer clock carries no signal the model can read
   - universe dates are UTC-day values (date-only, UTC midnight); a local-zone timestamp is never a universe-time input
@@ -52,7 +51,6 @@
   - the row is deleted only by the withdrawal purge →=ACCT-10
 - TIME-8 [o] the clock never moves backward: the domain advance is `AdvanceClock(current, target) = max(current, target)` at day granularity →!INV-10
   - the only SQL write path, `AdvanceUniverseClock`, is a single-row upsert that holds the value with `GREATEST`; defense in depth, the domain still computes the target
-  - no `UPDATE` can lower `current_universe_time`; no operation rewinds the clock, by construction
   - every advancing transaction (launch, recall sync) first takes the per-user graph-mutation lock `LockGraphMutation`, then reads the clock `FOR UPDATE`
   - the lock covers the unborn-clock window: with no row to lock, two concurrent first launches could otherwise both pass the guard against a nil clock
   - the same lock serializes every other graph-mutating transaction →=MEM
@@ -65,7 +63,7 @@
   - elapsed universe-days = whole days between two universe dates, floored at 0; an unborn clock or a future reference reads 0 (`elapsedUniverseDays` in `packages/memory-logic`)
   - no path into layout: positions come from graph structure alone →=VIS
   - read-time derivations take "now" as an argument; none reads the real clock
-- TIME-11 [o] the clock is server-authoritative single-writer state: only the launch and recall transactions advance it, clients only read it
+- TIME-11 [o] the clock is server-authoritative single-writer state: only the launch and sync transactions (→=TIME-2) advance it, clients only read it
   - the FE mirror `entities/universe-clock` holds `currentUniverseTime: string | null` from `GetUniverse.universe_time` (null = unborn, clears the mirror); it makes no request of its own and never advances
   - not a golden-parity mirror: clients receive the value, they never compute it
   - a client never decides "today" or consent from a local date →!TIME-17
@@ -73,9 +71,8 @@
 - TIME-12 [o] "today" is the user's calendar day in their profile time zone →=ACCT-7
   - it is the only real-clock input to the clock: the recall sync target, the launch future-date bound, `SyncStatus.today`
   - no profile row or an unloadable zone name ⇒ UTC
-- TIME-13 [o] reject diaries dated after the user's today before the launch transaction ← a future clock would past-date intervening entries
+- TIME-13 [o] reject diaries dated after the user's today (→!TIME-12) before the launch transaction ← a future clock would past-date intervening entries
   - failure: `MEMORY_ENCODE_INPUT_REQUIRED` (InvalidArgument); nothing is saved, not even the `Diary`
-  - today means the profile-zone day →!TIME-12
 - TIME-14 [o] every clock advance fires the progression hook `AdvanceProgression.OnAdvance(scope, tx, from, to)` inside the advance transaction; it is the only advance-triggered seam →!TIME-4
   - fire only on clock movement. Same-day sync, equal-date launch and past-dated launch trigger nothing
   - `from` is nil on the first-ever advance; the interval is `(from, to]`
@@ -83,30 +80,30 @@
   - a binding is required: a composition root without one fails to build (`ErrProgressionRequired`)
   - production binds the consolidation handler →=CONSOL; `NoopAdvanceProgression` is the explicit no-op for minimal roots
   - a binding never widens the hook signature; extra write surface comes from its own transaction upgrade
-- TIME-15 [o] a recall's sync to today runs inside the recall's own transaction and commits only with it: no free clock advance →!TIME-2
-  - order: per-user lock → paid-action receipt replay → sync (consent gate →!TIME-16) → target load → spend → recall writes →=RECALL
-  - any later refusal rolls the sync back: target missing or unavailable, no live memories (a foreign `diary_id` resolves to none), insufficient Twinkle, compare failure
-  - the recall's cost and effects are computed at the post-sync clock →~FORGET-4
+- TIME-15 [o] the sync to today runs inside the syncing action's own transaction and commits only with it: the clock never advances on its own →!TIME-2
+  - `Recall`: per-user lock → receipt replay → sync (consent gate →!TIME-16) → target load → recall writes →=RECALL; it spends nothing
+  - `RestoreMemoryText`: consent → quote on the client, then the same order with its spend between the target load and the writes →=RECALL-34
+  - any later refusal rolls the sync back: target missing or unavailable, compare failure, insufficient Twinkle (restoration only), no live memories (`RecallDiaryStars` only: a foreign `diary_id` resolves to none)
+  - the action's effects, and restoration's cost, are computed at the post-sync clock →~FORGET-4
   - the response carries the sync interval; a same-day sync is an empty interval
   - `SyncToToday` (own transaction, unconditional, being itself the explicit act) and the in-transaction sync share one code path; idempotent within a day
-- TIME-16 [o] sync consent is server-enforced: a recall whose sync would move the clock forward is refused unless the request carries `sync_consent = true` →!TIME-2
+- TIME-16 [o] sync consent is server-enforced: a `Recall` or `RestoreMemoryText` whose sync would move the clock forward is refused unless the request carries `sync_consent = true` →!TIME-2
   - needs consent (`syncNeedsConsent`): the clock or its unborn-clock baseline exists and today is strictly after it →~TIME-9
   - refusal: `ErrSyncConsentRequired` → `MEMORY_SYNC_CONSENT_REQUIRED` (FailedPrecondition), before any spend or effect, so nothing is charged and nothing moves
   - client recovery: re-open the consent modal and retry under a fresh operation id; once consent was given, other refusals never loop back to consent →=ERR
-  - a replay of a committed recall (same `operation_id`) returns the stored response before the gate, so a retry never re-asks consent
-  - `ViewSemantic` has no `sync_consent` field: it never syncs
+  - a replay of a committed action (same `operation_id`) returns the stored response before the gate, so a retry never re-asks consent
 - TIME-17 [o] `SyncStatus` returns authoritative `{today, needs_sync}` using the recall gate's baseline and zoned today ← client clock skew or midnight could misclassify consent
   - free: `NO_SIDE_EFFECTS`, GET-eligible, no lock, no advance, no Twinkle
   - clients decide whether to ask consent from `needs_sync` only, never from a local date; a stale read stays safe because the server gate still refuses →~TIME-16
   - `needs_sync` is false for an already-synced or empty universe
-  - every clock-moving recall invalidates the cached `SyncStatus` and `GetUniverse` →=CLIENT
-- TIME-18 [o] one sync-consent modal, `ConfirmTimeSyncDialog` (`features/confirm-time-sync`), asks before a recall syncs the clock; it opens only when `SyncStatus.needs_sync` is true or the server refused for missing consent →!TIME-17
+  - every clock-moving sync invalidates the cached `SyncStatus` and `GetUniverse` →=CLIENT
+- TIME-18 [o] one sync-consent modal, `ConfirmTimeSyncDialog` (`features/confirm-time-sync`), asks before a recall or a restoration syncs the clock; it opens only when `SyncStatus.needs_sync` is true or the server refused for missing consent →!TIME-17
   - the body states the consequence: recalling needs universe time set to today, and the unwritten past dates in between can no longer be added afterwards; then it asks to proceed
   - copy keys `universe_time_sync_consent_title`, `universe_time_sync_consent_body`, `universe_time_sync_accept`, `universe_time_sync_reject`; close reuses `common_dismiss`; plain voice, no decoration
-  - accept ⇒ the caller sends the recall with `sync_consent = true`
-  - reject and every ambiguous exit (backdrop, ✕, escape, unmount while open) ⇒ cancel: the recall is abandoned and the clock does not move
+  - accept ⇒ the caller sends the action with `sync_consent = true`
+  - reject and every ambiguous exit (backdrop, ✕, escape, unmount while open) ⇒ cancel: the action is abandoned and the clock does not move
   - the modal returns a decision only and never calls the backend
-  - triggers: the recall flow →=RECALL-9 and the diary reader's whole-diary recall →=DIARY-3, each hosting the modal in its own consent phase
+  - triggers: the recall flow →=RECALL-9 and stored-text restoration →=RECALL-34, hosted in the recall flow's own consent phase
 - TIME-19 [o] an advance that moves the clock plays a forward-only acceleration over its interval `[previous, current]`; an empty interval plays nothing →!TIME-2
   - empty = no time passed: past-dated launch, same-day launch, same-day sync; viewing never plays it →~TIME-3
   - the first-ever launch (unborn `previous`) is never empty; it plays the floor-length beat
@@ -119,10 +116,10 @@
 - TIME-20 [o] show acceleration in the scene. No sheet or veil covers the canvas
   - the scene projects at the sweep's sampled clock walking `previous → current`, so forgetting is watched during the sweep, then returns to the committed read clock (`useAdvanceSweepStore`)
   - the sky's own time runs faster on the sweep's 0→1→0 envelope, then rests (`advanceSkyRate`) →=VIS
-  - the consolidation replay and gist-rise choreography is a reserved slot inside the same interval seam →=VIS-8
-  - the rise-to-neocortex motion stays reserved too →~CONSOL-8
+  - the consolidation replay choreography is a reserved slot inside the same interval seam →=VIS-8
+  - a risen gist shows as one mote travelling inward to the gist glow →=CONSOL-19; timing it inside the sweep stays reserved →~CONSOL-8
 - TIME-21 [o] the advance announcement seam never loses a reveal and never rewinds the clock mirror →!INV-10
-  - module-level store, so an announcement survives the write sheet unmounting
+  - module-level store, so an announcement survives the writing-flow dialog unmounting
   - back-to-back announcements merge into one sweep: earliest `previous` (unborn counts as earliest) → latest `current`, reveal ids united
   - an overlay unmounting mid-play releases the taken announcement at once
   - the release is idempotent: the clock mirror lands on `current` only when that is forward of its value, and reveal ids join the awaken store instead of replacing it
@@ -133,7 +130,7 @@
   | `confirming` | consent modal opened through `requestTimeSyncConsent` | `ACCEPT` or `REJECT` → `idle` |
   | `accelerating` | acceleration playing | `DONE` → `idle` (the reveal releases) |
   - `ACCEPT` returns to `idle`: the committed recall interval arrives later through `ADVANCED`
-  - the `requestTimeSyncConsent` path shares one pending decision between concurrent askers; no live trigger uses it (the recall surfaces host the modal themselves →~TIME-18)
+  - `confirming` has no live trigger: nothing calls `requestTimeSyncConsent` (one pending decision shared between concurrent askers), since the recall flow hosts the modal itself →~TIME-18
   - the clock value and the interval are data (Zustand); the playing announcement is held outside the machine; per-frame values go through refs or animated values, never React state
 - TIME-23 [o] FE placement: `widgets/universe-time` composes `features/universe-clock-hud`, `features/accelerate-time` and `features/confirm-time-sync` over `entities/universe-clock` →=ARCH
   - the shared substance lives in `packages/universe` (clock store, interval helpers, sweep and announcement stores, consent store, machine), used verbatim by web and mobile
@@ -147,12 +144,13 @@
 
 ## flow
 - launch: future-date bound(reject | pass) → per-user lock → clock read → `Diary` insert → `CanLaunchAt`(past-dated: interval {clock, clock} | launch: memories → `AdvanceClock` → `OnAdvance`) → acceleration(empty: none) → reveal
-- recall: `SyncStatus.needs_sync`(false | true: consent modal(reject: cancel | accept)) → `Recall` or `RecallDiaryStars`(`sync_consent`) → lock → receipt replay → sync to today(needed but unconsented: refused → consent modal) → recall writes → interval → acceleration
+- recall or restoration: `SyncStatus.needs_sync`(false | true: consent modal(reject: cancel | accept)) → `Recall` or `RestoreMemoryText`(`sync_consent`) → lock → receipt replay → sync to today(needed but unconsented: refused → consent modal) → target load → (restoration: spend) → writes → interval → acceleration
 
 ## constraints
 - no `values.yaml` key belongs to TIME: the clock is state plus `max`/compare; acceleration timing is the code constant `UNIVERSE_TIME_ACCELERATION`, promoted to a values key only if it ever needs cross-surface tuning
 - the demo never mounts `UniverseTimeOverlay` and never reaches the real clock; its time jumps reuse the pure sweep helpers →=DEMO
 
 ## chg
+- r3 261221 TIME-2✎ recovery incl. `RecallDiaryStars`→only a launch, `Recall` and `RestoreMemoryText` move the clock, `RecallDiaryStars` has no caller, `ViewDiary` moves nothing, +reference to the skipped-dates notice ; TIME-15✎ recall order with a spend→free recall, spend in restoration only ; TIME-18✎ trigger whole-diary recall→stored-text restoration ; TIME-20✎ rise-to-neocortex motion→mote inward to the gist glow ; TIME-21✎ write sheet→writing-flow dialog ; stale wording and repeated text trimmed
 - r2 261103 TIME-2✎ named recall triggers→also consent-gated `RestoreMemoryText`; diary-star navigation advances nothing
 - r1 261102 initial

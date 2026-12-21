@@ -1,11 +1,11 @@
 # FORGET forgetting
-> r3 | Dimming, word loss, restoration cost and display in universe time
+> r4 | Dimming, word loss, restoration cost and display in universe time
 
 ## decisions
 - FORGET-1 [o] an `EpisodicMemory` left unrecalled dims and loses words together: brightness and decay stage are read-time pure functions of one elapsed universe-day clock and one slow factor, so a dimmer star is never at a shallower stage →!TIME-10
   - elapsed clock `EffectiveElapsedDays(now, lastRecalled?, created, offsetDays)`: whole UTC universe-days since the last recall, or since creation when never recalled (a never-recalled memory still forgets), plus the signed `forgetting_offset_days`
   - the elapsed term and the offset sum are each floored at 0, so an offset never makes a memory younger than new
-  - `forgetting_offset_days` is written only by a neighbor's recall →=RECALL-5; forgetting only reads it
+  - `forgetting_offset_days` is written by a neighbor's recall →=RECALL-5 and cleared only by paid restoration →=RECALL-34; forgetting only reads it
   - brightness `EffectiveBrightness(elapsed, arousal, strength)`: an exponential fade toward `forgetting.brightness_floor` at `forgetting.brightness_decay_per_day`, stretched by the slow factor →!FORGET-6; 1.0 at elapsed 0, monotone non-increasing, clamped to [floor, 1]
   - stage `DecayStage(elapsed, arousal, strength)`: whole `forgetting.stage_interval_days` steps of the slow-stretched elapsed, clamped to 0..maxStage; stage 0 is vivid
   - maxStage is the length of `forgetting.stage_word_removal_ratios`, never a separately declared count
@@ -23,12 +23,12 @@
 - FORGET-4 [o] deeper forgetting increases the cost of restoring stored memory text, while user-written recall is free →=TWINK-4
   - restoration uses `AccessibilityCostWeight(DecayDepth(...))` with the existing floor, cap and curve values; the depth is offset-inclusive elapsed / (stage interval × max stage × slow factor), clamped to [0, 1]
   - quote and debit derive the weight at the same post-sync clock; forgetting owns weights, the economy owns prices
-  - free reconstruction and paid restoration both reset the readability anchors; the original diary remains immutable
+  - free reconstruction and paid restoration both reset the readability anchors
 - FORGET-5 [o] recall restores a memory wholly: brightness, decay stage and the gist timer recover together, and while it is left alone all three progress together →=RECALL-2
   - recovery is a re-derivation, not a function: the recall writes its anchors (`last_recalled_universe_time` = the post-sync clock, `semanticize_timer_reset_at`) →=RECALL-3, and the next read derives brightness 1.0, stage 0 (the whole current text) and the floor weight
   - the gist-timer half →=CONSOL-9
   - no stored accessibility or brightness field exists to reset
-  - the recalled memory takes no new offset, but its accumulated `forgetting_offset_days` is not cleared: a net positive offset restarts it that many universe-days old, just under full brightness
+  - the recalled memory takes no new offset, and a free recall does not clear its accumulated `forgetting_offset_days`: a net positive offset restarts it that many universe-days old, just under full brightness; only paid restoration clears it →=RECALL-34
   - recovery restores legibility of the representation, never original content: text is rewritten only by reconsolidation →=RECALL-6, and the `Diary` is never touched →=INV-2
 - FORGET-6 [o] high arousal slows forgetting: the slow factor `1 + arousal×forgetting.arousal_slow_coefficient + strength×forgetting.connection_slow_coefficient` stretches the time axis of brightness, stage and depth alike →=INV-3
   - both inputs are floored at 0, so the factor is ≥ 1 and only ever slows
@@ -37,7 +37,6 @@
 - FORGET-7 [o] better-connected memories fade more slowly. Pass `EffectiveStrength` (size from base strength and recall count) as a scalar to keep decay pure, with no graph read
   - weighted by `forgetting.connection_slow_coefficient` →!FORGET-6
   - `EffectiveStrength` itself →=RECALL-3
-  - graph connectivity (shared neurons, synapse strength) is never read directly
 - FORGET-8 [o] no cumulative interference: the continuous access loss that similar, recent memories sharing neurons inflict on an old one is reserved, not built
   - distinct from the recall-moment neighbor ±, which is in force →=RECALL-5 and reaches forgetting only through `forgetting_offset_days`
 - FORGET-9 [o] `DecayStageText(currentText, stage, seed)` deterministically replaces each stage's share of words with `xxxx`, never using an LLM. One seeded order nests stages identically on client and server
@@ -93,21 +92,25 @@
   - the loss is not announced: no warning, label or count of what went →=RECALL-10
   - lost runs stay in the accessibility tree carrying the marker, so the loss is heard where it is seen
 - FORGET-18 [o] word loss erodes only the current-memory text, never the `Diary`, and no surface restores removed words for free →=INV-2
-  - archive search and previews read only the `Diary` body →=DIARY-10
+  - removed words come back only through the diarist's own recall →=RECALL-1, paid restoration →=RECALL-34 or the paid original read →=DIARY-29
+  - archive search matches the `Diary` body and returns no text →=DIARY-10
+  - 변천사 shows no text →=DIARY-13
 
 ## flow
 - read: `GetUniverse` stored facts → `EffectiveElapsedDays`(now = clock) → `EffectiveBrightness` → star brightness | `DecayStage` → text(stage 0: whole | slot filled: slot | slot empty: whole) → `currentDecaySpans` → panel
 - advance: `OnAdvance(from, to]` → per memory `DecayStage` at `from` vs `to`(no rise: nothing | rise: fill empty slots up to the target)
-- recall: quote and spend at `AccessibilityCostWeight(DecayDepth)` on the post-sync clock → anchors reset → next read: brightness 1.0, stage 0
+- recall: free, no quote or spend → anchors reset on the post-sync clock → next read: brightness 1.0, stage 0, short only by a net positive offset still carried
+- restoration: quote and spend at `AccessibilityCostWeight(DecayDepth)` on the post-sync clock → anchors reset, offset cleared → next read: brightness 1.0, stage 0
 
 ## constraints
 - `values.yaml` keys owned here: `forgetting.brightness_decay_per_day`, `forgetting.brightness_floor`, `forgetting.stage_interval_days`, `forgetting.stage_word_removal_ratios`, `forgetting.arousal_slow_coefficient`, `forgetting.connection_slow_coefficient`, `forgetting.cost_weight_floor`, `forgetting.cost_weight_cap`, `forgetting.cost_weight_curve`
 - read but owned elsewhere: `rendering.star_brightness_*` →=VIS, `reconsolidation.neighbor_*` →=RECALL, `twinkle.recall_*` →=TWINK
 - a script written without spaces between words (Chinese, Japanese) tokenizes as one word and never erodes; a per-language segmenter is a deferred refinement →~FORGET-9
-- every consumer judges forgetting with these functions and the same anchors, never a copy: recall pricing →=TWINK, the recovery achievement counter at the pre-recall stage →=ACH, the demo →=DEMO, the landing experience →=MKT
+- every consumer judges forgetting with these functions and the same anchors, never a copy: restoration pricing →=TWINK, the recovery achievement counter at the pre-recall stage →=ACH, the demo →=DEMO, the landing experience →=MKT
 - universe dates are zone-free: forgetting math never reads a time zone →=TIME-7
 
 ## chg
+- r4 261221 FORGET-1✎ FORGET-5✎ offset never cleared→cleared only by paid restoration ; FORGET-18✎ previews read the `Diary` body→words return only by recall, paid restoration or the paid original read ; flow✎ constraints✎ recall quotes and spends→only restoration does ; stale wording and repeated text trimmed
 - r3 261216 constraints✎ forgetting consumer: landing walkthrough→landing experience
 - r2 261103 FORGET-4✎ paid reconstruction and diary jump→free reconstruction/navigation with separate paid stored-text restoration
 - r1 261102 initial

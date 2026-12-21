@@ -1,10 +1,10 @@
 # MKT marketing & blog
-> r8 | Public copy rules, landing page (`/about`) and blog (`/blog/`)
+> r9 | Public copy rules, landing page (`/about`) and blog (`/blog/`)
 
 ## decisions
 - MKT-1 [o] the landing is a guided explanation on one screen. A single diary example illustrates how the product works, one idea at a time. The interactive universe belongs to the demo →=MKT-17
   - the page holds the header chrome (→=MKT-16) and the experience, nothing else: no theory cards, no blog section, no closing block and no scroll cue
-  - nothing beyond the experience and the header: no newsletter capture, no pricing page, no marketing or analytics stack beyond the app-wide web observability provider →=OBS
+  - also absent: newsletter capture, a pricing page, and any marketing or analytics stack beyond the app-wide web observability provider →=OBS
   - guard: `EXPERIENCE_ACTS` (`pages/landing/model/experience.ts`) is a fixed-length literal tuple restated by `satisfies`, and an exhaustive `Record<ExperienceActId, …>` in `ui/` is the only render path for an act's copy and controls: dropping, reordering, duplicating or adding an act fails `tsc`
   - `model/experience.test.ts` pins the act order and the retired section ids `hero`, `walkthrough`, `theory`, `blog`, `closing-cta`, `playground`, `feature-tour`, `mirror`, `demo-cta-top`, so none returns as a second render path
 - MKT-2 [o] theory belongs only on the blog. The landing page has no theory section or academic citations and links to `/blog/` once at the invitation. Visitors need no neuroscience knowledge
@@ -27,10 +27,9 @@
   - the blog is not localized →=MKT-31
 - MKT-5 [o] serve the static Astro blog (`apps/blog`) at `/blog/` on the product origin. Never use a subdomain, second domain or second Worker
   - the concrete origin is the one `DEPLOY.md` §1 records; no spec or public page names another
-  - the blog owns the long-form depth of the theory →=MKT-2
-  - serving →=MKT-27; subpath mechanics →=MKT-28; per-language posts →=MKT-31
+  - the theory's depth →=MKT-2; serving →=MKT-27; subpath mechanics →=MKT-28; per-language posts →=MKT-31
   - no CMS, no comments, no blog-side search, no blog analytics, no per-post OG image (one committed raster serves every post →~MKT-32)
-- MKT-6 [o] the in-app language setting lives on the settings page's profile tab (`/me`), on web and mobile →=ACCT-9
+- MKT-6 [o] the in-app language setting lives on `/me`'s profile tab, on web and mobile →=ACCT-9
   - choosing a language applies it at once and writes the profile `locale` (`UpdateProfile`); web also writes the stored choice, mobile keeps none; a failed save reverts the change (`features/account-profile`)
   - signed in, the profile locale outranks the stored choice →=CLIENT
 - MKT-7 [o] public copy says the product is inspired by memory research and never lets a reader conclude more: no public sentence may fall into one of five claim classes →!INV-12
@@ -88,7 +87,7 @@
   - `/about` ships in the entry chunk, since a stranger lands on it cold →=CLIENT
 - MKT-16 [o] the landing header is chrome, not a section: the brand lockup, the locale switch and a sign-in link, and nothing that competes with the page's first sentence
   - lockup: the flat mark (`public/brand/symbol.svg`, `aria-hidden` because the wordmark already names the product) beside `landing_wordmark`
-  - the sign-in link (`landing_sign_in`, to `/login`) is the quietest control the design system has (`variant="text"`, `color="neutral"`, `size="sm"`), never a third CTA: a filled button would spend the eye the hero needs on a visitor who has already decided
+  - the sign-in link (`landing_sign_in`, to `/login`) is the quietest control the design system has (`variant="text"`, `color="neutral"`, `size="sm"`), never a third CTA: a filled button would spend the eye the first sentence needs on a visitor who has already decided
   - it never moves into the invitation, where a third option beside the two asks would turn a two-way choice into a three-way one
 - MKT-17 [o] the experience is four acts on one sky, each opened by one deliberate action of the visitor's, ending in the colour-mirror definition →!MOOD-5
   | act | what is on screen | the visitor's one action |
@@ -139,7 +138,7 @@
   - the poster is decorative: `aria-hidden`, no alt text
   - the palette (`EMPTY_SKY_MOODS`, `EMPTY_SKY_WEIGHTS`) is invented presentation content and mood names never render. Only the wash and dust twinkle run at the public pace, independent of memory, strength and decay
   - `BrandMark` is the trademark, not a star: no GPU context and no domain read; the door shows it large, the landing only as the header lockup
-  - the widget is shared with the sign-in door so both public surfaces show the same night →=ACCT; neither page imports the other
+  - the door mounts the same widget →=ACCT-30; neither page imports the other
 - MKT-21 [o] the experience is one screen whose parts never compete: the sky fills the viewport, the act's focus sits in one band, and the header chrome stays quiet
   - layout: give the definition and example the centre on arrival. Keep a smaller diagram above the explanation where it helps. Keep the header, targets and words in separate space even in landscape
   - legibility: bare text over the sky sits on a soft edgeless shade (no pane →=UI-66); day and scene choices belong to the sky, the invitation's asks are dust-material controls →=UI-65
@@ -148,7 +147,6 @@
   - assistive technology: an act change moves focus to the new act's caption heading and announces it once through a polite live region; a star reads its scene name and mood, the earlier memory its name and eroded words
   - keyboard: every action is a button in reading order, with the focus ring →=UI-9
   - touch: every star and control meets the hit-area floor and design target, on-scene targets included →=UI-9, and the slots keep stars apart on a phone-width stage
-  - every string is a `landing_*` key in both catalogues →=MKT-4
   - per-frame values are written to CSS variables or refs in a rAF, never through React state; their numbers are authored where read, never `values.yaml` keys
 - MKT-22 [o] the five research-strand ids are the blog's pillar contract: `engram`, `spatial-representation`, `synapse-time`, `reconstructive-recall`, `forgetting-accessibility`
   - blog: the closed `PILLARS` enum, so an unknown pillar fails the blog build; the index emits one `id="<pillar>"` group heading per non-empty group
@@ -167,7 +165,7 @@
   - it enumerates rather than `Disallow: /` plus an allowlist: an allowlist would block `/blog/`, so an unknown path stays unlisted, not blocked
   - `apps/web/public/sitemap.xml` lists `/about` alone, slashless
   - one canonical for every URL, `/about`: a client-rendered SPA serves one shell, and listing `/` or `/demo` would ask a crawler to index a self-declared duplicate; both stay allowed so a shared link is never blocked
-  - `apps/web/index.html` carries the title, description, absolute canonical, `theme-color`, OG/Twitter tags over the raster `landing-og.png` (1200×630), and a `<noscript>` block with the hero line, the mirror definition and a `/blog/` link
+  - `apps/web/index.html` carries the title, description, absolute canonical, `theme-color`, OG/Twitter tags over the raster `landing-og.png` (1200×630), and a `<noscript>` block with the title, the opening description, the mirror definition and a `/blog/` link
   - every absolute URL uses the origin `DEPLOY.md` §1 owns; `lang="en"` is the shell default, corrected once the locale resolves
   - `landing-hero.png` (1600×900) captures the frozen live sky so the poster matches the first rendered view →=MKT-20
   - `landing-og.png` is a committed generated brand illustration with the Cosimosi mark against an indigo night sky
@@ -204,7 +202,7 @@
   | `pubDate` | required date | index order, feed, sitemap `lastmod` |
   | `updated` | optional date | `lastmod` and `dateModified` when a post is corrected |
   | `lang` | `ko` or `en` | the whole per-language story →=MKT-31 |
-  | `pillar` | one of the five strand ids | the landing's theory anchors resolve against it →=MKT-22 |
+  | `pillar` | one of the five strand ids | the index groups posts under it →=MKT-22 |
   | `sources` | `{ label, doi }[]`, at least one | a post that explains the science cannot ship uncited |
   | `draft` | boolean, default false | the only publication switch |
   - `draft: true` excludes a post from the index, its own route, `/blog/rss.xml` and `/blog/sitemap.xml` at once, so the four surfaces cannot disagree
@@ -250,6 +248,7 @@
 - no surface in this domain reads or writes product data: the landing cannot obtain a transport →=MKT-23, and the blog depends on no product package →=MKT-34
 
 ## chg
+- r9 261221 MKT-6✎ settings page's profile tab→`/me`'s profile tab ; MKT-24✎ noscript hero line→title and opening description ; MKT-30✎ `pillar` landing theory anchors→blog index groups ; MKT-16✎ the hero→the first sentence ; stale wording and repeated text trimmed
 - r8 261217 MKT-7✎ framing inspired-by and emergent layout→+the universe as a metaphor for one's own brain, never its map or model ; MKT-36+ an empty blog builds and serves well-formed routes with an empty notice
 - r7 261217 MKT-20✎ drifting points→unlit web with public twinkle pace
 - r6 261216 MKT-1✎ MKT-17✎ MKT-18✎ game-like choices→a guided explanation with a ready example and named next actions ; MKT-21✎ stars first→copy first

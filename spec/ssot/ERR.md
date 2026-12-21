@@ -1,5 +1,5 @@
 # ERR error contract
-> r3 | RPC error classes, `ErrorInfo`, reason registry, masking, reporting and client recovery
+> r4 | RPC error classes, `ErrorInfo`, reason registry, masking, reporting and client recovery
 
 ## decisions
 - ERR-1 [o] every RPC failure is exactly one of two classes, decided by its Connect code after the owning context's mapping: a domain refusal (any code but `Internal`/`Unknown`) or an unexpected failure (`Internal`/`Unknown`)
@@ -58,13 +58,13 @@
   | `UNKNOWN` | platform | Unknown | client-assigned, never sent by the server; coarse |
   | `PLATFORM_UNAUTHENTICATED` | platform | Unauthenticated | coarse |
   | `PLATFORM_AUTH_VERIFIER_UNAVAILABLE` | platform | Unavailable | coarse |
-  | `PLATFORM_ACCOUNT_WITHDRAWN` | platform | PermissionDenied | coarse; a withdrawn session lands on the profile gate's refused arm (retry, sign out), and no client calls `RestoreAccount` →~ACCT-25 |
+  | `PLATFORM_ACCOUNT_WITHDRAWN` | platform | PermissionDenied | coarse; a withdrawn session lands on the restore screen (deletion date, restore, sign-out), never the profile gate's refused arm →=ACCT-25 |
   | `PLATFORM_<CODE>` | platform | the matching non-internal code | coarse; any failure that reached the boundary without an `ErrorInfo` |
   | `ACCOUNT_SCOPE_REQUIRED` | account | Unauthenticated | coarse |
   | `ACCOUNT_NOT_PROVISIONED` | account | FailedPrecondition | coarse; mapped but never raised: no account path returns `ErrNotProvisioned` |
   | `ACCOUNT_SIGNUP_REQUIRED`, `ACCOUNT_INVITE_LINK_UNAVAILABLE` | account | FailedPrecondition | coarse |
   | `ACCOUNT_NICKNAME_INVALID`, `ACCOUNT_TIMEZONE_INVALID`, `ACCOUNT_LOCALE_INVALID`, `ACCOUNT_MOOD_COLOR_INVALID` | account | InvalidArgument | coarse |
-  | `ACCOUNT_NOT_WITHDRAWN`, `ACCOUNT_RESTORE_WINDOW_EXPIRED` | account | FailedPrecondition | coarse; the `RestoreAccount` refusals, which no client can reach →~ACCT-25 |
+  | `ACCOUNT_NOT_WITHDRAWN`, `ACCOUNT_RESTORE_WINDOW_EXPIRED` | account | FailedPrecondition | coarse; the `RestoreAccount` refusals, raised from the restore screen →=ACCT-25 |
   | `ADMIN_FORBIDDEN` | admin | PermissionDenied | reason copy |
   | `ADMIN_USER_ID_REQUIRED`, `ADMIN_GRANT_AMOUNT_RANGE`, `ADMIN_GRANT_ID_REQUIRED`, `ADMIN_UNKNOWN_CAPABILITY`, `ADMIN_MODEL_REQUIRED` | admin | InvalidArgument | coarse |
   | `ADMIN_PROVIDER_REQUIRED`, `ADMIN_PROVIDER_KEY_REQUIRED`, `ADMIN_UNKNOWN_PROVIDER`, `ADMIN_PROVIDER_CAPABILITY_MISMATCH` | admin | InvalidArgument | coarse |
@@ -78,9 +78,9 @@
   | `MEMORY_DIARY_PAGE_TOKEN_INVALID`, `MEMORY_DIARY_SEARCH_QUERY_TOO_SHORT`, `MEMORY_DIARY_MOOD_FILTER_INVALID` | memory | InvalidArgument | coarse |
   | `MEMORY_DIARY_DATE_RANGE_INVALID`, `MEMORY_DIARY_SORT_INVALID`, `MEMORY_DIARY_COUNT_RANGE_INVALID` | memory | InvalidArgument | coarse |
   | `MEMORY_OPERATION_CONFLICT` | memory | AlreadyExists | reason copy |
-  | `MEMORY_RECALL_MEMORY_NOT_FOUND`, `MEMORY_VIEW_SEMANTIC_MEMORY_NOT_FOUND`, `MEMORY_RELEASE_MEMORY_NOT_FOUND` | memory | NotFound | shared target-not-found copy |
+  | `MEMORY_RECALL_MEMORY_NOT_FOUND`, `MEMORY_VIEW_SEMANTIC_MEMORY_NOT_FOUND`, `MEMORY_VIEW_DIARY_NOT_FOUND`, `MEMORY_RELEASE_MEMORY_NOT_FOUND` | memory | NotFound | shared target-not-found copy |
   | `MEMORY_RECALL_NO_LIVE_MEMORIES`, `MEMORY_PROVENANCE_MEMORY_NOT_FOUND`, `MEMORY_RELEASE_NO_LIVE_MEMORIES`, `MEMORY_RESTORE_NOT_RELEASED` | memory | NotFound | coarse |
-  | `MEMORY_RECALL_SOURCE_CHANGED` | memory | FailedPrecondition | shared target-unavailable copy; refresh quote before retry |
+  | `MEMORY_RECALL_SOURCE_CHANGED` | memory | FailedPrecondition | shared target-unavailable copy; a retry takes a fresh operation id →=RECALL |
   | `MEMORY_RECALL_MEMORY_UNAVAILABLE`, `MEMORY_RELEASE_MEMORY_UNAVAILABLE` | memory | FailedPrecondition | shared target-unavailable copy |
   | `MEMORY_VIEW_SEMANTIC_STAGE_NOT_RISEN`, `MEMORY_RESTORE_WINDOW_EXPIRED` | memory | FailedPrecondition | reason copy |
   | `MEMORY_ALREADY_RELEASED` | memory | FailedPrecondition | reason copy; the diary already has a live full delete (`Release`), not a letting-go →=DEL-2 |
@@ -130,7 +130,7 @@
   - dwell `errors.toast_auto_dismiss_ms`, read from generated config by the app host
   - `ErrorToastProvider` is shared and only pushes; each app's toast host wraps it and renders the one Toast in the tree →=UI
   - `useErrorToast` outside a provider throws, so a wiring bug fails loud
-  - a settled query failure with no surface of its own is forwarded to the toast so it shows its correlation id instead of failing silently: `GetBalance` (stardust overlay), `SyncStatus` (recall flow, diary reader), the achievement read
+  - a settled query failure with no surface of its own is forwarded to the toast so it shows its correlation id instead of failing silently: `GetBalance` (stardust overlay), `SyncStatus` (recall flow), the achievement read
 - ERR-17 [o] each app root wraps its tree in `ObservedErrorBoundary` (`packages/observability`); the fallback renders `presentAppError` copy plus a retry that resets the boundary, so a fatal render failure shows the generic line with its correlation id
   - parity: web `apps/web/src/app/App.tsx`, mobile `apps/mobile/src/app/providers/MobileAppProviders.tsx`; retry label `common_retry`
 - ERR-18 [o] `classifyErrorRecovery(error, syncConsentGiven)` returns the user's next action from the closed set `sync-consent | earn | none`
@@ -138,8 +138,8 @@
   - once consent was given nothing returns `sync-consent`, so a later refusal never loops back to consent
   - `MEMORY_INSUFFICIENT_TWINKLE` or `TWINKLE_INSUFFICIENT` ⇒ `earn`: the reason copy plus the earn guide, an explanation of how Twinkle is earned and never a purchase →=TWINK-3
   - `STORE_INSUFFICIENT_TWINKLE` ⇒ `none`: the decoration panel's own shortfall line answers it →~ERR-19
-  - callers: the recall flow, the diary reader's whole-diary recall, the gist view (`earn` only)
-  - paid actions also split a known refusal (fresh operation id) from an ambiguous failure (same id, so a resubmit replays) by Connect code →=RECALL
+  - callers: the recall flow (`sync-consent`, and `earn` for its restoration), the gist view and the original-diary read (`earn` only)
+  - idempotent memory actions also split a known refusal (fresh operation id) from an ambiguous failure (same id, so a resubmit replays) by Connect code →=RECALL
 - ERR-19 [o] `STORE_INSUFFICIENT_TWINKLE` differs from `TWINKLE_INSUFFICIENT`. Its copy says the entire save was refused and nothing was saved
   - its metadata names `ornament_id` so the decoration panel can point at the row the balance ran out on →=DECOR
   - the generic copy never names an item: only the surface resolves an id to a name
@@ -160,6 +160,7 @@
 - the only `values.yaml` key ERR owns is `errors.toast_auto_dismiss_ms`; reasons, `ErrorInfo` and the `debug_detail` gate are contract or runtime env, never values
 
 ## chg
+- r4 261221 ERR-12✎ `MEMORY_VIEW_DIARY_NOT_FOUND`+, `PLATFORM_ACCOUNT_WITHDRAWN` refused arm→restore screen, `RestoreAccount` refusals unreachable→raised from the restore screen, `MEMORY_RECALL_SOURCE_CHANGED` refresh quote→fresh operation id ; ERR-18✎ callers whole-diary recall→restoration, gist view and original-diary read ; ERR-16✎ `SyncStatus` readers recall flow and diary reader→recall flow ; stale wording trimmed
 - r3 261103 ERR-12✎ admin LLM model refusals unregistered→`ADMIN_MODEL_REQUIRED` (InvalidArgument, coarse) and `ADMIN_MODEL_NOT_CURATED` (FailedPrecondition, reason copy)
 - r2 261102 ERR-12✎ recall refusals without source-version guard→add MEMORY_RECALL_SOURCE_CHANGED for a comparison invalidated by a concurrent rewrite
 - r1 261102 initial

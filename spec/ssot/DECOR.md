@@ -1,9 +1,9 @@
 # DECOR customization & decoration
-> r2 | Emotion palette limits, 우주 꾸미기 catalog, preview and atomic `Decorate` save
+> r3 | Emotion palette limits, 우주 꾸미기 catalog, preview and atomic `Decorate` save
 
 ## decisions
 - DECOR-1 [o] users can change the default mood ↔ colour mapping ← colour perception varies by person and culture
-  - the change is a free per-mood preference (`MoodColor`) on its own surfaces, the first-signin colour screen and My page →=MOOD-9
+  - the change is a free per-mood preference (`MoodColor`) on its own surfaces, the first colour screen after signup (→=ACCT-33) and My page →=MOOD-9
   - the editing surface offers presets plus a bounded free picker →=MOOD-15
   - it never goes through the decoration panel and is never an ornament →!DECOR-10
 - DECOR-2 [o] guardrail: the palette may change which colour a mood shows, never the meaning "colour = emotion" and never any star's emotion →!INV-11
@@ -28,7 +28,7 @@
 - DECOR-5 [o] keep the universe visible and the camera interactive beside the decoration panel. It occupies the right edge on wide screens and the lower third on narrow screens, never a separate page
   - no scrim, no focus trap, no Escape binding: hosted by `Sheet`, which has no scrim, overlay or modal prop, never by `Dialog` →=UI
   - the renderer never remounts to show a choice; only the changed layer rebuilds →=VIS
-  - entry: one restrained affordance (`store_open_action`) in the HUD's existing row; it opens the panel through the one-slot `useDecorationRequestStore` signal (a widget never imports a widget)
+  - entry: one restrained affordance (`store_open_action`) in the universe chrome's toolbar (→=UI-69); it opens the panel through the one-slot `useDecorationRequestStore` signal (a widget never imports a widget)
   - the bottom-sheet shape (narrow web, mobile) wears a handle: dragging resizes, a tap collapses and reopens, a pull past the short end closes like ✕ (reverting); the wide shape has none
   - a save in flight disables close (`closeDisabled`) but still allows resizing
   - mobile answers an open request only while the universe screen is focused; losing focus closes the panel, reverting it
@@ -52,7 +52,7 @@
   - the transaction →!DECOR-17; the preview lifecycle →!DECOR-20
 - DECOR-9 [o] ornaments are paid with `GENERAL` Twinkle only, never `SMALL`; a purchase is permanent ownership with no refund, rental, expiry or re-purchase →~TWINK-8
   - spend guards: `store.PurchaseSpend` has no kind or tier field; `PlanSpend` gives a purchase a zero `SMALL` draw; the ledger CHECK `twinkle_ledger_entries_purchase_general_only` refuses an `ornament_purchase` row with `from_basic ≠ 0` (both in the Twinkle context) →~TWINK
-  - decoration spending can never eat the day's recall allowance →~TWINK-5
+  - decoration spending can never eat the day's `SMALL` grant →~TWINK-5
   - the panel reads only the `GENERAL` balance from the shared Twinkle mirror (no second `GetBalance`); `SMALL` appears nowhere in it
   - a price is a function of the kind, resolved server-side: `store.background_price`, `store.star_shader_price`, `store.gist_shader_price`, `store.mote_price`, `store.mote_field_price`; graded by what a row touches, bodies dearest and the mote cheapest
   - no per-row price is representable (`Ornament` has no price field); `FREE` and `ACHIEVEMENT` rows report 0; the client never holds the price table
@@ -83,11 +83,11 @@
   - id = `<lower(kind)>.<registry key>` (`background.grainient`); the server reads only the prefix, the client splits on the first `.`
   - the map literal makes a duplicate id a compile error; a prefix naming no kind panics at first import
   - `Ornaments()` is the one enumeration, in one sorted order
-  - acquisition: each registry's own default and the original `background.grainient` are `FREE`, the two capstone rows are `ACHIEVEMENT`, every other row is `PURCHASE`
+  - acquisition: each registry's own default and `background.grainient` are `FREE`, the two capstone rows are `ACHIEVEMENT`, every other row is `PURCHASE`
   - drift guard: `internal/store/testdata/ornament-ids.json`, one file read by both runtimes (`catalog_test.go`, `packages/3d-renderer/src/assets/ornament-ids.test.ts`, the names test in `@cosimosi/store`); lengths derived, never asserted
   - a new look in a registry becomes a purchasable ornament (with its name key) by construction, and must fit the renderer's budgets (`rendering.star_shape_triangle_budget`, the backdrop triangle ceiling) →=VIS
   - no TS↔Go golden math exists or may: a price is one server-side lookup and the shared artifact is data
-- DECOR-14 [o] each kind has one free default for absent selections, owned by everyone with no ownership row. Keep background.grainient free and selectable. Preserve all existing prices and entitlements →=VIS-55
+- DECOR-14 [o] each kind has one free default for absent selections, owned by everyone with no ownership row; `background.grainient` is free and selectable beside the default →=DECOR-13 →=VIS-55
   | kind | default id |
   |---|---|
   | `BACKGROUND` | `background.galaxy` |
@@ -97,7 +97,7 @@
   | `MOTE_FIELD` | `mote_field.even` |
   - default ids are contract constants in Go (`Default*OrnamentID`) and in `@cosimosi/store`, each mirroring its registry's `DEFAULT_*`; never values keys
   - the default background equals the `emotion` skin's authored `sky.effect` (asserted in `ornament-ids.test.ts`)
-  - no signup grant, no backfill, nothing to migrate
+  - no signup grant and no backfill
   - reverting a kind to its default is free and keeps what was bought: the selection row is deleted, the ownership row stays
 - DECOR-15 [o] storage is two user-scoped tables: `ornament_ownerships(user_id, ornament_id, acquired_via, acquired_at)` keyed `(user_id, ornament_id)`, and `ornament_selections(user_id, kind, ornament_id, selected_at)` keyed `(user_id, kind)`
   - CHECK `acquired_via IN ('purchase', 'achievement')`; the ownership primary key is the dedup key for both acquisition legs →=DECOR-9
@@ -149,6 +149,7 @@
   - another mutation (a recall, a diary write) neither cancels nor captures a live preview; no `memory.v1` or `twinkle.v1` request carries an ornament id
   - a boot read never disturbs a live preview: `adopt()` updates only `confirmed` while a panel is open
   - every surface that draws decoration reads `useWornOrnaments()` (the preview while open, else the confirmed read `useAppliedOrnaments()`), so precedence is resolved once
+  - while the diarist is inside the inner sky the preview applies there →=CONSOL-26
   - success commits from the response's selection, never the request, invalidates catalog, selection, balance and achievements, and closes the panel; a save resolving after a user switch commits nothing
   - failure writes nothing, keeps the preview and stays retriable
   - the boot gate adopts `GetSelection` as `confirmed` before the universe mounts, beside the colour read →=MOOD-20
@@ -185,7 +186,7 @@
   - a restore inside the window finds the rows untouched: ownership and selection return as they were, and nothing is granted again →~ACCT-24
 
 ## flow
-- decorate: HUD affordance → `browsing`(select row → preview on the real universe) → save(verdict: shortfall | locked: disabled | else `Decorate`) → `saving`(ok: `committing` → closed | fail: `browsing`, preview kept)
+- decorate: toolbar affordance → `browsing`(select row → preview on the real universe) → save(verdict: shortfall | locked: disabled | else `Decorate`) → `saving`(ok: `committing` → closed | fail: `browsing`, preview kept)
 - leave: close | route change | focus loss | reload | sign-out → `reverting` or by construction → confirmed selection
 
 ## constraints
@@ -193,5 +194,6 @@
 - decoration never reaches a memory: `store.v1` and the decoration panel carry no memory, mood or Twinkle-balance field, and `store` declares no port into `memory` →!INV-11
 
 ## chg
+- r3 261221 DECOR-1✎ first-signin colour screen→first colour screen after signup ; DECOR-5✎ HUD row→universe chrome's toolbar ; DECOR-14✎ "preserve existing prices and entitlements"→standing rule, grainient free beside the default ; DECOR-20✎ +preview applies inside the inner sky ; DECOR-9✎ recall allowance→`SMALL` grant ; stale wording trimmed
 - r2 261218 DECOR-13✎ free acquisition exception, DECOR-14✎ galaxy is the default and grainient stays free
 - r1 261102 initial
