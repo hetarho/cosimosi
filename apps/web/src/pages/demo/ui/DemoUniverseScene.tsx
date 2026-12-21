@@ -23,6 +23,7 @@ import {
 } from '@cosimosi/universe/scene'
 import {
   advanceSkyRate,
+  gistGlow,
   useEpisodicMemoryStore,
   useNeuronStore,
   useSynapseStore,
@@ -190,6 +191,10 @@ function DemoCanvasHost({
     onVisit,
   )
   const { quote, close } = visit
+  const glow = useMemo(() => {
+    void paletteVersion
+    return gistGlow(visit.memories)
+  }, [visit.memories, paletteVersion])
 
   useEffect(() => {
     if (quote) {
@@ -225,6 +230,7 @@ function DemoCanvasHost({
         {visit.flight ? (
           <InnerSkyScene
             flight={visit.flight}
+            glow={glow}
             instances={visit.instances}
             onFrame={visit.frame}
             shape={summaryShape}

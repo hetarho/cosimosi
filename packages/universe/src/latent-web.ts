@@ -1,11 +1,9 @@
 import { VALUES } from '@cosimosi/config'
-import { SEMANTIC_MAX_STAGE } from '@cosimosi/memory-logic'
 
-import { gistStageOffset } from './gist-star-channels.ts'
 import { seededRandom, type LatentField } from './latent-field.ts'
 
 // The web is static background geometry (VIS-7). Each knot joins nearby knots along curved
-// strands of dust. The strands get sparser between the two layers and beyond the lens.
+// strands of dust. The strands get sparser beyond the lens, with one law for every direction.
 // A shared seed fixes the lens knots before platform detail affects the outer reach. Live
 // memory colours are applied at draw time, so a palette change leaves this geometry intact.
 
@@ -46,9 +44,6 @@ export interface LatentWebParams {
   readonly zMax: number
   /** World radius of the lens's x,y disc. */
   readonly lensRadius: number
-  /** The z-band the risen gists occupy: the lens band lifted by the stage offsets' range. */
-  readonly sheetZMin: number
-  readonly sheetZMax: number
   /** World z the outer reach is centred on; the universe's is the origin. A bench may sink it. */
   readonly reachCenterZ?: number
   readonly detail: LatentWebDetail
@@ -108,21 +103,11 @@ export interface LatentWeb {
 
 /** Hub spacing inside the lens, world units. */
 export const LENS_HUB_SPACING = 13
-/** Hub spacing in the sheet at gist height. */
-export const SHEET_HUB_SPACING = 15
-/**
- * Hub spacing in the bridge — the column between the lens and the sheet that neither oblate fills.
- * Sparser than either store, so the gap reads as a weave between a lit floor and a lit ceiling rather
- * than as a third store; without it the two tapering oblates leave a ring-shaped void between them.
- */
-export const BRIDGE_HUB_SPACING = 17
 /** Hub spacing outside: base plus gain × distance from the origin. */
 export const OUTER_HUB_SPACING_BASE = 23
 export const OUTER_HUB_SPACING_GAIN = 0.13
 /** The outer reach is an oblate volume: its z semi-axis is this share of its x,y reach. */
 const REACH_Z_SCALE = 0.6
-/** The sheet's disc is wider than the lens so a gist near the rim still sits inside it. */
-const SHEET_RADIUS_SCALE = 1.1
 /** How far a strand's control point bows off its chord, as a share of the chord length. */
 const STRAND_CURVE = 0.14
 /** Lateral spread of a strand's dust around its curve, world units (tight: it reads as a fibre). */
@@ -157,10 +142,7 @@ const GOLDEN = 0.618033988749895
 
 const EMPTY_FIELD: LatentField = { positions: new Float32Array(0), count: 0 }
 
-/**
- * The universe's own web: seeded from `force_sim.seed`, the lens the force layout fills, and the
- * sheet every gist can rise into — the lens band lifted by the lowest and the highest stage offset.
- */
+/** The universe's own web: seeded from `force_sim.seed` and filling the lens the force layout fills. */
 export function universeLatentWebParams(detail: LatentWebDetail): LatentWebParams {
   const { forceSim } = VALUES
   return {
@@ -168,8 +150,6 @@ export function universeLatentWebParams(detail: LatentWebDetail): LatentWebParam
     zMin: forceSim.hippocampusZMin,
     zMax: forceSim.hippocampusZMax,
     lensRadius: rendering.latentFieldRadius,
-    sheetZMin: forceSim.hippocampusZMin + gistStageOffset(1),
-    sheetZMax: forceSim.hippocampusZMax + gistStageOffset(SEMANTIC_MAX_STAGE),
     detail,
   }
 }
@@ -224,11 +204,9 @@ export function latentWebSpentMask(
   return out
 }
 
-/** Hub spacing grows beyond the lens, sheet and bridge. */
+/** Hub spacing is the lens spacing inside the lens and grows with distance from the origin beyond it. */
 export function hubSpacingAt(x: number, y: number, z: number, params: LatentWebParams): number {
   if (insideLens(x, y, z, params)) return LENS_HUB_SPACING
-  if (insideSheet(x, y, z, params)) return SHEET_HUB_SPACING
-  if (insideBridge(x, y, z, params)) return BRIDGE_HUB_SPACING
   return OUTER_HUB_SPACING_BASE + OUTER_HUB_SPACING_GAIN * Math.hypot(x, y, z)
 }
 
@@ -258,34 +236,6 @@ function insideLens(x: number, y: number, z: number, { zMin, zMax, lensRadius }:
   return insideOblate(x, y, z, lensRadius, (zMin + zMax) / 2, (zMax - zMin) / 2)
 }
 
-function insideSheet(
-  x: number,
-  y: number,
-  z: number,
-  { sheetZMin, sheetZMax, lensRadius }: LatentWebParams,
-) {
-  return insideOblate(
-    x,
-    y,
-    z,
-    lensRadius * SHEET_RADIUS_SCALE,
-    (sheetZMin + sheetZMax) / 2,
-    (sheetZMax - sheetZMin) / 2,
-  )
-}
-
-// The bridge: the sheet's column from the lens's midplane up to the sheet's, less the two oblates. A
-// bench whose sheet is not above its lens has none.
-function insideBridge(x: number, y: number, z: number, params: LatentWebParams) {
-  const { zMin, zMax, sheetZMin, sheetZMax, lensRadius } = params
-  const lensMid = (zMin + zMax) / 2
-  const sheetMid = (sheetZMin + sheetZMax) / 2
-  if (sheetMid <= lensMid || z < lensMid || z > sheetMid) return false
-  const radius = lensRadius * SHEET_RADIUS_SCALE
-  if (x * x + y * y > radius * radius) return false
-  return !insideLens(x, y, z, params) && !insideSheet(x, y, z, params)
-}
-
 function insideOblate(
   x: number,
   y: number,
@@ -312,10 +262,10 @@ interface Hubs {
 }
 
 // Variable-spacing dart throwing over a spatial hash: a dart lands if no accepted hub sits nearer than
-// the mean of the two spacings. Regions are filled in order — lens, sheet, bridge, outer — so the lens
-// hubs are the head of the array and the awaken pool is a prefix rather than a lookup.
+// the mean of the two spacings. The lens is filled first and the outer reach second, so the lens hubs
+// are the head of the array and the awaken pool is a prefix rather than a lookup.
 function sampleHubs(params: LatentWebParams, random: () => number): Hubs {
-  const { zMin, zMax, lensRadius, sheetZMin, sheetZMax, detail } = params
+  const { zMin, zMax, lensRadius, detail } = params
   const reachCenterZ = params.reachCenterZ ?? 0
   const hubs: number[] = []
   const spacings: number[] = []
@@ -359,38 +309,20 @@ function sampleHubs(params: LatentWebParams, random: () => number): Hubs {
     }
   }
 
-  // Both layers use an area-uniform disc with the z allowance tapering at the rim.
-  const fillLayer = (radius: number, mid: number, half: number) =>
-    fill(() => {
-      const angle = random() * Math.PI * 2
-      const rNorm = Math.sqrt(random())
-      const zHalf = half * Math.sqrt(Math.max(0, 1 - rNorm * rNorm))
-      return [
-        Math.cos(angle) * rNorm * radius,
-        Math.sin(angle) * rNorm * radius,
-        mid + (random() * 2 - 1) * zHalf,
-      ]
-    })
-
+  // The lens uses an area-uniform disc with the z allowance tapering at the rim.
   const lensMid = (zMin + zMax) / 2
-  fillLayer(lensRadius, lensMid, (zMax - zMin) / 2)
+  const lensHalf = (zMax - zMin) / 2
+  fill(() => {
+    const angle = random() * Math.PI * 2
+    const rNorm = Math.sqrt(random())
+    const zHalf = lensHalf * Math.sqrt(Math.max(0, 1 - rNorm * rNorm))
+    return [
+      Math.cos(angle) * rNorm * lensRadius,
+      Math.sin(angle) * rNorm * lensRadius,
+      lensMid + (random() * 2 - 1) * zHalf,
+    ]
+  })
   const lensCount = spacings.length
-
-  const sheetMid = (sheetZMin + sheetZMax) / 2
-  const sheetRadius = lensRadius * SHEET_RADIUS_SCALE
-  fillLayer(sheetRadius, sheetMid, (sheetZMax - sheetZMin) / 2)
-
-  // Bridge: the column between the two, at its own sparser spacing.
-  if (sheetMid > lensMid) {
-    fill(() => {
-      const angle = random() * Math.PI * 2
-      const rNorm = Math.sqrt(random())
-      const x = Math.cos(angle) * rNorm * sheetRadius
-      const y = Math.sin(angle) * rNorm * sheetRadius
-      const z = lensMid + random() * (sheetMid - lensMid)
-      return insideBridge(x, y, z, params) ? [x, y, z] : null
-    })
-  }
 
   // Outer: the oblate reach, with darts thrown more often where the spacing asks for more hubs —
   // radius drawn from a table of the wanted density (shell area over spacing³) so the far shells,
@@ -405,8 +337,7 @@ function sampleHubs(params: LatentWebParams, random: () => number): Hubs {
     const x = d * s * Math.cos(angle)
     const y = d * s * Math.sin(angle)
     const z = reachCenterZ + d * u * REACH_Z_SCALE
-    if (insideLens(x, y, z, params) || insideSheet(x, y, z, params)) return null
-    if (insideBridge(x, y, z, params)) return null
+    if (insideLens(x, y, z, params)) return null
     if (!insideReach(x, y, z, detail.reach, reachCenterZ)) return null
     return [x, y, z]
   })

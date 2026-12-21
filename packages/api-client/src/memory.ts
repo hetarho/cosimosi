@@ -1,4 +1,4 @@
-import { equals, type MessageInitShape } from '@bufbuild/protobuf'
+import { create, equals, type MessageInitShape } from '@bufbuild/protobuf'
 import {
   createClient,
   createRouterTransport,
@@ -13,8 +13,13 @@ import {
 
 import {
   GetUniverseResponseSchema,
+  ListReleasesResponseSchema,
+  ReleaseSummarySchema,
   MemoryService,
   type GetUniverseResponse as GetUniverseResponseMessage,
+  type ListReleasesResponse,
+  type ReleaseResponse,
+  type ReleaseSummary,
 } from './gen/cosimosi/memory/v1/memory_pb.ts'
 
 export { MemoryService } from './gen/cosimosi/memory/v1/memory_pb.ts'
@@ -40,6 +45,8 @@ export type {
   LaunchStarsResponse,
   LetGoRequest,
   LetGoResponse,
+  ListReleasesRequest,
+  ListReleasesResponse,
   NeuronActivationDto,
   NeuronDto,
   ProposedMemory,
@@ -50,6 +57,7 @@ export type {
   RecallResponse,
   ReleaseRequest,
   ReleaseResponse,
+  ReleaseSummary,
   RestoreRequest,
   RestoreResponse,
   ReviseSplitRequest,
@@ -176,6 +184,58 @@ export function createGetDiariesInfiniteQueryKey(transport: Transport) {
     schema: MemoryService.method.getDiaries,
     transport,
     cardinality: 'infinite',
+  })
+}
+
+// The caller's releases still inside their restore window ([DEL-27]). Free and NO_SIDE_EFFECTS; the
+// request carries nothing, so the key is the method's alone.
+export function createListReleasesQueryKey(transport?: Transport) {
+  return createConnectQueryKey({
+    schema: MemoryService.method.listReleases,
+    input: {},
+    transport,
+    cardinality: 'finite',
+  })
+}
+
+export function createListReleasesQueryOptions(transport: Transport) {
+  return createQueryOptions(MemoryService.method.listReleases, {}, { transport })
+}
+
+const MS_PER_DAY = 86_400_000
+
+// RFC 3339 UTC without fractional seconds, the shape the server writes into `restore_deadline`.
+function toRfc3339Utc(time: number): string {
+  return new Date(time).toISOString().replace(/\.\d{3}Z$/, 'Z')
+}
+
+// The cached list after this session's own Release: the row of the same diary is replaced, the rest
+// keep the server's soonest-deadline order. The deadline is the client's derivation of
+// `deleted_at` + the retention days for the moment before the invalidated read brings the server's
+// own. A `deletedAt` that does not parse leaves the list as it was. Pure: the input is never mutated.
+export function withRelease(
+  list: ListReleasesResponse,
+  release: ReleaseResponse,
+  retentionDays: number,
+): ListReleasesResponse {
+  const deletedAt = Date.parse(release.deletedAt)
+  if (Number.isNaN(deletedAt)) return list
+  const row: ReleaseSummary = create(ReleaseSummarySchema, {
+    diaryId: release.diaryId,
+    memoryCount: release.episodicMemoryIds.length,
+    restoreDeadline: toRfc3339Utc(deletedAt + retentionDays * MS_PER_DAY),
+  })
+  const others = list.releases.filter((existing) => existing.diaryId !== release.diaryId)
+  const releases = [...others, row].sort(
+    (a, b) => Date.parse(a.restoreDeadline) - Date.parse(b.restoreDeadline),
+  )
+  return create(ListReleasesResponseSchema, { releases })
+}
+
+// The cached list after this session's own Restore: that diary's row is gone. Pure.
+export function withoutRelease(list: ListReleasesResponse, diaryId: string): ListReleasesResponse {
+  return create(ListReleasesResponseSchema, {
+    releases: list.releases.filter((existing) => existing.diaryId !== diaryId),
   })
 }
 

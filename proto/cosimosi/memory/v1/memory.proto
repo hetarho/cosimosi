@@ -78,6 +78,11 @@ service MemoryService {
   rpc Release(ReleaseRequest) returns (ReleaseResponse);
   // undo a full delete within the retention window ([X2]).
   rpc Restore(RestoreRequest) returns (RestoreResponse);
+  // The caller's releases still inside their restore window, soonest deadline first, for the reader's
+  // restore section. Free, writes nothing, GET-eligible.
+  rpc ListReleases(ListReleasesRequest) returns (ListReleasesResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
   // letting-go step 1 — AI suggests this-memory-only semantic neurons; persists nothing ([X6]).
   rpc SuggestLetGo(SuggestLetGoRequest) returns (SuggestLetGoResponse);
   // letting-go step 2 — seal the user-approved neurons; permanent, no timer ([X4][X5][X6]).
@@ -475,6 +480,20 @@ message RestoreRequest {
 message RestoreResponse {
   string diary_id = 1;
   repeated string episodic_memory_ids = 2;
+}
+
+message ListReleasesRequest {}
+
+message ListReleasesResponse {
+  repeated ReleaseSummary releases = 1;
+}
+
+message ReleaseSummary {
+  string diary_id = 1;
+  // How many memories this release soft-deleted.
+  int32 memory_count = 2;
+  // RFC 3339 UTC: deleted_at + release.soft_delete_retention_days. Restore succeeds strictly before it.
+  string restore_deadline = 3;
 }
 
 message SuggestLetGoRequest {

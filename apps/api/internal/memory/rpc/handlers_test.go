@@ -21,6 +21,7 @@ import (
 	"github.com/cosimosi/api/internal/platform/apperr"
 	"github.com/cosimosi/api/internal/platform/observability"
 	"github.com/cosimosi/api/internal/platform/rpctest"
+	"github.com/cosimosi/api/internal/platform/values"
 )
 
 // stubGroups implements every non-paid handler group and records what each handler forwarded.
@@ -33,6 +34,7 @@ type stubGroups struct {
 	words     string
 	approved  []string
 	query     memory.DiaryQuery
+	releases  []memory.ReleaseSummary
 	err       error
 }
 
@@ -62,6 +64,10 @@ func (s *stubGroups) Restore(_ context.Context, scope platform.UserScope, diaryI
 	s.seen(scope)
 	s.id = diaryID
 	return memory.RestoreResult{}, s.err
+}
+func (s *stubGroups) ListReleases(_ context.Context, scope platform.UserScope) ([]memory.ReleaseSummary, error) {
+	s.seen(scope)
+	return s.releases, s.err
 }
 func (s *stubGroups) SuggestLetGo(_ context.Context, scope platform.UserScope, memoryID string, words string) (memory.SuggestLetGoResult, error) {
 	s.seen(scope)
@@ -166,6 +172,10 @@ func memoryHandlers(server *Server) []rpctest.Handler {
 			_, err := server.Restore(ctx, connect.NewRequest(&memoryv1.RestoreRequest{DiaryId: "d-1"}))
 			return err
 		}),
+		h("ListReleases", func(ctx context.Context) error {
+			_, err := server.ListReleases(ctx, connect.NewRequest(&memoryv1.ListReleasesRequest{}))
+			return err
+		}),
 		h("SuggestLetGo", func(ctx context.Context) error {
 			_, err := server.SuggestLetGo(ctx, connect.NewRequest(&memoryv1.SuggestLetGoRequest{EpisodicMemoryId: "m-1", Words: "let it rest"}))
 			return err
@@ -220,6 +230,26 @@ func TestGroupHandlersForwardScopeAndInputs(t *testing.T) {
 		}
 	}
 	rpctest.RequireUnauthenticatedWithoutScope(t, memoryHandlers(newGroupServer(t, &stubGroups{})))
+}
+
+func TestListReleasesMapsSummariesAndAcceptsAnEmptyList(t *testing.T) {
+	t.Parallel()
+	deletedAt := time.Date(2026, 7, 2, 12, 30, 0, 0, time.FixedZone("KST", 9*3600))
+	stub := &stubGroups{releases: []memory.ReleaseSummary{{DiaryID: "d-1", MemoryCount: 3, DeletedAt: deletedAt}}}
+	resp, err := newGroupServer(t, stub).ListReleases(rpctest.UserContext(), connect.NewRequest(&memoryv1.ListReleasesRequest{}))
+	if err != nil {
+		t.Fatalf("ListReleases failed: %v", err)
+	}
+	got := resp.Msg.GetReleases()
+	wantDeadline := deletedAt.UTC().Add(time.Duration(values.ReleaseSoftDeleteRetentionDays) * 24 * time.Hour).Format(time.RFC3339)
+	if len(got) != 1 || got[0].GetDiaryId() != "d-1" || got[0].GetMemoryCount() != 3 || got[0].GetRestoreDeadline() != wantDeadline {
+		t.Fatalf("ListReleases = %v, want one d-1 summary with deadline %s", got, wantDeadline)
+	}
+
+	empty, err := newGroupServer(t, &stubGroups{}).ListReleases(rpctest.UserContext(), connect.NewRequest(&memoryv1.ListReleasesRequest{}))
+	if err != nil || len(empty.Msg.GetReleases()) != 0 {
+		t.Fatalf("empty ListReleases = (%v, %v), want an empty success", empty, err)
+	}
 }
 
 func TestGroupHandlersMapUseCaseRefusals(t *testing.T) {

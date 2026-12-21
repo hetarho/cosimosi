@@ -1,4 +1,7 @@
-import { describe, expect, it } from 'vitest'
+import { create } from '@bufbuild/protobuf'
+import { createRouterTransport } from '@connectrpc/connect'
+import { QueryClient } from '@tanstack/query-core'
+import { describe, expect, it, vi } from 'vitest'
 
 import {
   DiarySort,
@@ -11,8 +14,16 @@ import {
   createGetUniverseQueryOptions,
   createMemoryClient,
   createMemoryMockTransport,
+  createListReleasesQueryKey,
+  createListReleasesQueryOptions,
   createMemoryServiceQueryKey,
+  withRelease,
+  withoutRelease,
 } from './memory.ts'
+import {
+  ListReleasesResponseSchema,
+  ReleaseResponseSchema,
+} from './gen/cosimosi/memory/v1/memory_pb.ts'
 
 const universeFixture = () => ({
   memories: [
@@ -155,5 +166,75 @@ describe('memory transport facade', () => {
         expect(key).not.toMatch(/^(x|y|z|position|coordinates?)$/i)
       }
     }
+  })
+})
+
+describe('ListReleases read contract', () => {
+  const row = (diaryId: string, restoreDeadline: string, memoryCount = 1) => ({
+    diaryId,
+    memoryCount,
+    restoreDeadline,
+  })
+  const list = () =>
+    create(ListReleasesResponseSchema, {
+      releases: [row('a', '2026-08-01T00:00:00Z', 2), row('c', '2026-08-20T00:00:00Z')],
+    })
+  const release = (diaryId: string, deletedAt: string, ids: string[]) =>
+    create(ReleaseResponseSchema, { diaryId, episodicMemoryIds: ids, deletedAt })
+
+  it('fetches once with an empty request and stores the response under the generated key', async () => {
+    const listReleases = vi.fn(() => ({ releases: [row('a', '2026-08-01T00:00:00Z', 2)] }))
+    const transport = createRouterTransport(({ service }) => {
+      service(MemoryService, { listReleases })
+    })
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    const options = createListReleasesQueryOptions(transport)
+
+    const response = await queryClient.fetchQuery({ ...options, gcTime: Infinity })
+
+    expect(listReleases).toHaveBeenCalledTimes(1)
+    const request = listReleases.mock.calls[0] as unknown as [Record<string, unknown>]
+    expect(Object.keys(request[0]).filter((key) => key !== '$typeName')).toEqual([])
+    expect(queryClient.getQueryData(createListReleasesQueryKey(transport))).toBe(response)
+    expect(response.releases.map((r) => r.diaryId)).toEqual(['a'])
+  })
+
+  it('withRelease adds a row at the deadline of deleted_at plus the retention days, soonest first', () => {
+    const input = list()
+    const next = withRelease(input, release('b', '2026-07-10T00:00:00Z', ['m1', 'm2', 'm3']), 30)
+
+    expect(next.releases.map((r) => r.diaryId)).toEqual(['a', 'b', 'c'])
+    const added = next.releases.find((r) => r.diaryId === 'b')
+    expect(added?.memoryCount).toBe(3)
+    expect(added?.restoreDeadline).toBe('2026-08-09T00:00:00Z')
+    expect(next).not.toBe(input)
+    expect(input.releases.map((r) => r.diaryId)).toEqual(['a', 'c'])
+  })
+
+  it('withRelease orders by deadline and replaces the row of the same diary', () => {
+    const input = list()
+    const early = withRelease(input, release('b', '2026-06-01T00:00:00Z', ['m1']), 30)
+    expect(early.releases.map((r) => r.diaryId)).toEqual(['b', 'a', 'c'])
+
+    const replaced = withRelease(input, release('a', '2026-07-30T12:00:00Z', ['m1']), 30)
+    expect(replaced.releases.map((r) => r.diaryId)).toEqual(['c', 'a'])
+    expect(replaced.releases[1]?.memoryCount).toBe(1)
+    expect(replaced.releases[1]?.restoreDeadline).toBe('2026-08-29T12:00:00Z')
+    expect(input.releases[0]?.memoryCount).toBe(2)
+  })
+
+  it('withRelease returns the list unchanged when deleted_at does not parse', () => {
+    const input = list()
+    expect(withRelease(input, release('b', 'not a time', ['m1']), 30)).toBe(input)
+  })
+
+  it('withoutRelease removes one row and leaves its input unchanged', () => {
+    const input = list()
+    const next = withoutRelease(input, 'a')
+
+    expect(next.releases.map((r) => r.diaryId)).toEqual(['c'])
+    expect(next).not.toBe(input)
+    expect(input.releases.map((r) => r.diaryId)).toEqual(['a', 'c'])
+    expect(withoutRelease(input, 'missing').releases).toHaveLength(2)
   })
 })

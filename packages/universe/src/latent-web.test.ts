@@ -3,7 +3,6 @@ import { describe, expect, it } from 'vitest'
 import { VALUES } from '@cosimosi/config'
 
 import {
-  BRIDGE_HUB_SPACING,
   LATENT_WEB_DETAIL,
   LATENT_WEB_EDGE_START,
   LATENT_WEB_FADE_RADIUS,
@@ -11,31 +10,15 @@ import {
   LENS_HUB_SPACING,
   OUTER_HUB_SPACING_BASE,
   OUTER_HUB_SPACING_GAIN,
-  SHEET_HUB_SPACING,
   generateLatentWeb,
   hubSpacingAt,
   latentWebDim,
   latentWebSpentMask,
   universeLatentWebParams,
-  type LatentWeb,
   type LatentWebParams,
 } from './latent-web.ts'
 
 const { rendering } = VALUES
-
-/** Visible area per unit depth inside the lens radius. */
-function density(web: LatentWeb, radius: number, from: number, to: number) {
-  const { positions, sizes, dims, count } = web.motes
-  let area = 0
-  for (let i = 0; i < count; i++) {
-    const z = positions[i * 3 + 2]!
-    if (z < from || z >= to) continue
-    const x = positions[i * 3]!
-    const y = positions[i * 3 + 1]!
-    if (x * x + y * y <= radius * radius) area += sizes[i]! ** 2 * dims[i]!
-  }
-  return area / (to - from)
-}
 
 /** A small web for the exact-property checks: a lens and a short reach. */
 const smallParams: LatentWebParams = {
@@ -43,8 +26,6 @@ const smallParams: LatentWebParams = {
   zMin: -6,
   zMax: 6,
   lensRadius: 30,
-  sheetZMin: 20,
-  sheetZMax: 30,
   detail: { moteSpacing: 2, knotMotes: 3, strandSegments: 2, reach: 70 },
 }
 
@@ -245,36 +226,46 @@ describe('generateLatentWeb', () => {
   })
 
   it.each(Object.entries(LATENT_WEB_DETAIL))(
-    'bridges every slab up to gist height on %s',
+    'holds no more hubs in the slab above the lens than in its mirror below on %s',
     (_, detail) => {
       const params = universeLatentWebParams(detail)
       const web = generateLatentWeb(params)
-      const { zMin, zMax, sheetZMin, sheetZMax, lensRadius } = params
-      const slab = 6
-      for (let z = zMin; z < sheetZMax; z += slab) {
-        const area = density(web, lensRadius, z, Math.min(z + slab, sheetZMax))
-        expect(area, `slab at z=${z}`).toBeGreaterThan(0)
+      const { zMin, zMax, lensRadius } = params
+      const thickness = zMax - zMin
+      const inSlab = (from: number, to: number) => {
+        let n = 0
+        for (let i = 0; i < web.hubCount; i++) {
+          const [x, y, z] = hub(web.hubs, i)
+          if (z >= from && z < to && x * x + y * y <= lensRadius * lensRadius) n++
+        }
+        return n
       }
-      const lens = density(web, lensRadius, zMin, zMax)
-      expect(density(web, lensRadius, zMax, sheetZMin)).toBeGreaterThan(lens * 0.2)
-      expect(density(web, lensRadius, sheetZMin, sheetZMax)).toBeGreaterThan(lens * 0.1)
+      const above = inSlab(zMax, zMax + thickness)
+      const below = inSlab(zMin - thickness, zMin)
+      expect(below).toBeGreaterThan(0)
+      expect(above).toBeLessThanOrEqual(below * 1.5)
     },
   )
 
-  it('spaces the bridge more loosely than the lens and sheet', () => {
+  it('spaces hubs by the lens law inside the lens and one outer law beyond it', () => {
     const p = universeLatentWebParams(LATENT_WEB_DETAIL.web)
-    expect(hubSpacingAt(0, 0, 0, p)).toBe(LENS_HUB_SPACING)
-    expect(hubSpacingAt(10, 0, 40, p)).toBe(SHEET_HUB_SPACING)
-    // Straight above the lens's top, under the sheet's floor: the bridge, sparser than either.
-    expect(hubSpacingAt(0, 0, (p.zMax + p.sheetZMin) / 2, p)).toBe(BRIDGE_HUB_SPACING)
-    expect(BRIDGE_HUB_SPACING).toBeGreaterThan(SHEET_HUB_SPACING)
-    // Outside the sheet's column the gap is outer space.
-    expect(hubSpacingAt(p.lensRadius * 1.5, 0, (p.zMax + p.sheetZMin) / 2, p)).toBeGreaterThan(
-      BRIDGE_HUB_SPACING,
-    )
-    // A bench with no sheet above its lens has no bridge.
-    const flat = { ...smallParams, sheetZMin: 0, sheetZMax: 0 }
-    expect(hubSpacingAt(0, 0, 10, flat)).toBeGreaterThan(SHEET_HUB_SPACING)
+    const mid = (p.zMin + p.zMax) / 2
+    expect(hubSpacingAt(0, 0, mid, p)).toBe(LENS_HUB_SPACING)
+    // Straight above the lens's top is outer space, whatever the height.
+    for (const z of [p.zMax + 4, 40, 90]) {
+      expect(hubSpacingAt(10, 0, z, p)).toBeCloseTo(
+        OUTER_HUB_SPACING_BASE + OUTER_HUB_SPACING_GAIN * Math.hypot(10, z),
+      )
+    }
+    // A point and its mirror image across the lens mid-plane share one spacing.
+    for (const [x, y, dz] of [
+      [0, 0, 30],
+      [25, -10, 45],
+      [p.lensRadius * 1.5, 0, 12],
+      [80, 40, 70],
+    ] as const) {
+      expect(hubSpacingAt(x, y, mid + dz, p)).toBeCloseTo(hubSpacingAt(x, y, mid - dz, p))
+    }
     expect(hubSpacingAt(100, 0, 0, p)).toBeCloseTo(
       OUTER_HUB_SPACING_BASE + OUTER_HUB_SPACING_GAIN * 100,
     )

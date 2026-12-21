@@ -19,11 +19,15 @@ export type StarDetailEvent =
   | { type: 'BACK' }
   | { type: 'RECALL' }
   | { type: 'OPEN_DIARY' }
+  | { type: 'OPEN_GIST' }
+  | { type: 'RESTORE_TEXT' }
 
 // closed → meta (canvas selection non-nil) → provenance (변천사 보기) and back; a
-// deselect/close returns to closed from either view. RECALL / OPEN_DIARY are emitted
-// intents consumed by the composing page (recall flow / router) — they leave the panel
-// phase intact, so they are self-handled no-ops here (the widget fires the side effect).
+// deselect/close returns to closed from either view. RECALL / OPEN_DIARY / RESTORE_TEXT are
+// emitted intents consumed by the composing page (recall flow / router / restoration host) —
+// they leave the panel phase intact, so they are self-handled no-ops here (the widget fires the
+// side effect). OPEN_GIST is the gist action (RECALL-23): the page requests the inner sky and
+// the panel closes, so it goes to closed.
 export const starDetailMachine = setup({
   types: {
     events: {} as StarDetailEvent,
@@ -43,6 +47,8 @@ export const starDetailMachine = setup({
         OPEN: { target: 'meta', reenter: true },
         RECALL: {},
         OPEN_DIARY: {},
+        RESTORE_TEXT: {},
+        OPEN_GIST: 'closed',
       },
     },
     provenance: {

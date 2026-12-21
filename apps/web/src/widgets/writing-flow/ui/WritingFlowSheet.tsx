@@ -108,7 +108,10 @@ export function WritingFlowSheet() {
     body,
     proposal,
     open,
-    close,
+    requestClose,
+    confirmDiscard,
+    keepWriting,
+    discardPending,
     runSplit,
     runRevise,
     runLaunch,
@@ -121,6 +124,9 @@ export function WritingFlowSheet() {
     busy,
     back,
     pastDated,
+    skipsDates,
+    maxDiaryDate,
+    dateAfterMax,
   } = useWritingFlowController({ onError: useErrorToast() })
   const error = errorMessage(errorKind)
   const splitRow = useRef<HTMLDivElement | null>(null)
@@ -156,29 +162,50 @@ export function WritingFlowSheet() {
       </Button>
       <Dialog
         open={status !== 'idle' && status !== 'done'}
-        onClose={close}
+        onClose={requestClose}
         title={m.writing_flow_title()}
         closeLabel={m.writing_flow_close()}
         footer={
-          status === 'writing' ? (
+          discardPending ? (
+            <div className="flex flex-col gap-3">
+              <Alert variant="warning" live="status">
+                {m.writing_flow_discard_confirm()}
+              </Alert>
+              <div className="flex flex-wrap items-center justify-end gap-3">
+                <Button variant="text" color="neutral" onClick={keepWriting}>
+                  {m.writing_flow_discard_keep()}
+                </Button>
+                <Button color="danger" onClick={confirmDiscard}>
+                  {m.writing_flow_discard_action()}
+                </Button>
+              </div>
+            </div>
+          ) : status === 'writing' ? (
             <div ref={splitRow} className="flex justify-end">
               <Button
                 color="primary"
                 dust={{ emphasis: 'accent' }}
-                disabled={body.trim().length === 0}
+                disabled={body.trim().length === 0 || dateAfterMax}
                 onClick={runSplit}
               >
                 {m.writing_flow_split_action()}
               </Button>
             </div>
           ) : status === 'reviewing' ? (
-            <div className="flex flex-wrap items-center justify-end gap-3">
-              <Button variant="text" color="neutral" disabled={busy} onClick={back}>
-                {m.writing_flow_back_action()}
-              </Button>
-              <SequenceAnchor id={'writing-confirm' satisfies OnboardingAnchor}>
-                <LaunchButton pastDated={pastDated} busy={busy} onLaunch={runLaunch} />
-              </SequenceAnchor>
+            <div className="flex flex-col gap-3">
+              {skipsDates ? (
+                <Alert variant="warning" live="status">
+                  {m.writing_flow_skipped_dates_notice()}
+                </Alert>
+              ) : null}
+              <div className="flex flex-wrap items-center justify-end gap-3">
+                <Button variant="text" color="neutral" disabled={busy} onClick={back}>
+                  {m.writing_flow_back_action()}
+                </Button>
+                <SequenceAnchor id={'writing-confirm' satisfies OnboardingAnchor}>
+                  <LaunchButton pastDated={pastDated} busy={busy} onLaunch={runLaunch} />
+                </SequenceAnchor>
+              </div>
             </div>
           ) : undefined
         }
@@ -195,7 +222,7 @@ export function WritingFlowSheet() {
             // The inner column repeats the panel's own gap, so the rhythm is unchanged (§4).
             <DraftAnchor split={splitRow}>
               <div className="flex flex-col gap-5">
-                <WriteDiaryFields />
+                <WriteDiaryFields maxDate={maxDiaryDate} dateAfterMax={dateAfterMax} />
                 {body.trim().length === 0 ? (
                   <p className="text-sm leading-6 text-text-subtle">
                     {m.writing_flow_empty_body_hint()}

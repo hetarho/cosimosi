@@ -120,18 +120,7 @@
 | T410 | One shared account module reads a withdrawn refusal and runs the restore | ACCT ERR CLIENT UI | - | todo |
 | T411 | Web: a withdrawn sign-in lands on the restore screen and can come back | ACCT AUTH ERR UI | T410 | todo |
 | T412 | Mobile: a withdrawn sign-in lands on the restore screen and can come back | ACCT AUTH ERR UI | T410 T411 | todo |
-| T413 | Writing-flow controller: the server's today as default and cap, the skipped-dates prediction and one discard question | WRITE TIME ACCT CLIENT UI | - | todo |
-| T414 | Writing dialog on web and mobile: discard question, capped date and the skipped-dates notice | WRITE UI CLIENT | T413 | todo |
-| T415 | ListReleases returns the caller's releases still inside their restore window | DEL UL CLIENT | - | todo |
-| T416 | This session's Release and Restore keep the cached release list current | DEL UL CLIENT | T415 | todo |
-| T417 | A gist request reaches the inner sky as a selection of that memory's gist star | RECALL CONSOL CLIENT | T401 T402 | todo |
 | T418 | Web star detail offers restoration only for a blurred memory and leads a risen memory to its gist star | RECALL CONSOL DIARY | T417 T424 T401 | todo |
-| T419 | The latent web is the lens and a looser weave beyond it, with no gist sheet | VIS CONSOL PROD UL | - | todo |
-| T420 | Movement inside has inertia and the eye floats at rest | CONSOL VIS | T399 | todo |
-| T421 | Mobile design showcase opens only with the diagnostics flag | CLIENT UI | - | todo |
-| T422 | The outside universe stays drawn through the far part of the crossing | CONSOL VIS | T399 | todo |
-| T423 | The reader's restore section lists every restorable release from the server | DEL DIARY UL CLIENT | T416 | todo |
-| T424 | A restoration reports its own outcome | RECALL | - | todo |
 | T425 | Mobile star detail offers restoration only for a blurred memory and leads a risen memory to its gist star | RECALL CONSOL DIARY | T418 T403 | todo |
 | T426 | The Twinkle history names an original-diary read | TWINK UL | T404 | todo |
 
@@ -148,6 +137,6 @@
 | guidesky | 2 | 1 | 1 | 0 | 0 | 0 | 0 | 2026-12-16T09:04:24.440Z | [history](work/guidesky.json) |
 
 ## next
-- gusta-implement-task T413
+- gusta-implement-task T418
 - gusta-implement-task T410
 - gusta-implement-task T404

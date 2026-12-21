@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { EpisodicMemory } from '@cosimosi/memory'
 import {
+  INNER_SKY_CROSSING,
   createFlight,
   cross,
   flyTo,
@@ -13,6 +14,7 @@ import {
   useAdvanceAnnouncementStore,
   useAdvanceSweepStore,
   useEpisodicMemoryStore,
+  useInnerSkyTargetStore,
   type SkyFlight,
   type FlightPhase,
 } from '@cosimosi/universe'
@@ -20,6 +22,11 @@ import { gistStarInstances } from '@cosimosi/universe/scene'
 import type { SceneAssembly } from './use-scene-assembly.ts'
 
 export type InnerSkyVisit = ReturnType<typeof useInnerSky>
+
+// CONSOL-22: the eye is on the near part of the crossing once its distance to the centre is within
+// the handoff; only then does the inner sky replace the outside universe.
+export const nearCentre = (flight: SkyFlight) =>
+  Math.hypot(flight.eye.x, flight.eye.y, flight.eye.z) <= INNER_SKY_CROSSING.handoff
 
 // No quote operation is issued here. The host opens its existing confirmation sheet
 // only after a deliberate selection has finished travelling.
@@ -60,6 +67,7 @@ export function useInnerSky(
     return () => onVisit?.(false)
   }, [onVisit, inside])
   const [phase, setPhase] = useState<FlightPhase>('outside')
+  const [near, setNear] = useState(false)
   const [focus, setFocus] = useState(-1)
   const [hovered, setHovered] = useState(-1)
   const hoveredRef = useRef(-1)
@@ -78,15 +86,22 @@ export function useInnerSky(
     const visit = createFlight(map, fov, reducedMotion)
     cross(visit, true)
     setPhase(visit.phase)
+    // A reduced-motion cut has already landed at the arrival, so it has no far part.
+    setNear(nearCentre(visit))
     setFlight(visit)
   }, [flight, advancing, live, nodeIndex, memories, bridge, fov, reducedMotion])
   const leave = useCallback(() => {
     if (!flight || quote || flight.phase === 'leaving') return
     pending.current = null
+    // A visit that ends drops star detail's gist request, or the request would enter again.
+    useInnerSkyTargetStore.getState().clear()
     cross(flight, false)
     setPhase(flight.phase)
     setFocus(-1)
-    if (flight.phase === 'outside') setFlight(null)
+    if (flight.phase === 'outside') {
+      setNear(false)
+      setFlight(null)
+    }
   }, [flight, quote])
   const close = useCallback(() => {
     setQuote(null)
@@ -103,6 +118,8 @@ export function useInnerSky(
     if (!flight) return
     if (flight.phase !== phase) setPhase(flight.phase)
     if (flight.focus !== focus) setFocus(flight.focus)
+    const closeIn = flight.phase !== 'outside' && nearCentre(flight)
+    if (closeIn !== near) setNear(closeIn)
     if (flight.phase === 'outside') setFlight(null)
     // The pending quote is always the star the viewer last chose: input that cancels the leg drops
     // the focus, and the choice with it, in the frame that sees it.
@@ -116,7 +133,19 @@ export function useInnerSky(
         setQuote(id)
       }
     }
-  }, [flight, phase, focus, live])
+    // RECALL-23, CONSOL-25: a gist request waiting while the eye crossed in is served here, once
+    // inside with no quote open: it selects that memory's gist star, so this travel opens its quote.
+    const target = useInnerSkyTargetStore.getState().memoryId
+    if (target && flight.phase === 'inside' && !quote) {
+      useInnerSkyTargetStore.getState().clear()
+      const i = flight.map.ids.indexOf(target)
+      if (i >= 0 && flight.map.active[i] && live.has(target)) {
+        pending.current = target
+        if (flight.focus !== i) flyTo(flight, i)
+        setFocus(i)
+      }
+    }
+  }, [flight, phase, focus, near, live, quote])
   const select = useCallback(
     (i: number) => {
       if (!flight || flight.phase !== 'inside' || !flight.map.active[i] || quote) return
@@ -133,6 +162,24 @@ export function useInnerSky(
     else nextStar(flight, direction)
     setFocus(flight.focus)
   }
+  // RECALL-23, CONSOL-25: star detail's gist action arrives as a request naming a memory. Outside,
+  // it enters through the same `enter` the glow and the inner-sky control use, as a callback once
+  // the commit that sees the request has settled; inside, `frame` selects that memory's gist star,
+  // so the existing travel opens its quote. A request for no live gist is dropped once the read is
+  // known, and one made before the read lands waits for it. Nothing here issues an RPC.
+  const target = useInnerSkyTargetStore((s) => s.memoryId)
+  useEffect(() => {
+    if (!target || !nodeIndex) return
+    if (advancing || !live.has(target)) return useInnerSkyTargetStore.getState().clear()
+    if (flight) return
+    let current = true
+    queueMicrotask(() => {
+      if (current) enter()
+    })
+    return () => {
+      current = false
+    }
+  }, [target, nodeIndex, advancing, live, flight, enter])
   const pick = useCallback(
     (x: number, y: number) => {
       if (flight) select(starsAt(flight, x, y))
@@ -164,6 +211,7 @@ export function useInnerSky(
   if (flight && count === 0) {
     setFlight(null)
     setPhase('outside')
+    setNear(false)
   }
   // CONSOL-26, TIME-19: a launch committed while inside ends the visit by a direct cut, in the
   // commit that sees its announcement, so its acceleration and reveal play outside.
@@ -171,6 +219,7 @@ export function useInnerSky(
     setQuote(null)
     setFlight(null)
     setPhase('outside')
+    setNear(false)
     setFocus(-1)
   }
   if (quote && !live.has(quote)) setQuote(null)
@@ -178,6 +227,8 @@ export function useInnerSky(
   return {
     flight,
     phase,
+    // False with no flight; flips once per direction at the handoff distance (CONSOL-22).
+    near: !!flight && near,
     focus,
     selected: selected ? byId[selected]?.name : undefined,
     hovered: hoveredId && live.has(hoveredId) ? byId[hoveredId]?.name : undefined,

@@ -55,7 +55,10 @@ export function WritingFlowSheet() {
     body,
     proposal,
     open,
-    close,
+    requestClose,
+    confirmDiscard,
+    keepWriting,
+    discardPending,
     runSplit,
     runRevise,
     runLaunch,
@@ -68,6 +71,9 @@ export function WritingFlowSheet() {
     busy,
     back,
     pastDated,
+    skipsDates,
+    maxDiaryDate,
+    dateAfterMax,
   } = useWritingFlowController({ onError: useErrorToast() })
   const error = errorMessage(errorKind)
   // What an onboarding tour hears: the sheet's real phase changes, never its intentions. Reporting from
@@ -97,18 +103,39 @@ export function WritingFlowSheet() {
       </Button>
       <Dialog
         open={status !== 'idle' && status !== 'done'}
-        onClose={close}
+        onClose={requestClose}
         title={m.writing_flow_title()}
         closeLabel={m.writing_flow_close()}
         footer={
-          status === 'reviewing' ? (
-            <View style={styles.footer}>
-              <Button variant="text" color="neutral" disabled={busy} onPress={back}>
-                {m.writing_flow_back_action()}
-              </Button>
-              <SequenceAnchor id={'writing-confirm' satisfies OnboardingAnchor}>
-                <LaunchButton pastDated={pastDated} busy={busy} onLaunch={runLaunch} />
-              </SequenceAnchor>
+          discardPending ? (
+            <View style={styles.confirm}>
+              <Alert variant="warning" live="status">
+                {m.writing_flow_discard_confirm()}
+              </Alert>
+              <View style={styles.footer}>
+                <Button variant="text" color="neutral" onPress={keepWriting}>
+                  {m.writing_flow_discard_keep()}
+                </Button>
+                <Button color="danger" onPress={confirmDiscard}>
+                  {m.writing_flow_discard_action()}
+                </Button>
+              </View>
+            </View>
+          ) : status === 'reviewing' ? (
+            <View style={styles.confirm}>
+              {skipsDates ? (
+                <Alert variant="warning" live="status">
+                  {m.writing_flow_skipped_dates_notice()}
+                </Alert>
+              ) : null}
+              <View style={styles.footer}>
+                <Button variant="text" color="neutral" disabled={busy} onPress={back}>
+                  {m.writing_flow_back_action()}
+                </Button>
+                <SequenceAnchor id={'writing-confirm' satisfies OnboardingAnchor}>
+                  <LaunchButton pastDated={pastDated} busy={busy} onLaunch={runLaunch} />
+                </SequenceAnchor>
+              </View>
             </View>
           ) : undefined
         }
@@ -124,13 +151,17 @@ export function WritingFlowSheet() {
             // own gap, so the rhythm is unchanged (§4).
             <SequenceAnchor id={'writing-draft' satisfies OnboardingAnchor}>
               <View style={styles.draft}>
-                <WriteDiaryFields />
+                <WriteDiaryFields maxDate={maxDiaryDate} dateAfterMax={dateAfterMax} />
                 {body.trim().length === 0 ? (
                   <Text style={styles.hint}>{m.writing_flow_empty_body_hint()}</Text>
                 ) : null}
                 {/* The committing action sits last, on the right (§4). */}
                 <View style={styles.actionRow}>
-                  <Button color="primary" disabled={body.trim().length === 0} onPress={runSplit}>
+                  <Button
+                    color="primary"
+                    disabled={body.trim().length === 0 || dateAfterMax}
+                    onPress={runSplit}
+                  >
                     {m.writing_flow_split_action()}
                   </Button>
                 </View>
@@ -184,6 +215,7 @@ const styles = StyleSheet.create({
   draft: { gap: tokens.spacing[5] },
   hint: { color: tokens.color['text-subtle'], fontSize: tokens.fontSize.sm, lineHeight: 24 },
   muted: { color: tokens.color['text-muted'], fontSize: tokens.fontSize.sm, lineHeight: 24 },
+  confirm: { width: '100%', gap: tokens.spacing[3] },
   pending: { gap: tokens.spacing[3] },
   actionRow: { flexDirection: 'row', justifyContent: 'flex-end' },
   footer: {

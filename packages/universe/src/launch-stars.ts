@@ -50,6 +50,25 @@ export function isPastDated(diaryDate: string, universeTime: string | null): boo
   return universeTime !== null && diaryDate < universeTime
 }
 
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/
+const DAY_MS = 86_400_000
+
+function isoDayNumber(value: string): number | null {
+  if (!ISO_DATE.test(value)) return null
+  const ms = Date.parse(`${value}T00:00:00Z`)
+  return Number.isNaN(ms) ? null : Math.round(ms / DAY_MS)
+}
+
+// A diary dated more than one day after the universe clock moves the clock past unwritten dates
+// ([W13]); those days can no longer become stars. Only a prediction for the inline notice: the
+// server stays authoritative ([T1]). A null clock (empty universe) or an unparsable date is false.
+export function skipsUnwrittenDates(diaryDate: string, universeTime: string | null): boolean {
+  if (universeTime === null) return false
+  const diary = isoDayNumber(diaryDate)
+  const clock = isoDayNumber(universeTime)
+  return diary !== null && clock !== null && diary - clock > 1
+}
+
 // Optimistic insert (§2.8): append the confirmed memories with the server's returned ids so the
 // body renders immediately — at the universe origin until the emergent position, deduped neurons,
 // synapses, and embeddings fill on the next GetUniverse read. Only the memory itself is inserted;

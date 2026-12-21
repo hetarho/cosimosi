@@ -77,6 +77,9 @@ const (
 	MemoryServiceReleaseProcedure = "/cosimosi.memory.v1.MemoryService/Release"
 	// MemoryServiceRestoreProcedure is the fully-qualified name of the MemoryService's Restore RPC.
 	MemoryServiceRestoreProcedure = "/cosimosi.memory.v1.MemoryService/Restore"
+	// MemoryServiceListReleasesProcedure is the fully-qualified name of the MemoryService's
+	// ListReleases RPC.
+	MemoryServiceListReleasesProcedure = "/cosimosi.memory.v1.MemoryService/ListReleases"
 	// MemoryServiceSuggestLetGoProcedure is the fully-qualified name of the MemoryService's
 	// SuggestLetGo RPC.
 	MemoryServiceSuggestLetGoProcedure = "/cosimosi.memory.v1.MemoryService/SuggestLetGo"
@@ -137,6 +140,9 @@ type MemoryServiceClient interface {
 	Release(context.Context, *connect.Request[v1.ReleaseRequest]) (*connect.Response[v1.ReleaseResponse], error)
 	// undo a full delete within the retention window ([X2]).
 	Restore(context.Context, *connect.Request[v1.RestoreRequest]) (*connect.Response[v1.RestoreResponse], error)
+	// The caller's releases still inside their restore window, soonest deadline first, for the reader's
+	// restore section. Free, writes nothing, GET-eligible.
+	ListReleases(context.Context, *connect.Request[v1.ListReleasesRequest]) (*connect.Response[v1.ListReleasesResponse], error)
 	// letting-go step 1 — AI suggests this-memory-only semantic neurons; persists nothing ([X6]).
 	SuggestLetGo(context.Context, *connect.Request[v1.SuggestLetGoRequest]) (*connect.Response[v1.SuggestLetGoResponse], error)
 	// letting-go step 2 — seal the user-approved neurons; permanent, no timer ([X4][X5][X6]).
@@ -257,6 +263,13 @@ func NewMemoryServiceClient(httpClient connect.HTTPClient, baseURL string, opts 
 			connect.WithSchema(memoryServiceMethods.ByName("Restore")),
 			connect.WithClientOptions(opts...),
 		),
+		listReleases: connect.NewClient[v1.ListReleasesRequest, v1.ListReleasesResponse](
+			httpClient,
+			baseURL+MemoryServiceListReleasesProcedure,
+			connect.WithSchema(memoryServiceMethods.ByName("ListReleases")),
+			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
+			connect.WithClientOptions(opts...),
+		),
 		suggestLetGo: connect.NewClient[v1.SuggestLetGoRequest, v1.SuggestLetGoResponse](
 			httpClient,
 			baseURL+MemoryServiceSuggestLetGoProcedure,
@@ -290,6 +303,7 @@ type memoryServiceClient struct {
 	getDiaryCalendar    *connect.Client[v1.GetDiaryCalendarRequest, v1.GetDiaryCalendarResponse]
 	release             *connect.Client[v1.ReleaseRequest, v1.ReleaseResponse]
 	restore             *connect.Client[v1.RestoreRequest, v1.RestoreResponse]
+	listReleases        *connect.Client[v1.ListReleasesRequest, v1.ListReleasesResponse]
 	suggestLetGo        *connect.Client[v1.SuggestLetGoRequest, v1.SuggestLetGoResponse]
 	letGo               *connect.Client[v1.LetGoRequest, v1.LetGoResponse]
 }
@@ -374,6 +388,11 @@ func (c *memoryServiceClient) Restore(ctx context.Context, req *connect.Request[
 	return c.restore.CallUnary(ctx, req)
 }
 
+// ListReleases calls cosimosi.memory.v1.MemoryService.ListReleases.
+func (c *memoryServiceClient) ListReleases(ctx context.Context, req *connect.Request[v1.ListReleasesRequest]) (*connect.Response[v1.ListReleasesResponse], error) {
+	return c.listReleases.CallUnary(ctx, req)
+}
+
 // SuggestLetGo calls cosimosi.memory.v1.MemoryService.SuggestLetGo.
 func (c *memoryServiceClient) SuggestLetGo(ctx context.Context, req *connect.Request[v1.SuggestLetGoRequest]) (*connect.Response[v1.SuggestLetGoResponse], error) {
 	return c.suggestLetGo.CallUnary(ctx, req)
@@ -437,6 +456,9 @@ type MemoryServiceHandler interface {
 	Release(context.Context, *connect.Request[v1.ReleaseRequest]) (*connect.Response[v1.ReleaseResponse], error)
 	// undo a full delete within the retention window ([X2]).
 	Restore(context.Context, *connect.Request[v1.RestoreRequest]) (*connect.Response[v1.RestoreResponse], error)
+	// The caller's releases still inside their restore window, soonest deadline first, for the reader's
+	// restore section. Free, writes nothing, GET-eligible.
+	ListReleases(context.Context, *connect.Request[v1.ListReleasesRequest]) (*connect.Response[v1.ListReleasesResponse], error)
 	// letting-go step 1 — AI suggests this-memory-only semantic neurons; persists nothing ([X6]).
 	SuggestLetGo(context.Context, *connect.Request[v1.SuggestLetGoRequest]) (*connect.Response[v1.SuggestLetGoResponse], error)
 	// letting-go step 2 — seal the user-approved neurons; permanent, no timer ([X4][X5][X6]).
@@ -553,6 +575,13 @@ func NewMemoryServiceHandler(svc MemoryServiceHandler, opts ...connect.HandlerOp
 		connect.WithSchema(memoryServiceMethods.ByName("Restore")),
 		connect.WithHandlerOptions(opts...),
 	)
+	memoryServiceListReleasesHandler := connect.NewUnaryHandler(
+		MemoryServiceListReleasesProcedure,
+		svc.ListReleases,
+		connect.WithSchema(memoryServiceMethods.ByName("ListReleases")),
+		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
+		connect.WithHandlerOptions(opts...),
+	)
 	memoryServiceSuggestLetGoHandler := connect.NewUnaryHandler(
 		MemoryServiceSuggestLetGoProcedure,
 		svc.SuggestLetGo,
@@ -599,6 +628,8 @@ func NewMemoryServiceHandler(svc MemoryServiceHandler, opts ...connect.HandlerOp
 			memoryServiceReleaseHandler.ServeHTTP(w, r)
 		case MemoryServiceRestoreProcedure:
 			memoryServiceRestoreHandler.ServeHTTP(w, r)
+		case MemoryServiceListReleasesProcedure:
+			memoryServiceListReleasesHandler.ServeHTTP(w, r)
 		case MemoryServiceSuggestLetGoProcedure:
 			memoryServiceSuggestLetGoHandler.ServeHTTP(w, r)
 		case MemoryServiceLetGoProcedure:
@@ -674,6 +705,10 @@ func (UnimplementedMemoryServiceHandler) Release(context.Context, *connect.Reque
 
 func (UnimplementedMemoryServiceHandler) Restore(context.Context, *connect.Request[v1.RestoreRequest]) (*connect.Response[v1.RestoreResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("cosimosi.memory.v1.MemoryService.Restore is not implemented"))
+}
+
+func (UnimplementedMemoryServiceHandler) ListReleases(context.Context, *connect.Request[v1.ListReleasesRequest]) (*connect.Response[v1.ListReleasesResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("cosimosi.memory.v1.MemoryService.ListReleases is not implemented"))
 }
 
 func (UnimplementedMemoryServiceHandler) SuggestLetGo(context.Context, *connect.Request[v1.SuggestLetGoRequest]) (*connect.Response[v1.SuggestLetGoResponse], error) {

@@ -3,7 +3,7 @@ import type { EpisodicMemory } from '@cosimosi/memory'
 import { beforeEach, describe, expect, it } from 'vitest'
 
 import { useEpisodicMemoryStore } from './episodic-memory-store.ts'
-import { insertLaunchedMemories, isPastDated } from './launch-stars.ts'
+import { insertLaunchedMemories, isPastDated, skipsUnwrittenDates } from './launch-stars.ts'
 
 function existing(id: string): EpisodicMemory {
   return {
@@ -33,6 +33,28 @@ describe('isPastDated', () => {
 
   it('is never past in an empty universe (no clock yet)', () => {
     expect(isPastDated('2020-01-01', null)).toBe(false)
+  })
+})
+
+describe('skipsUnwrittenDates', () => {
+  it('is true only when the date is more than one day after the clock', () => {
+    expect(skipsUnwrittenDates('2026-07-03', '2026-07-01')).toBe(true)
+    expect(skipsUnwrittenDates('2026-09-01', '2026-07-01')).toBe(true)
+    expect(skipsUnwrittenDates('2026-03-01', '2026-02-27')).toBe(true)
+  })
+
+  it('is false for the next day, the same day and an earlier date', () => {
+    expect(skipsUnwrittenDates('2026-07-02', '2026-07-01')).toBe(false)
+    expect(skipsUnwrittenDates('2026-03-01', '2026-02-28')).toBe(false)
+    expect(skipsUnwrittenDates('2026-07-01', '2026-07-01')).toBe(false)
+    expect(skipsUnwrittenDates('2026-06-01', '2026-07-01')).toBe(false)
+  })
+
+  it('is false for a null clock and an unparsable date', () => {
+    expect(skipsUnwrittenDates('2026-07-10', null)).toBe(false)
+    expect(skipsUnwrittenDates('', '2026-07-01')).toBe(false)
+    expect(skipsUnwrittenDates('2026-7-10', '2026-07-01')).toBe(false)
+    expect(skipsUnwrittenDates('2026-13-40', '2026-07-01')).toBe(false)
   })
 })
 

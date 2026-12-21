@@ -45,6 +45,7 @@ export {
   type MonthCell,
 } from './diary-calendar.ts'
 export { useOpenDiaryTargetStore, type OpenDiaryTargetState } from './open-diary-target-store.ts'
+export { useInnerSkyTargetStore, type InnerSkyTargetState } from './inner-sky-target-store.ts'
 export { useDiaryDraftStore, type DiaryDraftState } from './diary-draft-store.ts'
 
 // Deletion + letting-go vertical: the restore-window helper and the three cross-route stores
@@ -130,8 +131,14 @@ export { resetUniverseUserState } from './user-state-reset.ts'
 export type { RecallPassagePart } from './recall-draft-store.ts'
 
 export { gistGlow, GIST_GLOW, published } from './gist-glow.ts'
-export { innerSkyLayout, type InnerLayout, type LivePositions } from './inner-sky-layout.ts'
 export {
+  INNER_SKY,
+  innerSkyLayout,
+  type InnerLayout,
+  type LivePositions,
+} from './inner-sky-layout.ts'
+export {
+  INNER_SKY_CROSSING,
   beginCrossing,
   createFlight,
   cross,

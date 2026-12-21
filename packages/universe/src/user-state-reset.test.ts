@@ -8,6 +8,7 @@ import { useDeletionTargetStore } from './deletion-target-store.ts'
 import { useDiaryDraftStore } from './diary-draft-store.ts'
 import { useDiaryStore } from './diary-store.ts'
 import { useEpisodicMemoryStore } from './episodic-memory-store.ts'
+import { useInnerSkyTargetStore } from './inner-sky-target-store.ts'
 import { useLatentConsumedStore } from './latent-consumed-store.ts'
 import { useLaunchedNeuronsStore } from './launched-neurons-store.ts'
 import { useNeuronStore } from './neuron-store.ts'
@@ -48,6 +49,7 @@ describe('resetUniverseUserState', () => {
     })
     useRecallTargetStore.setState({ memoryId: 'memory' })
     useOpenDiaryTargetStore.setState({ memoryId: 'memory' })
+    useInnerSkyTargetStore.setState({ memoryId: 'memory' })
     usePendingFlyTargetStore.setState({ nodeId: 'memory' })
     useDeletionTargetStore.setState({ target: { mode: 'delete', diaryId: 'diary' } })
     useLatentConsumedStore.setState({ consumed: new Set([4]) })
@@ -87,6 +89,7 @@ describe('resetUniverseUserState', () => {
     expect(useReleasedGroupsStore.getState().groups).toEqual([])
     expect(useRecallTargetStore.getState().memoryId).toBeNull()
     expect(useOpenDiaryTargetStore.getState().memoryId).toBeNull()
+    expect(useInnerSkyTargetStore.getState().memoryId).toBeNull()
     expect(usePendingFlyTargetStore.getState().nodeId).toBeNull()
     expect(useDeletionTargetStore.getState().target).toBeNull()
     expect(useLatentConsumedStore.getState().consumed.size).toBe(0)

@@ -1,8 +1,8 @@
 import { useLayoutEffect, useMemo, useRef } from 'react'
 import { StellarVolume, type CoordinateBufferRef } from '@cosimosi/3d-renderer'
 import type { EpisodicMemory } from '@cosimosi/memory'
-import { GIST_GLOW, gistGlow } from '@cosimosi/universe'
-import { cloud, paint } from './InnerSkyScene.tsx'
+import { GIST_GLOW, gistGlow, type SkyFlight } from '@cosimosi/universe'
+import { cloud, crossingSwell, paint } from './InnerSkyScene.tsx'
 
 export function risenIds(seen: Map<string, number>, memories: readonly EpisodicMemory[]) {
   const risen: string[] = []
@@ -25,6 +25,7 @@ export function GistGlowLayer({
   paletteVersion,
   reducedMotion,
   onEnterInnerSky,
+  flight,
 }: {
   memories: readonly EpisodicMemory[]
   positions: CoordinateBufferRef
@@ -32,6 +33,8 @@ export function GistGlowLayer({
   paletteVersion: number
   reducedMotion: boolean
   onEnterInnerSky?: () => void
+  /** The crossing in progress: on its far part the core swells toward the handoff (CONSOL-22). */
+  flight?: SkyFlight | null
 }) {
   const seen = useRef(new Map<string, number>())
   const time = useRef(0)
@@ -52,6 +55,7 @@ export function GistGlowLayer({
     motes.gain = 0
     return {
       populations: [core, gas, motes],
+      core,
       motes,
       origins: new Float32Array(motes.positions.length),
       elapsed: 0,
@@ -80,6 +84,8 @@ export function GistGlowLayer({
       onEnter={onEnterInnerSky}
       advance={(dt) => {
         if (!reducedMotion) time.current += dt
+        const eye = flight?.eye
+        light.core.gain = eye ? crossingSwell(Math.hypot(eye.x, eye.y, eye.z), 'outside') : 1
         const { motes, origins } = light
         if (motes.gain) {
           light.elapsed += dt

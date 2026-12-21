@@ -52,6 +52,30 @@ describe('starDetailMachine', () => {
   })
 })
 
+describe('starDetailMachine gist and restoration intents (RECALL-25)', () => {
+  it('closes on OPEN_GIST and keeps meta on RESTORE_TEXT', () => {
+    const panel = actor()
+    panel.send({ type: 'OPEN' })
+    panel.send({ type: 'RESTORE_TEXT' })
+    expect(panel.getSnapshot().value).toBe('meta')
+    panel.send({ type: 'OPEN_GIST' })
+    expect(panel.getSnapshot().value).toBe('closed')
+  })
+
+  it('ignores both intents in closed and provenance', () => {
+    const panel = actor()
+    panel.send({ type: 'OPEN_GIST' })
+    panel.send({ type: 'RESTORE_TEXT' })
+    expect(panel.getSnapshot().value).toBe('closed')
+    panel.send({ type: 'OPEN' })
+    panel.send({ type: 'SHOW_PROVENANCE' })
+    panel.send({ type: 'OPEN_GIST' })
+    expect(panel.getSnapshot().value).toBe('provenance')
+    panel.send({ type: 'RESTORE_TEXT' })
+    expect(panel.getSnapshot().value).toBe('provenance')
+  })
+})
+
 describe('resolveSelection', () => {
   const memory = { id: 'm1', name: 'Market run' } as EpisodicMemory
   const neuron = { id: 'n1', name: 'market', neuronType: 'spatial' } as Neuron

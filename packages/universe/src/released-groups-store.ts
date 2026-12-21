@@ -2,11 +2,10 @@ import { create } from 'zustand'
 
 import type { EpisodicMemory } from '@cosimosi/memory'
 
-// A soft-deleted diary release group inside its restore window ([X2]). Its `deletedAt` (real-clock
-// UTC) + the config retention days derive the remaining window; the captured `removedMemories` are
-// the read-model snapshots re-inserted on an optimistic restore. Populated from the Release
-// response only — this session cannot read prior sessions' releases (there is no GetReleaseGroups
-// read), so a fresh reload lists nothing here (an accepted v1 limitation).
+// A soft-deleted diary release group this session captured ([DEL-26]). Its `removedMemories` are the
+// read-model snapshots re-inserted on an optimistic restore, if any. It is not the list of releases
+// inside their window: that is the `ListReleases` read, which any device and any reload see
+// ([DEL-27]); a release made elsewhere or before a reload has no group here and re-inserts nothing.
 export interface ReleasedGroup {
   readonly diaryId: string
   readonly deletedAt: string

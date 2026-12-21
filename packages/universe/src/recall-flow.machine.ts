@@ -108,10 +108,12 @@ export const recallFlowMachine = setup({
   },
 })
 
-// The server decides the branch, never the client ([R6] compare is server-side): the FE only
-// reflects the response's `reconsolidated` flag.
-export type RecallOutcome = 'reconsolidated' | 'reinforced'
+// The server still decides between the first two ([R6] compare is server-side): the FE only
+// reflects the response's `reconsolidated` flag. The flow's intent selects the third, since a
+// restoration also returns `reconsolidated = false` (RECALL-30).
+export type RecallOutcome = 'reconsolidated' | 'reinforced' | 'restored'
 
-export function recallOutcome(reconsolidated: boolean): RecallOutcome {
+export function recallOutcome(reconsolidated: boolean, restoring = false): RecallOutcome {
+  if (restoring) return 'restored'
   return reconsolidated ? 'reconsolidated' : 'reinforced'
 }

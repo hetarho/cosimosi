@@ -10,6 +10,19 @@
 - task T401: completed · claude/opus@medium (25c7fef4943f)
 - task T402: completed · claude/opus@medium (995330f61c76)
 - task T427: completed · claude (acf7cefac604)
+- task T403: completed · claude/sonnet@high (99019cd98e41)
+- task T420: completed · claude/opus@medium (6fb69292739f)
+- task T422: completed · claude/opus@high (798fbc1aea33)
+- task T413: completed · claude/sonnet@high (3aad939a7e54)
+- task T414: completed · claude/sonnet@high (c50e4112a706)
+- task T415: completed · claude/sonnet@high (053320973ca4)
+- task T416: completed · claude/sonnet@high (a11f29ce2bd8)
+- task T417: continue · claude/opus@medium (be1c3c41a2a3)
+- task T417: continue · claude/opus@medium (b1f1749cbb40)
+- task T417: completed · claude/opus@medium (d0638097279b)
+- task T419: completed · claude/sonnet@high (78d3c54a57d3)
+- task T421: completed · claude/sonnet@medium (bce1db54c2b1)
+- task T423: completed · claude/sonnet@high (f805e29d8d22)
 
 ## decided
 - 261109 decided T250 T251 T252 T253 T254 T255 T256 T257 T258 T259 T260 T261 T262 T263 T264 T265 T266 T267: local13 six-hour run integrated 18 independently reviewed tasks for landing, demo and post-signup tour UX; final pnpm check passes 4a1789fd in 190s; 26 owner options parked in review/landing-tutorial-ux-261109 with a decision page linked from reports/261109-local13
@@ -199,6 +212,10 @@
 - 261221 decided T400: How should T400 satisfy its export acceptance before its consumers exist? Keep all eleven required exports and record the ARCH-27 lint failure for T402/T403 and the shared final gate. Alternatives were moving the exports into dependent tasks, which would leave T400 acceptance unmet, or editing apps in T400, which its scope forbids.
 - 261221 decided T402: T402 AC2 asked to name the cause of the blocked inner click with a test that failed before the fix, but the real-pointer component test under normal motion (GistExplorer.test.tsx, features/explore-gists) passes on the base too: flight size, chrome overlap, the quote dialog host and leg cancellation all read sound in code, so the defect only shows in a browser this session may not start -> rewrote AC2 as findings in result plus an owner browser observation at the final gate (alt: park T402 | claim a cause unseen)
 - 261221 decided T427 ARCH-47: phase gate 1 failed at check:node because the phase worktree had no installed dependencies: 5756b3d5 (doc trim) rewrote ARCH-47's prepare sub-line as prose, so the CLI read an empty prepare list. How to repair it? → restore the leading prepare label on that sub-line with the same command and scope, plus the reason the label must stay; ARCH stays r9 with no chg line because the rule itself is unchanged (alt: rev+1 with a chg line, rejected: no decision changed, T296 precedent / a repo guard test that re-states the CLI label grammar, rejected: it would only add a clearer message in CI and couples pnpm test:guards to the gusta notation). Evidence: vibe brief verify.prepare went from empty to the frozen offline install; the host's next phase gate proves it end to end
+- 261221 decided T420: T420 CONSOL-24: with the impl-note numbers a pure exponential coast (rate 1.4) from speed 13 falls under the 0.001 snap only after about 6.8 s, so the acceptance "at rest within 4 s" cannot hold -> added INNER_SKY_FEEL.settle = 0.3 units/s2, a constant deceleration applied to the length of the coasting velocity (rest after about 2.9 s from speed, 3.5 s from fastSpeed; still moving at 300 ms), and the coasting axes snap to rest together so a glide along the boundary never turns inward (alt: a larger per-axis snap threshold, rejected: a visible velocity jump and a direction tilt at the boundary | a faster coast, rejected: shortens the glide the owner asked for). Also: the float offset's length is capped at its amplitude (the per-axis form could reach sqrt(2) of the bound the acceptance names), a finished leg lands exactly on its end pose (lerp left 1 ulp), and a paused flight (quote open) holds its float still instead of easing it out
+- 261221 decided T422 CONSOL-22 VIS-28: T422 the demo (DemoUniverseScene, outside touches) mounts InnerSkyScene at the press with no CrossingCamera of its own and its CameraControls and UniverseFraming in the outside branch: how does it follow the handoff? -> InnerSkyScene keeps an optional onFrame; a host passing it gets the camera held from the press on the near rule, and its inner core stands in for the outside glow beyond the handoff (outside swell, then inside), so the demo loses the removed synthetic disc but keeps one light; the demo passes gistGlow(visit.memories) (alt: move the demo to the far-part handoff now, rejected: its outside branch carries two more camera drivers to suspend | leave the demo without a core, rejected: its far view would be empty sky). INNER_SKY and INNER_SKY_CROSSING are now exported from @cosimosi/universe (outside touches) because the acceptance reads them
+- 261221 decided T417: T417 react-hooks/set-state-in-effect bans entering from the gist-request effect (useEffectEvent and a render-phase enter are flagged too; the eslint.config.packages.mjs file list may only shrink) -> inside, frame() serves the request; outside, the effect only drops it or schedules enter() as a queueMicrotask callback its cleanup cancels, as SkySphere and use-dust-surface do (alt: list use-inner-sky.ts in COMPILER_MODEL_FILES, rejected: outside touches and the list only shrinks)
+- 261221 decided T417: T417 split request on a finished task: every acceptance item was implemented at b1f1749c and the task-tier check passed again (exit 0, 142s), so the unit closed T417 instead of splitting it (alt: split into a done first part plus todo tasks for already-done acceptance, rejected: it would plan work that exists)
 
 ## parked
 - 261109 parked VIS-46 WRITE-3 ONB-18: on phones the first launched memories sit off-screen under the tour caption (F39, decide with F10/F29), and the revisit caption says a star keeps what you wrote instead of naming fading and recall (F40)
@@ -232,10 +249,16 @@
 - 261216 parked ARCH-50: gusta 0.23 update audit: Cloudflare Workers Builds builds on every push to a non-main branch (DEPLOY.md section 1), so each gusta-session-*, wip/*, ab/* and yammy/* push builds a preview, and each push of the state-only branches gusta (SESSIONS.md) and gusta-integration (INTEGRATION.json) ends in a failed build: every sampled head that carried a run failed (7 of 12 on gusta, 5 of 7 on gusta-integration; 327 and 232 commits in the last 7 days). 0.23 pushes work branches after every loop unit and at every stop, so the count grows. Recommended: restrict the Worker's non-production builds in its Build settings to the branches that need a preview (develop) (alt: session-push false and coord-push false, which gives up the remote copies other devices resume from)
 
 ## checks
-- time: 2m — failed 0m/2, gate 0m, CI 0m, host 2m
 - phase gate 1 1eb8e549: fail (/home/hrlee/project/cosymosy/.git/gusta/v1/logs/check-18143362-73f2-4f94-81a4-d594b0577817.log)
+- phase gate 2 76f27f60: pass (-)
+- CI 967b13711635db1e6e4aab8f93aecb8c38fe5c37: unchecked (no-github-repo)
+- shared integration: landed (967b13711635db1e6e4aab8f93aecb8c38fe5c37); full verification is not repeated automatically.
+- time: 1h39m — implementation 1h24m/9 (model 1h00m, task checks 24m), gate 0m, CI 0m, host 15m, phase gates 8m/2 (beside units); slowest T403 17m; input 43.4M tokens, cache read 98%
+- task checks: 18 runs, 24m; avg over 60s: `pnpm lint && pnpm typecheck:affected && pnpm test:affected && pnpm gates:affected` avg 84s ×9, `sh -c 'pnpm lint && pnpm typecheck:affected && pnpm test:affected && pnpm gates:affected'` avg 98s ×5 — suggested for the batch gate (inbox)
+- phase gate 1 53d51c37: flaky (-)
 
 ## next
-- loop stopped: session-failures
-- verification: 0 rounds, 0 failed; pending repair: -; code pushed: false
-- session branch on origin: gusta-session-start-skyflow-e3c45d90 at 95990ca068e9b5762884bbc4fb31deeac0abd6d5
+- loop stopped: scope-done
+- verification: 0 rounds, 0 failed; pending repair: -; code pushed: true
+- session branch on origin: gusta-session-start-skyflow-e3c45d90 at 04fd50a33b5b2b60b0c165b99e3b42af323674e9
+- check CI later: 967b13711635db1e6e4aab8f93aecb8c38fe5c37 — The remote is not a GitHub repository: CI is not read from here.

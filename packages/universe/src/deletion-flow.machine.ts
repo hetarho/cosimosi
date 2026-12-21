@@ -117,20 +117,20 @@ export const deletionFlowMachine = setup({
   },
 })
 
-// Remaining days in a full-delete restore window, derived from the Release response's `deleted_at`
-// (real-clock UTC) + the config retention days — never hardcoded ([X2]). Clamped to [0, retention];
-// 0 means the window has closed (the backend sweep will hard-delete). The caller passes the config
-// value and the current instant so this stays pure and testable.
+// Whole days left until a release's restore deadline, as the server's `ListReleases` reports it
+// (`restore_deadline`, RFC 3339 UTC; the retention days are already in it, never hardcoded [X2]).
+// Ceil, clamped to [0, retention]: 0 on the deadline day, at a past deadline and for an unparsable
+// input (the server restores only strictly before the deadline, so 0 means closing or closed). The
+// caller passes the config retention and the current instant so this stays pure and testable.
 export function remainingRestoreDays(
-  deletedAt: string,
+  restoreDeadline: string,
   retentionDays: number,
   now: Date = new Date(),
 ): number {
-  const deleted = new Date(deletedAt).getTime()
-  if (Number.isNaN(deleted)) return 0
+  const deadline = new Date(restoreDeadline).getTime()
+  if (Number.isNaN(deadline)) return 0
   const msPerDay = 24 * 60 * 60 * 1000
-  const elapsedDays = (now.getTime() - deleted) / msPerDay
-  const remaining = Math.ceil(retentionDays - elapsedDays)
+  const remaining = Math.ceil((deadline - now.getTime()) / msPerDay)
   if (remaining < 0) return 0
   return remaining > retentionDays ? retentionDays : remaining
 }

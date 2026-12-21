@@ -9,7 +9,6 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 
 import { MemoryService } from '@cosimosi/api-client'
 import { ErrorToastContext } from '@cosimosi/errors/react'
-import { useReleasedGroupsStore } from '@cosimosi/universe'
 
 import { defaultLocale, m, setActiveLocale } from '../../../shared/i18n/index.ts'
 import { DiaryReaderBlock } from './DiaryReaderBlock.tsx'
@@ -26,6 +25,17 @@ function mount(
   const calls: string[] = []
   const transport = createRouterTransport(({ service }) => {
     service(MemoryService, {
+      // One release inside its window, so the restore section has a row to prove it SURVIVES the
+      // view switch rather than merely being absent from both branches.
+      listReleases: () => ({
+        releases: [
+          {
+            diaryId: 'released-1',
+            memoryCount: 1,
+            restoreDeadline: new Date(Date.now() + 5 * 86_400_000).toISOString(),
+          },
+        ],
+      }),
       getDiaries: () => {
         calls.push('getDiaries')
         return {
@@ -77,15 +87,6 @@ function mount(
 describe('DiaryReaderBlock — the archive’s two shapes ([D12][A1])', () => {
   beforeEach(() => {
     setActiveLocale(defaultLocale)
-    // The restore section renders nothing with no released group, so one is seeded to prove it SURVIVES
-    // the view switch rather than merely being absent from both branches.
-    useReleasedGroupsStore.getState().reset()
-    useReleasedGroupsStore.getState().record({
-      diaryId: 'released-1',
-      deletedAt: '2026-05-01T00:00:00Z',
-      episodicMemoryIds: ['m9'],
-      removedMemories: [],
-    })
   })
 
   it('keeps the header, the restore section and the search controls mounted in BOTH views', async () => {

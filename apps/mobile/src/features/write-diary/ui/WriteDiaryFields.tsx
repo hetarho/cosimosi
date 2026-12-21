@@ -8,7 +8,7 @@ import { m } from '../../../shared/i18n/index.ts'
 // features/write-diary ui — RN fork of the web fields (§3.5, DOM ↔ RN primitives). The date is a
 // plain text field on mobile MVP (no native date-picker dependency yet); the model/logic is shared
 // verbatim with web ([W5]).
-export function WriteDiaryFields() {
+export function WriteDiaryFields({ dateAfterMax }: { maxDate: string; dateAfterMax: boolean }) {
   const body = useDiaryDraftStore((state) => state.body)
   const diaryDate = useDiaryDraftStore((state) => state.diaryDate)
   const setBody = useDiaryDraftStore((state) => state.setBody)
@@ -24,6 +24,7 @@ export function WriteDiaryFields() {
       <TextField
         label={m.writing_flow_date_label()}
         value={diaryDate}
+        error={dateAfterMax ? m.writing_flow_future_date_hint() : undefined}
         onChangeText={setDiaryDate}
         autoCapitalize="none"
       />
