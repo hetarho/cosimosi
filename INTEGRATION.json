@@ -566,10 +566,10 @@
       "host": "DESKTOP-VKPLS8P",
       "device": "DESKTOP-VKPLS8P",
       "branch": "gusta-session-start-skyflow-e3c45d90",
-      "head": "c4d9b70a9048ded24e95e207250cdfbd77695c28",
+      "head": "1eb8e5498bc7641e2e2082fd1e38dfb062824a1b",
       "land": "main",
       "status": "working",
-      "at": "2026-12-21T03:20:31.364Z",
+      "at": "2026-12-21T03:21:06.670Z",
       "agentChecks": [],
       "verificationCommands": [],
       "reason": "session-failures"
