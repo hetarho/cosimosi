@@ -1,6 +1,6 @@
 # ARCH architecture
 
-> r9 | System architecture, stack, dependencies, conventions, quality gates and test policy
+> r10 | System architecture, stack, dependencies, conventions, quality gates and test policy
 
 ## decisions
 - ARCH-1 [o] cosimosi is one pnpm workspace of peer apps, shared packages and one RPC contract; each app builds and ships on its own
@@ -329,20 +329,20 @@
   - the Go version moves together in `apps/api/go.mod`, the `golang:1.26` image and CI `setup-go`
   - `pnpm test:api` runs `pnpm db:migrate` first and points the Go suite at the compose Postgres
 - ARCH-47 [o] verification runs in three tiers: task (fast, before each task commit), batch (the full gate once on the final candidate), CI (once per code push)
-  - task, before each done commit: `pnpm lint` `pnpm typecheck:affected` `pnpm test:affected` `pnpm gates:affected`
-  - batch, before code push or final completion: `pnpm check`
+  - task, before each done commit: `pnpm lint` `pnpm typecheck:affected` `pnpm test:affected`, plus the Go tests the task's acceptance names when it changes Go →~ARCH-48 ← a check that runs past a minute belongs in batch, not before every task commit
+  - batch, before code push or final completion: `pnpm check`, which also runs every conditional gate below on the whole tree
   - prepare, once per new GUSTA worktree (session, worker, integration candidate) before any check: `pnpm install --frozen-lockfile --prefer-offline`. Tracked files stay unchanged ← the CLI runs only a line that keeps this leading label, and a fresh worktree has no installed dependencies
   - CI, after code push: the `CI` workflow (`.github/workflows/ci.yml`) job `check` on every push and pull request to `main` and `develop`: `pnpm install --frozen-lockfile`, then `pnpm check`, with Node from `.node-version` and Go 1.26 from `setup-go`
   - CI runs the full `pnpm check`, not only a browser E2E, until a browser E2E exists: there is none, and CI is the only clean-environment gate for a push that skipped the batch
   - affected checks select every workspace package changed since the task start and every package depending on one; `scripts/check-affected.mjs` resolves the actual root through Git and expands explicit package-name selectors through pnpm, including linked worktrees
   - the base is an explicit `--base` commit/ref, else `GUSTA_DIFF_BASE`, else `HEAD`; the tracked Git diff includes committed, modified and staged files, not untracked ones; rename/deletion handling retains both affected owners
   - shared workspace inputs or uncertain ownership conservatively select all child workspace projects; known non-workspace documentation, backend and guard-only changes report an intentional empty TypeScript selection, which never substitutes for their conditional Go, generation or guard obligations; discovery/inventory/selection failures are errors
-  - Go is outside the pnpm workspace; the final full gate and every conditional check below remain required
-  - `pnpm gates:affected` reads the same base and tracked diff as the affected checks and runs only the conditional gates below that the diff selects, nothing when none applies; uncertain ownership selects every gate
+  - Go is outside the pnpm workspace: its full suite, vet and build run in the batch gate and CI
+  - `pnpm gates:affected` is not a tier step: it reads the same base and tracked diff as the affected checks and runs only the conditional gates below that the diff selects, nothing when none applies; uncertain ownership selects every gate
   - a change under `apps/api/` or `proto/` selects `pnpm check:api` (gofmt, vet, the Go suite against the local compose Postgres, build)
   - a change under `scripts/`, to an ESLint, oxlint or steiger config, or to a probe selects `pnpm test:guards`
-  - a change to a generator input (`spec/values.yaml`, `packages/i18n/messages/`, `packages/ui/src/tokens.ts`, `proto/`, `apps/api/db/`) runs `pnpm gen` and commits the regenerated output with it
-  - `pnpm lint` plus per-package tests never stands in for the full gate: it misses the root guard probes (`pnpm test:guards`), the site build, Go vet and build, and generated-code freshness, which `pnpm check` and CI run
+  - a change to a generator input (`spec/values.yaml`, `packages/i18n/messages/`, `packages/ui/src/tokens.ts`, `proto/`, `apps/api/db/`) runs `pnpm gen` in the task and commits the regenerated output with it; the batch gate's `check:gen` fails a missed regeneration
+  - `pnpm lint` plus per-package tests never stands in for the full gate: it misses the root guard probes (`pnpm test:guards`), the site build, the Go suite, vet and build, and generated-code freshness, which `pnpm check` and CI run
   - every commit must pass the husky pre-commit hook (`lint-staged` only). Run `pnpm lint` once per task and the web production build in the batch gate's `build:site`. Never repeat either in the hook
   - the batch gate needs a running Docker daemon, since the Go suite uses the compose Postgres and buf, sqlc and goose run in Docker →~ARCH-46
   - one owner runs the batch gate: the coordinating or standalone session, on the final integrated candidate; worker and review sessions run the task tier only and hand the rest off
@@ -388,13 +388,14 @@
   - the arithmetic half is unit-tested without a GPU; the draw half and every host are pinned by lifecycle tests beside them →~VIS-23
 
 ## flow
-- change: edit → task tier(`pnpm lint`, affected typecheck, tests and gates) → commit(pre-commit hook: `lint-staged`) → batch `pnpm check` on the final candidate → push → CI `pnpm check`
+- change: edit → task tier(`pnpm lint`, affected typecheck and tests) → commit(pre-commit hook: `lint-staged`) → batch `pnpm check` on the final candidate → push → CI `pnpm check`
 - request: client transport(cache policy, request-id interceptor) → mux(CORS, request-id middleware) → interceptor chain → handler(proto→domain) → use-case(consumer-owned ports) → pg adapter(row↔domain) → Postgres
 
 ## constraints
 - ARCH owns no `values.yaml` group
 
 ## chg
+- r10 261221 ARCH-47✎ task tier `pnpm lint` `pnpm typecheck:affected` `pnpm test:affected` `pnpm gates:affected`→`pnpm lint` `pnpm typecheck:affected` `pnpm test:affected` + the Go tests a Go task's acceptance names; conditional gates task tier→batch `pnpm check`
 - r9 261215 ARCH-54+ dust chrome seam (registry in `@cosimosi/ui`, pass in `@cosimosi/3d-renderer`, composed at the web app boundary)
 - r8 261202 ARCH-47✎ no declared worktree prepare command→prepare `pnpm install --frozen-lockfile --prefer-offline` in every gusta-created worktree
 - r7 261202 ARCH-3✎ +product stage and support keys ; ARCH-47✎ conditional gates guidance-only→`pnpm gates:affected`, pre-commit hook lint-staged+lint+web build→lint-staged only, +CI keeps full `pnpm check` until a browser E2E ; constraints - placement skills line

@@ -26,7 +26,7 @@ gusta-registered: true
 | id | rev | tasked | pending | [?] |
 | ------ | --- | ------ | ------- | --- |
 | VISION | 1 | 1 | - | 3 |
-| ARCH | 9 | 9 | - | 0 |
+| ARCH | 10 | 9 | ARCH-47✎ | 0 |
 | PROD | 7 | 7 | - | 0 |
 | INV | 2 | 2 | - | 0 |
 | SCI | 3 | 3 | - | 0 |
@@ -130,4 +130,4 @@ gusta-registered: true
 | guidesky | 2 | 1 | 1 | 0 | 0 | 0 | 0 | 2026-12-16T09:04:24.440Z | [history](work/guidesky.json) |
 
 ## next
-- no runnable task: resolve blocked, parked or deps
+- gusta-create-task ARCH
