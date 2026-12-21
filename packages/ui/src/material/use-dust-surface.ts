@@ -34,6 +34,9 @@ export interface DustSurfaceOptions extends DustProps {
   readonly scrim?: boolean
   /** Content such as the guide skip action lives above the modal layer. */
   readonly aboveScrim?: boolean
+  /** What lies under the surface's box is hidden whole and inert while it is open (UI-70). Set by
+   *  `Sheet` and `Dialog` alone: no other primitive and no slice covers. */
+  readonly covers?: boolean
   /** The screen's primary action: more dust, and glints that pulse. */
   readonly primary?: boolean
   /** `false` leaves the surface out of the registry altogether (a variant without the material). */
@@ -104,6 +107,7 @@ export function useDustSurface<T extends Element>(
     leaving = false,
     scrim = false,
     aboveScrim = false,
+    covers = false,
     primary = false,
     enabled = true,
     pulseMs,
@@ -125,13 +129,26 @@ export function useDustSurface<T extends Element>(
       leaving,
       scrim,
       aboveScrim,
+      covers,
       primary,
       pulseMs,
       tone,
       brightness,
       emphasis,
     }),
-    [kind, enabled, leaving, scrim, aboveScrim, primary, pulseMs, tone, brightness, emphasis],
+    [
+      kind,
+      enabled,
+      leaving,
+      scrim,
+      aboveScrim,
+      covers,
+      primary,
+      pulseMs,
+      tone,
+      brightness,
+      emphasis,
+    ],
   )
   const wanted = useRef(options)
   const scheduled = useRef(false)

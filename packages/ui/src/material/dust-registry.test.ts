@@ -5,7 +5,9 @@ import { act, renderHook } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import {
+  COVER_TOLERANCE_PX,
   DUST_ANNOUNCE_GRACE_MS,
+  DUST_COVERED_ATTRIBUTE,
   DUST_CONTENT_PROPERTY,
   DUST_CUE_GRACE_MS,
   DUST_FACE_ATTRIBUTE,
@@ -13,7 +15,10 @@ import {
   DUST_PHASE_ATTRIBUTE,
   DUST_VERDICT_GRACE_MS,
   createDustRegistry,
+  dustCovered,
   dustRegistry,
+  type DustCoverTarget,
+  type DustCoverer,
 } from './dust-registry.ts'
 import { useDustSurface } from './use-dust-surface.ts'
 
@@ -743,6 +748,12 @@ describe('dust material CSS', () => {
     expect(rule(".btn-contained[data-dust='canvas']::before")).toBe('')
   })
 
+  it('hides a covered surface whole, over the content ramp and any utility', () => {
+    expect(rule('[data-dust-covered], [data-dust-covered] *')).toMatch(
+      /visibility:\s*hidden\s*!important/,
+    )
+  })
+
   it('uses one deep scrim, with an opaque modal when the canvas is unavailable', () => {
     expect(rule('.dust-scrim')).toMatch(/background-color:\s*transparent/)
     expect(rule('.dust-modal-scrim')).toContain('var(--color-depth) 88%')
@@ -780,5 +791,245 @@ describe('dust material CSS', () => {
     // solid: no dotted style remains on a control whose hand is answered by dust (UI-44).
     expect(rule('.btn-text')).toMatch(/border:\s*1px solid transparent/)
     expect(rule('.btn-text')).toMatch(/text-shadow:[^;]*var\(--seat\)/)
+  })
+})
+
+describe('dust cover (UI-70)', () => {
+  const box = (x: number, y: number, width: number, height: number) => ({ x, y, width, height })
+  const sheet = {
+    id: 1,
+    rect: box(600, 0, 300, 800),
+    scrim: false,
+    opened: 1,
+    leaving: false,
+    ancestors: new Set<number>(),
+  }
+  const dialog = { ...sheet, id: 2, rect: box(300, 200, 400, 300), scrim: true, opened: 2 }
+  const later = { ...dialog, id: 3, opened: 3 }
+  const control = (rect = box(620, 20, 80, 30), extra: Partial<DustCoverTarget> = {}) => ({
+    id: 10,
+    kind: 'button-outlined' as const,
+    aboveScrim: false,
+    rect,
+    cover: null,
+    within: new Set<number>(),
+    ...extra,
+  })
+
+  const cases: readonly {
+    readonly name: string
+    readonly target: DustCoverTarget
+    readonly coverers: readonly DustCoverer[]
+    readonly covered: boolean
+  }[] = [
+    { name: 'a control wholly under a sheet', target: control(), coverers: [sheet], covered: true },
+    {
+      name: 'partial overlap covers whole',
+      target: control(box(560, 20, 80, 30)),
+      coverers: [sheet],
+      covered: true,
+    },
+    {
+      name: 'an intrusion of exactly the tolerance does not',
+      target: control(box(600 - 80 + COVER_TOLERANCE_PX, 20, 80, 30)),
+      coverers: [sheet],
+      covered: false,
+    },
+    {
+      name: 'abutting boxes do not',
+      target: control(box(520, 20, 80, 30)),
+      coverers: [sheet],
+      covered: false,
+    },
+    {
+      name: 'a leaving surface covers nothing',
+      target: control(),
+      coverers: [{ ...sheet, leaving: true }],
+      covered: false,
+    },
+    {
+      name: 'its own content (DOM or parent chain) is exempt',
+      target: control(undefined, { within: new Set([1]) }),
+      coverers: [sheet],
+      covered: false,
+    },
+    {
+      name: 'a surface the coverer sits inside is exempt',
+      target: control(undefined, { id: 7 }),
+      coverers: [{ ...sheet, ancestors: new Set([7]) }],
+      covered: false,
+    },
+    {
+      name: 'a toast is never covered',
+      target: control(undefined, { kind: 'toast' }),
+      coverers: [sheet],
+      covered: false,
+    },
+    {
+      name: 'a tooltip is never covered',
+      target: control(undefined, { kind: 'tooltip' }),
+      coverers: [sheet],
+      covered: false,
+    },
+    {
+      name: 'what stands above the modal layer is never covered',
+      target: control(undefined, { aboveScrim: true }),
+      coverers: [sheet],
+      covered: false,
+    },
+    {
+      name: 'a dialog covers a sheet',
+      target: control(sheet.rect, { id: sheet.id, kind: 'panel', cover: sheet }),
+      coverers: [sheet, dialog],
+      covered: true,
+    },
+    {
+      name: 'a sheet never covers a dialog, opened later or not',
+      target: control(dialog.rect, { id: dialog.id, kind: 'panel', cover: dialog }),
+      coverers: [{ ...sheet, opened: 9 }, dialog],
+      covered: false,
+    },
+    {
+      name: 'of two dialogs the later covers the earlier',
+      target: control(dialog.rect, { id: dialog.id, kind: 'panel', cover: dialog }),
+      coverers: [dialog, later],
+      covered: true,
+    },
+    {
+      name: 'and the earlier never the later',
+      target: control(later.rect, { id: later.id, kind: 'panel', cover: later }),
+      coverers: [dialog, later],
+      covered: false,
+    },
+    {
+      name: 'a surface never covers itself',
+      target: control(sheet.rect, { id: sheet.id, kind: 'panel', cover: sheet }),
+      coverers: [sheet],
+      covered: false,
+    },
+  ]
+  it.each(cases)('$name', ({ target, coverers, covered }) => {
+    expect(dustCovered(target, coverers)).toBe(covered)
+  })
+
+  /** An element with a fixed box, for the registry. */
+  const at = (rect: ReturnType<typeof box>, parent: Element = document.body) => {
+    const element = document.createElement('div')
+    element.getBoundingClientRect = () =>
+      ({ left: rect.x, top: rect.y, width: rect.width, height: rect.height }) as DOMRect
+    parent.append(element)
+    return element
+  }
+  const flushMicrotasks = () => new Promise<void>((resolve) => queueMicrotask(resolve))
+
+  it('marks, without a host, what lies under a sheet as it opens and clears it as it leaves or closes', async () => {
+    const registry = createDustRegistry()
+    const under = at(box(620, 20, 80, 30))
+    const beside = at(box(10, 20, 80, 30))
+    registry.add(under, 'button-outlined')
+    registry.add(beside, 'button-outlined')
+    const panel = at(sheet.rect)
+    const inside = at(box(620, 100, 80, 30), panel)
+    registry.add(inside, 'button-outlined')
+    const handle = registry.add(panel, 'panel', { covers: true })
+    await flushMicrotasks()
+    expect(under.hasAttribute(DUST_COVERED_ATTRIBUTE)).toBe(true)
+    expect(beside.hasAttribute(DUST_COVERED_ATTRIBUTE)).toBe(false)
+    expect(inside.hasAttribute(DUST_COVERED_ATTRIBUTE)).toBe(false)
+    expect(panel.hasAttribute(DUST_COVERED_ATTRIBUTE)).toBe(false)
+
+    // Starting to leave lifts the cover at once (reduced motion and full motion alike).
+    handle.setLeaving(true)
+    expect(under.hasAttribute(DUST_COVERED_ATTRIBUTE)).toBe(false)
+    handle.setLeaving(false)
+    expect(under.hasAttribute(DUST_COVERED_ATTRIBUTE)).toBe(true)
+    handle.remove()
+    expect(under.hasAttribute(DUST_COVERED_ATTRIBUTE)).toBe(false)
+  })
+
+  it('re-measures on a resize, with no loop of its own, and binds nothing once no surface covers', async () => {
+    const registry = createDustRegistry()
+    const under = at(box(620, 20, 80, 30))
+    registry.add(under, 'button-outlined')
+    let rect = sheet.rect
+    const panel = document.createElement('section')
+    panel.getBoundingClientRect = () =>
+      ({ left: rect.x, top: rect.y, width: rect.width, height: rect.height }) as DOMRect
+    document.body.append(panel)
+    const frames = vi.spyOn(globalThis, 'requestAnimationFrame')
+    const added = vi.spyOn(window, 'addEventListener')
+    const removed = vi.spyOn(window, 'removeEventListener')
+    const handle = registry.add(panel, 'panel', { covers: true })
+    await flushMicrotasks()
+    expect(under.hasAttribute(DUST_COVERED_ATTRIBUTE)).toBe(true)
+
+    rect = box(800, 0, 300, 800)
+    window.dispatchEvent(new Event('resize'))
+    await flushMicrotasks()
+    expect(under.hasAttribute(DUST_COVERED_ATTRIBUTE)).toBe(false)
+
+    handle.remove()
+    expect(frames).not.toHaveBeenCalled()
+    const resizes = (spy: typeof added) =>
+      spy.mock.calls.filter(([type]) => type === 'resize').length
+    expect(resizes(added)).toBe(1)
+    expect(resizes(removed)).toBe(1)
+  })
+
+  it('hands a host covered on the measure, for the covered surface and what sits inside it, and follows the boxes each frame', async () => {
+    const registry = createDustRegistry()
+    registry.attachHost()
+    const card = at(box(560, 20, 120, 200))
+    const child = at(box(570, 30, 20, 20), card)
+    const free = at(box(10, 20, 80, 30))
+    const [cardHandle, childHandle, freeHandle] = [
+      registry.add(card, 'panel'),
+      registry.add(child, 'button-outlined'),
+      registry.add(free, 'button-outlined'),
+    ]
+    const measure = (id: number) =>
+      registry
+        .surfaces()
+        .find((record) => record.id === id)!
+        .measure()
+    // Nothing open: a host that ignores the field sees it false.
+    expect(measure(cardHandle.id)?.covered).toBe(false)
+
+    let rect = sheet.rect
+    const panel = document.createElement('div')
+    panel.getBoundingClientRect = () =>
+      ({ left: rect.x, top: rect.y, width: rect.width, height: rect.height }) as DOMRect
+    document.body.append(panel)
+    const handle = registry.add(panel, 'panel', { covers: true })
+    // jsdom has no layout: the covered surface keeps its standing and is measured as before.
+    expect(measure(cardHandle.id)).toMatchObject({ covered: true, rect: { x: 560 } })
+    expect(card.hasAttribute(DUST_COVERED_ATTRIBUTE)).toBe(true)
+    expect(measure(childHandle.id)?.covered).toBe(true)
+    expect(child.hasAttribute(DUST_COVERED_ATTRIBUTE)).toBe(false)
+    expect(measure(freeHandle.id)?.covered).toBe(false)
+    expect(measure(handle.id)?.covered).toBe(false)
+
+    // The next frame (a new pass) reads the moved box.
+    rect = box(800, 0, 300, 800)
+    await new Promise<void>((resolve) => queueMicrotask(resolve))
+    expect(measure(cardHandle.id)?.covered).toBe(false)
+    expect(card.hasAttribute(DUST_COVERED_ATTRIBUTE)).toBe(false)
+  })
+
+  it('exempts a portalled surface a press inside the coverer brought up (a menu)', () => {
+    const registry = createDustRegistry()
+    const panel = at(sheet.rect)
+    const trigger = at(box(620, 100, 80, 30), panel)
+    registry.add(panel, 'panel', { covers: true })
+    registry.add(trigger, 'button-outlined')
+    trigger.dispatchEvent(new Event('pointerdown', { bubbles: true }))
+    const menu = at(box(560, 130, 120, 100))
+    const handle = registry.add(menu, 'popover')
+    expect(
+      registry
+        .surfaces()
+        .find((r) => r.id === handle.id)!
+        .measure()?.covered,
+    ).toBe(false)
   })
 })

@@ -113,6 +113,10 @@ export interface DustSurfaceMeasure {
   /** A control its ARIA state calls the chosen one: pressed, selected, checked or current
    *  (UI-68). Read from the element, never declared by a slice. */
   readonly held: boolean
+  /** Some part of the box lies under an open `Dialog` or `Sheet` (UI-70), or it sits inside a
+   *  surface that does: it is hidden whole and inert, so a host releases its dust. Optional, so a
+   *  host that has not learned to read it behaves as before. */
+  readonly covered?: boolean
 }
 
 export interface DustReadout {
@@ -126,6 +130,8 @@ export interface DustSurfaceRecord {
   readonly kind: DustSurfaceKind
   readonly scrim: boolean
   readonly aboveScrim?: boolean
+  /** The surface hides what lies under it while open: a `Sheet` or a `Dialog` (UI-70). */
+  readonly covers?: boolean
   readonly primary: boolean
   readonly parentId: number | null
   readonly leaving: boolean
@@ -189,6 +195,9 @@ export interface DustRegistration {
   readonly scrim?: boolean
   /** Content such as the guide skip action lives above the modal layer. */
   readonly aboveScrim?: boolean
+  /** The surface hides what lies under its box while it is open (UI-70). Set by `Sheet` and
+   *  `Dialog` alone; a `Dialog` (a `scrim` surface) outranks a `Sheet`. */
+  readonly covers?: boolean
   readonly primary?: boolean
   /** A cue's pulse period in ms. */
   readonly pulseMs?: number
@@ -246,6 +255,10 @@ interface Entry {
   form: 'canvas' | 'css'
   /** Until when the surface may wait, unseen, for a host's word on it. */
   waitUntil: number
+  /** When a covering surface last opened: of two of the same rank, the later covers. */
+  opened: number
+  /** Whether the element wears `data-dust-covered` now. */
+  covered: boolean
 }
 
 type Mutable = { -readonly [Key in keyof DustSurfaceRecord]: DustSurfaceRecord[Key] }
@@ -255,6 +268,7 @@ function appearanceOf(kind: DustSurfaceKind, options: DustRegistration) {
     kind,
     scrim: options.scrim ?? false,
     aboveScrim: options.aboveScrim ?? false,
+    covers: options.covers ?? false,
     primary: options.primary ?? false,
     pulseMs: options.pulseMs ?? null,
     tone: options.tone ?? null,
@@ -284,6 +298,79 @@ export const DUST_CUE_GRACE_MS = 8000
 export const DUST_ANNOUNCE_GRACE_MS = 2000
 /** How long after a press a surface that comes up still counts as brought up by it. */
 export const DUST_HANDOFF_WINDOW_MS = 500
+
+/** The attribute a surface wears while it lies under an open `Dialog` or `Sheet` (UI-70); base.css
+ *  hides it whole on that alone. */
+export const DUST_COVERED_ATTRIBUTE = 'data-dust-covered'
+/** How far, in px on both axes, a covering surface must reach into a box to count as over it. Two
+ *  boxes that only abut, or meet on a sub-pixel seam, do not cover each other. */
+export const COVER_TOLERANCE_PX = 1
+
+/** A box in viewport px, as the cover rule reads it. */
+export interface DustCoverBox {
+  readonly x: number
+  readonly y: number
+  readonly width: number
+  readonly height: number
+}
+
+/** An open surface that may hide what lies under it. */
+export interface DustCoverer {
+  readonly id: number
+  readonly rect: DustCoverBox
+  /** A `Dialog`: it outranks every surface without a scrim. */
+  readonly scrim: boolean
+  /** Open order: of two of the same rank, the later covers the earlier. */
+  readonly opened: number
+  readonly leaving: boolean
+  /** The surfaces it sits inside (its parent chain): it never covers one of those. */
+  readonly ancestors: ReadonlySet<number>
+}
+
+/** A surface the cover rule is asked about. */
+export interface DustCoverTarget {
+  readonly id: number
+  readonly kind: DustSurfaceKind
+  readonly aboveScrim: boolean
+  readonly rect: DustCoverBox
+  /** Set when the target covers too: then only a surface that outranks it covers it. */
+  readonly cover: { readonly scrim: boolean; readonly opened: number } | null
+  /** The surfaces whose own content it is: a coverer among these never covers it. */
+  readonly within: ReadonlySet<number>
+}
+
+/** Whether `over` reaches more than `COVER_TOLERANCE_PX` into `under` on both axes. */
+export function dustIntrudes(over: DustCoverBox, under: DustCoverBox): boolean {
+  const x = Math.min(over.x + over.width, under.x + under.width) - Math.max(over.x, under.x)
+  const y = Math.min(over.y + over.height, under.y + under.height) - Math.max(over.y, under.y)
+  return x > COVER_TOLERANCE_PX && y > COVER_TOLERANCE_PX
+}
+
+/** Whether a covering surface outranks another: a `Dialog` a `Sheet`, then the later-opened. */
+function outranks(
+  over: { readonly scrim: boolean; readonly opened: number },
+  under: { readonly scrim: boolean; readonly opened: number },
+): boolean {
+  if (over.scrim !== under.scrim) return over.scrim
+  return over.opened > under.opened
+}
+
+/**
+ * The cover rule (UI-70): a surface any part of which lies under an open covering surface is
+ * covered, whole. A toast, a tooltip and what stands above the modal layer never are; nor is a
+ * surface's own content, nor a surface it sits inside; and a covering surface is covered only by
+ * one that outranks it.
+ */
+export function dustCovered(target: DustCoverTarget, coverers: readonly DustCoverer[]): boolean {
+  if (target.kind === 'toast' || target.kind === 'tooltip' || target.aboveScrim) return false
+  for (const over of coverers) {
+    if (over.leaving || over.id === target.id) continue
+    if (target.within.has(over.id) || over.ancestors.has(target.id)) continue
+    if (target.cover && !outranks(over, target.cover)) continue
+    if (dustIntrudes(over.rect, target.rect)) return true
+  }
+  return false
+}
 
 /** A `border-*-radius` computed value in px. Percentages and ellipses are read as their first length. */
 function radiusPx(value: string): number {
@@ -327,7 +414,10 @@ const matches = (element: Element, selector: string): boolean => {
 function standingOf(element: Element): Standing {
   if (!element.isConnected) return 'hidden'
   if (typeof element.checkVisibility === 'function') {
-    if (!element.checkVisibility({ visibilityProperty: true })) return 'hidden'
+    // A covered surface is hidden by the cover, not out of sight: it keeps its standing, so it is
+    // still measured and seats its dust again in place once the cover lifts.
+    const covered = element.closest(`[${DUST_COVERED_ATTRIBUTE}]`) !== null
+    if (!element.checkVisibility({ visibilityProperty: !covered })) return 'hidden'
   }
   if (element.closest('[inert]')) return 'inert'
   return 'present'
@@ -361,6 +451,14 @@ export function createDustRegistry(): DustRegistry {
   /** The surface the last press landed on, and when. */
   let press: { readonly id: number; readonly at: number } | null = null
   let listening = false
+  /** Open order for covering surfaces. */
+  let opening = 0
+  /** The open covering surfaces measured for the current pass, dropped once the pass is over. */
+  let coverPass: readonly (DustCoverer & { readonly element: Element })[] | null = null
+  /** What re-measures the cover with no host: a window resize and the covering boxes' own. */
+  let coverWatch: { readonly stop: () => void; readonly observer: ResizeObserver | null } | null =
+    null
+  let coverQueued = false
 
   const notify = () => {
     for (const listener of listeners) listener()
@@ -515,6 +613,154 @@ export function createDustRegistry(): DustRegistry {
     }
   }
 
+  const boxOf = (element: Element): DustCoverBox => {
+    const box = element.getBoundingClientRect()
+    return { x: box.left, y: box.top, width: box.width, height: box.height }
+  }
+
+  /** The open covering surfaces, measured once per pass: a host's frame calls every `measure()`
+   *  in one task, so the list is dropped at the next microtask. */
+  const coverersNow = () => {
+    if (coverPass) return coverPass
+    const found: (DustCoverer & { readonly element: Element })[] = []
+    for (const entry of entries.values()) {
+      const { record } = entry
+      if (!record.covers || record.leaving || !entry.element.isConnected) continue
+      const ancestors = new Set<number>()
+      let parent = parentOf(entry)
+      while (parent && !ancestors.has(parent.record.id)) {
+        ancestors.add(parent.record.id)
+        parent = parentOf(parent)
+      }
+      found.push({
+        id: record.id,
+        element: entry.element,
+        rect: boxOf(entry.element),
+        scrim: record.scrim,
+        opened: entry.opened,
+        leaving: false,
+        ancestors,
+      })
+    }
+    coverPass = found
+    queueMicrotask(() => {
+      coverPass = null
+    })
+    return found
+  }
+
+  /** The surface an entry sits inside, through the registry's own links. */
+  const parentOf = (entry: Entry): Entry | undefined => {
+    resolveParent(entry)
+    return entry.record.parentId === null ? undefined : entries.get(entry.record.parentId)
+  }
+
+  /** Whether the rule covers this entry now. Its own content is what sits inside a coverer in the
+   *  DOM or through the registry's parent links, and — for a surface that is not itself a covering
+   *  one — what a press inside a coverer brought up (a portalled `Menu`), through origin links. */
+  const coveredNow = (entry: Entry, rect: DustCoverBox): boolean => {
+    const coverers = coverersNow()
+    if (coverers.length === 0) return false
+    const { record } = entry
+    const within = new Set<number>()
+    for (const over of coverers) if (over.element.contains(entry.element)) within.add(over.id)
+    const pending: Entry[] = [entry]
+    const seen = new Set<number>()
+    while (pending.length > 0) {
+      const current = pending.pop()!
+      if (seen.has(current.record.id)) continue
+      seen.add(current.record.id)
+      if (current !== entry) within.add(current.record.id)
+      const parent = parentOf(current)
+      if (parent) pending.push(parent)
+      const origin =
+        !record.covers && current.record.originId !== null
+          ? entries.get(current.record.originId)
+          : undefined
+      if (origin) pending.push(origin)
+    }
+    return dustCovered(
+      {
+        id: record.id,
+        kind: record.kind,
+        aboveScrim: record.aboveScrim ?? false,
+        rect,
+        cover: record.covers ? { scrim: record.scrim, opened: entry.opened } : null,
+        within,
+      },
+      coverers,
+    )
+  }
+
+  const markCovered = (entry: Entry, covered: boolean) => {
+    if (covered === entry.covered) return
+    entry.covered = covered
+    if (covered) entry.element.setAttribute(DUST_COVERED_ATTRIBUTE, '')
+    else entry.element.removeAttribute(DUST_COVERED_ATTRIBUTE)
+  }
+
+  /** The cover pass with no host's frame to ride on (the CSS form), and the immediate one when a
+   *  covering surface opens, starts to leave or goes: every surface is measured against the open
+   *  coverers once. Nothing loops here; resizes and the covering boxes' own changes call it. */
+  const recover = () => {
+    coverPass = null
+    for (const entry of entries.values()) {
+      if (entry.standing === 'hidden' || !entry.element.isConnected) {
+        markCovered(entry, false)
+        continue
+      }
+      markCovered(entry, coveredNow(entry, boxOf(entry.element)))
+    }
+    watchCover()
+  }
+
+  const queueRecover = () => {
+    if (coverQueued) return
+    coverQueued = true
+    queueMicrotask(() => {
+      coverQueued = false
+      recover()
+    })
+  }
+
+  /** Bound only while a covering surface is registered. */
+  const watchCover = () => {
+    const covering = Array.from(entries.values()).filter((entry) => entry.record.covers)
+    if (covering.length === 0) {
+      coverWatch?.stop()
+      coverWatch = null
+      return
+    }
+    if (!coverWatch) {
+      const view = globalThis as {
+        addEventListener?: (type: string, listener: () => void) => void
+        removeEventListener?: (type: string, listener: () => void) => void
+        ResizeObserver?: typeof ResizeObserver
+      }
+      const observer = view.ResizeObserver ? new view.ResizeObserver(queueRecover) : null
+      // An entrance or exit moves the box by transform, which no resize reports: its end does.
+      const settle = (event: Event) => {
+        if (event.target instanceof Element && byElement.get(event.target)?.record.covers) {
+          queueRecover()
+        }
+      }
+      const page = (globalThis as { document?: PressSource }).document
+      view.addEventListener?.('resize', queueRecover)
+      page?.addEventListener('animationend', settle, true)
+      page?.addEventListener('transitionend', settle, true)
+      coverWatch = {
+        observer,
+        stop: () => {
+          observer?.disconnect()
+          view.removeEventListener?.('resize', queueRecover)
+          page?.removeEventListener('animationend', settle, true)
+          page?.removeEventListener('transitionend', settle, true)
+        },
+      }
+    }
+    for (const entry of covering) coverWatch.observer?.observe(entry.element)
+  }
+
   const writeReadout = (entry: Entry, readPhase: DustPhase, readValue: number) => {
     const element = entry.element as Element & { style?: CSSStyleDeclaration }
     // A text control's label is the whole control and its dust only answers the hand, so the
@@ -559,7 +805,10 @@ export function createDustRegistry(): DustRegistry {
     const box = standing === 'hidden' ? null : element.getBoundingClientRect()
     const boxless = !box || (box.width === 0 && box.height === 0)
     stand(entry, boxless ? 'hidden' : standing)
-    if (boxless || standing !== 'present') return null
+    if (boxless || standing !== 'present') {
+      markCovered(entry, false)
+      return null
+    }
     resolveParent(entry)
     // Radii follow the breakpoint (a sheet rounds its top, a modal every corner), so they are
     // re-read whenever the box changes size rather than on every frame.
@@ -584,10 +833,15 @@ export function createDustRegistry(): DustRegistry {
       height: box.height,
       radii: entry.radii,
     }
+    // Every frame of a host is a cover pass: the attribute follows the boxes as they move.
+    markCovered(entry, coveredNow(entry, rect))
+    const covered =
+      entry.covered || entry.element.parentElement?.closest(`[${DUST_COVERED_ATTRIBUTE}]`) != null
     // A cue takes no pointer and no focus: its box is all there is to read.
     if (entry.record.kind === 'cue') {
       return {
         rect,
+        covered,
         hovered: false,
         pressed: false,
         focused: false,
@@ -619,6 +873,7 @@ export function createDustRegistry(): DustRegistry {
       invalid: field && element.getAttribute('aria-invalid') === 'true',
       valid: field && element.getAttribute('data-valid') === 'true',
       held: holdable(entry.record.kind) && matches(element, HELD_SELECTOR),
+      covered,
     }
   }
 
@@ -739,6 +994,8 @@ export function createDustRegistry(): DustRegistry {
         standing: 'present',
         form: 'css',
         waitUntil,
+        opened: options.covers ? ++opening : 0,
+        covered: false,
         record: {
           id,
           ...appearanceOf(kind, options),
@@ -761,6 +1018,9 @@ export function createDustRegistry(): DustRegistry {
       stampOrigin(entry, now)
       refresh(entry, now)
       listen(true)
+      // A covering surface opening, or a surface appearing while one is open.
+      if (options.covers) coverPass = null
+      if (coverWatch || options.covers) queueRecover()
       schedule()
       notify()
       return {
@@ -770,6 +1030,11 @@ export function createDustRegistry(): DustRegistry {
           const { record } = entry
           if (leaving === record.leaving) return
           record.leaving = leaving
+          if (record.covers) {
+            // Reopened, it is the latest; leaving, it lifts its cover at once (UI-70).
+            if (!leaving) entry.opened = ++opening
+            recover()
+          }
           notify()
         },
         // Read by the host on its next frame; nothing a subscriber decides depends on it.
@@ -777,7 +1042,13 @@ export function createDustRegistry(): DustRegistry {
           entry.record.tone = tone
         },
         update(nextKind, next) {
+          const covered = entry.record.covers
           Object.assign(entry.record, appearanceOf(nextKind, next))
+          if (entry.record.covers !== covered) {
+            coverPass = null
+            if (entry.record.covers) entry.opened = ++opening
+            queueRecover()
+          }
           if (nextKind === 'button-text') writeReadout(entry, 'settled', 1)
         },
         remove() {
@@ -786,6 +1057,8 @@ export function createDustRegistry(): DustRegistry {
           revision++
           if (byElement.get(element) === entry) byElement.delete(element)
           claims.delete(id)
+          markCovered(entry, false)
+          if (entry.record.covers) recover()
           element.removeAttribute(DUST_PHASE_ATTRIBUTE)
           ;(element as Element & { style?: CSSStyleDeclaration }).style?.removeProperty(
             DUST_CONTENT_PROPERTY,

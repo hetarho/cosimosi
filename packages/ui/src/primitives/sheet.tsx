@@ -54,6 +54,8 @@ export function Sheet({
     style: resize.style,
     enabled: present,
     leaving: phase === 'leaving',
+    // What lies under the sheet is hidden whole while it is open (UI-51, UI-70).
+    covers: true,
     attachRef: panelRef,
   })
 

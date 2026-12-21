@@ -1,6 +1,16 @@
+import { readdirSync, readFileSync } from 'node:fs'
+import { join, relative } from 'node:path'
+
 import { StrictMode, useState } from 'react'
-import { act, render } from '@testing-library/react'
+import { act, render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
+
+import { SHEET_GESTURE } from '../lib/sheet-geometry.ts'
+import { Button } from '../primitives/button.tsx'
+import { Card } from '../primitives/card.tsx'
+import { Dialog } from '../primitives/dialog.tsx'
+import { Sheet } from '../primitives/sheet.tsx'
 
 import { dustRegistry } from './dust-registry.ts'
 import { useDustHostAnnouncement, useDustSurface } from './use-dust-surface.ts'
@@ -213,5 +223,114 @@ describe('useDustSurface', () => {
     expect(after[0]?.tone).toBe('primary')
     view.unmount()
     await flush()
+  })
+})
+
+describe('covering surfaces (UI-70)', () => {
+  const sources = (dir: string): string[] =>
+    readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+      const path = join(dir, entry.name)
+      if (entry.isDirectory()) return entry.name === 'node_modules' ? [] : sources(path)
+      return /\.tsx?$/.test(entry.name) && !/\.test\.tsx?$/.test(entry.name) ? [path] : []
+    })
+
+  it('is set by Sheet and Dialog alone: no other primitive and no slice covers', () => {
+    const root = join(process.cwd(), '..', '..')
+    const setters = [join(root, 'packages', 'ui', 'src'), join(root, 'apps', 'web', 'src')]
+      .flatMap(sources)
+      .filter((file) => /\bcovers:\s*(?!false\b)[^\s,}]/.test(readFileSync(file, 'utf8')))
+      .map((file) => relative(root, file))
+      // The material itself defines the option and carries it through.
+      .filter((file) => !file.startsWith('packages/ui/src/material/'))
+      .sort()
+    expect(setters).toEqual([
+      'packages/ui/src/primitives/dialog.tsx',
+      'packages/ui/src/primitives/sheet.tsx',
+    ])
+  })
+
+  it('registers a Sheet and a Dialog as covering, the dialog outranking by its scrim, and a Card never', async () => {
+    const before = dustRegistry.surfaces().length
+    const view = render(
+      <>
+        <Card variant="glass">card</Card>
+        <Sheet open onClose={() => {}} closeLabel="close" ariaLabel="sheet">
+          body
+        </Sheet>
+        <Dialog open onClose={() => {}} closeLabel="close" ariaLabel="dialog">
+          body
+        </Dialog>
+      </>,
+    )
+    await flush()
+    const added = dustRegistry.surfaces().slice(before)
+    expect(added.map(({ covers, scrim }) => ({ covers, scrim }))).toEqual(
+      expect.arrayContaining([
+        { covers: false, scrim: false },
+        { covers: true, scrim: false },
+        { covers: true, scrim: true },
+      ]),
+    )
+    expect(added).toHaveLength(3)
+    view.unmount()
+    await flush()
+  })
+
+  it('hides a Button under an open Sheet and takes it out of the tab order, and gives it back on close', async () => {
+    const css = readFileSync(join(process.cwd(), 'src', 'base.css'), 'utf8')
+    const hide = /\[data-dust-covered\],\s*\[data-dust-covered\] \*\s*\{[^}]*\}/.exec(css)![0]
+    const style = document.createElement('style')
+    style.textContent = hide
+    document.head.append(style)
+    const rects = vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (
+      this: Element,
+    ) {
+      const sheet = this.closest('section')
+      if (sheet === this) return { left: 600, top: 0, width: 300, height: 800 } as DOMRect
+      if (this.tagName === 'BUTTON' && !sheet)
+        return { left: 620, top: 20, width: 80, height: 30 } as DOMRect
+      return { left: 620, top: 60, width: 80, height: 30 } as DOMRect
+    })
+    function Screen({ open }: { open: boolean }) {
+      return (
+        <>
+          <Button>under</Button>
+          <Sheet open={open} onClose={() => {}} closeLabel="close" ariaLabel="sheet">
+            body
+          </Sheet>
+        </>
+      )
+    }
+    const user = userEvent.setup()
+    try {
+      const view = render(<Screen open={false} />)
+      await flush()
+      const under = screen.getByRole('button', { name: 'under' })
+      expect(getComputedStyle(under).visibility).not.toBe('hidden')
+
+      view.rerender(<Screen open />)
+      await flush()
+      await flush()
+      expect(under.hasAttribute('data-dust-covered')).toBe(true)
+      expect(getComputedStyle(under).visibility).toBe('hidden')
+      // Hidden is out of the accessibility tree and the tab order: the first stop is the sheet's.
+      expect(screen.queryByRole('button', { name: 'under' })).toBeNull()
+      await user.tab()
+      expect(document.activeElement).toBe(screen.getByRole('button', { name: 'close' }))
+      const close = screen.getByRole('button', { name: 'close' })
+      expect(close.hasAttribute('data-dust-covered')).toBe(false)
+
+      view.rerender(<Screen open={false} />)
+      await flush()
+      await act(async () => {
+        await new Promise((resolve) => setTimeout(resolve, SHEET_GESTURE.settleMs + 50))
+      })
+      expect(under.hasAttribute('data-dust-covered')).toBe(false)
+      expect(getComputedStyle(under).visibility).not.toBe('hidden')
+      view.unmount()
+    } finally {
+      rects.mockRestore()
+      style.remove()
+    }
   })
 })

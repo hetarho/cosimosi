@@ -312,6 +312,14 @@
   .dust-scrim:has(+ [data-dust-face='css']) {
     background-color: color-mix(in oklab, var(--color-depth) 88%, transparent);
   }
+  /* What lies under an open Dialog or Sheet is hidden whole (UI-70). The registry marks it, in both
+     forms; `visibility` takes it out of paint, the tab order, hit-testing and the accessibility
+     tree at once. It is a different property from the content ramp's `opacity`, so it holds over
+     every canvas-form rule, and important over any utility, descendants included. */
+  [data-dust-covered],
+  [data-dust-covered] * {
+    visibility: hidden !important;
+  }
 }
 
 /* ── Buttons ──────────────────────────────────────────────────────────────────

@@ -61,6 +61,8 @@ function DialogSurface({
     style: drag.style,
     leaving,
     scrim: true,
+    // What lies under the panel's own box is hidden whole, never dimmed in place (UI-50, UI-70).
+    covers: true,
     attachRef: containerRef,
   })
 
