@@ -236,18 +236,6 @@
 - 261221 decided T420: T420 CONSOL-24: with the impl-note numbers a pure exponential coast (rate 1.4) from speed 13 falls under the 0.001 snap only after about 6.8 s, so the acceptance "at rest within 4 s" cannot hold -> added INNER_SKY_FEEL.settle = 0.3 units/s2, a constant deceleration applied to the length of the coasting velocity (rest after about 2.9 s from speed, 3.5 s from fastSpeed; still moving at 300 ms), and the coasting axes snap to rest together so a glide along the boundary never turns inward (alt: a larger per-axis snap threshold, rejected: a visible velocity jump and a direction tilt at the boundary | a faster coast, rejected: shortens the glide the owner asked for). Also: the float offset's length is capped at its amplitude (the per-axis form could reach sqrt(2) of the bound the acceptance names), a finished leg lands exactly on its end pose (lerp left 1 ulp), and a paused flight (quote open) holds its float still instead of easing it out
 - 261221 decided T422 CONSOL-22 VIS-28: T422 the demo (DemoUniverseScene, outside touches) mounts InnerSkyScene at the press with no CrossingCamera of its own and its CameraControls and UniverseFraming in the outside branch: how does it follow the handoff? -> InnerSkyScene keeps an optional onFrame; a host passing it gets the camera held from the press on the near rule, and its inner core stands in for the outside glow beyond the handoff (outside swell, then inside), so the demo loses the removed synthetic disc but keeps one light; the demo passes gistGlow(visit.memories) (alt: move the demo to the far-part handoff now, rejected: its outside branch carries two more camera drivers to suspend | leave the demo without a core, rejected: its far view would be empty sky). INNER_SKY and INNER_SKY_CROSSING are now exported from @cosimosi/universe (outside touches) because the acceptance reads them
 
-## unlanded
-| id | tag | branch | commit | at |
-|---|---|---|---|---|
-| T399 | skyflow | gusta-session-start-skyflow-e3c45d90 | 17454de55468 | 2026-12-21T03:06Z |
-| T400 | skyflow | gusta-session-start-skyflow-e3c45d90 | 68b5996e02dd | 2026-12-21T03:12Z |
-| T401 | skyflow | gusta-session-start-skyflow-e3c45d90 | c4d9b70a9048 | 2026-12-21T03:20Z |
-| T402 | skyflow | gusta-session-start-skyflow-e3c45d90 | 1cd9813b04db | 2026-12-21T03:31Z |
-| T427 | skyflow | gusta-session-start-skyflow-e3c45d90 | 210da519142c | 2026-12-21T03:37Z |
-| T403 | skyflow | gusta-session-start-skyflow-e3c45d90 | 54ad4be9e314 | 2026-12-21T03:54Z |
-| T420 | skyflow | gusta-session-start-skyflow-e3c45d90 | 76f27f60b614 | 2026-12-21T04:05Z |
-| T422 | skyflow | gusta-session-start-skyflow-e3c45d90 | e52d256f8878 | 2026-12-21T04:19Z |
-
 ## log
 - 261221 T422 done
 - 261221 T420 done
