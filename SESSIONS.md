@@ -214,6 +214,7 @@
 - 261221 decided DIARY-29: owner said to settle the rest by recommendation (261221): the original diary read costs a flat 10 Twinkle, charged on every reader visit, SMALL first; alternatives were a one-time unlock per diary or a price by length; chosen for one predictable price and no ownership table
 - 261221 decided DIARY-29 MEM-20: the view_diary receipt stores no body and a retry re-reads the immutable Diary; alternative was the stored response of MEM-20; chosen so a paid view never copies private text
 - 261221 decided DIARY-15 RECALL-26: archive cards show memory names instead of a body preview, search returns no excerpt and provenance shows kind, source and date with no text; alternative was a short free preview; chosen so no free surface leaks the original
+- 261221 decided CONSOL-26: inside the inner sky a launch returns outside by a direct cut, keyboard flight yields to whatever holds focus, and the scrim-less decoration panel leaves the sky draggable; alternative was pausing all flight input while any panel is open
 
 ## log
 - 261221 gusta-create-task ACCT ACH ADMIN AUTH CLIENT CONSOL DECOR DEL DEMO DIARY ERR FORGET MEM MKT MOOD ONB PROD RECALL TIME TWINK UI UL VIS WRITE start
