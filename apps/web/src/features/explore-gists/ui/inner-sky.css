@@ -1,6 +1,16 @@
 .inner-sky button {
   cursor: pointer;
 }
+.inner-sky-surface {
+  cursor: grab;
+}
+.inner-sky-surface:active {
+  cursor: grabbing;
+}
+/* CONSOL-24: a star under a resting pointer can be clicked. */
+.inner-sky-surface[data-star-hover] {
+  cursor: pointer;
+}
 .inner-sky button:focus-visible {
   outline: solid currentColor;
   outline-offset: 0.2rem;

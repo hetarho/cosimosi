@@ -29,13 +29,16 @@ export function readingPercent(value: number): string {
   return `${Math.round(value * 100)}%`
 }
 
+// The on-screen movement controls: key code, accessible name and an icon key each app maps to its
+// own product icon (UI-57), never a text character.
+type FlightDirectionIcon = 'forward' | 'back' | 'left' | 'right' | 'up' | 'down'
 export function flightDirections() {
   return [
-    ['KeyA', m.inner_sky_left(), '←'],
-    ['KeyW', m.inner_sky_forward(), '↑'],
-    ['KeyD', m.inner_sky_right(), '→'],
-    ['KeyQ', m.inner_sky_down(), '↙'],
-    ['KeyS', m.inner_sky_backward(), '↓'],
-    ['KeyE', m.inner_sky_up(), '↗'],
-  ] as const
+    ['KeyA', m.inner_sky_left(), 'left'],
+    ['KeyW', m.inner_sky_forward(), 'forward'],
+    ['KeyD', m.inner_sky_right(), 'right'],
+    ['KeyQ', m.inner_sky_down(), 'down'],
+    ['KeyS', m.inner_sky_backward(), 'back'],
+    ['KeyE', m.inner_sky_up(), 'up'],
+  ] as const satisfies readonly (readonly [string, string, FlightDirectionIcon])[]
 }

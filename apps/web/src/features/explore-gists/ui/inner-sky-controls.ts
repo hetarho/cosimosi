@@ -1,6 +1,7 @@
 import { stopFlight, type SkyFlight } from '@cosimosi/universe'
 import { SURFACE_PANEL_ATTR } from '@cosimosi/ui'
 
+const HOVER_ATTR = 'data-star-hover'
 const keys = new Set([
   'KeyW',
   'KeyA',
@@ -32,12 +33,26 @@ export function attachControls(
   f: SkyFlight,
   pick: (x: number, y: number) => void,
   leave: () => void,
+  hover: (x: number, y: number) => number = () => -1,
 ) {
   const pointers = new Map<number, { x: number; y: number }>()
   let distance = 0
   let moved = false
   let originX = 0,
     originY = 0
+  // Surface pixels to the flight's projection pixels, the space `pick` and `hover` test in.
+  function at(event: PointerEvent): [number, number] {
+    const rect = surface.getBoundingClientRect()
+    return [
+      ((event.clientX - rect.left) * f.width) / (rect.width || 1),
+      ((event.clientY - rect.top) * f.height) / (rect.height || 1),
+    ]
+  }
+  // The pointer cursor over a star rides on a data attribute (inner-sky.css).
+  function mark(star: number) {
+    if (star >= 0) surface.setAttribute(HOVER_ATTR, '')
+    else surface.removeAttribute(HOVER_ATTR)
+  }
   function separation() {
     const [a, b] = pointers.values()
     return Math.hypot(a.x - b.x, a.y - b.y)
@@ -58,7 +73,10 @@ export function attachControls(
   }
   function move(event: PointerEvent) {
     const p = pointers.get(event.pointerId)
-    if (!p) return
+    if (!p) {
+      if (!pointers.size && !event.buttons) mark(hover(...at(event)))
+      return
+    }
     const dx = event.clientX - p.x,
       dy = event.clientY - p.y
     p.x = event.clientX
@@ -77,11 +95,10 @@ export function attachControls(
   }
   function up(event: PointerEvent) {
     if (!pointers.delete(event.pointerId) || moved || event.type !== 'pointerup') return
-    const rect = surface.getBoundingClientRect()
-    pick(
-      ((event.clientX - rect.left) * f.width) / rect.width,
-      ((event.clientY - rect.top) * f.height) / rect.height,
-    )
+    pick(...at(event))
+  }
+  function out() {
+    if (!pointers.size) mark(hover(-Infinity, -Infinity))
   }
   function wheel(event: WheelEvent) {
     event.preventDefault()
@@ -110,6 +127,7 @@ export function attachControls(
   surface.addEventListener('pointerdown', down)
   surface.addEventListener('pointermove', move)
   surface.addEventListener('pointerup', up)
+  surface.addEventListener('pointerleave', out)
   surface.addEventListener('pointercancel', up)
   surface.addEventListener('lostpointercapture', up)
   surface.addEventListener('wheel', wheel, { passive: false })
@@ -122,6 +140,8 @@ export function attachControls(
     surface.removeEventListener('pointerdown', down)
     surface.removeEventListener('pointermove', move)
     surface.removeEventListener('pointerup', up)
+    surface.removeEventListener('pointerleave', out)
+    mark(-1)
     surface.removeEventListener('pointercancel', up)
     surface.removeEventListener('lostpointercapture', up)
     surface.removeEventListener('wheel', wheel)

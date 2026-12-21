@@ -61,6 +61,8 @@ export function useInnerSky(
   }, [onVisit, inside])
   const [phase, setPhase] = useState<FlightPhase>('outside')
   const [focus, setFocus] = useState(-1)
+  const [hovered, setHovered] = useState(-1)
+  const hoveredRef = useRef(-1)
   const [quote, setQuote] = useState<string | null>(null)
   const pending = useRef<string | null>(null)
   const enter = useCallback(() => {
@@ -71,6 +73,8 @@ export function useInnerSky(
     })
     pending.current = null
     setFocus(-1)
+    hoveredRef.current = -1
+    setHovered(-1)
     const visit = createFlight(map, fov, reducedMotion)
     cross(visit, true)
     setPhase(visit.phase)
@@ -100,6 +104,9 @@ export function useInnerSky(
     if (flight.phase !== phase) setPhase(flight.phase)
     if (flight.focus !== focus) setFocus(flight.focus)
     if (flight.phase === 'outside') setFlight(null)
+    // The pending quote is always the star the viewer last chose: input that cancels the leg drops
+    // the focus, and the choice with it, in the frame that sees it.
+    if (pending.current && flight.map.ids[flight.focus] !== pending.current) pending.current = null
     if (pending.current && !flight.leg) {
       const id = pending.current
       pending.current = null
@@ -132,7 +139,22 @@ export function useInnerSky(
     },
     [flight, select],
   )
+  // CONSOL-24: hit testing runs only on pointer input, never per frame. The state moves only when
+  // the star under the pointer changes.
+  const hover = useCallback(
+    (x: number, y: number) => {
+      const i = flight && flight.phase === 'inside' && !quote ? starsAt(flight, x, y) : -1
+      if (i !== hoveredRef.current) {
+        hoveredRef.current = i
+        setHovered(i)
+      }
+      return i
+    },
+    [flight, quote],
+  )
   const selected = flight?.map.ids[focus]
+  const hoveredId =
+    flight && hovered >= 0 && flight.map.active[hovered] ? flight.map.ids[hovered] : undefined
   const count = useMemo(
     () => (flight ? flight.map.ids.filter((id) => live.has(id)).length : live.size),
     [flight, live],
@@ -158,6 +180,7 @@ export function useInnerSky(
     phase,
     focus,
     selected: selected ? byId[selected]?.name : undefined,
+    hovered: hoveredId && live.has(hoveredId) ? byId[hoveredId]?.name : undefined,
     quote: quote && live.has(quote) ? quote : null,
     memories,
     instances,
@@ -167,6 +190,7 @@ export function useInnerSky(
     frame,
     close,
     pick,
+    hover,
     select,
     travel,
   }

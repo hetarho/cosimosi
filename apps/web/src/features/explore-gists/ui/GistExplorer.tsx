@@ -1,31 +1,35 @@
 import { useEffect, useRef } from 'react'
+import {
+  ArrivalIcon,
+  ICON_SIZE_LG,
+  InnerSkyIcon,
+  LeaveInnerSkyIcon,
+  MoveBackIcon,
+  MoveDownIcon,
+  MoveForwardIcon,
+  MoveLeftIcon,
+  MoveRightIcon,
+  MoveUpIcon,
+  NextStarIcon,
+  PreviousStarIcon,
+} from '@cosimosi/ui'
 import type { InnerSkyVisit } from '@cosimosi/universe-render'
 import { flightDirections, m } from '../../../shared/i18n/index.ts'
 import { attachControls } from './inner-sky-controls.ts'
 import './inner-sky.css'
 
-function GalaxyMark() {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 32 32"
-      className="size-7 shrink-0"
-      fill="none"
-      stroke="currentColor"
-    >
-      <ellipse cx="16" cy="16" rx="15" ry="6" transform="rotate(-32 16 16)" />
-      <ellipse cx="16" cy="16" rx="10" ry="3.5" transform="rotate(-32 16 16)" opacity=".6" />
-      <path
-        d="M16 6l1.6 8.4L24 16l-6.4 1.6L16 26l-1.6-8.4L8 16l6.4-1.6z"
-        fill="currentColor"
-        stroke="none"
-      />
-    </svg>
-  )
-}
+// UI-57: every inner control wears a product icon; the movement pad maps the shared icon keys.
+const MOVE_ICONS = {
+  forward: MoveForwardIcon,
+  back: MoveBackIcon,
+  left: MoveLeftIcon,
+  right: MoveRightIcon,
+  up: MoveUpIcon,
+  down: MoveDownIcon,
+} as const
 const pill =
   'flex items-center justify-center gap-2 rounded-full bg-bg/70 text-text backdrop-blur-md'
-const action = 'grid size-11 shrink-0 place-items-center rounded-full text-lg hover:bg-text/15'
+const action = 'grid size-11 shrink-0 place-items-center rounded-full hover:bg-text/15'
 export function GistExplorer({
   visit,
   available = true,
@@ -33,7 +37,8 @@ export function GistExplorer({
   visit: InnerSkyVisit
   available?: boolean
 }) {
-  const { flight, phase, quote, focus, selected, count, enter, leave, pick, travel, select } = visit
+  const { flight, phase, quote, focus, selected, hovered, count } = visit
+  const { enter, leave, pick, hover, travel, select } = visit
   const surface = useRef<HTMLDivElement>(null)
   const entrance = useRef<HTMLButtonElement>(null)
   const entered = useRef(false)
@@ -49,8 +54,8 @@ export function GistExplorer({
   }, [flight])
   useEffect(() => {
     if (!flight || !surface.current || !live) return
-    return attachControls(surface.current, flight, pick, leave)
-  }, [flight, live, pick, leave])
+    return attachControls(surface.current, flight, pick, leave, hover)
+  }, [flight, live, pick, leave, hover])
   const moves = flightDirections()
   // UI-69: one inner-sky control in one place, entering outside and leaving inside. It stays the
   // same element across the visit, so focus can return to it without a remount.
@@ -66,7 +71,11 @@ export function GistExplorer({
           ' absolute bottom-24 left-1/2 z-10 -translate-x-1/2 px-4 py-2 text-sm whitespace-nowrap transition-colors hover:bg-bg/90 sm:bottom-auto sm:left-6 sm:top-20 sm:translate-x-0'
         }
       >
-        <GalaxyMark />
+        {flight ? (
+          <LeaveInnerSkyIcon size={ICON_SIZE_LG} className="shrink-0" />
+        ) : (
+          <InnerSkyIcon size={ICON_SIZE_LG} className="shrink-0" />
+        )}
         {flight ? (
           m.inner_sky_leave()
         ) : (
@@ -92,7 +101,7 @@ export function GistExplorer({
             ref={surface}
             tabIndex={-1}
             aria-label={m.inner_sky_controls()}
-            className="absolute inset-0 cursor-grab touch-none outline-none active:cursor-grabbing"
+            className="inner-sky-surface absolute inset-0 touch-none outline-none"
           />
           {phase === 'inside' && (
             <>
@@ -105,30 +114,33 @@ export function GistExplorer({
               writing control. */}
               <div className="pointer-events-none absolute inset-x-0 bottom-40 flex flex-col items-start gap-3 px-4 sm:inset-x-auto sm:bottom-6 sm:left-6 sm:px-0">
                 <div className="inner-sky-pad pointer-events-auto grid grid-cols-3 gap-1">
-                  {moves.map(([code, name, glyph]) => (
-                    <button
-                      key={code}
-                      type="button"
-                      className={pill + ' size-11 touch-none text-lg active:bg-text/30'}
-                      aria-label={name}
-                      onPointerDown={(e) => {
-                        e.currentTarget.setPointerCapture(e.pointerId)
-                        flight.keys.add(code)
-                      }}
-                      onLostPointerCapture={() => flight.keys.delete(code)}
-                      onPointerUp={() => flight.keys.delete(code)}
-                      onPointerCancel={() => flight.keys.delete(code)}
-                      onContextMenu={(e) => e.preventDefault()}
-                      onClick={(e) => {
-                        if (e.detail === 0) {
+                  {moves.map(([code, name, icon]) => {
+                    const Icon = MOVE_ICONS[icon]
+                    return (
+                      <button
+                        key={code}
+                        type="button"
+                        className={pill + ' size-11 touch-none active:bg-text/30'}
+                        aria-label={name}
+                        onPointerDown={(e) => {
+                          e.currentTarget.setPointerCapture(e.pointerId)
                           flight.keys.add(code)
-                          window.setTimeout(() => flight.keys.delete(code), 160)
-                        }
-                      }}
-                    >
-                      {glyph}
-                    </button>
-                  ))}
+                        }}
+                        onLostPointerCapture={() => flight.keys.delete(code)}
+                        onPointerUp={() => flight.keys.delete(code)}
+                        onPointerCancel={() => flight.keys.delete(code)}
+                        onContextMenu={(e) => e.preventDefault()}
+                        onClick={(e) => {
+                          if (e.detail === 0) {
+                            flight.keys.add(code)
+                            window.setTimeout(() => flight.keys.delete(code), 160)
+                          }
+                        }}
+                      >
+                        <Icon />
+                      </button>
+                    )
+                  })}
                 </div>
                 <div className="flex items-center gap-3 self-center sm:self-start">
                   <div className={pill + ' pointer-events-auto max-w-full gap-0 p-1'}>
@@ -139,7 +151,7 @@ export function GistExplorer({
                       title={m.inner_sky_previous()}
                       onClick={() => travel(-1)}
                     >
-                      ‹
+                      <PreviousStarIcon />
                     </button>
                     <div
                       aria-live="polite"
@@ -157,7 +169,7 @@ export function GistExplorer({
                           </span>
                         </button>
                       ) : (
-                        <span>{m.inner_sky_next()}</span>
+                        <span className="truncate">{hovered ?? m.inner_sky_next()}</span>
                       )}
                     </div>
                     <button
@@ -167,7 +179,7 @@ export function GistExplorer({
                       title={m.inner_sky_next()}
                       onClick={() => travel(1)}
                     >
-                      ›
+                      <NextStarIcon />
                     </button>
                     <button
                       type="button"
@@ -176,7 +188,7 @@ export function GistExplorer({
                       title={m.inner_sky_reset()}
                       onClick={() => travel(0)}
                     >
-                      ◎
+                      <ArrivalIcon />
                     </button>
                   </div>
                   <div className="hidden max-w-48 text-xs text-text-muted drop-shadow-md sm:block">
