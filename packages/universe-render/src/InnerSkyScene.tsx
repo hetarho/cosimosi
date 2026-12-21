@@ -1,6 +1,6 @@
-import { useMemo } from 'react'
-import { StellarVolume, type LightCloud } from '@cosimosi/3d-renderer'
-import { projectFlight, tickFlight, type SkyFlight } from '@cosimosi/universe'
+import { useCallback, useMemo } from 'react'
+import { PoseCamera, StellarVolume, type CameraAxes, type LightCloud } from '@cosimosi/3d-renderer'
+import { beginCrossing, projectFlight, tickFlight, type SkyFlight } from '@cosimosi/universe'
 import type { GistStarInstance } from '@cosimosi/universe/scene'
 import { GistStarLayer } from './GistStarLayer.tsx'
 
@@ -72,6 +72,19 @@ function volumeFor(f: SkyFlight, compact: boolean) {
     stream.sizes[i] = depth * (0.0015 + random() ** 4 * 0.008)
     paint(stream, i, i % 3 === 0 ? lilac : blue, 0.14 + 0.63 * random())
   }
+  // The stream is authored along the approach (local +z) and turned into the flight basis.
+  const authored = stream.positions.slice()
+  function orient() {
+    const { right, up, back } = f.basis
+    for (let i = 0; i < authored.length; i += 3) {
+      const x = authored[i],
+        y = authored[i + 1],
+        z = authored[i + 2]
+      for (let c = 0; c < 3; c++) stream.positions[i + c] = right[c] * x + up[c] * y + back[c] * z
+    }
+    stream.moved = true
+  }
+  orient()
   const flecks = cloud('dust', compact ? 1200 : 3900, 1.46)
   for (let i = 0; i < flecks.sizes.length; i++) {
     for (let axis = 0; axis < 3; axis++) flecks.positions[3 * i + axis] = random() * 191 - 95.5
@@ -88,15 +101,49 @@ function volumeFor(f: SkyFlight, compact: boolean) {
   }
   return {
     populations: [disc, cores, stream, flecks, gas],
+    orient,
     update() {
-      const inside = clamp((530 - f.eye.z) / 380)
-      const outside = clamp((f.eye.z - 980) / 2380)
+      const distance = Math.hypot(f.eye.x, f.eye.y, f.eye.z)
+      const inside = clamp((530 - distance) / 380)
+      const outside = clamp((distance - 980) / 2380)
       disc.gain = outside
       cores.gain = outside
       stream.gain = f.reduced ? 0 : Math.sin(f.progress * Math.PI) ** 2
       flecks.gain = gas.gain = inside
     },
   }
+}
+
+// Holds the R3F camera to the flight's world view from the held outside pose and gives that
+// pose back when the flight ends (CONSOL-22).
+export function CrossingCamera({
+  flight,
+  onBegin,
+  onFrame,
+}: {
+  flight: SkyFlight
+  onBegin?: () => void
+  onFrame: () => void
+}) {
+  const begin = useCallback(
+    (camera: CameraAxes) => {
+      beginCrossing(flight, camera)
+      onBegin?.()
+    },
+    [flight, onBegin],
+  )
+  return (
+    <PoseCamera
+      pose={flight.view}
+      minFar={20000}
+      onBegin={begin}
+      onFrame={(dt, w, h) => {
+        tickFlight(flight, dt)
+        projectFlight(flight, w, h)
+        onFrame()
+      }}
+    />
+  )
 }
 
 export function InnerSkyScene({
@@ -115,14 +162,11 @@ export function InnerSkyScene({
   const volume = useMemo(() => volumeFor(flight, compact), [flight, compact])
   return (
     <>
+      <CrossingCamera flight={flight} onBegin={volume.orient} onFrame={onFrame} />
       <StellarVolume
-        flight={flight}
         populations={volume.populations}
-        advance={(dt, w, h) => {
-          tickFlight(flight, dt)
-          projectFlight(flight, w, h)
+        advance={() => {
           volume.update()
-          onFrame()
           return flight.time
         }}
       />

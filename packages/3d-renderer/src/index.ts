@@ -159,3 +159,4 @@ export { UniverseCanvas, type UniverseCanvasProps } from './canvas/UniverseCanva
 export type { ToneMappingKey } from './canvas/tone-mapping.ts'
 
 export { StellarVolume, type LightCloud } from './layers/StellarVolume.tsx'
+export { PoseCamera, type CameraAxes } from './layers/PoseCamera.tsx'

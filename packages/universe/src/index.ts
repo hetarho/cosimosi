@@ -137,8 +137,10 @@ export {
   type LivePositions,
 } from './inner-sky-layout.ts'
 export {
+  beginCrossing,
   createFlight,
   cross,
+  INNER_SKY_CROSSING,
   flyTo,
   nextStar,
   projectFlight,
@@ -148,4 +150,5 @@ export {
   tickFlight,
   type SkyFlight,
   type FlightPhase,
+  type OutsideView,
 } from './inner-sky.ts'

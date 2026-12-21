@@ -13,6 +13,8 @@
 export {
   StellarVolume,
   type LightCloud,
+  PoseCamera,
+  type CameraAxes,
   FocusPulse,
   ADAPTIVE_DPR_FLOOR,
   AdaptiveDprLayer,

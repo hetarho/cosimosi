@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo } from 'react'
+import { useEffect, useMemo } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import {
   cameraPosition,
@@ -22,7 +22,9 @@ export type LightCloud = {
   kind: 'core' | 'star' | 'gas' | 'dust'
   floor: number
   gain: number
+  // Re-upload positions every frame, or once after an in-place rewrite (cleared on upload).
   dynamic?: boolean
+  moved?: boolean
 }
 function makeCloud(data: LightCloud) {
   const plane = new THREE.PlaneGeometry()
@@ -109,7 +111,8 @@ function makeCloud(data: LightCloud) {
       pixel.value = 2 / Math.max(1, height * camera.projectionMatrix.elements[5])
       gain.value = data.gain
       clock.value = time
-      if (data.dynamic) offset.needsUpdate = true
+      if (data.dynamic || data.moved) offset.needsUpdate = true
+      data.moved = false
     },
     dispose() {
       mat.dispose()
@@ -119,19 +122,13 @@ function makeCloud(data: LightCloud) {
   }
 }
 
-interface FlightCamera {
-  readonly eye: { x: number; y: number; z: number; pitch: number; yaw: number }
-  readonly progress: number
-}
 export function StellarVolume({
   populations,
-  flight,
   advance,
   onEnter,
   hitRadius = 0,
 }: {
   populations: readonly LightCloud[]
-  flight?: FlightCamera
   advance: (delta: number, width: number, height: number) => number
   onEnter?: () => void
   hitRadius?: number
@@ -141,47 +138,16 @@ export function StellarVolume({
     [populations],
   )
   const camera = useThree((state) => state.camera)
-  const saved = useMemo(
-    () => ({ position: new THREE.Vector3(), rotation: new THREE.Quaternion(), far: 0 }),
-    [],
-  )
-  useLayoutEffect(() => {
-    if (!flight) return
-    saved.position.copy(camera.position)
-    saved.rotation.copy(camera.quaternion)
-    saved.far = camera.far
-    camera.far = 20000
-    camera.updateProjectionMatrix()
-    return () => {
-      camera.position.copy(saved.position)
-      camera.quaternion.copy(saved.rotation)
-      camera.far = saved.far
-      camera.updateProjectionMatrix()
-      camera.updateMatrixWorld()
-    }
-  }, [camera, flight, saved])
   useEffect(
     () => () => {
       for (const cloud of clouds) cloud.dispose()
     },
     [clouds],
   )
-  useFrame(
-    ({ size }, delta) => {
-      const time = advance(delta, size.width, size.height)
-      if (flight) {
-        const p = flight.eye
-        camera.position.set(p.x, p.y, p.z)
-        camera.rotation.set(p.pitch, p.yaw, 0, 'YXZ')
-        // Turn from the actual held view into the passage and back along the reverse arc.
-        const t = Math.min(1, flight.progress * 2.5)
-        if (t < 1) camera.quaternion.slerp(saved.rotation, 1 - t * t * (3 - 2 * t))
-        camera.updateMatrixWorld()
-      }
-      for (const cloud of clouds) cloud.update(camera, size.height, time)
-    },
-    flight ? -1 : 0,
-  )
+  useFrame(({ size }, delta) => {
+    const time = advance(delta, size.width, size.height)
+    for (const cloud of clouds) cloud.update(camera, size.height, time)
+  })
   return (
     <>
       {clouds.map((cloud, i) => (
