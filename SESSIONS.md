@@ -240,6 +240,7 @@
 - 261221 suggest T181 T221 T298 T399 T422: GUSTA now pages a brief over the adapter input cap inside the built-in adapter, so the workarounds these entries chose for that cap no longer apply: run vibe loop or work run without a command adapter, which keeps task run: routing, usage-limit waits, sign-in checks and reviewer routing. Resolve the entries once read.
 
 ## log
+- 261221 gusta-create-task ARCH start
 - 261221 gusta-update-ssot ARCH r10: ARCH-47✎ task tier drops pnpm gates:affected (conditional gates run in batch pnpm check); README tiers and T222 cutover AC follow; referrers T346 T347 blocked
 - 261221 gusta-update-ssot ARCH start
 - 261221 T426 done
@@ -259,4 +260,3 @@
 - 261221 T421 done
 - 261221 T419 done
 - 261221 T417 done
-- 261221 T416 done
