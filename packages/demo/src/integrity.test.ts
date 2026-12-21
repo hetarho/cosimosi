@@ -422,3 +422,19 @@ describe('package isolation', () => {
     expect(manifest.peerDependencies).toBeUndefined()
   })
 })
+
+describe('resolveDemoDiarySet diary bodies', () => {
+  it('returns every diary with its authored body verbatim in the demo-owned shape', () => {
+    for (const set of DEMO_DIARY_SETS) {
+      for (const locale of LOCALES) {
+        const { diaries } = resolveDemoDiarySet(set, locale, EPOCH)
+        const authored = [...set.structure.diaries, ...set.structure.extraDiaries]
+        expect(diaries.map((diary) => diary.id)).toEqual(authored.map((diary) => diary.id))
+        for (const diary of diaries) {
+          expect(diary.body).toBe(set.text[locale].diaries[diary.id]?.body)
+          expect(diary.body.length).toBeGreaterThan(0)
+        }
+      }
+    }
+  })
+})

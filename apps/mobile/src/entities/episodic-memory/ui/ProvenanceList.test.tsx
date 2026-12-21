@@ -7,13 +7,8 @@ import { m } from '../../../shared/i18n/index.ts'
 import { ProvenanceList } from './ProvenanceList.tsx'
 
 const entries: ProvenanceEntry[] = [
-  { kind: 'created', source: 'original', text: 'the first account', universeTime: '2026-06-01' },
-  {
-    kind: 'reconsolidated',
-    source: 'user',
-    text: 'a reworded account',
-    universeTime: '2026-06-20',
-  },
+  { kind: 'created', source: 'original', universeTime: '2026-06-01' },
+  { kind: 'reconsolidated', source: 'user', universeTime: '2026-06-20' },
 ]
 
 // A4 [R8a][D1], RN fork: the 변천사 list renders each entry with kind + source labels; distortion
@@ -27,10 +22,20 @@ describe('ProvenanceList (mobile)', () => {
     const view = render(
       <ProvenanceList entries={entries} status="success" onRetry={() => undefined} />,
     )
-    expect(view.getByText('the first account')).toBeTruthy()
-    expect(view.getByText('a reworded account')).toBeTruthy()
     expect(view.getByText(new RegExp(m.star_provenance_kind_created()))).toBeTruthy()
     expect(view.getByText(new RegExp(m.star_provenance_source_user()))).toBeTruthy()
+    expect(view.getByText(/2026-06-01/)).toBeTruthy()
+    expect(view.getByText(/2026-06-20/)).toBeTruthy()
+  })
+
+  it('renders no entry text even when an entry object still carries one', () => {
+    const leaky = [
+      { kind: 'created', source: 'original', universeTime: '2026-06-01', text: 'leaked words' },
+    ] as unknown as ProvenanceEntry[]
+    const view = render(
+      <ProvenanceList entries={leaky} status="success" onRetry={() => undefined} />,
+    )
+    expect(view.queryByText('leaked words')).toBeNull()
   })
 
   it('shows the empty note when the history has no entries', () => {

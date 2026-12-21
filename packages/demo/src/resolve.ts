@@ -26,9 +26,16 @@ export interface DemoGistTexts {
 // and other authored readings remain available for free-play recall.
 export type DemoReconsolidatedTexts = Readonly<Record<string, string>>
 
+// The product mirror carries no diary body (it crosses the wire only in the paid `ViewDiary` read),
+// so the sandbox's unlocked body rides on its own carrier. It is still a `Diary`, so the read-model
+// stores take it unchanged and no demo branch appears below the page.
+export interface DemoDiaryEntry extends Diary {
+  readonly body: string
+}
+
 export interface ResolvedDemoDiarySet {
   readonly snapshot: UniverseSnapshot
-  readonly diaries: Diary[]
+  readonly diaries: DemoDiaryEntry[]
   readonly gistTexts: readonly DemoGistTexts[]
   readonly reconsolidatedTexts: DemoReconsolidatedTexts
 }
@@ -75,7 +82,7 @@ export function resolveDemoDiarySet(
   const memories: EpisodicMemory[] = []
   const gistTexts: DemoGistTexts[] = []
   const reconsolidatedTexts: Record<string, string> = {}
-  const diaries: Diary[] = []
+  const diaries: DemoDiaryEntry[] = []
 
   // Extras resolve exactly like the triple — one shape, one loop — so a free-play diary is
   // indistinguishable from a tutorial one everywhere below this function ([Z4][Z5]).

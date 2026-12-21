@@ -9,7 +9,6 @@ import { useSpotlightStore } from '../spotlight-store.ts'
 
 const diary: Diary = {
   id: 'diary',
-  body: 'original',
   diaryDate: '2026-08-01',
   createdUniverseTime: '2026-08-01',
   memories: ['one', 'two', 'three'].map((episodicMemoryId) => ({

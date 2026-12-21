@@ -77,13 +77,8 @@ function scrollPageTo(offset: number) {
   })
 }
 
-const diary = (
-  id: string,
-  members: readonly { name: string; mood: string }[],
-  body = `verbatim body of ${id}`,
-): Diary => ({
+const diary = (id: string, members: readonly { name: string; mood: string }[]): Diary => ({
   id,
-  body,
   diaryDate: '2026-07-01',
   createdUniverseTime: '2026-07-01',
   memories: members.map((member, index) => ({
@@ -206,9 +201,8 @@ describe('DiaryList (web)', () => {
 
   it('marks no search hit on a card, since a card carries no body text (DIARY-10)', () => {
     const rendered = html({
-      diaries: [diary('d1', [{ name: 'sea', mood: 'JOY' }], 'coffee and rain')],
+      diaries: [diary('d1', [{ name: 'sea', mood: 'JOY' }])],
     })
-    expect(rendered).not.toContain('coffee and rain')
     expect(rendered).not.toContain('<mark')
   })
 

@@ -26,6 +26,7 @@ export {
   demoBaseStrength,
   resolveDemoDiarySet,
   resolveDemoEpoch,
+  type DemoDiaryEntry,
   type DemoGistTexts,
   type DemoReconsolidatedTexts,
   type ResolvedDemoDiarySet,

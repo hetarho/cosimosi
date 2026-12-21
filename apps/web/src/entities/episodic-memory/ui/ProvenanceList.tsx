@@ -15,7 +15,7 @@ function sourceLabel(source: ProvenanceSource): string {
   return m.star_provenance_source_user()
 }
 
-// entities/episodic-memory ui ([R8a][D1]): the time-ordered stage-text list, each entry labelled
+// entities/episodic-memory ui ([R8a][D1]): the time-ordered change list (no entry text, RECALL-26), each entry labelled
 // by kind (생성/요지화/재공고화) and source (원본/시스템/사용자). Distortion is NOT separately
 // flagged — the user discovers change by reading the entries. The list renders exactly the ordered
 // entries the read returns; ordering and the synthesized baseline are the read's concern.
@@ -58,7 +58,6 @@ export function ProvenanceList({
             <span aria-hidden>·</span>
             <span>{entry.universeTime}</span>
           </div>
-          <p className="text-sm leading-relaxed whitespace-pre-wrap text-text">{entry.text}</p>
         </li>
       ))}
     </ol>

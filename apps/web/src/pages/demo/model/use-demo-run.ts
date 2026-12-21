@@ -8,10 +8,11 @@ import {
   pickDemoDiarySet,
   resolveDemoDiarySet,
   resolveDemoEpoch,
+  type DemoDiaryEntry,
   type DemoDiarySet,
   type ResolvedDemoDiarySet,
 } from '@cosimosi/demo'
-import type { Diary, EpisodicMemory, Neuron, Synapse } from '@cosimosi/memory'
+import type { EpisodicMemory, Neuron, Synapse } from '@cosimosi/memory'
 import {
   decayStageText,
   effectiveStrength,
@@ -157,7 +158,7 @@ export interface DemoRun {
   readonly state: DemoRunState
   readonly scene: DemoScene
   /** The draft the write flow is walking, resolved for display. */
-  readonly writingDiary: Diary | null
+  readonly writingDiary: DemoDiaryEntry | null
   /** Also the replay entry. */
   restart: (today: string, draw01: number, runId: string) => void
   /** Free play's writing verb: draw the next prepared diary from the pool as a fresh draft. */

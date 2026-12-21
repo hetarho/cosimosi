@@ -7,7 +7,6 @@ import { createDiaryPageMapper, syncDiaryArchiveMirror } from './use-diary-archi
 
 const diary = (id: string, memberIds: readonly string[] = []): Diary => ({
   id,
-  body: `body ${id}`,
   diaryDate: '2026-07-01',
   createdUniverseTime: '2026-07-01',
   memories: memberIds.map((episodicMemoryId) => ({
@@ -61,6 +60,7 @@ it('reuses unchanged page projections while appending and replaces refreshed ent
   const map = createDiaryPageMapper()
   const dto = (id: string): DiaryDto => ({
     ...diary(id),
+    body: '',
     $typeName: 'cosimosi.memory.v1.DiaryDto',
     memories: [],
   })
@@ -69,7 +69,7 @@ it('reuses unchanged page projections while appending and replaces refreshed ent
   const initial = map([first])
   const appended = map([first, second])
   expect(appended[0]).toBe(initial[0])
-  const refreshed = map([{ diaries: [{ ...dto('first'), body: 'updated' }] }, second])
-  expect(refreshed[0]?.body).toBe('updated')
+  const refreshed = map([{ diaries: [{ ...dto('first'), diaryDate: '2026-07-02' }] }, second])
+  expect(refreshed[0]?.diaryDate).toBe('2026-07-02')
   expect(refreshed[1]).toBe(appended[1])
 })

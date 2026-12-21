@@ -8,13 +8,8 @@ import { VALUES } from '@cosimosi/config'
 import type { Diary } from '@cosimosi/memory'
 import { DiaryList, type DiaryListProps } from './DiaryList.tsx'
 
-const diary = (
-  id: string,
-  members: readonly { name: string; mood: string }[],
-  body = `verbatim body of ${id}`,
-): Diary => ({
+const diary = (id: string, members: readonly { name: string; mood: string }[]): Diary => ({
   id,
-  body,
   diaryDate: '2026-07-01',
   createdUniverseTime: '2026-07-01',
   memories: members.map((member, index) => ({
@@ -117,13 +112,6 @@ describe('DiaryList (mobile)', () => {
     })
     const remainder = moods.length - VALUES.diaryReader.rowMoodDotMax
     expect(view.getByText(m.diary_reader_mood_more({ count: remainder }))).toBeTruthy()
-  })
-
-  it('carries no body text on a card, so a search hit has nothing to mark (DIARY-10)', () => {
-    const view = renderList({
-      diaries: [diary('d1', [{ name: 'sea', mood: 'JOY' }], 'coffee and rain')],
-    })
-    expect(view.queryByText(/coffee and rain/)).toBeNull()
   })
 
   it('replaces the load-more button with the in-flight state alone ([D7])', () => {

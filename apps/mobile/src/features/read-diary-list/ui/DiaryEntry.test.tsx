@@ -7,12 +7,8 @@ import { defaultLocale, setActiveLocale } from '@cosimosi/i18n'
 import { m } from '../../../shared/i18n/index.ts'
 import { DiaryEntry, type DiaryEntryProps } from './DiaryEntry.tsx'
 
-const diary = (
-  members: readonly { name: string; mood: string }[],
-  body = 'verbatim body of d1',
-): Diary => ({
+const diary = (members: readonly { name: string; mood: string }[]): Diary => ({
   id: 'd1',
-  body,
   diaryDate: '2026-07-01',
   createdUniverseTime: '2026-07-01',
   memories: members.map((member, index) => ({

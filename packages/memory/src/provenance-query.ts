@@ -12,7 +12,6 @@ type MemoryClient = ReturnType<typeof createMemoryClient>
 interface WireProvenanceEntry {
   readonly kind: string
   readonly source: string
-  readonly text: string
   readonly universeTime: string
 }
 
@@ -23,7 +22,6 @@ export function mapProvenanceEntries(entries: readonly WireProvenanceEntry[]): P
   return entries.map((entry) => ({
     kind: entry.kind as ProvenanceKind,
     source: entry.source as ProvenanceSource,
-    text: entry.text,
     universeTime: entry.universeTime,
   }))
 }

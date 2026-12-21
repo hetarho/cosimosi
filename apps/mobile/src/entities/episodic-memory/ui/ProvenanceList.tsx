@@ -17,8 +17,8 @@ function sourceLabel(source: ProvenanceSource): string {
   return m.star_provenance_source_user()
 }
 
-// entities/episodic-memory ui ([R8a][D1], RN fork): the time-ordered stage-text list, each entry
-// labelled by kind + source; distortion is NOT separately flagged. Renders exactly the ordered
+// entities/episodic-memory ui ([R8a][D1], RN fork): the time-ordered change list (no entry text,
+// RECALL-26), each entry labelled by kind + source; distortion is NOT separately flagged. Renders exactly the ordered
 // entries the read returns — ordering and the synthesized baseline are the read's concern.
 export function ProvenanceList({
   entries,
@@ -55,7 +55,6 @@ export function ProvenanceList({
           <Text style={styles.meta}>
             {kindLabel(entry.kind)} · {sourceLabel(entry.source)} · {entry.universeTime}
           </Text>
-          <Text style={styles.text}>{entry.text}</Text>
         </View>
       ))}
     </View>
@@ -67,7 +66,6 @@ const styles = StyleSheet.create({
   error: { alignItems: 'flex-start', gap: tokens.spacing[2] },
   entry: { gap: tokens.spacing[1] },
   meta: { color: tokens.color['text-muted'], fontSize: tokens.fontSize.xs },
-  text: { color: tokens.color.text, fontSize: tokens.fontSize.sm, lineHeight: 22 },
   note: { color: tokens.color['text-muted'], fontSize: tokens.fontSize.sm },
   empty: { color: tokens.color['text-muted'], fontSize: tokens.fontSize.sm, fontStyle: 'italic' },
 })

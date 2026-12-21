@@ -7,7 +7,6 @@ export type ProvenanceSource = 'original' | 'system' | 'user'
 export interface ProvenanceEntry {
   readonly kind: ProvenanceKind
   readonly source: ProvenanceSource
-  readonly text: string
   /** ISO DATE in universe time — the entries arrive time-ordered from the read. */
   readonly universeTime: string
 }

@@ -271,7 +271,6 @@ function seedEveryMobileUserState() {
   useDiaryStore.getState().setAll([
     {
       id: 'diary-a',
-      body: 'A private diary',
       diaryDate: '2026-07-22',
       createdUniverseTime: '2026-07-22',
       memories: [{ episodicMemoryId: 'memory-a', name: 'A private memory', mood: 'JOY' }],

@@ -6,7 +6,6 @@ import { useDeletionTargetStore } from './deletion-target-store.ts'
 
 const diary = (id: string, memberIds: readonly string[]): Diary => ({
   id,
-  body: `body ${id}`,
   diaryDate: '2026-07-01',
   createdUniverseTime: '2026-07-01',
   memories: memberIds.map((mid) => ({ episodicMemoryId: mid, name: mid, mood: 'JOY' })),

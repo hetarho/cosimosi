@@ -8,13 +8,8 @@ import { defaultLocale, m, setActiveLocale } from '../../../shared/i18n/index.ts
 import { ProvenanceList } from './ProvenanceList.tsx'
 
 const entries: ProvenanceEntry[] = [
-  { kind: 'created', source: 'original', text: 'the first account', universeTime: '2026-06-01' },
-  {
-    kind: 'reconsolidated',
-    source: 'user',
-    text: 'a reworded account',
-    universeTime: '2026-06-20',
-  },
+  { kind: 'created', source: 'original', universeTime: '2026-06-01' },
+  { kind: 'reconsolidated', source: 'user', universeTime: '2026-06-20' },
 ]
 
 // A4 [R8a][D1]: the 변천사 list renders each entry with kind + source labels, in the order the read
@@ -28,13 +23,28 @@ describe('ProvenanceList', () => {
     const html = renderToString(
       createElement(ProvenanceList, { entries, status: 'success', onRetry: () => undefined }),
     )
-    expect(html).toContain('the first account')
-    expect(html).toContain('a reworded account')
     expect(html).toContain(m.star_provenance_kind_created())
+    expect(html).toContain(m.star_provenance_source_original())
+    expect(html).toContain('2026-06-01')
+    expect(html).toContain(m.star_provenance_kind_reconsolidated())
     expect(html).toContain(m.star_provenance_source_user())
     expect(html).toContain('2026-06-20')
     // The created baseline appears before the later reconsolidation (the read's order is preserved).
-    expect(html.indexOf('the first account')).toBeLessThan(html.indexOf('a reworded account'))
+    expect(html.indexOf('2026-06-01')).toBeLessThan(html.indexOf('2026-06-20'))
+  })
+
+  it('renders no entry text even when an entry object still carries one', () => {
+    const leaky = [
+      { kind: 'created', source: 'original', universeTime: '2026-06-01', text: 'leaked words' },
+    ] as unknown as ProvenanceEntry[]
+    const html = renderToString(
+      createElement(ProvenanceList, {
+        entries: leaky,
+        status: 'success',
+        onRetry: () => undefined,
+      }),
+    )
+    expect(html).not.toContain('leaked words')
   })
 
   it('shows the empty note when the history has no entries', () => {

@@ -183,7 +183,6 @@ describe('DeletionFlowSheet — full delete (mobile)', () => {
     useDiaryStore.getState().setAll([
       {
         id: 'd1',
-        body: 'a day',
         diaryDate: '2026-07-01',
         createdUniverseTime: '2026-07-01',
         memories: [{ episodicMemoryId: 'm1', name: 'first swim', mood: 'JOY' }],

@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest'
 
+import type { DiaryDto } from '@cosimosi/api-client'
+
 import {
   DIARY_MEMORY_COUNT_ALL,
+  diariesFromDtos,
   diaryMemoryCountOption,
   diaryMemoryCountOptions,
   diaryMemoryCountRange,
@@ -182,5 +185,35 @@ describe('the live-memory-count condition', () => {
   it('shows a range no choice spells as no choice, rather than the nearest one', () => {
     expect(diaryMemoryCountOption({ min: 2, max: 4 }, 5)).toBe(DIARY_MEMORY_COUNT_ALL)
     expect(diaryMemoryCountOption({ min: 1 }, 5)).toBe(DIARY_MEMORY_COUNT_ALL)
+  })
+})
+
+describe('diariesFromDtos', () => {
+  it('returns entries with no body key even when the DTO still carries one', () => {
+    const dto = {
+      $typeName: 'cosimosi.memory.v1.DiaryDto',
+      id: 'diary-1',
+      body: 'the verbatim words',
+      diaryDate: '2026-07-01',
+      createdUniverseTime: '2026-07-01',
+      memories: [
+        {
+          $typeName: 'cosimosi.memory.v1.DiarySplitRef',
+          episodicMemoryId: 'm1',
+          name: 'coffee',
+          mood: 'JOY',
+        },
+      ],
+    } as unknown as DiaryDto
+
+    const [diary] = diariesFromDtos([dto])
+
+    expect(diary).toEqual({
+      id: 'diary-1',
+      diaryDate: '2026-07-01',
+      createdUniverseTime: '2026-07-01',
+      memories: [{ episodicMemoryId: 'm1', name: 'coffee', mood: 'JOY' }],
+    })
+    expect('body' in diary).toBe(false)
   })
 })

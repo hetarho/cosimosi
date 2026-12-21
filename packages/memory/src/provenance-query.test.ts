@@ -5,9 +5,9 @@ import { fetchProvenance, mapProvenanceEntries, provenanceQueryStatus } from './
 // The GetProvenance response the read returns: baseline-first, universe-time ordered, kind/source as
 // the backend's bare enum strings. The adapter maps it onto the FE model verbatim, in arrival order.
 const responseEntries = [
-  { kind: 'created', source: 'original', text: 'the first account', universeTime: '2026-06-01' },
-  { kind: 'semanticized', source: 'system', text: 'the gist', universeTime: '2026-06-10' },
-  { kind: 'reconsolidated', source: 'user', text: 'the rewrite', universeTime: '2026-06-20' },
+  { kind: 'created', source: 'original', universeTime: '2026-06-01' },
+  { kind: 'semanticized', source: 'system', universeTime: '2026-06-10' },
+  { kind: 'reconsolidated', source: 'user', universeTime: '2026-06-20' },
 ]
 
 describe('mapProvenanceEntries', () => {
@@ -15,15 +15,22 @@ describe('mapProvenanceEntries', () => {
     const entries = mapProvenanceEntries(responseEntries)
 
     expect(entries).toEqual([
-      {
-        kind: 'created',
-        source: 'original',
-        text: 'the first account',
-        universeTime: '2026-06-01',
-      },
-      { kind: 'semanticized', source: 'system', text: 'the gist', universeTime: '2026-06-10' },
-      { kind: 'reconsolidated', source: 'user', text: 'the rewrite', universeTime: '2026-06-20' },
+      { kind: 'created', source: 'original', universeTime: '2026-06-01' },
+      { kind: 'semanticized', source: 'system', universeTime: '2026-06-10' },
+      { kind: 'reconsolidated', source: 'user', universeTime: '2026-06-20' },
     ])
+  })
+
+  it('drops an entry text the wire still carries (RECALL-26)', () => {
+    const [entry] = mapProvenanceEntries([
+      { kind: 'created', source: 'original', universeTime: '2026-06-01', text: 'leaked words' } as {
+        kind: string
+        source: string
+        universeTime: string
+      },
+    ])
+    expect(entry).toEqual({ kind: 'created', source: 'original', universeTime: '2026-06-01' })
+    expect('text' in entry).toBe(false)
   })
 
   it('preserves arrival order and returns an empty list for an empty history', () => {

@@ -1,11 +1,11 @@
 import { moodColor, type Mood } from '@cosimosi/emotion'
-import type { Diary } from '@cosimosi/memory'
+import type { DemoDiaryEntry } from '@cosimosi/demo'
 import { Badge, Dialog } from '@cosimosi/ui'
 
 import { m, moodLabel } from '../../../shared/i18n/index.ts'
 
 export interface DemoEntryReaderProps {
-  readonly diary: Diary | null
+  readonly diary: DemoDiaryEntry | null
   readonly onClose: () => void
 }
 
