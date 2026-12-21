@@ -212,6 +212,7 @@
 - 261218 decided T393: T393 runs on codex/gpt-6.1-terra@ultra instead of claude/opus@high: the last unit there ended it unfinished with no commit or newly checked acceptance (alt: the same route again)
 
 ## log
+- 261221 sketch user-flow start
 - 261220 sketch one-universe: both one-universe-home variants discarded by owner. Removed comparison servers and remote refs. Single web preview origin/preview/memory-galaxy dfbbace0, 48 fictional readings using the product screen. Projected star separation, straight continuous approach, dark full-sphere interior, new recall light, direct read and return. Unit, component, TypeScript, lint and HTTP checks passed. No browser, no production merge.
 - 261220 sketch one-universe: discard home A and B at user request. Single product preview using a direct inward transition, black interior, new recall-star style around the viewer, direct click to view. No production merge.
 - 261219 sketch one-universe-home recall study: origin A 8bbf7adb B 9125fadb. Existing star materials, sky and exterior layers match 60ee13a4. Inner-only light belt and original episodic shapes. Web visit opens free recall, independent of gist publication. A 54, B 53 affected tests passed and served assets verified. Mock transport and diary samples remain preview only. Candidate decisions CONSOL-20/23/25, VIS-9/29/44, RECALL-31 if chosen. No main merge.
@@ -231,4 +232,3 @@
 - 261218 T395 done
 - 261218 T394 done
 - 261218 T393 done
-- 261218 gistsky plan: CONSOL r3 VIS r6 PROD r6 INV r2 RECALL r4 UL r4 -> T393-T398
