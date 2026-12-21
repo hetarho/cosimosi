@@ -111,7 +111,7 @@
 | T222 | LLM calls go through one OpenRouter adapter behind an evidence gate | AI ADMIN | T306 T307 | blocked@261103 |
 | T346 | Restore the glow star cores lost to the occlusion fix | ARCH | T344 | blocked@261213 |
 | T347 | Multisample the web scene pass where it is measured to fit | ARCH | T342 | blocked@261213 |
-| T404 | Twinkle prices and records an original-diary read | TWINK DIARY UL | - | todo |
+| T404 | Twinkle prices and records an original-diary read | TWINK DIARY UL | - | doing@261221.skyflow |
 | T405 | `ViewDiary` returns a diary's body for a Twinkle spend | DIARY MEM TWINK ERR UL | T404 | todo |
 | T406 | The web diary reader keeps the body locked until a paid read | DIARY TWINK ERR CLIENT UL | T404 T405 | todo |
 | T407 | The mobile diary reader keeps the body locked until a paid read | DIARY TWINK ERR CLIENT | T406 | todo |
