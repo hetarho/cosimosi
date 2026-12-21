@@ -253,6 +253,7 @@
 - 261221 suggest UI-65: T431: a text cloud mote's core now carries its gathered share, and its seat ring shrinks with it, but the seat's alpha is still min(1, core alpha / SEAT_PRESENCE 0.4) in the point shader (DustChromeLayer.tsx, outside T431 touches), so a mote whose resting core is above 0.4 keeps a seat above rest-seat x share while gathering. Exact fix: pass the share to the shader as a third falloff component and multiply the seat by it (alt: leave, the thinner ring already reads faint). Owner check on screen first.
 - 261221 suggest ARCH-47: move task check `sh -c 'pnpm lint && pnpm typecheck:affected && pnpm test:affected'` to the final gate (ARCH batch): it averaged 84s over 11 runs
 - 261221 suggest ARCH-47: move task check `sh -c 'pnpm lint && pnpm typecheck:affected && pnpm test:affected && pnpm gates:affected'` to the final gate (ARCH batch): it averaged 205s over 2 runs
+- 261221 suggest ARCH-47: move task check `pnpm lint && pnpm typecheck:affected && pnpm test:affected` to the final gate (ARCH batch): it averaged 122s over 2 runs
 
 ## log
 - 261221 T431 done
