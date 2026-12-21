@@ -1,3 +1,6 @@
+---
+gusta-kind: report
+---
 # REPORT 261217-starblog
 > mode:autopilot | host:DESKTOP-VKPLS8P | from:2026-12-17T04:51:35.916Z | to:2026-12-17T05:30:32.891Z | push:main
 

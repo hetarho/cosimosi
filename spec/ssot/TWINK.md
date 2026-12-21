@@ -1,3 +1,8 @@
+---
+gusta-kind: ssot
+gusta-parent: none
+gusta-first: []
+---
 # TWINK Twinkle economy
 > r6 | Two Twinkle (별가루) balances, daily refill, paid stored-text retrieval and purchases, earnings, ledger and display
 

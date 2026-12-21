@@ -1,3 +1,6 @@
+---
+gusta-kind: review
+---
 # REVIEW demo-sequence-landing-blog-260803
 > st:converted@260803 | scope:all | at:3bb62d5d | base:ARCH@1
 

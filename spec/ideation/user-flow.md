@@ -1,3 +1,6 @@
+---
+gusta-kind: ideation
+---
 # IDEATION user-flow
 > st:ready@261221 | stage:3 | One user flow, from the door to the inner sky, that matches every current SSOT decision and leaves no dead end.
 

@@ -1,3 +1,6 @@
+---
+gusta-kind: review
+---
 # REVIEW achievement-decorate-seams-260730
 > st:converted@260730 | scope:all | at:439628a9 | base:ARCH@1
 

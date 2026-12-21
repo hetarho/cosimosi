@@ -1,3 +1,8 @@
+---
+gusta-kind: ssot
+gusta-parent: none
+gusta-first: []
+---
 # ONB onboarding
 > r5 | Shared demo and tour engine, post-signup guidance and replay
 

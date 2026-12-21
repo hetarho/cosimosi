@@ -1,3 +1,8 @@
+---
+gusta-kind: ssot
+gusta-parent: none
+gusta-first: []
+---
 # VIS visual expression
 
 > r8 | 3D navigation, visual meanings, emergent layout, sky and shared rendering on web and mobile

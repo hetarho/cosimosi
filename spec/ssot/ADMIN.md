@@ -1,3 +1,8 @@
+---
+gusta-kind: ssot
+gusta-parent: none
+gusta-first: []
+---
 # ADMIN admin console
 > r5 | Admin access, account metadata, Twinkle grants, AI configuration, service health and audit records
 

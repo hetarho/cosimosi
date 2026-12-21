@@ -1,3 +1,8 @@
+---
+gusta-kind: ssot
+gusta-parent: none
+gusta-first: []
+---
 # DIARY diary archive
 > r4 | Archive with time frozen: free list, search, filters, calendar and star navigation, paid original reading, provenance and CSV/Markdown export
 

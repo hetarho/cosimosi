@@ -1,3 +1,6 @@
+---
+gusta-kind: report
+---
 # REPORT 261217-skipview
 > mode:autopilot | host:DESKTOP-VKPLS8P | from:2026-12-17T00:28:25.092Z | to:2026-12-17T00:58:51.028Z | push:main
 

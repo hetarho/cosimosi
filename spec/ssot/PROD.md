@@ -1,3 +1,8 @@
+---
+gusta-kind: ssot
+gusta-parent: none
+gusta-first: []
+---
 # PROD product
 > r7 | Product goals, users, pages, memory lifecycle, flows, scope and exclusions
 

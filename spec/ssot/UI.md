@@ -1,3 +1,8 @@
+---
+gusta-kind: ssot
+gusta-parent: none
+gusta-first: []
+---
 # UI 2D UI design
 > r10 | Web and mobile design principles, review, `@cosimosi/ui`, tokens, components, accessibility and the universe chrome list
 

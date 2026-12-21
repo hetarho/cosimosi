@@ -1,3 +1,6 @@
+---
+gusta-kind: ideation
+---
 # IDEATION one-universe
 > st:open@261217 | stage:2 | Enter the glow at the centre of one universe and explore the gist stars all around you.
 

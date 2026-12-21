@@ -1,3 +1,8 @@
+---
+gusta-kind: ssot
+gusta-parent: none
+gusta-first: []
+---
 # MKT marketing & blog
 > r9 | Public copy rules, landing page (`/about`) and blog (`/blog/`)
 

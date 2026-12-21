@@ -1,3 +1,8 @@
+---
+gusta-kind: ssot
+gusta-parent: none
+gusta-first: []
+---
 # WRITE diary writing
 > r2 | Diary draft, date, split, review, edits, launch notices, discard confirm and export reassurance
 

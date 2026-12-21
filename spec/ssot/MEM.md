@@ -1,3 +1,8 @@
+---
+gusta-kind: ssot
+gusta-parent: none
+gusta-first: []
+---
 # MEM memory aggregate & persistence
 
 > r7 | `internal/memory` tables, aggregate boundaries, database invariants, isolation, locking and retention

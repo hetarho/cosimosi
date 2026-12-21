@@ -1,3 +1,8 @@
+---
+gusta-kind: ssot
+gusta-parent: none
+gusta-first: []
+---
 # LINK links & synapses
 > r1 | Neuron reuse, synapse formation, strength changes and emergent constellations
 

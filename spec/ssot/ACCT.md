@@ -1,3 +1,8 @@
+---
+gusta-kind: ssot
+gusta-parent: none
+gusta-first: []
+---
 # ACCT account & access
 
 > r6 | Per-user isolation, signup, invites, profile, sign-in, withdrawal and restore

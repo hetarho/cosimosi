@@ -1,3 +1,6 @@
+---
+gusta-kind: review
+---
 # REVIEW lowsky-guide-261216
 > st:converted@261216 | scope:apps/web/src/widgets/empty-sky packages/3d-renderer | at:b6e2340b | base:ARCH@9
 

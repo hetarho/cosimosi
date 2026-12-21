@@ -1,3 +1,8 @@
+---
+gusta-kind: ssot
+gusta-parent: none
+gusta-first: []
+---
 # RECALL recall & reconsolidation
 
 > r5 | Recall, reinforcement, reconsolidation, stored-text restoration, gist views, 변천사 and star detail

@@ -1,3 +1,8 @@
+---
+gusta-kind: ssot
+gusta-parent: none
+gusta-first: []
+---
 # FORGET forgetting
 > r4 | Dimming, word loss, restoration cost and display in universe time
 

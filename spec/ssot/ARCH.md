@@ -1,3 +1,8 @@
+---
+gusta-kind: ssot
+gusta-parent: none
+gusta-first: []
+---
 # ARCH architecture
 
 > r10 | System architecture, stack, dependencies, conventions, quality gates and test policy

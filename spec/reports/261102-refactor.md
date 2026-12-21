@@ -1,3 +1,6 @@
+---
+gusta-kind: report
+---
 # REPORT 261102-refactor
 > mode:autopilot | host:solo | from:2026-11-02 | to:- | push:main
 

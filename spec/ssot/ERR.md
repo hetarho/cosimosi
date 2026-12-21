@@ -1,3 +1,8 @@
+---
+gusta-kind: ssot
+gusta-parent: none
+gusta-first: []
+---
 # ERR error contract
 > r4 | RPC error classes, `ErrorInfo`, reason registry, masking, reporting and client recovery
 

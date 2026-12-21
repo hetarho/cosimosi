@@ -1,3 +1,8 @@
+---
+gusta-kind: ssot
+gusta-parent: none
+gusta-first: []
+---
 # SCI neuroscience grounding
 > r3 | Scientific sources, simplifications, disputed findings and limits on product claims
 

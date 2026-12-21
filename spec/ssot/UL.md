@@ -1,3 +1,8 @@
+---
+gusta-kind: ssot
+gusta-parent: none
+gusta-first: []
+---
 # UL ubiquitous language
 > r5 | Canonical terms for code, data, specs and conversation, with separate science, copy and rendering vocabularies
 

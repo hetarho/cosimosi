@@ -1,3 +1,8 @@
+---
+gusta-kind: ssot
+gusta-parent: none
+gusta-first: []
+---
 # OBS observability & flags
 > r1 | Error reports, consented analytics, request IDs, logs and feature flags across web, mobile and API
 

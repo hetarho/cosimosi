@@ -1,3 +1,8 @@
+---
+gusta-kind: ssot
+gusta-parent: none
+gusta-first: []
+---
 # DECOR customization & decoration
 > r3 | Emotion palette limits, 우주 꾸미기 catalog, preview and atomic `Decorate` save
 

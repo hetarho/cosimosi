@@ -1,3 +1,6 @@
+---
+gusta-kind: review
+---
 # REVIEW about-design-261202
 > st:converted@261202 | scope:apps/web/src/pages/landing packages/ui apps/mobile/src/pages/design | at:8ee10fe | base:ARCH@8
 

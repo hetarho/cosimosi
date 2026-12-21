@@ -1,3 +1,8 @@
+---
+gusta-kind: ssot
+gusta-parent: none
+gusta-first: []
+---
 # CLIENT client platform
 > r5 | Shared providers, cache, user-state resets, state machines, i18n, web routing and mobile shell
 

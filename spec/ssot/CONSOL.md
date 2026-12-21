@@ -1,3 +1,8 @@
+---
+gusta-kind: ssot
+gusta-parent: none
+gusta-first: []
+---
 # CONSOL consolidation
 > r5 | Clock-driven replay, downscaling, gist progression and text, the gist glow and the inner sky
 

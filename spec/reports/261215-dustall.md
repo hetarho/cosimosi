@@ -1,3 +1,6 @@
+---
+gusta-kind: report
+---
 # REPORT 261215-dustall
 > mode:autopilot | host:ihaelam-ui-MacBookPro.local | from:2026-12-15T14:07:52.541Z | to:2026-12-15T15:47:53.543Z | push:main
 

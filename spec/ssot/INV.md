@@ -1,3 +1,8 @@
+---
+gusta-kind: ssot
+gusta-parent: none
+gusta-first: []
+---
 # INV invariants
 > r2 | Memory invariants and their enforcement across features
 

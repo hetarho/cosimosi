@@ -1,3 +1,8 @@
+---
+gusta-kind: ssot
+gusta-parent: none
+gusta-first: []
+---
 # SOCIAL social
 > r1 | Deferred star sharing and public universes, one-way snapshots and reserved `sharing` boundaries
 

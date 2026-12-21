@@ -1,3 +1,6 @@
+---
+gusta-kind: settings
+---
 # SETTINGS
 > Show or change settings with /gusta config (`vibe settings`). Decide unset (?) keys with /gusta init. Missing keys inherit global settings, then package defaults.
 

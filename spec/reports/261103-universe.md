@@ -1,3 +1,6 @@
+---
+gusta-kind: report
+---
 # REPORT 261103-universe
 > mode:autopilot | host:codex | from:2026-11-03T00:26:00Z | to:2026-11-03T00:43:53Z | push:-
 

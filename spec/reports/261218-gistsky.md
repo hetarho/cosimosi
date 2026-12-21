@@ -1,3 +1,6 @@
+---
+gusta-kind: report
+---
 # REPORT 261218-gistsky
 > mode:autopilot | host:DESKTOP-VKPLS8P | from:2026-12-18T03:02:30.342Z | to:2026-12-18T03:11:52.168Z | push:main
 

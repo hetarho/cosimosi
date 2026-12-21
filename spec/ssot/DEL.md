@@ -1,3 +1,8 @@
+---
+gusta-kind: ssot
+gusta-parent: none
+gusta-first: []
+---
 # DEL deletion & letting go
 > r2 | Restorable diary deletion, retention sweep and permanent sealing of one memory through letting go
 

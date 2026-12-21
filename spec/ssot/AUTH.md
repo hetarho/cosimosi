@@ -1,3 +1,8 @@
+---
+gusta-kind: ssot
+gusta-parent: none
+gusta-first: []
+---
 # AUTH authentication
 > r4 | Client sessions, bearer verification, request identity and access to the universe
 

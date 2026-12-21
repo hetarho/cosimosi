@@ -1,3 +1,6 @@
+---
+gusta-kind: review
+---
 # REVIEW deepgl-sampling-261212
 > st:converted@261212 | scope:packages/3d-renderer | at:2770ce3e | base:ARCH@8
 

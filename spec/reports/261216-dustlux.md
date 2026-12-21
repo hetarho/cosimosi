@@ -1,3 +1,6 @@
+---
+gusta-kind: report
+---
 # REPORT 261216-dustlux
 > mode:autopilot | host:DESKTOP-VKPLS8P | from:2026-12-16T00:48:02.562Z | to:2026-12-16T02:11:39.788Z | push:main
 

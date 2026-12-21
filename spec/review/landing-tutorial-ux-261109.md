@@ -1,3 +1,6 @@
+---
+gusta-kind: review
+---
 # REVIEW landing-tutorial-ux-261109
 
 > st:converted@261109 | scope:apps/web/src/pages/landing/ apps/web/src/pages/demo/ apps/web/src/widgets/sequence-guide/ apps/mobile/src/widgets/sequence-guide/ packages/3d-renderer/src/layers/SkySphere.tsx packages/demo/ packages/sequence/ packages/onboarding/ packages/i18n/messages/ | at:0f9085e5 | base:ARCH@6

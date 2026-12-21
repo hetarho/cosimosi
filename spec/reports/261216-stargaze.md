@@ -1,3 +1,6 @@
+---
+gusta-kind: report
+---
 # REPORT 261216-stargaze
 > mode:autopilot | host:DESKTOP-VKPLS8P | from:2026-12-16T02:40:43.115Z | to:2026-12-16T04:13:35.552Z | push:main
 

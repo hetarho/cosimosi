@@ -1,3 +1,8 @@
+---
+gusta-kind: ssot
+gusta-parent: none
+gusta-first: []
+---
 # MOOD emotion & colour
 > r4 | Primary emotion, its colour projection and free per-mood preferences
 

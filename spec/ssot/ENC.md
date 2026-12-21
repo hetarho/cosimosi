@@ -1,3 +1,8 @@
+---
+gusta-kind: ssot
+gusta-parent: none
+gusta-first: []
+---
 # ENC encoding
 > r2 | Diary splitting, passage verification, neuron typing and deduplication, atomic launch
 

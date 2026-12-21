@@ -1,3 +1,8 @@
+---
+gusta-kind: ssot
+gusta-parent: none
+gusta-first: []
+---
 # TIME universe time
 > r3 | Universe clock, date rules, sync consent and advance effects
 
