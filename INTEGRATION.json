@@ -609,7 +609,50 @@
       "verificationCommands": []
     }
   },
-  "gate": null,
+  "gate": {
+    "token": "134190d2-0bce-4962-9de5-2b33a6499f04",
+    "owner": "uipolish",
+    "ownerId": "079b3052d8e1dfe7fe4e298a",
+    "agentExpiry": "exclude",
+    "via": "merge",
+    "executor": {
+      "host": "DESKTOP-VKPLS8P",
+      "pid": 3507834
+    },
+    "phase": "preparing",
+    "land": "main",
+    "base": "04db709fc0281a6d9b3c493f30d142eb5c420be6",
+    "cohort": [
+      {
+        "id": "079b3052d8e1dfe7fe4e298a",
+        "tag": "uipolish",
+        "host": "DESKTOP-VKPLS8P",
+        "device": "DESKTOP-VKPLS8P",
+        "branch": "gusta-session-start-uipolish-c96b3d07",
+        "head": "85fe99e07f0a24ff906fe6f0de21775666ccb5b2",
+        "agentChecks": [],
+        "verificationCommands": [],
+        "publication": "merge"
+      }
+    ],
+    "deferred": [
+      {
+        "id": "4509d601fbb0ae3b4b154273",
+        "tag": "skyflow",
+        "host": "DESKTOP-VKPLS8P",
+        "branch": "gusta-session-start-skyflow-e3c45d90",
+        "status": "paused",
+        "at": "2026-12-21T07:55:09.234Z",
+        "reason": "session-ended"
+      }
+    ],
+    "at": "2026-12-21T10:07:40.824Z",
+    "deadline": "2026-12-21T16:12:38.217Z",
+    "candidate": null,
+    "checks": [],
+    "agentChecks": [],
+    "rounds": []
+  },
   "history": [
     {
       "token": "f558de5c-adaf-44c2-89a0-4f6b90b0a3f7",
