@@ -576,7 +576,39 @@
       "landed": "967b13711635db1e6e4aab8f93aecb8c38fe5c37"
     }
   },
-  "gate": null,
+  "gate": {
+    "token": "a91b413b-447a-400a-af64-518cbb991883",
+    "owner": "skyflow",
+    "ownerId": "4509d601fbb0ae3b4b154273",
+    "agentExpiry": "exclude",
+    "via": "merge",
+    "executor": {
+      "host": "DESKTOP-VKPLS8P",
+      "pid": 3164195
+    },
+    "phase": "preparing",
+    "land": "main",
+    "base": "967b13711635db1e6e4aab8f93aecb8c38fe5c37",
+    "cohort": [
+      {
+        "id": "4509d601fbb0ae3b4b154273",
+        "tag": "skyflow",
+        "host": "DESKTOP-VKPLS8P",
+        "device": "DESKTOP-VKPLS8P",
+        "branch": "gusta-session-start-skyflow-e3c45d90",
+        "head": "b5ba17fd52fc16ee814f05e29972a8c308e72e2b",
+        "agentChecks": [],
+        "verificationCommands": [],
+        "publication": "merge"
+      }
+    ],
+    "at": "2026-12-21T07:46:15.325Z",
+    "deadline": "2026-12-21T12:58:21.269Z",
+    "candidate": null,
+    "checks": [],
+    "agentChecks": [],
+    "rounds": []
+  },
   "history": [
     {
       "token": "63f19d88-1c3d-4c46-839f-cf70226875a5",
