@@ -130,8 +130,14 @@ export { resetUniverseUserState } from './user-state-reset.ts'
 export type { RecallPassagePart } from './recall-draft-store.ts'
 
 export { gistGlow, GIST_GLOW, published } from './gist-glow.ts'
-export { innerSkyLayout, type InnerLayout, type LivePositions } from './inner-sky-layout.ts'
 export {
+  INNER_SKY,
+  innerSkyLayout,
+  type InnerLayout,
+  type LivePositions,
+} from './inner-sky-layout.ts'
+export {
+  INNER_SKY_CROSSING,
   beginCrossing,
   createFlight,
   cross,

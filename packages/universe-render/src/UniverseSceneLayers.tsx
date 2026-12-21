@@ -14,8 +14,10 @@ import {
   UNIVERSE_CAMERA_RIG,
   type LatentWebDetail,
 } from '@cosimosi/universe/scene'
+import { useMemo } from 'react'
 import {
   advanceSkyRate,
+  gistGlow,
   useAdvanceAnnouncementStore,
   useAdvanceSweepStore,
   useEpisodicMemoryStore,
@@ -25,7 +27,7 @@ import { AwakenNeuron } from './AwakenNeuron.tsx'
 import { CellStarLayer } from './CellStarLayer.tsx'
 import { FilamentLayer } from './FilamentLayer.tsx'
 import { GistGlowLayer } from './GistGlowLayer.tsx'
-import { InnerSkyScene } from './InnerSkyScene.tsx'
+import { CrossingCamera, InnerSkyScene } from './InnerSkyScene.tsx'
 import type { InnerSkyVisit } from './use-inner-sky.ts'
 import { LatentWebLayer } from './LatentWebLayer.tsx'
 import { NebulaField } from './NebulaField.tsx'
@@ -78,7 +80,10 @@ export interface UniverseSceneLayersProps {
  * not cross the R3F reconciler, so nothing in here may reach for app context. `useUniverseScene`
  * runs outside and hands its result down.
  *
- * The sky stays mounted while the outer field and web give way to the inner stars.
+ * The sky stays mounted for the whole visit. During a crossing the outside universe keeps drawing
+ * on the far part and gives way to the inner stars only on the near part, inside the swelling glow
+ * (CONSOL-22); one camera owner holds the view across that swap. While a flight exists no outside
+ * body takes a focus, a fly or an enter.
  * `PostFX` must come last because it takes over the render loop.
  */
 export function UniverseSceneLayers({
@@ -115,25 +120,32 @@ export function UniverseSceneLayers({
     flyToMemory,
     resolveAnchors,
   } = scene
+  const { flight, near, memories } = visit
+  const inner = !!flight && near
+  const glow = useMemo(() => {
+    void paletteVersion
+    return gistGlow(memories)
+  }, [memories, paletteVersion])
 
   return (
     <>
-      {/* A chosen backdrop returns with the outer scene after each visit. */}
+      {/* A chosen backdrop returns with the outer scene on the far part of each crossing. */}
       <SkySphere
         stops={skyStops}
-        effect={visit.flight ? 'galaxy' : wearing.BACKGROUND}
-        followCamera={!!visit.flight}
-        radius={visit.flight ? 14000 : undefined}
+        effect={inner ? 'galaxy' : wearing.BACKGROUND}
+        followCamera={inner}
+        radius={inner ? 14000 : undefined}
         reducedMotion={reducedMotion}
         rateRef={advanceSkyRate}
       />
-      {visit.flight ? (
+      {flight && <CrossingCamera flight={flight} near={near} onFrame={visit.frame} />}
+      {inner ? (
         <InnerSkyScene
-          flight={visit.flight}
+          flight={flight}
+          glow={glow}
           instances={visit.instances}
           shape={wearing.GIST_SHADER}
           compact={backdrop === UNIVERSE_BACKDROP.mobile}
-          onFrame={visit.frame}
         />
       ) : (
         <>
@@ -164,7 +176,11 @@ export function UniverseSceneLayers({
             paletteVersion={paletteVersion}
             reducedMotion={reducedMotion}
           />
-          <CellStarLayer positions={bridge.coordinates} onFocus={focusNeuron} onFly={flyToNeuron} />
+          <CellStarLayer
+            positions={bridge.coordinates}
+            onFocus={flight ? undefined : focusNeuron}
+            onFly={flight ? undefined : flyToNeuron}
+          />
           <StarLayer
             paletteVersion={paletteVersion}
             arrivalPaused={advancePending || sweeping}
@@ -174,8 +190,8 @@ export function UniverseSceneLayers({
             firstNodeIndex={neuronCount}
             universeTime={sceneTime}
             reducedMotion={reducedMotion}
-            onFocus={focusMemory}
-            onFly={flyToMemory}
+            onFocus={flight ? undefined : focusMemory}
+            onFly={flight ? undefined : flyToMemory}
           />
           <FilamentLayer
             positions={bridge.coordinates}
@@ -184,11 +200,12 @@ export function UniverseSceneLayers({
             reducedMotion={reducedMotion}
           />
           <GistGlowLayer
-            memories={visit.memories}
+            memories={memories}
             paletteVersion={paletteVersion}
             positions={bridge.coordinates}
             memoryIndexById={nodeIndex?.episodicMemories ?? EMPTY_NODE_INDEX}
-            onEnterInnerSky={onEnterInnerSky}
+            onEnterInnerSky={flight ? undefined : onEnterInnerSky}
+            flight={flight}
             reducedMotion={reducedMotion}
           />
           <AwakenNeuron
@@ -203,7 +220,7 @@ export function UniverseSceneLayers({
         </>
       )}
       <NavigationRig
-        suspended={!!visit.flight}
+        suspended={!!flight}
         getPose={getPose}
         getPinnedView={getPinnedView}
         pinned={pinned}
