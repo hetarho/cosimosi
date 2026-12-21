@@ -6,6 +6,7 @@
 - session T399: failed · claude/opus@high → codex/gpt-6.1-terra@ultra (4a261617363f)
 - task T399: continue · claude/opus@high → claude/opus@xhigh (919c02c19db2)
 - task T399: completed · claude/opus@high → claude/opus@xhigh (37fb7315e257)
+- task T400: completed · codex/gpt-6.2-sol@medium (e1b7ec13362a)
 
 ## decided
 - 261109 decided T250 T251 T252 T253 T254 T255 T256 T257 T258 T259 T260 T261 T262 T263 T264 T265 T266 T267: local13 six-hour run integrated 18 independently reviewed tasks for landing, demo and post-signup tour UX; final pnpm check passes 4a1789fd in 190s; 26 owner options parked in review/landing-tutorial-ux-261109 with a decision page linked from reports/261109-local13
@@ -192,6 +193,7 @@
 - 261221 decided T399: T399 runs on claude/opus@xhigh instead of claude/opus@high, codex/gpt-6.1-terra@ultra: the last unit there ended it unfinished with no commit or newly checked acceptance (alt: the same route again)
 - 261221 decided T399 CONSOL-22 VIS-20: T399 CrossingCamera cannot read the R3F camera itself: the renderer seam lint (eslint.config.packages.mjs, VIS-20) bans @react-three/* outside @cosimosi/3d-renderer → added a generic PoseCamera layer there (layers/PoseCamera.tsx with a render-less test; exported from index.ts and index.native.ts, outside touches) that hands the held camera axes to onBegin, runs onFrame at priority -1, writes position and quaternion from a pose buffer, keeps far at max(minFar, 1.5 x eye distance) and restores pose and far on unmount; CrossingCamera in InnerSkyScene.tsx binds it to beginCrossing, tickFlight, projectFlight and flight.view (alt: camera writes inside StellarVolume, which the task removes | importing R3F in universe-render, which breaks the seam)
 - 261221 decided T399 CONSOL-24: T399 the arrival point now moves with the entry direction, so beginCrossing re-sorts flight.map.order nearest-first from the actual arrival point (nearestOrder, shared with innerSkyLayout, which keeps the +z order for flights that never begin a crossing) so next and previous keep CONSOL-24's nearest-first order from where the viewer arrives; the stream cloud re-uploads once through a one-shot LightCloud.moved flag instead of dynamic (alt: keep the layout's +z order | dynamic re-upload every frame)
+- 261221 decided T400: How should T400 satisfy its export acceptance before its consumers exist? Keep all eleven required exports and record the ARCH-27 lint failure for T402/T403 and the shared final gate. Alternatives were moving the exports into dependent tasks, which would leave T400 acceptance unmet, or editing apps in T400, which its scope forbids.
 
 ## parked
 - 261109 parked VIS-46 WRITE-3 ONB-18: on phones the first launched memories sit off-screen under the tour caption (F39, decide with F10/F29), and the revisit caption says a star keeps what you wrote instead of naming fading and recall (F40)
