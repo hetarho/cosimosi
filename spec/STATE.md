@@ -127,7 +127,6 @@
 | T417 | A gist request reaches the inner sky as a selection of that memory's gist star | RECALL CONSOL CLIENT | T401 T402 | todo |
 | T418 | Web star detail offers restoration only for a blurred memory and leads a risen memory to its gist star | RECALL CONSOL DIARY | T417 T424 T401 | todo |
 | T419 | The latent web is the lens and a looser weave beyond it, with no gist sheet | VIS CONSOL PROD UL | - | todo |
-| T420 | Movement inside has inertia and the eye floats at rest | CONSOL VIS | T399 | todo |
 | T421 | Mobile design showcase opens only with the diagnostics flag | CLIENT UI | - | todo |
 | T422 | The outside universe stays drawn through the far part of the crossing | CONSOL VIS | T399 | todo |
 | T423 | The reader's restore section lists every restorable release from the server | DEL DIARY UL CLIENT | T416 | todo |
