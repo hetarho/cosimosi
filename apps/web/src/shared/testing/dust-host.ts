@@ -36,6 +36,8 @@ export function expectDustSeated(root: ParentNode, minimumSurfaces = 1): void {
   for (const opaque of root.querySelectorAll('.card-surface')) {
     expect(opaque.hasAttribute('data-dust')).toBe(false)
   }
+  // A seated dust surface holds no second surface (UI-42, UI-66).
+  expectNoCardInDust(root)
 }
 
 /**

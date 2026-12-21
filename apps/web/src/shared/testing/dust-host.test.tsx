@@ -7,7 +7,10 @@ import { Button, Card, dustRegistry } from '@cosimosi/ui'
 
 import { attachDrawingHost, expectDustSeated, expectNoCardInDust } from './dust-host.ts'
 
-afterEach(cleanup)
+afterEach(() => {
+  cleanup()
+  document.body.replaceChildren()
+})
 
 describe('the drawing-host stand-in', () => {
   it('seats surfaces registered before and after it attached, and lets go on release', async () => {
@@ -46,6 +49,31 @@ describe('the drawing-host stand-in', () => {
 })
 
 describe('the nested-card guard', () => {
+  it('makes expectDustSeated fail on a card-surface inside a seated dust surface', async () => {
+    render(
+      <Card variant="glass">
+        <Card variant="solid">nested</Card>
+      </Card>,
+    )
+    const release = attachDrawingHost()
+    await act(async () => {})
+    expect(() => expectDustSeated(document.body)).toThrow(/card-surface/)
+    release()
+  })
+
+  it('lets expectDustSeated pass for a seated dust surface with no card inside', async () => {
+    render(
+      <>
+        <Card variant="glass">face</Card>
+        <Card variant="solid">beside</Card>
+      </>,
+    )
+    const release = attachDrawingHost()
+    await act(async () => {})
+    expect(() => expectDustSeated(document.body)).not.toThrow()
+    release()
+  })
+
   it('fires on a card-surface inside a dust surface, however deep', () => {
     render(
       <Card variant="glass">

@@ -1,4 +1,4 @@
-import { Badge, Button, Card } from '@cosimosi/ui'
+import { Badge, Button } from '@cosimosi/ui'
 
 import { m } from '../../../shared/i18n/index.ts'
 
@@ -45,13 +45,13 @@ export function DeleteConfirm({
 
       <p className="text-sm text-text-muted">{m.deletion_delete_kept_shared()}</p>
 
-      <Card variant="solid" className="flex flex-col gap-1 px-3 py-3">
+      <div className="flex flex-col gap-1">
         <p className="text-sm text-text">
           {m.deletion_delete_restore_reassurance({ days: retentionDays })}
         </p>
         <p className="text-sm text-text-muted">{m.deletion_delete_export_reassurance()}</p>
         <p className="text-sm text-text-muted">{m.deletion_delete_permanent_after_window()}</p>
-      </Card>
+      </div>
 
       {error && <p className="text-sm text-danger">{m.deletion_delete_error()}</p>}
 

@@ -1,4 +1,4 @@
-import { Button, Card, Checkbox } from '@cosimosi/ui'
+import { Button, Checkbox } from '@cosimosi/ui'
 
 import { m } from '../../../shared/i18n/index.ts'
 import { LetGoResourceNotice } from './LetGoResourceNotice.tsx'
@@ -61,10 +61,10 @@ export function ApproveStep({
 
       <p className="text-sm text-text-muted">{m.deletion_letgo_kept_facts()}</p>
 
-      <Card variant="solid" className="flex flex-col gap-1 px-3 py-3">
+      <div className="flex flex-col gap-1">
         <p className="text-sm text-text">{m.deletion_letgo_permanence()}</p>
         <p className="text-sm text-text-muted">{m.deletion_letgo_export_reassurance()}</p>
-      </Card>
+      </div>
 
       {error && <p className="text-sm text-danger">{m.deletion_letgo_seal_error()}</p>}
 

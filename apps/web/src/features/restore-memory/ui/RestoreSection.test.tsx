@@ -12,6 +12,7 @@ import { ErrorToastContext } from '@cosimosi/errors/react'
 import { useReleasedGroupsStore } from '@cosimosi/universe'
 
 import { m, setActiveLocale } from '../../../shared/i18n/index.ts'
+import { expectNoCardInDust } from '../../../shared/testing/index.ts'
 import { RestoreSection } from './RestoreSection.tsx'
 
 const DAY = 24 * 60 * 60 * 1000
@@ -90,6 +91,12 @@ describe('RestoreSection (web)', () => {
     expect(screen.getByText(m.deletion_restore_window_remaining({ days: 4 }))).toBeTruthy()
     expect(screen.getByText(m.deletion_restore_window_remaining({ days: 11 }))).toBeTruthy()
     expect(screen.getAllByText(m.deletion_restore_action())).toHaveLength(2)
+    // The rows are plain, hairline-divided items on the dialog's face, no card per row (UI-42).
+    expect(screen.getByRole('dialog').classList.contains('dust-surface')).toBe(true)
+    expectNoCardInDust()
+    const rows = screen.getAllByRole('listitem')
+    expect(rows).toHaveLength(2)
+    expect(rows[0].parentElement?.className).toContain('divide-border')
   })
 
   it('renders no restore control for an empty response', async () => {

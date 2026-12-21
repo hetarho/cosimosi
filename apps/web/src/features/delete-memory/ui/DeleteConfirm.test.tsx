@@ -1,8 +1,14 @@
+// @vitest-environment jsdom
+
 import { createElement } from 'react'
 import { renderToString } from 'react-dom/server'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { cleanup, render as mountInDom, screen } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+
+import { Dialog } from '@cosimosi/ui'
 
 import { defaultLocale, m, setActiveLocale } from '../../../shared/i18n/index.ts'
+import { expectNoCardInDust } from '../../../shared/testing/index.ts'
 import { DeleteConfirm } from './DeleteConfirm.tsx'
 
 function render(affectedNames: readonly string[]) {
@@ -20,6 +26,27 @@ function render(affectedNames: readonly string[]) {
 
 describe('DeleteConfirm (web)', () => {
   beforeEach(() => setActiveLocale(defaultLocale))
+  afterEach(cleanup)
+
+  it('lies on its dialog face: no card inside the dust surface (UI-42)', () => {
+    mountInDom(
+      createElement(
+        Dialog,
+        { open: true, onClose: () => {}, title: 'delete', closeLabel: 'close' },
+        createElement(DeleteConfirm, {
+          affectedNames: ['a star'],
+          retentionDays: 30,
+          busy: false,
+          error: false,
+          onConfirm: () => {},
+          onCancel: () => {},
+        }),
+      ),
+    )
+    expect(screen.getByRole('dialog').classList.contains('dust-surface')).toBe(true)
+    expect(screen.getByText(m.deletion_delete_export_reassurance())).toBeTruthy()
+    expectNoCardInDust()
+  })
 
   it('states that all stars born from the diary are removed and previews them (A1)', () => {
     const html = render(['first swim', 'the cold sea'])
