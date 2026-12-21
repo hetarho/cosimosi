@@ -53,7 +53,7 @@ gusta-registered: true
 | ACCT | 6 | 6 | - | 0 |
 | AUTH | 4 | 4 | - | 0 |
 | CLIENT | 5 | 5 | - | 0 |
-| UI | 9 | 9 | - | 2 |
+| UI | 10 | 10 | - | 2 |
 | ERR | 4 | 4 | - | 0 |
 | OBS | 1 | 1 | - | 0 |
 | AI | 4 | 4 | - | 1 |
@@ -117,6 +117,15 @@ gusta-registered: true
 | T346 | Restore the glow star cores lost to the occlusion fix | ARCH | T344 | blocked@261213 |
 | T347 | Multisample the web scene pass where it is measured to fit | ARCH | T342 | blocked@261213 |
 | T428 | GUSTA skill copies, TASTE.md and sketch leftovers stop widening the affected checks | ARCH | - | todo |
+| T429 | The spend confirmation lies on its dialog's face, and a test helper refuses a card inside dust | UI TWINK ARCH | - | todo |
+| T430 | The deletion, letting-go and restore dialogs hold no card, and every dust composition test refuses one | UI ARCH | T429 | todo |
+| T431 | A text control's dust cloud is as faint as it is unformed and leaves nothing behind | UI VIS ARCH | - | todo |
+| T432 | The shared dust host never takes the pointer, so the diary reader answers again | UI DIARY ARCH | - | todo |
+| T433 | The dust registry marks what lies under an open Dialog or Sheet and hides it whole | UI ARCH | - | todo |
+| T434 | The dust simulation releases a covered surface's dust whole | UI VIS ARCH | T433 | todo |
+| T435 | Chrome with no dust joins the cover rule through one hook, and covered focus is handed over and back | UI ARCH | T433 | todo |
+| T436 | The universe and demo chrome never show through or beside the edge of an open panel | UI DECOR ARCH | T434 T435 | todo |
+| T437 | The inner-sky controls stop being translucent blurred pills | UI CONSOL ARCH | - | todo |
 
 ## work
 | id | workers | total | done | remaining | running | review | blocked | updated | history |
