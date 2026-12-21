@@ -11,10 +11,6 @@
 .inner-sky-surface[data-star-hover] {
   cursor: pointer;
 }
-.inner-sky button:focus-visible {
-  outline: solid currentColor;
-  outline-offset: 0.2rem;
-}
 .inner-sky-reticle {
   mask-image: conic-gradient(
     transparent 9%,

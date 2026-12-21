@@ -1,7 +1,9 @@
 import { useEffect, useRef } from 'react'
 import {
   ArrivalIcon,
+  Button,
   ICON_SIZE_LG,
+  IconButton,
   InnerSkyIcon,
   LeaveInnerSkyIcon,
   MOVE_ICONS,
@@ -13,9 +15,10 @@ import { flightDirections, m } from '../../../shared/i18n/index.ts'
 import { attachControls } from './inner-sky-controls.ts'
 import './inner-sky.css'
 
-const pill =
-  'flex items-center justify-center gap-2 rounded-full bg-bg/70 text-text backdrop-blur-md'
-const action = 'grid size-11 shrink-0 place-items-center rounded-full hover:bg-text/15'
+// UI-66 exception: round icon controls (UI-44) are lit by a halo hugging the strokes, not by a rim
+// or a plate. The movement controls and the star stepper are borderless icon controls under it.
+const HUD_HALO = 'drop-shadow-md'
+const ROUND = 'rounded-full'
 export function GistExplorer({
   visit,
   available = true,
@@ -26,7 +29,7 @@ export function GistExplorer({
   const { flight, phase, quote, focus, selected, hovered, count } = visit
   const { enter, leave, pick, hover, travel, select } = visit
   const surface = useRef<HTMLDivElement>(null)
-  const entrance = useRef<HTMLButtonElement>(null)
+  const entrance = useRef<HTMLDivElement>(null)
   const entered = useRef(false)
   const live = phase === 'inside' && !quote
   useEffect(() => {
@@ -35,7 +38,7 @@ export function GistExplorer({
       surface.current?.focus({ preventScroll: true })
     } else if (entered.current) {
       entered.current = false
-      entrance.current?.focus({ preventScroll: true })
+      entrance.current?.querySelector('button')?.focus({ preventScroll: true })
     }
   }, [flight])
   useEffect(() => {
@@ -47,30 +50,36 @@ export function GistExplorer({
   // same element across the visit, so focus can return to it without a remount.
   const control =
     flight || (available && count > 0) ? (
-      <button
+      // A dust primitive takes no ref of its own, so the wrapper carries the place and the focus
+      // hand-back finds the button inside it. It stays the same element across the visit.
+      <div
         ref={entrance}
-        type="button"
-        onClick={flight ? leave : enter}
-        aria-label={flight ? m.inner_sky_leave() : m.inner_sky_enter()}
-        className={
-          pill +
-          ' absolute bottom-24 left-1/2 z-10 -translate-x-1/2 px-4 py-2 text-sm whitespace-nowrap transition-colors hover:bg-bg/90 sm:bottom-auto sm:left-6 sm:top-20 sm:translate-x-0'
-        }
+        className="absolute bottom-24 left-1/2 z-10 -translate-x-1/2 sm:bottom-auto sm:left-6 sm:top-20 sm:translate-x-0"
       >
-        {flight ? (
-          <LeaveInnerSkyIcon size={ICON_SIZE_LG} className="shrink-0" />
-        ) : (
-          <InnerSkyIcon size={ICON_SIZE_LG} className="shrink-0" />
-        )}
-        {flight ? (
-          m.inner_sky_leave()
-        ) : (
-          <>
-            {m.inner_sky_name()}
-            <span className="font-mono text-xs text-text-muted">{count}</span>
-          </>
-        )}
-      </button>
+        <Button
+          variant="outlined"
+          color="neutral"
+          onClick={flight ? leave : enter}
+          aria-label={flight ? m.inner_sky_leave() : m.inner_sky_enter()}
+          className="whitespace-nowrap"
+          leadingIcon={
+            flight ? (
+              <LeaveInnerSkyIcon size={ICON_SIZE_LG} className="shrink-0" />
+            ) : (
+              <InnerSkyIcon size={ICON_SIZE_LG} className="shrink-0" />
+            )
+          }
+        >
+          {flight ? (
+            m.inner_sky_leave()
+          ) : (
+            <>
+              {m.inner_sky_name()}
+              <span className="font-mono text-xs text-text-muted">{count}</span>
+            </>
+          )}
+        </Button>
+      </div>
     ) : null
   return (
     <>
@@ -99,15 +108,19 @@ export function GistExplorer({
               left above it; from `sm` both sit in the bottom-left corner, clear of the centred
               writing control. */}
               <div className="pointer-events-none absolute inset-x-0 bottom-40 flex flex-col items-start gap-3 px-4 sm:inset-x-auto sm:bottom-6 sm:left-6 sm:px-0">
-                <div className="inner-sky-pad pointer-events-auto grid grid-cols-3 gap-1">
+                <div
+                  className={`inner-sky-pad pointer-events-auto grid grid-cols-3 gap-1 ${HUD_HALO}`}
+                >
                   {moves.map(([code, name, icon]) => {
                     const Icon = MOVE_ICONS[icon]
                     return (
-                      <button
+                      <IconButton
                         key={code}
-                        type="button"
-                        className={pill + ' size-11 touch-none active:bg-text/30'}
-                        aria-label={name}
+                        variant="text"
+                        color="neutral"
+                        className={`${ROUND} touch-none`}
+                        label={name}
+                        icon={<Icon />}
                         onPointerDown={(e) => {
                           e.currentTarget.setPointerCapture(e.pointerId)
                           flight.keys.add(code)
@@ -122,60 +135,62 @@ export function GistExplorer({
                             window.setTimeout(() => flight.keys.delete(code), 160)
                           }
                         }}
-                      >
-                        <Icon />
-                      </button>
+                      />
                     )
                   })}
                 </div>
                 <div className="flex items-center gap-3 self-center sm:self-start">
-                  <div className={pill + ' pointer-events-auto max-w-full gap-0 p-1'}>
-                    <button
-                      type="button"
-                      className={action}
-                      aria-label={m.inner_sky_previous()}
+                  <div
+                    className={`pointer-events-auto flex max-w-full items-center justify-center ${HUD_HALO}`}
+                  >
+                    <IconButton
+                      variant="text"
+                      color="neutral"
+                      className={ROUND}
+                      label={m.inner_sky_previous()}
                       title={m.inner_sky_previous()}
+                      icon={<PreviousStarIcon />}
                       onClick={() => travel(-1)}
-                    >
-                      <PreviousStarIcon />
-                    </button>
+                    />
                     <div
                       aria-live="polite"
                       className="flex min-w-0 items-center gap-2 px-2 text-sm"
                     >
                       {focus >= 0 ? (
-                        <button
-                          type="button"
-                          className="flex min-w-0 items-center gap-2"
+                        <Button
+                          variant="text"
+                          color="neutral"
+                          size="sm"
+                          className="min-w-0"
                           onClick={() => select(focus)}
                         >
                           <span className="truncate">{selected}</span>
                           <span className="shrink-0 text-xs underline underline-offset-4">
                             {m.inner_sky_read()}
                           </span>
-                        </button>
+                        </Button>
                       ) : (
                         <span className="truncate">{hovered ?? m.inner_sky_next()}</span>
                       )}
                     </div>
-                    <button
-                      type="button"
-                      className={action}
-                      aria-label={m.inner_sky_next()}
+                    <IconButton
+                      variant="text"
+                      color="neutral"
+                      className={ROUND}
+                      label={m.inner_sky_next()}
                       title={m.inner_sky_next()}
+                      icon={<NextStarIcon />}
                       onClick={() => travel(1)}
-                    >
-                      <NextStarIcon />
-                    </button>
-                    <button
-                      type="button"
-                      className={action}
-                      aria-label={m.inner_sky_reset()}
+                    />
+                    <IconButton
+                      variant="text"
+                      color="neutral"
+                      className={ROUND}
+                      label={m.inner_sky_reset()}
                       title={m.inner_sky_reset()}
+                      icon={<ArrivalIcon />}
                       onClick={() => travel(0)}
-                    >
-                      <ArrivalIcon />
-                    </button>
+                    />
                   </div>
                   <div className="hidden max-w-48 text-xs text-text-muted drop-shadow-md sm:block">
                     <p className="inner-sky-hint">{m.inner_sky_controls()}</p>

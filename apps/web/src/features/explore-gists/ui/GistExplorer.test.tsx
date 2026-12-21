@@ -186,3 +186,28 @@ it('draws every inner control as a named product icon, never a character (UI-57)
     expect(text).not.toMatch(/[^\p{L}\p{N}\s]/u)
   }
 })
+
+// UI-42, UI-66, UI-44: the enter and leave control and the movement controls are design-system
+// primitives, not a translucent blurred pane of the slice's own, and the same element stays through
+// the visit so focus returns to it.
+it('wears dust primitives with no fill, blur or rim of its own, outside and inside', () => {
+  act(() => useEpisodicMemoryStore.getState().setAll(data))
+  const { container } = render(<Host />)
+  const enter = screen.getByRole('button', { name: m.inner_sky_enter() })
+  expect(enter.hasAttribute('data-dust')).toBe(true)
+  fireEvent.click(enter)
+  for (let i = 0; i < 80 && sky.phase !== 'inside'; i++) frame()
+  const leave = screen.getByRole('button', { name: m.inner_sky_leave() })
+  expect(leave).toBe(enter)
+  expect(document.activeElement).toBe(surfaceOf())
+  const buttons = screen.getAllByRole('button')
+  expect(buttons.length).toBeGreaterThan(8)
+  for (const button of buttons) expect(button.hasAttribute('data-dust')).toBe(true)
+  expect(container.innerHTML).not.toMatch(/backdrop|bg-bg\/|bg-text\//)
+  fireEvent.click(leave)
+  for (let n = 0; n < 80 && sky.flight; n++) frame()
+  expect(document.activeElement).toBe(enter)
+})
+function surfaceOf() {
+  return screen.getByLabelText(m.inner_sky_controls())
+}

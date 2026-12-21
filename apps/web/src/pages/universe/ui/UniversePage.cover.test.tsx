@@ -273,6 +273,8 @@ function layoutNarrow(c: Chrome, sheet = NARROW_SHEET) {
     [c.settings, box(334, 128, 40, 40)],
     [c.decorate, box(334, 176, 40, 40)],
     [c.archive, box(334, 224, 40, 40)],
+    // Above writing, centred, and under the sheet's top edge.
+    [c.innerSky, box(125, 640, 140, 32)],
     [c.firstRun, box(45, 690, 300, 20)],
     [c.write, box(95, 724, 200, 48)],
     [document.querySelector('section[aria-label="decoration"]')!, sheet],
@@ -340,9 +342,9 @@ describe('the universe chrome under an open decoration panel (UI-70, UI-69)', ()
     for (const [element, placed] of layoutNarrow(c)) boxes.set(element, placed)
     await settle()
 
-    // The inner-sky control joins this list when T437 makes it a primitive.
-    for (const covered of [c.write, c.firstRun]) expectGone(covered)
+    for (const covered of [c.write, c.firstRun, c.innerSky]) expectGone(covered)
     expect(screen.queryByRole('button', { name: m.universe_home_write() })).toBeNull()
+    expect(screen.queryByRole('button', { name: m.inner_sky_enter() })).toBeNull()
     for (const shown of [
       c.viewToggle,
       c.clock,
@@ -356,7 +358,7 @@ describe('the universe chrome under an open decoration panel (UI-70, UI-69)', ()
 
     await user.click(screen.getByRole('button', { name: 'close panel' }))
     await settle()
-    for (const back of [c.write, c.firstRun]) expectShown(back)
+    for (const back of [c.write, c.firstRun, c.innerSky]) expectShown(back)
     navigation.stop()
   })
 

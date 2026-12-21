@@ -105,11 +105,34 @@ const openingTag = (source: string, start: number): string => {
   return source.slice(start)
 }
 
-// The text of `const NAME = …;` when an opening tag points its `className` at a module constant, so a
-// class string kept beside the component is judged where it is worn.
+// The expression of every `className={…}` in an opening tag, braces balanced so a template literal's
+// `${…}` never ends it early.
+const classNameExpressions = (tag: string): string[] => {
+  const found: string[] = []
+  for (const open of tag.matchAll(/className\s*=\s*\{/g)) {
+    let depth = 1
+    let i = open.index + open[0].length
+    const from = i
+    for (; i < tag.length && depth > 0; i++) {
+      if (tag[i] === '{') depth++
+      else if (tag[i] === '}') depth--
+    }
+    found.push(tag.slice(from, i - 1))
+  }
+  return found
+}
+
+// The text of each `const NAME = …;` an opening tag's `className` expression names, whether it is the
+// whole expression (`className={BOX}`) or joined into one (`className={BOX + ' px-2'}`,
+// `` className={`${BOX} px-2`} ``), so a class string kept beside the component is judged where it
+// is worn.
 const constantsReferenced = (source: string, tag: string): string => {
-  const names = [...tag.matchAll(/className\s*=\s*\{\s*([A-Za-z_$][\w$]*)\s*\}/g)].map((m) => m[1]!)
-  return names
+  const names = new Set(
+    classNameExpressions(tag).flatMap((expression) =>
+      [...expression.replace(/'[^']*'|"[^"]*"/g, ' ').matchAll(/[A-Za-z_]\w*/g)].map((m) => m[0]),
+    ),
+  )
+  return [...names]
     .map((name) => {
       const at = source.search(new RegExp(`const\\s+${name}\\b`))
       if (at < 0) return ''
@@ -205,6 +228,14 @@ describe('dust coverage guard (UI-66)', () => {
         'a class held in a module constant',
         "const BOX = 'rounded border border-border'\n\nexport const X = () => <input className={BOX} />",
       ],
+      [
+        'the old pill constant joined into className',
+        "const pill =\n  'flex items-center justify-center gap-2 rounded-full bg-bg/70 text-text backdrop-blur-md'\n\nexport const X = () => <button className={pill + ' px-4 py-2'} />",
+      ],
+      [
+        'a pane built from a constant inside a template literal',
+        "const PANE = 'rounded-xl bg-bg/70'\n\nexport const X = () => <div className={`${PANE} p-4`} />",
+      ],
     ])('fires on %s', (_name, source) => {
       expect(scanSource('probe.tsx', source).length).toBeGreaterThan(0)
     })
@@ -244,6 +275,19 @@ describe('dust coverage guard (UI-66)', () => {
       expect(
         unspared(violations, [{ file: 'other/B.tsx', tag: 'data-id="kept"', reason: 'probe' }]),
       ).toHaveLength(2)
+    })
+
+    it('spares a constant-built pane only through an exception that names its element', () => {
+      const source =
+        "const PANE = 'rounded-xl bg-bg/70'\n\nexport const X = () => <div data-id=\"kept\" className={PANE + ' p-4'} />"
+      const violations = scanSource('a/B.tsx', source)
+      expect(violations).toHaveLength(1)
+      expect(
+        unspared(violations, [{ file: 'a/B.tsx', tag: 'data-id="kept"', reason: 'probe' }]),
+      ).toEqual([])
+      expect(
+        unspared(violations, [{ file: 'a/B.tsx', tag: 'data-id="other"', reason: 'probe' }]),
+      ).toHaveLength(1)
     })
 
     it('ends an opening tag at its own closing bracket, not at an arrow function', () => {

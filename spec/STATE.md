@@ -119,7 +119,7 @@ gusta-registered: true
 | T428 | GUSTA skill copies, TASTE.md and sketch leftovers stop widening the affected checks | ARCH | - | todo |
 | T431 | A text control's dust cloud is as faint as it is unformed and leaves nothing behind | UI VIS ARCH | - | todo |
 | T436 | The universe and demo chrome never show through or beside the edge of an open panel | UI DECOR ARCH | T434 T435 T437 | todo |
-| T437 | The inner-sky controls stop being translucent blurred pills | UI CONSOL ARCH | - | todo |
+| T437 | The inner-sky controls stop being translucent blurred pills | UI CONSOL ARCH | - | doing@261221.uipolish |
 
 ## work
 | id | workers | total | done | remaining | running | review | blocked | updated | history |
