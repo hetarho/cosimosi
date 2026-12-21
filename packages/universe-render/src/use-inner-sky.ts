@@ -133,7 +133,19 @@ export function useInnerSky(
         setQuote(id)
       }
     }
-  }, [flight, phase, focus, near, live])
+    // RECALL-23, CONSOL-25: a gist request waiting while the eye crossed in is served here, once
+    // inside with no quote open: it selects that memory's gist star, so this travel opens its quote.
+    const target = useInnerSkyTargetStore.getState().memoryId
+    if (target && flight.phase === 'inside' && !quote) {
+      useInnerSkyTargetStore.getState().clear()
+      const i = flight.map.ids.indexOf(target)
+      if (i >= 0 && flight.map.active[i] && live.has(target)) {
+        pending.current = target
+        if (flight.focus !== i) flyTo(flight, i)
+        setFocus(i)
+      }
+    }
+  }, [flight, phase, focus, near, live, quote])
   const select = useCallback(
     (i: number) => {
       if (!flight || flight.phase !== 'inside' || !flight.map.active[i] || quote) return
@@ -150,20 +162,24 @@ export function useInnerSky(
     else nextStar(flight, direction)
     setFocus(flight.focus)
   }
-  // RECALL-23, CONSOL-25: star detail's gist action arrives as a request naming a memory. It
-  // enters through the same `enter` the glow and the inner-sky control use, then selects that
-  // memory's gist star, so the existing travel opens its quote. Nothing here issues an RPC.
+  // RECALL-23, CONSOL-25: star detail's gist action arrives as a request naming a memory. Outside,
+  // it enters through the same `enter` the glow and the inner-sky control use, as a callback once
+  // the commit that sees the request has settled; inside, `frame` selects that memory's gist star,
+  // so the existing travel opens its quote. A request for no live gist is dropped once the read is
+  // known, and one made before the read lands waits for it. Nothing here issues an RPC.
   const target = useInnerSkyTargetStore((s) => s.memoryId)
   useEffect(() => {
     if (!target || !nodeIndex) return
-    const drop = useInnerSkyTargetStore.getState().clear
-    if (advancing || !live.has(target)) return drop()
-    if (!flight) return enter()
-    if (phase !== 'inside' || quote) return
-    const i = flight.map.ids.indexOf(target)
-    if (i >= 0 && flight.map.active[i]) select(i)
-    drop()
-  }, [target, nodeIndex, advancing, live, flight, phase, quote, enter, select])
+    if (advancing || !live.has(target)) return useInnerSkyTargetStore.getState().clear()
+    if (flight) return
+    let current = true
+    queueMicrotask(() => {
+      if (current) enter()
+    })
+    return () => {
+      current = false
+    }
+  }, [target, nodeIndex, advancing, live, flight, enter])
   const pick = useCallback(
     (x: number, y: number) => {
       if (flight) select(starsAt(flight, x, y))

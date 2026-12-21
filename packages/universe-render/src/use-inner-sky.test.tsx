@@ -157,7 +157,12 @@ function mount(reduced: boolean, loaded = true) {
     </TransportProvider>,
   )
 }
-const request = (id: string) => act(() => useInnerSkyTargetStore.getState().request(id))
+// The entry runs as a callback after the commit that sees the request, so each step settles it.
+const settle = () => act(async () => {})
+const request = (id: string) =>
+  act(async () => {
+    useInnerSkyTargetStore.getState().request(id)
+  })
 const requested = () => useInnerSkyTargetStore.getState().memoryId
 const hand = (f: NonNullable<InnerSkyVisit['flight']>) =>
   beginCrossing(f, { position: [0, 0, 30], right: [1, 0, 0], up: [0, 1, 0], forward: [0, 0, -1] })
@@ -165,9 +170,9 @@ function until(done: () => boolean) {
   for (let n = 0; n < 600 && !done(); n++) frame()
 }
 
-it('enters by the one crossing, flies to the gist star and opens its quote without an RPC', () => {
+it('enters by the one crossing, flies to the gist star and opens its quote without an RPC', async () => {
   mount(false)
-  request('b')
+  await request('b')
   const f = sky.flight!
   expect(f).not.toBeNull()
   // the crossing the inner-sky control starts, still on its far part
@@ -186,37 +191,40 @@ it('enters by the one crossing, flies to the gist star and opens its quote witho
   expect(calls).toEqual([])
 })
 
-it('selects directly while already inside, with no second crossing', () => {
+it('selects directly while already inside, with no second crossing', async () => {
   mount(true)
   act(() => sky.enter())
   const f = sky.flight!
   until(() => sky.phase === 'inside')
   expect(sky.phase).toBe('inside')
-  request('c')
+  await request('c')
+  // the next canvas frame selects the star, on the same flight
+  frame()
   expect(sky.flight).toBe(f)
   expect(sky.phase).toBe('inside')
+  expect(sky.focus).toBe(2)
   expect(requested()).toBeNull()
   until(() => sky.quote !== null)
   expect(sky.quote).toBe('c')
   expect(calls).toEqual([])
 })
 
-it('drops a request for a memory with no live gist once the read is known', () => {
+it('drops a request for a memory with no live gist once the read is known', async () => {
   mount(true)
   act(() =>
     useEpisodicMemoryStore.getState().setAll([...data, { ...data[0], id: 'd', semanticStage: 0 }]),
   )
-  request('d')
+  await request('d')
   expect(requested()).toBeNull()
   expect(sky.flight).toBeNull()
-  request('gone')
+  await request('gone')
   expect(requested()).toBeNull()
   expect(sky.flight).toBeNull()
 })
 
-it('keeps a request made before the read lands and serves it when it lands', () => {
+it('keeps a request made before the read lands and serves it when it lands', async () => {
   const view = mount(true, false)
-  request('a')
+  await request('a')
   expect(requested()).toBe('a')
   expect(sky.flight).toBeNull()
   index = scene.nodeIndex
@@ -226,15 +234,16 @@ it('keeps a request made before the read lands and serves it when it lands', () 
       <Gist reduced />
     </TransportProvider>,
   )
+  await settle()
   expect(sky.flight).not.toBeNull()
   until(() => sky.quote !== null)
   expect(sky.quote).toBe('a')
   expect(requested()).toBeNull()
 })
 
-it('a leave on the way cancels the request without a quote or a second entry', () => {
+it('a leave on the way cancels the request without a quote or a second entry', async () => {
   mount(false)
-  request('b')
+  await request('b')
   hand(sky.flight!)
   frame()
   expect(sky.phase).toBe('entering')
@@ -242,14 +251,14 @@ it('a leave on the way cancels the request without a quote or a second entry', (
   expect(requested()).toBeNull()
   until(() => sky.flight === null)
   expect(sky.flight).toBeNull()
-  for (let n = 0; n < 3; n++) act(() => {})
+  for (let n = 0; n < 3; n++) await settle()
   expect(sky.flight).toBeNull()
   expect(sky.quote).toBeNull()
 })
 
-it('a launch cutting the visit short cancels the request', () => {
+it('a launch cutting the visit short cancels the request', async () => {
   mount(false)
-  request('b')
+  await request('b')
   hand(sky.flight!)
   frame()
   act(() =>
@@ -261,13 +270,14 @@ it('a launch cutting the visit short cancels the request', () => {
   expect(sky.flight).toBeNull()
   expect(requested()).toBeNull()
   act(() => useAdvanceAnnouncementStore.getState().reset())
+  await settle()
   expect(sky.flight).toBeNull()
   expect(sky.quote).toBeNull()
 })
 
-it('the gist disappearing on the way cancels the request and never enters again', () => {
+it('the gist disappearing on the way cancels the request and never enters again', async () => {
   mount(false)
-  request('b')
+  await request('b')
   hand(sky.flight!)
   frame()
   act(() => useEpisodicMemoryStore.getState().setAll(data.filter((m) => m.id !== 'b')))
