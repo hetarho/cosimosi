@@ -4,7 +4,7 @@
 ## active
 | tag | host | mode | since | at | doing | branch | commit | session |
 |---|---|---|---|---|---|---|---|---|
-| skyflow | DESKTOP-VKPLS8P | autopilot | 2026-12-21T04:58Z | 2026-12-21T05:05Z | T413 | gusta-session-start-skyflow-e3c45d90 | a04e5e7a9ab2 | 4509d601fbb0ae3b4b154273 |
+| skyflow | DESKTOP-VKPLS8P | autopilot | 2026-12-21T04:58Z | 2026-12-21T05:05Z | - | gusta-session-start-skyflow-e3c45d90 | a04e5e7a9ab2 | 4509d601fbb0ae3b4b154273 |
 
 ## inbox
 - 261109 decided T250 T251 T252 T253 T254 T255 T256 T257 T258 T259 T260 T261 T262 T263 T264 T265 T266 T267: local13 six-hour run integrated 18 independently reviewed tasks for landing, demo and post-signup tour UX; final pnpm check passes 4a1789fd in 190s; 26 owner options parked in review/landing-tutorial-ux-261109 with a decision page linked from reports/261109-local13
@@ -238,7 +238,13 @@
 - 261221 suggest ARCH-47: move task check `pnpm lint && pnpm typecheck:affected && pnpm test:affected && pnpm gates:affected` to the final gate (ARCH batch): it averaged 84s over 9 runs
 - 261221 suggest ARCH-47: move task check `sh -c 'pnpm lint && pnpm typecheck:affected && pnpm test:affected && pnpm gates:affected'` to the final gate (ARCH batch): it averaged 98s over 5 runs
 
+## unlanded
+| id | tag | branch | commit | at |
+|---|---|---|---|---|
+| T413 | skyflow | gusta-session-start-skyflow-e3c45d90 | a04e5e7a9ab2 | 2026-12-21T05:05Z |
+
 ## log
+- 261221 T413 done
 - 261221 T422 done
 - 261221 T420 done
 - 261221 T403 done
@@ -258,4 +264,3 @@
 - 261221 gusta-update-ssot user-flow: 24 domains revised (paid original read DIARY-29, chrome inside the inner sky CONSOL-26, chrome list UI-69, skipped-dates notice WRITE-13, withdrawal restore ACCT-25), stale paid-recall and two-layer wording reconciled
 - 261221 sketch user-flow start
 - 261220 sketch one-universe: both one-universe-home variants discarded by owner. Removed comparison servers and remote refs. Single web preview origin/preview/memory-galaxy dfbbace0, 48 fictional readings using the product screen. Projected star separation, straight continuous approach, dark full-sphere interior, new recall light, direct read and return. Unit, component, TypeScript, lint and HTTP checks passed. No browser, no production merge.
-- 261220 sketch one-universe: discard home A and B at user request. Single product preview using a direct inward transition, black interior, new recall-star style around the viewer, direct click to view. No production merge.
