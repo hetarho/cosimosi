@@ -1,4 +1,5 @@
 import { useLayoutEffect } from 'react'
+import { Pressable, Text } from 'react-native'
 import { act, fireEvent, render } from '@testing-library/react-native'
 import type { EpisodicMemory } from '@cosimosi/memory'
 import { createEmotion } from '@cosimosi/emotion'
@@ -6,6 +7,7 @@ import { useEpisodicMemoryStore, tickFlight } from '@cosimosi/universe'
 import { useInnerSky, type InnerSkyVisit, type SceneAssembly } from '@cosimosi/universe-render'
 import { m } from '../../../shared/i18n/index.ts'
 import { GistExplorer } from './GistExplorer.tsx'
+import { InnerSkyIcon, LeaveInnerSkyIcon } from '@cosimosi/ui'
 import { innerSkyGestures } from './inner-sky-gestures.ts'
 jest.mock('../../../shared/native/index.ts', () => ({
   useScreenInsets: () => ({ top: 0, bottom: 0 }),
@@ -27,12 +29,20 @@ const data = ['a', 'b'].map(
     }) as EpisodicMemory,
 )
 let visit: InnerSkyVisit
+const chromePress = jest.fn()
+let pickOverride: InnerSkyVisit['pick'] | null = null
 function Host() {
   const current = useInnerSky(scene, 55, true)
   useLayoutEffect(() => {
     visit = current
   }, [current])
-  return <GistExplorer visit={current} />
+  // The sibling after the explorer stands for the page chrome, which paints over the sky.
+  return (
+    <>
+      <GistExplorer visit={pickOverride ? { ...current, pick: pickOverride } : current} />
+      <Pressable accessibilityLabel="chrome" onPress={chromePress} />
+    </>
+  )
 }
 it('moves, picks and returns on touch, and leaves when published stars disappear', async () => {
   const ui = await render(<Host />)
@@ -74,4 +84,94 @@ it('moves, picks and returns on touch, and leaves when published stars disappear
   await press(m.inner_sky_enter())
   await act(() => useEpisodicMemoryStore.getState().setAll([]))
   expect(visit.flight).toBeNull()
+})
+
+const glyphs = /[✧↩‹›◎←→↑↓↖↗↘↙]/
+const inside = async () => {
+  const ui = await render(<Host />)
+  await act(() => useEpisodicMemoryStore.getState().setAll(data))
+  fireEvent.press(ui.getByLabelText(m.inner_sky_enter()))
+  return ui
+}
+
+it('shows one inner-sky control: the entrance outside, the way out inside, both with an icon', async () => {
+  const ui = await render(<Host />)
+  await act(() => useEpisodicMemoryStore.getState().setAll(data))
+  const entrance = ui.getByLabelText(m.inner_sky_enter())
+  expect(entrance.findAllByType(InnerSkyIcon)).toHaveLength(1)
+  expect(ui.getByText(`${m.inner_sky_name()} · 2`)).toBeTruthy()
+  fireEvent.press(entrance)
+  const leave = ui.getByLabelText(m.inner_sky_leave())
+  expect(ui.getAllByLabelText(m.inner_sky_leave())).toHaveLength(1)
+  expect(ui.queryByLabelText(m.inner_sky_enter())).toBeNull()
+  expect(leave.findAllByType(LeaveInnerSkyIcon)).toHaveLength(1)
+  // No header, count line or scale readout inside.
+  expect(ui.queryByText(m.inner_sky_count({ count: 2 }), { exact: false })).toBeNull()
+  expect(ui.queryByText(/1 \/ /)).toBeNull()
+  fireEvent.press(leave)
+  expect(visit.flight).toBeNull()
+})
+
+it('draws every inner control as an icon and no text glyph', async () => {
+  const ui = await inside()
+  const labels = [
+    ...['left', 'forward', 'right', 'down', 'backward', 'up'].map((key) =>
+      m[`inner_sky_${key}` as 'inner_sky_left'](),
+    ),
+    m.inner_sky_previous(),
+    m.inner_sky_next(),
+    m.inner_sky_reset(),
+  ]
+  for (const label of labels) {
+    const control = ui.getByLabelText(label)
+    expect(
+      control.findAll((node: { props: { d?: string } }) => node.props.d !== undefined).length,
+    ).toBeGreaterThan(0)
+  }
+  for (const text of ui.UNSAFE_getAllByType(Text)) {
+    expect(String(text.props.children)).not.toMatch(glyphs)
+  }
+})
+
+it('leaves on the hardware back button', async () => {
+  const { BackHandler } = jest.requireActual('react-native')
+  const listeners: (() => boolean)[] = []
+  const add = jest.spyOn(BackHandler, 'addEventListener').mockImplementation(((
+    _event: string,
+    handler: () => boolean,
+  ) => {
+    listeners.push(handler)
+    return { remove: jest.fn() }
+  }) as never)
+  await inside()
+  await act(async () => {
+    expect(listeners.at(-1)?.()).toBe(true)
+  })
+  expect(visit.flight).toBeNull()
+  add.mockRestore()
+})
+
+it('selects on a tap without a drag, ignores a drag, and leaves chrome presses working', async () => {
+  const pick = jest.fn()
+  pickOverride = pick
+  const ui = await inside()
+  pickOverride = null
+  const f = visit.flight!
+  const surface = ui.getByTestId('inner-sky-surface')
+  const touch = (x: number, y: number) => ({
+    nativeEvent: { touches: [{ locationX: x, locationY: y }] },
+  })
+  f.width = 200
+  f.height = 100
+  fireEvent(surface, 'layout', { nativeEvent: { layout: { width: 200, height: 100 } } })
+  fireEvent(surface, 'responderGrant', touch(10, 12))
+  fireEvent(surface, 'responderMove', touch(60, 12))
+  fireEvent(surface, 'responderRelease', touch(60, 12))
+  expect(pick).not.toHaveBeenCalled()
+  fireEvent(surface, 'responderGrant', touch(30, 40))
+  fireEvent(surface, 'responderRelease', touch(30, 40))
+  expect(pick).toHaveBeenCalledTimes(1)
+  expect(pick).toHaveBeenCalledWith(30, 40)
+  fireEvent.press(ui.getByLabelText('chrome'))
+  expect(chromePress).toHaveBeenCalledTimes(1)
 })

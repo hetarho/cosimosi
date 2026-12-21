@@ -4,12 +4,7 @@ import {
   ICON_SIZE_LG,
   InnerSkyIcon,
   LeaveInnerSkyIcon,
-  MoveBackIcon,
-  MoveDownIcon,
-  MoveForwardIcon,
-  MoveLeftIcon,
-  MoveRightIcon,
-  MoveUpIcon,
+  MOVE_ICONS,
   NextStarIcon,
   PreviousStarIcon,
 } from '@cosimosi/ui'
@@ -18,15 +13,6 @@ import { flightDirections, m } from '../../../shared/i18n/index.ts'
 import { attachControls } from './inner-sky-controls.ts'
 import './inner-sky.css'
 
-// UI-57: every inner control wears a product icon; the movement pad maps the shared icon keys.
-const MOVE_ICONS = {
-  forward: MoveForwardIcon,
-  back: MoveBackIcon,
-  left: MoveLeftIcon,
-  right: MoveRightIcon,
-  up: MoveUpIcon,
-  down: MoveDownIcon,
-} as const
 const pill =
   'flex items-center justify-center gap-2 rounded-full bg-bg/70 text-text backdrop-blur-md'
 const action = 'grid size-11 shrink-0 place-items-center rounded-full hover:bg-text/15'

@@ -61,3 +61,14 @@ export const MoveRightIcon = icon(iconGlyphs.moveRight)
 export const MoveUpIcon = icon(iconGlyphs.moveUp)
 export const NextStarIcon = icon(iconGlyphs.nextStar)
 export const PreviousStarIcon = icon(iconGlyphs.previousStar)
+
+// The inner sky's on-screen movement pad: the icon key `flightDirections()` returns maps to its
+// product icon, so neither app restates the table (UI-57).
+export const MOVE_ICONS = {
+  forward: MoveForwardIcon,
+  back: MoveBackIcon,
+  left: MoveLeftIcon,
+  right: MoveRightIcon,
+  up: MoveUpIcon,
+  down: MoveDownIcon,
+} as const

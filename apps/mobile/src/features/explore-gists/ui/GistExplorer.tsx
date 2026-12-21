@@ -1,23 +1,34 @@
 import { useEffect, useMemo, useRef } from 'react'
 import { View, Text, StyleSheet, Pressable, BackHandler } from 'react-native'
-import { INNER_SKY, stopFlight } from '@cosimosi/universe'
+import { stopFlight } from '@cosimosi/universe'
 import type { InnerSkyVisit } from '@cosimosi/universe-render'
-import { tokens } from '@cosimosi/ui'
+import {
+  ArrivalIcon,
+  ICON_SIZE_LG,
+  InnerSkyIcon,
+  MOVE_ICONS,
+  LeaveInnerSkyIcon,
+  NextStarIcon,
+  PreviousStarIcon,
+  tokens,
+} from '@cosimosi/ui'
 import { useScreenInsets } from '../../../shared/native/index.ts'
 import { flightDirections, m } from '../../../shared/i18n/index.ts'
 import { innerSkyGestures } from './inner-sky-gestures.ts'
 
+const ink = tokens.color.text
+
 export function GistExplorer({ visit }: { visit: InnerSkyVisit }) {
   const { flight, phase, quote, count, enter, leave, pick, travel, select, focus, selected } = visit
-  const { top, bottom } = useScreenInsets()
-  const size = useRef({ width: 1, height: 1 })
+  const { bottom } = useScreenInsets()
+  const layout = useRef({ width: 1, height: 1 })
   const gestures = useMemo(
     () =>
       flight
         ? innerSkyGestures(flight, (x, y) =>
             pick(
-              (x * flight.width) / size.current.width,
-              (y * flight.height) / size.current.height,
+              (x * flight.width) / layout.current.width,
+              (y * flight.height) / layout.current.height,
             ),
           )
         : null,
@@ -34,76 +45,69 @@ export function GistExplorer({ visit }: { visit: InnerSkyVisit }) {
       stopFlight(flight)
     }
   }, [flight, quote, leave])
-  if (!flight || !gestures)
-    return count ? (
-      <View
-        style={[styles.enter, { bottom: bottom + tokens.spacing[6] * 4 }]}
-        pointerEvents="box-none"
-      >
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={m.inner_sky_enter()}
-          onPress={enter}
-          style={styles.pill}
-        >
-          <Text style={styles.text}>
-            ✧ {m.inner_sky_name()} · {count}
-          </Text>
-        </Pressable>
-      </View>
-    ) : null
+  const inside = !!flight && !!gestures
+  if (!inside && !count) return null
   const moves = flightDirections()
+  // UI-69: one inner-sky control in one place above writing, entering outside and leaving inside.
+  const controlBottom = bottom + CHROME_BOTTOM_STACK
   return (
     <View
       style={StyleSheet.absoluteFill}
-      pointerEvents={quote ? 'none' : 'auto'}
+      pointerEvents={quote ? 'none' : 'box-none'}
       accessibilityElementsHidden={!!quote}
     >
-      <View
-        style={StyleSheet.absoluteFill}
-        onLayout={(event) => {
-          size.current = event.nativeEvent.layout
-        }}
-        onStartShouldSetResponder={() => true}
-        onResponderGrant={(e) => gestures.start(e.nativeEvent.touches)}
-        onResponderMove={(e) => gestures.move(e.nativeEvent.touches)}
-        onResponderRelease={() => gestures.release()}
-        onResponderTerminate={() => gestures.cancel()}
-      />
-      <View style={[styles.header, { top: top + tokens.spacing[4] }]} pointerEvents="box-none">
-        <View>
-          <Text style={styles.title}>{m.inner_sky_name()}</Text>
-          <Text style={styles.hint}>
-            {m.inner_sky_count({ count })} · 1 / {INNER_SKY.scale}
-          </Text>
-        </View>
+      {inside && (
+        <View
+          testID="inner-sky-surface"
+          style={StyleSheet.absoluteFill}
+          onLayout={(event) => {
+            layout.current = event.nativeEvent.layout
+          }}
+          onStartShouldSetResponder={() => true}
+          onResponderGrant={(e) => gestures.start(e.nativeEvent.touches)}
+          onResponderMove={(e) => gestures.move(e.nativeEvent.touches)}
+          onResponderRelease={() => gestures.release()}
+          onResponderTerminate={() => gestures.cancel()}
+        />
+      )}
+      <View style={[styles.enter, { bottom: controlBottom }]} pointerEvents="box-none">
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={m.inner_sky_leave()}
-          onPress={leave}
+          accessibilityLabel={inside ? m.inner_sky_leave() : m.inner_sky_enter()}
+          onPress={inside ? leave : enter}
           style={styles.pill}
         >
-          <Text style={styles.text}>↩</Text>
+          {inside ? (
+            <LeaveInnerSkyIcon size={ICON_SIZE_LG} color={ink} />
+          ) : (
+            <InnerSkyIcon size={ICON_SIZE_LG} color={ink} />
+          )}
+          <Text style={styles.text}>
+            {inside ? m.inner_sky_leave() : `${m.inner_sky_name()} · ${count}`}
+          </Text>
         </Pressable>
       </View>
-      {phase === 'inside' && (
+      {inside && phase === 'inside' && (
         <View
-          style={[styles.footer, { bottom: bottom + tokens.spacing[4] }]}
+          style={[styles.footer, { bottom: controlBottom + controlSize + gap }]}
           pointerEvents="box-none"
         >
           <View style={styles.pad} pointerEvents="box-none">
-            {moves.map(([code, label, glyph]) => (
-              <Pressable
-                key={code}
-                accessibilityRole="button"
-                accessibilityLabel={label}
-                style={styles.move}
-                onPressIn={() => flight.keys.add(code)}
-                onPressOut={() => flight.keys.delete(code)}
-              >
-                <Text style={styles.text}>{glyph}</Text>
-              </Pressable>
-            ))}
+            {moves.map(([code, label, icon]) => {
+              const Icon = MOVE_ICONS[icon]
+              return (
+                <Pressable
+                  key={code}
+                  accessibilityRole="button"
+                  accessibilityLabel={label}
+                  style={styles.move}
+                  onPressIn={() => flight.keys.add(code)}
+                  onPressOut={() => flight.keys.delete(code)}
+                >
+                  <Icon color={ink} />
+                </Pressable>
+              )
+            })}
           </View>
           <View style={styles.row}>
             <Pressable
@@ -112,7 +116,7 @@ export function GistExplorer({ visit }: { visit: InnerSkyVisit }) {
               style={styles.move}
               onPress={() => travel(-1)}
             >
-              <Text style={styles.text}>‹</Text>
+              <PreviousStarIcon color={ink} />
             </Pressable>
             <Pressable
               accessibilityRole="button"
@@ -131,7 +135,7 @@ export function GistExplorer({ visit }: { visit: InnerSkyVisit }) {
               style={styles.move}
               onPress={() => travel(1)}
             >
-              <Text style={styles.text}>›</Text>
+              <NextStarIcon color={ink} />
             </Pressable>
             <Pressable
               accessibilityRole="button"
@@ -139,10 +143,9 @@ export function GistExplorer({ visit }: { visit: InnerSkyVisit }) {
               style={styles.move}
               onPress={() => travel(0)}
             >
-              <Text style={styles.text}>◎</Text>
+              <ArrivalIcon color={ink} />
             </Pressable>
           </View>
-          <Text style={styles.hint}>{m.inner_sky_touch()}</Text>
         </View>
       )}
     </View>
@@ -150,28 +153,30 @@ export function GistExplorer({ visit }: { visit: InnerSkyVisit }) {
 }
 const gap = tokens.spacing[2]
 const edge = tokens.spacing[4]
-const size = tokens.spacing[6] * 2
+const controlSize = tokens.spacing[6] * 2
+// The universe page's bottom stack: the writing control above the device inset plus its breathing
+// room. The inner-sky control sits just above it, and the stepper above that.
+const CHROME_BOTTOM_STACK = tokens.spacing[6] * 4
 const capsule = {
   backgroundColor: tokens.color.bg,
-  borderRadius: size,
+  borderRadius: controlSize,
   borderColor: tokens.color['text-muted'],
   borderWidth: StyleSheet.hairlineWidth,
 }
 const styles = StyleSheet.create({
   enter: { position: 'absolute', alignSelf: 'center' },
-  header: {
-    position: 'absolute',
-    left: edge,
-    right: edge,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
   footer: { position: 'absolute', left: edge, right: edge, gap, alignItems: 'center' },
-  title: { color: tokens.color.text, fontSize: tokens.fontSize.lg, fontWeight: '600' },
   hint: { color: tokens.color['text-muted'], fontSize: tokens.fontSize.xs },
   text: { color: tokens.color.text, fontSize: tokens.fontSize.sm },
-  pill: { ...capsule, paddingHorizontal: edge, minHeight: size, justifyContent: 'center' },
+  pill: {
+    ...capsule,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap,
+    paddingHorizontal: edge,
+    minHeight: controlSize,
+    justifyContent: 'center',
+  },
   row: {
     ...capsule,
     flexDirection: 'row',
@@ -185,14 +190,20 @@ const styles = StyleSheet.create({
     paddingHorizontal: gap,
     alignItems: 'center',
     justifyContent: 'center',
-    minHeight: size,
+    minHeight: controlSize,
   },
   pad: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    width: 3 * size + gap * 2,
+    width: 3 * controlSize + gap * 2,
     alignSelf: 'flex-start',
     gap,
   },
-  move: { ...capsule, width: size, height: size, alignItems: 'center', justifyContent: 'center' },
+  move: {
+    ...capsule,
+    width: controlSize,
+    height: controlSize,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
 })
