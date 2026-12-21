@@ -121,7 +121,6 @@
 | T411 | Web: a withdrawn sign-in lands on the restore screen and can come back | ACCT AUTH ERR UI | T410 | todo |
 | T412 | Mobile: a withdrawn sign-in lands on the restore screen and can come back | ACCT AUTH ERR UI | T410 T411 | todo |
 | T418 | Web star detail offers restoration only for a blurred memory and leads a risen memory to its gist star | RECALL CONSOL DIARY | T417 T424 T401 | todo |
-| T421 | Mobile design showcase opens only with the diagnostics flag | CLIENT UI | - | todo |
 | T423 | The reader's restore section lists every restorable release from the server | DEL DIARY UL CLIENT | T416 | todo |
 | T424 | A restoration reports its own outcome | RECALL | - | todo |
 | T425 | Mobile star detail offers restoration only for a blurred memory and leads a risen memory to its gist star | RECALL CONSOL DIARY | T418 T403 | todo |
@@ -140,6 +139,6 @@
 | guidesky | 2 | 1 | 1 | 0 | 0 | 0 | 0 | 2026-12-16T09:04:24.440Z | [history](work/guidesky.json) |
 
 ## next
-- gusta-implement-task T421
+- gusta-implement-task T423
 - gusta-implement-task T410
 - gusta-implement-task T404

@@ -14,6 +14,7 @@ export const T = {
   subtitle:
     'The same language on React Native: one token source, the primitive siblings, and the chrome they compose. Read beside the web /design to score parity.',
   back: 'Back',
+  unavailable: 'The design showcase is not available in this build.',
 
   foundationsTitle: 'Foundations',
   themeLabel: 'Theme roles',
