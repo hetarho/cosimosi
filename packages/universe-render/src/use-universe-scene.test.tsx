@@ -9,8 +9,6 @@ import { createMemoryMockTransport } from '@cosimosi/api-client'
 import type { EpisodicMemory } from '@cosimosi/memory'
 import {
   generateLatentWeb,
-  gistNodeId,
-  gistStageOffset,
   universeLatentWebParams,
   universeNavigationMachine,
   useSpotlightStore,
@@ -211,7 +209,7 @@ describe('useUniverseScene — what the pinned camera orbits', () => {
     actor.stop()
   })
 
-  it('includes the gist band in the overview and holds a selected gist at its actual height', async () => {
+  it('centres the overview on the layout centroid however far a memory has risen, and holds a selected star at its own coordinates', async () => {
     const actor = createActor(universeNavigationMachine).start()
     const { captured, view } = mountScene(actor)
     await waitFor(() => expect(captured.current?.graph).not.toBeNull())
@@ -223,15 +221,25 @@ describe('useUniverseScene — what the pinned camera orbits', () => {
       )
     })
     const buffer = captured.current!.bridge.coordinates.current!
+    const nodes = buffer.length / 3
+    const mean = (axis: number) => {
+      let total = 0
+      for (let i = 0; i < nodes; i++) total += buffer[i * 3 + axis] as number
+      return total / nodes
+    }
+    const overview = captured.current!.getPinnedView()
+    expect(overview.held).toBe(false)
+    expect(overview.center[0]).toBeCloseTo(mean(0), 5)
+    expect(overview.center[1]).toBeCloseTo(mean(1), 5)
+    expect(overview.center[2]).toBeCloseTo(mean(2), 5)
+
+    act(() => actor.send({ type: 'SELECT', nodeId: 'server-a' }))
     const index = captured.current!.nodeIndex!.episodicMemories['server-a']!
-    const gistZ = buffer[index * 3 + 2]! + gistStageOffset(2)
-    const floor = Math.min(...Array.from(buffer).filter((_, i) => i % 3 === 2))
-    await waitFor(() =>
-      expect(captured.current!.getPinnedView().center[2]).toBeCloseTo((floor + gistZ) / 2, 5),
-    )
-    act(() => actor.send({ type: 'SELECT', nodeId: gistNodeId('server-a') }))
-    expect(captured.current!.getPinnedView().held).toBe(true)
-    expect(captured.current!.getPinnedView().center[2]).toBeCloseTo(gistZ, 5)
+    const held = captured.current!.getPinnedView()
+    expect(held.held).toBe(true)
+    expect(held.center[0]).toBeCloseTo(buffer[index * 3]!, 5)
+    expect(held.center[1]).toBeCloseTo(buffer[index * 3 + 1]!, 5)
+    expect(held.center[2]).toBeCloseTo(buffer[index * 3 + 2]!, 5)
     view.unmount()
     actor.stop()
   })

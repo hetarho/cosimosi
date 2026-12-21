@@ -197,9 +197,7 @@ export function ambientShowcaseScene(detail?: LatentWebDetail): AmbientShowcaseS
       zMin: -14,
       zMax: -4,
       lensRadius: 26,
-      // No gist sheet, and the outer reach sunk so the whole tissue stays under the bodies.
-      sheetZMin: -9,
-      sheetZMax: -9,
+      // The outer reach is sunk so the whole tissue stays under the bodies.
       reachCenterZ: -40,
       detail: { moteSpacing: 0.8, knotMotes: 6, strandSegments: 4, ...detail, reach: 60 },
     }),
@@ -349,8 +347,6 @@ export function awakenShowcaseWeb(detail?: LatentWebDetail): LatentWeb {
     zMin: -3,
     zMax: 3,
     lensRadius: 14,
-    sheetZMin: 12,
-    sheetZMax: 16,
     detail: { moteSpacing: 0.6, knotMotes: 6, strandSegments: 4, ...detail, reach: 40 },
   })
 }

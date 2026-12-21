@@ -3,14 +3,11 @@ import type { ActorRefFrom } from 'xstate'
 
 import { VALUES } from '@cosimosi/config'
 import type { NavigationPose, PinnedView } from '@cosimosi/3d-renderer'
-import { FORCE_SIM_COORDINATE_STRIDE, forceSimCoordinateOffset } from '@cosimosi/force-sim'
+import { forceSimCoordinateOffset } from '@cosimosi/force-sim'
 import { useActorRef } from '@cosimosi/state-machine/react'
 import type { OrnamentKind } from '@cosimosi/store'
 import { useWornOrnaments } from '@cosimosi/store/react'
 import {
-  gistNodeId,
-  gistStageOffset,
-  parseGistNodeId,
   recentlyActiveNeuronIds,
   universeNavigationMachine,
   useSpotlightStore,
@@ -65,7 +62,6 @@ export interface UniverseSceneState extends SceneAssembly {
   readonly flyToNeuron: (index: number) => void
   readonly focusMemory: (index: number) => void
   readonly flyToMemory: (index: number) => void
-  readonly selectGist: (memoryId: string) => void
   readonly resolveAnchors: (excludeIds: ReadonlySet<string>) => readonly AwakenAnchor[]
 }
 
@@ -145,25 +141,6 @@ export function useUniverseScene({
     [],
   )
   const centroid = useMemo(() => createLayoutCentroid(), [])
-  const gistHeights = useMemo(
-    () =>
-      new Map(
-        (universe?.memories ?? [])
-          .filter((memory) => memory.semanticStage > 0)
-          .map((memory) => [memory.id, gistStageOffset(memory.semanticStage)]),
-      ),
-    [universe?.memories],
-  )
-  const gistCenter = useMemo(
-    () => ({
-      heights: gistHeights,
-      nodeIndex,
-      buffer: null as Float32Array | null,
-      version: Number.NaN,
-      z: 0,
-    }),
-    [gistHeights, nodeIndex],
-  )
   const getPinnedView = useCallback((): PinnedView => {
     const buffer = bridge.coordinates.current
     const snapshot = actorRef.getSnapshot()
@@ -175,17 +152,15 @@ export function useUniverseScene({
       snapshot.context.selectedNodeId ??
       useSpotlightStore.getState().memoryIds[0] ??
       null
-    const heldGist = heldId ? parseGistNodeId(heldId)?.episodicMemoryId : undefined
     const heldIndex =
       heldId && nodeIndex
-        ? (nodeIndex.neurons[heldId] ?? nodeIndex.episodicMemories[heldGist ?? heldId])
+        ? (nodeIndex.neurons[heldId] ?? nodeIndex.episodicMemories[heldId])
         : undefined
     if (buffer && heldIndex !== undefined) {
       const offset = forceSimCoordinateOffset(heldIndex)
       pinnedView.center[0] = buffer[offset] ?? 0
       pinnedView.center[1] = buffer[offset + 1] ?? 0
-      pinnedView.center[2] =
-        (buffer[offset + 2] ?? 0) + (heldGist ? (gistHeights.get(heldGist) ?? 0) : 0)
+      pinnedView.center[2] = buffer[offset + 2] ?? 0
       pinnedView.held = true
       return pinnedView
     }
@@ -196,26 +171,8 @@ export function useUniverseScene({
     pinnedView.center[0] = centroid.center[0]
     pinnedView.center[1] = centroid.center[1]
     pinnedView.center[2] = centroid.center[2]
-    // Include raised gist bodies without rescanning a settled coordinate buffer each frame.
-    if (buffer && gistCenter.heights.size > 0 && gistCenter.nodeIndex) {
-      if (gistCenter.buffer !== buffer || gistCenter.version !== bridge.coordinates.version) {
-        let lowest = Number.POSITIVE_INFINITY
-        let highest = Number.NEGATIVE_INFINITY
-        for (let i = 2; i < buffer.length; i += FORCE_SIM_COORDINATE_STRIDE)
-          lowest = Math.min(lowest, buffer[i]!)
-        for (const [id, lift] of gistCenter.heights) {
-          const index = gistCenter.nodeIndex.episodicMemories[id]
-          if (index !== undefined)
-            highest = Math.max(highest, (buffer[forceSimCoordinateOffset(index) + 2] ?? 0) + lift)
-        }
-        gistCenter.z = Number.isFinite(highest) ? (lowest + highest) / 2 : centroid.center[2]
-        gistCenter.buffer = buffer
-        gistCenter.version = bridge.coordinates.version
-      }
-      pinnedView.center[2] = gistCenter.z
-    }
     return pinnedView
-  }, [actorRef, bridge, centroid, nodeIndex, pinnedView, gistHeights, gistCenter])
+  }, [actorRef, bridge, centroid, nodeIndex, pinnedView])
 
   const onArrived = useCallback(() => actorRef.send({ type: 'ARRIVED' }), [actorRef])
   const sendNodeCommand = useCallback(
@@ -256,13 +213,6 @@ export function useUniverseScene({
     (index: number) => sendNodeCommand(episodicIds[index], 'fly'),
     [episodicIds, sendNodeCommand],
   )
-  // A gist pick is a SELECT only (read-only routing to the paid view, [R8]) — gist bodies are
-  // not sim nodes, so there is no coordinate for the camera to glide to.
-  const selectGist = useCallback(
-    (memoryId: string) => actorRef.send({ type: 'SELECT', nodeId: gistNodeId(memoryId) }),
-    [actorRef],
-  )
-
   // The clock the SCENE projects at. While a time acceleration plays it is the sweep's sampled date,
   // so brightness walks down in front of the viewer instead of being found already down; otherwise
   // it is the committed read clock. It changes at most once per sampled step, never per frame, so
@@ -320,7 +270,6 @@ export function useUniverseScene({
     flyToNeuron,
     focusMemory,
     flyToMemory,
-    selectGist,
     resolveAnchors,
   }
 }

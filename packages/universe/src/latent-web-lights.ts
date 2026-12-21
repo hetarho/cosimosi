@@ -33,7 +33,7 @@ export interface LatentWebLightParams {
 export const LATENT_WEB_LIGHT_RADIUS_MIN = 10
 /** Added reach at full strength. */
 export const LATENT_WEB_LIGHT_RADIUS_PER_STRENGTH = 14
-/** A gist lights the sheet this much of its memory's reach. */
+/** The published gists' glow at the world origin reaches this share of a full-strength memory's reach. */
 export const LATENT_WEB_GIST_LIGHT_SCALE = 0.8
 
 export const NO_LATENT_WEB_LIGHTS: LatentWebLights = {

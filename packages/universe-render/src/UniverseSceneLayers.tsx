@@ -167,8 +167,8 @@ export function UniverseSceneLayers({
             resolution={nebulaResolution}
           />
           {/* The latent web (renderOrder -1): the unlit tissue the latent neurons form, lit where the
-          memories and their gists are. It runs from well outside the lens up through the gist sheet,
-          so the two stores are one tissue with a lit floor and a lit ceiling. */}
+          memories are and by the glow of the published gists from the world origin. It fills the
+          lens and thins out evenly beyond it, so inside and outside are one volume. */}
           <LatentWebLayer
             web={latentWeb}
             positions={bridge.coordinates}
