@@ -238,6 +238,7 @@
 - 261221 suggest ARCH-47: move task check `pnpm lint && pnpm typecheck:affected && pnpm test:affected && pnpm gates:affected` to the final gate (ARCH batch): it averaged 84s over 9 runs
 - 261221 suggest ARCH-47: move task check `sh -c 'pnpm lint && pnpm typecheck:affected && pnpm test:affected && pnpm gates:affected'` to the final gate (ARCH batch): it averaged 98s over 5 runs
 - 261221 decided T417: T417 react-hooks/set-state-in-effect bans entering from the gist-request effect (useEffectEvent and a render-phase enter are flagged too; the eslint.config.packages.mjs file list may only shrink) -> inside, frame() serves the request; outside, the effect only drops it or schedules enter() as a queueMicrotask callback its cleanup cancels, as SkySphere and use-dust-surface do (alt: list use-inner-sky.ts in COMPILER_MODEL_FILES, rejected: outside touches and the list only shrinks)
+- 261221 decided T417: T417 split request on a finished task: every acceptance item was implemented at b1f1749c and the task-tier check passed again (exit 0, 142s), so the unit closed T417 instead of splitting it (alt: split into a done first part plus todo tasks for already-done acceptance, rejected: it would plan work that exists)
 
 ## unlanded
 | id | tag | branch | commit | at |
