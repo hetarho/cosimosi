@@ -331,7 +331,7 @@
 - ARCH-47 [o] verification runs in three tiers: task (fast, before each task commit), batch (the full gate once on the final candidate), CI (once per code push)
   - task, before each done commit: `pnpm lint` `pnpm typecheck:affected` `pnpm test:affected` `pnpm gates:affected`
   - batch, before code push or final completion: `pnpm check`
-  - before any check, run `pnpm install --frozen-lockfile --prefer-offline` once per new GUSTA worktree (session, worker, integration candidate). Tracked files stay unchanged
+  - prepare, once per new GUSTA worktree (session, worker, integration candidate) before any check: `pnpm install --frozen-lockfile --prefer-offline`. Tracked files stay unchanged ← the CLI runs only a line that keeps this leading label, and a fresh worktree has no installed dependencies
   - CI, after code push: the `CI` workflow (`.github/workflows/ci.yml`) job `check` on every push and pull request to `main` and `develop`: `pnpm install --frozen-lockfile`, then `pnpm check`, with Node from `.node-version` and Go 1.26 from `setup-go`
   - CI runs the full `pnpm check`, not only a browser E2E, until a browser E2E exists: there is none, and CI is the only clean-environment gate for a push that skipped the batch
   - affected checks select every workspace package changed since the task start and every package depending on one; `scripts/check-affected.mjs` resolves the actual root through Git and expands explicit package-name selectors through pnpm, including linked worktrees
