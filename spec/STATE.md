@@ -120,7 +120,6 @@
 | T410 | One shared account module reads a withdrawn refusal and runs the restore | ACCT ERR CLIENT UI | - | todo |
 | T411 | Web: a withdrawn sign-in lands on the restore screen and can come back | ACCT AUTH ERR UI | T410 | todo |
 | T412 | Mobile: a withdrawn sign-in lands on the restore screen and can come back | ACCT AUTH ERR UI | T410 T411 | todo |
-| T418 | Web star detail offers restoration only for a blurred memory and leads a risen memory to its gist star | RECALL CONSOL DIARY | T417 T424 T401 | todo |
 | T425 | Mobile star detail offers restoration only for a blurred memory and leads a risen memory to its gist star | RECALL CONSOL DIARY | T418 T403 | todo |
 | T426 | The Twinkle history names an original-diary read | TWINK UL | T404 | todo |
 
@@ -137,6 +136,6 @@
 | guidesky | 2 | 1 | 1 | 0 | 0 | 0 | 0 | 2026-12-16T09:04:24.440Z | [history](work/guidesky.json) |
 
 ## next
-- gusta-implement-task T418
+- gusta-implement-task T425
 - gusta-implement-task T410
 - gusta-implement-task T404
