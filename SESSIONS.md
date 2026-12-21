@@ -212,6 +212,7 @@
 - 261218 decided T393: T393 runs on codex/gpt-6.1-terra@ultra instead of claude/opus@high: the last unit there ended it unfinished with no commit or newly checked acceptance (alt: the same route again)
 - 261221 suggest TIME-12: the proto comment on SyncStatusResponse.today says 'UTC calendar day' while the server returns the profile-zone day
 - 261221 decided DIARY-29: owner said to settle the rest by recommendation (261221): the original diary read costs a flat 10 Twinkle, charged on every reader visit, SMALL first; alternatives were a one-time unlock per diary or a price by length; chosen for one predictable price and no ownership table
+- 261221 decided DIARY-29 MEM-20: the view_diary receipt stores no body and a retry re-reads the immutable Diary; alternative was the stored response of MEM-20; chosen so a paid view never copies private text
 
 ## log
 - 261221 gusta-create-task ACCT ACH ADMIN AUTH CLIENT CONSOL DECOR DEL DEMO DIARY ERR FORGET MEM MKT MOOD ONB PROD RECALL TIME TWINK UI UL VIS WRITE start
