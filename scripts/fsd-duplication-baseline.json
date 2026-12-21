@@ -1,5 +1,5 @@
 {
-  "total": 1116,
+  "total": 1165,
   "files": {
     "entities/emotion/ui/MoodChip.tsx": 2,
     "entities/emotion/ui/MoodDot.tsx": 9,
@@ -40,7 +40,7 @@
     "features/pin-universe-view/ui/UniverseViewToggle.tsx": 5,
     "features/preview-ornament/ui/OrnamentGroupList.tsx": 7,
     "features/preview-ornament/ui/OrnamentRow.tsx": 12,
-    "features/read-diary-list/ui/DiaryEntry.tsx": 8,
+    "features/read-diary-list/ui/DiaryEntry.tsx": 20,
     "features/read-diary-list/ui/DiaryList.tsx": 30,
     "features/recall-diary-stars/ui/RecallDiaryStarsAction.tsx": 7,
     "features/recall-star/ui/RecallRewrite.tsx": 17,
@@ -73,8 +73,9 @@
     "shared/ui/MetaRow.tsx": 8,
     "widgets/decoration-panel/ui/DecorationPanelSheet.tsx": 3,
     "widgets/deletion-flow/ui/DeletionFlowSheet.tsx": 9,
-    "widgets/diary-reader/ui/DiaryReaderBlock.tsx": 38,
+    "widgets/diary-reader/ui/DiaryReaderBlock.tsx": 47,
     "widgets/diary-reader/ui/HighlightedBody.tsx": 7,
+    "widgets/diary-reader/ui/OpenedDiaryEntry.tsx": 33,
     "widgets/recall-flow/ui/RecallFlowSheet.tsx": 26,
     "widgets/recall-flow/ui/RecallResult.tsx": 8,
     "widgets/sequence-guide/ui/SequenceCaption.tsx": 14,
