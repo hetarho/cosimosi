@@ -13,6 +13,7 @@ gusta-kind: report
 - task T434: completed · claude/sonnet@xhigh (ca929fe8573a)
 - task T435: completed · claude/sonnet@high (25f1101e54eb)
 - task T436: continue · claude/sonnet@high (4a6125640447)
+- task T436: completed · claude/sonnet@high (7ad88ee14056)
 
 ## decided
 - 261109 decided T250 T251 T252 T253 T254 T255 T256 T257 T258 T259 T260 T261 T262 T263 T264 T265 T266 T267: local13 six-hour run integrated 18 independently reviewed tasks for landing, demo and post-signup tour UX; final pnpm check passes 4a1789fd in 190s; 26 owner options parked in review/landing-tutorial-ux-261109 with a decision page linked from reports/261109-local13
@@ -250,6 +251,7 @@ gusta-kind: report
 
 ## checks
 - phase gate 1 cab0168b: pass (-)
+- phase gate 2 202dd541: pass (-)
 
 ## next
 - continue remaining work
