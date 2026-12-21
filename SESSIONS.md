@@ -4,7 +4,7 @@
 ## active
 | tag | host | mode | since | at | doing | branch | commit | session |
 |---|---|---|---|---|---|---|---|---|
-| uipolish | DESKTOP-VKPLS8P | autopilot | 2026-12-21T08:13Z | 2026-12-21T09:16Z | T435 | gusta-session-start-uipolish-c96b3d07 | 1c84a232c74b | 079b3052d8e1dfe7fe4e298a |
+| uipolish | DESKTOP-VKPLS8P | autopilot | 2026-12-21T08:13Z | 2026-12-21T09:28Z | - | gusta-session-start-uipolish-c96b3d07 | 1c84a232c74b | 079b3052d8e1dfe7fe4e298a |
 
 ## inbox
 - 261109 decided T250 T251 T252 T253 T254 T255 T256 T257 T258 T259 T260 T261 T262 T263 T264 T265 T266 T267: local13 six-hour run integrated 18 independently reviewed tasks for landing, demo and post-signup tour UX; final pnpm check passes 4a1789fd in 190s; 26 owner options parked in review/landing-tutorial-ux-261109 with a decision page linked from reports/261109-local13
@@ -258,8 +258,10 @@
 | T432 | uipolish | gusta-session-start-uipolish-c96b3d07 | e786de30f68a | 2026-12-21T08:50Z |
 | T433 | uipolish | gusta-session-start-uipolish-c96b3d07 | c09b1bca94bc | 2026-12-21T09:03Z |
 | T434 | uipolish | gusta-session-start-uipolish-c96b3d07 | 103803f14ecd | 2026-12-21T09:15Z |
+| T435 | uipolish | gusta-session-start-uipolish-c96b3d07 | 1c84a232c74b | 2026-12-21T09:28Z |
 
 ## log
+- 261221 T435 done
 - 261221 T434 done
 - 261221 T433 done
 - 261221 T432 done
@@ -279,4 +281,3 @@
 - 261221 T407 done
 - 261221 T406 done
 - 261221 T405 done
-- 261221 T404 done
