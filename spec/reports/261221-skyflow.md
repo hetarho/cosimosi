@@ -266,16 +266,18 @@
 - phase gate 1 1eb8e549: fail (/home/hrlee/project/cosymosy/.git/gusta/v1/logs/check-18143362-73f2-4f94-81a4-d594b0577817.log)
 - phase gate 2 76f27f60: pass (-)
 - CI 967b13711635db1e6e4aab8f93aecb8c38fe5c37: unchecked (no-github-repo)
-- shared integration: landed (967b13711635db1e6e4aab8f93aecb8c38fe5c37); full verification is not repeated automatically.
 - phase gate 1 53d51c37: flaky (-)
 - phase gate 2 1eea85b3: flaky (-)
 - phase gate 3 0aa9fbdc: pass (-)
 - phase gate 4 11aebc58: pass (-)
 - phase gate 5 90f23bba: pass (-)
-- time: 2h47m — implementation 2h35m/23 (model 1h58m, task checks 37m), gate 0m, CI 0m, host 13m, phase gates 51m/5 (beside units); slowest T406 16m; input 39.6M tokens, cache read 96%
+- CI 0d30a451da2d3291b35f8c02f9c323d91010099a: unchecked (no-github-repo)
+- shared integration: landed (0d30a451da2d3291b35f8c02f9c323d91010099a); full verification is not repeated automatically.
+- time: 2h56m — implementation 2h35m/23 (model 1h58m, task checks 37m), gate 0m, CI 0m, host 22m, phase gates 51m/5 (beside units); slowest T406 16m; input 39.6M tokens, cache read 96%
 - task checks: 17 runs, 37m; avg over 60s: `sh -c 'pnpm lint && pnpm typecheck:affected && pnpm test:affected && pnpm gates:affected'` avg 131s ×12, `pnpm lint && pnpm typecheck:affected && pnpm test:affected && pnpm gates:affected` avg 126s ×5 — suggested for the batch gate (inbox)
 
 ## next
 - loop stopped: scope-done
-- verification: 0 rounds, 0 failed; pending repair: -; code pushed: false
-- session branch on origin: gusta-session-start-skyflow-e3c45d90 at 41b3c67d6b7abf72598a269399108e9eaa3f35d4
+- verification: 0 rounds, 0 failed; pending repair: -; code pushed: true
+- session branch on origin: gusta-session-start-skyflow-e3c45d90 at b5ba17fd52fc16ee814f05e29972a8c308e72e2b
+- check CI later: 0d30a451da2d3291b35f8c02f9c323d91010099a — The remote is not a GitHub repository: CI is not read from here.
