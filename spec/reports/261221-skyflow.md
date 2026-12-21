@@ -31,6 +31,7 @@
 - task T412: completed · claude/sonnet@high (fe3cd873ecfa)
 - task T404: completed · claude/sonnet@high (90dc1dc11653)
 - task T405: completed · claude/opus@medium (2cf7e81dc10d)
+- task T406: completed · claude/opus@high (6010ec2d45f7)
 
 ## decided
 - 261109 decided T250 T251 T252 T253 T254 T255 T256 T257 T258 T259 T260 T261 T262 T263 T264 T265 T266 T267: local13 six-hour run integrated 18 independently reviewed tasks for landing, demo and post-signup tour UX; final pnpm check passes 4a1789fd in 190s; 26 owner options parked in review/landing-tutorial-ux-261109 with a decision page linked from reports/261109-local13
@@ -267,6 +268,7 @@
 - phase gate 1 53d51c37: flaky (-)
 - phase gate 2 1eea85b3: flaky (-)
 - phase gate 3 0aa9fbdc: pass (-)
+- phase gate 4 11aebc58: pass (-)
 
 ## next
 - loop stopped: scope-done
