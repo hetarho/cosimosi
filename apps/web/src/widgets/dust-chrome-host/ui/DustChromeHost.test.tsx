@@ -2,7 +2,7 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, render, screen } from '@testing-library/react'
-import { Component, useEffect, type ReactNode } from 'react'
+import { Component, useEffect, type CSSProperties, type ReactNode } from 'react'
 
 import { Button, dustRegistry, tokens } from '@cosimosi/ui'
 
@@ -16,8 +16,42 @@ const stub = vi.hoisted(() => ({
   layerProps: null as Record<string, unknown> | null,
 }))
 
+// R3F's own <Canvas> cannot start in jsdom (it measures a 0×0 box and never asks for a device), so
+// the real `UniverseCanvas` runs over this stand-in, which reproduces the one thing the pointer
+// guard reads: the wrapper `div` that R3F gives `pointer-events: auto` inline and then spreads the
+// caller's `style` over. Renderer creation (`gl`) is never called.
+vi.mock('@react-three/fiber', async () => {
+  const { createElement, Fragment } = await import('react')
+  return {
+    extend: () => undefined,
+    Canvas: ({ children, style }: { children?: ReactNode; style?: CSSProperties }) =>
+      createElement(
+        Fragment,
+        null,
+        createElement(
+          'div',
+          {
+            'data-testid': 'r3f-wrapper',
+            style: {
+              position: 'relative',
+              width: '100%',
+              height: '100%',
+              overflow: 'hidden',
+              pointerEvents: 'auto',
+              ...style,
+            },
+          },
+          createElement('div', null, createElement('canvas')),
+        ),
+        children,
+      ),
+  }
+})
+
 vi.mock('@cosimosi/3d-renderer', async () => {
   const { createContext, useContext } = await import('react')
+  const { UniverseCanvas: RealCanvas } =
+    await import('../../../../../../packages/3d-renderer/src/canvas/UniverseCanvas.tsx')
   const { dustViewportHosts } =
     await import('../../../../../../packages/3d-renderer/src/layers/dust-viewport-hosts.ts')
   const Running = createContext(true)
@@ -26,10 +60,12 @@ vi.mock('@cosimosi/3d-renderer', async () => {
     UniverseCanvas: ({
       active = true,
       transparent,
+      passive,
       children,
     }: {
       active?: boolean
       transparent?: boolean
+      passive?: boolean
       children: ReactNode
     }) => {
       useEffect(() => () => stub.dispose(), [])
@@ -40,7 +76,9 @@ vi.mock('@cosimosi/3d-renderer', async () => {
           data-active={String(active)}
           data-transparent={String(transparent)}
         >
-          <Running.Provider value={active}>{children}</Running.Provider>
+          <RealCanvas transparent={transparent} passive={passive} active={active}>
+            <Running.Provider value={active}>{children}</Running.Provider>
+          </RealCanvas>
         </div>
       )
     },
@@ -110,7 +148,31 @@ afterEach(() => {
 
 const host = () => document.querySelector<HTMLElement>('[data-dust-host="shared"]')
 
+// jsdom resolves no class-based CSS and does no hit-testing, so the effective `pointer-events` of an
+// element is read the way the cascade would: the nearest inline value or Tailwind utility on the
+// element or an ancestor. Real hit-testing is the owner's look on the running app.
+function resolvedPointerEvents(element: Element): string {
+  for (let node: Element | null = element; node; node = node.parentElement) {
+    const inline = (node as HTMLElement).style.pointerEvents
+    if (inline) return inline
+    if (node.classList.contains('pointer-events-none')) return 'none'
+    if (node.classList.contains('pointer-events-auto')) return 'auto'
+  }
+  return 'auto'
+}
+
 describe('DustChromeHost', () => {
+  it('takes no pointer: nothing it renders, wrapper or canvas, resolves pointer-events to anything but none', () => {
+    render(<DustChromeHost canDraw={canDraw} />)
+    const element = host()!
+    // R3F's wrapper is part of what the host renders, and it declares its own `auto` unless told not to.
+    expect(screen.getByTestId('r3f-wrapper')).toBeTruthy()
+    const rendered = [element, ...element.querySelectorAll('*')]
+    expect(rendered.length).toBeGreaterThan(3)
+    for (const node of rendered) expect(resolvedPointerEvents(node)).toBe('none')
+    expect(element.querySelector('canvas')).not.toBeNull()
+  })
+
   it('mounts one transparent, points-only canvas fixed over the viewport when no host is there', () => {
     render(<DustChromeHost canDraw={canDraw} />)
     const element = host()
@@ -179,6 +241,9 @@ describe('DustChromeHost', () => {
     view.unmount()
     expect(stub.dispose).toHaveBeenCalledTimes(1)
     expect([...added.values()].every((count) => count === 0)).toBe(true)
+    // The canvas releases its device one macrotask after unmount (StrictMode may cancel it); that
+    // one timer runs out and nothing else is left.
+    vi.runAllTimers()
     expect(vi.getTimerCount()).toBe(timers)
   })
 

@@ -23,7 +23,8 @@ export interface DustChromeHostProps {
 /**
  * The page's dust where no canvas covers the viewport (UI-67): account, archive and admin pages
  * stand on an opaque ground and opaque sections, so a canvas behind them would be hidden. This one
- * is fixed over the viewport above the content, takes no pointer, clears to transparent and draws
+ * is fixed over the viewport above the content, takes no pointer (the canvas's own wrapper sets
+ * `pointer-events: auto`, so `passive` turns that off as well), clears to transparent and draws
  * the points alone; each surface's face stays its own CSS `depth`, and the dim behind a dialog is
  * the DOM scrim. Mounted once, from the root layout.
  *
@@ -58,7 +59,7 @@ function SharedDustCanvas() {
       className="pointer-events-none fixed inset-0 z-[calc(var(--z-modal)_+_1)]"
     >
       <ObservedErrorBoundary fallback={null}>
-        <UniverseCanvas transparent active={visible} dpr={DPR}>
+        <UniverseCanvas transparent passive active={visible} dpr={DPR}>
           <DustChromeLayer source={dustRegistry} reducedMotion={reducedMotion} pointsOnly />
         </UniverseCanvas>
       </ObservedErrorBoundary>

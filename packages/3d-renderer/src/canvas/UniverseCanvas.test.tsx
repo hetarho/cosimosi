@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { act, cleanup, render } from '@testing-library/react'
-import { Component, StrictMode, type ReactNode } from 'react'
+import { Component, StrictMode, type CSSProperties, type ReactNode } from 'react'
 import type { WebGPURenderer } from 'three/webgpu'
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 
@@ -17,10 +17,12 @@ vi.mock('@react-three/fiber', async () => {
     Canvas: ({
       gl,
       frameloop,
+      style,
     }: {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       gl: (props: Record<string, unknown>) => any
       frameloop: string
+      style?: CSSProperties
     }) => {
       const renderer = useRef<unknown>(null)
       if (!renderer.current) {
@@ -29,7 +31,14 @@ vi.mock('@react-three/fiber', async () => {
       }
       // Scene children are deliberately dropped: R3F renders them through its own reconciler into
       // the three scene graph, never into the DOM.
-      return <div data-testid="r3f-canvas" data-frameloop={frameloop} />
+      // R3F's wrapper sets `pointer-events: auto` inline and spreads the caller's style after it.
+      return (
+        <div
+          data-testid="r3f-canvas"
+          data-frameloop={frameloop}
+          style={{ pointerEvents: 'auto', ...style }}
+        />
+      )
     },
   }
 })
@@ -133,6 +142,47 @@ class Boundary extends Component<
     )
   }
 }
+
+describe('UniverseCanvas (web) pointer input', () => {
+  beforeEach(() => {
+    vi.useFakeTimers()
+  })
+  afterEach(() => {
+    cleanup()
+    vi.runAllTimers()
+    vi.useRealTimers()
+    disposeSpy.mockClear()
+    glFactoryCalls.count = 0
+    backend.devices.length = 0
+  })
+  const wrapper = (node: ReactNode) => {
+    const view = render(node)
+    return view.getByTestId('r3f-canvas')
+  }
+
+  it('takes the pointer by default, as the universe, demo, empty sky and landing canvases do', () => {
+    expect(wrapper(<UniverseCanvas>{null}</UniverseCanvas>).style.pointerEvents).toBe('auto')
+    cleanup()
+    // A transparent viewport canvas (login, signup, landing) keeps its input too.
+    expect(wrapper(<UniverseCanvas transparent>{null}</UniverseCanvas>).style.pointerEvents).toBe(
+      'auto',
+    )
+  })
+
+  it('takes no pointer when passive, whatever its clear', () => {
+    expect(wrapper(<UniverseCanvas passive>{null}</UniverseCanvas>).style.pointerEvents).toBe(
+      'none',
+    )
+    cleanup()
+    const transparent = wrapper(
+      <UniverseCanvas transparent passive>
+        {null}
+      </UniverseCanvas>,
+    )
+    expect(transparent.style.pointerEvents).toBe('none')
+    expect(transparent.style.background).toBe('transparent')
+  })
+})
 
 describe('UniverseCanvas (web) device lifecycle', () => {
   beforeEach(() => {

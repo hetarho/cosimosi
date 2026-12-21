@@ -1,5 +1,12 @@
 import { Canvas, extend, type RootState } from '@react-three/fiber'
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from 'react'
 import * as THREE from 'three/webgpu'
 
 import { RENDERING } from '../tuning.ts'
@@ -53,6 +60,13 @@ export interface UniverseCanvasProps {
    */
   readonly transparent?: boolean
   /**
+   * The canvas takes no pointer input: a press reaches the page beneath. R3F's wrapper `div` sets
+   * `pointer-events: auto` inline, which beats any class the host puts on an ancestor, so a canvas
+   * laid over page controls must say so here. Independent of `transparent`: the login, signup and
+   * landing skies are transparent and still take input. Web only; native has no DOM hit-testing.
+   */
+  readonly passive?: boolean
+  /**
    * The curve that lands accumulated light on the display. The scene ADDS light everywhere (stars,
    * the colour field, bloom), so without a curve a dense region clips per channel and reads white
    * regardless of what colour it was — see `tone-mapping.ts`. three's post pipeline reads this off
@@ -91,6 +105,15 @@ export function UniverseCanvas(props: UniverseCanvasProps) {
   return <CanvasDevice key={props.forceWebGL ? 'webgl2' : 'auto'} {...props} />
 }
 
+// R3F spreads `style` after its own `pointerEvents`, so the value set here wins.
+function canvasStyle(transparent: boolean, passive: boolean): CSSProperties | undefined {
+  if (!transparent && !passive) return undefined
+  return {
+    ...(transparent ? { background: 'transparent' } : null),
+    ...(passive ? { pointerEvents: 'none' } : null),
+  }
+}
+
 function CanvasDevice({
   children,
   dpr = DEFAULT_CANVAS_DPR,
@@ -100,6 +123,7 @@ function CanvasDevice({
   clearColor = 0x000000,
   forceWebGL = false,
   transparent = false,
+  passive = false,
   toneMapping = RENDERING.toneMapping,
   exposure = RENDERING.toneMappingExposure,
   active = true,
@@ -175,7 +199,7 @@ function CanvasDevice({
       frameloop={frameloop}
       dpr={dpr}
       camera={{ fov, far, position: cameraPosition as [number, number, number] }}
-      style={transparent ? { background: 'transparent' } : undefined}
+      style={canvasStyle(transparent, passive)}
       onCreated={(state) => {
         readRoot.current = state.get
         state.setSize(state.size.width, state.size.height)

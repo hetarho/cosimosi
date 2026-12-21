@@ -118,7 +118,6 @@ gusta-registered: true
 | T347 | Multisample the web scene pass where it is measured to fit | ARCH | T342 | blocked@261213 |
 | T428 | GUSTA skill copies, TASTE.md and sketch leftovers stop widening the affected checks | ARCH | - | todo |
 | T431 | A text control's dust cloud is as faint as it is unformed and leaves nothing behind | UI VIS ARCH | - | todo |
-| T432 | The shared dust host never takes the pointer, so the diary reader answers again | UI DIARY ARCH | - | todo |
 | T433 | The dust registry marks what lies under an open Dialog or Sheet and hides it whole | UI ARCH | - | todo |
 | T434 | The dust simulation releases a covered surface's dust whole | UI VIS ARCH | T433 | todo |
 | T435 | Chrome with no dust joins the cover rule through one hook, and covered focus is handed over and back | UI ARCH | T433 | todo |
@@ -138,6 +137,6 @@ gusta-registered: true
 | guidesky | 2 | 1 | 1 | 0 | 0 | 0 | 0 | 2026-12-16T09:04:24.440Z | [history](work/guidesky.json) |
 
 ## next
-- gusta-implement-task T432
+- gusta-implement-task T433
 - gusta-implement-task T431
 - gusta-implement-task T428
