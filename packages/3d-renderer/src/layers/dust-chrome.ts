@@ -77,6 +77,12 @@ export interface DustChromeMeasure {
   /** A control whose ARIA state says it is the chosen one (UI-68): pressed, selected, checked or
    *  current. A resting state, apart from hover and focus. */
   readonly held?: boolean
+  /** Some part of the box lies under an open `Dialog` or `Sheet` (UI-70), or it sits inside a
+   *  surface that does. The registry decides this; the simulation only acts on it: it draws none of
+   *  the surface's dust, reports no content, and seats the dust again in place when this clears.
+   *  Left out, the surface is never covered, so a registry that does not say gets today's
+   *  behaviour. */
+  readonly covered?: boolean
 }
 
 /** What the simulation tells a surface about itself each frame, for the DOM half to follow. */
@@ -573,6 +579,10 @@ const RIPPLE_MS = 420
 const BURST_MS = 380
 /** How quickly the dim, hover and focus responses ease in and out. */
 const RESPONSE_MS = 160
+/** A surface the registry covers (UI-70) eases out of sight on that clock, and once it is this
+ *  far gone it is whole: its points go back to the pool and its content readout is exactly 0.
+ *  What is left at this point is a few percent of its alpha. */
+const COVER_RELEASED = 0.96
 /** How far the pointer's reach extends. */
 const POINTER_RADIUS = 110
 
@@ -646,6 +656,9 @@ export interface DustFrameSurface extends DustAppearance {
   readonly invalid?: boolean
   readonly valid?: boolean
   readonly held?: boolean
+  /** The registry's cover verdict this frame (UI-70). A cue is not told: it is covered when the
+   *  surface it circles is. */
+  readonly covered?: boolean
   /** Already seen whole: seat the dust in place. Read on the surface's first frame only. */
   readonly arrived?: boolean
   /** The surface whose press brought this one up. Read on the surface's first frame only. */
@@ -709,6 +722,12 @@ interface SurfaceState {
   /** Eased responses, 0..1. */
   dim: number
   cover: number
+  /** The registry's cover verdict on the last frame, so reduced motion can see it change. */
+  covered: boolean
+  /** Covered and fully eased out: the surface holds no points and asks for none. */
+  released: boolean
+  /** Its points were given back by the cover and not yet taken up again: they return seated. */
+  wasReleased: boolean
   hover: number
   focus: number
   /** How held the control is (UI-68); apart from `this.held`, which is the slots it owns. */
@@ -1009,6 +1028,9 @@ export class DustChromeSim {
         phase: seated ? 'settled' : 'scattered',
         dim: 0,
         cover: 0,
+        covered: false,
+        released: false,
+        wasReleased: false,
         hover: 0,
         focus: 0,
         held: 0,
@@ -1074,6 +1096,9 @@ export class DustChromeSim {
 
     for (const surface of surfaces) {
       const state = this.stateOf(surface)
+      // What the registry says lies under an open Dialog or Sheet (UI-70) is covered whole, by
+      // whatever share. Anything it has not flagged keeps the proportional release below.
+      const covered = coveredBy(surface, byId)
       const enter = state.enterMs
       const leave = reducedMotion ? REDUCED_LEAVE_MS : state.leaveMs
       const before = state.gather
@@ -1124,21 +1149,33 @@ export class DustChromeSim {
       }
       if (state.handing) this.advanceHand(surface, state, now, dt)
 
-      // A press is an edge: the ripple starts on the frame the pointer goes down.
-      if (surface.pressed && !state.wasPressed) state.pressedAt = now
-      state.wasPressed = surface.pressed
+      // A press is an edge: the ripple starts on the frame the pointer goes down. A covered
+      // surface takes no press.
+      const pressed = surface.pressed && !covered
+      if (pressed && !state.wasPressed) state.pressedAt = now
+      state.wasPressed = pressed
 
       // Behind a modal: dim and loosen by the modal's own gather, so the two move together; and
       // under it: release the dust by how much of this surface the modal covers.
       state.behindModal = !!modal && !surface.aboveScrim && !isInside(surface, modal.id)
       state.foreground = !!surface.aboveScrim || (!!modal && !state.behindModal)
       const dimTarget = modal && state.behindModal ? this.stateOf(modal).gather : 0
-      const coverTarget = modal && dimTarget > 0 ? overlap(surface.rect, modal.rect) * dimTarget : 0
+      const coverTarget = covered
+        ? 1
+        : modal && dimTarget > 0
+          ? overlap(surface.rect, modal.rect) * dimTarget
+          : 0
       state.clip = modal && dimTarget >= 0.55 ? modal.rect : null
       state.dim += (dimTarget - state.dim) * Math.min(1, response)
-      state.cover += (coverTarget - state.cover) * Math.min(1, response)
-      const hoverTarget = surface.hovered && !surface.disabled ? 1 : 0
-      const focusTarget = surface.focused ? 1 : 0
+      // Under reduced motion the cover is complete on the frame the verdict changes, both ways.
+      if (reducedMotion && (covered || state.covered)) state.cover = coverTarget
+      else state.cover += (coverTarget - state.cover) * Math.min(1, response)
+      state.covered = covered
+      // A covered surface answers to no hand: it is inert, whatever the DOM last said.
+      const hovered = surface.hovered && !covered
+      const focused = surface.focused && !covered
+      const hoverTarget = hovered && !surface.disabled ? 1 : 0
+      const focusTarget = focused ? 1 : 0
       state.hover += (hoverTarget - state.hover) * Math.min(1, response)
       state.focus += (focusTarget - state.focus) * Math.min(1, response)
       // Held moves nothing, so reduced motion shows it on the frame it is first seen.
@@ -1149,12 +1186,21 @@ export class DustChromeSim {
       if (surface.kind === 'button-text') {
         // Read straight from the hand, not the eased hover: under reduced motion the cloud is
         // there on the first frame and gone on the frame the hand leaves.
-        const lit = !surface.leaving && ((surface.hovered && !surface.disabled) || surface.focused)
+        const lit = !surface.leaving && ((hovered && !surface.disabled) || focused)
         state.cloud = reducedMotion
           ? lit
             ? 1
             : 0
           : clamp01(state.cloud + (lit ? dt / TEXT_CLOUD_IN_MS : -dt / TEXT_CLOUD_OUT_MS))
+      }
+      // Eased all the way out, the cover is whole: the surface gives every point back to the
+      // pool and its readout is exactly 0. It is not scattered, so its gather stays where it was
+      // and lifting the cover only eases `cover` back and seats the dust again in place.
+      state.released = covered && state.cover >= COVER_RELEASED
+      if (state.released) {
+        state.cover = 1
+        state.cloud = 0
+        state.wasReleased = true
       }
     }
   }
@@ -1207,7 +1253,8 @@ export class DustChromeSim {
   ) {
     for (const [id, slots] of this.held) {
       const state = this.states.get(id)
-      if (!state || (state.leavingSince !== null && state.gather === 0)) {
+      // A covered surface that has eased out of sight gives every point back to the pool (UI-70).
+      if (!state || state.released || (state.leavingSince !== null && state.gather === 0)) {
         this.give(slots, slots.length)
         if (state) {
           state.handing = false
@@ -1227,6 +1274,8 @@ export class DustChromeSim {
         continue
       }
       const state = this.stateOf(surface)
+      // Released by the cover: it asks for nothing until the cover lifts, then comes back seated.
+      if (state.released) continue
       open.push(surface)
       requests.push(
         dustRequest(surface.kind, rimPerimeter(cloudBox(surface)), {
@@ -1318,14 +1367,19 @@ export class DustChromeSim {
     const unpaired: Arrival[] = []
     for (const arrival of arrivals) {
       const { surface, state, desired } = arrival
+      // Its points went back to the pool under a cover that has since lifted.
+      const returning = state.wasReleased
+      state.wasReleased = false
       if (surface.kind === 'button-text') {
         // A text control's cloud comes from nowhere and fades in on its own clock.
         this.take(this.held.get(surface.id)!, desired, now)
         continue
       }
       if (state.gather >= 1) {
-        // Taken up already whole.
-        this.take(this.held.get(surface.id)!, desired, now, IN_PLACE)
+        // Taken up already whole: seated in place, never gathered again (UI-65). Coming back from
+        // under a cover under reduced motion, it is whole on this frame.
+        const at = returning && reducedMotion ? now - ADOPT_FADE_MS : now
+        this.take(this.held.get(surface.id)!, desired, at, IN_PLACE)
         continue
       }
       if (reducedMotion) continue
@@ -2236,6 +2290,7 @@ export class DustChromeRoster {
         invalid: measured?.invalid ?? false,
         valid: measured?.valid ?? false,
         held: measured?.held ?? false,
+        covered: measured?.covered ?? false,
         arrived: surface.arrived,
         originId: surface.originId,
         tone: surface.tone ?? null,
@@ -2498,6 +2553,27 @@ function around(
     height: rect.height + standoff * 2,
     radii,
   }
+}
+
+/**
+ * Whether the registry's cover (UI-70) holds this surface this frame. The registry owns the
+ * rule; this is the backstop for what it never covers: a toast, a tooltip and whatever stands
+ * above the modal layer ignore the flag. A cue is not told and goes with the surface it circles.
+ */
+function coveredBy(
+  surface: DustFrameSurface,
+  byId: ReadonlyMap<number, DustFrameSurface>,
+): boolean {
+  if (surface.kind === 'cue') {
+    const target = surface.parentId === null ? undefined : byId.get(surface.parentId)
+    return target !== undefined && target.kind !== 'cue' && coveredBy(target, byId)
+  }
+  return (
+    surface.covered === true &&
+    surface.kind !== 'toast' &&
+    surface.kind !== 'tooltip' &&
+    !surface.aboveScrim
+  )
 }
 
 function centreDistance(a: DustChromeRect, b: DustChromeRect): number {

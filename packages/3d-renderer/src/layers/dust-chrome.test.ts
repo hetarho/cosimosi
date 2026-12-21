@@ -1494,6 +1494,302 @@ describe('DustChromeSim', () => {
     }
     expect(dustLiftOf('button-text', false)).toBeNull()
   })
+
+  // ── A surface under an open Dialog or Sheet (UI-70) ──────────────────────────────────────────
+
+  describe('a covered surface', () => {
+    const spot: DustChromeRect = { x: 600, y: 120, width: 160, height: 40, radii: [8, 8, 8, 8] }
+    const covering = (surface: DustFrameSurface): DustFrameSurface => ({
+      ...surface,
+      covered: true,
+    })
+
+    /** Every kind and state the cover has to reach, each as it would be drawn uncovered. */
+    const cases: readonly [string, DustFrameSurface][] = [
+      ['in-flow panel', open(1, panel)],
+      ['field', open(1, spot, { kind: 'field' })],
+      ['hovered contained button', open(1, spot, { kind: 'button-contained', hovered: true })],
+      ['primary contained button', open(1, spot, { kind: 'button-contained', primary: true })],
+      ['held control', open(1, spot, { kind: 'button-outlined', held: true })],
+      ['pressed outlined button', open(1, spot, { kind: 'button-outlined', pressed: true })],
+      ['accent outlined button', open(1, spot, { kind: 'button-outlined', emphasis: 'accent' })],
+      ['hovered text button', text(1, { hovered: true })],
+      ['keyboard-focused text button', text(1, { focused: true })],
+    ]
+
+    /** What the sim holds of one surface, frame by frame, as plain numbers a test can compare. */
+    const frames = (
+      sim: DustChromeSim,
+      script: (t: number) => readonly DustFrameSurface[],
+      to: number,
+    ) => {
+      const out: { points: number[]; bodies: number[]; readouts: (number | undefined)[] }[] = []
+      for (let t = 0; t <= to; t += 16) {
+        sim.step(script(t), t, false, view)
+        out.push({
+          points: Array.from(sim.points.subarray(0, sim.pointCount * DUST_POINT_STRIDE)),
+          bodies: Array.from(sim.bodies.subarray(0, sim.bodyCount * DUST_BODY_STRIDE)),
+          readouts: [sim.readout(1)?.content, sim.readout(2)?.content, sim.readout(3)?.content],
+        })
+      }
+      return out
+    }
+
+    it('leaves every frame as it was when `covered` is left out or false', () => {
+      const scene = (flag: boolean | undefined) => {
+        const extra = flag === undefined ? {} : { covered: flag }
+        const modal = open(9, panel, { scrim: true, ...extra })
+        const hud = open(1, spot, { kind: 'button-contained', hovered: true, ...extra })
+        const under = open(
+          2,
+          { x: 200, y: 150, width: 160, height: 40, radii: [8, 8, 8, 8] },
+          extra,
+        )
+        const inside = open(
+          3,
+          { x: 150, y: 300, width: 120, height: 36, radii: [8, 8, 8, 8] },
+          {
+            parentId: 9,
+            kind: 'field',
+            ...extra,
+          },
+        )
+        const plain = text(4, { hovered: true, ...extra })
+        return (t: number) =>
+          t < 1000
+            ? [hud, under, plain]
+            : t < 2600
+              ? [hud, under, plain, modal, inside]
+              : [hud, under, plain]
+      }
+      const record = (flag: boolean | undefined) => {
+        const sim = new DustChromeSim(DUST_CHROME_CEILING, 3)
+        return frames(sim, scene(flag), 3600)
+      }
+      const reference = record(undefined)
+      expect(reference.length).toBeGreaterThan(200)
+      expect(record(false)).toEqual(reference)
+    })
+
+    it.each(cases)(
+      'draws none of a %s once the cover has eased in, and reports no content',
+      (_, surface) => {
+        const sim = new DustChromeSim()
+        run(sim, [surface], 0, 1500)
+        const shown = surface.kind === 'button-text' ? 'cloud' : 'seam'
+        expect(sim.heldBy(1), shown).toBeGreaterThan(0)
+        expect(sim.readout(1)?.content).toBe(1)
+
+        // The cover eases in, it does not cut: a few frames on, some of it is still there.
+        run(sim, [covering(surface)], 1516, 1580)
+        expect(sim.readout(1)?.content).toBeGreaterThan(0)
+        expect(sim.readout(1)?.content).toBeLessThan(1)
+
+        run(sim, [covering(surface)], 1596, 3000)
+        expect(sim.heldBy(1)).toBe(0)
+        expect(sim.slotsInUse).toBe(0)
+        expect(motes(sim)).toEqual([])
+        expect(sim.bodyCount).toBe(0)
+        // The surface is not scattered: it is still whole, just out of sight.
+        expect(sim.readout(1)?.content).toBe(0)
+        expect(sim.readout(1)?.gather).toBe(1)
+        expect(sim.readout(1)?.phase).toBe('settled')
+      },
+    )
+
+    it('draws no face or lift for a covered Sheet, whose own scrim still dims the sky', () => {
+      const sim = new DustChromeSim()
+      const sheet = open(2, { ...panel, x: 900, width: 300 }, { scrim: true, covered: true })
+      const behind = open(1, panel)
+      run(sim, [behind, sheet], 0, 2500)
+      // A Dialog above the Sheet covers it: its face, lift, dust and content are gone.
+      expect(bodyAt(sim, sheet.rect)).toBeNull()
+      expect(sim.heldBy(2)).toBe(0)
+      expect(sim.readout(2)?.content).toBe(0)
+      // What is left is the one dim ahead of the bodies and the face of the chrome behind it.
+      expect(sim.bodyCount).toBe(2)
+      expect(sim.bodies[2]).toBeGreaterThan(view.width)
+      expect(bodyAt(sim, behind.rect)).not.toBeNull()
+    })
+
+    it('treats a covered text button as neither hovered nor focused, whatever the DOM last said', () => {
+      const sim = new DustChromeSim()
+      run(sim, [text(1, { hovered: true, focused: true, pressed: true, covered: true })], 0, 1500)
+      expect(sim.heldBy(1)).toBe(0)
+      expect(motes(sim)).toEqual([])
+      // Uncovered under the same hand, the cloud lights as it always did.
+      run(sim, [text(1, { hovered: true, focused: true })], 1516, 2600)
+      expect(sim.heldBy(1)).toBeGreaterThan(140)
+    })
+
+    it('takes a cue down with the surface it circles, and a cue alone is not told', () => {
+      const sim = new DustChromeSim()
+      const target = open(1, spot, { kind: 'button-contained' })
+      const ring = open(2, stood(spot), { kind: 'cue', parentId: 1, aboveScrim: true })
+      run(sim, [target, ring], 0, 2500)
+      expect(sim.heldBy(2)).toBeGreaterThan(0)
+      expect(sim.readout(2)?.content).toBe(1)
+
+      run(sim, [covering(target), ring], 2516, 4200)
+      expect(sim.heldBy(1)).toBe(0)
+      expect(sim.heldBy(2)).toBe(0)
+      expect(sim.readout(2)?.content).toBe(0)
+      expect(sim.slotsInUse).toBe(0)
+
+      // The ring's own flag never covers it while what it circles is not covered.
+      const free = new DustChromeSim()
+      run(free, [target, covering(ring)], 0, 2500)
+      expect(free.heldBy(2)).toBeGreaterThan(0)
+      expect(free.readout(2)?.content).toBe(1)
+    })
+
+    it.each([
+      ['toast', { kind: 'toast' as const }],
+      ['tooltip', { kind: 'tooltip' as const }],
+      ['surface above the scrim', { kind: 'button-contained' as const, aboveScrim: true }],
+    ])('leaves a %s alone: the registry never covers one, and this is the backstop', (_, extra) => {
+      const sim = new DustChromeSim()
+      const shown = open(1, spot, { ...extra, covered: true })
+      run(sim, [shown], 0, 3000)
+      expect(sim.heldBy(1)).toBe(dustRequest(extra.kind, rimPerimeter(spot)).request)
+      expect(sim.readout(1)?.content).toBe(1)
+      expect(sim.bodyCount).toBe(1)
+      expect(spread(sim, spot).alpha).toBeGreaterThan(0.1)
+    })
+
+    it('comes back seated in place when the cover lifts: never scattered, never gathered again', () => {
+      const sim = new DustChromeSim()
+      const reference = new DustChromeSim()
+      const shown = open(1, panel)
+      run(sim, [shown], 0, 1500)
+      run(reference, [shown], 0, 4400)
+      const request = dustRequest('panel', rimPerimeter(panel)).request
+      expect(sim.heldBy(1)).toBe(request)
+      const seated = spread(sim, panel)
+      run(sim, [covering(shown)], 1516, 3000)
+      expect(sim.heldBy(1)).toBe(0)
+
+      const phases = new Set<string>()
+      let before = 0
+      let first = true
+      for (let t = 3016; t <= 4400; t += 16) {
+        sim.step([shown], t, false, view)
+        const readout = sim.readout(1)!
+        phases.add(readout.phase)
+        expect(readout.gather).toBe(1)
+        // No mote ever flies in from the halo.
+        expect(spread(sim, panel).far).toBe(0)
+        expect(readout.content).toBeGreaterThanOrEqual(before)
+        if (first) {
+          // The same frame it lifts, the surface is on its way back, not still gone.
+          expect(sim.heldBy(1)).toBe(request)
+          expect(readout.content).toBeGreaterThan(0)
+          first = false
+        }
+        before = readout.content
+      }
+      expect([...phases]).toEqual(['settled'])
+      expect(before).toBeCloseTo(1, 2)
+      expect(spread(sim, panel).n).toBe(seated.n)
+      expect(spread(sim, panel).alpha).toBeCloseTo(seated.alpha, 1)
+      expect(bodyAt(sim, panel)?.alpha).toBeCloseTo(bodyAt(reference, panel)!.alpha, 2)
+    })
+
+    it('turns back from where it is when the cover lifts before it has eased in', () => {
+      const sim = new DustChromeSim()
+      const shown = open(1, spot, { kind: 'button-contained' })
+      run(sim, [shown], 0, 1500)
+      const held = sim.heldBy(1)
+      run(sim, [covering(shown)], 1516, 1596)
+      const partway = sim.readout(1)!.content
+      expect(partway).toBeGreaterThan(0)
+      expect(partway).toBeLessThan(1)
+      // Nothing was given back yet, so nothing has to be taken up again.
+      expect(sim.heldBy(1)).toBe(held)
+      run(sim, [shown], 1612, 2400)
+      expect(sim.heldBy(1)).toBe(held)
+      expect(sim.readout(1)?.content).toBeCloseTo(1, 2)
+      expect(sim.readout(1)?.phase).toBe('settled')
+    })
+
+    it('gives a surface first seen under a cover its seat, whole, once the cover lifts', () => {
+      const sim = new DustChromeSim()
+      const shown = open(1, panel)
+      run(sim, [covering(shown)], 0, 2400)
+      expect(sim.heldBy(1)).toBe(0)
+      expect(sim.readout(1)?.gather).toBe(1)
+      sim.step([shown], 2416, false, view)
+      expect(sim.readout(1)?.phase).toBe('settled')
+      run(sim, [shown], 2432, 3600)
+      expect(spread(sim, panel).far).toBe(0)
+      expect(sim.readout(1)?.content).toBeCloseTo(1, 2)
+    })
+
+    it('hands the freed points back to the shared pool, and takes them from it on return', () => {
+      const request = dustRequest('panel', rimPerimeter(panel)).request
+      // A pool that cannot serve two panels in full.
+      const sim = new DustChromeSim(Math.round(request * 1.4), 5)
+      const other = open(2, { ...panel, x: 700 })
+      const kept = open(1, panel)
+      // `other` is served first, so `kept` is the one the crowd thins.
+      run(sim, [other, kept], 0, 1500)
+      expect(sim.heldBy(1) + sim.heldBy(2)).toBeLessThanOrEqual(sim.capacity)
+      expect(sim.heldBy(1)).toBeLessThan(request)
+
+      run(sim, [covering(other), kept], 1516, 3200)
+      expect(sim.heldBy(2)).toBe(0)
+      expect(sim.heldBy(1)).toBe(request)
+      expect(sim.slotsInUse).toBe(request)
+
+      run(sim, [other, kept], 3216, 5000)
+      expect(sim.heldBy(2)).toBeGreaterThan(0)
+      expect(sim.heldBy(1) + sim.heldBy(2)).toBeLessThanOrEqual(sim.capacity)
+      expect(sim.slotsInUse).toBe(sim.heldBy(1) + sim.heldBy(2))
+    })
+
+    it('is complete on the frame the flag changes under reduced motion, both ways', () => {
+      const request = dustRequest('panel', rimPerimeter(panel)).request
+      const reference = new DustChromeSim()
+      const sim = new DustChromeSim()
+      const shown = open(1, panel)
+      for (const each of [reference, sim]) {
+        each.step([shown], 0, true, view)
+        each.step([shown], 16, true, view)
+      }
+      expect(sim.heldBy(1)).toBe(request)
+      expect(sim.readout(1)?.content).toBe(1)
+
+      sim.step([covering(shown)], 32, true, view)
+      expect(sim.heldBy(1)).toBe(0)
+      expect(motes(sim)).toEqual([])
+      expect(sim.bodyCount).toBe(0)
+      expect(sim.readout(1)?.content).toBe(0)
+
+      sim.step([shown], 48, true, view)
+      // A surface that was never covered has long since finished its own fade-in.
+      reference.step([shown], 600, true, view)
+      expect(sim.heldBy(1)).toBe(request)
+      expect(sim.readout(1)?.content).toBe(1)
+      expect(sim.readout(1)?.phase).toBe('settled')
+      // Every point is fully there, not fading in: as bright as one that was never covered.
+      expect(spread(sim, panel).alpha).toBeCloseTo(spread(reference, panel).alpha, 2)
+      expect(bodyAt(sim, panel)?.alpha).toBeCloseTo(bodyAt(reference, panel)!.alpha, 6)
+    })
+
+    it('does the same for a hovered text button under reduced motion', () => {
+      const sim = new DustChromeSim()
+      const hovered = text(1, { hovered: true })
+      sim.step([hovered], 0, true, view)
+      expect(motes(sim).length).toBeGreaterThan(140)
+      sim.step([covering(hovered)], 16, true, view)
+      expect(sim.heldBy(1)).toBe(0)
+      expect(motes(sim)).toEqual([])
+      sim.step([hovered], 32, true, view)
+      const back = motes(sim)
+      expect(back.length).toBeGreaterThan(140)
+      for (const mote of back) expect(mote.alpha).toBeGreaterThan(0)
+    })
+  })
 })
 
 describe('DustChromeRoster', () => {
@@ -1591,6 +1887,44 @@ describe('DustChromeRoster', () => {
     expect(frame(roster, [hud], 64, { gather: 0 }).list).toHaveLength(0)
     // A surface that never had a box is simply not there.
     expect(frame(new DustChromeRoster(), [surface(9, { rect: null })], 0).list).toHaveLength(0)
+  })
+
+  it('carries the registry\u2019s cover verdict to the frame, and false when the registry says nothing (UI-70)', () => {
+    const roster = new DustChromeRoster()
+    const told = (covered: boolean | undefined) => ({
+      rect,
+      hovered: false,
+      pressed: false,
+      focused: false,
+      disabled: false,
+      ...(covered === undefined ? {} : { covered }),
+    })
+    const under = surface(1, { measure: () => told(true) })
+    const free = surface(2, { measure: () => told(false), rect: { ...rect, y: 300 } })
+    const silent = surface(3, { measure: () => told(undefined), rect: { ...rect, y: 500 } })
+    // A cue's own box is read for its place only: the sim decides it from the surface it circles.
+    const ring = surface(4, {
+      kind: 'cue',
+      measure: () => ({
+        ...told(true),
+        rect: {
+          ...rect,
+          x: rect.x - 8,
+          y: rect.y - 8,
+          width: rect.width + 16,
+          height: rect.height + 16,
+        },
+      }),
+    })
+    const { list } = frame(roster, [under, free, silent, ring], 0)
+    expect(list.find((item) => item.id === 1)?.covered).toBe(true)
+    expect(list.find((item) => item.id === 2)?.covered).toBe(false)
+    expect(list.find((item) => item.id === 3)?.covered).toBe(false)
+    expect(list.find((item) => item.id === 4)).toMatchObject({ kind: 'cue', parentId: 1 })
+    expect(list.find((item) => item.id === 4)?.covered).toBeUndefined()
+    // The ghost of a surface the DOM has dropped keeps what it was last told.
+    const after = frame(roster, [free, silent], 16)
+    expect(after.list.find((item) => item.id === 1)).toMatchObject({ leaving: true, covered: true })
   })
 
   it('carries a button\u2019s role to the frame, and keeps it on the ghost of one the DOM has dropped', () => {

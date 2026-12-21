@@ -118,7 +118,7 @@ gusta-registered: true
 | T347 | Multisample the web scene pass where it is measured to fit | ARCH | T342 | blocked@261213 |
 | T428 | GUSTA skill copies, TASTE.md and sketch leftovers stop widening the affected checks | ARCH | - | todo |
 | T431 | A text control's dust cloud is as faint as it is unformed and leaves nothing behind | UI VIS ARCH | - | todo |
-| T434 | The dust simulation releases a covered surface's dust whole | UI VIS ARCH | T433 | todo |
+| T434 | The dust simulation releases a covered surface's dust whole | UI VIS ARCH | T433 | doing@261221.uipolish |
 | T435 | Chrome with no dust joins the cover rule through one hook, and covered focus is handed over and back | UI ARCH | T433 | todo |
 | T436 | The universe and demo chrome never show through or beside the edge of an open panel | UI DECOR ARCH | T434 T435 | todo |
 | T437 | The inner-sky controls stop being translucent blurred pills | UI CONSOL ARCH | - | todo |
