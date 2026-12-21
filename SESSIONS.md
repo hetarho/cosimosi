@@ -4,7 +4,7 @@
 ## active
 | tag | host | mode | since | at | doing | branch | commit | session |
 |---|---|---|---|---|---|---|---|---|
-| skyflow | DESKTOP-VKPLS8P | autopilot | 2026-12-21T02:50Z | 2026-12-21T03:02Z | T399 | gusta-session-start-skyflow-e3c45d90 | 17454de55468 | 4509d601fbb0ae3b4b154273 |
+| skyflow | DESKTOP-VKPLS8P | autopilot | 2026-12-21T02:50Z | 2026-12-21T03:06Z | - | gusta-session-start-skyflow-e3c45d90 | 17454de55468 | 4509d601fbb0ae3b4b154273 |
 
 ## inbox
 - 261109 decided T250 T251 T252 T253 T254 T255 T256 T257 T258 T259 T260 T261 T262 T263 T264 T265 T266 T267: local13 six-hour run integrated 18 independently reviewed tasks for landing, demo and post-signup tour UX; final pnpm check passes 4a1789fd in 190s; 26 owner options parked in review/landing-tutorial-ux-261109 with a decision page linked from reports/261109-local13
@@ -231,7 +231,13 @@
 - 261221 decided T399 CONSOL-22 VIS-20: T399 CrossingCamera cannot read the R3F camera itself: the renderer seam lint (eslint.config.packages.mjs, VIS-20) bans @react-three/* outside @cosimosi/3d-renderer → added a generic PoseCamera layer there (layers/PoseCamera.tsx with a render-less test; exported from index.ts and index.native.ts, outside touches) that hands the held camera axes to onBegin, runs onFrame at priority -1, writes position and quaternion from a pose buffer, keeps far at max(minFar, 1.5 x eye distance) and restores pose and far on unmount; CrossingCamera in InnerSkyScene.tsx binds it to beginCrossing, tickFlight, projectFlight and flight.view (alt: camera writes inside StellarVolume, which the task removes | importing R3F in universe-render, which breaks the seam)
 - 261221 decided T399 CONSOL-24: T399 the arrival point now moves with the entry direction, so beginCrossing re-sorts flight.map.order nearest-first from the actual arrival point (nearestOrder, shared with innerSkyLayout, which keeps the +z order for flights that never begin a crossing) so next and previous keep CONSOL-24's nearest-first order from where the viewer arrives; the stream cloud re-uploads once through a one-shot LightCloud.moved flag instead of dynamic (alt: keep the layout's +z order | dynamic re-upload every frame)
 
+## unlanded
+| id | tag | branch | commit | at |
+|---|---|---|---|---|
+| T399 | skyflow | gusta-session-start-skyflow-e3c45d90 | 17454de55468 | 2026-12-21T03:06Z |
+
 ## log
+- 261221 T399 done
 - 261221 gusta-create-task userflow: T399-T426 created from 24 pending domains (416a028c); CONSOL r5, DIARY r4, MEM r7, DEMO r9, CLIENT r5, TWINK r6
 - 261221 ONB r4..r5 no-op (no code impact: wording aligned to what is built)
 - 261221 MOOD r3..r4 no-op (no code impact: wording aligned to what is built)
@@ -251,4 +257,3 @@
 - 261219 sketch one-universe-home follow-up: make controls clickable, use shared glyphs, refine galaxy and stars on both variants
 - 261219 gusta-doc-review ACCT ACH ADMIN AI ARCH AUTH CLIENT CONSOL DECOR DEL DEMO DIARY ENC ERR FORGET INV LINK MEM MKT MOOD OBS ONB PROD RECALL SCI SOCIAL TIME TWINK UI UL VIS WRITE start
 - 261219 sketch one-universe-home stage 3: current product /universe, A spiral tour and B mood navigation, 384 sample gists, await owner choice
-- 261219 sketch one-universe-home start
