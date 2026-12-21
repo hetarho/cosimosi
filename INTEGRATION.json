@@ -618,7 +618,7 @@
       "host": "DESKTOP-VKPLS8P",
       "pid": 3507345
     },
-    "phase": "checking",
+    "phase": "verified",
     "land": "main",
     "base": "0d30a451da2d3291b35f8c02f9c323d91010099a",
     "cohort": [
@@ -652,13 +652,13 @@
       {
         "command": "pnpm check",
         "schemaVersion": 1,
-        "ok": false,
-        "exitCode": 1,
+        "ok": true,
+        "exitCode": 0,
         "cached": false,
         "timedOut": false,
         "cancelled": false,
         "stale": false,
-        "ms": 64606,
+        "ms": 466125,
         "scope": {
           "TIER": "batch",
           "DIFF_BASE": "0d30a451da2d3291b35f8c02f9c323d91010099a",
@@ -666,21 +666,20 @@
           "TASKS": ""
         },
         "stage": "beta",
-        "commit": "25afab735993f6114e6be0ddb031e67d8c90aac6",
-        "tree": "c2b0e688f4840cc1040d088121580140f11d681b",
-        "log": "/home/hrlee/project/cosymosy/.git/gusta/v1/logs/check-2aa5a90d-4946-4546-9ea7-b2067898f218.log",
+        "commit": "d1ec1dbc7af5789f007e19ed9893aa995b904846",
+        "tree": "199e18961ad97f8671c8adb07d4317271fed57b3",
+        "log": "/home/hrlee/project/cosymosy/.git/gusta/v1/logs/check-b098691f-e705-4be0-b3ca-0c07d0388323.log",
         "tail": [
-          "  · checked 0 relative links across .claude/skills, .codex/skills (SKILL.md only)",
-          "  · checked 11 top-level spec/ entries against the layout",
-          "  ✗ spec/TASTE.md is outside the spec layout — rules belong in spec/ssot/, work in spec/tasks/ (spec/FORMAT.md).",
+          "  ✓ wrote 47 token(s) + 1 theme block(s) to packages/ui/src/theme.gen.css",
           "",
-          "✗ 1 spec-hygiene issue(s).",
-          " ELIFECYCLE  Command failed with exit code 1.",
-          " ELIFECYCLE  Command failed with exit code 1.",
-          " ELIFECYCLE  Command failed with exit code 1."
+          "▶ codegen",
+          "  · buf generate (proto → Go·TS)",
+          "  ✓ buf 완료",
+          "  · sqlc generate (apps/api/db schema+queries → Go)",
+          "  ✓ sqlc 완료",
+          "  ✓ generated outputs are fresh"
         ],
         "failedTests": [],
-        "failure": "unclassified",
         "cleanup": {
           "scope": "process-group",
           "signalled": false,
@@ -733,6 +732,49 @@
           }
         ],
         "at": "2026-12-21T08:09:56.446Z"
+      },
+      {
+        "candidate": "d1ec1dbc7af5789f007e19ed9893aa995b904846",
+        "checks": [
+          {
+            "command": "pnpm check",
+            "schemaVersion": 1,
+            "ok": true,
+            "exitCode": 0,
+            "cached": false,
+            "timedOut": false,
+            "cancelled": false,
+            "stale": false,
+            "ms": 466125,
+            "scope": {
+              "TIER": "batch",
+              "DIFF_BASE": "0d30a451da2d3291b35f8c02f9c323d91010099a",
+              "TASK": "",
+              "TASKS": ""
+            },
+            "stage": "beta",
+            "commit": "d1ec1dbc7af5789f007e19ed9893aa995b904846",
+            "tree": "199e18961ad97f8671c8adb07d4317271fed57b3",
+            "log": "/home/hrlee/project/cosymosy/.git/gusta/v1/logs/check-b098691f-e705-4be0-b3ca-0c07d0388323.log",
+            "tail": [
+              "  ✓ wrote 47 token(s) + 1 theme block(s) to packages/ui/src/theme.gen.css",
+              "",
+              "▶ codegen",
+              "  · buf generate (proto → Go·TS)",
+              "  ✓ buf 완료",
+              "  · sqlc generate (apps/api/db schema+queries → Go)",
+              "  ✓ sqlc 완료",
+              "  ✓ generated outputs are fresh"
+            ],
+            "failedTests": [],
+            "cleanup": {
+              "scope": "process-group",
+              "signalled": false,
+              "escalated": false
+            }
+          }
+        ],
+        "at": "2026-12-21T08:20:23.925Z"
       }
     ],
     "path": "/home/hrlee/project/.gusta-worktrees/cosymosy-374cf989/integration-f558de5c-adaf-44c2-89a0-4f6b90b0a3f7",
