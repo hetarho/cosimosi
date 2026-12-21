@@ -525,6 +525,17 @@ func (f *fakeReleaseRepo) DeleteReleaseGroup(_ context.Context, _ platform.UserS
 	return nil
 }
 
+func (f *fakeReleaseRepo) ActiveReleases(_ context.Context, _ platform.UserScope, cutoff time.Time) ([]ReleaseSummary, error) {
+	out := []ReleaseSummary{}
+	for _, group := range f.groups {
+		if group.deletedAt.After(cutoff) {
+			out = append(out, ReleaseSummary{DiaryID: group.diaryID, MemoryCount: len(group.memoryIDs), DeletedAt: group.deletedAt})
+		}
+	}
+	slices.SortFunc(out, func(a, b ReleaseSummary) int { return a.DeletedAt.Compare(b.DeletedAt) })
+	return out, nil
+}
+
 func (f *fakeReleaseRepo) ExpiredReleaseGroups(_ context.Context, _ platform.UserScope, cutoff time.Time) ([]ReleaseGroup, error) {
 	out := []ReleaseGroup{}
 	for _, group := range f.groups {
@@ -1408,6 +1419,34 @@ func TestRetentionSweeperDueNoOpAndEarlyRetry(t *testing.T) {
 			t.Fatal("restored-group no-op re-deleted the live memory")
 		}
 	})
+}
+
+func TestListReleasesIsAPureReadWithAStrictDeadlineBoundary(t *testing.T) {
+	t.Parallel()
+	now := time.Date(2026, 8, 1, 12, 0, 0, 0, time.UTC)
+	window := retentionWindow()
+	repo := newFakeReleaseRepo()
+	repo.groups["g-edge"] = &fakeRelGroup{id: "g-edge", diaryID: "d-edge", deletedAt: now.Add(-window), memoryIDs: []string{"m1"}}
+	repo.groups["g-late"] = &fakeRelGroup{id: "g-late", diaryID: "d-late", deletedAt: now.Add(-window).Add(time.Nanosecond), memoryIDs: []string{"m2", "m3"}}
+	repo.groups["g-new"] = &fakeRelGroup{id: "g-new", diaryID: "d-new", deletedAt: now.Add(-time.Hour), memoryIDs: []string{"m4"}}
+	service := newReleaseService(t, repo, &fakeSealSuggester{}, now)
+
+	got, err := service.ListReleases(context.Background(), releaseTestScope(t))
+	if err != nil {
+		t.Fatalf("ListReleases failed: %v", err)
+	}
+	if len(got) != 2 || got[0].DiaryID != "d-late" || got[0].MemoryCount != 2 || got[1].DiaryID != "d-new" {
+		t.Fatalf("ListReleases = %+v, want d-late then d-new with the deadline-equal group excluded", got)
+	}
+	if want := got[0].DeletedAt.Add(window); !got[0].RestoreDeadline().Equal(want) {
+		t.Fatalf("RestoreDeadline = %v, want %v", got[0].RestoreDeadline(), want)
+	}
+	if repo.txCount != 0 || len(repo.operations) != 0 || len(repo.groups) != 3 {
+		t.Fatalf("ListReleases wrote: tx=%d operations=%v groups=%d", repo.txCount, repo.operations, len(repo.groups))
+	}
+	if _, err := service.ListReleases(context.Background(), platform.UserScope{}); !errors.Is(err, ErrScopeRequired) {
+		t.Fatalf("empty scope error = %v, want ErrScopeRequired", err)
+	}
 }
 
 func TestSweepHardDeletesOnlyExpiredGroups(t *testing.T) {

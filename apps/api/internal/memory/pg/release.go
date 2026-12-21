@@ -323,6 +323,30 @@ func (s Store) DeleteReleaseGroup(ctx context.Context, scope platform.UserScope,
 	})
 }
 
+// ActiveReleases lists the caller's release groups whose deleted_at is strictly after cutoff,
+// soonest first, each with the number of memories it soft-deleted. A read: no lock, no write.
+func (s Store) ActiveReleases(ctx context.Context, scope platform.UserScope, cutoff time.Time) ([]memory.ReleaseSummary, error) {
+	if err := s.ready(scope); err != nil {
+		return nil, err
+	}
+	rows, err := s.queries.ListActiveReleaseGroups(ctx, dbgen.ListActiveReleaseGroupsParams{
+		UserID: scope.UserID(),
+		Cutoff: pgTime(cutoff),
+	})
+	if err != nil {
+		return nil, err
+	}
+	releases := make([]memory.ReleaseSummary, 0, len(rows))
+	for _, row := range rows {
+		releases = append(releases, memory.ReleaseSummary{
+			DiaryID:     row.DiaryID,
+			MemoryCount: int(row.MemoryCount),
+			DeletedAt:   timeValue(row.DeletedAt),
+		})
+	}
+	return releases, nil
+}
+
 func (s Store) ExpiredReleaseGroups(ctx context.Context, scope platform.UserScope, cutoff time.Time) ([]memory.ReleaseGroup, error) {
 	if err := s.ready(scope); err != nil {
 		return nil, err

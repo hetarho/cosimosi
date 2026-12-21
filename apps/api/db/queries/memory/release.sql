@@ -247,6 +247,20 @@ WHERE n.user_id = sqlc.arg(user_id)
   )
 ORDER BY n.id;
 
+-- The caller's releases still inside their restore window, soonest deadline first, with how many memories
+-- each soft-deleted. A pure read (no FOR UPDATE): the cutoff is now - window, and the comparison is strict
+-- so a group exactly at its deadline is excluded, the same boundary Restore enforces.
+-- name: ListActiveReleaseGroups :many
+SELECT g.diary_id, g.deleted_at, COUNT(rm.episodic_memory_id)::int AS memory_count
+FROM release_groups AS g
+LEFT JOIN release_memories AS rm
+  ON rm.release_id = g.id
+ AND rm.user_id = g.user_id
+WHERE g.user_id = sqlc.arg(user_id)
+  AND g.deleted_at > sqlc.arg(cutoff)
+GROUP BY g.id
+ORDER BY g.deleted_at, g.id;
+
 -- Sweep read: release groups whose deleted_at has reached the retention cutoff (now - window),
 -- computed in the use-case. A restored group has been deleted, so it never appears — a restored release
 -- is a sweep no-op by construction.

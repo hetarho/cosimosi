@@ -232,6 +232,22 @@ func (s *ReleaseService) Restore(ctx context.Context, scope platform.UserScope, 
 	return result, nil
 }
 
+// ListReleases returns the caller's releases still inside their restore window, soonest deadline first.
+// A pure read: it opens no release transaction, takes no graph lock, runs no sweep and advances no
+// clock. A release is listed iff now is strictly before its deadline, the boundary Restore enforces.
+func (s *ReleaseService) ListReleases(ctx context.Context, scope platform.UserScope) ([]ReleaseSummary, error) {
+	if scope.UserID() == "" {
+		return nil, ErrScopeRequired
+	}
+	return s.releases.ActiveReleases(ctx, scope, s.now().Add(-retentionWindow()))
+}
+
+// RestoreDeadline is the instant a release stops being restorable: Restore succeeds strictly before it
+// and the retention sweep treats it as due.
+func (r ReleaseSummary) RestoreDeadline() time.Time {
+	return r.DeletedAt.Add(retentionWindow())
+}
+
 // SuggestLetGo is letting-go step 1 ([X6]): load the live memory, pre-filter the candidate set to
 // this-memory-only semantic neurons IN THE USE-CASE, and let the SealSuggester rank within that
 // already-safe set. It persists nothing (a metered LLM read), intersects the AI's references back with

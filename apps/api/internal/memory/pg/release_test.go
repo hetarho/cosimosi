@@ -541,6 +541,79 @@ func TestRestoreRefusedAfterWindowAndSweep(t *testing.T) {
 	}
 }
 
+func TestListReleasesReturnsOnlyTheCallersReleasesInsideTheirWindow(t *testing.T) {
+	pool := openMemoryTestPool(t)
+	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
+	defer cancel()
+
+	base := fmt.Sprintf("test-list-releases-%d", time.Now().UnixNano())
+	ownerID, otherID := base+"-owner", base+"-other"
+	cleanupMemoryTestRows(t, pool, ownerID)
+	cleanupMemoryTestRows(t, pool, otherID)
+	owner, _ := platform.NewUserScope(ownerID)
+	other, _ := platform.NewUserScope(otherID)
+	store := NewStore(pool.PgxPool())
+	day := time.Date(2026, 6, 10, 0, 0, 0, 0, time.UTC)
+	g := seedReleaseGraph(t, ctx, store, owner, base+"-o", day)
+	og := seedReleaseGraph(t, ctx, store, other, base+"-x", day)
+
+	window := time.Duration(values.ReleaseSoftDeleteRetentionDays) * 24 * time.Hour
+	releaseAt := time.Date(2026, 7, 2, 12, 0, 0, 0, time.UTC)
+	clock := releaseAt
+	service := newReleaseService(t, store, func() time.Time { return clock })
+	list := func(scope platform.UserScope) []memory.ReleaseSummary {
+		t.Helper()
+		got, err := service.ListReleases(ctx, scope)
+		if err != nil {
+			t.Fatalf("ListReleases failed: %v", err)
+		}
+		return got
+	}
+
+	if got := list(owner); len(got) != 0 {
+		t.Fatalf("ListReleases before any release = %+v, want none", got)
+	}
+	if _, err := service.Release(ctx, owner, g.d1); err != nil {
+		t.Fatalf("owner Release d1 failed: %v", err)
+	}
+	if _, err := service.Release(ctx, other, og.d1); err != nil {
+		t.Fatalf("other Release d1 failed: %v", err)
+	}
+	clock = releaseAt.Add(time.Hour)
+	if _, err := service.Release(ctx, owner, g.d2); err != nil {
+		t.Fatalf("owner Release d2 failed: %v", err)
+	}
+
+	got := list(owner)
+	if len(got) != 2 || got[0].DiaryID != g.d1 || got[1].DiaryID != g.d2 {
+		t.Fatalf("owner list = %+v, want d1 then d2 and no other user's diary", got)
+	}
+	if got[0].MemoryCount != 1 || !got[0].DeletedAt.Equal(releaseAt) || !got[0].RestoreDeadline().Equal(releaseAt.Add(window)) {
+		t.Fatalf("owner d1 summary = %+v, want 1 memory deleted at %v", got[0], releaseAt)
+	}
+	if theirs := list(other); len(theirs) != 1 || theirs[0].DiaryID != og.d1 {
+		t.Fatalf("other list = %+v, want only their own d1", theirs)
+	}
+
+	// Restore retires the group at once.
+	if _, err := service.Restore(ctx, owner, g.d2); err != nil {
+		t.Fatalf("Restore d2 failed: %v", err)
+	}
+	if got := list(owner); len(got) != 1 || got[0].DiaryID != g.d1 {
+		t.Fatalf("list after Restore = %+v, want d1 only", got)
+	}
+
+	// The deadline itself is outside the window; a moment before it is inside.
+	clock = releaseAt.Add(window).Add(-time.Microsecond)
+	if got := list(owner); len(got) != 1 {
+		t.Fatalf("list just before the deadline = %+v, want d1", got)
+	}
+	clock = releaseAt.Add(window)
+	if got := list(owner); len(got) != 0 {
+		t.Fatalf("list at the deadline = %+v, want none", got)
+	}
+}
+
 func TestSweepHardDeletesExpiredReleaseOnly(t *testing.T) {
 	pool := openMemoryTestPool(t)
 	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)

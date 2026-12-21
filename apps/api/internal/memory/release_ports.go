@@ -91,6 +91,15 @@ type ReleaseGroup struct {
 	DeletedAt time.Time
 }
 
+// ReleaseSummary is one release still inside its restore window, as the reader's restore section
+// lists it: the released diary, how many memories the release soft-deleted, and the real-clock UTC
+// deleted_at that starts the window. The deadline is derived by RestoreDeadline, never stored.
+type ReleaseSummary struct {
+	DiaryID     string
+	MemoryCount int
+	DeletedAt   time.Time
+}
+
 // SynapseDelta is one edge and the LTD amount a Release removed from it — recorded in the ledger
 // so Restore can reverse exactly.
 type SynapseDelta struct {
@@ -118,6 +127,9 @@ type ReleaseRepo interface {
 	// ThisMemoryOnlySemanticNeurons returns the unsealed semantic neurons this memory activates
 	// that no OTHER live memory activates — the safe letting-go candidate set ([X4]).
 	ThisMemoryOnlySemanticNeurons(ctx context.Context, scope platform.UserScope, memoryID string) ([]SealCandidateRef, error)
+	// ActiveReleases lists the caller's release groups whose deleted_at is strictly after cutoff, soonest
+	// first. A standalone read: it takes no lock and no transaction.
+	ActiveReleases(ctx context.Context, scope platform.UserScope, cutoff time.Time) ([]ReleaseSummary, error)
 }
 
 // ReleaseTx is the transaction-scoped surface Release/Restore/LetGo and the retention sweep

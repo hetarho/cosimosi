@@ -30,6 +30,7 @@ type LaunchUseCases interface {
 type ReleaseUseCases interface {
 	Release(ctx context.Context, scope platform.UserScope, diaryID string) (memory.ReleaseResult, error)
 	Restore(ctx context.Context, scope platform.UserScope, diaryID string) (memory.RestoreResult, error)
+	ListReleases(ctx context.Context, scope platform.UserScope) ([]memory.ReleaseSummary, error)
 	SuggestLetGo(ctx context.Context, scope platform.UserScope, memoryID string, words string) (memory.SuggestLetGoResult, error)
 	LetGo(ctx context.Context, scope platform.UserScope, memoryID string, approvedNeuronIDs []string) (memory.LetGoResult, error)
 }
@@ -281,6 +282,26 @@ func (s *Server) Restore(ctx context.Context, req *connect.Request[memoryv1.Rest
 		DiaryId:           result.DiaryID,
 		EpisodicMemoryIds: result.EpisodicMemoryIDs,
 	}), nil
+}
+
+func (s *Server) ListReleases(ctx context.Context, _ *connect.Request[memoryv1.ListReleasesRequest]) (*connect.Response[memoryv1.ListReleasesResponse], error) {
+	scope, err := platform.RequireUserScope(ctx)
+	if err != nil {
+		return nil, err
+	}
+	releases, err := s.releases.ListReleases(ctx, scope)
+	if err != nil {
+		return nil, domainError(err)
+	}
+	out := make([]*memoryv1.ReleaseSummary, 0, len(releases))
+	for _, release := range releases {
+		out = append(out, &memoryv1.ReleaseSummary{
+			DiaryId:         release.DiaryID,
+			MemoryCount:     int32(release.MemoryCount),
+			RestoreDeadline: release.RestoreDeadline().UTC().Format(time.RFC3339),
+		})
+	}
+	return connect.NewResponse(&memoryv1.ListReleasesResponse{Releases: out}), nil
 }
 
 func (s *Server) SuggestLetGo(ctx context.Context, req *connect.Request[memoryv1.SuggestLetGoRequest]) (*connect.Response[memoryv1.SuggestLetGoResponse], error) {

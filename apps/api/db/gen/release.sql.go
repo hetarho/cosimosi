@@ -416,6 +416,52 @@ func (q *Queries) InsertReleaseSynapseDeltas(ctx context.Context, arg InsertRele
 	return err
 }
 
+const listActiveReleaseGroups = `-- name: ListActiveReleaseGroups :many
+SELECT g.diary_id, g.deleted_at, COUNT(rm.episodic_memory_id)::int AS memory_count
+FROM release_groups AS g
+LEFT JOIN release_memories AS rm
+  ON rm.release_id = g.id
+ AND rm.user_id = g.user_id
+WHERE g.user_id = $1
+  AND g.deleted_at > $2
+GROUP BY g.id
+ORDER BY g.deleted_at, g.id
+`
+
+type ListActiveReleaseGroupsParams struct {
+	UserID string
+	Cutoff pgtype.Timestamptz
+}
+
+type ListActiveReleaseGroupsRow struct {
+	DiaryID     string
+	DeletedAt   pgtype.Timestamptz
+	MemoryCount int32
+}
+
+// The caller's releases still inside their restore window, soonest deadline first, with how many memories
+// each soft-deleted. A pure read (no FOR UPDATE): the cutoff is now - window, and the comparison is strict
+// so a group exactly at its deadline is excluded, the same boundary Restore enforces.
+func (q *Queries) ListActiveReleaseGroups(ctx context.Context, arg ListActiveReleaseGroupsParams) ([]ListActiveReleaseGroupsRow, error) {
+	rows, err := q.db.Query(ctx, listActiveReleaseGroups, arg.UserID, arg.Cutoff)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []ListActiveReleaseGroupsRow
+	for rows.Next() {
+		var i ListActiveReleaseGroupsRow
+		if err := rows.Scan(&i.DiaryID, &i.DeletedAt, &i.MemoryCount); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const listExclusiveReleaseNeurons = `-- name: ListExclusiveReleaseNeurons :many
 SELECT DISTINCT na.neuron_id
 FROM release_memories AS rm

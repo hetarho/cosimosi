@@ -148,6 +148,10 @@ export const memoryRpcCachePolicies = [
     policy: userScopedUnaryReadPolicy,
   },
   {
+    method: MemoryService.method.listReleases,
+    policy: userScopedUnaryReadPolicy,
+  },
+  {
     method: MemoryService.method.syncStatus,
     policy: userScopedUnaryReadPolicy,
   },

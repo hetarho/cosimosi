@@ -2856,6 +2856,148 @@ func (x *RestoreResponse) GetEpisodicMemoryIds() []string {
 	return nil
 }
 
+type ListReleasesRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListReleasesRequest) Reset() {
+	*x = ListReleasesRequest{}
+	mi := &file_cosimosi_memory_v1_memory_proto_msgTypes[43]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListReleasesRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListReleasesRequest) ProtoMessage() {}
+
+func (x *ListReleasesRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_cosimosi_memory_v1_memory_proto_msgTypes[43]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListReleasesRequest.ProtoReflect.Descriptor instead.
+func (*ListReleasesRequest) Descriptor() ([]byte, []int) {
+	return file_cosimosi_memory_v1_memory_proto_rawDescGZIP(), []int{43}
+}
+
+type ListReleasesResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Releases      []*ReleaseSummary      `protobuf:"bytes,1,rep,name=releases,proto3" json:"releases,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListReleasesResponse) Reset() {
+	*x = ListReleasesResponse{}
+	mi := &file_cosimosi_memory_v1_memory_proto_msgTypes[44]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListReleasesResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListReleasesResponse) ProtoMessage() {}
+
+func (x *ListReleasesResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_cosimosi_memory_v1_memory_proto_msgTypes[44]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListReleasesResponse.ProtoReflect.Descriptor instead.
+func (*ListReleasesResponse) Descriptor() ([]byte, []int) {
+	return file_cosimosi_memory_v1_memory_proto_rawDescGZIP(), []int{44}
+}
+
+func (x *ListReleasesResponse) GetReleases() []*ReleaseSummary {
+	if x != nil {
+		return x.Releases
+	}
+	return nil
+}
+
+type ReleaseSummary struct {
+	state   protoimpl.MessageState `protogen:"open.v1"`
+	DiaryId string                 `protobuf:"bytes,1,opt,name=diary_id,json=diaryId,proto3" json:"diary_id,omitempty"`
+	// How many memories this release soft-deleted.
+	MemoryCount int32 `protobuf:"varint,2,opt,name=memory_count,json=memoryCount,proto3" json:"memory_count,omitempty"`
+	// RFC 3339 UTC: deleted_at + release.soft_delete_retention_days. Restore succeeds strictly before it.
+	RestoreDeadline string `protobuf:"bytes,3,opt,name=restore_deadline,json=restoreDeadline,proto3" json:"restore_deadline,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
+}
+
+func (x *ReleaseSummary) Reset() {
+	*x = ReleaseSummary{}
+	mi := &file_cosimosi_memory_v1_memory_proto_msgTypes[45]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ReleaseSummary) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ReleaseSummary) ProtoMessage() {}
+
+func (x *ReleaseSummary) ProtoReflect() protoreflect.Message {
+	mi := &file_cosimosi_memory_v1_memory_proto_msgTypes[45]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ReleaseSummary.ProtoReflect.Descriptor instead.
+func (*ReleaseSummary) Descriptor() ([]byte, []int) {
+	return file_cosimosi_memory_v1_memory_proto_rawDescGZIP(), []int{45}
+}
+
+func (x *ReleaseSummary) GetDiaryId() string {
+	if x != nil {
+		return x.DiaryId
+	}
+	return ""
+}
+
+func (x *ReleaseSummary) GetMemoryCount() int32 {
+	if x != nil {
+		return x.MemoryCount
+	}
+	return 0
+}
+
+func (x *ReleaseSummary) GetRestoreDeadline() string {
+	if x != nil {
+		return x.RestoreDeadline
+	}
+	return ""
+}
+
 type SuggestLetGoRequest struct {
 	state            protoimpl.MessageState `protogen:"open.v1"`
 	EpisodicMemoryId string                 `protobuf:"bytes,1,opt,name=episodic_memory_id,json=episodicMemoryId,proto3" json:"episodic_memory_id,omitempty"`
@@ -2866,7 +3008,7 @@ type SuggestLetGoRequest struct {
 
 func (x *SuggestLetGoRequest) Reset() {
 	*x = SuggestLetGoRequest{}
-	mi := &file_cosimosi_memory_v1_memory_proto_msgTypes[43]
+	mi := &file_cosimosi_memory_v1_memory_proto_msgTypes[46]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2878,7 +3020,7 @@ func (x *SuggestLetGoRequest) String() string {
 func (*SuggestLetGoRequest) ProtoMessage() {}
 
 func (x *SuggestLetGoRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_cosimosi_memory_v1_memory_proto_msgTypes[43]
+	mi := &file_cosimosi_memory_v1_memory_proto_msgTypes[46]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2891,7 +3033,7 @@ func (x *SuggestLetGoRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SuggestLetGoRequest.ProtoReflect.Descriptor instead.
 func (*SuggestLetGoRequest) Descriptor() ([]byte, []int) {
-	return file_cosimosi_memory_v1_memory_proto_rawDescGZIP(), []int{43}
+	return file_cosimosi_memory_v1_memory_proto_rawDescGZIP(), []int{46}
 }
 
 func (x *SuggestLetGoRequest) GetEpisodicMemoryId() string {
@@ -2918,7 +3060,7 @@ type SuggestLetGoResponse struct {
 
 func (x *SuggestLetGoResponse) Reset() {
 	*x = SuggestLetGoResponse{}
-	mi := &file_cosimosi_memory_v1_memory_proto_msgTypes[44]
+	mi := &file_cosimosi_memory_v1_memory_proto_msgTypes[47]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2930,7 +3072,7 @@ func (x *SuggestLetGoResponse) String() string {
 func (*SuggestLetGoResponse) ProtoMessage() {}
 
 func (x *SuggestLetGoResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_cosimosi_memory_v1_memory_proto_msgTypes[44]
+	mi := &file_cosimosi_memory_v1_memory_proto_msgTypes[47]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2943,7 +3085,7 @@ func (x *SuggestLetGoResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SuggestLetGoResponse.ProtoReflect.Descriptor instead.
 func (*SuggestLetGoResponse) Descriptor() ([]byte, []int) {
-	return file_cosimosi_memory_v1_memory_proto_rawDescGZIP(), []int{44}
+	return file_cosimosi_memory_v1_memory_proto_rawDescGZIP(), []int{47}
 }
 
 func (x *SuggestLetGoResponse) GetCandidates() []*SealCandidate {
@@ -2971,7 +3113,7 @@ type SealCandidate struct {
 
 func (x *SealCandidate) Reset() {
 	*x = SealCandidate{}
-	mi := &file_cosimosi_memory_v1_memory_proto_msgTypes[45]
+	mi := &file_cosimosi_memory_v1_memory_proto_msgTypes[48]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2983,7 +3125,7 @@ func (x *SealCandidate) String() string {
 func (*SealCandidate) ProtoMessage() {}
 
 func (x *SealCandidate) ProtoReflect() protoreflect.Message {
-	mi := &file_cosimosi_memory_v1_memory_proto_msgTypes[45]
+	mi := &file_cosimosi_memory_v1_memory_proto_msgTypes[48]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2996,7 +3138,7 @@ func (x *SealCandidate) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SealCandidate.ProtoReflect.Descriptor instead.
 func (*SealCandidate) Descriptor() ([]byte, []int) {
-	return file_cosimosi_memory_v1_memory_proto_rawDescGZIP(), []int{45}
+	return file_cosimosi_memory_v1_memory_proto_rawDescGZIP(), []int{48}
 }
 
 func (x *SealCandidate) GetNeuronId() string {
@@ -3030,7 +3172,7 @@ type HeavyState struct {
 
 func (x *HeavyState) Reset() {
 	*x = HeavyState{}
-	mi := &file_cosimosi_memory_v1_memory_proto_msgTypes[46]
+	mi := &file_cosimosi_memory_v1_memory_proto_msgTypes[49]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3042,7 +3184,7 @@ func (x *HeavyState) String() string {
 func (*HeavyState) ProtoMessage() {}
 
 func (x *HeavyState) ProtoReflect() protoreflect.Message {
-	mi := &file_cosimosi_memory_v1_memory_proto_msgTypes[46]
+	mi := &file_cosimosi_memory_v1_memory_proto_msgTypes[49]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3055,7 +3197,7 @@ func (x *HeavyState) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use HeavyState.ProtoReflect.Descriptor instead.
 func (*HeavyState) Descriptor() ([]byte, []int) {
-	return file_cosimosi_memory_v1_memory_proto_rawDescGZIP(), []int{46}
+	return file_cosimosi_memory_v1_memory_proto_rawDescGZIP(), []int{49}
 }
 
 func (x *HeavyState) GetDetected() bool {
@@ -3082,7 +3224,7 @@ type LetGoRequest struct {
 
 func (x *LetGoRequest) Reset() {
 	*x = LetGoRequest{}
-	mi := &file_cosimosi_memory_v1_memory_proto_msgTypes[47]
+	mi := &file_cosimosi_memory_v1_memory_proto_msgTypes[50]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3094,7 +3236,7 @@ func (x *LetGoRequest) String() string {
 func (*LetGoRequest) ProtoMessage() {}
 
 func (x *LetGoRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_cosimosi_memory_v1_memory_proto_msgTypes[47]
+	mi := &file_cosimosi_memory_v1_memory_proto_msgTypes[50]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3107,7 +3249,7 @@ func (x *LetGoRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LetGoRequest.ProtoReflect.Descriptor instead.
 func (*LetGoRequest) Descriptor() ([]byte, []int) {
-	return file_cosimosi_memory_v1_memory_proto_rawDescGZIP(), []int{47}
+	return file_cosimosi_memory_v1_memory_proto_rawDescGZIP(), []int{50}
 }
 
 func (x *LetGoRequest) GetEpisodicMemoryId() string {
@@ -3133,7 +3275,7 @@ type LetGoResponse struct {
 
 func (x *LetGoResponse) Reset() {
 	*x = LetGoResponse{}
-	mi := &file_cosimosi_memory_v1_memory_proto_msgTypes[48]
+	mi := &file_cosimosi_memory_v1_memory_proto_msgTypes[51]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3145,7 +3287,7 @@ func (x *LetGoResponse) String() string {
 func (*LetGoResponse) ProtoMessage() {}
 
 func (x *LetGoResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_cosimosi_memory_v1_memory_proto_msgTypes[48]
+	mi := &file_cosimosi_memory_v1_memory_proto_msgTypes[51]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3158,7 +3300,7 @@ func (x *LetGoResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LetGoResponse.ProtoReflect.Descriptor instead.
 func (*LetGoResponse) Descriptor() ([]byte, []int) {
-	return file_cosimosi_memory_v1_memory_proto_rawDescGZIP(), []int{48}
+	return file_cosimosi_memory_v1_memory_proto_rawDescGZIP(), []int{51}
 }
 
 func (x *LetGoResponse) GetSealedNeuronIds() []string {
@@ -3371,7 +3513,14 @@ const file_cosimosi_memory_v1_memory_proto_rawDesc = "" +
 	"\bdiary_id\x18\x01 \x01(\tR\adiaryId\"\\\n" +
 	"\x0fRestoreResponse\x12\x19\n" +
 	"\bdiary_id\x18\x01 \x01(\tR\adiaryId\x12.\n" +
-	"\x13episodic_memory_ids\x18\x02 \x03(\tR\x11episodicMemoryIds\"Y\n" +
+	"\x13episodic_memory_ids\x18\x02 \x03(\tR\x11episodicMemoryIds\"\x15\n" +
+	"\x13ListReleasesRequest\"V\n" +
+	"\x14ListReleasesResponse\x12>\n" +
+	"\breleases\x18\x01 \x03(\v2\".cosimosi.memory.v1.ReleaseSummaryR\breleases\"y\n" +
+	"\x0eReleaseSummary\x12\x19\n" +
+	"\bdiary_id\x18\x01 \x01(\tR\adiaryId\x12!\n" +
+	"\fmemory_count\x18\x02 \x01(\x05R\vmemoryCount\x12)\n" +
+	"\x10restore_deadline\x18\x03 \x01(\tR\x0frestoreDeadline\"Y\n" +
 	"\x13SuggestLetGoRequest\x12,\n" +
 	"\x12episodic_memory_id\x18\x01 \x01(\tR\x10episodicMemoryId\x12\x14\n" +
 	"\x05words\x18\x02 \x01(\tR\x05words\"\x9a\x01\n" +
@@ -3401,7 +3550,7 @@ const file_cosimosi_memory_v1_memory_proto_rawDesc = "" +
 	"\tDiarySort\x12\x1a\n" +
 	"\x16DIARY_SORT_UNSPECIFIED\x10\x00\x12\x15\n" +
 	"\x11DIARY_SORT_NEWEST\x10\x01\x12\x15\n" +
-	"\x11DIARY_SORT_OLDEST\x10\x022\xe9\r\n" +
+	"\x11DIARY_SORT_OLDEST\x10\x022\xd1\x0e\n" +
 	"\rMemoryService\x12[\n" +
 	"\n" +
 	"SplitDiary\x12%.cosimosi.memory.v1.SplitDiaryRequest\x1a&.cosimosi.memory.v1.SplitDiaryResponse\x12]\n" +
@@ -3421,7 +3570,8 @@ const file_cosimosi_memory_v1_memory_proto_rawDesc = "" +
 	"GetDiaries\x12%.cosimosi.memory.v1.GetDiariesRequest\x1a&.cosimosi.memory.v1.GetDiariesResponse\"\x03\x90\x02\x01\x12r\n" +
 	"\x10GetDiaryCalendar\x12+.cosimosi.memory.v1.GetDiaryCalendarRequest\x1a,.cosimosi.memory.v1.GetDiaryCalendarResponse\"\x03\x90\x02\x01\x12R\n" +
 	"\aRelease\x12\".cosimosi.memory.v1.ReleaseRequest\x1a#.cosimosi.memory.v1.ReleaseResponse\x12R\n" +
-	"\aRestore\x12\".cosimosi.memory.v1.RestoreRequest\x1a#.cosimosi.memory.v1.RestoreResponse\x12a\n" +
+	"\aRestore\x12\".cosimosi.memory.v1.RestoreRequest\x1a#.cosimosi.memory.v1.RestoreResponse\x12f\n" +
+	"\fListReleases\x12'.cosimosi.memory.v1.ListReleasesRequest\x1a(.cosimosi.memory.v1.ListReleasesResponse\"\x03\x90\x02\x01\x12a\n" +
 	"\fSuggestLetGo\x12'.cosimosi.memory.v1.SuggestLetGoRequest\x1a(.cosimosi.memory.v1.SuggestLetGoResponse\x12L\n" +
 	"\x05LetGo\x12 .cosimosi.memory.v1.LetGoRequest\x1a!.cosimosi.memory.v1.LetGoResponseB\xd1\x01\n" +
 	"\x16com.cosimosi.memory.v1B\vMemoryProtoP\x01Z@github.com/cosimosi/api/internal/gen/cosimosi/memory/v1;memoryv1\xa2\x02\x03CMX\xaa\x02\x12Cosimosi.Memory.V1\xca\x02\x12Cosimosi\\Memory\\V1\xe2\x02\x1eCosimosi\\Memory\\V1\\GPBMetadata\xea\x02\x14Cosimosi::Memory::V1b\x06proto3"
@@ -3439,7 +3589,7 @@ func file_cosimosi_memory_v1_memory_proto_rawDescGZIP() []byte {
 }
 
 var file_cosimosi_memory_v1_memory_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
-var file_cosimosi_memory_v1_memory_proto_msgTypes = make([]protoimpl.MessageInfo, 49)
+var file_cosimosi_memory_v1_memory_proto_msgTypes = make([]protoimpl.MessageInfo, 52)
 var file_cosimosi_memory_v1_memory_proto_goTypes = []any{
 	(ExportFormat)(0),                   // 0: cosimosi.memory.v1.ExportFormat
 	(DiarySort)(0),                      // 1: cosimosi.memory.v1.DiarySort
@@ -3486,12 +3636,15 @@ var file_cosimosi_memory_v1_memory_proto_goTypes = []any{
 	(*ReleaseResponse)(nil),             // 42: cosimosi.memory.v1.ReleaseResponse
 	(*RestoreRequest)(nil),              // 43: cosimosi.memory.v1.RestoreRequest
 	(*RestoreResponse)(nil),             // 44: cosimosi.memory.v1.RestoreResponse
-	(*SuggestLetGoRequest)(nil),         // 45: cosimosi.memory.v1.SuggestLetGoRequest
-	(*SuggestLetGoResponse)(nil),        // 46: cosimosi.memory.v1.SuggestLetGoResponse
-	(*SealCandidate)(nil),               // 47: cosimosi.memory.v1.SealCandidate
-	(*HeavyState)(nil),                  // 48: cosimosi.memory.v1.HeavyState
-	(*LetGoRequest)(nil),                // 49: cosimosi.memory.v1.LetGoRequest
-	(*LetGoResponse)(nil),               // 50: cosimosi.memory.v1.LetGoResponse
+	(*ListReleasesRequest)(nil),         // 45: cosimosi.memory.v1.ListReleasesRequest
+	(*ListReleasesResponse)(nil),        // 46: cosimosi.memory.v1.ListReleasesResponse
+	(*ReleaseSummary)(nil),              // 47: cosimosi.memory.v1.ReleaseSummary
+	(*SuggestLetGoRequest)(nil),         // 48: cosimosi.memory.v1.SuggestLetGoRequest
+	(*SuggestLetGoResponse)(nil),        // 49: cosimosi.memory.v1.SuggestLetGoResponse
+	(*SealCandidate)(nil),               // 50: cosimosi.memory.v1.SealCandidate
+	(*HeavyState)(nil),                  // 51: cosimosi.memory.v1.HeavyState
+	(*LetGoRequest)(nil),                // 52: cosimosi.memory.v1.LetGoRequest
+	(*LetGoResponse)(nil),               // 53: cosimosi.memory.v1.LetGoResponse
 }
 var file_cosimosi_memory_v1_memory_proto_depIdxs = []int32{
 	4,  // 0: cosimosi.memory.v1.ReviseSplitRequest.previous:type_name -> cosimosi.memory.v1.SplitDiaryResponse
@@ -3511,49 +3664,52 @@ var file_cosimosi_memory_v1_memory_proto_depIdxs = []int32{
 	36, // 14: cosimosi.memory.v1.DiaryDto.memories:type_name -> cosimosi.memory.v1.DiarySplitRef
 	39, // 15: cosimosi.memory.v1.GetDiaryCalendarResponse.days:type_name -> cosimosi.memory.v1.DiaryDayDto
 	40, // 16: cosimosi.memory.v1.DiaryDayDto.moods:type_name -> cosimosi.memory.v1.DiaryDayMoodDto
-	47, // 17: cosimosi.memory.v1.SuggestLetGoResponse.candidates:type_name -> cosimosi.memory.v1.SealCandidate
-	48, // 18: cosimosi.memory.v1.SuggestLetGoResponse.heavy_state:type_name -> cosimosi.memory.v1.HeavyState
-	2,  // 19: cosimosi.memory.v1.MemoryService.SplitDiary:input_type -> cosimosi.memory.v1.SplitDiaryRequest
-	3,  // 20: cosimosi.memory.v1.MemoryService.ReviseSplit:input_type -> cosimosi.memory.v1.ReviseSplitRequest
-	7,  // 21: cosimosi.memory.v1.MemoryService.LaunchStars:input_type -> cosimosi.memory.v1.LaunchStarsRequest
-	10, // 22: cosimosi.memory.v1.MemoryService.GetUniverse:input_type -> cosimosi.memory.v1.GetUniverseRequest
-	12, // 23: cosimosi.memory.v1.MemoryService.GetUniverseRevision:input_type -> cosimosi.memory.v1.GetUniverseRevisionRequest
-	20, // 24: cosimosi.memory.v1.MemoryService.Recall:input_type -> cosimosi.memory.v1.RecallRequest
-	19, // 25: cosimosi.memory.v1.MemoryService.RestoreMemoryText:input_type -> cosimosi.memory.v1.RestoreMemoryTextRequest
-	22, // 26: cosimosi.memory.v1.MemoryService.RecallDiaryStars:input_type -> cosimosi.memory.v1.RecallDiaryStarsRequest
-	23, // 27: cosimosi.memory.v1.MemoryService.ViewSemantic:input_type -> cosimosi.memory.v1.ViewSemanticRequest
-	26, // 28: cosimosi.memory.v1.MemoryService.SyncStatus:input_type -> cosimosi.memory.v1.SyncStatusRequest
-	28, // 29: cosimosi.memory.v1.MemoryService.GetProvenance:input_type -> cosimosi.memory.v1.GetProvenanceRequest
-	31, // 30: cosimosi.memory.v1.MemoryService.Export:input_type -> cosimosi.memory.v1.ExportRequest
-	33, // 31: cosimosi.memory.v1.MemoryService.GetDiaries:input_type -> cosimosi.memory.v1.GetDiariesRequest
-	37, // 32: cosimosi.memory.v1.MemoryService.GetDiaryCalendar:input_type -> cosimosi.memory.v1.GetDiaryCalendarRequest
-	41, // 33: cosimosi.memory.v1.MemoryService.Release:input_type -> cosimosi.memory.v1.ReleaseRequest
-	43, // 34: cosimosi.memory.v1.MemoryService.Restore:input_type -> cosimosi.memory.v1.RestoreRequest
-	45, // 35: cosimosi.memory.v1.MemoryService.SuggestLetGo:input_type -> cosimosi.memory.v1.SuggestLetGoRequest
-	49, // 36: cosimosi.memory.v1.MemoryService.LetGo:input_type -> cosimosi.memory.v1.LetGoRequest
-	4,  // 37: cosimosi.memory.v1.MemoryService.SplitDiary:output_type -> cosimosi.memory.v1.SplitDiaryResponse
-	4,  // 38: cosimosi.memory.v1.MemoryService.ReviseSplit:output_type -> cosimosi.memory.v1.SplitDiaryResponse
-	9,  // 39: cosimosi.memory.v1.MemoryService.LaunchStars:output_type -> cosimosi.memory.v1.LaunchStarsResponse
-	11, // 40: cosimosi.memory.v1.MemoryService.GetUniverse:output_type -> cosimosi.memory.v1.GetUniverseResponse
-	13, // 41: cosimosi.memory.v1.MemoryService.GetUniverseRevision:output_type -> cosimosi.memory.v1.GetUniverseRevisionResponse
-	21, // 42: cosimosi.memory.v1.MemoryService.Recall:output_type -> cosimosi.memory.v1.RecallResponse
-	21, // 43: cosimosi.memory.v1.MemoryService.RestoreMemoryText:output_type -> cosimosi.memory.v1.RecallResponse
-	25, // 44: cosimosi.memory.v1.MemoryService.RecallDiaryStars:output_type -> cosimosi.memory.v1.RecallDiaryStarsResponse
-	24, // 45: cosimosi.memory.v1.MemoryService.ViewSemantic:output_type -> cosimosi.memory.v1.ViewSemanticResponse
-	27, // 46: cosimosi.memory.v1.MemoryService.SyncStatus:output_type -> cosimosi.memory.v1.SyncStatusResponse
-	29, // 47: cosimosi.memory.v1.MemoryService.GetProvenance:output_type -> cosimosi.memory.v1.GetProvenanceResponse
-	32, // 48: cosimosi.memory.v1.MemoryService.Export:output_type -> cosimosi.memory.v1.ExportResponse
-	34, // 49: cosimosi.memory.v1.MemoryService.GetDiaries:output_type -> cosimosi.memory.v1.GetDiariesResponse
-	38, // 50: cosimosi.memory.v1.MemoryService.GetDiaryCalendar:output_type -> cosimosi.memory.v1.GetDiaryCalendarResponse
-	42, // 51: cosimosi.memory.v1.MemoryService.Release:output_type -> cosimosi.memory.v1.ReleaseResponse
-	44, // 52: cosimosi.memory.v1.MemoryService.Restore:output_type -> cosimosi.memory.v1.RestoreResponse
-	46, // 53: cosimosi.memory.v1.MemoryService.SuggestLetGo:output_type -> cosimosi.memory.v1.SuggestLetGoResponse
-	50, // 54: cosimosi.memory.v1.MemoryService.LetGo:output_type -> cosimosi.memory.v1.LetGoResponse
-	37, // [37:55] is the sub-list for method output_type
-	19, // [19:37] is the sub-list for method input_type
-	19, // [19:19] is the sub-list for extension type_name
-	19, // [19:19] is the sub-list for extension extendee
-	0,  // [0:19] is the sub-list for field type_name
+	47, // 17: cosimosi.memory.v1.ListReleasesResponse.releases:type_name -> cosimosi.memory.v1.ReleaseSummary
+	50, // 18: cosimosi.memory.v1.SuggestLetGoResponse.candidates:type_name -> cosimosi.memory.v1.SealCandidate
+	51, // 19: cosimosi.memory.v1.SuggestLetGoResponse.heavy_state:type_name -> cosimosi.memory.v1.HeavyState
+	2,  // 20: cosimosi.memory.v1.MemoryService.SplitDiary:input_type -> cosimosi.memory.v1.SplitDiaryRequest
+	3,  // 21: cosimosi.memory.v1.MemoryService.ReviseSplit:input_type -> cosimosi.memory.v1.ReviseSplitRequest
+	7,  // 22: cosimosi.memory.v1.MemoryService.LaunchStars:input_type -> cosimosi.memory.v1.LaunchStarsRequest
+	10, // 23: cosimosi.memory.v1.MemoryService.GetUniverse:input_type -> cosimosi.memory.v1.GetUniverseRequest
+	12, // 24: cosimosi.memory.v1.MemoryService.GetUniverseRevision:input_type -> cosimosi.memory.v1.GetUniverseRevisionRequest
+	20, // 25: cosimosi.memory.v1.MemoryService.Recall:input_type -> cosimosi.memory.v1.RecallRequest
+	19, // 26: cosimosi.memory.v1.MemoryService.RestoreMemoryText:input_type -> cosimosi.memory.v1.RestoreMemoryTextRequest
+	22, // 27: cosimosi.memory.v1.MemoryService.RecallDiaryStars:input_type -> cosimosi.memory.v1.RecallDiaryStarsRequest
+	23, // 28: cosimosi.memory.v1.MemoryService.ViewSemantic:input_type -> cosimosi.memory.v1.ViewSemanticRequest
+	26, // 29: cosimosi.memory.v1.MemoryService.SyncStatus:input_type -> cosimosi.memory.v1.SyncStatusRequest
+	28, // 30: cosimosi.memory.v1.MemoryService.GetProvenance:input_type -> cosimosi.memory.v1.GetProvenanceRequest
+	31, // 31: cosimosi.memory.v1.MemoryService.Export:input_type -> cosimosi.memory.v1.ExportRequest
+	33, // 32: cosimosi.memory.v1.MemoryService.GetDiaries:input_type -> cosimosi.memory.v1.GetDiariesRequest
+	37, // 33: cosimosi.memory.v1.MemoryService.GetDiaryCalendar:input_type -> cosimosi.memory.v1.GetDiaryCalendarRequest
+	41, // 34: cosimosi.memory.v1.MemoryService.Release:input_type -> cosimosi.memory.v1.ReleaseRequest
+	43, // 35: cosimosi.memory.v1.MemoryService.Restore:input_type -> cosimosi.memory.v1.RestoreRequest
+	45, // 36: cosimosi.memory.v1.MemoryService.ListReleases:input_type -> cosimosi.memory.v1.ListReleasesRequest
+	48, // 37: cosimosi.memory.v1.MemoryService.SuggestLetGo:input_type -> cosimosi.memory.v1.SuggestLetGoRequest
+	52, // 38: cosimosi.memory.v1.MemoryService.LetGo:input_type -> cosimosi.memory.v1.LetGoRequest
+	4,  // 39: cosimosi.memory.v1.MemoryService.SplitDiary:output_type -> cosimosi.memory.v1.SplitDiaryResponse
+	4,  // 40: cosimosi.memory.v1.MemoryService.ReviseSplit:output_type -> cosimosi.memory.v1.SplitDiaryResponse
+	9,  // 41: cosimosi.memory.v1.MemoryService.LaunchStars:output_type -> cosimosi.memory.v1.LaunchStarsResponse
+	11, // 42: cosimosi.memory.v1.MemoryService.GetUniverse:output_type -> cosimosi.memory.v1.GetUniverseResponse
+	13, // 43: cosimosi.memory.v1.MemoryService.GetUniverseRevision:output_type -> cosimosi.memory.v1.GetUniverseRevisionResponse
+	21, // 44: cosimosi.memory.v1.MemoryService.Recall:output_type -> cosimosi.memory.v1.RecallResponse
+	21, // 45: cosimosi.memory.v1.MemoryService.RestoreMemoryText:output_type -> cosimosi.memory.v1.RecallResponse
+	25, // 46: cosimosi.memory.v1.MemoryService.RecallDiaryStars:output_type -> cosimosi.memory.v1.RecallDiaryStarsResponse
+	24, // 47: cosimosi.memory.v1.MemoryService.ViewSemantic:output_type -> cosimosi.memory.v1.ViewSemanticResponse
+	27, // 48: cosimosi.memory.v1.MemoryService.SyncStatus:output_type -> cosimosi.memory.v1.SyncStatusResponse
+	29, // 49: cosimosi.memory.v1.MemoryService.GetProvenance:output_type -> cosimosi.memory.v1.GetProvenanceResponse
+	32, // 50: cosimosi.memory.v1.MemoryService.Export:output_type -> cosimosi.memory.v1.ExportResponse
+	34, // 51: cosimosi.memory.v1.MemoryService.GetDiaries:output_type -> cosimosi.memory.v1.GetDiariesResponse
+	38, // 52: cosimosi.memory.v1.MemoryService.GetDiaryCalendar:output_type -> cosimosi.memory.v1.GetDiaryCalendarResponse
+	42, // 53: cosimosi.memory.v1.MemoryService.Release:output_type -> cosimosi.memory.v1.ReleaseResponse
+	44, // 54: cosimosi.memory.v1.MemoryService.Restore:output_type -> cosimosi.memory.v1.RestoreResponse
+	46, // 55: cosimosi.memory.v1.MemoryService.ListReleases:output_type -> cosimosi.memory.v1.ListReleasesResponse
+	49, // 56: cosimosi.memory.v1.MemoryService.SuggestLetGo:output_type -> cosimosi.memory.v1.SuggestLetGoResponse
+	53, // 57: cosimosi.memory.v1.MemoryService.LetGo:output_type -> cosimosi.memory.v1.LetGoResponse
+	39, // [39:58] is the sub-list for method output_type
+	20, // [20:39] is the sub-list for method input_type
+	20, // [20:20] is the sub-list for extension type_name
+	20, // [20:20] is the sub-list for extension extendee
+	0,  // [0:20] is the sub-list for field type_name
 }
 
 func init() { file_cosimosi_memory_v1_memory_proto_init() }
@@ -3570,7 +3726,7 @@ func file_cosimosi_memory_v1_memory_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_cosimosi_memory_v1_memory_proto_rawDesc), len(file_cosimosi_memory_v1_memory_proto_rawDesc)),
 			NumEnums:      2,
-			NumMessages:   49,
+			NumMessages:   52,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
