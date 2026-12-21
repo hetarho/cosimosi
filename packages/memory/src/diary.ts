@@ -60,18 +60,6 @@ export function diaryDaysFromDtos(dtos: readonly DiaryDayDto[]): DiaryDay[] {
   }))
 }
 
-// entities/diary lib ([D6]): the row preview. A prefix of the verbatim body, computed on the client —
-// the wire carries no derived text, so there is no channel a summary could arrive through ([I2][D4]).
-// Counts code points rather than UTF-16 units, so a lone surrogate can never be emitted. It is not
-// grapheme-aware: a cut can still land inside a flag pair or split a combining mark from its base.
-export function diaryPreview(body: string, length: number): string {
-  const collapsed = body.replace(/\s+/gu, ' ').trim()
-  if (length <= 0) return ''
-  const points = Array.from(collapsed)
-  if (points.length <= length) return collapsed
-  return `${points.slice(0, length).join('')}…`
-}
-
 // entities/diary lib ([D6]): the distinct feelings a diary's live memories carry, in MOODS declaration
 // order so the row's dots do not reshuffle with the server's row order. A diary whose memories were
 // all let go — or that launched none — yields an empty list, and the row draws no dot rather than a
@@ -89,8 +77,8 @@ export interface DiaryTextSegment {
 // entities/diary lib ([D9][D10]): splits a stretch of DIARY BODY around the search keyword so each app
 // can mark the hits in its own primitive. Two guarantees hold the [D10] line — the parameter is named
 // and typed as a diary body, so a memory's CurrentText/DecayStages can never be passed here; and the
-// result is a segmentation of the input, never a match-centred excerpt, so the preview stays the
-// prefix diaryPreview produced. Matching mirrors the server's ILIKE: case-insensitive and literal,
+// result is a segmentation of the input, never a match-centred excerpt, so the opened body keeps its
+// own visible window. Matching mirrors the server's ILIKE: case-insensitive and literal,
 // so a typed `%` or `_` is a character rather than a wildcard.
 //
 // It searches the body itself rather than a lowercased copy on purpose: case folding is not

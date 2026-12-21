@@ -6,37 +6,10 @@ import {
   diaryMemoryCountOptions,
   diaryMemoryCountRange,
   diaryMoods,
-  diaryPreview,
   highlightSegments,
   isKeywordSearchable,
   shouldAdoptCommitted,
 } from './diary.ts'
-
-describe('diaryPreview', () => {
-  it('collapses every whitespace run to one space and trims the edges', () => {
-    expect(diaryPreview('  아침에\n\n커피를   마셨다  ', 100)).toBe('아침에 커피를 마셨다')
-  })
-
-  it('returns the body unchanged when it fits, with no ellipsis', () => {
-    expect(diaryPreview('짧은 하루', 100)).toBe('짧은 하루')
-  })
-
-  it('appends the ellipsis only when truncating, and does not count it in the length', () => {
-    expect(diaryPreview('abcdefghij', 4)).toBe('abcd…')
-    expect(diaryPreview('abcd', 4)).toBe('abcd')
-  })
-
-  it('slices code points, so an astral character is never cut in half', () => {
-    // Three code points, six UTF-16 units — a .slice(0, 2) would emit a lone surrogate.
-    const body = '🌌🌠🪐'
-    expect(diaryPreview(body, 2)).toBe('🌌🌠…')
-    expect(Array.from(diaryPreview(body, 2))).toHaveLength(3)
-  })
-
-  it('yields an empty preview for a non-positive length', () => {
-    expect(diaryPreview('무엇이든', 0)).toBe('')
-  })
-})
 
 describe('highlightSegments', () => {
   it('returns one unmatched segment when the query is blank', () => {

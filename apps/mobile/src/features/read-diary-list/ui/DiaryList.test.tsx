@@ -1,3 +1,4 @@
+import { Text } from 'react-native'
 import { render } from '@testing-library/react-native'
 
 import { defaultLocale, m, setActiveLocale } from '@cosimosi/i18n'
@@ -59,18 +60,19 @@ describe('DiaryList (mobile)', () => {
     expect(view.queryByText(m.diary_reader_empty())).toBeNull()
   })
 
-  it('shows a row preview whether or not its entry is open — the row never expands', () => {
-    const view = renderList({ diaries: [joyful('d1', ['sea', 'cold'])] })
-    expect(view.getByText('verbatim body of d1')).toBeTruthy()
-    // The body and the split live in the entry surface now, so no chip reaches the row.
-    expect(view.queryByText('sea')).toBeNull()
+  it('names the live memories in split order on one truncated line and shows no body text (DIARY-6)', () => {
+    const view = renderList({ diaries: [joyful('d1', ['sea', 'cold', 'harbour'])] })
+    const line = view.getByText('sea, cold, harbour')
+    expect(line.props.numberOfLines).toBe(1)
+    expect(view.queryByText(/verbatim body of d1/)).toBeNull()
   })
 
-  it('previews a bounded prefix of the body, not the whole of it ([D6])', () => {
-    const body = 'ㄱ'.repeat(VALUES.diaryReader.bodyPreviewLength + 20)
-    const view = renderList({ diaries: [diary('d1', [], body)] })
-    expect(view.queryByText(body)).toBeNull()
-    expect(view.getByText(`${'ㄱ'.repeat(VALUES.diaryReader.bodyPreviewLength)}…`)).toBeTruthy()
+  it('keeps the names line, empty, when no memory is left', () => {
+    const view = renderList({ diaries: [joyful('d1', [])] })
+    const lines = view.UNSAFE_getAllByType(Text).filter((node) => node.props.numberOfLines === 1)
+    expect(lines).toHaveLength(1)
+    expect(lines[0]!.props.children).toBe('')
+    expect(view.queryByText(/verbatim body of d1/)).toBeNull()
   })
 
   it('counts stars and names the distinct moods for assistive tech ([D6])', () => {
@@ -117,13 +119,11 @@ describe('DiaryList (mobile)', () => {
     expect(view.getByText(m.diary_reader_mood_more({ count: remainder }))).toBeTruthy()
   })
 
-  it('marks the keyword only through the injected body renderer ([D10])', () => {
+  it('carries no body text on a card, so a search hit has nothing to mark (DIARY-10)', () => {
     const view = renderList({
       diaries: [diary('d1', [{ name: 'sea', mood: 'JOY' }], 'coffee and rain')],
-      renderBodyText: (text) => `[${text}]`,
     })
-    // The list hands the renderer its own body and nothing else — there is no query prop to pass on.
-    expect(view.getByText('[coffee and rain]')).toBeTruthy()
+    expect(view.queryByText(/coffee and rain/)).toBeNull()
   })
 
   it('replaces the load-more button with the in-flight state alone ([D7])', () => {

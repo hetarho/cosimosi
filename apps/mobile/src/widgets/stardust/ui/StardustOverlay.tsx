@@ -20,7 +20,15 @@ import { TwinkleDetailSheet } from './TwinkleDetailSheet.tsx'
 // The panel's open/closed state is LOCAL, not a machine: §3.2 reserves XState for genuinely exclusive
 // phases, and the panel issues no request — there is no in-flight state to be exclusive about, so a
 // boolean is the honest model.
-export function StardustOverlay({ onOpenAchievements }: { onOpenAchievements?: () => void }) {
+export function StardustOverlay({
+  onOpenAchievements,
+  active = true,
+}: {
+  onOpenAchievements?: () => void
+  // Whether the screen hosting this overlay is the one on top. The universe screen stays mounted
+  // under the diary reader, so a request raised there waits until the screen is back (DIARY-29).
+  active?: boolean
+}) {
   const showError = useErrorToast()
   // Owns the single GetBalance fetch → populates the shared balance mirror the HUD reads.
   const balanceQuery = useTwinkleBalanceQuery()
@@ -40,10 +48,10 @@ export function StardustOverlay({ onOpenAchievements }: { onOpenAchievements?: (
   const earnRequested = useEarnRequestStore((state) => state.requested)
   const clearEarnRequest = useEarnRequestStore((state) => state.clear)
   useEffect(() => {
-    if (!earnRequested) return
+    if (!active || !earnRequested) return
     setDetailOpen(true)
     clearEarnRequest()
-  }, [earnRequested, clearEarnRequest])
+  }, [active, earnRequested, clearEarnRequest])
 
   // Write-earn feedback rides the writing flow's existing public launch-completion: a star-creating
   // launch earned Twinkle server-side, so refetch the balance and show the restrained reward once.

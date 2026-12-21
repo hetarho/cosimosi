@@ -9,10 +9,9 @@ export interface HighlightedBodyProps {
   query: string
 }
 
-// widgets/diary-reader ui ([D9][D10]): marks the keyword inside text the row is already showing.
-// It highlights in place and never re-centres on the hit, so the preview stays the prefix
-// diaryPreview produced. The marked runs are nested <Text>, so the caller's own <Text> keeps owning
-// numberOfLines and the base style.
+// widgets/diary-reader ui ([D9][D10], DIARY-29): marks the keyword inside an opened, paid-for body.
+// It highlights in place and never re-centres on the hit. The marked runs are nested <Text>, so the
+// caller's own <Text> keeps owning numberOfLines and the base style.
 export function HighlightedBody({ text, query }: HighlightedBodyProps) {
   const segments = highlightSegments(text, query)
   if (segments.length === 1 && !segments[0]?.match) return text

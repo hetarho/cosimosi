@@ -3,7 +3,7 @@ import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native'
 
 import { VALUES } from '@cosimosi/config'
 import { moodColor } from '@cosimosi/emotion'
-import { diaryMoods, diaryPreview, type Diary, type DiarySplitMember } from '@cosimosi/memory'
+import { diaryMoods, type Diary, type DiarySplitMember } from '@cosimosi/memory'
 import { Button, tokens } from '@cosimosi/ui'
 
 import { m, moodLabel } from '../../../shared/i18n/index.ts'
@@ -26,16 +26,13 @@ export interface DiaryListProps {
   // Changes whenever the archive's conditions do. A fresh keyset page starts at the top, so the
   // reader should be looking there rather than mid-way down the previous result set ([D7]).
   scrollResetKey?: string
-  // Renders a stretch of the diary's own body — the seam the search feature marks its hits through.
-  // The list never sees the keyword, so no query can reach a memory's text ([D10]).
-  renderBodyText?: (text: string) => ReactNode
 }
 
 // features/read-diary-list ui (RN fork, [D2][D6][D7]): the immutable archive as a reverse-chronological
-// FlatList. A closed row is date + a bounded preview of the verbatim body + the count of stars born
-// from it + its distinct mood dots — no title exists at any layer. A row opens to the whole body
-// ([I2][D4]) and its split membership as mood-colored chips ([D3]). Reading, previewing and scrolling
-// are free — this surface spends nothing and moves no clock ([D11][T3]). Shares api with web verbatim.
+// FlatList. A closed row is date + the names of the memories still alive from it + the count of stars
+// born from it + its distinct mood dots — no title and no body text exist on a card (DIARY-6). A row
+// opens to the entry, where the original body is a paid read (DIARY-29). Browsing and scrolling are
+// free — this surface spends nothing and moves no clock ([D11][T3]). Shares api with web verbatim.
 export function DiaryList({
   diaries,
   onOpen,
@@ -48,7 +45,6 @@ export function DiaryList({
   onClearConditions,
   listHeader,
   scrollResetKey,
-  renderBodyText,
 }: DiaryListProps) {
   const listRef = useRef<FlatList<Diary> | null>(null)
   const lastResetKey = useRef(scrollResetKey)
@@ -108,25 +104,24 @@ export function DiaryList({
       onEndReached={() => {
         if (hasMore && !isLoadingMore) onLoadMore()
       }}
-      renderItem={({ item }) => {
-        const preview = diaryPreview(item.body, VALUES.diaryReader.bodyPreviewLength)
-        return (
-          <View style={styles.row}>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityHint={m.diary_reader_open_entry_hint()}
-              onPress={() => onOpen(item.id)}
-              style={styles.header}
-            >
-              <Text style={styles.date}>{item.diaryDate}</Text>
-              <Text style={styles.preview} numberOfLines={3}>
-                {renderBodyText ? renderBodyText(preview) : preview}
-              </Text>
-              <DiaryRowFooter memories={item.memories} />
-            </Pressable>
-          </View>
-        )
-      }}
+      renderItem={({ item }) => (
+        <View style={styles.row}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityHint={m.diary_reader_open_entry_hint()}
+            onPress={() => onOpen(item.id)}
+            style={styles.header}
+          >
+            <Text style={styles.date}>{item.diaryDate}</Text>
+            {/* The live memories' names in split order on one truncated line, kept (empty) when no
+                memory is left so every card is the same height (DIARY-6). */}
+            <Text style={styles.names} numberOfLines={1}>
+              {item.memories.map((member) => member.name).join(', ')}
+            </Text>
+            <DiaryRowFooter memories={item.memories} />
+          </Pressable>
+        </View>
+      )}
       // Only the FETCH speaks. Reaching the end of the archive announces itself — there are no more
       // rows — and a line saying so under the last one only takes the reader's eye off the writing
       // to tell them what they can already see.
@@ -192,10 +187,12 @@ const styles = StyleSheet.create({
     padding: tokens.spacing[5],
   },
   date: { color: tokens.color['text-muted'], fontSize: tokens.fontSize.sm, fontWeight: '500' },
-  preview: {
-    color: tokens.color.text,
+  // `minHeight` holds the line's height when it is empty, so a card with no live memory matches the rest.
+  names: {
+    color: tokens.color['text-muted'],
     fontSize: tokens.fontSize.base,
     lineHeight: tokens.spacing[6] + tokens.spacing[1],
+    minHeight: tokens.spacing[6] + tokens.spacing[1],
   },
   dot: { width: 8, height: 8, borderRadius: tokens.radius.sm },
   footerLine: { flexDirection: 'row', alignItems: 'center', gap: tokens.spacing[1] },

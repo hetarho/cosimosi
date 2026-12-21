@@ -109,7 +109,7 @@ export function UniversePage({
         {/* `box-none`: the column spans the chrome's width under its skip-band padding, so its empty
         area must pass touches through to the view toggle beneath it (ONB-13). */}
         <View style={styles.topRight} pointerEvents="box-none">
-          <StardustOverlay onOpenAchievements={onOpenAchievements} />
+          <StardustOverlay onOpenAchievements={onOpenAchievements} active={active} />
           <IconButton
             variant="outlined"
             color="neutral"
