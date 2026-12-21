@@ -225,6 +225,7 @@
 - 261221 suggest VIS-54: VIS-54 says the web-light reach of the glow grows with the published count, but latentWebLights uses a constant; LatentWebLights.lifts and the lift in 3d-renderer web-light.ts are always zero and can be removed
 - 261221 suggest RECALL-25: the gist branch of DetailPanel is unreachable: no code sets a gist node id as the selection; decide whether the kind stays
 - 261221 suggest T415: every todo task reports briefChars over (about 730k chars of canonical SSOT per brief); a gusta-doc-review pass on the largest domains would bring briefs back under the limit
+- 261221 decided T399: T399 runs on codex/gpt-6.1-terra@ultra instead of claude/opus@high: the last unit there ended it unfinished with no commit or newly checked acceptance (alt: the same route again)
 
 ## log
 - 261221 gusta-create-task userflow: T399-T426 created from 24 pending domains (416a028c); CONSOL r5, DIARY r4, MEM r7, DEMO r9, CLIENT r5, TWINK r6
