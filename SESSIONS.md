@@ -4,7 +4,7 @@
 ## active
 | tag | host | mode | since | at | doing | branch | commit | session |
 |---|---|---|---|---|---|---|---|---|
-| skyflow | DESKTOP-VKPLS8P | autopilot | 2026-12-21T02:50Z | 2026-12-21T03:54Z | T403 | gusta-session-start-skyflow-e3c45d90 | 54ad4be9e314 | 4509d601fbb0ae3b4b154273 |
+| skyflow | DESKTOP-VKPLS8P | autopilot | 2026-12-21T02:50Z | 2026-12-21T03:54Z | - | gusta-session-start-skyflow-e3c45d90 | 54ad4be9e314 | 4509d601fbb0ae3b4b154273 |
 
 ## inbox
 - 261109 decided T250 T251 T252 T253 T254 T255 T256 T257 T258 T259 T260 T261 T262 T263 T264 T265 T266 T267: local13 six-hour run integrated 18 independently reviewed tasks for landing, demo and post-signup tour UX; final pnpm check passes 4a1789fd in 190s; 26 owner options parked in review/landing-tutorial-ux-261109 with a decision page linked from reports/261109-local13
@@ -242,8 +242,10 @@
 | T401 | skyflow | gusta-session-start-skyflow-e3c45d90 | c4d9b70a9048 | 2026-12-21T03:20Z |
 | T402 | skyflow | gusta-session-start-skyflow-e3c45d90 | 1cd9813b04db | 2026-12-21T03:31Z |
 | T427 | skyflow | gusta-session-start-skyflow-e3c45d90 | 210da519142c | 2026-12-21T03:37Z |
+| T403 | skyflow | gusta-session-start-skyflow-e3c45d90 | 54ad4be9e314 | 2026-12-21T03:54Z |
 
 ## log
+- 261221 T403 done
 - 261221 T427 done
 - 261221 T402 done
 - 261221 T401 done
@@ -263,4 +265,3 @@
 - 261220 sketch one-universe: discard home A and B at user request. Single product preview using a direct inward transition, black interior, new recall-star style around the viewer, direct click to view. No production merge.
 - 261219 sketch one-universe-home recall study: origin A 8bbf7adb B 9125fadb. Existing star materials, sky and exterior layers match 60ee13a4. Inner-only light belt and original episodic shapes. Web visit opens free recall, independent of gist publication. A 54, B 53 affected tests passed and served assets verified. Mock transport and diary samples remain preview only. Candidate decisions CONSOL-20/23/25, VIS-9/29/44, RECALL-31 if chosen. No main merge.
 - 261219 sketch one-universe-home follow-up: restore the unchanged product stars and shared sky. Isolate the memory-galaxy design and align the visit with recall.
-- 261219 gusta-doc-review ACCT ACH ADMIN AI ARCH AUTH CLIENT CONSOL DECOR DEL DEMO DIARY ENC ERR FORGET INV LINK MEM MKT MOOD OBS ONB PROD RECALL SCI SOCIAL TIME TWINK UI UL VIS WRITE tidied (rev unchanged)
