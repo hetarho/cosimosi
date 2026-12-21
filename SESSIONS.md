@@ -212,6 +212,7 @@
 - 261218 decided T393: T393 runs on codex/gpt-6.1-terra@ultra instead of claude/opus@high: the last unit there ended it unfinished with no commit or newly checked acceptance (alt: the same route again)
 
 ## log
+- 261221 gusta-update-ssot user-flow: 24 domains revised (paid original read DIARY-29, chrome inside the inner sky CONSOL-26, chrome list UI-69, skipped-dates notice WRITE-13, withdrawal restore ACCT-25), stale paid-recall and two-layer wording reconciled
 - 261221 sketch user-flow start
 - 261220 sketch one-universe: both one-universe-home variants discarded by owner. Removed comparison servers and remote refs. Single web preview origin/preview/memory-galaxy dfbbace0, 48 fictional readings using the product screen. Projected star separation, straight continuous approach, dark full-sphere interior, new recall light, direct read and return. Unit, component, TypeScript, lint and HTTP checks passed. No browser, no production merge.
 - 261220 sketch one-universe: discard home A and B at user request. Single product preview using a direct inward transition, black interior, new recall-star style around the viewer, direct click to view. No production merge.
@@ -231,4 +232,3 @@
 - 261218 T396 done
 - 261218 T395 done
 - 261218 T394 done
-- 261218 T393 done
