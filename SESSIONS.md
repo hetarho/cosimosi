@@ -222,6 +222,7 @@
 - 261221 suggest T415: every todo task reports briefChars over (about 730k chars of canonical SSOT per brief); a gusta-doc-review pass on the largest domains would bring briefs back under the limit
 
 ## log
+- 261221 ONB r4..r5 no-op (no code impact: wording aligned to what is built)
 - 261221 MOOD r3..r4 no-op (no code impact: wording aligned to what is built)
 - 261221 MKT r8..r9 no-op (no code impact: wording aligned to what is built)
 - 261221 FORGET r3..r4 no-op (no code impact: wording aligned to what is built)
@@ -241,4 +242,3 @@
 - 261219 sketch one-universe-home stage 3: current product /universe, A spiral tour and B mood navigation, 384 sample gists, await owner choice
 - 261219 sketch one-universe-home start
 - 261219 sketch one-universe stage 3: comparing B and C only, both previews ready for owner selection
-- 261219 sketch one-universe start
