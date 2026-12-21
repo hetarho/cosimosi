@@ -949,7 +949,13 @@ export function createDustRegistry(): DustRegistry {
     // Only a field reports a validation state; two attribute reads, and none for the rest.
     const field = entry.record.kind === 'field'
     const hovered = matches(element, ':hover')
-    const focused = matches(element, ':focus-visible, :focus-within')
+    // A text control lights on keyboard focus alone (UI-44): a button pressed with the pointer
+    // keeps DOM focus and matches `:focus-within`, which would hold its cloud after the hand left.
+    // A field's wrapper and the other controls still answer to focus anywhere inside them.
+    const focused = matches(
+      element,
+      entry.record.kind === 'button-text' ? ':focus-visible' : ':focus-visible, :focus-within',
+    )
     // Only measure a lit label. Keep its last width while the departing cloud fades, and
     // leave the full control rectangle intact for hit testing, modal coverage and cues.
     if (entry.record.kind === 'button-text' && (hovered || focused)) {

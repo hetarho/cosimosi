@@ -449,6 +449,65 @@ describe('dust registry', () => {
     }
   })
 
+  it('reports a text control as focused for keyboard focus alone, and every other kind as before', () => {
+    const registry = createDustRegistry()
+    /** jsdom has no input modality, so what `:focus-visible` and `:focus-within` answer is set
+     *  here: a pointer press leaves DOM focus on the button (within, not visible). */
+    const control = (
+      tag: string,
+      state: { visible?: boolean; within?: boolean; hover?: boolean },
+    ) => {
+      const element = boxed(tag)
+      vi.spyOn(element, 'matches').mockImplementation((query: string) =>
+        query.split(',').some((part) => {
+          const selector = part.trim()
+          return (
+            (selector === ':focus-visible' && !!state.visible) ||
+            (selector === ':focus-within' && !!state.within) ||
+            (selector === ':hover' && !!state.hover)
+          )
+        }),
+      )
+      return element
+    }
+    const focusedOf = (
+      kind: Parameters<typeof registry.add>[1],
+      state: { visible?: boolean; within?: boolean; hover?: boolean },
+    ) => {
+      const handle = registry.add(control('button', state), kind)
+      const measure = registry
+        .surfaces()
+        .find((s) => s.id === handle.id)!
+        .measure()
+      handle.remove()
+      return measure?.focused
+    }
+
+    // A text control pressed with the pointer keeps DOM focus, but it is not keyboard focus:
+    // its cloud disperses once the pointer has left, whether or not the pointer is still over it.
+    expect(focusedOf('button-text', { within: true })).toBe(false)
+    expect(focusedOf('button-text', { within: true, hover: true })).toBe(false)
+    expect(focusedOf('button-text', {})).toBe(false)
+    // Keyboard focus lights it, and so does focus inside a keyboard-focused control.
+    expect(focusedOf('button-text', { visible: true })).toBe(true)
+    expect(focusedOf('button-text', { visible: true, within: true })).toBe(true)
+
+    // Every other kind reads focus as it did: keyboard focus, or focus anywhere inside.
+    for (const kind of [
+      'button-contained',
+      'button-outlined',
+      'field',
+      'panel',
+      'popover',
+      'toast',
+      'tooltip',
+    ] as const) {
+      expect(focusedOf(kind, { within: true }), kind).toBe(true)
+      expect(focusedOf(kind, { visible: true }), kind).toBe(true)
+      expect(focusedOf(kind, {}), kind).toBe(false)
+    }
+  })
+
   it('measures a text control like the other buttons, and never holds its label back for dust', () => {
     vi.useFakeTimers()
     const registry = createDustRegistry()

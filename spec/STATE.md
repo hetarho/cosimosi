@@ -117,7 +117,7 @@ gusta-registered: true
 | T346 | Restore the glow star cores lost to the occlusion fix | ARCH | T344 | blocked@261213 |
 | T347 | Multisample the web scene pass where it is measured to fit | ARCH | T342 | blocked@261213 |
 | T428 | GUSTA skill copies, TASTE.md and sketch leftovers stop widening the affected checks | ARCH | - | todo |
-| T431 | A text control's dust cloud is as faint as it is unformed and leaves nothing behind | UI VIS ARCH | - | todo |
+| T431 | A text control's dust cloud is as faint as it is unformed and leaves nothing behind | UI VIS ARCH | - | doing@261221.uipolish |
 
 ## work
 | id | workers | total | done | remaining | running | review | blocked | updated | history |

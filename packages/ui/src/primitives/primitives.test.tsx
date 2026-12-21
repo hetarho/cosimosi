@@ -211,6 +211,13 @@ describe('a text control answers the hand in dust (UI-44, UI-65)', () => {
     const measure = vi
       .spyOn(label, 'getBoundingClientRect')
       .mockReturnValue(new DOMRect(128, 8, 80, 24))
+    // jsdom has no input modality: a text control lights on keyboard focus alone (UI-44), so the
+    // key press is the test's to give, while the button holds DOM focus.
+    const answer = button.matches.bind(button)
+    vi.spyOn(button, 'matches').mockImplementation(
+      (query: string) =>
+        (query === ':focus-visible' && document.activeElement === button) || answer(query),
+    )
     const record = dustRegistry.surfaces()[before]!
     record.measure()
     expect(measure).not.toHaveBeenCalled()

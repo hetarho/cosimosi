@@ -15,9 +15,12 @@ import {
   DustChromeSim,
   NORMAL_BAND,
   TEXT_CLOUD_GAP,
+  TEXT_CLOUD_IN_MS,
   TEXT_CLOUD_MAX,
+  TEXT_CLOUD_OUT_MS,
   allotDust,
   bandDepth,
+  cloudShare,
   dustEnterMs,
   dustLiftOf,
   dustLeaveMs,
@@ -1467,6 +1470,274 @@ describe('DustChromeSim', () => {
     run(sim, [away], 1716, 2400)
     expect(sim.heldBy(1)).toBe(0)
     expect(motes(sim)).toEqual([])
+  })
+
+  // ── A text control's cloud is as visible as it is gathered, and leaves nothing behind (UI-65) ──
+
+  /** The points are Float32: a bound is met to its rounding. */
+  const F32 = 1e-6
+  /** Three neighbouring toolbar controls, far enough apart that no mote can belong to two. */
+  const toolbar: readonly DustChromeRect[] = [0, 1, 2].map((i) => ({
+    ...label,
+    x: 100 + i * 160,
+  }))
+  /** The cloud clock a control's hand drives, as the sim walks it: up over `TEXT_CLOUD_IN_MS`,
+   *  down over `TEXT_CLOUD_OUT_MS`, one frame at a time. */
+  const walk = (cloud: number, lit: boolean, dt: number) =>
+    Math.min(1, Math.max(0, cloud + (lit ? dt / TEXT_CLOUD_IN_MS : -dt / TEXT_CLOUD_OUT_MS)))
+  /** The drawn motes that belong to `rect`: those within reach of its box. */
+  const motesOf = (sim: DustChromeSim, rect: DustChromeRect) =>
+    motes(sim).filter(({ x, y }) => signedDistance(rect, x, y) < 30)
+  const peak = (list: readonly { alpha: number }[]) =>
+    list.reduce((most, { alpha }) => Math.max(most, alpha), 0)
+  /** What a control's motes show once it is wholly gathered, by slot: the resting light. */
+  const resting = (extra: Partial<DustFrameSurface> = {}) => {
+    const sim = new DustChromeSim()
+    run(sim, [text(1, { hovered: true, ...extra })], 0, 1500)
+    const alpha = new Map<number, number>()
+    const reach = new Map<number, number>()
+    for (const mote of motes(sim)) {
+      alpha.set(mote.slot, mote.alpha)
+      reach.set(mote.slot, sim.falloff[mote.slot * 2 + 1]!)
+    }
+    return { alpha, reach }
+  }
+
+  it('draws no mote or seat stronger than its resting light times the share of the cloud gathered', () => {
+    const rest = resting()
+    const restMax = Math.max(...rest.alpha.values())
+    expect(restMax).toBeGreaterThan(0.5)
+    expect(cloudShare(0)).toBe(0)
+    expect(cloudShare(1)).toBe(1)
+
+    for (const source of ['hover', 'focus'] as const) {
+      const on = source === 'hover' ? { hovered: true } : { focused: true }
+      // Gathering, one frame at a time, then dispersing: the same bound at every frame of both.
+      const sim = new DustChromeSim()
+      let cloud = 0
+      sim.step([text(1)], 0, false, view)
+      let seen = 0
+      for (let frame = 1; frame <= 40; frame++) {
+        const lit = frame <= 20
+        cloud = walk(cloud, lit, 16)
+        sim.step([text(1, lit ? on : {})], frame * 16, false, view)
+        const share = cloudShare(cloud)
+        for (const mote of motes(sim)) {
+          seen++
+          // The core: never above its own resting alpha times the share.
+          expect(mote.alpha).toBeLessThanOrEqual(rest.alpha.get(mote.slot)! * share + F32)
+          // The seat: the ring under the core grows with the cloud the same way.
+          expect(sim.falloff[mote.slot * 2 + 1]!).toBeLessThanOrEqual(
+            rest.reach.get(mote.slot)! * share + F32,
+          )
+        }
+      }
+      expect(seen).toBeGreaterThan(1000)
+    }
+
+    // Half gathered, the strongest mote shows at most half the light a gathered cloud does, even
+    // though its own stagger has long since brought it in.
+    const half = new DustChromeSim()
+    half.step([text(1)], 0, false, view)
+    let cloud = 0
+    for (let t = 16; cloud < 0.45; t += 16) {
+      cloud = walk(cloud, true, 16)
+      half.step([text(1, { hovered: true })], t, false, view)
+    }
+    expect(peak(motes(half))).toBeLessThanOrEqual(restMax * cloudShare(cloud) + F32)
+    expect(peak(motes(half))).toBeLessThan(restMax * 0.5)
+  })
+
+  it('shows the pointer’s brightening only on top of the cloud’s share', () => {
+    const rest = resting()
+    const restMax = Math.max(...rest.alpha.values())
+    const sim = new DustChromeSim()
+    const pointer = { x: label.x + label.width / 2, y: label.y + label.height / 2 }
+    let cloud = 0
+    sim.step([text(1)], 0, false, view)
+    for (let frame = 1; frame <= 11; frame++) {
+      cloud = walk(cloud, true, 16)
+      sim.step([text(1, { hovered: true })], frame * 16, false, view, pointer)
+      // The pointer lifts a mote by at most 55%, never past what the cloud has gathered.
+      expect(peak(motes(sim))).toBeLessThanOrEqual(restMax * 1.55 * cloudShare(cloud) + F32)
+    }
+  })
+
+  it('holds no point on a text control once the disperse has run, however briefly or often it was crossed', () => {
+    const settled = (sim: DustChromeSim, id = 1) => {
+      expect(sim.heldBy(id)).toBe(0)
+    }
+    // One crossing shorter than the gather: three frames, then the hand leaves.
+    const brief = new DustChromeSim()
+    brief.step([text(1)], 0, false, view)
+    for (let frame = 1; frame <= 3; frame++) {
+      brief.step([text(1, { hovered: true })], frame * 16, false, view)
+    }
+    expect(brief.heldBy(1)).toBeGreaterThan(0)
+    let leftAt = 48
+    let gone = 0
+    for (let t = 64; t <= 48 + TEXT_CLOUD_OUT_MS * 2; t += 16) {
+      brief.step([text(1)], t, false, view)
+      if (gone === 0 && brief.heldBy(1) === 0) gone = t - leftAt
+    }
+    settled(brief)
+    expect(motes(brief)).toEqual([])
+    // Three frames up is 48 ms of a 180 ms gather: it only has that much to take back.
+    expect(gone).toBeGreaterThan(0)
+    expect(gone).toBeLessThanOrEqual(Math.ceil((48 / TEXT_CLOUD_IN_MS) * TEXT_CLOUD_OUT_MS) + 32)
+
+    // Keyboard focus ends the same way.
+    const focus = new DustChromeSim()
+    run(focus, [text(1, { focused: true })], 0, 400)
+    leftAt = 416
+    run(focus, [text(1)], leftAt, leftAt + TEXT_CLOUD_OUT_MS + 32)
+    settled(focus)
+    expect(motes(focus)).toEqual([])
+
+    // Repeated rapid crossings, each cut at a different frame, the hand returning before the
+    // last one has gone: no frame is brighter than its share, and nothing is left at the end.
+    const rest = resting()
+    const restMax = Math.max(...rest.alpha.values())
+    const rapid = new DustChromeSim()
+    rapid.step([text(1)], 0, false, view)
+    const crossings = [1, 4, 2, 9, 1, 6, 3, 12, 2, 5, 1, 8]
+    const gaps = [1, 2, 5, 1, 3, 8, 2, 1, 4, 2, 6, 1]
+    let t = 0
+    let cloud = 0
+    const frame = (lit: boolean) => {
+      t += 16
+      cloud = walk(cloud, lit, 16)
+      rapid.step([text(1, lit ? { hovered: true } : {})], t, false, view)
+      for (const mote of motes(rapid)) {
+        expect(mote.alpha).toBeLessThanOrEqual(restMax * cloudShare(cloud) + F32)
+      }
+      // Nothing is held at the end of a frame on which the cloud is empty.
+      if (cloud === 0) expect(rapid.heldBy(1)).toBe(0)
+    }
+    crossings.forEach((up, i) => {
+      for (let n = 0; n < up; n++) frame(true)
+      for (let n = 0; n < gaps[i]!; n++) frame(false)
+    })
+    for (let n = 0; n < Math.ceil(TEXT_CLOUD_OUT_MS / 16) + 3; n++) frame(false)
+    settled(rapid)
+    expect(motes(rapid)).toEqual([])
+    expect(rapid.pointCount === 0 || peak(motes(rapid)) === 0).toBe(true)
+  })
+
+  it('lets each neighbouring text control’s cloud rise and fall on its own hand alone', () => {
+    const sim = new DustChromeSim()
+    const clouds = [0, 0, 0]
+    const before = [0, 0, 0]
+    const rest = resting()
+    const restMax = Math.max(...rest.alpha.values())
+    let t = 0
+    /** One frame with control `lit` under the hand (or none): each control moves on its own. */
+    const frame = (lit: number | null) => {
+      t += 16
+      const surfaces = toolbar.map((rect, i) => text(i + 1, { rect, hovered: i === lit }))
+      sim.step(surfaces, t, false, view)
+      toolbar.forEach((rect, i) => {
+        const was = clouds[i]!
+        clouds[i] = walk(was, i === lit, 16)
+        const light = peak(motesOf(sim, rect))
+        // Brighter only while this control is the one under the hand, dimmer otherwise.
+        if (i === lit) expect(light).toBeGreaterThanOrEqual(before[i]! - F32)
+        else expect(light).toBeLessThanOrEqual(before[i]! + F32)
+        expect(light).toBeLessThanOrEqual(restMax * cloudShare(clouds[i]!) + F32)
+        // A control the hand never reached, or has left for good, holds nothing.
+        if (clouds[i] === 0) expect(sim.heldBy(i + 1)).toBe(0)
+        before[i] = light
+      })
+    }
+    frame(null)
+    // Sweep left to right: each control for a few frames, a frame between them with no hand.
+    const stays = [14, 5, 3, 9, 2]
+    ;[0, 1, 2, 1, 0].forEach((i, step) => {
+      for (let n = 0; n < stays[step]!; n++) frame(i)
+      frame(null)
+    })
+    // A neighbour under the hand never lights the others while it is there.
+    for (let n = 0; n < 40; n++) frame(2)
+    expect(sim.heldBy(1)).toBe(0)
+    expect(sim.heldBy(2)).toBe(0)
+    expect(sim.heldBy(3)).toBeGreaterThan(0)
+    expect(motesOf(sim, toolbar[0]!)).toEqual([])
+    expect(motesOf(sim, toolbar[1]!)).toEqual([])
+    // The hand leaves the toolbar: every control is empty once its disperse has run.
+    for (let n = 0; n < Math.ceil(TEXT_CLOUD_OUT_MS / 16) + 3; n++) frame(null)
+    for (const id of [1, 2, 3]) expect(sim.heldBy(id)).toBe(0)
+    expect(motes(sim)).toEqual([])
+  })
+
+  it('gives a thinned cloud’s motes back on a crowded screen without leaving one brighter than its share', () => {
+    // A pool that cannot hold three lit clouds: each control's share shrinks as the next lights.
+    const sim = new DustChromeSim(260)
+    const clouds = [0, 0, 0]
+    const restMax = Math.max(...resting().alpha.values())
+    let t = 0
+    const frame = (lit: number | null) => {
+      t += 16
+      sim.step(
+        toolbar.map((rect, i) => text(i + 1, { rect, hovered: i === lit })),
+        t,
+        false,
+        view,
+      )
+      clouds.forEach((was, i) => (clouds[i] = walk(was, i === lit, 16)))
+      expect(sim.heldBy(1) + sim.heldBy(2) + sim.heldBy(3)).toBeLessThanOrEqual(sim.capacity)
+      toolbar.forEach((rect, i) => {
+        for (const mote of motesOf(sim, rect)) {
+          expect(mote.alpha).toBeLessThanOrEqual(restMax * cloudShare(clouds[i]!) + F32)
+        }
+        if (clouds[i] === 0) expect(sim.heldBy(i + 1)).toBe(0)
+      })
+    }
+    frame(null)
+    // Each control is left before its cloud is whole, so all three are lit and thinned at once.
+    for (const i of [0, 1, 2, 1, 0, 2]) for (let n = 0; n < 8; n++) frame(i)
+    expect(sim.heldBy(1) + sim.heldBy(2) + sim.heldBy(3)).toBeGreaterThan(0)
+    for (let n = 0; n < Math.ceil(TEXT_CLOUD_OUT_MS / 16) + 3; n++) frame(null)
+    for (const id of [1, 2, 3]) expect(sim.heldBy(id)).toBe(0)
+    expect(motes(sim)).toEqual([])
+  })
+
+  it('lets a keyboard-focused control keep its cloud while the hand sweeps its neighbours', () => {
+    const sim = new DustChromeSim()
+    const draw = (hover: number | null, t: number) =>
+      sim.step(
+        toolbar.map((rect, i) => text(i + 1, { rect, hovered: i === hover, focused: i === 1 })),
+        t,
+        false,
+        view,
+      )
+    for (let t = 0; t <= 400; t += 16) draw(null, t)
+    const kept = peak(motesOf(sim, toolbar[1]!))
+    expect(kept).toBeGreaterThan(0.3)
+    // Sweeping the others neither dims nor brightens the focused one beyond its own light.
+    for (let t = 416; t <= 1200; t += 16) {
+      draw(t < 800 ? 0 : 2, t)
+      expect(peak(motesOf(sim, toolbar[1]!))).toBeLessThanOrEqual(
+        Math.max(...resting().alpha.values()) + F32,
+      )
+      expect(sim.heldBy(2)).toBeGreaterThan(0)
+    }
+    for (let t = 1216; t <= 2000; t += 16) draw(null, t)
+    // The hovered ones are gone; the focused one stays, as keyboard focus should.
+    expect(sim.heldBy(1)).toBe(0)
+    expect(sim.heldBy(3)).toBe(0)
+    expect(sim.heldBy(2)).toBeGreaterThan(0)
+  })
+
+  it('keeps the whole cloud on the first frame under reduced motion, as it was', () => {
+    const rest = resting()
+    const sim = new DustChromeSim()
+    sim.step([text(1, { hovered: true })], 0, true, view)
+    const first = motes(sim)
+    expect(first.length).toBe(rest.alpha.size)
+    for (const mote of first) {
+      expect(mote.alpha).toBeCloseTo(rest.alpha.get(mote.slot)!, 9)
+      expect(sim.falloff[mote.slot * 2 + 1]).toBeCloseTo(rest.reach.get(mote.slot)!, 9)
+    }
   })
 
   it('shows a text control’s cloud still under reduced motion, and draws no body or lift for it', () => {

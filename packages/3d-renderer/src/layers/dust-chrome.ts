@@ -212,8 +212,8 @@ const TEXT_CLOUD_WANDER = 1.5
 /** How far out a mote comes in from, and drifts off to, in px. */
 const TEXT_CLOUD_DRIFT = 10
 /** How long the cloud takes to gather on hover or focus, and to drift off when the hand leaves. */
-const TEXT_CLOUD_IN_MS = 180
-const TEXT_CLOUD_OUT_MS = 420
+export const TEXT_CLOUD_IN_MS = 180
+export const TEXT_CLOUD_OUT_MS = 420
 /** How far the pointer pushes a mote at its closest, in px: the motes part around the hand. */
 const TEXT_CLOUD_PART = 1.35
 /** The share of the band's depth a cloud mote wears: the farther ones larger and dimmer. */
@@ -625,6 +625,11 @@ const CUE_SWELL_SPAN = 140
 
 const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v)
 const smooth = (p: number) => p * p * (3 - 2 * p)
+/** How much of a text control's cloud has gathered, eased the way its motes arrive: 0 with none,
+ *  1 whole. The cloud is only as opaque as this: no mote's core and no mote's seat is drawn
+ *  stronger than its resting light times this share, so a cloud caught gathering or dispersing
+ *  reads fainter than a gathered one and never as a sharp partial ring (UI-65). */
+export const cloudShare = (cloud: number) => smooth(clamp01(cloud))
 /** Ease out with a small overshoot: the settle at the end of a flight. */
 function easeOutSettle(p: number): number {
   const s = 0.9
@@ -1969,6 +1974,8 @@ export class DustChromeSim {
       (surface.disabled ? 0.4 : 1) *
       (1 - cued)
     const clip = state.clip
+    // The whole cloud brightens and dims together; each mote still arrives on its own stagger.
+    const share = cloudShare(state.cloud)
     let highest = -1
     for (const slot of slots) {
       if (slot > highest) highest = slot
@@ -1993,7 +2000,7 @@ export class DustChromeSim {
       across = Math.max(TEXT_CLOUD_GAP, across)
       let x = sample.x + nx * across - ny * along
       let y = sample.y + ny * across + nx * along
-      let alpha = this.alpha[slot]! * alphaScale * present
+      let alpha = this.alpha[slot]! * alphaScale * present * share
       let radius = this.radius[slot]!
       let soft = 0.52 + 1.6 * (1 - present)
       if (!this.glint[slot]) {
@@ -2035,7 +2042,9 @@ export class DustChromeSim {
       this.points[base + 2] = radius
       this.points[base + 3] = brightness === 0 ? 0 : Math.min(1, alpha)
       this.falloff[slot * 2] = soft
-      this.falloff[slot * 2 + 1] = TEXT_SEAT_REACH
+      // The seat grows with the cloud as the core does: the shader draws it at the core's alpha
+      // (up to `SEAT_PRESENCE`), so a half-gathered cloud also wears the thinner ring.
+      this.falloff[slot * 2 + 1] = TEXT_SEAT_REACH * share
     }
     return highest
   }
