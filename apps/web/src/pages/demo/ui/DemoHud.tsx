@@ -1,4 +1,12 @@
-import { Button, DecorateIcon, ICON_SIZE_LG, IconButton, Tooltip, cx } from '@cosimosi/ui'
+import {
+  Button,
+  DecorateIcon,
+  ICON_SIZE_LG,
+  IconButton,
+  Tooltip,
+  cx,
+  useCoveredChrome,
+} from '@cosimosi/ui'
 
 import { SequenceAnchor } from '../../../features/highlight-next-control/index.ts'
 import { m } from '../../../shared/i18n/index.ts'
@@ -55,6 +63,8 @@ export function DemoHud({
   // which share the same sky but have no particles of their own.
   const behindModal = modalOpen && 'opacity-20'
   const open = (anchor: DemoAnchor) => isDemoAnchorInteractive(phase, anchor)
+  // The clock wears no dust; an open Dialog or Sheet over it hides it whole, like the product's (UI-69, UI-70).
+  const clock = useCoveredChrome<HTMLDivElement>()
 
   return (
     <div
@@ -73,7 +83,9 @@ export function DemoHud({
             behindModal,
           )}
         >
-          <DemoTimeHud date={displayTime} />
+          <div ref={clock}>
+            <DemoTimeHud date={displayTime} />
+          </div>
           <div className="pointer-events-auto flex gap-1.5">
             <TimeJump
               anchor="time-day-action"

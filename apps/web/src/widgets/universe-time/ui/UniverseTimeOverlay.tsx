@@ -1,3 +1,4 @@
+import { useCoveredChrome } from '@cosimosi/ui'
 import { useTimeAdvanceOverlay } from '@cosimosi/universe/react'
 
 import { AccelerateTime } from '../../../features/accelerate-time/index.ts'
@@ -21,13 +22,17 @@ export function UniverseTimeOverlay() {
   // Playing the announced advance, the consent modal and their release on unmount are the package's
   // time-advance overlay controller; this widget composes the sweep driver, the HUD and the dialog.
   const { consenting, playing, sweepTime, tick, accept, reject, done } = useTimeAdvanceOverlay()
+  // The date readout wears no dust; it follows the cover rule as one unit (UI-69, UI-70).
+  const covered = useCoveredChrome<HTMLDivElement>()
 
   return (
     <>
       {playing ? <AccelerateTime interval={playing.interval} onTick={tick} onDone={done} /> : null}
-      <SequenceAnchor id={'universe-clock' satisfies OnboardingAnchor}>
-        <UniverseTimeHud overrideTime={sweepTime} />
-      </SequenceAnchor>
+      <div ref={covered}>
+        <SequenceAnchor id={'universe-clock' satisfies OnboardingAnchor}>
+          <UniverseTimeHud overrideTime={sweepTime} />
+        </SequenceAnchor>
+      </div>
       <ConfirmTimeSyncDialog open={consenting} onAccept={accept} onReject={reject} />
     </>
   )

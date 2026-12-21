@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react'
 
+import { useCoveredChrome } from '@cosimosi/ui'
+
 import { TwinkleBalance } from '../../../entities/twinkle/index.ts'
 import { m } from '../../../shared/i18n/index.ts'
 
@@ -15,14 +17,18 @@ function BalanceHudFrame({
   readonly onOpenDetail?: () => void
   readonly children: ReactNode
 }) {
-  if (!onOpenDetail) return <div className={className}>{children}</div>
+  // The frame is the visual unit: an open Dialog or Sheet over any part of it hides the whole reading, never
+  // a half of it beside the surface's edge (UI-70).
+  const covered = useCoveredChrome<HTMLElement>()
+  const frame = { ref: covered, className }
+  if (!onOpenDetail) return <div {...frame}>{children}</div>
   return (
     <button
+      {...frame}
       type="button"
       aria-haspopup="dialog"
       aria-label={m.twinkle_balance_title()}
       onClick={onOpenDetail}
-      className={className}
     >
       {children}
     </button>

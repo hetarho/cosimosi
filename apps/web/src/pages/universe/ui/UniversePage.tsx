@@ -14,6 +14,7 @@ import {
   IconButton,
   SettingsIcon,
   Tooltip,
+  useCoveredChrome,
 } from '@cosimosi/ui'
 import { m } from '../../../shared/i18n/index.ts'
 import { useUniverseScreen } from '@cosimosi/universe/react'
@@ -71,6 +72,8 @@ export function UniversePage({ onOpenDiary, onOpenMe, onOpenAchievements }: Univ
     handleDeleteSourceDiary,
   } = useUniverseScreen({ active: true, onOpenDiary })
   const requestDecoration = useDecorationRequestStore((state) => state.request)
+  // The first-run line is no control and wears no dust, so it joins the cover rule here (UI-69, UI-70).
+  const firstRunLine = useCoveredChrome<HTMLParagraphElement>()
 
   return (
     <main className="relative min-h-dvh overflow-hidden bg-bg text-text">
@@ -177,7 +180,7 @@ export function UniversePage({ onOpenDiary, onOpenMe, onOpenAchievements }: Univ
             className="pointer-events-auto mx-auto flex flex-col items-center gap-3 pb-2"
           >
             {firstRun ? (
-              <p className="max-w-sm text-center text-sm text-text-muted">
+              <p ref={firstRunLine} className="max-w-sm text-center text-sm text-text-muted">
                 {m.universe_first_run_welcome()}
               </p>
             ) : null}
