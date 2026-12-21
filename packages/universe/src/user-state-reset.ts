@@ -8,6 +8,7 @@ import { useDiaryStore } from './diary-store.ts'
 import { useDiaryMemoryNavigationStore } from './diary-memory-navigation-store.ts'
 import { useEpisodicMemoryStore } from './episodic-memory-store.ts'
 import { useLatentConsumedStore } from './latent-consumed-store.ts'
+import { useInnerSkyTargetStore } from './inner-sky-target-store.ts'
 import { useLaunchedNeuronsStore } from './launched-neurons-store.ts'
 import { useNeuronStore } from './neuron-store.ts'
 import { useOpenDiaryTargetStore } from './open-diary-target-store.ts'
@@ -39,6 +40,7 @@ export function resetUniverseUserState(): void {
   useReleasedGroupsStore.getState().reset()
   useRecallTargetStore.getState().clear()
   useOpenDiaryTargetStore.getState().clear()
+  useInnerSkyTargetStore.getState().clear()
   usePendingFlyTargetStore.getState().clear()
   useSpotlightStore.getState().clear()
   useDeletionTargetStore.getState().clear()

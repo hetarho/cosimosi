@@ -14,6 +14,7 @@ import {
   useAdvanceAnnouncementStore,
   useAdvanceSweepStore,
   useEpisodicMemoryStore,
+  useInnerSkyTargetStore,
   type SkyFlight,
   type FlightPhase,
 } from '@cosimosi/universe'
@@ -92,6 +93,8 @@ export function useInnerSky(
   const leave = useCallback(() => {
     if (!flight || quote || flight.phase === 'leaving') return
     pending.current = null
+    // A visit that ends drops star detail's gist request, or the request would enter again.
+    useInnerSkyTargetStore.getState().clear()
     cross(flight, false)
     setPhase(flight.phase)
     setFocus(-1)
@@ -147,6 +150,20 @@ export function useInnerSky(
     else nextStar(flight, direction)
     setFocus(flight.focus)
   }
+  // RECALL-23, CONSOL-25: star detail's gist action arrives as a request naming a memory. It
+  // enters through the same `enter` the glow and the inner-sky control use, then selects that
+  // memory's gist star, so the existing travel opens its quote. Nothing here issues an RPC.
+  const target = useInnerSkyTargetStore((s) => s.memoryId)
+  useEffect(() => {
+    if (!target || !nodeIndex) return
+    const drop = useInnerSkyTargetStore.getState().clear
+    if (advancing || !live.has(target)) return drop()
+    if (!flight) return enter()
+    if (phase !== 'inside' || quote) return
+    const i = flight.map.ids.indexOf(target)
+    if (i >= 0 && flight.map.active[i]) select(i)
+    drop()
+  }, [target, nodeIndex, advancing, live, flight, phase, quote, enter, select])
   const pick = useCallback(
     (x: number, y: number) => {
       if (flight) select(starsAt(flight, x, y))

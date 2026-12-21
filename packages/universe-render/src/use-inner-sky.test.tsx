@@ -4,12 +4,16 @@ import { act, cleanup, render } from '@testing-library/react'
 import { afterEach, expect, it } from 'vitest'
 import { createEmotion } from '@cosimosi/emotion'
 import type { EpisodicMemory } from '@cosimosi/memory'
+import { TransportProvider } from '@connectrpc/connect-query'
+import { createApiTransport } from '@cosimosi/api-client'
 import {
   INNER_SKY_CROSSING,
   beginCrossing,
   projectFlight,
   tickFlight,
+  useAdvanceAnnouncementStore,
   useEpisodicMemoryStore,
+  useInnerSkyTargetStore,
 } from '@cosimosi/universe'
 import { useInnerSky, type InnerSkyVisit } from './use-inner-sky.ts'
 import type { SceneAssembly } from './use-scene-assembly.ts'
@@ -44,6 +48,9 @@ afterEach(() => {
   cleanup()
   commits.length = 0
   act(() => useEpisodicMemoryStore.getState().setAll([]))
+  act(() => useInnerSkyTargetStore.getState().clear())
+  act(() => useAdvanceAnnouncementStore.getState().reset())
+  calls.length = 0
 })
 const distance = () => Math.hypot(sky.flight!.eye.x, sky.flight!.eye.y, sky.flight!.eye.z)
 // One canvas frame as CrossingCamera steps it.
@@ -119,4 +126,157 @@ it('is false with no flight', () => {
   render(<Host reduced={false} />)
   expect(sky.flight).toBeNull()
   expect(sky.near).toBe(false)
+})
+
+// Star detail's gist request (RECALL-23, CONSOL-25). Any RPC through this transport is recorded
+// and fails, so serving a request must reach the quote without one.
+const calls: string[] = []
+const failing = createApiTransport({
+  baseUrl: 'http://rpc.invalid',
+  interceptors: [
+    () => async (req) => {
+      calls.push(req.method.name)
+      throw new Error('no RPC while serving a gist request')
+    },
+  ],
+})
+let index: SceneAssembly['nodeIndex'] = scene.nodeIndex
+function Gist({ reduced }: { reduced: boolean }) {
+  const current = useInnerSky({ ...scene, nodeIndex: index }, 55, reduced)
+  useLayoutEffect(() => {
+    sky = current
+  }, [current])
+  return null
+}
+function mount(reduced: boolean, loaded = true) {
+  index = loaded ? scene.nodeIndex : null
+  act(() => useEpisodicMemoryStore.getState().setAll(loaded ? data : []))
+  return render(
+    <TransportProvider transport={failing}>
+      <Gist reduced={reduced} />
+    </TransportProvider>,
+  )
+}
+const request = (id: string) => act(() => useInnerSkyTargetStore.getState().request(id))
+const requested = () => useInnerSkyTargetStore.getState().memoryId
+const hand = (f: NonNullable<InnerSkyVisit['flight']>) =>
+  beginCrossing(f, { position: [0, 0, 30], right: [1, 0, 0], up: [0, 1, 0], forward: [0, 0, -1] })
+function until(done: () => boolean) {
+  for (let n = 0; n < 600 && !done(); n++) frame()
+}
+
+it('enters by the one crossing, flies to the gist star and opens its quote without an RPC', () => {
+  mount(false)
+  request('b')
+  const f = sky.flight!
+  expect(f).not.toBeNull()
+  // the crossing the inner-sky control starts, still on its far part
+  expect(sky.phase).toBe('entering')
+  expect(sky.near).toBe(false)
+  hand(f)
+  let frames = 0
+  for (; frames < 600 && sky.phase !== 'inside'; frames++) frame()
+  expect(frames).toBeGreaterThan(1)
+  expect(sky.flight).toBe(f)
+  expect(sky.quote).toBeNull()
+  until(() => sky.quote !== null)
+  expect(sky.quote).toBe('b')
+  expect(sky.selected).toBe('star b')
+  expect(requested()).toBeNull()
+  expect(calls).toEqual([])
+})
+
+it('selects directly while already inside, with no second crossing', () => {
+  mount(true)
+  act(() => sky.enter())
+  const f = sky.flight!
+  until(() => sky.phase === 'inside')
+  expect(sky.phase).toBe('inside')
+  request('c')
+  expect(sky.flight).toBe(f)
+  expect(sky.phase).toBe('inside')
+  expect(requested()).toBeNull()
+  until(() => sky.quote !== null)
+  expect(sky.quote).toBe('c')
+  expect(calls).toEqual([])
+})
+
+it('drops a request for a memory with no live gist once the read is known', () => {
+  mount(true)
+  act(() =>
+    useEpisodicMemoryStore.getState().setAll([...data, { ...data[0], id: 'd', semanticStage: 0 }]),
+  )
+  request('d')
+  expect(requested()).toBeNull()
+  expect(sky.flight).toBeNull()
+  request('gone')
+  expect(requested()).toBeNull()
+  expect(sky.flight).toBeNull()
+})
+
+it('keeps a request made before the read lands and serves it when it lands', () => {
+  const view = mount(true, false)
+  request('a')
+  expect(requested()).toBe('a')
+  expect(sky.flight).toBeNull()
+  index = scene.nodeIndex
+  act(() => useEpisodicMemoryStore.getState().setAll(data))
+  view.rerender(
+    <TransportProvider transport={failing}>
+      <Gist reduced />
+    </TransportProvider>,
+  )
+  expect(sky.flight).not.toBeNull()
+  until(() => sky.quote !== null)
+  expect(sky.quote).toBe('a')
+  expect(requested()).toBeNull()
+})
+
+it('a leave on the way cancels the request without a quote or a second entry', () => {
+  mount(false)
+  request('b')
+  hand(sky.flight!)
+  frame()
+  expect(sky.phase).toBe('entering')
+  act(() => sky.leave())
+  expect(requested()).toBeNull()
+  until(() => sky.flight === null)
+  expect(sky.flight).toBeNull()
+  for (let n = 0; n < 3; n++) act(() => {})
+  expect(sky.flight).toBeNull()
+  expect(sky.quote).toBeNull()
+})
+
+it('a launch cutting the visit short cancels the request', () => {
+  mount(false)
+  request('b')
+  hand(sky.flight!)
+  frame()
+  act(() =>
+    useAdvanceAnnouncementStore.getState().announce({
+      interval: { previous: '2026-07-21', current: '2026-07-22' },
+      revealNeuronIds: [],
+    }),
+  )
+  expect(sky.flight).toBeNull()
+  expect(requested()).toBeNull()
+  act(() => useAdvanceAnnouncementStore.getState().reset())
+  expect(sky.flight).toBeNull()
+  expect(sky.quote).toBeNull()
+})
+
+it('the gist disappearing on the way cancels the request and never enters again', () => {
+  mount(false)
+  request('b')
+  hand(sky.flight!)
+  frame()
+  act(() => useEpisodicMemoryStore.getState().setAll(data.filter((m) => m.id !== 'b')))
+  expect(requested()).toBeNull()
+  until(() => sky.phase === 'inside')
+  for (let n = 0; n < 60; n++) frame()
+  expect(sky.quote).toBeNull()
+  // with no gist left at all the viewer returns outside and stays there
+  act(() => useEpisodicMemoryStore.getState().setAll([]))
+  expect(sky.flight).toBeNull()
+  expect(requested()).toBeNull()
 })
