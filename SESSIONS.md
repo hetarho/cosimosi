@@ -4,7 +4,7 @@
 ## active
 | tag | host | mode | since | at | doing | branch | commit | session |
 |---|---|---|---|---|---|---|---|---|
-| skyflow | DESKTOP-VKPLS8P | autopilot | 2026-12-21T02:50Z | 2026-12-21T03:12Z | T401 | gusta-session-start-skyflow-e3c45d90 | baf6f5e31044 | 4509d601fbb0ae3b4b154273 |
+| skyflow | DESKTOP-VKPLS8P | autopilot | 2026-12-21T02:50Z | 2026-12-21T03:20Z | - | gusta-session-start-skyflow-e3c45d90 | c4d9b70a9048 | 4509d601fbb0ae3b4b154273 |
 
 ## inbox
 - 261109 decided T250 T251 T252 T253 T254 T255 T256 T257 T258 T259 T260 T261 T262 T263 T264 T265 T266 T267: local13 six-hour run integrated 18 independently reviewed tasks for landing, demo and post-signup tour UX; final pnpm check passes 4a1789fd in 190s; 26 owner options parked in review/landing-tutorial-ux-261109 with a decision page linked from reports/261109-local13
@@ -237,8 +237,10 @@
 |---|---|---|---|---|
 | T399 | skyflow | gusta-session-start-skyflow-e3c45d90 | 17454de55468 | 2026-12-21T03:06Z |
 | T400 | skyflow | gusta-session-start-skyflow-e3c45d90 | 68b5996e02dd | 2026-12-21T03:12Z |
+| T401 | skyflow | gusta-session-start-skyflow-e3c45d90 | c4d9b70a9048 | 2026-12-21T03:20Z |
 
 ## log
+- 261221 T401 done
 - 261221 T400 done
 - 261221 T399 done
 - 261221 gusta-create-task userflow: T399-T426 created from 24 pending domains (416a028c); CONSOL r5, DIARY r4, MEM r7, DEMO r9, CLIENT r5, TWINK r6
@@ -258,4 +260,3 @@
 - 261219 gusta-doc-review ACCT ACH ADMIN AI ARCH AUTH CLIENT CONSOL DECOR DEL DEMO DIARY ENC ERR FORGET INV LINK MEM MKT MOOD OBS ONB PROD RECALL SCI SOCIAL TIME TWINK UI UL VIS WRITE tidied (rev unchanged)
 - 261219 sketch one-universe-home follow-up: A 4ebd9595 and B b797817f pushed and verified against origin. Kept dust out of hit-testing, enabled centre actions and star hover, shared UI glyphs and reworked halo and sky. Local hub 52890 serving both product builds. Component, shader builder, type, lint and HTTP asset checks passed. No browser use. Awaiting selection.
 - 261219 sketch one-universe-home follow-up: make controls clickable, use shared glyphs, refine galaxy and stars on both variants
-- 261219 gusta-doc-review ACCT ACH ADMIN AI ARCH AUTH CLIENT CONSOL DECOR DEL DEMO DIARY ENC ERR FORGET INV LINK MEM MKT MOOD OBS ONB PROD RECALL SCI SOCIAL TIME TWINK UI UL VIS WRITE start
