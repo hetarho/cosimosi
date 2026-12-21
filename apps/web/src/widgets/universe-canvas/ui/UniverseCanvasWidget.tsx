@@ -78,8 +78,8 @@ function UniverseCanvasHost({ navigationActorRef, onVisit, Overlay, Quote }: Can
       >
         {/* The chrome's dust — the design system's registry meets the renderer here, at the web
             boundary. The scene's PostFX stays the last layer; this one draws after it, over the
-            composed frame, by its own frame priority. */}
-        {!visit.flight && <DustChromeLayer source={dustRegistry} reducedMotion={reducedMotion} />}
+            composed frame, by its own frame priority, inside the inner sky as outside (VIS-29). */}
+        <DustChromeLayer source={dustRegistry} reducedMotion={reducedMotion} />
         <UniverseSceneLayers
           visit={visit}
           onEnterInnerSky={visit.enter}

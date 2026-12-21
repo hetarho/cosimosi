@@ -10,6 +10,8 @@ import {
   reconcileFlight,
   starsAt,
   stopFlight,
+  useAdvanceAnnouncementStore,
+  useAdvanceSweepStore,
   useEpisodicMemoryStore,
   type SkyFlight,
   type FlightPhase,
@@ -48,6 +50,10 @@ export function useInnerSky(
   }, [memories, paletteVersion])
   const live = useMemo(() => new Set(memories.filter(published).map((m) => m.id)), [memories])
   const [flight, setFlight] = useState<SkyFlight | null>(null)
+  // An announced or sweeping advance (TIME-19) plays outside: no visit begins or survives it.
+  const announced = useAdvanceAnnouncementStore((s) => s.pending !== null)
+  const sweeping = useAdvanceSweepStore((s) => s.sampledTime !== null)
+  const advancing = announced || sweeping
   const inside = !!flight
   useEffect(() => {
     onVisit?.(inside)
@@ -58,7 +64,7 @@ export function useInnerSky(
   const [quote, setQuote] = useState<string | null>(null)
   const pending = useRef<string | null>(null)
   const enter = useCallback(() => {
-    if (flight || !live.size || !nodeIndex) return
+    if (flight || advancing || !live.size || !nodeIndex) return
     const map = innerSkyLayout(memories, {
       current: bridge.coordinates.current,
       index: nodeIndex.episodicMemories,
@@ -69,7 +75,7 @@ export function useInnerSky(
     cross(visit, true)
     setPhase(visit.phase)
     setFlight(visit)
-  }, [flight, live, nodeIndex, memories, bridge, fov, reducedMotion])
+  }, [flight, advancing, live, nodeIndex, memories, bridge, fov, reducedMotion])
   const leave = useCallback(() => {
     if (!flight || quote || flight.phase === 'leaving') return
     pending.current = null
@@ -136,6 +142,14 @@ export function useInnerSky(
   if (flight && count === 0) {
     setFlight(null)
     setPhase('outside')
+  }
+  // CONSOL-26, TIME-19: a launch committed while inside ends the visit by a direct cut, in the
+  // commit that sees its announcement, so its acceleration and reveal play outside.
+  if (flight && advancing) {
+    setQuote(null)
+    setFlight(null)
+    setPhase('outside')
+    setFocus(-1)
   }
   if (quote && !live.has(quote)) setQuote(null)
   if (selected && !live.has(selected)) setFocus(-1)

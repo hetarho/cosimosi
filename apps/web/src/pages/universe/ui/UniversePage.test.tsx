@@ -12,7 +12,12 @@ import { MemoryService } from '@cosimosi/api-client'
 import { createEmotion } from '@cosimosi/emotion'
 import { ErrorToastContext } from '@cosimosi/errors/react'
 import type { EpisodicMemory } from '@cosimosi/memory'
-import { resetUniverseUserState, useEpisodicMemoryStore } from '@cosimosi/universe'
+import {
+  resetUniverseUserState,
+  useEpisodicMemoryStore,
+  useUniverseViewStore,
+} from '@cosimosi/universe'
+import { useDecorationRequestStore } from '@cosimosi/store'
 import { universeNavigationMachine } from '@cosimosi/universe/scene'
 
 import { defaultLocale, m, setActiveLocale } from '../../../shared/i18n/index.ts'
@@ -20,9 +25,39 @@ import { attachDrawingHost } from '../../../shared/testing/index.ts'
 
 // The canvas, the preview renderer and the flows that are not under test run no GPU in jsdom: they
 // are stood in for, so what is left is the HUD, the star panel and the writing sheet the page lays out.
-vi.mock('../../../widgets/universe-canvas/index.ts', () => ({
-  UniverseCanvasWidget: () => <div data-testid="canvas" />,
-}))
+// The canvas stand-in drives the inner-sky visit the real widget hands its overlay: entering swaps
+// in a flight, leaving drops it.
+vi.mock('../../../widgets/universe-canvas/index.ts', async () => {
+  const { useState } = await import('react')
+  return {
+    UniverseCanvasWidget: ({
+      Overlay,
+    }: {
+      Overlay?: (props: { visit: Record<string, unknown> }) => ReactNode
+    }) => {
+      const [flight, setFlight] = useState<{ keys: Set<string> } | null>(null)
+      const visit = {
+        flight,
+        phase: flight ? 'inside' : 'outside',
+        quote: null,
+        focus: -1,
+        selected: undefined,
+        count: 2,
+        enter: () => setFlight({ keys: new Set() }),
+        leave: () => setFlight(null),
+        pick: () => {},
+        travel: () => {},
+        select: () => {},
+      }
+      return (
+        <>
+          <div data-testid="canvas" />
+          {Overlay ? <Overlay visit={visit} /> : null}
+        </>
+      )
+    },
+  }
+})
 vi.mock('../../../widgets/recall-flow/index.ts', () => ({ RecallFlowSheet: () => null }))
 vi.mock('../../../widgets/deletion-flow/index.ts', () => ({ DeletionFlowSheet: () => null }))
 vi.mock('../../../widgets/decoration-panel/index.ts', () => ({ DecorationPanelSheet: () => null }))
@@ -165,6 +200,63 @@ describe('UniversePage under a drawing host (UI-66)', () => {
       (button) => button.getAttribute('data-dust-emphasis') === 'accent',
     )
     expect(accented.map((button) => button.textContent)).toEqual([m.writing_flow_split_action()])
+    navigation.stop()
+  })
+})
+
+describe('UniversePage inside the inner sky (CONSOL-26, UI-69)', () => {
+  it('keeps every chrome control, each opening what it opens outside, and swaps only the inner-sky control', async () => {
+    const navigation = createActor(universeNavigationMachine).start()
+    screenController.navigation = navigation
+    const transport = createRouterTransport(({ service }) => {
+      service(MemoryService, {
+        getUniverse: () => ({ memories: [], neurons: [], synapses: [], universeTime: '' }),
+      })
+    })
+    const client = new QueryClient({
+      defaultOptions: { queries: { retry: false, gcTime: Infinity } },
+    })
+    clients.push(client)
+    const onOpenDiary = vi.fn()
+    const onOpenMe = vi.fn()
+    render(
+      <TransportProvider transport={transport}>
+        <QueryClientProvider client={client}>
+          <ErrorToastContext.Provider value={vi.fn()}>
+            <UniversePage onOpenDiary={onOpenDiary} onOpenMe={onOpenMe} />
+          </ErrorToastContext.Provider>
+        </QueryClientProvider>
+      </TransportProvider>,
+    )
+    const control = screen.getByRole('button', { name: m.inner_sky_enter() })
+    fireEvent.click(control)
+    await act(async () => {})
+    expect(screen.getAllByRole('button', { name: m.inner_sky_leave() })).toEqual([control])
+    expect(screen.queryByRole('button', { name: m.inner_sky_enter() })).toBeNull()
+
+    expect(screen.getByText(m.universe_time_hud_label())).toBeTruthy()
+    const mode = useUniverseViewStore.getState().mode
+    fireEvent.click(screen.getByRole('button', { pressed: mode === 'pinned' }))
+    expect(useUniverseViewStore.getState().mode).not.toBe(mode)
+    fireEvent.click(screen.getByRole('button', { name: m.universe_home_settings() }))
+    expect(onOpenMe).toHaveBeenCalledOnce()
+    fireEvent.click(screen.getByRole('button', { name: m.diary_reader_title() }))
+    expect(onOpenDiary).toHaveBeenCalledOnce()
+    act(() => useDecorationRequestStore.getState().clear())
+    fireEvent.click(screen.getByRole('button', { name: m.store_open_action() }))
+    expect(useDecorationRequestStore.getState().requested).toBe(true)
+    const balance = screen
+      .getAllByRole('button', { name: m.twinkle_balance_title() })
+      .find((button) => button.getAttribute('aria-haspopup') === 'dialog')
+    fireEvent.click(balance!)
+    await act(async () => {})
+    expect(screen.getByRole('dialog', { name: m.twinkle_balance_title() })).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: m.universe_home_write() }))
+    await act(async () => {})
+    expect(screen.getByRole('dialog', { name: m.writing_flow_title() })).toBeTruthy()
+
+    fireEvent.click(control)
+    expect(screen.getByRole('button', { name: m.inner_sky_enter() })).toBe(control)
     navigation.stop()
   })
 })

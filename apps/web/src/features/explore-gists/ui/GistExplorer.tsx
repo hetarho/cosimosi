@@ -1,6 +1,5 @@
 import { useEffect, useRef } from 'react'
 import type { InnerSkyVisit } from '@cosimosi/universe-render'
-import { INNER_SKY } from '@cosimosi/universe'
 import { flightDirections, m } from '../../../shared/i18n/index.ts'
 import { attachControls } from './inner-sky-controls.ts'
 import './inner-sky.css'
@@ -52,144 +51,144 @@ export function GistExplorer({
     if (!flight || !surface.current || !live) return
     return attachControls(surface.current, flight, pick, leave)
   }, [flight, live, pick, leave])
-  if (!flight)
-    return available && count > 0 ? (
+  const moves = flightDirections()
+  // UI-69: one inner-sky control in one place, entering outside and leaving inside. It stays the
+  // same element across the visit, so focus can return to it without a remount.
+  const control =
+    flight || (available && count > 0) ? (
       <button
         ref={entrance}
         type="button"
-        onClick={enter}
-        aria-label={m.inner_sky_enter()}
+        onClick={flight ? leave : enter}
+        aria-label={flight ? m.inner_sky_leave() : m.inner_sky_enter()}
         className={
           pill +
           ' absolute bottom-24 left-1/2 z-10 -translate-x-1/2 px-4 py-2 text-sm whitespace-nowrap transition-colors hover:bg-bg/90 sm:bottom-auto sm:left-6 sm:top-20 sm:translate-x-0'
         }
       >
         <GalaxyMark />
-        {m.inner_sky_name()}
-        <span className="font-mono text-xs text-text-muted">{count}</span>
+        {flight ? (
+          m.inner_sky_leave()
+        ) : (
+          <>
+            {m.inner_sky_name()}
+            <span className="font-mono text-xs text-text-muted">{count}</span>
+          </>
+        )}
       </button>
     ) : null
-  const moves = flightDirections()
   return (
-    <section
-      className="inner-sky absolute inset-0 z-20 isolate overflow-hidden text-text select-none"
-      aria-label={m.inner_sky_name()}
-      inert={!!quote}
-    >
-      <div
-        ref={surface}
-        tabIndex={-1}
-        aria-label={m.inner_sky_controls()}
-        className="absolute inset-0 cursor-grab touch-none outline-none active:cursor-grabbing"
-      />
-      <header className="pointer-events-none absolute inset-x-0 top-0 flex items-center justify-between gap-3 bg-linear-to-b from-bg/75 to-transparent p-4 pb-12 sm:p-7 sm:pb-16">
-        <div className="flex items-center gap-3 drop-shadow-md">
-          <GalaxyMark />
-          <div>
-            <h2 className="text-base font-semibold tracking-wide">{m.inner_sky_name()}</h2>
-            <p className="text-xs text-text-muted">{m.inner_sky_count({ count })}</p>
-          </div>
-        </div>
-        <button
-          type="button"
-          onClick={leave}
-          aria-label={m.inner_sky_leave()}
-          title={m.inner_sky_leave()}
-          className={pill + ' pointer-events-auto min-h-11 px-4 text-sm'}
+    <>
+      {control}
+      {flight && (
+        // No z-index: the page chrome is a later sibling of the canvas host, so it paints over
+        // this surface, and its pointer-events-none container leaves the sky draggable around it.
+        <section
+          className="inner-sky absolute inset-0 isolate overflow-hidden text-text select-none"
+          aria-label={m.inner_sky_name()}
+          inert={!!quote}
         >
-          <span aria-hidden>↩</span>
-          <span className="hidden sm:inline">{m.inner_sky_leave()}</span>
-        </button>
-      </header>
-      {phase === 'inside' && (
-        <>
           <div
-            aria-hidden
-            className="inner-sky-reticle pointer-events-none absolute top-1/2 left-1/2 size-9 -translate-1/2 rounded-full outline outline-text/35"
+            ref={surface}
+            tabIndex={-1}
+            aria-label={m.inner_sky_controls()}
+            className="absolute inset-0 cursor-grab touch-none outline-none active:cursor-grabbing"
           />
-          <aside className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-col items-center gap-3 bg-linear-to-t from-bg/85 to-transparent px-3 pt-10 pb-6 sm:pb-9">
-            <div className="flex w-full items-end justify-between gap-3 px-2">
-              <div className="inner-sky-pad pointer-events-auto grid grid-cols-3 gap-1">
-                {moves.map(([code, name, glyph]) => (
-                  <button
-                    key={code}
-                    type="button"
-                    className={pill + ' size-11 touch-none text-lg active:bg-text/30'}
-                    aria-label={name}
-                    onPointerDown={(e) => {
-                      e.currentTarget.setPointerCapture(e.pointerId)
-                      flight.keys.add(code)
-                    }}
-                    onLostPointerCapture={() => flight.keys.delete(code)}
-                    onPointerUp={() => flight.keys.delete(code)}
-                    onPointerCancel={() => flight.keys.delete(code)}
-                    onContextMenu={(e) => e.preventDefault()}
-                    onClick={(e) => {
-                      if (e.detail === 0) {
+          {phase === 'inside' && (
+            <>
+              <div
+                aria-hidden
+                className="inner-sky-reticle pointer-events-none absolute top-1/2 left-1/2 size-9 -translate-1/2 rounded-full outline outline-text/35"
+              />
+              {/* Below `sm` the stepper is centred over the inner-sky control with the pad at the
+              left above it; from `sm` both sit in the bottom-left corner, clear of the centred
+              writing control. */}
+              <div className="pointer-events-none absolute inset-x-0 bottom-40 flex flex-col items-start gap-3 px-4 sm:inset-x-auto sm:bottom-6 sm:left-6 sm:px-0">
+                <div className="inner-sky-pad pointer-events-auto grid grid-cols-3 gap-1">
+                  {moves.map(([code, name, glyph]) => (
+                    <button
+                      key={code}
+                      type="button"
+                      className={pill + ' size-11 touch-none text-lg active:bg-text/30'}
+                      aria-label={name}
+                      onPointerDown={(e) => {
+                        e.currentTarget.setPointerCapture(e.pointerId)
                         flight.keys.add(code)
-                        window.setTimeout(() => flight.keys.delete(code), 160)
-                      }
-                    }}
-                  >
-                    {glyph}
-                  </button>
-                ))}
+                      }}
+                      onLostPointerCapture={() => flight.keys.delete(code)}
+                      onPointerUp={() => flight.keys.delete(code)}
+                      onPointerCancel={() => flight.keys.delete(code)}
+                      onContextMenu={(e) => e.preventDefault()}
+                      onClick={(e) => {
+                        if (e.detail === 0) {
+                          flight.keys.add(code)
+                          window.setTimeout(() => flight.keys.delete(code), 160)
+                        }
+                      }}
+                    >
+                      {glyph}
+                    </button>
+                  ))}
+                </div>
+                <div className="flex items-center gap-3 self-center sm:self-start">
+                  <div className={pill + ' pointer-events-auto max-w-full gap-0 p-1'}>
+                    <button
+                      type="button"
+                      className={action}
+                      aria-label={m.inner_sky_previous()}
+                      title={m.inner_sky_previous()}
+                      onClick={() => travel(-1)}
+                    >
+                      ‹
+                    </button>
+                    <div
+                      aria-live="polite"
+                      className="flex min-w-0 items-center gap-2 px-2 text-sm"
+                    >
+                      {focus >= 0 ? (
+                        <button
+                          type="button"
+                          className="flex min-w-0 items-center gap-2"
+                          onClick={() => select(focus)}
+                        >
+                          <span className="truncate">{selected}</span>
+                          <span className="shrink-0 text-xs underline underline-offset-4">
+                            {m.inner_sky_read()}
+                          </span>
+                        </button>
+                      ) : (
+                        <span>{m.inner_sky_next()}</span>
+                      )}
+                    </div>
+                    <button
+                      type="button"
+                      className={action}
+                      aria-label={m.inner_sky_next()}
+                      title={m.inner_sky_next()}
+                      onClick={() => travel(1)}
+                    >
+                      ›
+                    </button>
+                    <button
+                      type="button"
+                      className={action}
+                      aria-label={m.inner_sky_reset()}
+                      title={m.inner_sky_reset()}
+                      onClick={() => travel(0)}
+                    >
+                      ◎
+                    </button>
+                  </div>
+                  <div className="hidden max-w-48 text-xs text-text-muted drop-shadow-md sm:block">
+                    <p className="inner-sky-hint">{m.inner_sky_controls()}</p>
+                    <p className="inner-sky-touch">{m.inner_sky_touch()}</p>
+                  </div>
+                </div>
               </div>
-              <span className="shrink-0 font-mono text-xs tracking-widest opacity-80">
-                1 / {INNER_SKY.scale}
-              </span>
-            </div>
-            <div className={pill + ' pointer-events-auto max-w-full gap-0 p-1'}>
-              <button
-                className={action}
-                aria-label={m.inner_sky_previous()}
-                title={m.inner_sky_previous()}
-                onClick={() => travel(-1)}
-              >
-                ‹
-              </button>
-              <div aria-live="polite" className="flex min-w-0 items-center gap-2 px-2 text-sm">
-                {focus >= 0 ? (
-                  <button
-                    type="button"
-                    className="flex min-w-0 items-center gap-2"
-                    onClick={() => select(focus)}
-                  >
-                    <span className="truncate">{selected}</span>
-                    <span className="shrink-0 text-xs underline underline-offset-4">
-                      {m.inner_sky_read()}
-                    </span>
-                  </button>
-                ) : (
-                  <span>{m.inner_sky_next()}</span>
-                )}
-              </div>
-              <button
-                className={action}
-                aria-label={m.inner_sky_next()}
-                title={m.inner_sky_next()}
-                onClick={() => travel(1)}
-              >
-                ›
-              </button>
-              <button
-                className={action}
-                aria-label={m.inner_sky_reset()}
-                title={m.inner_sky_reset()}
-                onClick={() => travel(0)}
-              >
-                ◎
-              </button>
-            </div>
-            <p className="inner-sky-hint text-center text-xs text-text-muted">
-              {m.inner_sky_controls()}
-            </p>
-            <p className="inner-sky-touch text-center text-xs text-text-muted">
-              {m.inner_sky_touch()}
-            </p>
-          </aside>
-        </>
+            </>
+          )}
+        </section>
       )}
-    </section>
+    </>
   )
 }

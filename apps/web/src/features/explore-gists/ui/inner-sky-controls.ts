@@ -1,4 +1,5 @@
 import { stopFlight, type SkyFlight } from '@cosimosi/universe'
+import { SURFACE_PANEL_ATTR } from '@cosimosi/ui'
 
 const keys = new Set([
   'KeyW',
@@ -14,6 +15,17 @@ const keys = new Set([
   'ArrowLeft',
   'ArrowRight',
 ])
+
+// CONSOL-26: flight input yields to focus. A text field, a dialog or sheet (both carry the surface
+// panel attribute), a menu or a listbox keeps its keys and its Escape.
+const HOLDERS = `[${SURFACE_PANEL_ATTR}], [role="menu"], [role="listbox"]`
+function holdsFocus(target: EventTarget | null): boolean {
+  if (!(target instanceof Element)) return false
+  if (target.matches('input, textarea, select')) return true
+  if (target instanceof HTMLElement && target.isContentEditable) return true
+  if (target.closest('[contenteditable]:not([contenteditable="false"])')) return true
+  return target.closest(HOLDERS) !== null
+}
 
 export function attachControls(
   surface: HTMLElement,
@@ -77,6 +89,7 @@ export function attachControls(
   }
   function key(event: KeyboardEvent) {
     if (event.altKey || event.ctrlKey || event.metaKey) return
+    if (holdsFocus(event.target)) return
     if (event.code === 'Escape' && event.type === 'keydown') {
       event.preventDefault()
       leave()
@@ -91,6 +104,9 @@ export function attachControls(
     stopFlight(f)
     pointers.clear()
   }
+  function focusin(event: FocusEvent) {
+    if (holdsFocus(event.target)) stopFlight(f)
+  }
   surface.addEventListener('pointerdown', down)
   surface.addEventListener('pointermove', move)
   surface.addEventListener('pointerup', up)
@@ -100,6 +116,7 @@ export function attachControls(
   window.addEventListener('keydown', key)
   window.addEventListener('keyup', key)
   window.addEventListener('blur', reset)
+  document.addEventListener('focusin', focusin)
   return () => {
     reset()
     surface.removeEventListener('pointerdown', down)
@@ -111,5 +128,6 @@ export function attachControls(
     window.removeEventListener('keydown', key)
     window.removeEventListener('keyup', key)
     window.removeEventListener('blur', reset)
+    document.removeEventListener('focusin', focusin)
   }
 }

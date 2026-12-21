@@ -4,7 +4,14 @@ import { render, screen, act, cleanup, fireEvent } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
 import { createEmotion } from '@cosimosi/emotion'
 import type { EpisodicMemory } from '@cosimosi/memory'
-import { tickFlight, useEpisodicMemoryStore, projectFlight } from '@cosimosi/universe'
+import {
+  tickFlight,
+  useAdvanceAnnouncementStore,
+  useAdvanceSweepStore,
+  useEpisodicMemoryStore,
+  projectFlight,
+} from '@cosimosi/universe'
+import { SURFACE_PANEL_ATTR } from '@cosimosi/ui'
 import { useInnerSky, type InnerSkyVisit, type SceneAssembly } from '@cosimosi/universe-render'
 import { m } from '../../../shared/i18n/index.ts'
 import { GistExplorer } from '../../../features/explore-gists/index.ts'
@@ -74,6 +81,8 @@ function frame() {
 afterEach(() => {
   cleanup()
   set([])
+  useAdvanceAnnouncementStore.getState().reset()
+  useAdvanceSweepStore.getState().reset()
   read.mockClear()
   quote.mockClear()
   client.clear()
@@ -154,4 +163,84 @@ it('removes a vanished pick and leaves an emptied sky', () => {
   set([])
   expect(sky.flight).toBeNull()
   expect(screen.queryByRole('button')).toBeNull()
+})
+
+it('turns the one inner-sky control from entering to leaving in place (UI-69)', () => {
+  set(data)
+  render(<Host />)
+  const control = screen.getByRole('button', { name: m.inner_sky_enter() })
+  expect(control.textContent).toContain(m.inner_sky_name())
+  expect(control.textContent).toContain('2')
+  fireEvent.click(control)
+  expect(sky.flight).not.toBeNull()
+  frame()
+  const leaving = screen.getAllByRole('button', { name: m.inner_sky_leave() })
+  expect(leaving).toEqual([control])
+  expect(control.textContent).toBe(m.inner_sky_leave())
+  expect(screen.queryByRole('heading')).toBeNull()
+  expect(screen.queryByText(m.inner_sky_count({ count: 2 }))).toBeNull()
+  expect(screen.queryByText(/^1 \/ /)).toBeNull()
+  expect(screen.queryByText('↩')).toBeNull()
+  fireEvent.click(control)
+  expect(sky.flight).toBeNull()
+  expect(document.activeElement).toBe(control)
+  expect(control.getAttribute('aria-label')).toBe(m.inner_sky_enter())
+})
+
+it('yields flight keys and Escape to a focused dialog field, and flies without one (CONSOL-26)', () => {
+  set(data)
+  render(
+    <>
+      <Host />
+      <div role="dialog" {...{ [SURFACE_PANEL_ATTR]: '' }}>
+        <textarea aria-label="draft" />
+      </div>
+    </>,
+  )
+  click(m.inner_sky_enter())
+  frame()
+  const field = screen.getByLabelText('draft')
+  field.focus()
+  for (const code of ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyQ', 'KeyE', 'ArrowLeft', 'ShiftLeft'])
+    expect(fireEvent.keyDown(field, { code })).toBe(true)
+  expect(sky.flight!.keys.size).toBe(0)
+  fireEvent.keyDown(field, { code: 'Escape' })
+  expect(sky.flight).not.toBeNull()
+  field.blur()
+  fireEvent.keyDown(window, { code: 'KeyW' })
+  expect(sky.flight!.keys.has('KeyW')).toBe(true)
+  fireEvent.keyUp(window, { code: 'KeyW' })
+  fireEvent.keyDown(window, { code: 'Escape' })
+  expect(sky.flight).toBeNull()
+})
+
+it('cuts outside in the commit that sees a launch announcement (TIME-19)', () => {
+  set(data)
+  const commits: boolean[] = []
+  function Probe() {
+    const visit = useInnerSky(scene, 55, false)
+    useLayoutEffect(() => {
+      sky = visit
+      commits.push(useAdvanceAnnouncementStore.getState().pending !== null && !!visit.flight)
+    })
+    return null
+  }
+  render(<Probe />)
+  act(() => sky.enter())
+  expect(sky.flight).not.toBeNull()
+  act(() =>
+    useAdvanceAnnouncementStore.getState().announce({
+      interval: { previous: '2026-06-01', current: '2026-06-03' },
+      revealNeuronIds: [],
+    }),
+  )
+  expect(sky.flight).toBeNull()
+  expect(sky.phase).toBe('outside')
+  expect(commits).not.toContain(true)
+  act(() => sky.enter())
+  expect(sky.flight).toBeNull()
+  act(() => useAdvanceAnnouncementStore.getState().reset())
+  act(() => useAdvanceSweepStore.getState().begin('2026-06-01'))
+  act(() => sky.enter())
+  expect(sky.flight).toBeNull()
 })
