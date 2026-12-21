@@ -1,5 +1,5 @@
 # CONSOL consolidation
-> r4 | Clock-driven replay, downscaling, gist progression and text, the gist glow and the inner sky
+> r5 | Clock-driven replay, downscaling, gist progression and text, the gist glow and the inner sky
 
 ## decisions
 - CONSOL-1 [o] consolidation runs while the clock advances, with no batch: the `Consolidator` is the production binding of the advance hook and runs inside the advance transaction on both launch and recall sync →!TIME-14
@@ -122,6 +122,7 @@
 - CONSOL-22 [o] the viewer shrinks to 1/100 and flies straight through the glow into the inner sky in one continuous perspective. It should feel like entering the memories
   - the crossing starts from the current camera pose and carries the eye straight to the glow: no cut, no jump to a preset angle, no orbit or roll, and no turn before the approach
   - any aim correction blends into the approach itself
+  - the outside universe stays drawn through the far part of the approach; the swap to the inner sky happens while the glow fills the frame
   - one outside unit spans `INNER_SKY.scale` (100) inner units; the eye's distance to the centre falls geometrically while the field of view holds, so the light opens into separate stars without a cut
   - the overlapping points separate around the viewer as the light fills the frame; the arrival leaves the middle of the view open
   - the same B galaxy sky surrounds both sides of the crossing →=VIS-55
@@ -155,8 +156,9 @@
 - CONSOL-26 [o] inside the inner sky the universe chrome stays and works: the time HUD, writing, the archive, `/me`, the Twinkle balance, decoration and the view toggle keep their places, and only the inner-sky control changes, from entering (`inner_sky_name`) to leaving (`inner_sky_leave`) →=UI-69
   - the inner sky adds only what moving inside needs: the on-screen movement, next, previous and arrival controls →!CONSOL-24; no second header, title or leave button
   - the decoration panel previews on the inner sky while inside →=DECOR-20
-  - a launch from inside returns outside before its acceleration and reveal →=TIME-19
-  - a dialog, sheet or panel opened inside pauses flight input and resumes it on close
+  - a launch from inside returns outside by a direct cut before its acceleration and reveal →=TIME-19
+  - flight input yields to focus: keys move the eye, and Escape leaves, only while no text field and no dialog, sheet, menu or panel holds focus
+  - a modal surface covers the sky's pointer input; a scrim-less panel leaves it free, so a preview can be looked around
   - the view toggle keeps setting the outside view's pinned or free hold
   - web and mobile alike →~CONSOL-17
 
@@ -176,6 +178,7 @@
 - `INNER_SKY.*` and `GIST_GLOW.*` are code constants in `packages/universe`, not values
 
 ## chg
+- r5 261221 CONSOL-22✎ +outside universe drawn through the far approach, swap under the glow ; CONSOL-26✎ opened surface pauses flight input→input yields to focus, scrim-less panel keeps the pointer free ; launch from inside→direct cut
 - r4 261221 CONSOL-21✎ labelled control→universe chrome's inner-sky control ; CONSOL-22✎ +straight crossing from the current pose, no cut, orbit or roll ; CONSOL-24✎ +inertia, rest float, click and tap select, icon-set controls, leave moved to the chrome ; CONSOL-25✎ title→`name`, +star detail's gist action ; CONSOL-26+ universe chrome stays inside the inner sky ; stale wording and repeated text trimmed
 - r3 261218 CONSOL-5✎ z decks→one volume, CONSOL-6✎ z copy→glow, CONSOL-8✎ upward→inward, CONSOL-17✎ z offset→inner layout, CONSOL-18✎ height→glow, CONSOL-19✎ ease up→mote, CONSOL-20✎ outside→inner pick, CONSOL-21+ gist glow, CONSOL-22+ crossing, CONSOL-23+ inner layout, CONSOL-24+ inner movement, CONSOL-25+ select and return
 - r2 261217 CONSOL-5✎ scattered stars→lens knots, CONSOL-17✎ shared fog→shared web, CONSOL-18✎ neutral gap fog and its intensity key→locally lit web

@@ -1,5 +1,5 @@
 # TWINK Twinkle economy
-> r5 | Two Twinkle (별가루) balances, daily refill, paid stored-text retrieval and purchases, earnings, ledger and display
+> r6 | Two Twinkle (별가루) balances, daily refill, paid stored-text retrieval and purchases, earnings, ledger and display
 
 ## decisions
 - TWINK-1 [o] reconstructing a memory through `Recall` is free; retrieving stored text spends Twinkle →=TWINK-4
@@ -79,7 +79,7 @@
   - restoration and the gist view load their target before spending, so a missing or unrisen target never charges →=RECALL
 - TWINK-16 [o] a spend is idempotent per paid operation: its row carries a dedup key derived from the client operation id and the target's id (`spendDedupKey`, a hash), so a retried or duplicated action draws the balance once
   - append-first: the dedup-keyed row is appended before the balance delta, and an append that reports a replay skips the delta (the same pairing as every earn)
-  - it backstops memory's paid-action receipt, which replays a committed action's response →=RECALL
+  - it backstops memory's paid-action receipt, which replays a committed action →=MEM-20
   - a purchase carries the store's own purchase key →=DECOR
 - TWINK-17 [o] an unaffordable spend is refused whole: nothing is written, nothing is deleted, and the refusal states how much is missing, counting only the kinds that may pay for that purpose →!TWINK-14
   - typed `*InsufficientTwinkle{Cost, Eligible, Shortfall}` wrapping `ErrInsufficientTwinkle`; `Eligible` is `GENERAL` for a purchase and `SMALL + GENERAL` for the retrieval family
@@ -237,6 +237,7 @@
 - the `twinkle.*` values group holds only coefficients, the flat `diary_view_cost`, earn amounts, caps and the page size; formulas, closed sets, the eligible list, dedup-key formats and catalogs (ornament prices →=DECOR, reward tiers →=ACH) are not values
 
 ## chg
+- r6 261221 TWINK-16✎ receipt replays the response→replays the action, by MEM-20
 - r5 261221 TWINK-4✎ three spending actions→four, +`ViewDiary` at the flat `twinkle.diary_view_cost` ; TWINK-2✎ TWINK-13✎ TWINK-14✎ `SMALL` family→restoration, gist view and `DIARY_VIEW`, `DIARY_RECALL` retired ; TWINK-20✎ TWINK-37✎ eleven reasons→twelve, +`view_diary` ; TWINK-15✎ TWINK-18✎ TWINK-34✎ intent, quote and cost display→also the original-diary read ; TWINK-1✎ TWINK-11✎ TWINK-16✎ TWINK-17✎ TWINK-27✎ TWINK-39✎ TWINK-40✎ paid recall and whole-diary recall→paid retrievals ; stale wording and repeated text trimmed
 - r4 261108 TWINK-4✎ forgetting-input reference canonical→requires; economy price ownership and forgetting weight ownership unchanged
 - r3 261103 TWINK-1✎ TWINK-4✎ TWINK-5✎ paid reconstruction and diary jump→free reconstruction/navigation with separate paid stored-text restoration

@@ -1,5 +1,5 @@
 # DEMO demo
-> r8 | Signed-out `/demo` sandbox, fixture sets, ten tutorial beats, free play and isolation
+> r9 | Signed-out `/demo` sandbox, fixture sets, ten tutorial beats, free play and isolation
 
 ## decisions
 - DEMO-1 [o] signed-out, frontend-only demo. No auth, `apps/api` RPC, DB write or LLM call
@@ -130,7 +130,7 @@
   - `resolveDemoDiarySet(set, locale, epoch)` stamps `diaryDate`, `createdUniverseTime` and `Synapse.lastActivatedUniverseTime` from the epoch
 - DEMO-16 [o] the resolver returns exactly the shapes the real read path returns, so no demo branch exists below the page →!DEMO-9
   - a `UniverseSnapshot` (`memories`, `neurons`, `synapses`, `universeTime` = the newest diary date), the interface `universeFromResponse` produces
-  - a `Diary[]` in `packages/memory`'s mirror shape (the `diariesFromDtos` output), body verbatim →~INV-2
+  - a `Diary[]` in `packages/memory`'s mirror shape (the `diariesFromDtos` output); the verbatim body rides on the demo-only `DemoDiaryEntry`, since the product mirror carries none →=DIARY-15 →~INV-2
   - a gist-text sidecar (`DemoGistTexts[]`) and a `reconsolidatedTexts` map travel beside the snapshot, never on `EpisodicMemory`: gist text is a paid `ViewSemantic` read in production, so the shared mirror has no field to widen
   - domain shapes go straight into the three read-model stores, skipping the proto/DTO mappers: no `bigint`↔`int64` handling, no api-client type
   - extras resolve exactly like the triple: below the resolver a free-play diary is indistinguishable from a tutorial one
@@ -290,6 +290,7 @@
 - the demo runs on the shared sequence engine and chrome (`@cosimosi/sequence`, `widgets/sequence-guide`, `features/highlight-next-control`); demo and onboarding differ only in the injected script and data →=ONB-1
 
 ## chg
+- r9 261221 DEMO-16✎ body on the shared `Diary` mirror→on the demo-only `DemoDiaryEntry`
 - r8 261221 DEMO-1✎ DEMO-7✎ `PaletteBootstrap`→`DecorationBootstrap` ; DEMO-35✎ reached from the landing page→from the sign-in door, the landing and the blog ; DEMO-29✎ +the twin's diary body has no lock or price ; stale wording and repeated text trimmed
 - r7 261218 DEMO-10✎ include the shared flight controls in the demo import closure
 - r6 261217 DEMO-36+ skip seeds the triple, clears the room, frames the overview before free camera; DEMO-19✎ one diary at a time→except the skip's triple; DEMO-20✎ every clock move sweeps→seed lands at once; DEMO-24✎ skip→seeded overview; DEMO-30✎ free camera on free play→after the overview hold

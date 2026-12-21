@@ -1,5 +1,5 @@
 # CLIENT client platform
-> r4 | Shared providers, cache, user-state resets, state machines, i18n, web routing and mobile shell
+> r5 | Shared providers, cache, user-state resets, state machines, i18n, web routing and mobile shell
 
 ## decisions
 - CLIENT-1 [o] each app root composes one provider stack in a fixed order, providers outer and routing inner; feature slices never create long-lived providers →=ARCH
@@ -98,7 +98,7 @@
   |---|---|
   | `universeTimeMachine` | →=TIME-22 |
   | `starDetailMachine`, `recallFlowMachine` | →=RECALL |
-  | `diaryReaderMachine` | →=DIARY-23 |
+  | `diaryReaderMachine` | →=DIARY-29 |
   | `deletionFlowMachine` | →=DEL |
   | `writingFlowMachine` | →=WRITE |
   | `universeNavigationMachine` | →=VIS |
@@ -188,6 +188,7 @@
 - canonical domain terms are owned by the UL and never become message keys →=UL
 
 ## chg
+- r5 261221 CLIENT-21✎ `diaryReaderMachine` owner DIARY-23→DIARY-29
 - r4 261221 CLIENT-9✎ whole-diary recall invalidation→recall flow after a recall or a restoration, paid retrievals also invalidate the balance ; CLIENT-32✎ mobile `Design` unstated→gated like the others, with its as-built gap named ; stale wording trimmed
 - r3 261103 CLIENT-11✎ order "product legs, auth's own leg, locale"→"product legs ending with account's `signup-completion`, locale"; auth holds no leg
 - r2 261103 CLIENT-11✎ generation advance "by the universe leg"→"by `resetUserState` before any leg", signup-completion leg auth→account, +inventory path and store-registration rule ; CLIENT-39+ refocus revision read before the full universe read

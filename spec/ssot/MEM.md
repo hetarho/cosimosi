@@ -1,6 +1,6 @@
 # MEM memory aggregate & persistence
 
-> r6 | `internal/memory` tables, aggregate boundaries, database invariants, isolation, locking and retention
+> r7 | `internal/memory` tables, aggregate boundaries, database invariants, isolation, locking and retention
 
 ## decisions
 - MEM-1 [o] `internal/memory` is the core context that owns the memory aggregate: its tables, its queries under `db/queries/memory/` and its only persistence adapter `internal/memory/pg` →=ARCH
@@ -94,6 +94,7 @@
 - MEM-14 [o] graph mutations always lock in order: per-user advisory lock `LockGraphMutation` → release-group or row locks → graph rows ← `FOR UPDATE` cannot lock absent rows. Fixed order serializes writes per user
   - `LockGraphMutation` is a transaction-scoped `pg_advisory_xact_lock` keyed by `user_id` under a constant class key: it needs no existing row and never blocks another user
   - the same statement advances the user's universe revision →=MEM-21
+  - `ViewDiary` is no taker: it changes nothing in the graph →=DIARY-29
   - takers: launch (`PersistEncoded`), `Recall`, `RestoreMemoryText`, `RecallDiaryStars`, `ViewSemantic`, `SyncToToday`, `Release`, `Restore`, `LetGo`, the targeted and opportunistic sweeps, the semanticize completion
   - consolidation runs inside the advancing transaction, under its lock →=CONSOL-1
   - row locks taken under it: the clock row `FOR UPDATE` →=TIME-8, contribution synapses `FOR UPDATE` before `Depress`, the release group `FOR UPDATE` without `SKIP LOCKED` →=DEL
@@ -130,7 +131,7 @@
   - index `memory_provenance_timeline (user_id, episodic_memory_id, universe_time, created_at)` backs the ordered read
   - deleted only with its memory (`ON DELETE CASCADE` in the retention sweep) or by the withdrawal purge →!MEM-11
 - MEM-20 [o] `memory_paid_action_receipts` holds one immutable receipt per `(user_id, operation_id)`, committed in the same transaction as the memory action's effects and any debit →=RECALL
-  - `action_kind` is `recall`, `diary_recall`, `view_semantic`, `restore_memory_text` or `view_diary`; `request_fingerprint` is the canonical input hash; `response` is the original typed response, replayed verbatim
+  - `action_kind` is `recall`, `diary_recall`, `view_semantic`, `restore_memory_text` or `view_diary`; `request_fingerprint` is the canonical input hash; `response` is the original typed response, replayed verbatim; a `view_diary` receipt stores no body and replays from the immutable `Diary` →=DIARY-29
   - exactly one retained target (CHECK): an `episodic_memory_id` (recall, restoration, gist view) or a `diary_id` (the original-diary read, kind `view_diary` →=DIARY-29, and the compatibility `RecallDiaryStars`, kind `diary_recall`, which no surface calls →=DIARY-21)
   - the target foreign keys cascade: a receipt lives exactly as long as its target, with no retention timer of its own
 - MEM-21 [o] `universe_revisions` holds one counter per user that advances in every graph-mutating transaction, so a client can tell whether its universe snapshot is current without reading it →!MEM-14
@@ -144,6 +145,7 @@
 - `universe_state` is the clock's table →=TIME; its `consolidated_through` watermark →=CONSOL
 
 ## chg
+- r7 261221 MEM-20✎ every receipt replays its stored response→a `view_diary` receipt stores no body ; MEM-14✎ +`ViewDiary` takes no graph lock
 - r6 261221 MEM-20✎ receipt targets recall, gist view and whole-diary recall→recall, restoration and gist view, `diary_id` for the compatibility `RecallDiaryStars` and the new `view_diary` receipt ; MEM-14✎ lock takers without restoration→+`RestoreMemoryText`
 - r5 261103 MEM-20✎ three receipt kinds→also `restore_memory_text`; free recall keeps idempotency
 

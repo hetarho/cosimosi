@@ -16,43 +16,43 @@
 | id | st |
 |---|---|
 | one-universe | open@261217 |
-| user-flow | open@261221 |
+| user-flow | ready@261221 |
 
 ## ssot
 | id | rev | tasked | pending | [?] |
 | ------ | --- | ------ | ------- | --- |
 | ARCH | 9 | 9 | - | 0 |
-| PROD | 7 | 6 | PROD-6✎ PROD-11✎ PROD-13✎ PROD-14✎ PROD-16✎ PROD-5✎ | 0 |
+| PROD | 7 | 7 | - | 0 |
 | INV | 2 | 2 | - | 0 |
 | SCI | 3 | 3 | - | 0 |
-| UL | 5 | 4 | UL-20✎ UL-18✎ UL-15✎ UL-21✎ UL-12✎ UL-13✎ UL-25✎ | 0 |
-| MEM | 6 | 5 | MEM-20✎ MEM-14✎ | 0 |
+| UL | 5 | 5 | - | 0 |
+| MEM | 7 | 7 | - | 0 |
 | ENC | 2 | 2 | - | 0 |
 | LINK | 1 | 1 | - | 0 |
-| WRITE | 2 | 1 | WRITE-1✎ WRITE-3✎ WRITE-5✎ WRITE-13+ | 0 |
-| TIME | 3 | 2 | TIME-2✎ TIME-15✎ TIME-18✎ TIME-20✎ TIME-21✎ | 0 |
-| RECALL | 5 | 4 | RECALL-5✎ RECALL-8✎ RECALL-10✎ RECALL-26✎ RECALL-14✎ RECALL-23✎ RECALL-25✎ RECALL-30✎ RECALL-33✎ RECALL-34✎ | 0 |
-| FORGET | 4 | 3 | FORGET-1✎ FORGET-5✎ FORGET-18✎ | 0 |
-| CONSOL | 4 | 3 | CONSOL-21✎ CONSOL-22✎ CONSOL-24✎ CONSOL-25✎ CONSOL-26+ | 0 |
-| MOOD | 4 | 3 | MOOD-19✎ | 0 |
-| DECOR | 3 | 2 | DECOR-1✎ DECOR-5✎ DECOR-14✎ DECOR-20✎ DECOR-9✎ | 0 |
-| DEL | 2 | 1 | DEL-27✎ DEL-26✎ DEL-19✎ | 1 |
-| DIARY | 3 | 2 | DIARY-29+ DIARY-1✎ DIARY-2✎ DIARY-11✎ DIARY-4✎ DIARY-15✎ DIARY-6✎ DIARY-10✎ DIARY-13✎ DIARY-19✎ DIARY-21✎ DIARY-27✎ DIARY-28✎ | 0 |
+| WRITE | 2 | 2 | - | 0 |
+| TIME | 3 | 3 | - | 0 |
+| RECALL | 5 | 5 | - | 0 |
+| FORGET | 4 | 4 | - | 0 |
+| CONSOL | 5 | 5 | - | 0 |
+| MOOD | 4 | 4 | - | 0 |
+| DECOR | 3 | 3 | - | 0 |
+| DEL | 2 | 2 | - | 1 |
+| DIARY | 4 | 4 | - | 0 |
 | SOCIAL | 1 | 1 | - | 0 |
-| TWINK | 5 | 4 | TWINK-4✎ TWINK-2✎ TWINK-13✎ TWINK-14✎ TWINK-20✎ TWINK-37✎ TWINK-15✎ TWINK-18✎ TWINK-34✎ TWINK-1✎ TWINK-11✎ TWINK-16✎ TWINK-17✎ TWINK-27✎ TWINK-39✎ TWINK-40✎ | 0 |
-| ACH | 3 | 2 | ACH-5✎ ACH-10✎ ACH-18✎ | 0 |
-| MKT | 9 | 8 | MKT-6✎ MKT-24✎ MKT-30✎ MKT-16✎ | 0 |
-| DEMO | 8 | 7 | DEMO-1✎ DEMO-7✎ DEMO-35✎ DEMO-29✎ | 0 |
-| ONB | 5 | 4 | ONB-3✎ ONB-18✎ ONB-16✎ | 1 |
-| VIS | 8 | 7 | VIS-0✎ VIS-7✎ VIS-8✎ VIS-15✎ VIS-29✎ VIS-45✎ | 0 |
-| ACCT | 6 | 5 | ACCT-25✎ ACCT-10✎ ACCT-23✎ ACCT-24✎ ACCT-32✎ ACCT-39✎ ACCT-40✎ ACCT-5✎ ACCT-30✎ ACCT-31✎ ACCT-6✎ ACCT-7✎ ACCT-21✎ | 0 |
-| AUTH | 4 | 3 | AUTH-20✎ | 0 |
-| CLIENT | 4 | 3 | CLIENT-9✎ CLIENT-32✎ | 0 |
-| UI | 9 | 8 | UI-57✎ UI-69+ UI-18✎ UI-33✎ UI-35✎ UI-44✎ | 2 |
-| ERR | 4 | 3 | ERR-12✎ ERR-18✎ ERR-16✎ | 0 |
+| TWINK | 6 | 6 | - | 0 |
+| ACH | 3 | 3 | - | 0 |
+| MKT | 9 | 9 | - | 0 |
+| DEMO | 9 | 9 | - | 0 |
+| ONB | 5 | 5 | - | 1 |
+| VIS | 8 | 8 | - | 0 |
+| ACCT | 6 | 6 | - | 0 |
+| AUTH | 4 | 4 | - | 0 |
+| CLIENT | 5 | 5 | - | 0 |
+| UI | 9 | 9 | - | 2 |
+| ERR | 4 | 4 | - | 0 |
 | OBS | 1 | 1 | - | 0 |
 | AI | 4 | 4 | - | 1 |
-| ADMIN | 5 | 4 | ADMIN-11✎ ADMIN-12✎ ADMIN-19✎ | 0 |
+| ADMIN | 5 | 5 | - | 0 |
 
 ## review
 | id | st |
@@ -111,6 +111,34 @@
 | T222 | LLM calls go through one OpenRouter adapter behind an evidence gate | AI ADMIN | T306 T307 | blocked@261103 |
 | T346 | Restore the glow star cores lost to the occlusion fix | ARCH | T344 | blocked@261213 |
 | T347 | Multisample the web scene pass where it is measured to fit | ARCH | T342 | blocked@261213 |
+| T399 | The crossing flies straight from the held outside view | CONSOL VIS | - | todo |
+| T400 | The control glyph set gains the inner-sky icons | UI CONSOL | - | todo |
+| T401 | The web universe chrome stays and works inside the inner sky | CONSOL UI VIS DECOR TIME | - | todo |
+| T402 | A click selects a star inside, and the web inner controls wear the icon set | CONSOL UI RECALL | T400 T401 | todo |
+| T403 | The mobile inner sky keeps the chrome and wears the icon set | CONSOL UI CLIENT | T400 T401 T402 | todo |
+| T404 | Twinkle prices and records an original-diary read | TWINK DIARY UL | - | todo |
+| T405 | `ViewDiary` returns a diary's body for a Twinkle spend | DIARY MEM TWINK ERR UL | T404 | todo |
+| T406 | The web diary reader keeps the body locked until a paid read | DIARY TWINK ERR CLIENT UL | T404 T405 | todo |
+| T407 | The mobile diary reader keeps the body locked until a paid read | DIARY TWINK ERR CLIENT | T406 | todo |
+| T408 | Client read models carry no diary body and no provenance text | DIARY RECALL DEMO | T406 T407 | todo |
+| T409 | `GetDiaries` and `GetProvenance` stop sending diary text | DIARY RECALL UL | T408 | todo |
+| T410 | One shared account module reads a withdrawn refusal and runs the restore | ACCT ERR CLIENT UI | - | todo |
+| T411 | Web: a withdrawn sign-in lands on the restore screen and can come back | ACCT AUTH ERR UI | T410 | todo |
+| T412 | Mobile: a withdrawn sign-in lands on the restore screen and can come back | ACCT AUTH ERR UI | T410 T411 | todo |
+| T413 | Writing-flow controller: the server's today as default and cap, the skipped-dates prediction and one discard question | WRITE TIME ACCT CLIENT UI | - | todo |
+| T414 | Writing dialog on web and mobile: discard question, capped date and the skipped-dates notice | WRITE UI CLIENT | T413 | todo |
+| T415 | ListReleases returns the caller's releases still inside their restore window | DEL UL CLIENT | - | todo |
+| T416 | This session's Release and Restore keep the cached release list current | DEL UL CLIENT | T415 | todo |
+| T417 | A gist request reaches the inner sky as a selection of that memory's gist star | RECALL CONSOL CLIENT | T401 T402 | todo |
+| T418 | Web star detail offers restoration only for a blurred memory and leads a risen memory to its gist star | RECALL CONSOL DIARY | T417 T424 T401 | todo |
+| T419 | The latent web is the lens and a looser weave beyond it, with no gist sheet | VIS CONSOL PROD UL | - | todo |
+| T420 | Movement inside has inertia and the eye floats at rest | CONSOL VIS | T399 | todo |
+| T421 | Mobile design showcase opens only with the diagnostics flag | CLIENT UI | - | todo |
+| T422 | The outside universe stays drawn through the far part of the crossing | CONSOL VIS | T399 | todo |
+| T423 | The reader's restore section lists every restorable release from the server | DEL DIARY UL CLIENT | T416 | todo |
+| T424 | A restoration reports its own outcome | RECALL | - | todo |
+| T425 | Mobile star detail offers restoration only for a blurred memory and leads a risen memory to its gist star | RECALL CONSOL DIARY | T418 T403 | todo |
+| T426 | The Twinkle history names an original-diary read | TWINK UL | T404 | todo |
 
 ## work
 | id | workers | total | done | remaining | running | review | blocked | updated | history |
@@ -125,4 +153,4 @@
 | guidesky | 2 | 1 | 1 | 0 | 0 | 0 | 0 | 2026-12-16T09:04:24.440Z | [history](work/guidesky.json) |
 
 ## next
-- gusta-create-task ACCT ACH ADMIN AUTH CLIENT CONSOL DECOR DEL DEMO DIARY ERR FORGET MEM MKT MOOD ONB PROD RECALL TIME TWINK UI UL VIS WRITE
+- gusta-implement-task T399

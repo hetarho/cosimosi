@@ -1,5 +1,5 @@
 # DIARY diary archive
-> r3 | Archive with time frozen: free list, search, filters, calendar and star navigation, paid original reading, provenance and CSV/Markdown export
+> r4 | Archive with time frozen: free list, search, filters, calendar and star navigation, paid original reading, provenance and CSV/Markdown export
 
 ## decisions
 - DIARY-1 [o] selecting a star opens its detail: metadata only, free, with no clock advance and no reinforcement; an episodic star's detail leads to recall, to its provenance history and to its original diary
@@ -195,8 +195,8 @@
   - `DiaryQuery`, `DiaryFilter`, `DiarySort` and `DiaryDayMood` are UL nouns →=UL
   - no golden parity: keyword matching has no TS twin; the calendar reuses the pinned `EffectiveStrength` pair
 - DIARY-28 [o] FE placement: `pages/diary-reader` renders `widgets/diary-reader`, which composes four features; web and mobile run the same slices and fork only `ui` →=ARCH
-  - features: `read-diary-list` (cards, `DiaryEntry` and its paid read →~DIARY-29), `search-diary` (conditions, `HighlightedBody`), `recall-diary-stars` (the free see-stars jump →~DIARY-22), `diary-calendar` (month grid)
-  - `DiaryReaderBlock` owns the header, the view branch, the entry and day modals, the jump sequencing and the deep-link consumer; features import neither one another nor the router
+  - features: `read-diary-list` (cards, `DiaryEntry` and its paid read →~DIARY-29), `search-diary` (conditions), `recall-diary-stars` (the free see-stars jump →~DIARY-22), `diary-calendar` (month grid)
+  - `DiaryReaderBlock` owns the header, the view branch, the entry and day modals, `HighlightedBody` for an opened body, the jump sequencing and the deep-link consumer; features import neither one another nor the router
   - navigation is injected as callback props (`onOpenReader`, `onExit`) by `app/routes` on web and `app/navigation` on mobile
   - shared pure code in `packages/memory`: `highlightSegments`, `diaryMoods`, the star-count options, the DTO mappers, `isKeywordSearchable`, `shouldAdoptCommitted`
   - shared in `packages/universe`: `diaryReaderMachine`, the diary, open-diary-target, pending-fly-target and spotlight stores, `diary-calendar.ts`, `useDiaryArchive`, `useDiaryCalendar`, `useDiaryConditions`
@@ -205,12 +205,15 @@
   - copy under `diary_reader_*`, `diary_search_*` and `calendar_*`; mood names through `moodLabel`, no `mood_*` keys →=CLIENT
 - DIARY-29 [o] reading a diary's verbatim body is the archive's one paid act: `ViewDiary(diary_id, operation_id)` returns the immutable body, spends Twinkle and changes nothing else ← a free original would give back every word forgetting removed
   - price: the flat `twinkle.diary_view_cost` (10 Twinkle), spend kind `DIARY_VIEW`, `SMALL` first, then `GENERAL` →=TWINK-4; the client supplies no price
-  - quote → confirm → spend and body in one transaction; an insufficient balance shows the shortfall and the earn guide →=TWINK-34; cancelling is free
+  - quote → confirm → spend and body in one transaction; cancelling is free
+  - an insufficient balance shows the shortfall and the way to the earn guide →=TWINK-34; the guide opens on the universe page, so taking it leaves the reader →~DIARY-18
   - the quote is the read-only `QuoteSpend` for `DIARY_VIEW` by `diary_id` →=TWINK-18
   - refusals: an unaffordable read ⇒ `MEMORY_INSUFFICIENT_TWINKLE` with the `earn` recovery →=ERR-18; a diary that is missing, another user's or released ⇒ `MEMORY_VIEW_DIARY_NOT_FOUND` (NotFound), with no cross-user leak
   - copy: the read action and its price label are `diary_reader_*` keys →~DIARY-28
   - each view is charged; an opened body stays readable until the diarist leaves the reader
-  - its receipt (`action_kind` `view_diary`, target `diary_id`) replays the same body under the same `operation_id` with no second debit →=MEM-20
+  - its receipt (`action_kind` `view_diary`, target `diary_id`) stores no body: under the same `operation_id` the read answers again from the immutable `Diary` with no second debit →=MEM-20 ← a copy of the body per paid view would multiply private text
+  - it takes no graph lock and advances no universe revision; the ledger's operation dedup and the receipt serialise a retry →~MEM-14
+  - the read's phases live in `diaryReaderMachine` →~DIARY-28
   - it never advances the clock and takes no consent; no recall, reinforcement, provenance row or anchor change →~TIME-2
   - one door for every way in: a card, a calendar day and star detail's original-diary link →!DIARY-5
   - a past-dated diary with no star is priced the same
@@ -229,6 +232,7 @@
 - the demo has no archive route and calls no archive RPC; its read-only opened-entry twin belongs to the demo →=DEMO
 
 ## chg
+- r4 261221 DIARY-29✎ receipt replays the stored body→stores no body, replays from the immutable `Diary` ; +no graph lock, earn guide on the universe page, phases in `diaryReaderMachine` ; DIARY-28✎ `HighlightedBody` in `search-diary`→in the widget
 - r3 261221 DIARY-29+ paid original read `ViewDiary` ; DIARY-1✎ paid recall→free recall, original link→paid reader ; DIARY-2✎ DIARY-11✎ every reader action free→free except the body read, Twinkle marker on the whole-diary recall→on the read-original action ; DIARY-4✎ DIARY-15✎ body on `DiaryDto`→only in the `ViewDiary` response and `Export` ; DIARY-6✎ body preview→live memory names ; DIARY-10✎ excerpt and card highlight→no excerpt, highlight only in an opened body ; DIARY-13✎ entry text→no text ; DIARY-19✎ free body and whole-diary recall→locked body, paid read and free see-stars ; DIARY-21✎ DIARY-27✎ DIARY-28✎ paid door→free see-stars, no `RecallDiaryStars` caller ; flow✎ constraints✎ whole-diary recall→paid read ; stale wording and repeated text trimmed
 - r2 261103 DIARY-3✎ DIARY-21✎ DIARY-22✎ paid reconstruction and diary jump→free reconstruction/navigation with separate paid stored-text restoration
 - r1 261102 initial
