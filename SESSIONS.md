@@ -4,7 +4,7 @@
 ## active
 | tag | host | mode | since | at | doing | branch | commit | session |
 |---|---|---|---|---|---|---|---|---|
-| skyflow | DESKTOP-VKPLS8P | autopilot | 2026-12-21T04:58Z | 2026-12-21T06:15Z | T410 | gusta-session-start-skyflow-e3c45d90 | 16a3105a6a8a | 4509d601fbb0ae3b4b154273 |
+| skyflow | DESKTOP-VKPLS8P | autopilot | 2026-12-21T04:58Z | 2026-12-21T06:21Z | - | gusta-session-start-skyflow-e3c45d90 | 16a3105a6a8a | 4509d601fbb0ae3b4b154273 |
 
 ## inbox
 - 261109 decided T250 T251 T252 T253 T254 T255 T256 T257 T258 T259 T260 T261 T262 T263 T264 T265 T266 T267: local13 six-hour run integrated 18 independently reviewed tasks for landing, demo and post-signup tour UX; final pnpm check passes 4a1789fd in 190s; 26 owner options parked in review/landing-tutorial-ux-261109 with a decision page linked from reports/261109-local13
@@ -255,8 +255,10 @@
 | T424 | skyflow | gusta-session-start-skyflow-e3c45d90 | 14d34b37a0c5 | 2026-12-21T05:58Z |
 | T418 | skyflow | gusta-session-start-skyflow-e3c45d90 | 3803f403c0c7 | 2026-12-21T06:06Z |
 | T425 | skyflow | gusta-session-start-skyflow-e3c45d90 | d8e4b1c247ad | 2026-12-21T06:15Z |
+| T410 | skyflow | gusta-session-start-skyflow-e3c45d90 | 16a3105a6a8a | 2026-12-21T06:21Z |
 
 ## log
+- 261221 T410 done
 - 261221 T425 done
 - 261221 T418 done
 - 261221 T424 done
@@ -276,4 +278,3 @@
 - 261221 T401 done
 - 261221 T400 done
 - 261221 T399 done
-- 261221 gusta-create-task userflow: T399-T426 created from 24 pending domains (416a028c); CONSOL r5, DIARY r4, MEM r7, DEMO r9, CLIENT r5, TWINK r6
