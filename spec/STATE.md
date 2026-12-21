@@ -117,7 +117,6 @@
 | T407 | The mobile diary reader keeps the body locked until a paid read | DIARY TWINK ERR CLIENT | T406 | todo |
 | T408 | Client read models carry no diary body and no provenance text | DIARY RECALL DEMO | T406 T407 | todo |
 | T409 | `GetDiaries` and `GetProvenance` stop sending diary text | DIARY RECALL UL | T408 | todo |
-| T412 | Mobile: a withdrawn sign-in lands on the restore screen and can come back | ACCT AUTH ERR UI | T410 T411 | todo |
 | T426 | The Twinkle history names an original-diary read | TWINK UL | T404 | todo |
 
 ## work
@@ -133,5 +132,4 @@
 | guidesky | 2 | 1 | 1 | 0 | 0 | 0 | 0 | 2026-12-16T09:04:24.440Z | [history](work/guidesky.json) |
 
 ## next
-- gusta-implement-task T412
 - gusta-implement-task T404

@@ -1,5 +1,5 @@
 {
-  "total": 1097,
+  "total": 1116,
   "files": {
     "entities/emotion/ui/MoodChip.tsx": 2,
     "entities/emotion/ui/MoodDot.tsx": 9,
@@ -45,6 +45,7 @@
     "features/recall-diary-stars/ui/RecallDiaryStarsAction.tsx": 7,
     "features/recall-star/ui/RecallRewrite.tsx": 17,
     "features/replay-onboarding/ui/ReplayOnboarding.tsx": 2,
+    "features/restore-account/ui/RestoreAccount.tsx": 19,
     "features/restore-memory/ui/RestoreSection.tsx": 22,
     "features/revise-split/ui/ReviseControls.tsx": 31,
     "features/search-diary/ui/SearchDiary.tsx": 19,
