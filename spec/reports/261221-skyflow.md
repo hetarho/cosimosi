@@ -26,6 +26,7 @@
 - task T424: completed · claude/sonnet@medium (3f40b390263f)
 - task T418: completed · claude/sonnet@high (d5d04269f699)
 - task T425: completed · claude/sonnet@high (140f90bbc9bc)
+- task T410: completed · claude/sonnet@high (a5ddb668fef1)
 
 ## decided
 - 261109 decided T250 T251 T252 T253 T254 T255 T256 T257 T258 T259 T260 T261 T262 T263 T264 T265 T266 T267: local13 six-hour run integrated 18 independently reviewed tasks for landing, demo and post-signup tour UX; final pnpm check passes 4a1789fd in 190s; 26 owner options parked in review/landing-tutorial-ux-261109 with a decision page linked from reports/261109-local13
