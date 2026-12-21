@@ -249,6 +249,7 @@
 - 261221 decided UI-63: 화면 확인이 필요한 변경의 검증 방식 → 단위 테스트와 정적 검사로 검증하고, 눈으로 볼 항목은 각 태스크 result limits에 사용자 확인 항목으로 기록 (alt: 세션에서 브라우저로 확인) ← 세션은 브라우저와 E2E를 실행하지 않음
 - 261221 parked UI-70: Menu·Toast·Tooltip·가이드 캡션 같은 작은 오버레이도 캔버스가 면을 그리는 화면에서는 DOM 면이 투명해서 아래 내용(예: 별 상세 다이얼로그 안 메뉴 아래의 글)이 비칠 가능성이 있음. 코드로 추정했고 화면에서는 확인하지 못함. 고치려면 이 표면들의 DOM 면을 불투명하게 유지해야 해서 테두리 입자 모습이 바뀌므로 이번에는 적용하지 않음. 실행 화면에서 확인한 뒤 /gusta sketch로 결정 필요
 - 261221 decided T434: UI-70 T434: a Sheet covered by a Dialog loses its face, lift, dust and content, but its own scrim dim stays (alt: drop the covered Sheet scrim too) ← the Dialog dims the sky as well, two scrims already stacked before, and the sky should not flash lighter as the Sheet goes out of sight
+- 261221 decided T436: T436 now depends on T437: the narrow-layout test must assert the inner-sky control hidden whole, and it is a raw blurred button until T437 makes it a primitive (alt: wire it with useCoveredChrome inside GistExplorer, outside T436 touches, replaced one task later)
 
 ## unlanded
 | id | tag | branch | commit | at |
