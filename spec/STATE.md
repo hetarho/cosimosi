@@ -111,7 +111,6 @@
 | T222 | LLM calls go through one OpenRouter adapter behind an evidence gate | AI ADMIN | T306 T307 | blocked@261103 |
 | T346 | Restore the glow star cores lost to the occlusion fix | ARCH | T344 | blocked@261213 |
 | T347 | Multisample the web scene pass where it is measured to fit | ARCH | T342 | blocked@261213 |
-| T406 | The web diary reader keeps the body locked until a paid read | DIARY TWINK ERR CLIENT UL | T404 T405 | todo |
 | T407 | The mobile diary reader keeps the body locked until a paid read | DIARY TWINK ERR CLIENT | T406 | todo |
 | T408 | Client read models carry no diary body and no provenance text | DIARY RECALL DEMO | T406 T407 | todo |
 | T409 | `GetDiaries` and `GetProvenance` stop sending diary text | DIARY RECALL UL | T408 | todo |
@@ -130,5 +129,5 @@
 | guidesky | 2 | 1 | 1 | 0 | 0 | 0 | 0 | 2026-12-16T09:04:24.440Z | [history](work/guidesky.json) |
 
 ## next
-- gusta-implement-task T406
+- gusta-implement-task T407
 - gusta-implement-task T426
