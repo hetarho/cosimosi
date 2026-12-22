@@ -21,6 +21,7 @@ import { useEpisodicMemoryStore } from '@cosimosi/universe'
 import {
   advanceStarAppearance,
   createStarAppearance,
+  drawableStarSlots,
   reconcileStarAppearance,
 } from './star-appearance.ts'
 
@@ -73,6 +74,11 @@ export function starLayerChannels(
   })
 }
 
+/** Read per frame, never in render: the coordinate buffer grows in place between renders. */
+function bufferLength(positions: CoordinateBufferRef): number | undefined {
+  return positions.current?.length
+}
+
 // The instanced R3F binding for the episodic-memory big star: it reads the domain mirror via
 // @x, projects each memory to its four channels (model/), and feeds them as per-instance
 // attributes to the shader body through the asset-source port. The static channels recompute when
@@ -117,10 +123,11 @@ export function StarLayer({
   }, [ids, reducedMotion, scales, targets, arrivalIds])
   const onFrame = useCallback(
     (dt: number) => {
-      if (advanceStarAppearance(appearance.current, dt, targets, scales, arrivalPaused))
+      const drawable = drawableStarSlots(bufferLength(positions), firstNodeIndex, scales.length)
+      if (advanceStarAppearance(appearance.current, dt, targets, scales, arrivalPaused, drawable))
         revision.current++
     },
-    [scales, targets, arrivalPaused],
+    [positions, firstNodeIndex, scales, targets, arrivalPaused],
   )
   const animatedChannels = useMemo(() => ({ ...channels, scales }), [channels, scales])
 
