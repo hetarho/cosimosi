@@ -136,7 +136,7 @@ gusta-registered: true
 | ym8b32f9-light | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 2026-12-22T00:33:28.488Z | [history](work/ym8b32f9-light.json) |
 | ym8b32f9-dust | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 2026-12-22T01:15:44.836Z | [history](work/ym8b32f9-dust.json) |
 | ym8b32f9-sky | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 2026-12-22T02:10:54.173Z | [history](work/ym8b32f9-sky.json) |
-| ym7d33f2-nebula | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 2026-12-22T12:09:37.688Z | [history](work/ym7d33f2-nebula.json) |
+| ym7d33f2-nebula | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 2026-12-22T12:09:54.200Z | [history](work/ym7d33f2-nebula.json) |
 
 ## next
 - inspect work board for remaining tasks

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "snapshotAt": "2026-12-22T12:09:37.688Z",
-  "sourceCommit": "5f34cf4483d327afe55df88788aeb37576f1e7af",
+  "snapshotAt": "2026-12-22T12:09:54.200Z",
+  "sourceCommit": "14b30b7d05d4ea4aa721cee98aed4e513c448533",
   "group": {
     "id": "ym7d33f2-nebula",
     "branch": "yammy/ym7d33f2/4",
@@ -12,12 +12,31 @@
       "reviewers": 1,
       "maxPending": 8
     },
+    "ready": {
+      "commit": "14b30b7d05d4ea4aa721cee98aed4e513c448533",
+      "at": "2026-12-22T12:09:51.343Z",
+      "verified": false,
+      "owner": {
+        "tag": "ym7d33f2",
+        "branch": "yammy/ym7d33f2/4"
+      },
+      "checks": [
+        "pnpm check"
+      ],
+      "agentChecks": []
+    },
+    "integration": {
+      "reason": "owning-session-working",
+      "candidate": null,
+      "verified": false,
+      "scope": null
+    },
     "push": null,
     "review": "all",
     "taskScope": [
       "T442"
     ],
-    "runner": {
+    "lastRun": {
       "id": "33bcb559-f4cb-428f-9ca8-a7628a0e95b4",
       "adapter": "builtin",
       "providers": {
@@ -40,42 +59,10 @@
         }
       ],
       "startedAt": "2026-12-22T12:09:14.637Z",
-      "autopilot": true,
-      "decisionWaitMs": 60000
-    },
-    "lastRun": {
-      "id": "7eb3d38d-5d51-4551-a6e3-4b1e6f2664af",
-      "adapter": "builtin",
-      "providers": {
-        "worker": {
-          "provider": "route",
-          "model": null,
-          "version": null
-        },
-        "reviewer": {
-          "provider": "route",
-          "model": null,
-          "version": null
-        }
-      },
-      "workers": [
-        {
-          "provider": "route",
-          "model": null,
-          "version": null
-        }
-      ],
-      "startedAt": "2026-12-22T11:58:09.132Z",
-      "stoppedAt": "2026-12-22T12:01:37.553Z",
+      "stoppedAt": "2026-12-22T12:09:53.673Z",
       "dispatched": 1,
-      "outcome": "needs-attention",
-      "failures": [
-        {
-          "attempt": "03184447-32be-4b98-b68f-8eb485400d51",
-          "role": "worker",
-          "error": "검증 실패: pnpm lint && pnpm typecheck:affected && pnpm test:affected"
-        }
-      ],
+      "outcome": "completed",
+      "failures": [],
       "autopilot": true,
       "decisionWaitMs": 60000
     }
@@ -113,6 +100,9 @@
       "submittedBase": "5f34cf4483d327afe55df88788aeb37576f1e7af",
       "submissionId": "8cc63690-02b3-4185-9c0c-e26c506cafef",
       "submittedAt": "2026-12-22T12:09:05.276Z",
+      "integratedCommit": "14b30b7d05d4ea4aa721cee98aed4e513c448533",
+      "integratedAt": "2026-12-22T12:09:51.002Z",
+      "cleanedAt": "2026-12-22T12:09:53.658Z",
       "risk": null,
       "dispatch": {
         "id": "9ea47019-283a-4881-90c3-9e9d64420e0b",
@@ -203,6 +193,13 @@
           "command": "pnpm lint && pnpm typecheck:affected && pnpm test:affected",
           "startedAt": "2026-12-22T12:05:54.467Z",
           "finishedAt": "2026-12-22T12:09:05.166Z"
+        }
+      ],
+      "integrationVerification": [
+        {
+          "command": "pnpm --filter @cosimosi/3d-renderer exec vitest run src/layers/ColorField.test.tsx src/layers/ColorField.finish.test.ts && pnpm --filter @cosimosi/universe-render exec vitest run src/NebulaField src/UniverseSceneLayers.nebula.test.tsx && pnpm --filter @cosimosi/web exec vitest run src/pages/demo/ui/DemoUniverseScene.nebula.test.tsx",
+          "startedAt": "2026-12-22T12:09:41.724Z",
+          "finishedAt": "2026-12-22T12:09:50.814Z"
         }
       ]
     }
@@ -1770,6 +1767,137 @@
       "status": "integrating",
       "changes": {
         "status": "integrating"
+      }
+    },
+    {
+      "sequence": 410,
+      "at": "2026-12-22T12:09:50.892Z",
+      "type": "attempt",
+      "group": "ym7d33f2-nebula",
+      "attemptId": "03184447-32be-4b98-b68f-8eb485400d51",
+      "taskId": "T442",
+      "previousStatus": "integrating",
+      "status": "integrating",
+      "changes": {
+        "integrationVerification": [
+          {
+            "command": "pnpm --filter @cosimosi/3d-renderer exec vitest run src/layers/ColorField.test.tsx src/layers/ColorField.finish.test.ts && pnpm --filter @cosimosi/universe-render exec vitest run src/NebulaField src/UniverseSceneLayers.nebula.test.tsx && pnpm --filter @cosimosi/web exec vitest run src/pages/demo/ui/DemoUniverseScene.nebula.test.tsx",
+            "startedAt": "2026-12-22T12:09:41.724Z",
+            "finishedAt": "2026-12-22T12:09:50.814Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 411,
+      "at": "2026-12-22T12:09:51.002Z",
+      "type": "attempt",
+      "group": "ym7d33f2-nebula",
+      "attemptId": "03184447-32be-4b98-b68f-8eb485400d51",
+      "taskId": "T442",
+      "previousStatus": "integrating",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "integratedCommit": "14b30b7d05d4ea4aa721cee98aed4e513c448533",
+        "integratedAt": "2026-12-22T12:09:51.002Z"
+      }
+    },
+    {
+      "sequence": 412,
+      "at": "2026-12-22T12:09:51.350Z",
+      "type": "group",
+      "group": "ym7d33f2-nebula",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "ready": {
+          "commit": "14b30b7d05d4ea4aa721cee98aed4e513c448533",
+          "at": "2026-12-22T12:09:51.343Z",
+          "verified": false,
+          "owner": {
+            "tag": "ym7d33f2",
+            "branch": "yammy/ym7d33f2/4"
+          },
+          "checks": [
+            "pnpm check"
+          ],
+          "agentChecks": []
+        },
+        "integration": {
+          "reason": "owning-session-working",
+          "candidate": null,
+          "verified": false,
+          "scope": null
+        }
+      }
+    },
+    {
+      "sequence": 413,
+      "at": "2026-12-22T12:09:51.434Z",
+      "type": "attempt",
+      "group": "ym7d33f2-nebula",
+      "attemptId": "03184447-32be-4b98-b68f-8eb485400d51",
+      "taskId": "T442",
+      "previousStatus": "integrated",
+      "status": "cleaning",
+      "changes": {
+        "status": "cleaning"
+      }
+    },
+    {
+      "sequence": 414,
+      "at": "2026-12-22T12:09:53.658Z",
+      "type": "attempt",
+      "group": "ym7d33f2-nebula",
+      "attemptId": "03184447-32be-4b98-b68f-8eb485400d51",
+      "taskId": "T442",
+      "previousStatus": "cleaning",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "cleanedAt": "2026-12-22T12:09:53.658Z"
+      }
+    },
+    {
+      "sequence": 415,
+      "at": "2026-12-22T12:09:53.673Z",
+      "type": "group",
+      "group": "ym7d33f2-nebula",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "runner": null,
+        "lastRun": {
+          "id": "33bcb559-f4cb-428f-9ca8-a7628a0e95b4",
+          "adapter": "builtin",
+          "providers": {
+            "worker": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            },
+            "reviewer": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          },
+          "workers": [
+            {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          ],
+          "startedAt": "2026-12-22T12:09:14.637Z",
+          "stoppedAt": "2026-12-22T12:09:53.673Z",
+          "dispatched": 1,
+          "outcome": "completed",
+          "failures": [],
+          "autopilot": true,
+          "decisionWaitMs": 60000
+        }
       }
     }
   ]
