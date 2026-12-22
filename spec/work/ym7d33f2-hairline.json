@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "snapshotAt": "2026-12-22T13:18:42.560Z",
-  "sourceCommit": "4f6eae12ab9b84f5fc650797ad0e11cbcc810432",
+  "snapshotAt": "2026-12-22T13:18:51.984Z",
+  "sourceCommit": "5f3d940e71d3ad882c51871885cdfcdfcbf20ccf",
   "group": {
     "id": "ym7d33f2-hairline",
     "branch": "yammy/ym7d33f2/7",
@@ -12,12 +12,31 @@
       "reviewers": 1,
       "maxPending": 8
     },
+    "ready": {
+      "commit": "5f3d940e71d3ad882c51871885cdfcdfcbf20ccf",
+      "at": "2026-12-22T13:18:48.685Z",
+      "verified": false,
+      "owner": {
+        "tag": "ym7d33f2",
+        "branch": "yammy/ym7d33f2/7"
+      },
+      "checks": [
+        "pnpm check"
+      ],
+      "agentChecks": []
+    },
+    "integration": {
+      "reason": "owning-session-working",
+      "candidate": null,
+      "verified": false,
+      "scope": null
+    },
     "push": null,
     "review": "all",
     "taskScope": [
       "T447"
     ],
-    "runner": {
+    "lastRun": {
       "id": "f9fd0c4d-0bad-4218-b945-83bffff2f84d",
       "adapter": "builtin",
       "providers": {
@@ -40,6 +59,10 @@
         }
       ],
       "startedAt": "2026-12-22T13:10:57.387Z",
+      "stoppedAt": "2026-12-22T13:18:51.411Z",
+      "dispatched": 2,
+      "outcome": "completed",
+      "failures": [],
       "autopilot": true,
       "decisionWaitMs": 60000
     }
@@ -75,6 +98,9 @@
       "submittedBase": "4f6eae12ab9b84f5fc650797ad0e11cbcc810432",
       "submissionId": "f20fe808-2950-4555-8833-df575792f5d3",
       "submittedAt": "2026-12-22T13:18:24.301Z",
+      "integratedCommit": "5f3d940e71d3ad882c51871885cdfcdfcbf20ccf",
+      "integratedAt": "2026-12-22T13:18:48.411Z",
+      "cleanedAt": "2026-12-22T13:18:51.382Z",
       "risk": null,
       "dispatch": {
         "id": "3a4af24d-f6d4-4b1c-aee6-8ed5525fb64c",
@@ -121,6 +147,13 @@
           "command": "pnpm lint && pnpm typecheck:affected && pnpm test:affected",
           "startedAt": "2026-12-22T13:15:55.102Z",
           "finishedAt": "2026-12-22T13:18:24.193Z"
+        }
+      ],
+      "integrationVerification": [
+        {
+          "command": "pnpm --filter @cosimosi/3d-renderer exec vitest run src/layers/WebHairline.test.ts",
+          "startedAt": "2026-12-22T13:18:46.970Z",
+          "finishedAt": "2026-12-22T13:18:48.148Z"
         }
       ]
     }
@@ -512,6 +545,137 @@
       "status": "integrating",
       "changes": {
         "status": "integrating"
+      }
+    },
+    {
+      "sequence": 508,
+      "at": "2026-12-22T13:18:48.310Z",
+      "type": "attempt",
+      "group": "ym7d33f2-hairline",
+      "attemptId": "78a2600c-9d45-4276-82e8-d789f24cf3b6",
+      "taskId": "T447",
+      "previousStatus": "integrating",
+      "status": "integrating",
+      "changes": {
+        "integrationVerification": [
+          {
+            "command": "pnpm --filter @cosimosi/3d-renderer exec vitest run src/layers/WebHairline.test.ts",
+            "startedAt": "2026-12-22T13:18:46.970Z",
+            "finishedAt": "2026-12-22T13:18:48.148Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 509,
+      "at": "2026-12-22T13:18:48.411Z",
+      "type": "attempt",
+      "group": "ym7d33f2-hairline",
+      "attemptId": "78a2600c-9d45-4276-82e8-d789f24cf3b6",
+      "taskId": "T447",
+      "previousStatus": "integrating",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "integratedCommit": "5f3d940e71d3ad882c51871885cdfcdfcbf20ccf",
+        "integratedAt": "2026-12-22T13:18:48.411Z"
+      }
+    },
+    {
+      "sequence": 510,
+      "at": "2026-12-22T13:18:48.694Z",
+      "type": "group",
+      "group": "ym7d33f2-hairline",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "ready": {
+          "commit": "5f3d940e71d3ad882c51871885cdfcdfcbf20ccf",
+          "at": "2026-12-22T13:18:48.685Z",
+          "verified": false,
+          "owner": {
+            "tag": "ym7d33f2",
+            "branch": "yammy/ym7d33f2/7"
+          },
+          "checks": [
+            "pnpm check"
+          ],
+          "agentChecks": []
+        },
+        "integration": {
+          "reason": "owning-session-working",
+          "candidate": null,
+          "verified": false,
+          "scope": null
+        }
+      }
+    },
+    {
+      "sequence": 511,
+      "at": "2026-12-22T13:18:48.775Z",
+      "type": "attempt",
+      "group": "ym7d33f2-hairline",
+      "attemptId": "78a2600c-9d45-4276-82e8-d789f24cf3b6",
+      "taskId": "T447",
+      "previousStatus": "integrated",
+      "status": "cleaning",
+      "changes": {
+        "status": "cleaning"
+      }
+    },
+    {
+      "sequence": 512,
+      "at": "2026-12-22T13:18:51.382Z",
+      "type": "attempt",
+      "group": "ym7d33f2-hairline",
+      "attemptId": "78a2600c-9d45-4276-82e8-d789f24cf3b6",
+      "taskId": "T447",
+      "previousStatus": "cleaning",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "cleanedAt": "2026-12-22T13:18:51.382Z"
+      }
+    },
+    {
+      "sequence": 513,
+      "at": "2026-12-22T13:18:51.411Z",
+      "type": "group",
+      "group": "ym7d33f2-hairline",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "runner": null,
+        "lastRun": {
+          "id": "f9fd0c4d-0bad-4218-b945-83bffff2f84d",
+          "adapter": "builtin",
+          "providers": {
+            "worker": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            },
+            "reviewer": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          },
+          "workers": [
+            {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          ],
+          "startedAt": "2026-12-22T13:10:57.387Z",
+          "stoppedAt": "2026-12-22T13:18:51.411Z",
+          "dispatched": 2,
+          "outcome": "completed",
+          "failures": [],
+          "autopilot": true,
+          "decisionWaitMs": 60000
+        }
       }
     }
   ]
