@@ -644,8 +644,8 @@
       "branch": "gusta-session-start-8945b2d4-9b3fda5f",
       "head": "3ba9ca82fb70f74b4b2d3dc02902f5f8f2944765",
       "land": "main",
-      "status": "working",
-      "at": "2026-12-22T06:27:55.513Z",
+      "status": "ready",
+      "at": "2026-12-22T06:28:08.252Z",
       "agentChecks": [],
       "verificationCommands": [
         "pnpm check"
