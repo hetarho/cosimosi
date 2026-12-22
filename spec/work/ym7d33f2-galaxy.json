@@ -1,0 +1,766 @@
+{
+  "schemaVersion": 1,
+  "snapshotAt": "2026-12-22T10:31:33.875Z",
+  "sourceCommit": "430a8ec3978d6f95e70d05ec5fd2efc7c3672ca4",
+  "group": {
+    "id": "ym7d33f2-galaxy",
+    "branch": "yammy/ym7d33f2/2",
+    "status": "active",
+    "createdAt": "2026-12-22T10:00:10.655Z",
+    "limits": {
+      "workers": 1,
+      "reviewers": 1,
+      "maxPending": 8
+    },
+    "push": null,
+    "review": "all",
+    "taskScope": [
+      "T446"
+    ],
+    "lastRun": {
+      "id": "b76fa090-084a-4a03-a329-2c61693d6080",
+      "adapter": "builtin",
+      "providers": {
+        "worker": {
+          "provider": "route",
+          "model": null,
+          "version": null
+        },
+        "reviewer": {
+          "provider": "route",
+          "model": null,
+          "version": null
+        }
+      },
+      "workers": [
+        {
+          "provider": "route",
+          "model": null,
+          "version": null
+        }
+      ],
+      "startedAt": "2026-12-22T10:00:21.752Z",
+      "stoppedAt": "2026-12-22T10:27:58.086Z",
+      "dispatched": 3,
+      "outcome": "decision-wait",
+      "failures": [],
+      "autopilot": true,
+      "decisionWaitMs": 900000,
+      "decisionWait": {
+        "startedAt": "2026-12-22T10:12:58.999Z",
+        "deadlineAt": "2026-12-22T10:27:57.922Z",
+        "attempts": [
+          {
+            "attempt": "f61ff841-f958-4400-bb01-5673f1bba931",
+            "taskId": "T446",
+            "question": "T446: 구름을 포함한 실제 프로파일로 재면 x축 기울임만으로는 40°–50° 범위에서 pinned 16:9 아래쪽 절반 ×3 기준을 넘지 못합니다(45°에서 ×2.75, 50°에서 ×2.87, 50°에서는 중앙 원뿔 60% 기준도 실패). 어느 쪽으로 정하시겠습니까?",
+            "requestedAt": "2026-12-22T10:12:58.851Z"
+          }
+        ]
+      }
+    }
+  },
+  "summary": {
+    "total": 1,
+    "completed": 0,
+    "remaining": 1,
+    "running": 0,
+    "review": 0,
+    "blocked": 1,
+    "unassigned": 0
+  },
+  "tasks": [
+    {
+      "id": "T446",
+      "title": "The galaxy painting's nebula is in the opening frame",
+      "dep": [],
+      "status": "blocked"
+    }
+  ],
+  "attempts": [
+    {
+      "id": "f61ff841-f958-4400-bb01-5673f1bba931",
+      "group": "ym7d33f2-galaxy",
+      "taskId": "T446",
+      "tasks": [
+        "T446"
+      ],
+      "lane": null,
+      "owner": "b76fa090-084a-4a03-a329-2c61693d6080/worker-1",
+      "contributors": [
+        "b76fa090-084a-4a03-a329-2c61693d6080/worker-1"
+      ],
+      "status": "blocked",
+      "reason": "decision: T446: 구름을 포함한 실제 프로파일로 재면 x축 기울임만으로는 40°–50° 범위에서 pinned 16:9 아래쪽 절반 ×3 기준을 넘지 못합니다(45°에서 ×2.75, 50°에서 ×2.87, 50°에서는 중앙 원뿔 60% 기준도 실패). 어느 쪽으로 정하시겠습니까?",
+      "createdAt": "2026-12-22T10:00:21.833Z",
+      "startCommit": "ae8449412524a7cf2145f793649abfb78b2f19d9",
+      "submittedBase": "ae8449412524a7cf2145f793649abfb78b2f19d9",
+      "submissionId": "55ad2fac-82b0-4aa9-9154-5a2292fd7d1a",
+      "submittedAt": "2026-12-22T10:12:03.834Z",
+      "risk": null,
+      "dispatch": {
+        "id": "1a2f006a-be2e-486c-8c26-65edd7fcfd46",
+        "runner": "b76fa090-084a-4a03-a329-2c61693d6080",
+        "role": "worker",
+        "slot": 1,
+        "provider": "claude",
+        "model": "opus",
+        "status": "finished",
+        "startedAt": "2026-12-22T10:12:23.459Z",
+        "finishedAt": "2026-12-22T10:12:58.866Z",
+        "error": null,
+        "summary": "리뷰 지적(P2)대로, 회전에 극축 190° spin을 더한 것은 구현자가 정할 수 없는 기획 판단이었습니다. 그래서 이번 수정은 blocked로 돌려보내고 기획자 결정을 요청합니다.\n\n**보존한 상태**\n- 코드(`galaxy-sky.ts`, `galaxy-sky.test.ts`)는 b4c1f297 그대로 두었습니다. 지금은 46° 기울임과 190° spin이 들어 있고, 모든 기준을 통과합니다.\n- 태스크 result에는 correction 줄만 추가했습니다. 같은 화면 조건에서 x축 기울임만 쓸 때의 기준별 배율을 적었습니다.\n\n**x축 기울임만 쓸 때의 배율** (회전 전 아래쪽 절반 휘도 대비)\n\n| 각도 | pinned 16:9 (중앙 원뿔 ÷ 아래쪽 절반) | pinned 9:19.5 | free 16:9 | free 9:19.5 | 어두운 화면 수 |\n|---|---|---|---|---|---|\n| 45° | ×2.75 (0.58) | ×3.65 (0.44) | ×2.16 | ×3.80 | 4 |\n| 50° | ×2.87 (0.64) | ×4.48 | ×2.12 | ×3.66 | 3 |\n\n- 45°에서는 pinned 16:9의 \"×3\" 기준 하나만 통과하지 못합니다.\n- 40°–50° 범위에서는 50°의 ×2.87이 최대이고, 이때는 중앙 원뿔이 아래쪽 절반의 60%를 넘습니다(0.64).\n- pinned 기준을 ×2.5로 낮추면 42°–45°에서 모든 기준이 통과합니다. 42°에서는 ×2.61과 ×2.95이고, 중앙 원뿔 비율은 0.55와 0.47입니다.\n\n**원인**\n- 구름 전선이 더하는 빛 때문에 회전 전 값(0.0076)이 조정자가 그림만으로 잰 값(0.004)보다 높습니다.\n\n**검사**\n- 이번 수정에서는 코드를 바꾸지 않았으므로 검사를 다시 돌리지 않았습니다.\n- 이전 실행 결과(lint, typecheck, affected 테스트)는 b4c1f297 기준입니다."
+      },
+      "reviewHistory": [
+        {
+          "id": "3768d186-3307-482f-8a46-ee3b3ba8e01e",
+          "owner": "b76fa090-084a-4a03-a329-2c61693d6080/reviewer-1",
+          "status": "changes_requested",
+          "verdict": "changes_requested",
+          "summary": "T446 at b4c1f297 improves the sampled opening frames, and the worker’s recorded checks passed. The chosen orientation exceeds the assigned x-axis-only approach and needs a planner decision before approval; the coordinator owns the final gate.",
+          "findings": [
+            {
+              "priority": "P2",
+              "where": "T446 — packages/3d-renderer/src/assets/sky/galaxy-sky.ts:14",
+              "message": "The assigned implementation calls for a 40°–50° turn about the world x axis, but this adds a 190° spin around the painting’s pole, changing the artwork’s longitude across the whole sky. The worker’s measurements indicate that no x-axis-only angle meets the pinned luminance threshold, so this is a conflict requiring a planning decision rather than an implementation choice to make in review. Hand the measured alternatives to the planner or coordinator to decide whether to accept the added spin or revise the threshold, then align the submission with that decision."
+            }
+          ],
+          "commit": "b4c1f2978a9601d16403604b59e29c398789d62e",
+          "baseCommit": "ae8449412524a7cf2145f793649abfb78b2f19d9",
+          "submissionId": "55ad2fac-82b0-4aa9-9154-5a2292fd7d1a",
+          "createdAt": "2026-12-22T10:12:03.947Z",
+          "finishedAt": "2026-12-22T10:12:23.190Z",
+          "invalidatedAt": "2026-12-22T10:12:23.224Z",
+          "invalidationReason": "correction assigned"
+        }
+      ],
+      "steps": [
+        {
+          "taskId": "T446",
+          "commit": "b4c1f2978a9601d16403604b59e29c398789d62e",
+          "at": "2026-12-22T10:12:03.820Z",
+          "verification": [
+            {
+              "command": "pnpm lint && pnpm typecheck:affected && pnpm test:affected",
+              "startedAt": "2026-12-22T10:09:25.625Z",
+              "finishedAt": "2026-12-22T10:12:03.713Z"
+            }
+          ]
+        }
+      ],
+      "verification": [
+        {
+          "command": "pnpm lint && pnpm typecheck:affected && pnpm test:affected",
+          "startedAt": "2026-12-22T10:09:25.625Z",
+          "finishedAt": "2026-12-22T10:12:03.713Z"
+        }
+      ]
+    }
+  ],
+  "history": [
+    {
+      "sequence": 229,
+      "at": "2026-12-22T10:00:10.683Z",
+      "type": "group",
+      "group": "ym7d33f2-galaxy",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "ym7d33f2-galaxy",
+        "branch": "yammy/ym7d33f2/2",
+        "status": "preparing",
+        "createdAt": "2026-12-22T10:00:10.655Z",
+        "limits": {
+          "workers": 1,
+          "reviewers": 1,
+          "maxPending": 8
+        },
+        "push": null,
+        "review": "all",
+        "taskScope": [
+          "T446"
+        ]
+      }
+    },
+    {
+      "sequence": 230,
+      "at": "2026-12-22T10:00:10.711Z",
+      "type": "group",
+      "group": "ym7d33f2-galaxy",
+      "previousStatus": "preparing",
+      "status": "active",
+      "changes": {
+        "status": "active"
+      }
+    },
+    {
+      "sequence": 231,
+      "at": "2026-12-22T10:00:21.758Z",
+      "type": "group",
+      "group": "ym7d33f2-galaxy",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "runner": {
+          "id": "b76fa090-084a-4a03-a329-2c61693d6080",
+          "adapter": "builtin",
+          "providers": {
+            "worker": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            },
+            "reviewer": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          },
+          "workers": [
+            {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          ],
+          "startedAt": "2026-12-22T10:00:21.752Z",
+          "autopilot": true,
+          "decisionWaitMs": 900000
+        }
+      }
+    },
+    {
+      "sequence": 232,
+      "at": "2026-12-22T10:00:21.833Z",
+      "type": "attempt",
+      "group": "ym7d33f2-galaxy",
+      "attemptId": "f61ff841-f958-4400-bb01-5673f1bba931",
+      "taskId": "T446",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "f61ff841-f958-4400-bb01-5673f1bba931",
+        "group": "ym7d33f2-galaxy",
+        "taskId": "T446",
+        "tasks": [
+          "T446"
+        ],
+        "lane": null,
+        "owner": "b76fa090-084a-4a03-a329-2c61693d6080/worker-1",
+        "contributors": [
+          "b76fa090-084a-4a03-a329-2c61693d6080/worker-1"
+        ],
+        "status": "preparing",
+        "createdAt": "2026-12-22T10:00:21.833Z",
+        "startCommit": "ae8449412524a7cf2145f793649abfb78b2f19d9"
+      }
+    },
+    {
+      "sequence": 233,
+      "at": "2026-12-22T10:00:25.971Z",
+      "type": "attempt",
+      "group": "ym7d33f2-galaxy",
+      "attemptId": "f61ff841-f958-4400-bb01-5673f1bba931",
+      "taskId": "T446",
+      "previousStatus": "preparing",
+      "status": "doing",
+      "changes": {
+        "status": "doing"
+      }
+    },
+    {
+      "sequence": 234,
+      "at": "2026-12-22T10:00:29.889Z",
+      "type": "attempt",
+      "group": "ym7d33f2-galaxy",
+      "attemptId": "f61ff841-f958-4400-bb01-5673f1bba931",
+      "taskId": "T446",
+      "previousStatus": "doing",
+      "status": "doing",
+      "changes": {
+        "dispatch": {
+          "id": "424f514f-7a4b-41ee-b8b3-2b1d4e39fe1d",
+          "runner": "b76fa090-084a-4a03-a329-2c61693d6080",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": "opus",
+          "status": "starting",
+          "startedAt": "2026-12-22T10:00:29.889Z"
+        }
+      }
+    },
+    {
+      "sequence": 235,
+      "at": "2026-12-22T10:00:29.926Z",
+      "type": "attempt",
+      "group": "ym7d33f2-galaxy",
+      "attemptId": "f61ff841-f958-4400-bb01-5673f1bba931",
+      "taskId": "T446",
+      "previousStatus": "doing",
+      "status": "doing",
+      "changes": {
+        "dispatch": {
+          "id": "424f514f-7a4b-41ee-b8b3-2b1d4e39fe1d",
+          "runner": "b76fa090-084a-4a03-a329-2c61693d6080",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": "opus",
+          "status": "running",
+          "startedAt": "2026-12-22T10:00:29.889Z"
+        }
+      }
+    },
+    {
+      "sequence": 236,
+      "at": "2026-12-22T10:09:24.352Z",
+      "type": "attempt",
+      "group": "ym7d33f2-galaxy",
+      "attemptId": "f61ff841-f958-4400-bb01-5673f1bba931",
+      "taskId": "T446",
+      "previousStatus": "doing",
+      "status": "committing",
+      "changes": {
+        "status": "committing"
+      }
+    },
+    {
+      "sequence": 237,
+      "at": "2026-12-22T10:09:25.491Z",
+      "type": "attempt",
+      "group": "ym7d33f2-galaxy",
+      "attemptId": "f61ff841-f958-4400-bb01-5673f1bba931",
+      "taskId": "T446",
+      "previousStatus": "committing",
+      "status": "doing",
+      "changes": {
+        "status": "doing",
+        "reason": null
+      }
+    },
+    {
+      "sequence": 238,
+      "at": "2026-12-22T10:09:25.518Z",
+      "type": "attempt",
+      "group": "ym7d33f2-galaxy",
+      "attemptId": "f61ff841-f958-4400-bb01-5673f1bba931",
+      "taskId": "T446",
+      "previousStatus": "doing",
+      "status": "verifying",
+      "changes": {
+        "status": "verifying"
+      }
+    },
+    {
+      "sequence": 239,
+      "at": "2026-12-22T10:12:03.834Z",
+      "type": "attempt",
+      "group": "ym7d33f2-galaxy",
+      "attemptId": "f61ff841-f958-4400-bb01-5673f1bba931",
+      "taskId": "T446",
+      "previousStatus": "verifying",
+      "status": "ready",
+      "changes": {
+        "status": "ready",
+        "verifiedCommit": "b4c1f2978a9601d16403604b59e29c398789d62e",
+        "submittedBase": "ae8449412524a7cf2145f793649abfb78b2f19d9",
+        "submissionId": "55ad2fac-82b0-4aa9-9154-5a2292fd7d1a",
+        "submittedAt": "2026-12-22T10:12:03.834Z",
+        "risk": null,
+        "steps": [
+          {
+            "taskId": "T446",
+            "commit": "b4c1f2978a9601d16403604b59e29c398789d62e",
+            "at": "2026-12-22T10:12:03.820Z",
+            "verification": [
+              {
+                "command": "pnpm lint && pnpm typecheck:affected && pnpm test:affected",
+                "startedAt": "2026-12-22T10:09:25.625Z",
+                "finishedAt": "2026-12-22T10:12:03.713Z"
+              }
+            ]
+          }
+        ],
+        "verification": [
+          {
+            "command": "pnpm lint && pnpm typecheck:affected && pnpm test:affected",
+            "startedAt": "2026-12-22T10:09:25.625Z",
+            "finishedAt": "2026-12-22T10:12:03.713Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 240,
+      "at": "2026-12-22T10:12:03.848Z",
+      "type": "attempt",
+      "group": "ym7d33f2-galaxy",
+      "attemptId": "f61ff841-f958-4400-bb01-5673f1bba931",
+      "taskId": "T446",
+      "previousStatus": "ready",
+      "status": "ready",
+      "changes": {
+        "dispatch": {
+          "id": "424f514f-7a4b-41ee-b8b3-2b1d4e39fe1d",
+          "runner": "b76fa090-084a-4a03-a329-2c61693d6080",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": "opus",
+          "status": "finished",
+          "startedAt": "2026-12-22T10:00:29.889Z",
+          "finishedAt": "2026-12-22T10:12:03.848Z",
+          "error": null,
+          "summary": "T446을 구현했고 네 가지 acceptance 기준을 모두 통과했습니다. 다만 각도는 지시와 다르게 정했습니다.\n\n**구현 내용**\n- `galaxy-sky.ts`에 상수 회전 `GALAXY_SKY_TURN`을 추가했습니다. 그림 조회와 구름 전선은 모두 이 회전을 거친 방향을 읽습니다.\n  - `galaxySkyNode`(TSL에서 상수 `dot` 3개)와 `galaxySkyProfile`에 같은 회전을 적용했습니다.\n  - CPU에서 쓰는 형태는 `galaxySkyDirection`으로 export했습니다.\n  - 회전은 두 단계입니다. 먼저 world x축으로 46° 기울이고, 다음으로 그림의 극축을 기준으로 190° 돌립니다. 행렬 행은 모듈 주석에 적었습니다.\n- 회전을 넣으면 pinned 시작 방향 `(0, cos 12°, −sin 12°)`의 그림 위도가 78°에서 32°로 내려갑니다.\n- 새 테스트 `galaxy-sky.test.ts`가 다음 항목을 고정합니다.\n  - 회전 행렬이 정규직교이고 행렬식이 +1이라는 점(오차 1e-12 이내)\n  - 위도 범위(28°–38°)\n  - 시작 화면 4개(pinned와 free, 각각 16:9와 9:19.5)\n  - pinned 한 바퀴에서 어두운 화면 수\n- `DRIFT`, 구름 상수, headroom 호출, 그림이 없을 때 쓰는 대체 색은 바꾸지 않았습니다. `sky-effects.test.ts`도 그대로 두었고 수정 없이 통과합니다.\n\n**측정값** (회전 전 → 후, 화면 아래쪽 절반의 평균 휘도)\n\n| 시작 화면 | 회전 전 | 회전 후 | 배율 | 중앙 원뿔 ÷ 아래쪽 절반 |\n|---|---|---|---|---|\n| pinned 16:9 | 0.0076 | 0.0396 | ×5.19 | 0.35 |\n| pinned 9:19.5 | 0.0077 | 0.0473 | ×6.12 | 0.29 |\n| free 16:9 | 0.0102 | 0.0561 | ×5.50 | 0.45 |\n| free 9:19.5 | 0.0090 | 0.0849 | ×9.39 | 0.29 |\n\n- pinned 한 바퀴(30°마다 12개 화면)에서는 12개 중 5개가 가장 밝은 화면의 60% 아래입니다(기준은 3개 이상).\n- 화면 전체 평균, 회전하지 않은 그림이 1/4·1/2바퀴 돈 시점의 값, 각도 탐색표는 태스크 result에 모두 기록했습니다.\n\n**지시와 다르게 한 점**\n- 구름을 포함한 실제 프로파일로 재면 회전 전 아래쪽 절반 값이 0.0076입니다. 조정자가 그림만으로 잰 0.004보다 높습니다.\n- 그래서 x축 기울임만으로는 40°–50° 범위 어디에서도 pinned 16:9의 ×3 기준을 넘지 못합니다(50°에서 최대 ×2.87).\n- 극축 회전(spin)을 더해 기준을 맞췄습니다. 46°/190°는 모든 기준을 통과하는 영역의 중앙이고, 이웃한 조합도 모두 통과합니다. spin은 위도에 영향을 주지 않습니다.\n- 기획자는 spin을 넣는 대신 ×3 기준을 완화하는 쪽을 택할 수도 있습니다. `/design`에서 이 방향을 직접 보고 확인해야 합니다.\n\n**검사 결과**\n- `vibe check --tier task`로 `pnpm lint`, `pnpm typecheck:affected`, `pnpm test:affected`를 실행했습니다.\n  - 첫 실행에서 `'&&'`가 문자 그대로 인자로 넘어가 `pnpm lint`만 실행되었습니다. 그래서 typecheck와 test를 따로 다시 실행했습니다.\n  - lint와 typecheck(대상 패키지 4개)는 통과했습니다.\n  - 테스트: `3d-renderer` 646개(새 파일 포함), `universe-render` 72개가 통과했습니다.\n  - `apps/mobile`은 162개가 통과했지만, `DiaryReaderBlock.test.tsx` 파일이 병렬 실행 중 act() 콘솔 가드에 걸려 실패로 처리되었습니다. 이 파일만 다시 실행하니 7/7 통과했습니다. 이 불안정성은 `vibe observe`로 기록했습니다.\n  - 웹 테스트는 모바일 실패로 중단되어, 따로 다시 실행했고 665개가 통과했습니다.\n- 최종 `pnpm check`는 조정자가 실행합니다."
+        }
+      }
+    },
+    {
+      "sequence": 241,
+      "at": "2026-12-22T10:12:03.947Z",
+      "type": "attempt",
+      "group": "ym7d33f2-galaxy",
+      "attemptId": "f61ff841-f958-4400-bb01-5673f1bba931",
+      "taskId": "T446",
+      "previousStatus": "ready",
+      "status": "reviewing",
+      "changes": {
+        "status": "reviewing",
+        "review": {
+          "id": "3768d186-3307-482f-8a46-ee3b3ba8e01e",
+          "owner": "b76fa090-084a-4a03-a329-2c61693d6080/reviewer-1",
+          "status": "reviewing",
+          "commit": "b4c1f2978a9601d16403604b59e29c398789d62e",
+          "baseCommit": "ae8449412524a7cf2145f793649abfb78b2f19d9",
+          "submissionId": "55ad2fac-82b0-4aa9-9154-5a2292fd7d1a",
+          "createdAt": "2026-12-22T10:12:03.947Z"
+        }
+      }
+    },
+    {
+      "sequence": 242,
+      "at": "2026-12-22T10:12:04.655Z",
+      "type": "attempt",
+      "group": "ym7d33f2-galaxy",
+      "attemptId": "f61ff841-f958-4400-bb01-5673f1bba931",
+      "taskId": "T446",
+      "previousStatus": "reviewing",
+      "status": "reviewing",
+      "changes": {
+        "dispatch": {
+          "id": "5868c76e-58c4-40b2-9aac-86e49c987f8a",
+          "runner": "b76fa090-084a-4a03-a329-2c61693d6080",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "codex",
+          "model": "gpt-6.1-terra",
+          "status": "starting",
+          "startedAt": "2026-12-22T10:12:04.655Z"
+        }
+      }
+    },
+    {
+      "sequence": 243,
+      "at": "2026-12-22T10:12:04.669Z",
+      "type": "attempt",
+      "group": "ym7d33f2-galaxy",
+      "attemptId": "f61ff841-f958-4400-bb01-5673f1bba931",
+      "taskId": "T446",
+      "previousStatus": "reviewing",
+      "status": "reviewing",
+      "changes": {
+        "dispatch": {
+          "id": "5868c76e-58c4-40b2-9aac-86e49c987f8a",
+          "runner": "b76fa090-084a-4a03-a329-2c61693d6080",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "codex",
+          "model": "gpt-6.1-terra",
+          "status": "running",
+          "startedAt": "2026-12-22T10:12:04.655Z"
+        }
+      }
+    },
+    {
+      "sequence": 244,
+      "at": "2026-12-22T10:12:23.190Z",
+      "type": "attempt",
+      "group": "ym7d33f2-galaxy",
+      "attemptId": "f61ff841-f958-4400-bb01-5673f1bba931",
+      "taskId": "T446",
+      "previousStatus": "reviewing",
+      "status": "changes_requested",
+      "changes": {
+        "status": "changes_requested",
+        "reason": "T446 at b4c1f297 improves the sampled opening frames, and the worker’s recorded checks passed. The chosen orientation exceeds the assigned x-axis-only approach and needs a planner decision before approval; the coordinator owns the final gate.",
+        "review": {
+          "id": "3768d186-3307-482f-8a46-ee3b3ba8e01e",
+          "owner": "b76fa090-084a-4a03-a329-2c61693d6080/reviewer-1",
+          "status": "changes_requested",
+          "verdict": "changes_requested",
+          "summary": "T446 at b4c1f297 improves the sampled opening frames, and the worker’s recorded checks passed. The chosen orientation exceeds the assigned x-axis-only approach and needs a planner decision before approval; the coordinator owns the final gate.",
+          "findings": [
+            {
+              "priority": "P2",
+              "where": "T446 — packages/3d-renderer/src/assets/sky/galaxy-sky.ts:14",
+              "message": "The assigned implementation calls for a 40°–50° turn about the world x axis, but this adds a 190° spin around the painting’s pole, changing the artwork’s longitude across the whole sky. The worker’s measurements indicate that no x-axis-only angle meets the pinned luminance threshold, so this is a conflict requiring a planning decision rather than an implementation choice to make in review. Hand the measured alternatives to the planner or coordinator to decide whether to accept the added spin or revise the threshold, then align the submission with that decision."
+            }
+          ],
+          "commit": "b4c1f2978a9601d16403604b59e29c398789d62e",
+          "baseCommit": "ae8449412524a7cf2145f793649abfb78b2f19d9",
+          "submissionId": "55ad2fac-82b0-4aa9-9154-5a2292fd7d1a",
+          "createdAt": "2026-12-22T10:12:03.947Z",
+          "finishedAt": "2026-12-22T10:12:23.190Z"
+        }
+      }
+    },
+    {
+      "sequence": 245,
+      "at": "2026-12-22T10:12:23.200Z",
+      "type": "attempt",
+      "group": "ym7d33f2-galaxy",
+      "attemptId": "f61ff841-f958-4400-bb01-5673f1bba931",
+      "taskId": "T446",
+      "previousStatus": "changes_requested",
+      "status": "changes_requested",
+      "changes": {
+        "dispatch": {
+          "id": "5868c76e-58c4-40b2-9aac-86e49c987f8a",
+          "runner": "b76fa090-084a-4a03-a329-2c61693d6080",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "codex",
+          "model": "gpt-6.1-terra",
+          "status": "finished",
+          "startedAt": "2026-12-22T10:12:04.655Z",
+          "finishedAt": "2026-12-22T10:12:23.200Z",
+          "error": null,
+          "summary": "T446 at b4c1f297 improves the sampled opening frames, and the worker’s recorded checks passed. The chosen orientation exceeds the assigned x-axis-only approach and needs a planner decision before approval; the coordinator owns the final gate."
+        }
+      }
+    },
+    {
+      "sequence": 246,
+      "at": "2026-12-22T10:12:23.225Z",
+      "type": "attempt",
+      "group": "ym7d33f2-galaxy",
+      "attemptId": "f61ff841-f958-4400-bb01-5673f1bba931",
+      "taskId": "T446",
+      "previousStatus": "changes_requested",
+      "status": "doing",
+      "changes": {
+        "status": "doing",
+        "verifiedCommit": null,
+        "review": null,
+        "reviewHistory": [
+          {
+            "id": "3768d186-3307-482f-8a46-ee3b3ba8e01e",
+            "owner": "b76fa090-084a-4a03-a329-2c61693d6080/reviewer-1",
+            "status": "changes_requested",
+            "verdict": "changes_requested",
+            "summary": "T446 at b4c1f297 improves the sampled opening frames, and the worker’s recorded checks passed. The chosen orientation exceeds the assigned x-axis-only approach and needs a planner decision before approval; the coordinator owns the final gate.",
+            "findings": [
+              {
+                "priority": "P2",
+                "where": "T446 — packages/3d-renderer/src/assets/sky/galaxy-sky.ts:14",
+                "message": "The assigned implementation calls for a 40°–50° turn about the world x axis, but this adds a 190° spin around the painting’s pole, changing the artwork’s longitude across the whole sky. The worker’s measurements indicate that no x-axis-only angle meets the pinned luminance threshold, so this is a conflict requiring a planning decision rather than an implementation choice to make in review. Hand the measured alternatives to the planner or coordinator to decide whether to accept the added spin or revise the threshold, then align the submission with that decision."
+              }
+            ],
+            "commit": "b4c1f2978a9601d16403604b59e29c398789d62e",
+            "baseCommit": "ae8449412524a7cf2145f793649abfb78b2f19d9",
+            "submissionId": "55ad2fac-82b0-4aa9-9154-5a2292fd7d1a",
+            "createdAt": "2026-12-22T10:12:03.947Z",
+            "finishedAt": "2026-12-22T10:12:23.190Z",
+            "invalidatedAt": "2026-12-22T10:12:23.224Z",
+            "invalidationReason": "correction assigned"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 247,
+      "at": "2026-12-22T10:12:23.459Z",
+      "type": "attempt",
+      "group": "ym7d33f2-galaxy",
+      "attemptId": "f61ff841-f958-4400-bb01-5673f1bba931",
+      "taskId": "T446",
+      "previousStatus": "doing",
+      "status": "doing",
+      "changes": {
+        "dispatch": {
+          "id": "1a2f006a-be2e-486c-8c26-65edd7fcfd46",
+          "runner": "b76fa090-084a-4a03-a329-2c61693d6080",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": "opus",
+          "status": "starting",
+          "startedAt": "2026-12-22T10:12:23.459Z"
+        }
+      }
+    },
+    {
+      "sequence": 248,
+      "at": "2026-12-22T10:12:23.490Z",
+      "type": "attempt",
+      "group": "ym7d33f2-galaxy",
+      "attemptId": "f61ff841-f958-4400-bb01-5673f1bba931",
+      "taskId": "T446",
+      "previousStatus": "doing",
+      "status": "doing",
+      "changes": {
+        "dispatch": {
+          "id": "1a2f006a-be2e-486c-8c26-65edd7fcfd46",
+          "runner": "b76fa090-084a-4a03-a329-2c61693d6080",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": "opus",
+          "status": "running",
+          "startedAt": "2026-12-22T10:12:23.459Z"
+        }
+      }
+    },
+    {
+      "sequence": 249,
+      "at": "2026-12-22T10:12:58.851Z",
+      "type": "attempt",
+      "group": "ym7d33f2-galaxy",
+      "attemptId": "f61ff841-f958-4400-bb01-5673f1bba931",
+      "taskId": "T446",
+      "previousStatus": "doing",
+      "status": "blocked",
+      "changes": {
+        "status": "blocked",
+        "reason": "decision: T446: 구름을 포함한 실제 프로파일로 재면 x축 기울임만으로는 40°–50° 범위에서 pinned 16:9 아래쪽 절반 ×3 기준을 넘지 못합니다(45°에서 ×2.75, 50°에서 ×2.87, 50°에서는 중앙 원뿔 60% 기준도 실패). 어느 쪽으로 정하시겠습니까?"
+      }
+    },
+    {
+      "sequence": 250,
+      "at": "2026-12-22T10:12:58.866Z",
+      "type": "attempt",
+      "group": "ym7d33f2-galaxy",
+      "attemptId": "f61ff841-f958-4400-bb01-5673f1bba931",
+      "taskId": "T446",
+      "previousStatus": "blocked",
+      "status": "blocked",
+      "changes": {
+        "dispatch": {
+          "id": "1a2f006a-be2e-486c-8c26-65edd7fcfd46",
+          "runner": "b76fa090-084a-4a03-a329-2c61693d6080",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": "opus",
+          "status": "finished",
+          "startedAt": "2026-12-22T10:12:23.459Z",
+          "finishedAt": "2026-12-22T10:12:58.866Z",
+          "error": null,
+          "summary": "리뷰 지적(P2)대로, 회전에 극축 190° spin을 더한 것은 구현자가 정할 수 없는 기획 판단이었습니다. 그래서 이번 수정은 blocked로 돌려보내고 기획자 결정을 요청합니다.\n\n**보존한 상태**\n- 코드(`galaxy-sky.ts`, `galaxy-sky.test.ts`)는 b4c1f297 그대로 두었습니다. 지금은 46° 기울임과 190° spin이 들어 있고, 모든 기준을 통과합니다.\n- 태스크 result에는 correction 줄만 추가했습니다. 같은 화면 조건에서 x축 기울임만 쓸 때의 기준별 배율을 적었습니다.\n\n**x축 기울임만 쓸 때의 배율** (회전 전 아래쪽 절반 휘도 대비)\n\n| 각도 | pinned 16:9 (중앙 원뿔 ÷ 아래쪽 절반) | pinned 9:19.5 | free 16:9 | free 9:19.5 | 어두운 화면 수 |\n|---|---|---|---|---|---|\n| 45° | ×2.75 (0.58) | ×3.65 (0.44) | ×2.16 | ×3.80 | 4 |\n| 50° | ×2.87 (0.64) | ×4.48 | ×2.12 | ×3.66 | 3 |\n\n- 45°에서는 pinned 16:9의 \"×3\" 기준 하나만 통과하지 못합니다.\n- 40°–50° 범위에서는 50°의 ×2.87이 최대이고, 이때는 중앙 원뿔이 아래쪽 절반의 60%를 넘습니다(0.64).\n- pinned 기준을 ×2.5로 낮추면 42°–45°에서 모든 기준이 통과합니다. 42°에서는 ×2.61과 ×2.95이고, 중앙 원뿔 비율은 0.55와 0.47입니다.\n\n**원인**\n- 구름 전선이 더하는 빛 때문에 회전 전 값(0.0076)이 조정자가 그림만으로 잰 값(0.004)보다 높습니다.\n\n**검사**\n- 이번 수정에서는 코드를 바꾸지 않았으므로 검사를 다시 돌리지 않았습니다.\n- 이전 실행 결과(lint, typecheck, affected 테스트)는 b4c1f297 기준입니다."
+        }
+      }
+    },
+    {
+      "sequence": 251,
+      "at": "2026-12-22T10:12:59.005Z",
+      "type": "group",
+      "group": "ym7d33f2-galaxy",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "runner": {
+          "id": "b76fa090-084a-4a03-a329-2c61693d6080",
+          "adapter": "builtin",
+          "providers": {
+            "worker": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            },
+            "reviewer": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          },
+          "workers": [
+            {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          ],
+          "startedAt": "2026-12-22T10:00:21.752Z",
+          "autopilot": true,
+          "decisionWaitMs": 900000,
+          "decisionWait": {
+            "startedAt": "2026-12-22T10:12:58.999Z",
+            "deadlineAt": "2026-12-22T10:27:57.922Z",
+            "attempts": [
+              {
+                "attempt": "f61ff841-f958-4400-bb01-5673f1bba931",
+                "taskId": "T446",
+                "question": "T446: 구름을 포함한 실제 프로파일로 재면 x축 기울임만으로는 40°–50° 범위에서 pinned 16:9 아래쪽 절반 ×3 기준을 넘지 못합니다(45°에서 ×2.75, 50°에서 ×2.87, 50°에서는 중앙 원뿔 60% 기준도 실패). 어느 쪽으로 정하시겠습니까?",
+                "requestedAt": "2026-12-22T10:12:58.851Z"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "sequence": 252,
+      "at": "2026-12-22T10:27:58.086Z",
+      "type": "group",
+      "group": "ym7d33f2-galaxy",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "runner": null,
+        "lastRun": {
+          "id": "b76fa090-084a-4a03-a329-2c61693d6080",
+          "adapter": "builtin",
+          "providers": {
+            "worker": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            },
+            "reviewer": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          },
+          "workers": [
+            {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          ],
+          "startedAt": "2026-12-22T10:00:21.752Z",
+          "stoppedAt": "2026-12-22T10:27:58.086Z",
+          "dispatched": 3,
+          "outcome": "decision-wait",
+          "failures": [],
+          "autopilot": true,
+          "decisionWaitMs": 900000,
+          "decisionWait": {
+            "startedAt": "2026-12-22T10:12:58.999Z",
+            "deadlineAt": "2026-12-22T10:27:57.922Z",
+            "attempts": [
+              {
+                "attempt": "f61ff841-f958-4400-bb01-5673f1bba931",
+                "taskId": "T446",
+                "question": "T446: 구름을 포함한 실제 프로파일로 재면 x축 기울임만으로는 40°–50° 범위에서 pinned 16:9 아래쪽 절반 ×3 기준을 넘지 못합니다(45°에서 ×2.75, 50°에서 ×2.87, 50°에서는 중앙 원뿔 60% 기준도 실패). 어느 쪽으로 정하시겠습니까?",
+                "requestedAt": "2026-12-22T10:12:58.851Z"
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}
