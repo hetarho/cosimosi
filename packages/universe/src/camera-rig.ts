@@ -62,4 +62,23 @@ export const UNIVERSE_CAMERA_RIG = {
    *  here moves a constrained camera around one fixed centre rather than spinning the whole scene. */
   pinnedRotateSpeed: 0.7,
   pinnedDampingFactor: 0.12,
+  /**
+   * The outer camera's float at rest — the inner sky's drift (`INNER_SKY_FEEL`) worn outside, so a
+   * still view keeps its depth by parallax. Translation along the view's right and up only; the
+   * rig takes it off before any control, glide or latch reads the pose.
+   */
+  restFloat: {
+    /** Seconds of calm before the float starts — a beat longer than inside, where nothing orbits. */
+    floatAfter: 0.6,
+    /** Seconds the float takes to fade in, slow enough that the start is never noticed. */
+    fadeIn: 1.6,
+    /** Seconds it takes to fade out once anything moves the view — quick, so input feels direct. */
+    fadeOut: 0.3,
+    /** Periods of the right and up sines; unrelated, so the path never closes into a loop. */
+    periods: [7.3, 9.7] as const,
+    /** Largest angle the look target swings through, in radians — the inner sky's own bound. */
+    maxAngle: 0.006,
+    /** Largest drift in world units, so a far view does not swing a whole star spacing. */
+    amplitude: 1.2,
+  },
 } as const

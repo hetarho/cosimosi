@@ -1,15 +1,32 @@
 // @vitest-environment jsdom
 import { render } from '@testing-library/react'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { PerspectiveCamera, Vector3 } from 'three/webgpu'
+import { beforeEach, describe, expect, it, vi, type Mock } from 'vitest'
+import { PerspectiveCamera, Quaternion, Vector3 } from 'three/webgpu'
 
 import { NavigationRig, type NavigationPose, type PinnedView } from './NavigationRig.tsx'
+import { createPinnedOffset, readPinnedOffset } from './pinned-pose.ts'
+import type { RestFloatConfig } from './rest-float.ts'
 
 // The real controls attach pointer listeners and run their own math. What is under test is the rig's
 // own half — the pinned envelope and the return — so both families are plain records here, and the
 // camera is a real one so the geometry is real.
 const orbits = vi.hoisted<Record<string, unknown>[]>(() => [])
 const trackballs = vi.hoisted<{ enabled: boolean; update(): void }[]>(() => [])
+// The pose the controls last read in update() — the camera the rig steps from, without the float.
+// `nudge` lets a test play a control that moves the camera inside the step.
+const seen = {
+  position: new Vector3(),
+  quaternion: new Quaternion(),
+  nudge: null as Vector3 | null,
+}
+function readByControls() {
+  seen.position.copy(camera.position)
+  seen.quaternion.copy(camera.quaternion)
+  if (seen.nudge) {
+    camera.position.add(seen.nudge)
+    seen.nudge = null
+  }
+}
 
 vi.mock('three/addons/controls/OrbitControls.js', () => ({
   OrbitControls: class {
@@ -23,7 +40,7 @@ vi.mock('three/addons/controls/OrbitControls.js', () => ({
     rotateSpeed = 0
     minPolarAngle = 0
     maxPolarAngle = Math.PI
-    update = vi.fn()
+    update = vi.fn(readByControls)
     dispose = vi.fn()
     constructor() {
       orbits.push(this as unknown as Record<string, unknown>)
@@ -43,7 +60,7 @@ vi.mock('three/addons/controls/TrackballControls.js', () => ({
     rotateSpeed = 0
     panSpeed = 0
     handleResize = vi.fn()
-    update = vi.fn()
+    update = vi.fn(readByControls)
     dispose = vi.fn()
     constructor() {
       trackballs.push(this)
@@ -104,6 +121,7 @@ beforeEach(() => {
   trackballs.length = 0
   frame = null
   camera = new PerspectiveCamera()
+  seen.nudge = null
 })
 
 describe('NavigationRig — arrival', () => {
@@ -351,5 +369,229 @@ describe('NavigationRig — pinned', () => {
     // No envelope, no return: the trackball owns the camera and this rig only calls update().
     expect(orbits).toHaveLength(0)
     expect(camera.position.distanceTo(before)).toBe(0)
+  })
+})
+
+describe('NavigationRig — rest float', () => {
+  // UNIVERSE_CAMERA_RIG.restFloat; restated so this package stays free of the universe one.
+  const FLOAT: RestFloatConfig = {
+    floatAfter: 0.6,
+    fadeIn: 1.6,
+    fadeOut: 0.3,
+    periods: [7.3, 9.7],
+    maxAngle: 0.006,
+    amplitude: 1.2,
+  }
+  const START = new Vector3(-120, 40, 30)
+  const CENTER: [number, number, number] = [0, 0, 0]
+  const ENVELOPE = {
+    maxTiltUp: TILT_UP,
+    maxTiltDown: TILT_DOWN,
+    minDistance: RIG.minDistance,
+    maxDistance: RIG.maxDistance,
+  }
+  const holds = [
+    ['free', false],
+    ['pinned', true],
+  ] as const
+
+  interface Scene {
+    pose: NavigationPose
+    view: PinnedView
+    readonly arrived: Mock<() => void>
+  }
+
+  function mount(pinned: boolean, props: { float?: boolean; reducedMotion?: boolean } = {}) {
+    camera.position.copy(START)
+    camera.lookAt(0, 0, 0)
+    const scene: Scene = {
+      pose: IDLE,
+      view: { center: CENTER, held: false },
+      arrived: vi.fn(() => {
+        scene.pose = IDLE
+      }),
+    }
+    const element = (suspended: boolean, reducedMotion = props.reducedMotion) => (
+      <NavigationRig
+        getPose={() => scene.pose}
+        getPinnedView={() =>
+          scene.pose.target ? { center: scene.pose.target, held: true } : scene.view
+        }
+        onArrived={scene.arrived}
+        pinned={pinned}
+        suspended={suspended}
+        restFloat={props.float === false ? undefined : FLOAT}
+        reducedMotion={reducedMotion}
+        {...RIG}
+      />
+    )
+    const view = render(element(false))
+    return {
+      scene,
+      suspend: (on: boolean) => view.rerender(element(on)),
+      reduce: (on: boolean) => view.rerender(element(false, on)),
+      unmount: () => view.unmount(),
+    }
+  }
+
+  const floated = () => camera.position.clone().sub(seen.position)
+  const bound = () => Math.min(FLOAT.amplitude, FLOAT.maxAngle * seen.position.length())
+
+  it.each(holds)(
+    '%s: drifts off the un-floated pose within the bound, which stays bit-identical through 600 s',
+    (_, pinned) => {
+      mount(pinned)
+      // The pinned opening seats the camera on its first frame; from then on nothing moves it.
+      frame?.(null, 1 / 60)
+      run(0.1)
+      const position = seen.position.clone()
+      const quaternion = seen.quaternion.clone()
+      const home = readPinnedOffset(
+        createPinnedOffset(),
+        position,
+        new Vector3(...CENTER),
+        ENVELOPE,
+      )
+      // Not yet calm for floatAfter: the camera is exactly where the rig put it.
+      expect(camera.position.toArray()).toEqual(position.toArray())
+
+      let largest = 0
+      for (let i = 0; i < 600 * 60; i++) {
+        frame?.(null, 1 / 60)
+        largest = Math.max(largest, floated().length())
+        expect(floated().length()).toBeLessThanOrEqual(bound() * (1 + 1e-9))
+      }
+      expect(largest).toBeGreaterThan(bound() / 2)
+      expect(floated().length()).toBeGreaterThan(0)
+      // Translation only: the orientation is the one the controls saw.
+      expect(camera.quaternion.toArray()).toEqual(quaternion.toArray())
+      expect(seen.quaternion.toArray()).toEqual(quaternion.toArray())
+      // The un-floated pose and the pinned home it reads as are exactly where they started.
+      expect(seen.position.toArray()).toEqual(position.toArray())
+      const after = readPinnedOffset(
+        createPinnedOffset(),
+        seen.position,
+        new Vector3(...CENTER),
+        ENVELOPE,
+      )
+      expect(after).toEqual(home)
+    },
+  )
+
+  it('returns the pinned view to the same home after a hold, as a rig that never floated does', () => {
+    const landing = (float: boolean) => {
+      const rig = mount(true, { float })
+      run(30)
+      const resting = seen.position.clone()
+      // A click glides to a star, its panel holds the frame there and then lets it go; the return
+      // goes to the remembered home.
+      rig.scene.pose = { mode: 'focusing', targetId: 'star', target: [60, -80, 4] }
+      rig.scene.view = { center: [60, -80, 4], held: true }
+      run(6)
+      expect(rig.scene.arrived).toHaveBeenCalledOnce()
+      expect(camera.position.distanceTo(resting)).toBeGreaterThan(10)
+      rig.scene.view = { center: CENTER, held: false }
+      run(8)
+      const landed = seen.position.clone()
+      rig.unmount()
+      return landed
+    }
+    expect(landing(true).toArray()).toEqual(landing(false).toArray())
+  })
+
+  it.each(holds)('%s: a camera moved between frames is kept and ends calm', (_, pinned) => {
+    mount(pinned)
+    run(5)
+    const offset = floated()
+    expect(offset.length()).toBeGreaterThan(0)
+    // OrbitControls dollies inside its wheel handler: the camera moves before the next frame.
+    const moved = camera.position.clone().multiplyScalar(0.9)
+    camera.position.copy(moved)
+    frame?.(null, 1 / 60)
+    // Not overwritten: the move stands, with only the float's own share taken out of it.
+    expect(seen.position.distanceTo(moved.clone().sub(offset))).toBeLessThan(1e-9)
+    run(FLOAT.fadeOut + 0.05)
+    expect(camera.position.toArray()).toEqual(seen.position.toArray())
+  })
+
+  it.each(holds)('%s: a camera moved by a control inside the frame ends calm', (_, pinned) => {
+    mount(pinned)
+    run(5)
+    expect(floated().length()).toBeGreaterThan(0)
+    seen.nudge = new Vector3(0.5, 0, 0)
+    frame?.(null, 1 / 60)
+    run(FLOAT.fadeOut + 0.05)
+    expect(camera.position.toArray()).toEqual(seen.position.toArray())
+  })
+
+  it.each(holds)(
+    '%s: a focus glide from a floating rest lands where it does without the float',
+    (_, pinned) => {
+      const glide = (float: boolean) => {
+        const rig = mount(pinned, { float })
+        run(5)
+        rig.scene.pose = { mode: 'focusing', targetId: 'star', target: [25, 60, 4] }
+        let arrivedAt: number[] | null = null
+        rig.scene.arrived.mockImplementation(() => {
+          arrivedAt = camera.position.toArray()
+          rig.scene.pose = IDLE
+        })
+        let frames = 0
+        while (!arrivedAt && frames < 600) {
+          frame?.(null, 1 / 60)
+          frames++
+        }
+        const calls = rig.scene.arrived.mock.calls.length
+        rig.unmount()
+        return { arrivedAt, frames, calls }
+      }
+      const floating = glide(true)
+      expect(floating.arrivedAt).not.toBeNull()
+      expect(floating).toEqual(glide(false))
+      expect(floating.calls).toBe(1)
+    },
+  )
+
+  it.each(holds)('%s: a suspended interval neither advances nor leaks the float', (_, pinned) => {
+    const unbroken = mount(pinned)
+    run(5)
+    frame?.(null, 1 / 60)
+    const next = camera.position.toArray()
+    unbroken.unmount()
+
+    camera = new PerspectiveCamera()
+    const rig = mount(pinned)
+    run(5)
+    const before = seen.position.clone()
+    const held = camera.position.clone()
+    const heldQuaternion = camera.quaternion.clone()
+    expect(held.distanceTo(before)).toBeGreaterThan(0)
+    // The crossing takes the camera and flies it; on leaving it puts back the pose it captured.
+    rig.suspend(true)
+    camera.position.set(1, 2, 3)
+    camera.quaternion.set(0, 0, 0, 1)
+    run(3)
+    camera.position.copy(held)
+    camera.quaternion.copy(heldQuaternion)
+    rig.suspend(false)
+    frame?.(null, 1 / 60)
+    expect(seen.position.toArray()).toEqual(before.toArray())
+    // And the float picks up on the very frame it would have drawn next.
+    expect(camera.position.toArray()).toEqual(next)
+  })
+
+  it.each(holds)('%s: reduced motion removes the float entirely', (_, pinned) => {
+    const rig = mount(pinned, { reducedMotion: true })
+    for (let i = 0; i < 10 * 60; i++) {
+      frame?.(null, 1 / 60)
+      expect(camera.position.toArray()).toEqual(seen.position.toArray())
+    }
+    // Turned on mid-float, it takes the drift off on the next frame.
+    rig.reduce(false)
+    run(5)
+    expect(floated().length()).toBeGreaterThan(0)
+    rig.reduce(true)
+    frame?.(null, 1 / 60)
+    expect(camera.position.toArray()).toEqual(seen.position.toArray())
   })
 })

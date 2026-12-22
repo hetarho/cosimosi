@@ -225,6 +225,7 @@ export function UniverseSceneLayers({
         getPinnedView={getPinnedView}
         pinned={pinned}
         onArrived={onArrived}
+        reducedMotion={reducedMotion}
         {...UNIVERSE_CAMERA_RIG}
       />
       <FrameTick onFrame={pump} />

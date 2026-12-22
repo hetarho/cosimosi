@@ -19,6 +19,12 @@ import {
   type ArrivalLatchFrame,
   type NavigationPoseMode,
 } from './navigation-latch.ts'
+import {
+  createRestFloatState,
+  stepRestFloat,
+  type RestFloatConfig,
+  type RestFloatFrame,
+} from './rest-float.ts'
 
 export type { NavigationPoseMode }
 
@@ -75,6 +81,13 @@ export interface NavigationRigProps {
   readonly pinnedReturnLambda: number
   readonly pinnedRotateSpeed: number
   readonly pinnedDampingFactor: number
+  /**
+   * The float at rest: while nothing moves the camera it drifts slowly along the view's right and
+   * up. Absent, the rig never floats.
+   */
+  readonly restFloat?: RestFloatConfig
+  /** Removes the float entirely (UI-10). */
+  readonly reducedMotion?: boolean
 }
 
 /** What the frame loop needs from either control family; only the trackball is told about resizes. */
@@ -91,6 +104,14 @@ const WORLD_UP = new Vector3(0, 0, 1)
 const SETTLED_ANGLE = 0.01
 /** The pinned step's view before its first frame reads one. */
 const IDLE_PINNED_VIEW: PinnedView = { center: [0, 0, 0], held: false }
+/**
+ * Movement inside one frame below this share of the look distance (and orientation change below
+ * this many radians) still counts as calm: damped controls leave a residue that decays toward zero
+ * without ever quite reaching it, and the float should not wait on that.
+ */
+const STILL_TOLERANCE = 1e-6
+const UNIT_X = new Vector3(1, 0, 0)
+const UNIT_Y = new Vector3(0, 1, 0)
 
 type Mutable<T> = { -readonly [Key in keyof T]: T[Key] }
 
@@ -130,6 +151,8 @@ export function NavigationRig({
   pinnedReturnLambda,
   pinnedRotateSpeed,
   pinnedDampingFactor,
+  restFloat,
+  reducedMotion = false,
 }: NavigationRigProps) {
   const camera = useThree((state) => state.camera)
   const gl = useThree((state) => state.gl)
@@ -199,6 +222,29 @@ export function NavigationRig({
       pinnedReturnLambda,
       arriveEpsilon,
     ],
+  )
+
+  const rest = useMemo<RestFloatMemory>(
+    () => ({
+      state: createRestFloatState(),
+      frame: {
+        delta: 0,
+        calm: false,
+        reducedMotion: false,
+        lookDistance: 0,
+        right: new Vector3(),
+        up: new Vector3(),
+      },
+      base: new Vector3(),
+      written: new Vector3(),
+      quaternion: new Quaternion(),
+      offset: new Vector3(),
+      stepStart: new Vector3(),
+      stepStartQuaternion: new Quaternion(),
+      applied: false,
+      idleFrame: false,
+    }),
+    [],
   )
 
   useEffect(() => {
@@ -277,7 +323,46 @@ export function NavigationRig({
     stepArrivalLatch(latch.current, latchFrame)
   }
 
+  // The float wraps the rig's step: it is taken off before anything reads the pose and put back
+  // after, so the controls, the pinned step, the glide and the arrival latch all see the camera
+  // exactly where it would be without it. While suspended (the inner-sky crossing owns the camera)
+  // the float is neither stepped nor written, so it resumes where it stopped.
   useFrame((_, delta) => {
+    if (suspended) {
+      stepRig(delta)
+      return
+    }
+    const movedBetween = liftRestFloat(camera, rest)
+    if (!restFloat) {
+      stepRig(delta)
+      return
+    }
+    rest.stepStart.copy(camera.position)
+    rest.stepStartQuaternion.copy(camera.quaternion)
+    rest.idleFrame = false
+    stepRig(delta)
+    const lookDistance = camera.position.distanceTo(lookTarget)
+    const reach = STILL_TOLERANCE * lookDistance
+    const movedWithin =
+      camera.position.distanceToSquared(rest.stepStart) > reach * reach ||
+      camera.quaternion.angleTo(rest.stepStartQuaternion) > STILL_TOLERANCE
+    const frame = rest.frame
+    frame.delta = delta
+    frame.calm =
+      rest.idleFrame &&
+      !reducedMotion &&
+      (!pinned || pinnedMemory.settled) &&
+      !movedBetween &&
+      !movedWithin
+    frame.reducedMotion = reducedMotion
+    frame.lookDistance = lookDistance
+    frame.right.copy(UNIT_X).applyQuaternion(camera.quaternion)
+    frame.up.copy(UNIT_Y).applyQuaternion(camera.quaternion)
+    stepRestFloat(rest.state, frame, restFloat)
+    lowerRestFloat(camera, rest)
+  })
+
+  function stepRig(delta: number) {
     if (suspended) {
       if (controlsRef.current) controlsRef.current.enabled = false
       return
@@ -290,6 +375,7 @@ export function NavigationRig({
     pinnedMemory.firstFrame = false
 
     if (pose.mode === 'idle' || !pose.target) {
+      rest.idleFrame = true
       recordIdle(pose.targetId)
       if (pinned) {
         pinnedStep.controls = controls
@@ -344,9 +430,59 @@ export function NavigationRig({
       const next = getPose()
       if (next.mode === 'idle') recordIdle(next.targetId)
     }
-  })
+  }
 
   return null
+}
+
+/** What the float carries between frames. Mutated in place — this runs every frame. */
+interface RestFloatMemory {
+  readonly state: ReturnType<typeof createRestFloatState>
+  readonly frame: Mutable<RestFloatFrame> & { readonly right: Vector3; readonly up: Vector3 }
+  /** The camera position the last step left, before the float was added. */
+  readonly base: Vector3
+  /** The position the float wrote, compared exactly to tell it apart from a control's move. */
+  readonly written: Vector3
+  /** The camera orientation the last frame ended with; the float never changes it. */
+  readonly quaternion: Quaternion
+  /** The offset that was added on top of `base`. */
+  readonly offset: Vector3
+  readonly stepStart: Vector3
+  readonly stepStartQuaternion: Quaternion
+  /** Whether the camera may still be holding a floated pose. */
+  applied: boolean
+  /** Set by the step when it ran an idle frame. */
+  idleFrame: boolean
+}
+
+/**
+ * Takes the float off the camera and reports whether something moved it since the last frame.
+ *
+ * When the camera still holds exactly what the float wrote, the un-floated position is copied
+ * back, so nothing is subtracted and nothing drifts by rounding. Anything else moved it in between
+ * — `OrbitControls` dollies and rotates inside its own event handlers — and that move is the
+ * viewer's: it is kept, with the float's share taken out of it.
+ */
+function liftRestFloat(camera: Camera, rest: RestFloatMemory): boolean {
+  if (!rest.applied) return false
+  rest.applied = false
+  if (camera.position.equals(rest.written) && camera.quaternion.equals(rest.quaternion)) {
+    camera.position.copy(rest.base)
+    return false
+  }
+  camera.position.sub(rest.offset)
+  return true
+}
+
+/** Puts the float on top of the pose the step left, remembering both to take it off again. */
+function lowerRestFloat(camera: Camera, rest: RestFloatMemory) {
+  const { offset } = rest.state
+  rest.base.copy(camera.position)
+  rest.quaternion.copy(camera.quaternion)
+  rest.offset.set(offset.x, offset.y, offset.z)
+  camera.position.add(rest.offset)
+  rest.written.copy(camera.position)
+  rest.applied = true
 }
 
 /** What the pinned view remembers between frames. Mutated in place — this runs every frame. */
