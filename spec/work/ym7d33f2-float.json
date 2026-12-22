@@ -1,0 +1,1296 @@
+{
+  "schemaVersion": 1,
+  "snapshotAt": "2026-12-22T09:20:57.400Z",
+  "sourceCommit": "540192307693254628b4e30d85b821d5d5b73ce3",
+  "group": {
+    "id": "ym7d33f2-float",
+    "branch": "yammy/ym7d33f2/1",
+    "status": "active",
+    "createdAt": "2026-12-22T08:46:34.226Z",
+    "limits": {
+      "workers": 1,
+      "reviewers": 1,
+      "maxPending": 8
+    },
+    "push": null,
+    "review": "all",
+    "taskScope": [
+      "T441"
+    ],
+    "lastRun": {
+      "id": "b8d4c1e6-edd7-4283-819d-a0af8f09555c",
+      "adapter": "builtin",
+      "providers": {
+        "worker": {
+          "provider": "route",
+          "model": null,
+          "version": null
+        },
+        "reviewer": {
+          "provider": "route",
+          "model": null,
+          "version": null
+        }
+      },
+      "workers": [
+        {
+          "provider": "route",
+          "model": null,
+          "version": null
+        }
+      ],
+      "startedAt": "2026-12-22T08:46:44.817Z",
+      "stoppedAt": "2026-12-22T09:20:56.815Z",
+      "dispatched": 6,
+      "outcome": "dispatch-limit",
+      "failures": [],
+      "autopilot": true,
+      "decisionWaitMs": 900000
+    }
+  },
+  "summary": {
+    "total": 1,
+    "completed": 0,
+    "remaining": 1,
+    "running": 0,
+    "review": 0,
+    "blocked": 1,
+    "unassigned": 0
+  },
+  "tasks": [
+    {
+      "id": "T441",
+      "title": "The outer camera floats at rest",
+      "dep": [],
+      "status": "changes_requested"
+    }
+  ],
+  "attempts": [
+    {
+      "id": "bee24b17-6fd9-4af9-874c-02ddb2e72bb0",
+      "group": "ym7d33f2-float",
+      "taskId": "T441",
+      "tasks": [
+        "T441"
+      ],
+      "lane": null,
+      "owner": "b8d4c1e6-edd7-4283-819d-a0af8f09555c/worker-1",
+      "contributors": [
+        "b8d4c1e6-edd7-4283-819d-a0af8f09555c/worker-1"
+      ],
+      "status": "changes_requested",
+      "reason": "T441 commit 4354a8f enables the outer-camera float and addresses the prior review findings, but free-mode zoom can leave it disabled indefinitely and fade-in can start too far ahead after a long frame. Worker evidence reports targeted tests passing and an affected-suite mobile test failure followed by a successful isolated rerun. The coordinator owns the final gate.",
+      "createdAt": "2026-12-22T08:46:44.911Z",
+      "startCommit": "540192307693254628b4e30d85b821d5d5b73ce3",
+      "verifiedCommit": "4354a8f310881f42cc19b4978cb2ff8724bcd4a2",
+      "submittedBase": "540192307693254628b4e30d85b821d5d5b73ce3",
+      "submissionId": "e949955d-ed56-4aca-883d-aff2b7dce638",
+      "submittedAt": "2026-12-22T09:20:31.109Z",
+      "risk": null,
+      "dispatch": {
+        "id": "bc1a3175-9ec1-47db-8e47-d0523f876ead",
+        "runner": "b8d4c1e6-edd7-4283-819d-a0af8f09555c",
+        "role": "reviewer",
+        "slot": 1,
+        "provider": "codex",
+        "model": "gpt-6.1-terra",
+        "status": "finished",
+        "startedAt": "2026-12-22T09:20:31.789Z",
+        "finishedAt": "2026-12-22T09:20:56.762Z",
+        "error": null,
+        "summary": "T441 commit 4354a8f enables the outer-camera float and addresses the prior review findings, but free-mode zoom can leave it disabled indefinitely and fade-in can start too far ahead after a long frame. Worker evidence reports targeted tests passing and an affected-suite mobile test failure followed by a successful isolated rerun. The coordinator owns the final gate."
+      },
+      "review": {
+        "id": "e731fe92-e28f-48af-904f-b8886355e6b8",
+        "owner": "b8d4c1e6-edd7-4283-819d-a0af8f09555c/reviewer-1",
+        "status": "changes_requested",
+        "verdict": "changes_requested",
+        "summary": "T441 commit 4354a8f enables the outer-camera float and addresses the prior review findings, but free-mode zoom can leave it disabled indefinitely and fade-in can start too far ahead after a long frame. Worker evidence reports targeted tests passing and an affected-suite mobile test failure followed by a successful isolated rerun. The coordinator owns the final gate.",
+        "findings": [
+          {
+            "priority": "P2",
+            "where": "packages/3d-renderer/src/layers/NavigationRig.tsx:359",
+            "message": "T441: After a damped zoom in free mode, the worker observed TrackballControls changing the camera by an ulp on every frame. Exact comparison therefore keeps the float off indefinitely, even when the view appears at rest. This conflicts with the goal of floating in both holds, while the task also requires every pose change to end calm. Hand this conflict to the task owner for a contract decision, then implement and verify the agreed behavior with the real control boundary."
+          },
+          {
+            "priority": "P2",
+            "where": "packages/3d-renderer/src/layers/rest-float.ts:85",
+            "message": "T441: When a calm frame crosses floatAfter, the reducer applies the entire frame duration to fade-in, including time before the still interval elapsed. For example, a first calm frame of 1.6 seconds sets the weight to 1, although only 1.0 second has passed after the configured 0.6-second wait. Apply only the elapsed time beyond the threshold and verify a frame that crosses it."
+          }
+        ],
+        "commit": "4354a8f310881f42cc19b4978cb2ff8724bcd4a2",
+        "baseCommit": "540192307693254628b4e30d85b821d5d5b73ce3",
+        "submissionId": "e949955d-ed56-4aca-883d-aff2b7dce638",
+        "createdAt": "2026-12-22T09:20:31.208Z",
+        "finishedAt": "2026-12-22T09:20:56.754Z"
+      },
+      "reviewHistory": [
+        {
+          "id": "5b19d4ac-a999-4c10-b8cc-044a462ae0c8",
+          "owner": "b8d4c1e6-edd7-4283-819d-a0af8f09555c/reviewer-1",
+          "status": "changes_requested",
+          "verdict": "changes_requested",
+          "summary": "T441 commit f647bfb adds the outer-camera float, but input handling can retain part of the float in the saved camera pose, and small camera movements do not end calm as required. The worker reported passing task checks; the final gate remains with the coordinator.",
+          "findings": [
+            {
+              "priority": "P2",
+              "where": "packages/3d-renderer/src/layers/NavigationRig.tsx:473",
+              "message": "T441: While the camera is floating, OrbitControls handles wheel input between frames using the floated position and recalculates its orientation. Subtracting the original offset afterward cannot undo that transformation: for a zoom factor s, the un-floated position retains (s - 1) times the offset, and the orientation may also reflect the floated pose. This changes the viewer's saved framing and violates the requirement that controls read the un-floated pose. Ensure between-frame control input operates on the un-floated pose, and verify wheel input against an equivalent float-less rig."
+            },
+            {
+              "priority": "P2",
+              "where": "packages/3d-renderer/src/layers/NavigationRig.tsx:345",
+              "message": "T441: An in-frame position or orientation change below STILL_TOLERANCE is treated as calm. Continuous small control movement can therefore leave the float active or start it while the view is moving, although acceptance says any change ends calm. Detect those changes or obtain a contract decision for the tolerance, and cover the agreed behavior with a focused test."
+            }
+          ],
+          "commit": "f647bfb123bbfe8b791e32d3c832b8011aa2d6f2",
+          "baseCommit": "540192307693254628b4e30d85b821d5d5b73ce3",
+          "submissionId": "ea40d0d3-f1de-4edb-ba58-90bfc5451060",
+          "createdAt": "2026-12-22T09:01:53.438Z",
+          "finishedAt": "2026-12-22T09:02:20.393Z",
+          "invalidatedAt": "2026-12-22T09:02:20.423Z",
+          "invalidationReason": "correction assigned"
+        },
+        {
+          "id": "138089b8-5589-4a10-ada8-1743239fd9de",
+          "owner": "b8d4c1e6-edd7-4283-819d-a0af8f09555c/reviewer-1",
+          "status": "changes_requested",
+          "verdict": "changes_requested",
+          "summary": "T441 commit b957093 adds the outer-camera float and addresses the earlier wheel-input issue, but calm detection still differs from the acceptance contract and fading takes too long at low frame rates. The worker reported passing task checks; the final gate remains with the coordinator.",
+          "findings": [
+            {
+              "priority": "P2",
+              "where": "packages/3d-renderer/src/layers/NavigationRig.tsx:367",
+              "message": "T441: A continuous in-frame movement smaller than 1e-12 times the look distance, or an orientation change below the quaternion threshold, is still treated as calm. The float can therefore remain active or start while the un-floated pose is changing, contrary to acceptance. The worker's evidence explains why exact comparison also detects TrackballControls rounding, but no contract decision authorizes the threshold. Detect the agreed class of movement or hand this tradeoff to the task owner for a contract decision, then verify the agreed boundary."
+            },
+            {
+              "priority": "P2",
+              "where": "packages/3d-renderer/src/layers/rest-float.ts:84",
+              "message": "T441: At frame intervals above 0.1 seconds, clamping delta makes the fade-out exceed its configured 0.3 seconds. For example, after a fully weighted float loses calm, a single 0.3-second frame reduces the weight only to two-thirds instead of zero. Use elapsed time for the fade contract and verify the low-frame-rate case."
+            }
+          ],
+          "commit": "b95709386d0941d41806f553121c893b260f6c45",
+          "baseCommit": "540192307693254628b4e30d85b821d5d5b73ce3",
+          "submissionId": "b84f1502-a69f-4b4d-9cfd-a8dd4e87fd90",
+          "createdAt": "2026-12-22T09:11:46.806Z",
+          "finishedAt": "2026-12-22T09:12:08.684Z",
+          "invalidatedAt": "2026-12-22T09:12:08.718Z",
+          "invalidationReason": "correction assigned"
+        }
+      ],
+      "steps": [
+        {
+          "taskId": "T441",
+          "commit": "4354a8f310881f42cc19b4978cb2ff8724bcd4a2",
+          "at": "2026-12-22T09:20:31.100Z",
+          "verification": [
+            {
+              "command": "pnpm lint && pnpm typecheck:affected && pnpm test:affected",
+              "startedAt": "2026-12-22T09:17:58.059Z",
+              "finishedAt": "2026-12-22T09:20:31.004Z"
+            }
+          ]
+        }
+      ],
+      "verification": [
+        {
+          "command": "pnpm lint && pnpm typecheck:affected && pnpm test:affected",
+          "startedAt": "2026-12-22T09:17:58.059Z",
+          "finishedAt": "2026-12-22T09:20:31.004Z"
+        }
+      ]
+    }
+  ],
+  "history": [
+    {
+      "sequence": 136,
+      "at": "2026-12-22T08:46:34.251Z",
+      "type": "group",
+      "group": "ym7d33f2-float",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "ym7d33f2-float",
+        "branch": "yammy/ym7d33f2/1",
+        "status": "preparing",
+        "createdAt": "2026-12-22T08:46:34.226Z",
+        "limits": {
+          "workers": 1,
+          "reviewers": 1,
+          "maxPending": 8
+        },
+        "push": null,
+        "review": "all",
+        "taskScope": [
+          "T441"
+        ]
+      }
+    },
+    {
+      "sequence": 137,
+      "at": "2026-12-22T08:46:34.280Z",
+      "type": "group",
+      "group": "ym7d33f2-float",
+      "previousStatus": "preparing",
+      "status": "active",
+      "changes": {
+        "status": "active"
+      }
+    },
+    {
+      "sequence": 138,
+      "at": "2026-12-22T08:46:44.823Z",
+      "type": "group",
+      "group": "ym7d33f2-float",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "runner": {
+          "id": "b8d4c1e6-edd7-4283-819d-a0af8f09555c",
+          "adapter": "builtin",
+          "providers": {
+            "worker": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            },
+            "reviewer": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          },
+          "workers": [
+            {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          ],
+          "startedAt": "2026-12-22T08:46:44.817Z",
+          "autopilot": true,
+          "decisionWaitMs": 900000
+        }
+      }
+    },
+    {
+      "sequence": 139,
+      "at": "2026-12-22T08:46:44.911Z",
+      "type": "attempt",
+      "group": "ym7d33f2-float",
+      "attemptId": "bee24b17-6fd9-4af9-874c-02ddb2e72bb0",
+      "taskId": "T441",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "bee24b17-6fd9-4af9-874c-02ddb2e72bb0",
+        "group": "ym7d33f2-float",
+        "taskId": "T441",
+        "tasks": [
+          "T441"
+        ],
+        "lane": null,
+        "owner": "b8d4c1e6-edd7-4283-819d-a0af8f09555c/worker-1",
+        "contributors": [
+          "b8d4c1e6-edd7-4283-819d-a0af8f09555c/worker-1"
+        ],
+        "status": "preparing",
+        "createdAt": "2026-12-22T08:46:44.911Z",
+        "startCommit": "540192307693254628b4e30d85b821d5d5b73ce3"
+      }
+    },
+    {
+      "sequence": 140,
+      "at": "2026-12-22T08:46:49.606Z",
+      "type": "attempt",
+      "group": "ym7d33f2-float",
+      "attemptId": "bee24b17-6fd9-4af9-874c-02ddb2e72bb0",
+      "taskId": "T441",
+      "previousStatus": "preparing",
+      "status": "doing",
+      "changes": {
+        "status": "doing"
+      }
+    },
+    {
+      "sequence": 141,
+      "at": "2026-12-22T08:46:54.398Z",
+      "type": "attempt",
+      "group": "ym7d33f2-float",
+      "attemptId": "bee24b17-6fd9-4af9-874c-02ddb2e72bb0",
+      "taskId": "T441",
+      "previousStatus": "doing",
+      "status": "doing",
+      "changes": {
+        "dispatch": {
+          "id": "79fc886b-c64d-4d8f-aef5-7aba186e3f9f",
+          "runner": "b8d4c1e6-edd7-4283-819d-a0af8f09555c",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": "opus",
+          "status": "starting",
+          "startedAt": "2026-12-22T08:46:54.398Z"
+        }
+      }
+    },
+    {
+      "sequence": 142,
+      "at": "2026-12-22T08:46:54.434Z",
+      "type": "attempt",
+      "group": "ym7d33f2-float",
+      "attemptId": "bee24b17-6fd9-4af9-874c-02ddb2e72bb0",
+      "taskId": "T441",
+      "previousStatus": "doing",
+      "status": "doing",
+      "changes": {
+        "dispatch": {
+          "id": "79fc886b-c64d-4d8f-aef5-7aba186e3f9f",
+          "runner": "b8d4c1e6-edd7-4283-819d-a0af8f09555c",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": "opus",
+          "status": "running",
+          "startedAt": "2026-12-22T08:46:54.398Z"
+        }
+      }
+    },
+    {
+      "sequence": 143,
+      "at": "2026-12-22T08:59:11.601Z",
+      "type": "attempt",
+      "group": "ym7d33f2-float",
+      "attemptId": "bee24b17-6fd9-4af9-874c-02ddb2e72bb0",
+      "taskId": "T441",
+      "previousStatus": "doing",
+      "status": "committing",
+      "changes": {
+        "status": "committing"
+      }
+    },
+    {
+      "sequence": 144,
+      "at": "2026-12-22T08:59:10.409Z",
+      "type": "attempt",
+      "group": "ym7d33f2-float",
+      "attemptId": "bee24b17-6fd9-4af9-874c-02ddb2e72bb0",
+      "taskId": "T441",
+      "previousStatus": "committing",
+      "status": "doing",
+      "changes": {
+        "status": "doing",
+        "reason": null
+      }
+    },
+    {
+      "sequence": 145,
+      "at": "2026-12-22T08:59:10.431Z",
+      "type": "attempt",
+      "group": "ym7d33f2-float",
+      "attemptId": "bee24b17-6fd9-4af9-874c-02ddb2e72bb0",
+      "taskId": "T441",
+      "previousStatus": "doing",
+      "status": "verifying",
+      "changes": {
+        "status": "verifying"
+      }
+    },
+    {
+      "sequence": 146,
+      "at": "2026-12-22T09:01:53.333Z",
+      "type": "attempt",
+      "group": "ym7d33f2-float",
+      "attemptId": "bee24b17-6fd9-4af9-874c-02ddb2e72bb0",
+      "taskId": "T441",
+      "previousStatus": "verifying",
+      "status": "ready",
+      "changes": {
+        "status": "ready",
+        "verifiedCommit": "f647bfb123bbfe8b791e32d3c832b8011aa2d6f2",
+        "submittedBase": "540192307693254628b4e30d85b821d5d5b73ce3",
+        "submissionId": "ea40d0d3-f1de-4edb-ba58-90bfc5451060",
+        "submittedAt": "2026-12-22T09:01:53.333Z",
+        "risk": null,
+        "steps": [
+          {
+            "taskId": "T441",
+            "commit": "f647bfb123bbfe8b791e32d3c832b8011aa2d6f2",
+            "at": "2026-12-22T09:01:53.322Z",
+            "verification": [
+              {
+                "command": "pnpm lint && pnpm typecheck:affected && pnpm test:affected",
+                "startedAt": "2026-12-22T08:59:10.520Z",
+                "finishedAt": "2026-12-22T09:01:53.221Z"
+              }
+            ]
+          }
+        ],
+        "verification": [
+          {
+            "command": "pnpm lint && pnpm typecheck:affected && pnpm test:affected",
+            "startedAt": "2026-12-22T08:59:10.520Z",
+            "finishedAt": "2026-12-22T09:01:53.221Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 147,
+      "at": "2026-12-22T09:01:53.343Z",
+      "type": "attempt",
+      "group": "ym7d33f2-float",
+      "attemptId": "bee24b17-6fd9-4af9-874c-02ddb2e72bb0",
+      "taskId": "T441",
+      "previousStatus": "ready",
+      "status": "ready",
+      "changes": {
+        "dispatch": {
+          "id": "79fc886b-c64d-4d8f-aef5-7aba186e3f9f",
+          "runner": "b8d4c1e6-edd7-4283-819d-a0af8f09555c",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": "opus",
+          "status": "finished",
+          "startedAt": "2026-12-22T08:46:54.398Z",
+          "finishedAt": "2026-12-22T09:01:53.343Z",
+          "error": null,
+          "summary": "T441 구현을 마쳤습니다. 이제 바깥 카메라는 아무것도 움직이지 않으면 화면의 오른쪽과 위쪽 방향으로 천천히 떠다닙니다. 커밋은 하지 않았고 host runner에 맡깁니다.\n\n**바뀐 내용**\n- `packages/3d-renderer/src/layers/rest-float.ts`: 매 단계 메모리를 새로 할당하지 않는 순수 reducer를 추가했습니다. 정지 시간, 가중치, 자체 시계와 오프셋을 관리하며, 오프셋 길이는 `min(amplitude, maxAngle × 시선 거리)`를 넘지 않습니다.\n- `packages/universe/src/camera-rig.ts`: `UNIVERSE_CAMERA_RIG.restFloat` 블록에 상수(0.6 / 1.6 / 0.3 s, 주기 7.3·9.7 s, 0.006 rad, 1.2 world unit)와 각 주석을 추가했습니다.\n- `NavigationRig`: 선택 prop `restFloat`와 `reducedMotion`(기본값 false)을 받습니다. `restFloat`가 없으면 떠다니지 않으므로 기존 테스트의 assertion은 그대로 통과합니다.\n  - 기존 frame 콜백 본문을 `stepRig(delta)`로 그대로 옮겼습니다. glide의 `MathUtils.damp` 블록은 글자 하나 바뀌지 않았습니다.\n  - step 전에 오프셋을 걷어내고 step 뒤에 한 번만 더합니다. 카메라가 float이 쓴 값과 정확히 같으면 저장해 둔 원래 위치를 그대로 복사하므로, 빼기를 반복하며 반올림 오차가 쌓이지 않습니다.\n  - 프레임 사이에 카메라가 움직였다면(OrbitControls가 자체 이벤트 핸들러에서 움직인 경우) 사용자 입력으로 보고 그 움직임을 유지합니다.\n- `UniverseSceneLayers`: 장면의 `reducedMotion`을 rig에 전달합니다.\n\n**안쪽 하늘 왕복 경로에서 확인한 내용**\n- `PoseCamera`는 비행이 시작될 때 layout effect에서 떠 있는 상태의 카메라 위치와 회전을 복제하고, unmount 때 그 값을 정확히 되돌려 놓습니다.\n- `use-inner-sky.ts`는 카메라를 직접 건드리지 않습니다.\n- `suspended`인 동안 rig는 float을 걷어내지도, 진행시키지도, 쓰지도 않습니다. 그래서 재개할 때 원래 위치가 비트 단위로 복원되고, float은 멈췄던 지점에서 다음 프레임부터 이어집니다. 테스트로 고정했습니다.\n\n**검증**\n- `vibe check --tier task`로 `pnpm lint && pnpm typecheck:affected && pnpm test:affected`를 실행했고 통과했습니다.\n- 대상 테스트를 따로 돌린 결과 3d-renderer 28개, universe-render 4개가 통과했습니다.\n- 정확한 복원을 빼기로 바꿔 보면 600초 비트 동일성 테스트와 pinned home 테스트가 실패하는 것도 확인했습니다.\n\n**한계**\n- 프레임 안에서 허용하는 움직임 오차(1e-6)는 추론으로 정한 값입니다. 테스트가 컨트롤을 mock으로 대신하므로 실제 컨트롤의 damping 잔여 움직임은 측정하지 못했습니다.\n- pinned home은 내부 메모리를 직접 읽지 않고 두 가지로 간접 검증했습니다. 하나는 원래 위치를 `readPinnedOffset`로 읽은 값이고, 다른 하나는 hold 후 release했을 때 float 없는 rig와 비트 단위로 같은 위치에 착지하는지입니다.\n- 최종 `pnpm check`는 coordinator가 실행할 몫으로 남겼습니다."
+        }
+      }
+    },
+    {
+      "sequence": 148,
+      "at": "2026-12-22T09:01:53.438Z",
+      "type": "attempt",
+      "group": "ym7d33f2-float",
+      "attemptId": "bee24b17-6fd9-4af9-874c-02ddb2e72bb0",
+      "taskId": "T441",
+      "previousStatus": "ready",
+      "status": "reviewing",
+      "changes": {
+        "status": "reviewing",
+        "review": {
+          "id": "5b19d4ac-a999-4c10-b8cc-044a462ae0c8",
+          "owner": "b8d4c1e6-edd7-4283-819d-a0af8f09555c/reviewer-1",
+          "status": "reviewing",
+          "commit": "f647bfb123bbfe8b791e32d3c832b8011aa2d6f2",
+          "baseCommit": "540192307693254628b4e30d85b821d5d5b73ce3",
+          "submissionId": "ea40d0d3-f1de-4edb-ba58-90bfc5451060",
+          "createdAt": "2026-12-22T09:01:53.438Z"
+        }
+      }
+    },
+    {
+      "sequence": 149,
+      "at": "2026-12-22T09:01:54.088Z",
+      "type": "attempt",
+      "group": "ym7d33f2-float",
+      "attemptId": "bee24b17-6fd9-4af9-874c-02ddb2e72bb0",
+      "taskId": "T441",
+      "previousStatus": "reviewing",
+      "status": "reviewing",
+      "changes": {
+        "dispatch": {
+          "id": "b8e0b316-681b-4ce0-99b6-6dd670cc9d38",
+          "runner": "b8d4c1e6-edd7-4283-819d-a0af8f09555c",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "codex",
+          "model": "gpt-6.1-terra",
+          "status": "starting",
+          "startedAt": "2026-12-22T09:01:54.088Z"
+        }
+      }
+    },
+    {
+      "sequence": 150,
+      "at": "2026-12-22T09:01:54.114Z",
+      "type": "attempt",
+      "group": "ym7d33f2-float",
+      "attemptId": "bee24b17-6fd9-4af9-874c-02ddb2e72bb0",
+      "taskId": "T441",
+      "previousStatus": "reviewing",
+      "status": "reviewing",
+      "changes": {
+        "dispatch": {
+          "id": "b8e0b316-681b-4ce0-99b6-6dd670cc9d38",
+          "runner": "b8d4c1e6-edd7-4283-819d-a0af8f09555c",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "codex",
+          "model": "gpt-6.1-terra",
+          "status": "running",
+          "startedAt": "2026-12-22T09:01:54.088Z"
+        }
+      }
+    },
+    {
+      "sequence": 151,
+      "at": "2026-12-22T09:02:20.393Z",
+      "type": "attempt",
+      "group": "ym7d33f2-float",
+      "attemptId": "bee24b17-6fd9-4af9-874c-02ddb2e72bb0",
+      "taskId": "T441",
+      "previousStatus": "reviewing",
+      "status": "changes_requested",
+      "changes": {
+        "status": "changes_requested",
+        "reason": "T441 commit f647bfb adds the outer-camera float, but input handling can retain part of the float in the saved camera pose, and small camera movements do not end calm as required. The worker reported passing task checks; the final gate remains with the coordinator.",
+        "review": {
+          "id": "5b19d4ac-a999-4c10-b8cc-044a462ae0c8",
+          "owner": "b8d4c1e6-edd7-4283-819d-a0af8f09555c/reviewer-1",
+          "status": "changes_requested",
+          "verdict": "changes_requested",
+          "summary": "T441 commit f647bfb adds the outer-camera float, but input handling can retain part of the float in the saved camera pose, and small camera movements do not end calm as required. The worker reported passing task checks; the final gate remains with the coordinator.",
+          "findings": [
+            {
+              "priority": "P2",
+              "where": "packages/3d-renderer/src/layers/NavigationRig.tsx:473",
+              "message": "T441: While the camera is floating, OrbitControls handles wheel input between frames using the floated position and recalculates its orientation. Subtracting the original offset afterward cannot undo that transformation: for a zoom factor s, the un-floated position retains (s - 1) times the offset, and the orientation may also reflect the floated pose. This changes the viewer's saved framing and violates the requirement that controls read the un-floated pose. Ensure between-frame control input operates on the un-floated pose, and verify wheel input against an equivalent float-less rig."
+            },
+            {
+              "priority": "P2",
+              "where": "packages/3d-renderer/src/layers/NavigationRig.tsx:345",
+              "message": "T441: An in-frame position or orientation change below STILL_TOLERANCE is treated as calm. Continuous small control movement can therefore leave the float active or start it while the view is moving, although acceptance says any change ends calm. Detect those changes or obtain a contract decision for the tolerance, and cover the agreed behavior with a focused test."
+            }
+          ],
+          "commit": "f647bfb123bbfe8b791e32d3c832b8011aa2d6f2",
+          "baseCommit": "540192307693254628b4e30d85b821d5d5b73ce3",
+          "submissionId": "ea40d0d3-f1de-4edb-ba58-90bfc5451060",
+          "createdAt": "2026-12-22T09:01:53.438Z",
+          "finishedAt": "2026-12-22T09:02:20.393Z"
+        }
+      }
+    },
+    {
+      "sequence": 152,
+      "at": "2026-12-22T09:02:20.401Z",
+      "type": "attempt",
+      "group": "ym7d33f2-float",
+      "attemptId": "bee24b17-6fd9-4af9-874c-02ddb2e72bb0",
+      "taskId": "T441",
+      "previousStatus": "changes_requested",
+      "status": "changes_requested",
+      "changes": {
+        "dispatch": {
+          "id": "b8e0b316-681b-4ce0-99b6-6dd670cc9d38",
+          "runner": "b8d4c1e6-edd7-4283-819d-a0af8f09555c",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "codex",
+          "model": "gpt-6.1-terra",
+          "status": "finished",
+          "startedAt": "2026-12-22T09:01:54.088Z",
+          "finishedAt": "2026-12-22T09:02:20.401Z",
+          "error": null,
+          "summary": "T441 commit f647bfb adds the outer-camera float, but input handling can retain part of the float in the saved camera pose, and small camera movements do not end calm as required. The worker reported passing task checks; the final gate remains with the coordinator."
+        }
+      }
+    },
+    {
+      "sequence": 153,
+      "at": "2026-12-22T09:02:20.423Z",
+      "type": "attempt",
+      "group": "ym7d33f2-float",
+      "attemptId": "bee24b17-6fd9-4af9-874c-02ddb2e72bb0",
+      "taskId": "T441",
+      "previousStatus": "changes_requested",
+      "status": "doing",
+      "changes": {
+        "status": "doing",
+        "verifiedCommit": null,
+        "review": null,
+        "reviewHistory": [
+          {
+            "id": "5b19d4ac-a999-4c10-b8cc-044a462ae0c8",
+            "owner": "b8d4c1e6-edd7-4283-819d-a0af8f09555c/reviewer-1",
+            "status": "changes_requested",
+            "verdict": "changes_requested",
+            "summary": "T441 commit f647bfb adds the outer-camera float, but input handling can retain part of the float in the saved camera pose, and small camera movements do not end calm as required. The worker reported passing task checks; the final gate remains with the coordinator.",
+            "findings": [
+              {
+                "priority": "P2",
+                "where": "packages/3d-renderer/src/layers/NavigationRig.tsx:473",
+                "message": "T441: While the camera is floating, OrbitControls handles wheel input between frames using the floated position and recalculates its orientation. Subtracting the original offset afterward cannot undo that transformation: for a zoom factor s, the un-floated position retains (s - 1) times the offset, and the orientation may also reflect the floated pose. This changes the viewer's saved framing and violates the requirement that controls read the un-floated pose. Ensure between-frame control input operates on the un-floated pose, and verify wheel input against an equivalent float-less rig."
+              },
+              {
+                "priority": "P2",
+                "where": "packages/3d-renderer/src/layers/NavigationRig.tsx:345",
+                "message": "T441: An in-frame position or orientation change below STILL_TOLERANCE is treated as calm. Continuous small control movement can therefore leave the float active or start it while the view is moving, although acceptance says any change ends calm. Detect those changes or obtain a contract decision for the tolerance, and cover the agreed behavior with a focused test."
+              }
+            ],
+            "commit": "f647bfb123bbfe8b791e32d3c832b8011aa2d6f2",
+            "baseCommit": "540192307693254628b4e30d85b821d5d5b73ce3",
+            "submissionId": "ea40d0d3-f1de-4edb-ba58-90bfc5451060",
+            "createdAt": "2026-12-22T09:01:53.438Z",
+            "finishedAt": "2026-12-22T09:02:20.393Z",
+            "invalidatedAt": "2026-12-22T09:02:20.423Z",
+            "invalidationReason": "correction assigned"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 154,
+      "at": "2026-12-22T09:02:20.647Z",
+      "type": "attempt",
+      "group": "ym7d33f2-float",
+      "attemptId": "bee24b17-6fd9-4af9-874c-02ddb2e72bb0",
+      "taskId": "T441",
+      "previousStatus": "doing",
+      "status": "doing",
+      "changes": {
+        "dispatch": {
+          "id": "a9a0b121-bbd0-4836-a7b9-17dd83b472b4",
+          "runner": "b8d4c1e6-edd7-4283-819d-a0af8f09555c",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": "opus",
+          "status": "starting",
+          "startedAt": "2026-12-22T09:02:20.647Z"
+        }
+      }
+    },
+    {
+      "sequence": 155,
+      "at": "2026-12-22T09:02:20.677Z",
+      "type": "attempt",
+      "group": "ym7d33f2-float",
+      "attemptId": "bee24b17-6fd9-4af9-874c-02ddb2e72bb0",
+      "taskId": "T441",
+      "previousStatus": "doing",
+      "status": "doing",
+      "changes": {
+        "dispatch": {
+          "id": "a9a0b121-bbd0-4836-a7b9-17dd83b472b4",
+          "runner": "b8d4c1e6-edd7-4283-819d-a0af8f09555c",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": "opus",
+          "status": "running",
+          "startedAt": "2026-12-22T09:02:20.647Z"
+        }
+      }
+    },
+    {
+      "sequence": 156,
+      "at": "2026-12-22T09:09:10.854Z",
+      "type": "attempt",
+      "group": "ym7d33f2-float",
+      "attemptId": "bee24b17-6fd9-4af9-874c-02ddb2e72bb0",
+      "taskId": "T441",
+      "previousStatus": "doing",
+      "status": "committing",
+      "changes": {
+        "status": "committing"
+      }
+    },
+    {
+      "sequence": 157,
+      "at": "2026-12-22T09:09:12.112Z",
+      "type": "attempt",
+      "group": "ym7d33f2-float",
+      "attemptId": "bee24b17-6fd9-4af9-874c-02ddb2e72bb0",
+      "taskId": "T441",
+      "previousStatus": "committing",
+      "status": "doing",
+      "changes": {
+        "status": "doing",
+        "reason": null
+      }
+    },
+    {
+      "sequence": 158,
+      "at": "2026-12-22T09:09:12.137Z",
+      "type": "attempt",
+      "group": "ym7d33f2-float",
+      "attemptId": "bee24b17-6fd9-4af9-874c-02ddb2e72bb0",
+      "taskId": "T441",
+      "previousStatus": "doing",
+      "status": "verifying",
+      "changes": {
+        "status": "verifying"
+      }
+    },
+    {
+      "sequence": 159,
+      "at": "2026-12-22T09:11:46.702Z",
+      "type": "attempt",
+      "group": "ym7d33f2-float",
+      "attemptId": "bee24b17-6fd9-4af9-874c-02ddb2e72bb0",
+      "taskId": "T441",
+      "previousStatus": "verifying",
+      "status": "ready",
+      "changes": {
+        "status": "ready",
+        "submissionId": "b84f1502-a69f-4b4d-9cfd-a8dd4e87fd90",
+        "submittedAt": "2026-12-22T09:11:46.702Z",
+        "steps": [
+          {
+            "taskId": "T441",
+            "commit": "b95709386d0941d41806f553121c893b260f6c45",
+            "at": "2026-12-22T09:11:46.690Z",
+            "verification": [
+              {
+                "command": "pnpm lint && pnpm typecheck:affected && pnpm test:affected",
+                "startedAt": "2026-12-22T09:09:12.228Z",
+                "finishedAt": "2026-12-22T09:11:46.579Z"
+              }
+            ]
+          }
+        ],
+        "verification": [
+          {
+            "command": "pnpm lint && pnpm typecheck:affected && pnpm test:affected",
+            "startedAt": "2026-12-22T09:09:12.228Z",
+            "finishedAt": "2026-12-22T09:11:46.579Z"
+          }
+        ],
+        "verifiedCommit": "b95709386d0941d41806f553121c893b260f6c45"
+      }
+    },
+    {
+      "sequence": 160,
+      "at": "2026-12-22T09:11:46.712Z",
+      "type": "attempt",
+      "group": "ym7d33f2-float",
+      "attemptId": "bee24b17-6fd9-4af9-874c-02ddb2e72bb0",
+      "taskId": "T441",
+      "previousStatus": "ready",
+      "status": "ready",
+      "changes": {
+        "dispatch": {
+          "id": "a9a0b121-bbd0-4836-a7b9-17dd83b472b4",
+          "runner": "b8d4c1e6-edd7-4283-819d-a0af8f09555c",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": "opus",
+          "status": "finished",
+          "startedAt": "2026-12-22T09:02:20.647Z",
+          "finishedAt": "2026-12-22T09:11:46.712Z",
+          "error": null,
+          "summary": "correction 5b19d4ac의 두 지적(F1, F2)을 고쳤습니다. 커밋은 하지 않았고 host runner에 맡깁니다.\n\n**F1: 프레임 사이의 컨트롤 입력이 float이 적용된 카메라를 읽던 문제**\n- three r185 소스를 확인해 보니 OrbitControls는 휠·포인터·터치 핸들러가 카메라를 움직이기 전에 `start` 이벤트를 보냅니다.\n- 이제 `NavigationRig`는 직접 만든 컨트롤에 `start`/`end` 리스너를 붙입니다.\n  - `start`에서는 float을 정확한 복사로 걷어내고 reducer를 초기화합니다(`resetRestFloat`).\n  - `end`까지는 calm으로 보지 않습니다. 그래서 컨트롤 핸들러는 항상 float을 뺀 카메라에서 계산합니다.\n  - 제스처가 시작되면 float은 즉시 사라집니다. 사라지는 거리는 bound 이하이고 입력과 동시에 일어납니다.\n- 컨트롤이 아닌 다른 코드가 프레임 사이에 카메라를 바꾸면, 그 값을 계산으로 보정하지 않고 그대로 새 기준 위치로 삼습니다. 이때 float도 끕니다.\n- 테스트로 세 가지를 고정했습니다(두 hold 모두).\n  - 프레임 사이의 휠 입력 뒤 위치와 회전이 float 없는 rig와 비트 단위로 같습니다.\n  - 버튼을 누른 채 멈춘 제스처 동안 카메라는 float을 뺀 위치에 그대로 있습니다.\n  - 다른 코드가 쓴 카메라 값은 쓴 그대로 유지됩니다.\n\n**F2: 허용 오차 미만의 움직임을 calm으로 보던 문제**\n- 프레임 안의 허용 오차를 1e-6에서 부동소수점 반올림 수준인 `ROUNDING = 1e-12`로 낮췄습니다. 위치는 시선 거리에 대한 비율로, 회전은 쿼터니언 성분(부호 고려)으로 비교합니다.\n- 정확히 0으로 비교하지 않은 이유는 측정에서 나왔습니다. 실제 three r185 컨트롤을 node에서 돌려 보니, TrackballControls는 damping이 걸린 줌 뒤에 매 프레임 1 ± ulp 배율로 카메라를 영원히 다시 조정합니다(약 2.4e-13 unit/frame, 20000프레임에서도 계속 변함). 정확 비교라면 free 모드에서는 줌을 한 번만 해도 다시는 떠다니지 않습니다.\n- 1e-12 기준에서는 세 경우 모두 결국 멈춥니다: Trackball 줌은 163프레임, Trackball 회전은 302프레임, Orbit은 175프레임 뒤입니다.\n- 새 테스트는 거리의 1e-9 정도로 매 프레임 계속 움직이면(예전 허용치의 1/1000) calm이 끝나고 float이 시작되지 않음을 고정합니다.\n\n**검증**\n- 대상 테스트 35개가 통과했습니다.\n- mutation 확인 결과, `start`에서 float을 걷어내는 처리를 빼면 테스트 4개가 실패하고, ROUNDING을 1e-6으로 되돌리면 2개가 실패합니다.\n- `vibe check --tier task`로 `pnpm lint && pnpm typecheck:affected && pnpm test:affected`를 실행했고 통과했습니다(tree 93a2e86e).\n\n**한계**\n- rig 테스트는 컨트롤을 mock으로 대신합니다. 실제 컨트롤의 `start` 순서와 잔여 움직임은 node probe로만 측정했고, 실제 기기에서 확인하지는 않았습니다.\n- 1e-12 기준은 제가 엔지니어링 판단으로 정한 값입니다. 근거가 된 측정값은 result에 남겼습니다.\n- 최종 `pnpm check`는 coordinator가 실행할 몫으로 남겼습니다."
+        }
+      }
+    },
+    {
+      "sequence": 161,
+      "at": "2026-12-22T09:11:46.806Z",
+      "type": "attempt",
+      "group": "ym7d33f2-float",
+      "attemptId": "bee24b17-6fd9-4af9-874c-02ddb2e72bb0",
+      "taskId": "T441",
+      "previousStatus": "ready",
+      "status": "reviewing",
+      "changes": {
+        "status": "reviewing",
+        "review": {
+          "id": "138089b8-5589-4a10-ada8-1743239fd9de",
+          "owner": "b8d4c1e6-edd7-4283-819d-a0af8f09555c/reviewer-1",
+          "status": "reviewing",
+          "commit": "b95709386d0941d41806f553121c893b260f6c45",
+          "baseCommit": "540192307693254628b4e30d85b821d5d5b73ce3",
+          "submissionId": "b84f1502-a69f-4b4d-9cfd-a8dd4e87fd90",
+          "createdAt": "2026-12-22T09:11:46.806Z"
+        }
+      }
+    },
+    {
+      "sequence": 162,
+      "at": "2026-12-22T09:11:47.378Z",
+      "type": "attempt",
+      "group": "ym7d33f2-float",
+      "attemptId": "bee24b17-6fd9-4af9-874c-02ddb2e72bb0",
+      "taskId": "T441",
+      "previousStatus": "reviewing",
+      "status": "reviewing",
+      "changes": {
+        "dispatch": {
+          "id": "a483dfda-12a0-434e-a162-87f6a747739d",
+          "runner": "b8d4c1e6-edd7-4283-819d-a0af8f09555c",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "codex",
+          "model": "gpt-6.1-terra",
+          "status": "starting",
+          "startedAt": "2026-12-22T09:11:47.378Z"
+        }
+      }
+    },
+    {
+      "sequence": 163,
+      "at": "2026-12-22T09:11:47.391Z",
+      "type": "attempt",
+      "group": "ym7d33f2-float",
+      "attemptId": "bee24b17-6fd9-4af9-874c-02ddb2e72bb0",
+      "taskId": "T441",
+      "previousStatus": "reviewing",
+      "status": "reviewing",
+      "changes": {
+        "dispatch": {
+          "id": "a483dfda-12a0-434e-a162-87f6a747739d",
+          "runner": "b8d4c1e6-edd7-4283-819d-a0af8f09555c",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "codex",
+          "model": "gpt-6.1-terra",
+          "status": "running",
+          "startedAt": "2026-12-22T09:11:47.378Z"
+        }
+      }
+    },
+    {
+      "sequence": 164,
+      "at": "2026-12-22T09:12:08.684Z",
+      "type": "attempt",
+      "group": "ym7d33f2-float",
+      "attemptId": "bee24b17-6fd9-4af9-874c-02ddb2e72bb0",
+      "taskId": "T441",
+      "previousStatus": "reviewing",
+      "status": "changes_requested",
+      "changes": {
+        "status": "changes_requested",
+        "reason": "T441 commit b957093 adds the outer-camera float and addresses the earlier wheel-input issue, but calm detection still differs from the acceptance contract and fading takes too long at low frame rates. The worker reported passing task checks; the final gate remains with the coordinator.",
+        "review": {
+          "id": "138089b8-5589-4a10-ada8-1743239fd9de",
+          "owner": "b8d4c1e6-edd7-4283-819d-a0af8f09555c/reviewer-1",
+          "status": "changes_requested",
+          "verdict": "changes_requested",
+          "summary": "T441 commit b957093 adds the outer-camera float and addresses the earlier wheel-input issue, but calm detection still differs from the acceptance contract and fading takes too long at low frame rates. The worker reported passing task checks; the final gate remains with the coordinator.",
+          "findings": [
+            {
+              "priority": "P2",
+              "where": "packages/3d-renderer/src/layers/NavigationRig.tsx:367",
+              "message": "T441: A continuous in-frame movement smaller than 1e-12 times the look distance, or an orientation change below the quaternion threshold, is still treated as calm. The float can therefore remain active or start while the un-floated pose is changing, contrary to acceptance. The worker's evidence explains why exact comparison also detects TrackballControls rounding, but no contract decision authorizes the threshold. Detect the agreed class of movement or hand this tradeoff to the task owner for a contract decision, then verify the agreed boundary."
+            },
+            {
+              "priority": "P2",
+              "where": "packages/3d-renderer/src/layers/rest-float.ts:84",
+              "message": "T441: At frame intervals above 0.1 seconds, clamping delta makes the fade-out exceed its configured 0.3 seconds. For example, after a fully weighted float loses calm, a single 0.3-second frame reduces the weight only to two-thirds instead of zero. Use elapsed time for the fade contract and verify the low-frame-rate case."
+            }
+          ],
+          "commit": "b95709386d0941d41806f553121c893b260f6c45",
+          "baseCommit": "540192307693254628b4e30d85b821d5d5b73ce3",
+          "submissionId": "b84f1502-a69f-4b4d-9cfd-a8dd4e87fd90",
+          "createdAt": "2026-12-22T09:11:46.806Z",
+          "finishedAt": "2026-12-22T09:12:08.684Z"
+        }
+      }
+    },
+    {
+      "sequence": 165,
+      "at": "2026-12-22T09:12:08.695Z",
+      "type": "attempt",
+      "group": "ym7d33f2-float",
+      "attemptId": "bee24b17-6fd9-4af9-874c-02ddb2e72bb0",
+      "taskId": "T441",
+      "previousStatus": "changes_requested",
+      "status": "changes_requested",
+      "changes": {
+        "dispatch": {
+          "id": "a483dfda-12a0-434e-a162-87f6a747739d",
+          "runner": "b8d4c1e6-edd7-4283-819d-a0af8f09555c",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "codex",
+          "model": "gpt-6.1-terra",
+          "status": "finished",
+          "startedAt": "2026-12-22T09:11:47.378Z",
+          "finishedAt": "2026-12-22T09:12:08.695Z",
+          "error": null,
+          "summary": "T441 commit b957093 adds the outer-camera float and addresses the earlier wheel-input issue, but calm detection still differs from the acceptance contract and fading takes too long at low frame rates. The worker reported passing task checks; the final gate remains with the coordinator."
+        }
+      }
+    },
+    {
+      "sequence": 166,
+      "at": "2026-12-22T09:12:08.718Z",
+      "type": "attempt",
+      "group": "ym7d33f2-float",
+      "attemptId": "bee24b17-6fd9-4af9-874c-02ddb2e72bb0",
+      "taskId": "T441",
+      "previousStatus": "changes_requested",
+      "status": "doing",
+      "changes": {
+        "status": "doing",
+        "verifiedCommit": null,
+        "review": null,
+        "reviewHistory": [
+          {
+            "id": "5b19d4ac-a999-4c10-b8cc-044a462ae0c8",
+            "owner": "b8d4c1e6-edd7-4283-819d-a0af8f09555c/reviewer-1",
+            "status": "changes_requested",
+            "verdict": "changes_requested",
+            "summary": "T441 commit f647bfb adds the outer-camera float, but input handling can retain part of the float in the saved camera pose, and small camera movements do not end calm as required. The worker reported passing task checks; the final gate remains with the coordinator.",
+            "findings": [
+              {
+                "priority": "P2",
+                "where": "packages/3d-renderer/src/layers/NavigationRig.tsx:473",
+                "message": "T441: While the camera is floating, OrbitControls handles wheel input between frames using the floated position and recalculates its orientation. Subtracting the original offset afterward cannot undo that transformation: for a zoom factor s, the un-floated position retains (s - 1) times the offset, and the orientation may also reflect the floated pose. This changes the viewer's saved framing and violates the requirement that controls read the un-floated pose. Ensure between-frame control input operates on the un-floated pose, and verify wheel input against an equivalent float-less rig."
+              },
+              {
+                "priority": "P2",
+                "where": "packages/3d-renderer/src/layers/NavigationRig.tsx:345",
+                "message": "T441: An in-frame position or orientation change below STILL_TOLERANCE is treated as calm. Continuous small control movement can therefore leave the float active or start it while the view is moving, although acceptance says any change ends calm. Detect those changes or obtain a contract decision for the tolerance, and cover the agreed behavior with a focused test."
+              }
+            ],
+            "commit": "f647bfb123bbfe8b791e32d3c832b8011aa2d6f2",
+            "baseCommit": "540192307693254628b4e30d85b821d5d5b73ce3",
+            "submissionId": "ea40d0d3-f1de-4edb-ba58-90bfc5451060",
+            "createdAt": "2026-12-22T09:01:53.438Z",
+            "finishedAt": "2026-12-22T09:02:20.393Z",
+            "invalidatedAt": "2026-12-22T09:02:20.423Z",
+            "invalidationReason": "correction assigned"
+          },
+          {
+            "id": "138089b8-5589-4a10-ada8-1743239fd9de",
+            "owner": "b8d4c1e6-edd7-4283-819d-a0af8f09555c/reviewer-1",
+            "status": "changes_requested",
+            "verdict": "changes_requested",
+            "summary": "T441 commit b957093 adds the outer-camera float and addresses the earlier wheel-input issue, but calm detection still differs from the acceptance contract and fading takes too long at low frame rates. The worker reported passing task checks; the final gate remains with the coordinator.",
+            "findings": [
+              {
+                "priority": "P2",
+                "where": "packages/3d-renderer/src/layers/NavigationRig.tsx:367",
+                "message": "T441: A continuous in-frame movement smaller than 1e-12 times the look distance, or an orientation change below the quaternion threshold, is still treated as calm. The float can therefore remain active or start while the un-floated pose is changing, contrary to acceptance. The worker's evidence explains why exact comparison also detects TrackballControls rounding, but no contract decision authorizes the threshold. Detect the agreed class of movement or hand this tradeoff to the task owner for a contract decision, then verify the agreed boundary."
+              },
+              {
+                "priority": "P2",
+                "where": "packages/3d-renderer/src/layers/rest-float.ts:84",
+                "message": "T441: At frame intervals above 0.1 seconds, clamping delta makes the fade-out exceed its configured 0.3 seconds. For example, after a fully weighted float loses calm, a single 0.3-second frame reduces the weight only to two-thirds instead of zero. Use elapsed time for the fade contract and verify the low-frame-rate case."
+              }
+            ],
+            "commit": "b95709386d0941d41806f553121c893b260f6c45",
+            "baseCommit": "540192307693254628b4e30d85b821d5d5b73ce3",
+            "submissionId": "b84f1502-a69f-4b4d-9cfd-a8dd4e87fd90",
+            "createdAt": "2026-12-22T09:11:46.806Z",
+            "finishedAt": "2026-12-22T09:12:08.684Z",
+            "invalidatedAt": "2026-12-22T09:12:08.718Z",
+            "invalidationReason": "correction assigned"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 167,
+      "at": "2026-12-22T09:12:08.940Z",
+      "type": "attempt",
+      "group": "ym7d33f2-float",
+      "attemptId": "bee24b17-6fd9-4af9-874c-02ddb2e72bb0",
+      "taskId": "T441",
+      "previousStatus": "doing",
+      "status": "doing",
+      "changes": {
+        "dispatch": {
+          "id": "43664147-8b51-418d-88f1-d2e0870ebc99",
+          "runner": "b8d4c1e6-edd7-4283-819d-a0af8f09555c",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": "opus",
+          "status": "starting",
+          "startedAt": "2026-12-22T09:12:08.940Z"
+        }
+      }
+    },
+    {
+      "sequence": 168,
+      "at": "2026-12-22T09:12:08.969Z",
+      "type": "attempt",
+      "group": "ym7d33f2-float",
+      "attemptId": "bee24b17-6fd9-4af9-874c-02ddb2e72bb0",
+      "taskId": "T441",
+      "previousStatus": "doing",
+      "status": "doing",
+      "changes": {
+        "dispatch": {
+          "id": "43664147-8b51-418d-88f1-d2e0870ebc99",
+          "runner": "b8d4c1e6-edd7-4283-819d-a0af8f09555c",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": "opus",
+          "status": "running",
+          "startedAt": "2026-12-22T09:12:08.940Z"
+        }
+      }
+    },
+    {
+      "sequence": 169,
+      "at": "2026-12-22T09:17:56.702Z",
+      "type": "attempt",
+      "group": "ym7d33f2-float",
+      "attemptId": "bee24b17-6fd9-4af9-874c-02ddb2e72bb0",
+      "taskId": "T441",
+      "previousStatus": "doing",
+      "status": "committing",
+      "changes": {
+        "status": "committing"
+      }
+    },
+    {
+      "sequence": 170,
+      "at": "2026-12-22T09:17:57.954Z",
+      "type": "attempt",
+      "group": "ym7d33f2-float",
+      "attemptId": "bee24b17-6fd9-4af9-874c-02ddb2e72bb0",
+      "taskId": "T441",
+      "previousStatus": "committing",
+      "status": "doing",
+      "changes": {
+        "status": "doing",
+        "reason": null
+      }
+    },
+    {
+      "sequence": 171,
+      "at": "2026-12-22T09:17:57.976Z",
+      "type": "attempt",
+      "group": "ym7d33f2-float",
+      "attemptId": "bee24b17-6fd9-4af9-874c-02ddb2e72bb0",
+      "taskId": "T441",
+      "previousStatus": "doing",
+      "status": "verifying",
+      "changes": {
+        "status": "verifying"
+      }
+    },
+    {
+      "sequence": 172,
+      "at": "2026-12-22T09:20:31.109Z",
+      "type": "attempt",
+      "group": "ym7d33f2-float",
+      "attemptId": "bee24b17-6fd9-4af9-874c-02ddb2e72bb0",
+      "taskId": "T441",
+      "previousStatus": "verifying",
+      "status": "ready",
+      "changes": {
+        "status": "ready",
+        "submissionId": "e949955d-ed56-4aca-883d-aff2b7dce638",
+        "submittedAt": "2026-12-22T09:20:31.109Z",
+        "steps": [
+          {
+            "taskId": "T441",
+            "commit": "4354a8f310881f42cc19b4978cb2ff8724bcd4a2",
+            "at": "2026-12-22T09:20:31.100Z",
+            "verification": [
+              {
+                "command": "pnpm lint && pnpm typecheck:affected && pnpm test:affected",
+                "startedAt": "2026-12-22T09:17:58.059Z",
+                "finishedAt": "2026-12-22T09:20:31.004Z"
+              }
+            ]
+          }
+        ],
+        "verification": [
+          {
+            "command": "pnpm lint && pnpm typecheck:affected && pnpm test:affected",
+            "startedAt": "2026-12-22T09:17:58.059Z",
+            "finishedAt": "2026-12-22T09:20:31.004Z"
+          }
+        ],
+        "verifiedCommit": "4354a8f310881f42cc19b4978cb2ff8724bcd4a2"
+      }
+    },
+    {
+      "sequence": 173,
+      "at": "2026-12-22T09:20:31.118Z",
+      "type": "attempt",
+      "group": "ym7d33f2-float",
+      "attemptId": "bee24b17-6fd9-4af9-874c-02ddb2e72bb0",
+      "taskId": "T441",
+      "previousStatus": "ready",
+      "status": "ready",
+      "changes": {
+        "dispatch": {
+          "id": "43664147-8b51-418d-88f1-d2e0870ebc99",
+          "runner": "b8d4c1e6-edd7-4283-819d-a0af8f09555c",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": "opus",
+          "status": "finished",
+          "startedAt": "2026-12-22T09:12:08.940Z",
+          "finishedAt": "2026-12-22T09:20:31.118Z",
+          "error": null,
+          "summary": "correction 138089b8의 두 지적(F1, F2)을 고쳤습니다. 커밋은 하지 않았고 host runner에 맡깁니다. 다만 F1을 고치면서 free 모드에 동작상 대가가 하나 생겼습니다. 아래 \"task owner에게 남기는 판단\"에 정리했습니다.\n\n**F1: 반올림 기준 미만의 변화를 calm으로 보던 문제**\n- 1e-12 허용 오차를 없앴습니다. 이제 프레임 안의 변화는 float을 뺀 카메라의 위치와 회전을 `Vector3.equals` / `Quaternion.equals`로 정확히 비교합니다. acceptance 문구대로 어떤 변화든 calm을 끝냅니다.\n- 새 테스트는 두 hold 모두에서 두 가지를 고정합니다. 하나는 매 프레임 약 2 ulp씩 위치가 계속 움직이는 경우, 다른 하나는 매 프레임 1e-12 rad씩 계속 회전하는 경우입니다. 두 경우 모두 calm이 끝나고 float이 정확히 0으로 유지됩니다.\n- 허용 오차 비교로 되돌리면 이 테스트 4개가 실패합니다.\n\n**F2: 낮은 프레임레이트에서 fade-out이 길어지던 문제**\n- reducer에서 delta 상한(0.1 s)을 없앴습니다. 정지 시간, 가중치, 사인 시계가 모두 실제 경과 시간을 씁니다.\n- 테스트로 두 가지를 고정했습니다.\n  - 0.3 s짜리 프레임 한 번에 calm을 잃으면 가중치가 1에서 정확히 0이 되고 오프셋도 0이 됩니다.\n  - 4 Hz에서는 floatAfter + fadeIn + 한 프레임 안에 가중치가 1에 도달합니다.\n- 상한을 다시 넣으면 이 테스트가 실패합니다.\n- 숨겨진 탭에서 돌아온 직후 긴 프레임이 오면 떠다님의 위상이 한 번에 건너뛸 수 있습니다. 그래도 bound 안입니다.\n\n**task owner에게 남기는 판단**\n- 지난 라운드의 측정에 따르면 TrackballControls는 damping이 걸린 줌 뒤에 매 프레임 1 ± ulp 배율로 카메라를 영원히 다시 조정합니다.\n- 그래서 정확 비교에서는 free 모드에서 줌을 한 뒤로는 떠다니지 않습니다. 이 상태는 이후 다른 제스처가 우연히 정확히 멈출 때까지 이어집니다.\n- 기본 hold인 pinned(OrbitControls)는 약 248프레임 뒤에 정확히 멈추므로 정상적으로 다시 떠다닙니다.\n- free 모드에서도 줌 뒤에 떠다녀야 한다면, 반올림 허용 오차를 허락하는 계약 결정이 필요합니다. result의 limits에 남겼습니다.\n\n**검증**\n- 대상 테스트 38개가 통과했습니다.\n- `vibe check --tier task`의 결과는 다음과 같습니다.\n  - lint와 영향받은 모든 typecheck가 통과했습니다.\n  - universe(408), 3d-renderer(666), universe-render(73) 테스트가 통과했습니다.\n  - 무관한 apps/mobile `DiaryReaderBlock.test.tsx`가 act 경고로 실패했습니다. 이전 두 라운드에서는 통과했고, `vibe observe`로 기록했습니다. 이 실패 때문에 apps/web 테스트가 끝까지 돌지 못했습니다.\n- 그래서 해당 모바일 테스트와 `pnpm --filter @cosimosi/web test`(101 files / 665 tests)만 다시 돌렸고, 둘 다 통과했습니다.\n\n**검증 한계**\n- 모바일 jest 스위트 전체는 다시 돌리지 않았습니다.\n- 최종 `pnpm check`는 coordinator가 실행할 몫으로 남겼습니다."
+        }
+      }
+    },
+    {
+      "sequence": 174,
+      "at": "2026-12-22T09:20:31.208Z",
+      "type": "attempt",
+      "group": "ym7d33f2-float",
+      "attemptId": "bee24b17-6fd9-4af9-874c-02ddb2e72bb0",
+      "taskId": "T441",
+      "previousStatus": "ready",
+      "status": "reviewing",
+      "changes": {
+        "status": "reviewing",
+        "review": {
+          "id": "e731fe92-e28f-48af-904f-b8886355e6b8",
+          "owner": "b8d4c1e6-edd7-4283-819d-a0af8f09555c/reviewer-1",
+          "status": "reviewing",
+          "commit": "4354a8f310881f42cc19b4978cb2ff8724bcd4a2",
+          "baseCommit": "540192307693254628b4e30d85b821d5d5b73ce3",
+          "submissionId": "e949955d-ed56-4aca-883d-aff2b7dce638",
+          "createdAt": "2026-12-22T09:20:31.208Z"
+        }
+      }
+    },
+    {
+      "sequence": 175,
+      "at": "2026-12-22T09:20:31.789Z",
+      "type": "attempt",
+      "group": "ym7d33f2-float",
+      "attemptId": "bee24b17-6fd9-4af9-874c-02ddb2e72bb0",
+      "taskId": "T441",
+      "previousStatus": "reviewing",
+      "status": "reviewing",
+      "changes": {
+        "dispatch": {
+          "id": "bc1a3175-9ec1-47db-8e47-d0523f876ead",
+          "runner": "b8d4c1e6-edd7-4283-819d-a0af8f09555c",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "codex",
+          "model": "gpt-6.1-terra",
+          "status": "starting",
+          "startedAt": "2026-12-22T09:20:31.789Z"
+        }
+      }
+    },
+    {
+      "sequence": 176,
+      "at": "2026-12-22T09:20:31.802Z",
+      "type": "attempt",
+      "group": "ym7d33f2-float",
+      "attemptId": "bee24b17-6fd9-4af9-874c-02ddb2e72bb0",
+      "taskId": "T441",
+      "previousStatus": "reviewing",
+      "status": "reviewing",
+      "changes": {
+        "dispatch": {
+          "id": "bc1a3175-9ec1-47db-8e47-d0523f876ead",
+          "runner": "b8d4c1e6-edd7-4283-819d-a0af8f09555c",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "codex",
+          "model": "gpt-6.1-terra",
+          "status": "running",
+          "startedAt": "2026-12-22T09:20:31.789Z"
+        }
+      }
+    },
+    {
+      "sequence": 177,
+      "at": "2026-12-22T09:20:56.754Z",
+      "type": "attempt",
+      "group": "ym7d33f2-float",
+      "attemptId": "bee24b17-6fd9-4af9-874c-02ddb2e72bb0",
+      "taskId": "T441",
+      "previousStatus": "reviewing",
+      "status": "changes_requested",
+      "changes": {
+        "status": "changes_requested",
+        "reason": "T441 commit 4354a8f enables the outer-camera float and addresses the prior review findings, but free-mode zoom can leave it disabled indefinitely and fade-in can start too far ahead after a long frame. Worker evidence reports targeted tests passing and an affected-suite mobile test failure followed by a successful isolated rerun. The coordinator owns the final gate.",
+        "review": {
+          "id": "e731fe92-e28f-48af-904f-b8886355e6b8",
+          "owner": "b8d4c1e6-edd7-4283-819d-a0af8f09555c/reviewer-1",
+          "status": "changes_requested",
+          "verdict": "changes_requested",
+          "summary": "T441 commit 4354a8f enables the outer-camera float and addresses the prior review findings, but free-mode zoom can leave it disabled indefinitely and fade-in can start too far ahead after a long frame. Worker evidence reports targeted tests passing and an affected-suite mobile test failure followed by a successful isolated rerun. The coordinator owns the final gate.",
+          "findings": [
+            {
+              "priority": "P2",
+              "where": "packages/3d-renderer/src/layers/NavigationRig.tsx:359",
+              "message": "T441: After a damped zoom in free mode, the worker observed TrackballControls changing the camera by an ulp on every frame. Exact comparison therefore keeps the float off indefinitely, even when the view appears at rest. This conflicts with the goal of floating in both holds, while the task also requires every pose change to end calm. Hand this conflict to the task owner for a contract decision, then implement and verify the agreed behavior with the real control boundary."
+            },
+            {
+              "priority": "P2",
+              "where": "packages/3d-renderer/src/layers/rest-float.ts:85",
+              "message": "T441: When a calm frame crosses floatAfter, the reducer applies the entire frame duration to fade-in, including time before the still interval elapsed. For example, a first calm frame of 1.6 seconds sets the weight to 1, although only 1.0 second has passed after the configured 0.6-second wait. Apply only the elapsed time beyond the threshold and verify a frame that crosses it."
+            }
+          ],
+          "commit": "4354a8f310881f42cc19b4978cb2ff8724bcd4a2",
+          "baseCommit": "540192307693254628b4e30d85b821d5d5b73ce3",
+          "submissionId": "e949955d-ed56-4aca-883d-aff2b7dce638",
+          "createdAt": "2026-12-22T09:20:31.208Z",
+          "finishedAt": "2026-12-22T09:20:56.754Z"
+        }
+      }
+    },
+    {
+      "sequence": 178,
+      "at": "2026-12-22T09:20:56.762Z",
+      "type": "attempt",
+      "group": "ym7d33f2-float",
+      "attemptId": "bee24b17-6fd9-4af9-874c-02ddb2e72bb0",
+      "taskId": "T441",
+      "previousStatus": "changes_requested",
+      "status": "changes_requested",
+      "changes": {
+        "dispatch": {
+          "id": "bc1a3175-9ec1-47db-8e47-d0523f876ead",
+          "runner": "b8d4c1e6-edd7-4283-819d-a0af8f09555c",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "codex",
+          "model": "gpt-6.1-terra",
+          "status": "finished",
+          "startedAt": "2026-12-22T09:20:31.789Z",
+          "finishedAt": "2026-12-22T09:20:56.762Z",
+          "error": null,
+          "summary": "T441 commit 4354a8f enables the outer-camera float and addresses the prior review findings, but free-mode zoom can leave it disabled indefinitely and fade-in can start too far ahead after a long frame. Worker evidence reports targeted tests passing and an affected-suite mobile test failure followed by a successful isolated rerun. The coordinator owns the final gate."
+        }
+      }
+    },
+    {
+      "sequence": 179,
+      "at": "2026-12-22T09:20:56.815Z",
+      "type": "group",
+      "group": "ym7d33f2-float",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "runner": null,
+        "lastRun": {
+          "id": "b8d4c1e6-edd7-4283-819d-a0af8f09555c",
+          "adapter": "builtin",
+          "providers": {
+            "worker": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            },
+            "reviewer": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          },
+          "workers": [
+            {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          ],
+          "startedAt": "2026-12-22T08:46:44.817Z",
+          "stoppedAt": "2026-12-22T09:20:56.815Z",
+          "dispatched": 6,
+          "outcome": "dispatch-limit",
+          "failures": [],
+          "autopilot": true,
+          "decisionWaitMs": 900000
+        }
+      }
+    }
+  ]
+}
