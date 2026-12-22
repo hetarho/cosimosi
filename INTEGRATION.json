@@ -632,6 +632,24 @@
         "reason": "gusta 0.24.3 update merged directly to main as 4fad8ea0 at the owner's request, outside the gate",
         "verified": false
       }
+    },
+    "b5a28b644a2fa02f07bcfcbf": {
+      "id": "b5a28b644a2fa02f07bcfcbf",
+      "owner": "078d1b62-d63d-4920-a3d4-36275c722e30",
+      "tag": "8945b2d4",
+      "kind": "start",
+      "publication": "merge",
+      "host": "DESKTOP-VKPLS8P",
+      "device": "DESKTOP-VKPLS8P",
+      "branch": "gusta-session-start-8945b2d4-9b3fda5f",
+      "head": "3ba9ca82fb70f74b4b2d3dc02902f5f8f2944765",
+      "land": "main",
+      "status": "working",
+      "at": "2026-12-22T06:27:55.513Z",
+      "agentChecks": [],
+      "verificationCommands": [
+        "pnpm check"
+      ]
     }
   },
   "gate": null,
