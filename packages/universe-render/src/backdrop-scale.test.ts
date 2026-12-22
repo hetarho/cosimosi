@@ -35,6 +35,11 @@ describe('backdrop scale ordering', () => {
       const farthestMote = UNIVERSE_CAMERA_RIG.maxDistance + profile.starField.radius
       expect(SKY_FOLLOW_RADIUS - farthestMote).toBeGreaterThanOrEqual(100)
       expect(SKY_FOLLOW_RADIUS).toBeLessThan(UNIVERSE_CANVAS_FAR)
+      // The free hold's pan is unbounded: every mote stays in front of the followed sky while the
+      // camera is within the sky-sphere radius of the origin, where the origin-centred sphere it
+      // replaces already lost the camera, so no camera position is worse than before.
+      expect(SKY_SPHERE_RADIUS + profile.starField.radius).toBeLessThanOrEqual(SKY_FOLLOW_RADIUS)
+      expect(SKY_FOLLOW_RADIUS + 50).toBeLessThanOrEqual(UNIVERSE_CANVAS_FAR)
     })
   }
 
