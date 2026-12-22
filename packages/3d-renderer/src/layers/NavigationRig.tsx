@@ -19,6 +19,13 @@ import {
   type ArrivalLatchFrame,
   type NavigationPoseMode,
 } from './navigation-latch.ts'
+import {
+  createRestFloatState,
+  resetRestFloat,
+  stepRestFloat,
+  type RestFloatConfig,
+  type RestFloatFrame,
+} from './rest-float.ts'
 
 export type { NavigationPoseMode }
 
@@ -75,6 +82,13 @@ export interface NavigationRigProps {
   readonly pinnedReturnLambda: number
   readonly pinnedRotateSpeed: number
   readonly pinnedDampingFactor: number
+  /**
+   * The float at rest: while nothing moves the camera it drifts slowly along the view's right and
+   * up. Absent, the rig never floats.
+   */
+  readonly restFloat?: RestFloatConfig
+  /** Removes the float entirely (UI-10). */
+  readonly reducedMotion?: boolean
 }
 
 /** What the frame loop needs from either control family; only the trackball is told about resizes. */
@@ -91,6 +105,8 @@ const WORLD_UP = new Vector3(0, 0, 1)
 const SETTLED_ANGLE = 0.01
 /** The pinned step's view before its first frame reads one. */
 const IDLE_PINNED_VIEW: PinnedView = { center: [0, 0, 0], held: false }
+const UNIT_X = new Vector3(1, 0, 0)
+const UNIT_Y = new Vector3(0, 1, 0)
 
 type Mutable<T> = { -readonly [Key in keyof T]: T[Key] }
 
@@ -130,6 +146,8 @@ export function NavigationRig({
   pinnedReturnLambda,
   pinnedRotateSpeed,
   pinnedDampingFactor,
+  restFloat,
+  reducedMotion = false,
 }: NavigationRigProps) {
   const camera = useThree((state) => state.camera)
   const gl = useThree((state) => state.gl)
@@ -201,6 +219,31 @@ export function NavigationRig({
     ],
   )
 
+  const rest = useMemo<RestFloatMemory>(
+    () => ({
+      state: createRestFloatState(),
+      frame: {
+        delta: 0,
+        calm: false,
+        reducedMotion: false,
+        lookDistance: 0,
+        right: new Vector3(),
+        up: new Vector3(),
+      },
+      base: new Vector3(),
+      written: new Vector3(),
+      quaternion: new Quaternion(),
+      offset: new Vector3(),
+      stepStart: new Vector3(),
+      stepStartQuaternion: new Quaternion(),
+      turn: new Quaternion(),
+      recorded: false,
+      pointers: new Map<number, string>(),
+      idleFrame: false,
+    }),
+    [],
+  )
+
   useEffect(() => {
     const el = gl.domElement
     if (!canAttachDomControls(el)) return
@@ -241,6 +284,20 @@ export function NavigationRig({
     camera.position.copy(heldPosition)
     camera.quaternion.copy(heldQuaternion)
     controlsRef.current = controls
+    // OrbitControls moves the camera inside its own pointer, touch and wheel handlers, between
+    // frames, and announces each gesture with `start` before touching the camera. The float is
+    // taken off exactly there, so those handlers only ever see the un-floated pose — the same pose
+    // a rig without the float would hand them.
+    const onStart = () => {
+      liftRestFloat(camera, rest)
+      resetRestFloat(rest.state)
+    }
+    controls.addEventListener('start', onStart)
+    // How long a gesture lasts is read from the pointers themselves, not from `start` / `end`:
+    // TrackballControls sends `end` when any one finger of a pinch lifts and none on
+    // `pointercancel`, and OrbitControls may send `start` more than once per gesture. While any
+    // pointer is down, nothing is calm.
+    const untrackPointers = trackPointers(el, rest.pointers)
     // A mode swap starts from the view it inherits rather than from a pose chosen in a previous one.
     pinnedMemory.hasHome = false
     pinnedMemory.settled = false
@@ -253,6 +310,8 @@ export function NavigationRig({
     return () => {
       controlsRef.current = null
       unobserve()
+      controls.removeEventListener('start', onStart)
+      untrackPointers()
       controls.dispose()
     }
   }, [
@@ -267,6 +326,7 @@ export function NavigationRig({
     pinnedRotateSpeed,
     pinnedTiltDown,
     pinnedTiltUp,
+    rest,
   ])
 
   function recordIdle(targetId: string | null) {
@@ -277,7 +337,52 @@ export function NavigationRig({
     stepArrivalLatch(latch.current, latchFrame)
   }
 
+  // The float wraps the rig's step: it is taken off before anything reads the pose and put back
+  // after, so the controls, the pinned step, the glide and the arrival latch all see the camera
+  // exactly where it would be without it. While suspended (the inner-sky crossing owns the camera)
+  // the float is neither stepped nor written, so it resumes where it stopped.
   useFrame((_, delta) => {
+    if (suspended) {
+      stepRig(delta)
+      return
+    }
+    const movedBetween = liftRestFloat(camera, rest)
+    if (!restFloat) {
+      stepRig(delta)
+      return
+    }
+    rest.stepStart.copy(camera.position)
+    rest.stepStartQuaternion.copy(camera.quaternion)
+    rest.idleFrame = false
+    stepRig(delta)
+    const lookDistance = camera.position.distanceTo(lookTarget)
+    // Movement is what a viewer could see: faster than `stillRate` of the look distance per second,
+    // or a turn faster than `stillRate` radians per second. Below it — a damped control's coast,
+    // TrackballControls' endless 1 ± ulp zoom rescale — the pose is at rest, and it still follows
+    // whatever the controls wrote. Gestures and between-frame writes end calm at any size.
+    const reach = restFloat.stillRate * lookDistance * delta
+    const movedWithin =
+      camera.position.distanceToSquared(rest.stepStart) > reach * reach ||
+      turnAngle(rest.turn, rest.stepStartQuaternion, camera.quaternion) >
+        restFloat.stillRate * delta
+    const frame = rest.frame
+    frame.delta = delta
+    frame.calm =
+      rest.idleFrame &&
+      rest.pointers.size === 0 &&
+      !reducedMotion &&
+      (!pinned || pinnedMemory.settled) &&
+      !movedBetween &&
+      !movedWithin
+    frame.reducedMotion = reducedMotion
+    frame.lookDistance = lookDistance
+    frame.right.copy(UNIT_X).applyQuaternion(camera.quaternion)
+    frame.up.copy(UNIT_Y).applyQuaternion(camera.quaternion)
+    stepRestFloat(rest.state, frame, restFloat)
+    lowerRestFloat(camera, rest)
+  })
+
+  function stepRig(delta: number) {
     if (suspended) {
       if (controlsRef.current) controlsRef.current.enabled = false
       return
@@ -290,6 +395,7 @@ export function NavigationRig({
     pinnedMemory.firstFrame = false
 
     if (pose.mode === 'idle' || !pose.target) {
+      rest.idleFrame = true
       recordIdle(pose.targetId)
       if (pinned) {
         pinnedStep.controls = controls
@@ -344,9 +450,127 @@ export function NavigationRig({
       const next = getPose()
       if (next.mode === 'idle') recordIdle(next.targetId)
     }
-  })
+  }
 
   return null
+}
+
+/** What the float carries between frames. Mutated in place — this runs every frame. */
+interface RestFloatMemory {
+  readonly state: ReturnType<typeof createRestFloatState>
+  readonly frame: Mutable<RestFloatFrame> & { readonly right: Vector3; readonly up: Vector3 }
+  /** The un-floated camera position: where the last step, or the last input, left the camera. */
+  readonly base: Vector3
+  /** What the camera holds as the rig last left it, compared exactly to tell any other writer apart. */
+  readonly written: Vector3
+  /** The camera orientation the rig last left; the float never changes it. */
+  readonly quaternion: Quaternion
+  /** This frame's offset, added once on top of `base`. */
+  readonly offset: Vector3
+  readonly stepStart: Vector3
+  readonly stepStartQuaternion: Quaternion
+  /** Scratch for the turn between the step's start and end. */
+  readonly turn: Quaternion
+  /** False until a frame has recorded the pose; nothing to compare against before that. */
+  recorded: boolean
+  /**
+   * Pointers down on the canvas, id to pointer type: while any is, a gesture is live and nothing is
+   * calm.
+   */
+  readonly pointers: Map<number, string>
+  /** Set by the step when it ran an idle frame. */
+  idleFrame: boolean
+}
+
+/** The slice of a pointer event the gesture tracker reads. */
+interface PointerLike {
+  readonly pointerId: number
+  readonly pointerType?: string
+  readonly isPrimary?: boolean
+}
+interface PointerEventTarget {
+  addEventListener(type: string, listener: (event: PointerLike) => void): void
+  removeEventListener(type: string, listener: (event: PointerLike) => void): void
+}
+
+/**
+ * Keeps `pointers` to the ids down on `element`: added on `pointerdown` there, removed on
+ * `pointerup` or `pointercancel` anywhere in its document (the controls capture the pointer, and
+ * a release can land outside the canvas). A primary pointer going down means no older one of its
+ * type is still down, so it also clears ids of that type whose release never arrived. Primary is
+ * per pointer type: a mouse or pen goes down as primary while a touch is held, so ids of other
+ * types are kept. Structural types keep this body typechecking in the native build, where it is
+ * never reached (no DOM controls).
+ */
+function trackPointers(element: unknown, pointers: Map<number, string>): () => void {
+  const target = element as PointerEventTarget & { readonly ownerDocument: PointerEventTarget }
+  const doc = target.ownerDocument
+  const down = (event: PointerLike) => {
+    const type = event.pointerType ?? ''
+    if (event.isPrimary) {
+      for (const [id, held] of pointers) if (held === type) pointers.delete(id)
+    }
+    pointers.set(event.pointerId, type)
+  }
+  const up = (event: PointerLike) => {
+    pointers.delete(event.pointerId)
+  }
+  target.addEventListener('pointerdown', down)
+  doc.addEventListener('pointerup', up)
+  doc.addEventListener('pointercancel', up)
+  return () => {
+    target.removeEventListener('pointerdown', down)
+    doc.removeEventListener('pointerup', up)
+    doc.removeEventListener('pointercancel', up)
+    pointers.clear()
+  }
+}
+
+/**
+ * The angle of the turn from `from` to `to`, in radians. Read from the relative rotation's axis
+ * and scalar parts with atan2 rather than `Quaternion.angleTo`'s acos of a dot product: near zero
+ * the acos is blind below ~3e-8 rad and the dot shifts with any rounding in the quaternions' norm,
+ * where this ratio stays exact enough for a per-frame threshold of a few 1e-7 rad.
+ */
+function turnAngle(scratch: Quaternion, from: Quaternion, to: Quaternion): number {
+  scratch.copy(from).conjugate().multiply(to)
+  const axis = Math.hypot(scratch.x, scratch.y, scratch.z)
+  return 2 * Math.atan2(axis, Math.abs(scratch.w))
+}
+
+/**
+ * Takes the float off the camera and reports whether something else moved it since the rig last
+ * left it.
+ *
+ * When the camera still holds exactly what the rig wrote, the un-floated position is copied back,
+ * so nothing is subtracted and nothing drifts by rounding. Anything else is another writer's pose
+ * and is kept as it is — never adjusted by arithmetic on top — as the new un-floated pose, with the
+ * float dropped. Controls never land here: their gestures lift the float at `start`, before they
+ * touch the camera.
+ */
+function liftRestFloat(camera: Camera, rest: RestFloatMemory): boolean {
+  if (!rest.recorded) return false
+  if (camera.position.equals(rest.written) && camera.quaternion.equals(rest.quaternion)) {
+    camera.position.copy(rest.base)
+    rest.written.copy(rest.base)
+    return false
+  }
+  resetRestFloat(rest.state)
+  rest.base.copy(camera.position)
+  rest.written.copy(camera.position)
+  rest.quaternion.copy(camera.quaternion)
+  return true
+}
+
+/** Puts the float on top of the pose the step left, remembering both to take it off again. */
+function lowerRestFloat(camera: Camera, rest: RestFloatMemory) {
+  const { offset } = rest.state
+  rest.base.copy(camera.position)
+  rest.quaternion.copy(camera.quaternion)
+  rest.offset.set(offset.x, offset.y, offset.z)
+  camera.position.add(rest.offset)
+  rest.written.copy(camera.position)
+  rest.recorded = true
 }
 
 /** What the pinned view remembers between frames. Mutated in place — this runs every frame. */

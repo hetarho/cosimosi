@@ -2,6 +2,7 @@
 import { cleanup, render } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { createFlight, innerSkyLayout, type SkyFlight } from '@cosimosi/universe'
+import { UNIVERSE_CAMERA_RIG } from '@cosimosi/universe/scene'
 
 // Render-less composition: every layer is replaced by a stub that records the props it was given,
 // so the test reads which layers mount and what they may do without a renderer.
@@ -58,7 +59,7 @@ const scene = {
 } as unknown as UniverseSceneState
 const enter = handler('enter')
 const flight: SkyFlight = createFlight(innerSkyLayout([], { current: null, index: {} }), 55, false)
-function show(visitFlight: SkyFlight | null, near: boolean) {
+function show(visitFlight: SkyFlight | null, near: boolean, reducedMotion = false) {
   const visit = {
     flight: visitFlight,
     near,
@@ -73,7 +74,7 @@ function show(visitFlight: SkyFlight | null, near: boolean) {
       onEnterInnerSky={enter}
       bloom={{} as never}
       backdrop={UNIVERSE_BACKDROP.web}
-      reducedMotion={false}
+      reducedMotion={reducedMotion}
       onPixelRatio={() => {}}
     />,
   )
@@ -123,4 +124,17 @@ it('swaps to the inner sky only on the near part, under the same camera owner (C
     radius: 14000,
   })
   expect(mounted.get('NavigationRig')).toMatchObject({ suspended: true })
+})
+
+it('hands the rig its rest float and the reduced motion of the scene (UI-10)', () => {
+  show(null, false)
+  expect(mounted.get('NavigationRig')).toMatchObject({
+    restFloat: UNIVERSE_CAMERA_RIG.restFloat,
+    reducedMotion: false,
+    suspended: false,
+  })
+  mounted.clear()
+  cleanup()
+  show(null, false, true)
+  expect(mounted.get('NavigationRig')).toMatchObject({ reducedMotion: true })
 })

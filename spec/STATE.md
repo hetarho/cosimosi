@@ -121,7 +121,6 @@ gusta-registered: true
 | T346 | Restore the glow star cores lost to the occlusion fix | ARCH | T344 | blocked@261213 |
 | T347 | Multisample the web scene pass where it is measured to fit | ARCH | T342 | blocked@261213 |
 | T428 | GUSTA skill copies, TASTE.md and sketch leftovers stop widening the affected checks | ARCH | - | todo |
-| T441 | The outer camera floats at rest | VIS CONSOL UI ARCH | - | todo |
 
 ## work
 | id | workers | total | done | remaining | running | review | blocked | updated | history |
@@ -137,7 +136,7 @@ gusta-registered: true
 | ym8b32f9-light | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 2026-12-22T00:33:28.488Z | [history](work/ym8b32f9-light.json) |
 | ym8b32f9-dust | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 2026-12-22T01:15:44.836Z | [history](work/ym8b32f9-dust.json) |
 | ym8b32f9-sky | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 2026-12-22T02:10:54.173Z | [history](work/ym8b32f9-sky.json) |
-| ym7d33f2-float | 1 | 1 | 0 | 1 | 0 | 0 | 1 | 2026-12-22T09:42:50.058Z | [history](work/ym7d33f2-float.json) |
+| ym7d33f2-float | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 2026-12-22T09:50:24.116Z | [history](work/ym7d33f2-float.json) |
 
 ## next
 - inspect work board for remaining tasks
