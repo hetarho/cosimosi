@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "snapshotAt": "2026-12-22T23:38:42.045Z",
-  "sourceCommit": "f3ff41bbd3a49d365835010085a3cc1829d387db",
+  "snapshotAt": "2026-12-22T23:38:53.938Z",
+  "sourceCommit": "6d396ee8e9733c0eb775033c548bcd1ad30540b3",
   "group": {
     "id": "pf-api2",
     "branch": "yammy/pf132228/2",
@@ -12,12 +12,31 @@
       "reviewers": 1,
       "maxPending": 8
     },
+    "ready": {
+      "commit": "6d396ee8e9733c0eb775033c548bcd1ad30540b3",
+      "at": "2026-12-22T23:38:50.482Z",
+      "verified": false,
+      "owner": {
+        "tag": "pf132228",
+        "branch": "yammy/pf132228/2"
+      },
+      "checks": [
+        "bash /home/gusta/.cache/cosimosi-yammy/final-check.sh"
+      ],
+      "agentChecks": []
+    },
+    "integration": {
+      "reason": "owning-session-working",
+      "candidate": null,
+      "verified": false,
+      "scope": null
+    },
     "push": null,
     "review": "all",
     "taskScope": [
       "T450"
     ],
-    "runner": {
+    "lastRun": {
       "id": "1238ff7f-466b-483e-bd17-31b792f4fd8b",
       "adapter": "builtin",
       "providers": {
@@ -40,6 +59,10 @@
         }
       ],
       "startedAt": "2026-12-22T23:21:34.326Z",
+      "stoppedAt": "2026-12-22T23:38:53.460Z",
+      "dispatched": 2,
+      "outcome": "completed",
+      "failures": [],
       "autopilot": true,
       "decisionWaitMs": 1000
     }
@@ -75,6 +98,9 @@
       "submittedBase": "f3ff41bbd3a49d365835010085a3cc1829d387db",
       "submissionId": "cd940b26-f877-4854-aec4-70d4094d3b20",
       "submittedAt": "2026-12-22T23:37:48.776Z",
+      "integratedCommit": "6d396ee8e9733c0eb775033c548bcd1ad30540b3",
+      "integratedAt": "2026-12-22T23:38:50.258Z",
+      "cleanedAt": "2026-12-22T23:38:53.455Z",
       "risk": null,
       "dispatch": {
         "id": "685cd837-8248-49b2-87bb-b25074382692",
@@ -127,6 +153,13 @@
           "command": "bash /home/gusta/.cache/cosimosi-yammy/task-verify-api.sh",
           "startedAt": "2026-12-22T23:32:20.486Z",
           "finishedAt": "2026-12-22T23:37:48.666Z"
+        }
+      ],
+      "integrationVerification": [
+        {
+          "command": "cd apps/api && go test ./internal/memory/pg",
+          "startedAt": "2026-12-22T23:38:46.818Z",
+          "finishedAt": "2026-12-22T23:38:50.079Z"
         }
       ]
     }
@@ -524,6 +557,137 @@
       "status": "integrating",
       "changes": {
         "status": "integrating"
+      }
+    },
+    {
+      "sequence": 93,
+      "at": "2026-12-22T23:38:50.159Z",
+      "type": "attempt",
+      "group": "pf-api2",
+      "attemptId": "7576fd15-aef0-4e83-a532-d7c9a072939c",
+      "taskId": "T450",
+      "previousStatus": "integrating",
+      "status": "integrating",
+      "changes": {
+        "integrationVerification": [
+          {
+            "command": "cd apps/api && go test ./internal/memory/pg",
+            "startedAt": "2026-12-22T23:38:46.818Z",
+            "finishedAt": "2026-12-22T23:38:50.079Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 94,
+      "at": "2026-12-22T23:38:50.258Z",
+      "type": "attempt",
+      "group": "pf-api2",
+      "attemptId": "7576fd15-aef0-4e83-a532-d7c9a072939c",
+      "taskId": "T450",
+      "previousStatus": "integrating",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "integratedCommit": "6d396ee8e9733c0eb775033c548bcd1ad30540b3",
+        "integratedAt": "2026-12-22T23:38:50.258Z"
+      }
+    },
+    {
+      "sequence": 95,
+      "at": "2026-12-22T23:38:50.484Z",
+      "type": "group",
+      "group": "pf-api2",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "ready": {
+          "commit": "6d396ee8e9733c0eb775033c548bcd1ad30540b3",
+          "at": "2026-12-22T23:38:50.482Z",
+          "verified": false,
+          "owner": {
+            "tag": "pf132228",
+            "branch": "yammy/pf132228/2"
+          },
+          "checks": [
+            "bash /home/gusta/.cache/cosimosi-yammy/final-check.sh"
+          ],
+          "agentChecks": []
+        },
+        "integration": {
+          "reason": "owning-session-working",
+          "candidate": null,
+          "verified": false,
+          "scope": null
+        }
+      }
+    },
+    {
+      "sequence": 96,
+      "at": "2026-12-22T23:38:50.533Z",
+      "type": "attempt",
+      "group": "pf-api2",
+      "attemptId": "7576fd15-aef0-4e83-a532-d7c9a072939c",
+      "taskId": "T450",
+      "previousStatus": "integrated",
+      "status": "cleaning",
+      "changes": {
+        "status": "cleaning"
+      }
+    },
+    {
+      "sequence": 97,
+      "at": "2026-12-22T23:38:53.455Z",
+      "type": "attempt",
+      "group": "pf-api2",
+      "attemptId": "7576fd15-aef0-4e83-a532-d7c9a072939c",
+      "taskId": "T450",
+      "previousStatus": "cleaning",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "cleanedAt": "2026-12-22T23:38:53.455Z"
+      }
+    },
+    {
+      "sequence": 98,
+      "at": "2026-12-22T23:38:53.460Z",
+      "type": "group",
+      "group": "pf-api2",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "runner": null,
+        "lastRun": {
+          "id": "1238ff7f-466b-483e-bd17-31b792f4fd8b",
+          "adapter": "builtin",
+          "providers": {
+            "worker": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            },
+            "reviewer": {
+              "provider": "claude",
+              "model": null,
+              "version": "2.1.356 (Claude Code)"
+            }
+          },
+          "workers": [
+            {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          ],
+          "startedAt": "2026-12-22T23:21:34.326Z",
+          "stoppedAt": "2026-12-22T23:38:53.460Z",
+          "dispatched": 2,
+          "outcome": "completed",
+          "failures": [],
+          "autopilot": true,
+          "decisionWaitMs": 1000
+        }
       }
     }
   ]
