@@ -73,7 +73,7 @@ export {
   type BackdropMoteSize,
   type BackdropScatterKey,
 } from './assets/backdrop/backdrop-scatter.ts'
-export { SKY_SPHERE_RADIUS, UNIVERSE_CANVAS_FAR } from './backdrop-scale.ts'
+export { SKY_FOLLOW_RADIUS, SKY_SPHERE_RADIUS, UNIVERSE_CANVAS_FAR } from './backdrop-scale.ts'
 export {
   STAR_FIELD_PROFILE,
   StarField,

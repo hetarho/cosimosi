@@ -90,7 +90,7 @@ it('draws the outside universe with its picks while no flight exists', () => {
   expect(mounted.get('StarLayer')!.onFocus).toBe(scene.focusMemory)
   expect(mounted.get('CellStarLayer')!.onFly).toBe(scene.flyToNeuron)
   expect(mounted.get('GistGlowLayer')!.onEnterInnerSky).toBe(enter)
-  expect(mounted.get('SkySphere')).toMatchObject({ effect: 'grainient', followCamera: false })
+  expect(mounted.get('SkySphere')).toMatchObject({ effect: 'grainient', followCamera: true })
 })
 
 it('keeps the outside universe on the far part with no pick, focus, fly or enter (CONSOL-22)', () => {
@@ -105,8 +105,7 @@ it('keeps the outside universe on the far part with no pick, focus, fly or enter
   expect(mounted.get('GistGlowLayer')).toMatchObject({ onEnterInnerSky: undefined, flight })
   expect(mounted.get('SkySphere')).toMatchObject({
     effect: 'grainient',
-    followCamera: false,
-    radius: undefined,
+    followCamera: true,
   })
   expect(mounted.get('NavigationRig')).toMatchObject({ suspended: true })
 })

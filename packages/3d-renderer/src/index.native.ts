@@ -108,6 +108,7 @@ export {
   type SkinKey,
   SkinProvider,
   SKY_EFFECTS,
+  SKY_FOLLOW_RADIUS,
   SKY_SPHERE_RADIUS,
   type SkyEffect,
   type SkyEffectKey,
