@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "snapshotAt": "2026-12-22T13:37:35.463Z",
-  "sourceCommit": "cf8ce6f03cccc7d318e1728a6b4501ac8bf877c9",
+  "snapshotAt": "2026-12-22T13:40:36.952Z",
+  "sourceCommit": "8a4ed65537f1a86d9cdd6499222f7a231212ab7d",
   "group": {
     "id": "ym7d33f2-birth",
     "branch": "yammy/ym7d33f2/8",
@@ -17,6 +17,32 @@
     "taskScope": [
       "T448"
     ],
+    "runner": {
+      "id": "ffeeb411-f3fb-4ec8-95f8-22226d42a9d0",
+      "adapter": "builtin",
+      "providers": {
+        "worker": {
+          "provider": "route",
+          "model": null,
+          "version": null
+        },
+        "reviewer": {
+          "provider": "route",
+          "model": null,
+          "version": null
+        }
+      },
+      "workers": [
+        {
+          "provider": "route",
+          "model": null,
+          "version": null
+        }
+      ],
+      "startedAt": "2026-12-22T13:40:06.124Z",
+      "autopilot": true,
+      "decisionWaitMs": 60000
+    },
     "lastRun": {
       "id": "dccee286-ef87-4d0c-94c2-c644e906bbed",
       "adapter": "builtin",
@@ -56,21 +82,14 @@
   },
   "summary": {
     "total": 1,
-    "completed": 0,
-    "remaining": 1,
+    "completed": 1,
+    "remaining": 0,
     "running": 0,
     "review": 0,
-    "blocked": 1,
+    "blocked": 0,
     "unassigned": 0
   },
-  "tasks": [
-    {
-      "id": "T448",
-      "title": "A star's birth ease starts when it can be drawn",
-      "dep": [],
-      "status": "blocked"
-    }
-  ],
+  "tasks": [],
   "attempts": [
     {
       "id": "a64b7b03-601e-4de7-8e95-836529d743bd",
@@ -84,23 +103,62 @@
       "contributors": [
         "dccee286-ef87-4d0c-94c2-c644e906bbed/worker-1"
       ],
-      "status": "blocked",
-      "reason": "검증 실패: pnpm lint && pnpm typecheck:affected && pnpm test:affected",
+      "status": "integrated",
+      "reason": null,
       "createdAt": "2026-12-22T13:27:04.971Z",
       "startCommit": "cf8ce6f03cccc7d318e1728a6b4501ac8bf877c9",
+      "verifiedCommit": "3492ce5c865f1ce99f46103239641e09cf31da4e",
+      "submittedBase": "8a4ed65537f1a86d9cdd6499222f7a231212ab7d",
+      "submissionId": "afac4c45-425d-4a61-a374-b7f45f3cc254",
+      "submittedAt": "2026-12-22T13:39:58.852Z",
+      "risk": null,
       "dispatch": {
-        "id": "ee2dadae-8795-4b3d-acca-e0a370221a42",
-        "runner": "dccee286-ef87-4d0c-94c2-c644e906bbed",
-        "role": "worker",
+        "id": "041adba0-e88f-4bae-a467-37a58b45393e",
+        "runner": "ffeeb411-f3fb-4ec8-95f8-22226d42a9d0",
+        "role": "reviewer",
         "slot": 1,
-        "provider": "claude",
-        "model": "opus",
+        "provider": "codex",
+        "model": "gpt-6.1-terra",
         "status": "finished",
-        "startedAt": "2026-12-22T13:27:10.324Z",
-        "finishedAt": "2026-12-22T13:37:34.627Z",
-        "error": "검증 실패: pnpm lint && pnpm typecheck:affected && pnpm test:affected",
-        "summary": "T448 구현을 마쳤습니다. `star-appearance.ts`에 순수 함수 `drawableStarSlots(bufferLength, firstNodeIndex, count)`를 추가했습니다. 이 함수는 `instance-compose.ts`가 그리는 규칙과 같은 조건으로 앞에서부터 이어지는 그릴 수 있는 슬롯 수를 셉니다. 버퍼가 없으면 길이 0으로 계산합니다.\n\n`advanceStarAppearance`는 선택적 마지막 인자로 그릴 수 있는 개수(drawable count)를 받습니다. 기본값은 모든 슬롯입니다. 이 개수 밖에 있는 항목은 진행도와 scale을 그대로 유지하고, 진행도가 1 미만이면 상태를 active로 남깁니다. 함수는 이 개수 안에서 실제로 진행 중이던 항목을 하나 이상 움직였을 때만 true를 반환합니다.\n\n`StarLayer.tsx`는 프레임 콜백 안에서 이 개수를 계산해 넘깁니다. 이때 React Compiler 린트(`preserve-manual-memoization`)가 메모된 콜백 안에서 `positions.current`를 직접 읽는 코드를 거부했습니다. 그래서 모듈 수준의 작은 helper인 `bufferLength(positions)`를 거쳐 버퍼 길이를 읽도록 했습니다.\n\n테스트는 다음 항목을 고정합니다.\n- 경계값(슬롯 하나에서 한 원소 부족, 정확히 한 슬롯, 한 원소 초과), 0이 아닌 `firstNodeIndex`, 길이 0, 모든 슬롯보다 긴 버퍼\n- 120프레임 동안 대기하는 탄생, 0.6초 뒤 슬롯이 생겼을 때 첫 scale: 목표의 0.000682배이며, 기존 방식이었다면 0.568배였습니다\n- 같은 정착 프레임 수: 진행도 0에서 시작하면 67프레임, 엇갈린 두 번째 탄생은 70프레임\n- 엇갈린 두 탄생 가운데 첫 번째만 그릴 수 있는 경우\n- 진행 도중 그릴 수 없게 되었다가 멈춘 자리에서 재개하는 경우\n\n기존 테스트 3개의 단언은 그대로 유지했습니다. `vibe check --tier task`(`pnpm lint`, `typecheck:affected`, `test:affected`)는 통과했습니다. 최종 `pnpm check`는 조정자에게 넘겼고, 브라우저와 E2E는 실행하지 않았습니다."
-      }
+        "startedAt": "2026-12-22T13:40:10.356Z",
+        "finishedAt": "2026-12-22T13:40:35.954Z",
+        "error": null,
+        "summary": "T448 commit 3492ce5c865f1ce99f46103239641e09cf31da4e meets the assigned acceptance and reviewed SSOT: a newborn star’s growth now waits until its coordinate slot can be drawn. Worker evidence reports the required checks passing; the coordinator owns the final gate."
+      },
+      "review": {
+        "id": "0d6cf21f-1ffe-4cae-8db5-5acc4e676a7d",
+        "owner": "ffeeb411-f3fb-4ec8-95f8-22226d42a9d0/reviewer-1",
+        "status": "approved",
+        "verdict": "approved",
+        "summary": "T448 commit 3492ce5c865f1ce99f46103239641e09cf31da4e meets the assigned acceptance and reviewed SSOT: a newborn star’s growth now waits until its coordinate slot can be drawn. Worker evidence reports the required checks passing; the coordinator owns the final gate.",
+        "findings": [],
+        "commit": "3492ce5c865f1ce99f46103239641e09cf31da4e",
+        "baseCommit": "8a4ed65537f1a86d9cdd6499222f7a231212ab7d",
+        "submissionId": "afac4c45-425d-4a61-a374-b7f45f3cc254",
+        "createdAt": "2026-12-22T13:40:06.270Z",
+        "finishedAt": "2026-12-22T13:40:35.935Z"
+      },
+      "steps": [
+        {
+          "taskId": "T448",
+          "commit": "3492ce5c865f1ce99f46103239641e09cf31da4e",
+          "at": "2026-12-22T13:39:58.835Z",
+          "verification": [
+            {
+              "command": "pnpm lint && pnpm typecheck:affected && pnpm test:affected",
+              "startedAt": "2026-12-22T13:37:45.665Z",
+              "finishedAt": "2026-12-22T13:39:58.739Z"
+            }
+          ]
+        }
+      ],
+      "verification": [
+        {
+          "command": "pnpm lint && pnpm typecheck:affected && pnpm test:affected",
+          "startedAt": "2026-12-22T13:37:45.665Z",
+          "finishedAt": "2026-12-22T13:39:58.739Z"
+        }
+      ]
     }
   ],
   "history": [
@@ -382,6 +440,225 @@
           "autopilot": true,
           "decisionWaitMs": 60000
         }
+      }
+    },
+    {
+      "sequence": 527,
+      "at": "2026-12-22T13:37:45.569Z",
+      "type": "attempt",
+      "group": "ym7d33f2-birth",
+      "attemptId": "a64b7b03-601e-4de7-8e95-836529d743bd",
+      "taskId": "T448",
+      "previousStatus": "blocked",
+      "status": "verifying",
+      "changes": {
+        "status": "verifying"
+      }
+    },
+    {
+      "sequence": 528,
+      "at": "2026-12-22T13:39:58.852Z",
+      "type": "attempt",
+      "group": "ym7d33f2-birth",
+      "attemptId": "a64b7b03-601e-4de7-8e95-836529d743bd",
+      "taskId": "T448",
+      "previousStatus": "verifying",
+      "status": "ready",
+      "changes": {
+        "status": "ready",
+        "reason": null,
+        "verifiedCommit": "3492ce5c865f1ce99f46103239641e09cf31da4e",
+        "submittedBase": "8a4ed65537f1a86d9cdd6499222f7a231212ab7d",
+        "submissionId": "afac4c45-425d-4a61-a374-b7f45f3cc254",
+        "submittedAt": "2026-12-22T13:39:58.852Z",
+        "risk": null,
+        "steps": [
+          {
+            "taskId": "T448",
+            "commit": "3492ce5c865f1ce99f46103239641e09cf31da4e",
+            "at": "2026-12-22T13:39:58.835Z",
+            "verification": [
+              {
+                "command": "pnpm lint && pnpm typecheck:affected && pnpm test:affected",
+                "startedAt": "2026-12-22T13:37:45.665Z",
+                "finishedAt": "2026-12-22T13:39:58.739Z"
+              }
+            ]
+          }
+        ],
+        "verification": [
+          {
+            "command": "pnpm lint && pnpm typecheck:affected && pnpm test:affected",
+            "startedAt": "2026-12-22T13:37:45.665Z",
+            "finishedAt": "2026-12-22T13:39:58.739Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 529,
+      "at": "2026-12-22T13:40:06.135Z",
+      "type": "group",
+      "group": "ym7d33f2-birth",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "runner": {
+          "id": "ffeeb411-f3fb-4ec8-95f8-22226d42a9d0",
+          "adapter": "builtin",
+          "providers": {
+            "worker": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            },
+            "reviewer": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          },
+          "workers": [
+            {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          ],
+          "startedAt": "2026-12-22T13:40:06.124Z",
+          "autopilot": true,
+          "decisionWaitMs": 60000
+        }
+      }
+    },
+    {
+      "sequence": 530,
+      "at": "2026-12-22T13:40:06.270Z",
+      "type": "attempt",
+      "group": "ym7d33f2-birth",
+      "attemptId": "a64b7b03-601e-4de7-8e95-836529d743bd",
+      "taskId": "T448",
+      "previousStatus": "ready",
+      "status": "reviewing",
+      "changes": {
+        "status": "reviewing",
+        "review": {
+          "id": "0d6cf21f-1ffe-4cae-8db5-5acc4e676a7d",
+          "owner": "ffeeb411-f3fb-4ec8-95f8-22226d42a9d0/reviewer-1",
+          "status": "reviewing",
+          "commit": "3492ce5c865f1ce99f46103239641e09cf31da4e",
+          "baseCommit": "8a4ed65537f1a86d9cdd6499222f7a231212ab7d",
+          "submissionId": "afac4c45-425d-4a61-a374-b7f45f3cc254",
+          "createdAt": "2026-12-22T13:40:06.270Z"
+        }
+      }
+    },
+    {
+      "sequence": 531,
+      "at": "2026-12-22T13:40:10.356Z",
+      "type": "attempt",
+      "group": "ym7d33f2-birth",
+      "attemptId": "a64b7b03-601e-4de7-8e95-836529d743bd",
+      "taskId": "T448",
+      "previousStatus": "reviewing",
+      "status": "reviewing",
+      "changes": {
+        "dispatch": {
+          "id": "041adba0-e88f-4bae-a467-37a58b45393e",
+          "runner": "ffeeb411-f3fb-4ec8-95f8-22226d42a9d0",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "codex",
+          "model": "gpt-6.1-terra",
+          "status": "starting",
+          "startedAt": "2026-12-22T13:40:10.356Z"
+        }
+      }
+    },
+    {
+      "sequence": 532,
+      "at": "2026-12-22T13:40:10.388Z",
+      "type": "attempt",
+      "group": "ym7d33f2-birth",
+      "attemptId": "a64b7b03-601e-4de7-8e95-836529d743bd",
+      "taskId": "T448",
+      "previousStatus": "reviewing",
+      "status": "reviewing",
+      "changes": {
+        "dispatch": {
+          "id": "041adba0-e88f-4bae-a467-37a58b45393e",
+          "runner": "ffeeb411-f3fb-4ec8-95f8-22226d42a9d0",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "codex",
+          "model": "gpt-6.1-terra",
+          "status": "running",
+          "startedAt": "2026-12-22T13:40:10.356Z"
+        }
+      }
+    },
+    {
+      "sequence": 533,
+      "at": "2026-12-22T13:40:35.935Z",
+      "type": "attempt",
+      "group": "ym7d33f2-birth",
+      "attemptId": "a64b7b03-601e-4de7-8e95-836529d743bd",
+      "taskId": "T448",
+      "previousStatus": "reviewing",
+      "status": "approved",
+      "changes": {
+        "status": "approved",
+        "review": {
+          "id": "0d6cf21f-1ffe-4cae-8db5-5acc4e676a7d",
+          "owner": "ffeeb411-f3fb-4ec8-95f8-22226d42a9d0/reviewer-1",
+          "status": "approved",
+          "verdict": "approved",
+          "summary": "T448 commit 3492ce5c865f1ce99f46103239641e09cf31da4e meets the assigned acceptance and reviewed SSOT: a newborn star’s growth now waits until its coordinate slot can be drawn. Worker evidence reports the required checks passing; the coordinator owns the final gate.",
+          "findings": [],
+          "commit": "3492ce5c865f1ce99f46103239641e09cf31da4e",
+          "baseCommit": "8a4ed65537f1a86d9cdd6499222f7a231212ab7d",
+          "submissionId": "afac4c45-425d-4a61-a374-b7f45f3cc254",
+          "createdAt": "2026-12-22T13:40:06.270Z",
+          "finishedAt": "2026-12-22T13:40:35.935Z"
+        }
+      }
+    },
+    {
+      "sequence": 534,
+      "at": "2026-12-22T13:40:35.954Z",
+      "type": "attempt",
+      "group": "ym7d33f2-birth",
+      "attemptId": "a64b7b03-601e-4de7-8e95-836529d743bd",
+      "taskId": "T448",
+      "previousStatus": "approved",
+      "status": "approved",
+      "changes": {
+        "dispatch": {
+          "id": "041adba0-e88f-4bae-a467-37a58b45393e",
+          "runner": "ffeeb411-f3fb-4ec8-95f8-22226d42a9d0",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "codex",
+          "model": "gpt-6.1-terra",
+          "status": "finished",
+          "startedAt": "2026-12-22T13:40:10.356Z",
+          "finishedAt": "2026-12-22T13:40:35.954Z",
+          "error": null,
+          "summary": "T448 commit 3492ce5c865f1ce99f46103239641e09cf31da4e meets the assigned acceptance and reviewed SSOT: a newborn star’s growth now waits until its coordinate slot can be drawn. Worker evidence reports the required checks passing; the coordinator owns the final gate."
+        }
+      }
+    },
+    {
+      "sequence": 535,
+      "at": "2026-12-22T13:40:35.996Z",
+      "type": "attempt",
+      "group": "ym7d33f2-birth",
+      "attemptId": "a64b7b03-601e-4de7-8e95-836529d743bd",
+      "taskId": "T448",
+      "previousStatus": "approved",
+      "status": "integrating",
+      "changes": {
+        "status": "integrating"
       }
     }
   ]
