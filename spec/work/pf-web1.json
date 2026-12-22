@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "snapshotAt": "2026-12-22T22:50:21.701Z",
-  "sourceCommit": "9ec370cd9851faec216a9e459c415e86d4a2d3a3",
+  "snapshotAt": "2026-12-22T22:50:37.006Z",
+  "sourceCommit": "ff7157be5dbec16db04439ca5b0582df9403d2aa",
   "group": {
     "id": "pf-web1",
     "branch": "yammy/pf132228/1",
@@ -12,12 +12,31 @@
       "reviewers": 1,
       "maxPending": 8
     },
+    "ready": {
+      "commit": "ff7157be5dbec16db04439ca5b0582df9403d2aa",
+      "at": "2026-12-22T22:50:33.220Z",
+      "verified": false,
+      "owner": {
+        "tag": "pf132228",
+        "branch": "yammy/pf132228/1"
+      },
+      "checks": [
+        "bash /home/gusta/.cache/cosimosi-yammy/final-check.sh"
+      ],
+      "agentChecks": []
+    },
+    "integration": {
+      "reason": "owning-session-working",
+      "candidate": null,
+      "verified": false,
+      "scope": null
+    },
     "push": null,
     "review": "all",
     "taskScope": [
       "T449"
     ],
-    "runner": {
+    "lastRun": {
       "id": "5cb01a26-3467-4adc-a2d3-3aa8948b7d93",
       "adapter": "builtin",
       "providers": {
@@ -40,35 +59,9 @@
         }
       ],
       "startedAt": "2026-12-22T22:49:50.415Z",
-      "autopilot": true,
-      "decisionWaitMs": 1000
-    },
-    "lastRun": {
-      "id": "6c2c8851-cb78-4dc5-9483-b3dc7a00376b",
-      "adapter": "builtin",
-      "providers": {
-        "worker": {
-          "provider": "route",
-          "model": null,
-          "version": null
-        },
-        "reviewer": {
-          "provider": "route",
-          "model": null,
-          "version": null
-        }
-      },
-      "workers": [
-        {
-          "provider": "route",
-          "model": null,
-          "version": null
-        }
-      ],
-      "startedAt": "2026-12-22T22:33:54.680Z",
-      "stoppedAt": "2026-12-22T22:49:00.174Z",
-      "dispatched": 4,
-      "outcome": "dispatch-limit",
+      "stoppedAt": "2026-12-22T22:50:36.530Z",
+      "dispatched": 1,
+      "outcome": "completed",
       "failures": [],
       "autopilot": true,
       "decisionWaitMs": 1000
@@ -106,6 +99,9 @@
       "submittedBase": "9ec370cd9851faec216a9e459c415e86d4a2d3a3",
       "submissionId": "895fd525-e333-423d-8853-dc29ebaf88ed",
       "submittedAt": "2026-12-22T22:49:49.764Z",
+      "integratedCommit": "ff7157be5dbec16db04439ca5b0582df9403d2aa",
+      "integratedAt": "2026-12-22T22:50:33.053Z",
+      "cleanedAt": "2026-12-22T22:50:36.527Z",
       "risk": null,
       "dispatch": {
         "id": "405c4b95-8b4f-4b1f-8c31-deaf75f1c911",
@@ -198,6 +194,13 @@
           "startedAt": "2026-12-22T22:49:49.696Z",
           "finishedAt": "2026-12-22T22:49:49.696Z",
           "cached": "2026-12-22T22:48:36.325Z"
+        }
+      ],
+      "integrationVerification": [
+        {
+          "command": "pnpm --filter @cosimosi/universe exec vitest run src/latent-web.test.ts && pnpm --filter @cosimosi/universe-render exec vitest run src/use-scene-assembly.test.tsx",
+          "startedAt": "2026-12-22T22:50:26.967Z",
+          "finishedAt": "2026-12-22T22:50:32.860Z"
         }
       ]
     }
@@ -1216,6 +1219,137 @@
       "status": "integrating",
       "changes": {
         "status": "integrating"
+      }
+    },
+    {
+      "sequence": 42,
+      "at": "2026-12-22T22:50:32.944Z",
+      "type": "attempt",
+      "group": "pf-web1",
+      "attemptId": "1a483e53-3953-40c4-96c4-e99685d1091e",
+      "taskId": "T449",
+      "previousStatus": "integrating",
+      "status": "integrating",
+      "changes": {
+        "integrationVerification": [
+          {
+            "command": "pnpm --filter @cosimosi/universe exec vitest run src/latent-web.test.ts && pnpm --filter @cosimosi/universe-render exec vitest run src/use-scene-assembly.test.tsx",
+            "startedAt": "2026-12-22T22:50:26.967Z",
+            "finishedAt": "2026-12-22T22:50:32.860Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 43,
+      "at": "2026-12-22T22:50:33.053Z",
+      "type": "attempt",
+      "group": "pf-web1",
+      "attemptId": "1a483e53-3953-40c4-96c4-e99685d1091e",
+      "taskId": "T449",
+      "previousStatus": "integrating",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "integratedCommit": "ff7157be5dbec16db04439ca5b0582df9403d2aa",
+        "integratedAt": "2026-12-22T22:50:33.053Z"
+      }
+    },
+    {
+      "sequence": 44,
+      "at": "2026-12-22T22:50:33.222Z",
+      "type": "group",
+      "group": "pf-web1",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "ready": {
+          "commit": "ff7157be5dbec16db04439ca5b0582df9403d2aa",
+          "at": "2026-12-22T22:50:33.220Z",
+          "verified": false,
+          "owner": {
+            "tag": "pf132228",
+            "branch": "yammy/pf132228/1"
+          },
+          "checks": [
+            "bash /home/gusta/.cache/cosimosi-yammy/final-check.sh"
+          ],
+          "agentChecks": []
+        },
+        "integration": {
+          "reason": "owning-session-working",
+          "candidate": null,
+          "verified": false,
+          "scope": null
+        }
+      }
+    },
+    {
+      "sequence": 45,
+      "at": "2026-12-22T22:50:33.275Z",
+      "type": "attempt",
+      "group": "pf-web1",
+      "attemptId": "1a483e53-3953-40c4-96c4-e99685d1091e",
+      "taskId": "T449",
+      "previousStatus": "integrated",
+      "status": "cleaning",
+      "changes": {
+        "status": "cleaning"
+      }
+    },
+    {
+      "sequence": 46,
+      "at": "2026-12-22T22:50:36.527Z",
+      "type": "attempt",
+      "group": "pf-web1",
+      "attemptId": "1a483e53-3953-40c4-96c4-e99685d1091e",
+      "taskId": "T449",
+      "previousStatus": "cleaning",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "cleanedAt": "2026-12-22T22:50:36.527Z"
+      }
+    },
+    {
+      "sequence": 47,
+      "at": "2026-12-22T22:50:36.530Z",
+      "type": "group",
+      "group": "pf-web1",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "runner": null,
+        "lastRun": {
+          "id": "5cb01a26-3467-4adc-a2d3-3aa8948b7d93",
+          "adapter": "builtin",
+          "providers": {
+            "worker": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            },
+            "reviewer": {
+              "provider": "claude",
+              "model": null,
+              "version": "2.1.356 (Claude Code)"
+            }
+          },
+          "workers": [
+            {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          ],
+          "startedAt": "2026-12-22T22:49:50.415Z",
+          "stoppedAt": "2026-12-22T22:50:36.530Z",
+          "dispatched": 1,
+          "outcome": "completed",
+          "failures": [],
+          "autopilot": true,
+          "decisionWaitMs": 1000
+        }
       }
     }
   ]
