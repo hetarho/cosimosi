@@ -217,8 +217,9 @@ function segmentDistance(point: Rgb, from: Rgb, to: Rgb): number {
   return Math.hypot(...p.map((v, k) => v - t * (d[k] ?? 0)))
 }
 
-// The densest field at the web count bounds every instance index any field draws.
-const DENSEST_COUNT = Math.round(VALUES.rendering.starFieldCount * 2.4)
+// The populations T444 pins: the first 2,600 and 1,000 instance ids. The densest field at the web
+// count (2.4 × the web count) bounds every index any field draws and is checked as well.
+const STARLIGHT_SAMPLES = [2600, 1000, Math.round(VALUES.rendering.starFieldCount * 2.4)] as const
 
 describe('starlight colour temperature', () => {
   const anchor = linearOf(BACKDROP_STARLIGHT_COLORS.anchor)
@@ -236,7 +237,7 @@ describe('starlight colour temperature', () => {
     expect(anchorLight).toBeCloseTo(0.738, 3)
   })
 
-  for (const count of [DENSEST_COUNT, 1000]) {
+  for (const count of STARLIGHT_SAMPLES) {
     it(`moves each mote toward one end only and stays near-white (first ${count})`, () => {
       const sampled = tints(count)
       let near = 0
@@ -259,8 +260,8 @@ describe('starlight colour temperature', () => {
         if (tint[0] > tint[2]) warm++
         if (tint[0] / tint[2] < anchor[0] / anchor[2]) bluer++
       }
-      // After T444 (2,600 / 1,000): near 0.637 / 0.641, warm 0.216 / 0.218, bluer 0.100 / 0.098,
-      // max saturation 0.286 / 0.284.
+      // After T444 (first 2,600 / 1,000 / 6,240): near 0.637 / 0.641 / 0.640, warm 0.216 / 0.218 /
+      // 0.213, bluer 0.100 / 0.098 / 0.103, max saturation 0.286 / 0.284 / 0.286.
       expect(near / count).toBeGreaterThanOrEqual(0.55)
       expect(warm / count).toBeGreaterThanOrEqual(0.15)
       expect(bluer / count).toBeGreaterThanOrEqual(0.05)
@@ -269,21 +270,25 @@ describe('starlight colour temperature', () => {
     it(`spends the same light as the anchor (first ${count})`, () => {
       const lights = tints(count).map(luminance)
       const mean = lights.reduce((sum, v) => sum + v, 0) / count
-      // After T444: mean 0.998 and max 1.000 of the anchor's luminance.
+      // After T444 (all three populations): mean 0.998 and max 1.000 of the anchor's luminance.
       expect(Math.abs(mean / anchorLight - 1)).toBeLessThan(0.03)
       expect(Math.max(...lights) / anchorLight).toBeLessThanOrEqual(1.05)
     })
   }
 
-  it('draws temperature independently of the twinkle', () => {
-    const temperatures = Array.from({ length: DENSEST_COUNT }, (_, i) =>
-      backdropMoteHash(i, BACKDROP_STARLIGHT_TEMPERATURE_SALT),
-    )
-    for (const salt of [BACKDROP_SHIMMER_PHASE_SALT, BACKDROP_SHIMMER_RATE_SALT]) {
-      const twinkle = Array.from({ length: DENSEST_COUNT }, (_, i) => backdropMoteHash(i, salt))
-      expect(Math.abs(pearson(temperatures, twinkle))).toBeLessThan(0.05)
-    }
-  })
+  it.each([2600, STARLIGHT_SAMPLES[2]])(
+    'draws temperature independently of the twinkle (first %i)',
+    (count) => {
+      // After T444: r with phase / rate is 0.009 / -0.005 over 2,600 and -0.024 / -0.016 over 6,240.
+      const temperatures = Array.from({ length: count }, (_, i) =>
+        backdropMoteHash(i, BACKDROP_STARLIGHT_TEMPERATURE_SALT),
+      )
+      for (const salt of [BACKDROP_SHIMMER_PHASE_SALT, BACKDROP_SHIMMER_RATE_SALT]) {
+        const twinkle = Array.from({ length: count }, (_, i) => backdropMoteHash(i, salt))
+        expect(Math.abs(pearson(temperatures, twinkle))).toBeLessThan(0.05)
+      }
+    },
+  )
 
   it('uses a salt no other draw in the life file uses', () => {
     const source = readFileSync(new URL('./backdrop-life.ts', import.meta.url), 'utf8')
