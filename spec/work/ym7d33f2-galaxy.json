@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "snapshotAt": "2026-12-22T10:31:33.875Z",
-  "sourceCommit": "430a8ec3978d6f95e70d05ec5fd2efc7c3672ca4",
+  "snapshotAt": "2026-12-22T10:39:15.319Z",
+  "sourceCommit": "2c876bdacfbe72ff9b051b870305eed4f02c194f",
   "group": {
     "id": "ym7d33f2-galaxy",
     "branch": "yammy/ym7d33f2/2",
@@ -17,6 +17,32 @@
     "taskScope": [
       "T446"
     ],
+    "runner": {
+      "id": "f911f81a-c066-4608-8180-ff9fae3de417",
+      "adapter": "builtin",
+      "providers": {
+        "worker": {
+          "provider": "route",
+          "model": null,
+          "version": null
+        },
+        "reviewer": {
+          "provider": "route",
+          "model": null,
+          "version": null
+        }
+      },
+      "workers": [
+        {
+          "provider": "route",
+          "model": null,
+          "version": null
+        }
+      ],
+      "startedAt": "2026-12-22T10:31:47.888Z",
+      "autopilot": true,
+      "decisionWaitMs": 60000
+    },
     "lastRun": {
       "id": "b76fa090-084a-4a03-a329-2c61693d6080",
       "adapter": "builtin",
@@ -62,21 +88,14 @@
   },
   "summary": {
     "total": 1,
-    "completed": 0,
-    "remaining": 1,
+    "completed": 1,
+    "remaining": 0,
     "running": 0,
     "review": 0,
-    "blocked": 1,
+    "blocked": 0,
     "unassigned": 0
   },
-  "tasks": [
-    {
-      "id": "T446",
-      "title": "The galaxy painting's nebula is in the opening frame",
-      "dep": [],
-      "status": "blocked"
-    }
-  ],
+  "tasks": [],
   "attempts": [
     {
       "id": "f61ff841-f958-4400-bb01-5673f1bba931",
@@ -86,30 +105,45 @@
         "T446"
       ],
       "lane": null,
-      "owner": "b76fa090-084a-4a03-a329-2c61693d6080/worker-1",
+      "owner": "f911f81a-c066-4608-8180-ff9fae3de417/worker-1",
       "contributors": [
-        "b76fa090-084a-4a03-a329-2c61693d6080/worker-1"
+        "b76fa090-084a-4a03-a329-2c61693d6080/worker-1",
+        "f911f81a-c066-4608-8180-ff9fae3de417/worker-1"
       ],
-      "status": "blocked",
-      "reason": "decision: T446: 구름을 포함한 실제 프로파일로 재면 x축 기울임만으로는 40°–50° 범위에서 pinned 16:9 아래쪽 절반 ×3 기준을 넘지 못합니다(45°에서 ×2.75, 50°에서 ×2.87, 50°에서는 중앙 원뿔 60% 기준도 실패). 어느 쪽으로 정하시겠습니까?",
+      "status": "integrated",
+      "reason": null,
       "createdAt": "2026-12-22T10:00:21.833Z",
       "startCommit": "ae8449412524a7cf2145f793649abfb78b2f19d9",
-      "submittedBase": "ae8449412524a7cf2145f793649abfb78b2f19d9",
-      "submissionId": "55ad2fac-82b0-4aa9-9154-5a2292fd7d1a",
-      "submittedAt": "2026-12-22T10:12:03.834Z",
+      "verifiedCommit": "97e5397dfdd7d432600262c2f935846ffdfbbfec",
+      "submittedBase": "2c876bdacfbe72ff9b051b870305eed4f02c194f",
+      "submissionId": "d41e4a9b-4049-416b-ac48-7eda9d154850",
+      "submittedAt": "2026-12-22T10:38:55.369Z",
       "risk": null,
       "dispatch": {
-        "id": "1a2f006a-be2e-486c-8c26-65edd7fcfd46",
-        "runner": "b76fa090-084a-4a03-a329-2c61693d6080",
-        "role": "worker",
+        "id": "10eaf634-fbcb-4caa-9398-3131ee526dc9",
+        "runner": "f911f81a-c066-4608-8180-ff9fae3de417",
+        "role": "reviewer",
         "slot": 1,
-        "provider": "claude",
-        "model": "opus",
+        "provider": "codex",
+        "model": "gpt-6.1-terra",
         "status": "finished",
-        "startedAt": "2026-12-22T10:12:23.459Z",
-        "finishedAt": "2026-12-22T10:12:58.866Z",
+        "startedAt": "2026-12-22T10:38:56.118Z",
+        "finishedAt": "2026-12-22T10:39:14.579Z",
         "error": null,
-        "summary": "리뷰 지적(P2)대로, 회전에 극축 190° spin을 더한 것은 구현자가 정할 수 없는 기획 판단이었습니다. 그래서 이번 수정은 blocked로 돌려보내고 기획자 결정을 요청합니다.\n\n**보존한 상태**\n- 코드(`galaxy-sky.ts`, `galaxy-sky.test.ts`)는 b4c1f297 그대로 두었습니다. 지금은 46° 기울임과 190° spin이 들어 있고, 모든 기준을 통과합니다.\n- 태스크 result에는 correction 줄만 추가했습니다. 같은 화면 조건에서 x축 기울임만 쓸 때의 기준별 배율을 적었습니다.\n\n**x축 기울임만 쓸 때의 배율** (회전 전 아래쪽 절반 휘도 대비)\n\n| 각도 | pinned 16:9 (중앙 원뿔 ÷ 아래쪽 절반) | pinned 9:19.5 | free 16:9 | free 9:19.5 | 어두운 화면 수 |\n|---|---|---|---|---|---|\n| 45° | ×2.75 (0.58) | ×3.65 (0.44) | ×2.16 | ×3.80 | 4 |\n| 50° | ×2.87 (0.64) | ×4.48 | ×2.12 | ×3.66 | 3 |\n\n- 45°에서는 pinned 16:9의 \"×3\" 기준 하나만 통과하지 못합니다.\n- 40°–50° 범위에서는 50°의 ×2.87이 최대이고, 이때는 중앙 원뿔이 아래쪽 절반의 60%를 넘습니다(0.64).\n- pinned 기준을 ×2.5로 낮추면 42°–45°에서 모든 기준이 통과합니다. 42°에서는 ×2.61과 ×2.95이고, 중앙 원뿔 비율은 0.55와 0.47입니다.\n\n**원인**\n- 구름 전선이 더하는 빛 때문에 회전 전 값(0.0076)이 조정자가 그림만으로 잰 값(0.004)보다 높습니다.\n\n**검사**\n- 이번 수정에서는 코드를 바꾸지 않았으므로 검사를 다시 돌리지 않았습니다.\n- 이전 실행 결과(lint, typecheck, affected 테스트)는 b4c1f297 기준입니다."
+        "summary": "T446 at 97e5397 meets the assigned rotation and sampling criteria. The task owner’s recorded decision permits the composed rotation, resolving the prior review finding. Worker evidence records passing task-tier checks; the coordinator owns the final gate and the later visual sign-off."
+      },
+      "review": {
+        "id": "588df5e2-1cfe-4dda-b3ee-932958322eb0",
+        "owner": "f911f81a-c066-4608-8180-ff9fae3de417/reviewer-1",
+        "status": "approved",
+        "verdict": "approved",
+        "summary": "T446 at 97e5397 meets the assigned rotation and sampling criteria. The task owner’s recorded decision permits the composed rotation, resolving the prior review finding. Worker evidence records passing task-tier checks; the coordinator owns the final gate and the later visual sign-off.",
+        "findings": [],
+        "commit": "97e5397dfdd7d432600262c2f935846ffdfbbfec",
+        "baseCommit": "2c876bdacfbe72ff9b051b870305eed4f02c194f",
+        "submissionId": "d41e4a9b-4049-416b-ac48-7eda9d154850",
+        "createdAt": "2026-12-22T10:38:55.495Z",
+        "finishedAt": "2026-12-22T10:39:14.567Z"
       },
       "reviewHistory": [
         {
@@ -137,13 +171,13 @@
       "steps": [
         {
           "taskId": "T446",
-          "commit": "b4c1f2978a9601d16403604b59e29c398789d62e",
-          "at": "2026-12-22T10:12:03.820Z",
+          "commit": "97e5397dfdd7d432600262c2f935846ffdfbbfec",
+          "at": "2026-12-22T10:38:55.357Z",
           "verification": [
             {
               "command": "pnpm lint && pnpm typecheck:affected && pnpm test:affected",
-              "startedAt": "2026-12-22T10:09:25.625Z",
-              "finishedAt": "2026-12-22T10:12:03.713Z"
+              "startedAt": "2026-12-22T10:35:43.850Z",
+              "finishedAt": "2026-12-22T10:38:55.257Z"
             }
           ]
         }
@@ -151,8 +185,8 @@
       "verification": [
         {
           "command": "pnpm lint && pnpm typecheck:affected && pnpm test:affected",
-          "startedAt": "2026-12-22T10:09:25.625Z",
-          "finishedAt": "2026-12-22T10:12:03.713Z"
+          "startedAt": "2026-12-22T10:35:43.850Z",
+          "finishedAt": "2026-12-22T10:38:55.257Z"
         }
       ]
     }
@@ -760,6 +794,349 @@
             ]
           }
         }
+      }
+    },
+    {
+      "sequence": 253,
+      "at": "2026-12-22T10:31:40.797Z",
+      "type": "attempt",
+      "group": "ym7d33f2-galaxy",
+      "attemptId": "f61ff841-f958-4400-bb01-5673f1bba931",
+      "taskId": "T446",
+      "previousStatus": "blocked",
+      "status": "doing",
+      "changes": {
+        "status": "doing",
+        "reason": null
+      }
+    },
+    {
+      "sequence": 254,
+      "at": "2026-12-22T10:31:47.896Z",
+      "type": "group",
+      "group": "ym7d33f2-galaxy",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "runner": {
+          "id": "f911f81a-c066-4608-8180-ff9fae3de417",
+          "adapter": "builtin",
+          "providers": {
+            "worker": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            },
+            "reviewer": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          },
+          "workers": [
+            {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          ],
+          "startedAt": "2026-12-22T10:31:47.888Z",
+          "autopilot": true,
+          "decisionWaitMs": 60000
+        }
+      }
+    },
+    {
+      "sequence": 255,
+      "at": "2026-12-22T10:31:47.916Z",
+      "type": "attempt",
+      "group": "ym7d33f2-galaxy",
+      "attemptId": "f61ff841-f958-4400-bb01-5673f1bba931",
+      "taskId": "T446",
+      "previousStatus": "doing",
+      "status": "doing",
+      "changes": {
+        "owner": "f911f81a-c066-4608-8180-ff9fae3de417/worker-1",
+        "contributors": [
+          "b76fa090-084a-4a03-a329-2c61693d6080/worker-1",
+          "f911f81a-c066-4608-8180-ff9fae3de417/worker-1"
+        ]
+      }
+    },
+    {
+      "sequence": 256,
+      "at": "2026-12-22T10:31:53.290Z",
+      "type": "attempt",
+      "group": "ym7d33f2-galaxy",
+      "attemptId": "f61ff841-f958-4400-bb01-5673f1bba931",
+      "taskId": "T446",
+      "previousStatus": "doing",
+      "status": "doing",
+      "changes": {
+        "dispatch": {
+          "id": "584d44e8-e98a-48e5-8dbf-afb29051882e",
+          "runner": "f911f81a-c066-4608-8180-ff9fae3de417",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": "opus",
+          "status": "starting",
+          "startedAt": "2026-12-22T10:31:53.290Z"
+        }
+      }
+    },
+    {
+      "sequence": 257,
+      "at": "2026-12-22T10:31:53.328Z",
+      "type": "attempt",
+      "group": "ym7d33f2-galaxy",
+      "attemptId": "f61ff841-f958-4400-bb01-5673f1bba931",
+      "taskId": "T446",
+      "previousStatus": "doing",
+      "status": "doing",
+      "changes": {
+        "dispatch": {
+          "id": "584d44e8-e98a-48e5-8dbf-afb29051882e",
+          "runner": "f911f81a-c066-4608-8180-ff9fae3de417",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": "opus",
+          "status": "running",
+          "startedAt": "2026-12-22T10:31:53.290Z"
+        }
+      }
+    },
+    {
+      "sequence": 258,
+      "at": "2026-12-22T10:35:42.845Z",
+      "type": "attempt",
+      "group": "ym7d33f2-galaxy",
+      "attemptId": "f61ff841-f958-4400-bb01-5673f1bba931",
+      "taskId": "T446",
+      "previousStatus": "doing",
+      "status": "committing",
+      "changes": {
+        "status": "committing"
+      }
+    },
+    {
+      "sequence": 259,
+      "at": "2026-12-22T10:35:43.737Z",
+      "type": "attempt",
+      "group": "ym7d33f2-galaxy",
+      "attemptId": "f61ff841-f958-4400-bb01-5673f1bba931",
+      "taskId": "T446",
+      "previousStatus": "committing",
+      "status": "doing",
+      "changes": {
+        "status": "doing"
+      }
+    },
+    {
+      "sequence": 260,
+      "at": "2026-12-22T10:35:43.764Z",
+      "type": "attempt",
+      "group": "ym7d33f2-galaxy",
+      "attemptId": "f61ff841-f958-4400-bb01-5673f1bba931",
+      "taskId": "T446",
+      "previousStatus": "doing",
+      "status": "verifying",
+      "changes": {
+        "status": "verifying"
+      }
+    },
+    {
+      "sequence": 261,
+      "at": "2026-12-22T10:38:55.369Z",
+      "type": "attempt",
+      "group": "ym7d33f2-galaxy",
+      "attemptId": "f61ff841-f958-4400-bb01-5673f1bba931",
+      "taskId": "T446",
+      "previousStatus": "verifying",
+      "status": "ready",
+      "changes": {
+        "status": "ready",
+        "submittedBase": "2c876bdacfbe72ff9b051b870305eed4f02c194f",
+        "submissionId": "d41e4a9b-4049-416b-ac48-7eda9d154850",
+        "submittedAt": "2026-12-22T10:38:55.369Z",
+        "steps": [
+          {
+            "taskId": "T446",
+            "commit": "97e5397dfdd7d432600262c2f935846ffdfbbfec",
+            "at": "2026-12-22T10:38:55.357Z",
+            "verification": [
+              {
+                "command": "pnpm lint && pnpm typecheck:affected && pnpm test:affected",
+                "startedAt": "2026-12-22T10:35:43.850Z",
+                "finishedAt": "2026-12-22T10:38:55.257Z"
+              }
+            ]
+          }
+        ],
+        "verification": [
+          {
+            "command": "pnpm lint && pnpm typecheck:affected && pnpm test:affected",
+            "startedAt": "2026-12-22T10:35:43.850Z",
+            "finishedAt": "2026-12-22T10:38:55.257Z"
+          }
+        ],
+        "verifiedCommit": "97e5397dfdd7d432600262c2f935846ffdfbbfec"
+      }
+    },
+    {
+      "sequence": 262,
+      "at": "2026-12-22T10:38:55.382Z",
+      "type": "attempt",
+      "group": "ym7d33f2-galaxy",
+      "attemptId": "f61ff841-f958-4400-bb01-5673f1bba931",
+      "taskId": "T446",
+      "previousStatus": "ready",
+      "status": "ready",
+      "changes": {
+        "dispatch": {
+          "id": "584d44e8-e98a-48e5-8dbf-afb29051882e",
+          "runner": "f911f81a-c066-4608-8180-ff9fae3de417",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": "opus",
+          "status": "finished",
+          "startedAt": "2026-12-22T10:31:53.290Z",
+          "finishedAt": "2026-12-22T10:38:55.382Z",
+          "error": null,
+          "summary": "조정자 지시에 따라 T446을 마무리했습니다. 과제 책임자가 A안(회전 합성 허용)을 결정했기 때문입니다.\n\n**코드**\n- `galaxy-sky.ts`와 `galaxy-sky.test.ts`는 b4c1f297과 같습니다(diff 없음). WIP 커밋도 코드를 바꾸지 않았습니다.\n- `GALAXY_SKY_TURN`은 그대로입니다: world x축으로 46° 기울인 다음, 그림의 극축을 기준으로 190° 돌립니다.\n\n**태스크 result 수정**\n- `limits`: spin을 넣은 근거로 과제 책임자의 결정(impl notes, 430a8ec3)을 적었습니다.\n- correction 줄: 결정으로 해소되었다고 적었습니다. x축 기울임만 쓸 때의 배율(40°·45°·46°·50°)은 기록으로 남겼습니다.\n- `at`, `verified`: 이번 검사에 맞게 갱신했습니다.\n- acceptance 네 항목은 이미 `[v]`로 체크되어 있습니다. 측정값(회전 전→후)은 이전과 같습니다.\n\n| 시작 화면 | 아래쪽 절반 배율 | 중앙 원뿔 ÷ 아래쪽 절반 |\n|---|---|---|\n| pinned 16:9 | ×5.19 | 0.35 |\n| pinned 9:19.5 | ×6.12 | 0.29 |\n| free 16:9 | ×5.50 | 해당 없음 |\n| free 9:19.5 | ×9.39 | 해당 없음 |\n\n- pinned 한 바퀴의 12개 화면 중 5개가 가장 밝은 화면의 60% 아래입니다(기준은 3개 이상).\n\n**검사**\n- `vibe check --tier task`를 한 번 실행했고 모두 통과했습니다. diff base는 ae844941이고, 실행한 명령은 `pnpm lint && pnpm typecheck:affected && pnpm test:affected`입니다.\n- 병합으로 들어온 spec 파일 때문에 영향 범위가 넓어져 모든 workspace의 테스트가 돌았습니다.\n  - `3d-renderer`: 646개(새 테스트와 수정하지 않은 `sky-effects.test.ts` 포함)\n  - `universe`: 408개, `universe-render`: 72개\n  - `mobile`: 162개, `web`: 665개\n- 지난번에 실패했던 모바일 `DiaryReaderBlock.test.tsx`(act() 콘솔 가드에 걸림)는 이번에는 실패하지 않았습니다.\n- 최종 `pnpm check`는 조정자가 실행합니다.\n\n**작업 트리**\n- 이번 작업에서 바꾼 파일은 `spec/tasks/T446.galaxy-arrival-frame.md`뿐입니다.\n- b4c1f297과 비교하면 `spec/STATE.md`와 `spec/work/ym7d33f2-galaxy.json`도 달라 보입니다. 이 두 파일은 기획 브랜치 병합으로 들어온 변경이고, 제가 고친 것이 아닙니다."
+        }
+      }
+    },
+    {
+      "sequence": 263,
+      "at": "2026-12-22T10:38:55.495Z",
+      "type": "attempt",
+      "group": "ym7d33f2-galaxy",
+      "attemptId": "f61ff841-f958-4400-bb01-5673f1bba931",
+      "taskId": "T446",
+      "previousStatus": "ready",
+      "status": "reviewing",
+      "changes": {
+        "status": "reviewing",
+        "review": {
+          "id": "588df5e2-1cfe-4dda-b3ee-932958322eb0",
+          "owner": "f911f81a-c066-4608-8180-ff9fae3de417/reviewer-1",
+          "status": "reviewing",
+          "commit": "97e5397dfdd7d432600262c2f935846ffdfbbfec",
+          "baseCommit": "2c876bdacfbe72ff9b051b870305eed4f02c194f",
+          "submissionId": "d41e4a9b-4049-416b-ac48-7eda9d154850",
+          "createdAt": "2026-12-22T10:38:55.495Z"
+        }
+      }
+    },
+    {
+      "sequence": 264,
+      "at": "2026-12-22T10:38:56.118Z",
+      "type": "attempt",
+      "group": "ym7d33f2-galaxy",
+      "attemptId": "f61ff841-f958-4400-bb01-5673f1bba931",
+      "taskId": "T446",
+      "previousStatus": "reviewing",
+      "status": "reviewing",
+      "changes": {
+        "dispatch": {
+          "id": "10eaf634-fbcb-4caa-9398-3131ee526dc9",
+          "runner": "f911f81a-c066-4608-8180-ff9fae3de417",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "codex",
+          "model": "gpt-6.1-terra",
+          "status": "starting",
+          "startedAt": "2026-12-22T10:38:56.118Z"
+        }
+      }
+    },
+    {
+      "sequence": 265,
+      "at": "2026-12-22T10:38:56.138Z",
+      "type": "attempt",
+      "group": "ym7d33f2-galaxy",
+      "attemptId": "f61ff841-f958-4400-bb01-5673f1bba931",
+      "taskId": "T446",
+      "previousStatus": "reviewing",
+      "status": "reviewing",
+      "changes": {
+        "dispatch": {
+          "id": "10eaf634-fbcb-4caa-9398-3131ee526dc9",
+          "runner": "f911f81a-c066-4608-8180-ff9fae3de417",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "codex",
+          "model": "gpt-6.1-terra",
+          "status": "running",
+          "startedAt": "2026-12-22T10:38:56.118Z"
+        }
+      }
+    },
+    {
+      "sequence": 266,
+      "at": "2026-12-22T10:39:14.567Z",
+      "type": "attempt",
+      "group": "ym7d33f2-galaxy",
+      "attemptId": "f61ff841-f958-4400-bb01-5673f1bba931",
+      "taskId": "T446",
+      "previousStatus": "reviewing",
+      "status": "approved",
+      "changes": {
+        "status": "approved",
+        "review": {
+          "id": "588df5e2-1cfe-4dda-b3ee-932958322eb0",
+          "owner": "f911f81a-c066-4608-8180-ff9fae3de417/reviewer-1",
+          "status": "approved",
+          "verdict": "approved",
+          "summary": "T446 at 97e5397 meets the assigned rotation and sampling criteria. The task owner’s recorded decision permits the composed rotation, resolving the prior review finding. Worker evidence records passing task-tier checks; the coordinator owns the final gate and the later visual sign-off.",
+          "findings": [],
+          "commit": "97e5397dfdd7d432600262c2f935846ffdfbbfec",
+          "baseCommit": "2c876bdacfbe72ff9b051b870305eed4f02c194f",
+          "submissionId": "d41e4a9b-4049-416b-ac48-7eda9d154850",
+          "createdAt": "2026-12-22T10:38:55.495Z",
+          "finishedAt": "2026-12-22T10:39:14.567Z"
+        }
+      }
+    },
+    {
+      "sequence": 267,
+      "at": "2026-12-22T10:39:14.579Z",
+      "type": "attempt",
+      "group": "ym7d33f2-galaxy",
+      "attemptId": "f61ff841-f958-4400-bb01-5673f1bba931",
+      "taskId": "T446",
+      "previousStatus": "approved",
+      "status": "approved",
+      "changes": {
+        "dispatch": {
+          "id": "10eaf634-fbcb-4caa-9398-3131ee526dc9",
+          "runner": "f911f81a-c066-4608-8180-ff9fae3de417",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "codex",
+          "model": "gpt-6.1-terra",
+          "status": "finished",
+          "startedAt": "2026-12-22T10:38:56.118Z",
+          "finishedAt": "2026-12-22T10:39:14.579Z",
+          "error": null,
+          "summary": "T446 at 97e5397 meets the assigned rotation and sampling criteria. The task owner’s recorded decision permits the composed rotation, resolving the prior review finding. Worker evidence records passing task-tier checks; the coordinator owns the final gate and the later visual sign-off."
+        }
+      }
+    },
+    {
+      "sequence": 268,
+      "at": "2026-12-22T10:39:14.609Z",
+      "type": "attempt",
+      "group": "ym7d33f2-galaxy",
+      "attemptId": "f61ff841-f958-4400-bb01-5673f1bba931",
+      "taskId": "T446",
+      "previousStatus": "approved",
+      "status": "integrating",
+      "changes": {
+        "status": "integrating"
       }
     }
   ]
