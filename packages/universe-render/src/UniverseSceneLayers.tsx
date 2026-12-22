@@ -97,9 +97,10 @@ export function UniverseSceneLayers({
   nebulaResolution,
   onPixelRatio,
 }: UniverseSceneLayersProps) {
-  // The arrival rise belongs to the layers' whole life, not to the outer scene: the inner sky swaps
-  // `SpotlightDim` out and back, and the light must not rise a second time on return. Its stepper is
-  // the first frame callback, so `SpotlightDim` reads the gain of the frames before this one.
+  // The arrival rise belongs to the layers' whole life, not to the outer scene: it carries on through
+  // the inner sky and never rises a second time on return. Its stepper is the first frame callback
+  // and `SpotlightDim`, the one exposure writer, mounts right after it in both branches, so each
+  // frame applies the gain of the frames before it.
   const arrival = useRef(createArrivalLight(reducedMotion))
   const stepArrival = useMemo(
     () => (delta: number) => stepArrivalLight(arrival.current, delta, reducedMotion),
@@ -139,6 +140,7 @@ export function UniverseSceneLayers({
   return (
     <>
       <FrameTick onFrame={stepArrival} />
+      <SpotlightDim reducedMotion={reducedMotion} arrival={arrival} suspended={inner} />
       {/* A chosen backdrop returns with the outer scene on the far part of each crossing. */}
       <SkySphere
         stops={skyStops}
@@ -226,7 +228,6 @@ export function UniverseSceneLayers({
             neuronIndexById={nodeIndex?.neurons ?? EMPTY_NODE_INDEX}
             reducedMotion={reducedMotion}
           />
-          <SpotlightDim reducedMotion={reducedMotion} arrival={arrival} />
         </>
       )}
       <NavigationRig

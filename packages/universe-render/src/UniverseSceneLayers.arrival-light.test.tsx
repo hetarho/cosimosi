@@ -65,6 +65,7 @@ vi.mock('./LatentWebLayer.tsx', () => ({ LatentWebLayer: () => null }))
 vi.mock('./NebulaField.tsx', () => ({ NebulaField: () => null }))
 vi.mock('./StarLayer.tsx', () => ({ StarLayer: () => null }))
 
+import { accumulateArrivalLight, arrivalLightGain } from './arrival-light.ts'
 import { UNIVERSE_BACKDROP, UniverseSceneLayers } from './UniverseSceneLayers.tsx'
 import type { InnerSkyVisit } from './use-inner-sky.ts'
 import type { UniverseSceneState } from './use-universe-scene.ts'
@@ -138,26 +139,75 @@ it('rises from dark in frame order: frame n applies the gain of frames 1 to n−
   expect(renderer.writes.at(-1)).toBe(gainAt(1 / 30 + 1 / 60))
 })
 
-it('keeps one rise across the swap to the inner sky and back (no second rise on return)', () => {
-  const view = render(layers(null, false))
-  for (let i = 0; i < 30; i += 1) frame(1 / 60)
-  const beforeSwap = renderer.writes.at(-1)!
-  expect(beforeSwap).toBeGreaterThan(0)
-  expect(beforeSwap).toBeLessThan(1)
-
-  // Inside, `SpotlightDim` is swapped out (and gives the host's exposure back), but the clock the
-  // layers own keeps stepping, so the rise completes there rather than waiting for the return.
-  view.rerender(layers(flight, true))
-  expect(renderer.toneMappingExposure).toBe(HOST_EXPOSURE)
-  for (let i = 0; i < 150; i += 1) frame(1 / 60)
-
-  view.rerender(layers(null, false))
-  const writes = renderer.writes.length
-  for (let i = 0; i < 30; i += 1) {
+it('keeps one rise through the inner sky and back: no cut to full, no second rise', () => {
+  // Each frame applies the gain of the time accumulated before it, on one curve whichever branch
+  // is shown; the rise is swapped in and out of the inner sky mid-way, twice.
+  let accumulated = 0
+  let previous = 0
+  const expectFrame = () => {
+    const expected = arrivalLightGain(accumulated)
     frame(1 / 60)
-    expect(scale()).toBe(1)
+    accumulated = accumulateArrivalLight(accumulated, 1 / 60)
+    const written = renderer.writes.at(-1)!
+    if (expected < 1) expect(written).toBe(expected)
+    else expect(scale()).toBe(1)
+    expect(expected).toBeGreaterThanOrEqual(previous)
+    previous = expected
   }
+
+  const view = render(layers(null, false))
+  for (let i = 0; i < 30; i += 1) expectFrame()
+  expect(previous).toBeGreaterThan(0)
+  expect(previous).toBeLessThan(1)
+
+  let exposure = renderer.toneMappingExposure
+  view.rerender(layers(flight, true))
+  expect(renderer.toneMappingExposure).toBe(exposure) // the swap itself gives no light back
+  for (let i = 0; i < 30; i += 1) expectFrame()
+  expect(previous).toBeLessThan(1)
+
+  exposure = renderer.toneMappingExposure
+  view.rerender(layers(null, false))
+  expect(renderer.toneMappingExposure).toBe(exposure) // and returning early does not dim again
+  for (let i = 0; i < 90; i += 1) expectFrame()
+  expect(scale()).toBe(1)
+
+  const writes = renderer.writes.length
+  view.rerender(layers(flight, true))
+  for (let i = 0; i < 10; i += 1) frame(1 / 60)
+  view.rerender(layers(null, false))
+  for (let i = 0; i < 10; i += 1) frame(1 / 60)
+  expect(scale()).toBe(1)
   expect(renderer.writes).toHaveLength(writes)
+})
+
+it('rises from dark when the layers mount straight into the inner sky', () => {
+  render(layers(flight, true))
+  frame(0.4)
+  expect(renderer.writes).toEqual([0])
+  frame(1 / 60)
+  expect(renderer.writes.at(-1)).toBe(gainAt(1 / 30))
+  frame(1 / 60)
+  expect(renderer.writes.at(-1)).toBe(gainAt(1 / 30 + 1 / 60))
+})
+
+it('drops a spotlight on entering the inner sky as an unmount did, keeping only the rise', () => {
+  useSpotlightStore.getState().spotlight(['memory-a'])
+  const view = render(layers(null, false))
+  vi.runAllTimers()
+  for (let i = 0; i < 20; i += 1) frame(1 / 60)
+  expect(useSpotlightStore.getState().memoryIds).toEqual(['memory-a'])
+  const dimmed = scale()
+
+  view.rerender(layers(flight, true))
+  vi.runAllTimers()
+  expect(useSpotlightStore.getState().memoryIds).toEqual([])
+  frame(1 / 60)
+  // The 21st frame applies the gain of the 20 before it, alone: the dim is given back at once.
+  expect(renderer.writes.at(-1)).toBe(
+    arrivalLightGain(Array.from({ length: 20 }, () => 1 / 60).reduce(accumulateArrivalLight, 0)),
+  )
+  expect(scale()).toBeGreaterThan(dimmed)
 })
 
 it('starts fully lit under reduced motion', () => {
