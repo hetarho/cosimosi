@@ -8,7 +8,7 @@ gusta-kind: review
 Write a job's embeddings in bounded batches instead of one committed statement per neuron.
 
 ## findings
-- F1 [o] P2 `apps/api/internal/memory/pg/store.go:234` sends one autocommitted upsert per neuron. `embed` jobs carry a launch's neurons and `consolidate` jobs carry the whole replay set (CONSOL-12), so a job with 300 live neurons costs 300 round trips and commits (counted from the loop). Elapsed time is not yet measured. →T450
+- F1 [o] P2 `apps/api/internal/memory/pg/store.go:234` sends one autocommitted upsert per neuron. `embed` jobs carry a launch's neurons and `consolidate` jobs carry the whole replay set (CONSOL-12), so a job with 300 live neurons costs 300 round trips and commits (counted from the loop). Elapsed time is not yet measured. →T450 →T453
 - F2 [?] P3 `GetUniverse` reads and decodes gist ladders its response never carries. A sub-bullet of MEM-15 speaks of the next read, so its meaning needs the owner's decision before the read is narrowed. Held.
 
 ## notes
