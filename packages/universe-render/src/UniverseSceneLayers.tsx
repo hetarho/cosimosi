@@ -3,6 +3,7 @@ import {
   FrameTick,
   NavigationRig,
   PostFX,
+  SKY_FOLLOW_RADIUS,
   STAR_FIELD_PROFILE,
   SkySphere,
   StarField,
@@ -133,8 +134,8 @@ export function UniverseSceneLayers({
       <SkySphere
         stops={skyStops}
         effect={inner ? 'galaxy' : wearing.BACKGROUND}
-        followCamera={inner}
-        radius={inner ? 14000 : undefined}
+        followCamera
+        radius={inner ? 14000 : SKY_FOLLOW_RADIUS}
         reducedMotion={reducedMotion}
         rateRef={advanceSkyRate}
       />

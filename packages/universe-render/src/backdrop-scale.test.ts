@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { SKY_SPHERE_RADIUS, UNIVERSE_CANVAS_FAR } from '@cosimosi/3d-renderer'
+import { SKY_FOLLOW_RADIUS, SKY_SPHERE_RADIUS, UNIVERSE_CANVAS_FAR } from '@cosimosi/3d-renderer'
 import { UNIVERSE_CAMERA_RIG } from '@cosimosi/universe/scene'
 
 import { UNIVERSE_BACKDROP } from './UniverseSceneLayers.tsx'
@@ -26,6 +26,20 @@ describe('backdrop scale ordering', () => {
           chain[i - 1]!,
         )
       }
+    })
+
+    it(`keeps the followed ${platform} sky past every mote and inside the far plane`, () => {
+      // Centred on the camera, the sky must clear the farthest a mote can be from the eye: the
+      // zoom-out limit plus the shell radius. It tests depth after the opaque motes, so a nearer
+      // sphere would paint over them (VIS-42).
+      const farthestMote = UNIVERSE_CAMERA_RIG.maxDistance + profile.starField.radius
+      expect(SKY_FOLLOW_RADIUS - farthestMote).toBeGreaterThanOrEqual(100)
+      expect(SKY_FOLLOW_RADIUS).toBeLessThan(UNIVERSE_CANVAS_FAR)
+      // The free hold's pan is unbounded: every mote stays in front of the followed sky while the
+      // camera is within the sky-sphere radius of the origin, where the origin-centred sphere it
+      // replaces already lost the camera, so no camera position is worse than before.
+      expect(SKY_SPHERE_RADIUS + profile.starField.radius).toBeLessThanOrEqual(SKY_FOLLOW_RADIUS)
+      expect(SKY_FOLLOW_RADIUS + 50).toBeLessThanOrEqual(UNIVERSE_CANVAS_FAR)
     })
   }
 

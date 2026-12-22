@@ -11,6 +11,7 @@ import {
   FocusPulse,
   PostFX,
   SkinProvider,
+  SKY_FOLLOW_RADIUS,
   SkySphere,
   StarField,
   UniverseCanvas,
@@ -222,8 +223,8 @@ function DemoCanvasHost({
         <SkySphere
           stops={skyStops}
           effect={visit.flight ? 'galaxy' : skyEffect}
-          followCamera={!!visit.flight}
-          radius={visit.flight ? 14000 : undefined}
+          followCamera
+          radius={visit.flight ? 14000 : SKY_FOLLOW_RADIUS}
           reducedMotion={reducedMotion}
           rateRef={advanceSkyRate}
         />

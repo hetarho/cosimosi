@@ -1,5 +1,5 @@
 import { StrictMode } from 'react'
-import { act, createRoot, extend, type RootState } from '@react-three/fiber'
+import { act, createRoot, extend, type RootState, type RootStore } from '@react-three/fiber'
 import * as THREE from 'three/webgpu'
 import { expect, it, onTestFinished, vi } from 'vitest'
 
@@ -83,9 +83,11 @@ async function mountSky() {
   })
   const material = () =>
     (scene.children[0] as THREE.Mesh<THREE.BufferGeometry, SkyMaterial>).material
+  let store: RootStore | undefined
+  let time = 0
   /** Schedules a selection; the surrounding `act` commits it. */
   function render(effect: string, props: Partial<SkySphereProps> = {}) {
-    root.render(
+    store = root.render(
       <StrictMode>
         <SkySphere key={sphere} stops={original} effect={effect} {...props} />
       </StrictMode>,
@@ -104,6 +106,13 @@ async function mountSky() {
       await act(async () => render(effect, props))
       return material()
     },
+    /** Runs one frame's callbacks; the stub renderer draws nothing. */
+    async frame() {
+      await act(async () => store!.getState().advance((time += 1 / 60)))
+    },
+    camera: () => store!.getState().camera,
+    mesh: () => scene.children[0] as THREE.Mesh<THREE.BufferGeometry, SkyMaterial>,
+    scene,
   }
 }
 
@@ -310,4 +319,46 @@ it('releases a painting that resolves after its load was cancelled', async () =>
   const committed = [replaced, bare, exterior, painted]
   expect(committed.map(sky.disposeCount)).toEqual([1, 1, 1, 1])
   expect(sky.disposals()).toBe(committed.length)
+})
+
+// The rigs that move the camera run after the sky's frame callback, so only the draw-time follow
+// sees the pose the frame is drawn with. The stub renderer never draws, so the test does its two
+// steps by hand.
+it('centres a followed sphere on the camera it is drawn with', async () => {
+  const sky = await mountSky()
+  const origin = new THREE.Vector3()
+  const translation = (body: THREE.Object3D) =>
+    new THREE.Vector3().setFromMatrixPosition(body.matrixWorld)
+  const draw = async (props: Partial<SkySphereProps>) => {
+    await sky.select('lightfall', { ...props, facing: 1 })
+    await sky.frame()
+    const body = sky.mesh()
+    const camera = sky.camera()
+    const facing = body.quaternion.clone()
+    // A rig moves the eye after the sky's frame callback has copied it.
+    camera.position.set(120, -40, 300)
+    camera.updateMatrixWorld()
+    // What the renderer does before it draws the sphere: refresh the scene's matrices, then call
+    // the hook with its camera.
+    sky.scene.updateMatrixWorld()
+    body.onBeforeRender(
+      null as never,
+      sky.scene,
+      camera,
+      body.geometry,
+      body.material,
+      null as never,
+    )
+    return { body, camera, facing }
+  }
+
+  const followed = await draw({ followCamera: true, radius: 1300 })
+  expect(followed.body.position.toArray()).toEqual(followed.camera.position.toArray())
+  expect(translation(followed.body).toArray()).toEqual(followed.camera.position.toArray())
+  expect(followed.body.quaternion.equals(followed.facing)).toBe(true)
+
+  const fixed = await draw({ followCamera: false })
+  expect(fixed.body.position.toArray()).toEqual(origin.toArray())
+  expect(translation(fixed.body).toArray()).toEqual(origin.toArray())
+  expect(fixed.body.quaternion.equals(fixed.facing)).toBe(true)
 })
