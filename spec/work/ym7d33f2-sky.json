@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "snapshotAt": "2026-12-22T11:21:41.538Z",
-  "sourceCommit": "ae7952f9f28e0e893cd4cc6d72240df938fe440a",
+  "snapshotAt": "2026-12-22T11:21:59.173Z",
+  "sourceCommit": "c1c8508383faff2f10621354fab75b4099451c50",
   "group": {
     "id": "ym7d33f2-sky",
     "branch": "yammy/ym7d33f2/3",
@@ -12,12 +12,31 @@
       "reviewers": 1,
       "maxPending": 8
     },
+    "ready": {
+      "commit": "c1c8508383faff2f10621354fab75b4099451c50",
+      "at": "2026-12-22T11:21:56.424Z",
+      "verified": false,
+      "owner": {
+        "tag": "ym7d33f2",
+        "branch": "yammy/ym7d33f2/3"
+      },
+      "checks": [
+        "pnpm check"
+      ],
+      "agentChecks": []
+    },
+    "integration": {
+      "reason": "owning-session-working",
+      "candidate": null,
+      "verified": false,
+      "scope": null
+    },
     "push": null,
     "review": "all",
     "taskScope": [
       "T445"
     ],
-    "runner": {
+    "lastRun": {
       "id": "f6add1f6-8068-44e6-ac10-95bb1d9f5553",
       "adapter": "builtin",
       "providers": {
@@ -40,50 +59,12 @@
         }
       ],
       "startedAt": "2026-12-22T11:13:11.634Z",
-      "autopilot": true,
-      "decisionWaitMs": 60000
-    },
-    "lastRun": {
-      "id": "7ff1c333-3cd8-4fd7-978e-19ed63ea62ae",
-      "adapter": "builtin",
-      "providers": {
-        "worker": {
-          "provider": "route",
-          "model": null,
-          "version": null
-        },
-        "reviewer": {
-          "provider": "route",
-          "model": null,
-          "version": null
-        }
-      },
-      "workers": [
-        {
-          "provider": "route",
-          "model": null,
-          "version": null
-        }
-      ],
-      "startedAt": "2026-12-22T11:01:56.658Z",
-      "stoppedAt": "2026-12-22T11:11:36.269Z",
-      "dispatched": 3,
-      "outcome": "decision-wait",
+      "stoppedAt": "2026-12-22T11:21:58.603Z",
+      "dispatched": 2,
+      "outcome": "completed",
       "failures": [],
       "autopilot": true,
-      "decisionWaitMs": 60000,
-      "decisionWait": {
-        "startedAt": "2026-12-22T11:10:34.283Z",
-        "deadlineAt": "2026-12-22T11:11:36.093Z",
-        "attempts": [
-          {
-            "attempt": "61fbbf83-ac8a-4091-93e8-680c512bde93",
-            "taskId": "T445",
-            "question": "카메라를 따라가는 바깥 하늘이 NavigationRig, CameraControls, UniverseFraming보다 먼저 실행되어 한 프레임 늦게 따라갑니다. 이를 고치려면 T445의 편집 제한(SkySphere.tsx 편집 금지, 장면 파일은 SkySphere 요소만 수정)을 풀어야 합니다. 어느 방법으로 진행할까요?",
-            "requestedAt": "2026-12-22T11:10:34.155Z"
-          }
-        ]
-      }
+      "decisionWaitMs": 60000
     }
   },
   "summary": {
@@ -119,6 +100,9 @@
       "submittedBase": "ae7952f9f28e0e893cd4cc6d72240df938fe440a",
       "submissionId": "e42ce361-3808-48ec-a2c7-7be0a20f2261",
       "submittedAt": "2026-12-22T11:21:12.941Z",
+      "integratedCommit": "c1c8508383faff2f10621354fab75b4099451c50",
+      "integratedAt": "2026-12-22T11:21:56.119Z",
+      "cleanedAt": "2026-12-22T11:21:58.582Z",
       "risk": null,
       "dispatch": {
         "id": "1e7ed845-7053-4105-9518-4bf444466c9e",
@@ -209,6 +193,13 @@
           "command": "pnpm lint && pnpm typecheck:affected && pnpm test:affected",
           "startedAt": "2026-12-22T11:18:03.355Z",
           "finishedAt": "2026-12-22T11:21:12.830Z"
+        }
+      ],
+      "integrationVerification": [
+        {
+          "command": "pnpm --filter @cosimosi/3d-renderer exec vitest run src/layers/SkySphere.test.tsx && pnpm --filter @cosimosi/universe-render exec vitest run src/backdrop-scale.test.ts src/UniverseSceneLayers.sky.test.tsx && pnpm --filter @cosimosi/web exec vitest run src/pages/demo/ui/DemoUniverseScene.sky.test.tsx",
+          "startedAt": "2026-12-22T11:21:45.902Z",
+          "finishedAt": "2026-12-22T11:21:58.511Z"
         }
       ]
     }
@@ -1740,6 +1731,137 @@
       "status": "integrating",
       "changes": {
         "status": "integrating"
+      }
+    },
+    {
+      "sequence": 337,
+      "at": "2026-12-22T11:21:56.006Z",
+      "type": "attempt",
+      "group": "ym7d33f2-sky",
+      "attemptId": "61fbbf83-ac8a-4091-93e8-680c512bde93",
+      "taskId": "T445",
+      "previousStatus": "integrating",
+      "status": "integrating",
+      "changes": {
+        "integrationVerification": [
+          {
+            "command": "pnpm --filter @cosimosi/3d-renderer exec vitest run src/layers/SkySphere.test.tsx && pnpm --filter @cosimosi/universe-render exec vitest run src/backdrop-scale.test.ts src/UniverseSceneLayers.sky.test.tsx && pnpm --filter @cosimosi/web exec vitest run src/pages/demo/ui/DemoUniverseScene.sky.test.tsx",
+            "startedAt": "2026-12-22T11:21:45.902Z",
+            "finishedAt": "2026-12-22T11:21:58.511Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 338,
+      "at": "2026-12-22T11:21:56.119Z",
+      "type": "attempt",
+      "group": "ym7d33f2-sky",
+      "attemptId": "61fbbf83-ac8a-4091-93e8-680c512bde93",
+      "taskId": "T445",
+      "previousStatus": "integrating",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "integratedCommit": "c1c8508383faff2f10621354fab75b4099451c50",
+        "integratedAt": "2026-12-22T11:21:56.119Z"
+      }
+    },
+    {
+      "sequence": 339,
+      "at": "2026-12-22T11:21:56.432Z",
+      "type": "group",
+      "group": "ym7d33f2-sky",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "ready": {
+          "commit": "c1c8508383faff2f10621354fab75b4099451c50",
+          "at": "2026-12-22T11:21:56.424Z",
+          "verified": false,
+          "owner": {
+            "tag": "ym7d33f2",
+            "branch": "yammy/ym7d33f2/3"
+          },
+          "checks": [
+            "pnpm check"
+          ],
+          "agentChecks": []
+        },
+        "integration": {
+          "reason": "owning-session-working",
+          "candidate": null,
+          "verified": false,
+          "scope": null
+        }
+      }
+    },
+    {
+      "sequence": 340,
+      "at": "2026-12-22T11:21:56.511Z",
+      "type": "attempt",
+      "group": "ym7d33f2-sky",
+      "attemptId": "61fbbf83-ac8a-4091-93e8-680c512bde93",
+      "taskId": "T445",
+      "previousStatus": "integrated",
+      "status": "cleaning",
+      "changes": {
+        "status": "cleaning"
+      }
+    },
+    {
+      "sequence": 341,
+      "at": "2026-12-22T11:21:58.582Z",
+      "type": "attempt",
+      "group": "ym7d33f2-sky",
+      "attemptId": "61fbbf83-ac8a-4091-93e8-680c512bde93",
+      "taskId": "T445",
+      "previousStatus": "cleaning",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "cleanedAt": "2026-12-22T11:21:58.582Z"
+      }
+    },
+    {
+      "sequence": 342,
+      "at": "2026-12-22T11:21:58.603Z",
+      "type": "group",
+      "group": "ym7d33f2-sky",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "runner": null,
+        "lastRun": {
+          "id": "f6add1f6-8068-44e6-ac10-95bb1d9f5553",
+          "adapter": "builtin",
+          "providers": {
+            "worker": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            },
+            "reviewer": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          },
+          "workers": [
+            {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          ],
+          "startedAt": "2026-12-22T11:13:11.634Z",
+          "stoppedAt": "2026-12-22T11:21:58.603Z",
+          "dispatched": 2,
+          "outcome": "completed",
+          "failures": [],
+          "autopilot": true,
+          "decisionWaitMs": 60000
+        }
       }
     }
   ]
