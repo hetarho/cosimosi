@@ -128,12 +128,11 @@ describe('nebula gas drift', () => {
     expect(foldSpeed).not.toBeCloseTo(billowSpeed, 3)
   })
 
-  it('carries the folds across one base lattice cell in 30 to 120 seconds', () => {
-    // MaterialX fractal noise never repeats, so the folds have no true period. The measure is the
-    // grain width the task derives from the two scales: one cell of the base octave's integer
-    // lattice in the folded sampler's domain, 1 / (0.29 × 2.1) = 1.642 world units. The broad warp
-    // added to that domain is bounded (broad ∈ [0, 1] times `fold`) and rides the billow wind, so it
-    // bends the folds without translating their lattice; only the fold wind does that.
+  it('carries the folds across their grain width, one lattice cell, in 30 to 120 seconds', () => {
+    // The folds' grain width is one cell of the base octave's integer lattice in the folded
+    // sampler's domain, 1 / (0.29 × 2.1) = 1.642 world units. The noise itself stays aperiodic, and
+    // the broad warp added to that domain is bounded (broad ∈ [0, 1] times `fold`) and rides the
+    // billow wind, so it bends the folds without translating their lattice; only the fold wind does.
     const cell = 1 / (NEBULA_GAS_SCALE * CLOUD_COORDINATES.foldedScale)
     expect(cell).toBeCloseTo(1.642, 3)
     const speed =
