@@ -1,0 +1,849 @@
+{
+  "schemaVersion": 1,
+  "snapshotAt": "2026-12-22T13:02:16.292Z",
+  "sourceCommit": "b66b6573cf1e52173ac845622d03ff98d00b1e94",
+  "group": {
+    "id": "ym7d33f2-arrival",
+    "branch": "yammy/ym7d33f2/6",
+    "status": "active",
+    "createdAt": "2026-12-22T12:43:58.532Z",
+    "limits": {
+      "workers": 1,
+      "reviewers": 1,
+      "maxPending": 8
+    },
+    "push": null,
+    "review": "all",
+    "taskScope": [
+      "T443"
+    ],
+    "runner": {
+      "id": "d7be3d2e-0250-4f20-9e3a-5d2705d7f8ee",
+      "adapter": "builtin",
+      "providers": {
+        "worker": {
+          "provider": "route",
+          "model": null,
+          "version": null
+        },
+        "reviewer": {
+          "provider": "route",
+          "model": null,
+          "version": null
+        }
+      },
+      "workers": [
+        {
+          "provider": "route",
+          "model": null,
+          "version": null
+        }
+      ],
+      "startedAt": "2026-12-22T12:44:04.770Z",
+      "autopilot": true,
+      "decisionWaitMs": 60000
+    }
+  },
+  "summary": {
+    "total": 1,
+    "completed": 1,
+    "remaining": 0,
+    "running": 0,
+    "review": 0,
+    "blocked": 0,
+    "unassigned": 0
+  },
+  "tasks": [],
+  "attempts": [
+    {
+      "id": "7c789168-fed5-47dc-b84b-c7cbffabe9a4",
+      "group": "ym7d33f2-arrival",
+      "taskId": "T443",
+      "tasks": [
+        "T443"
+      ],
+      "lane": null,
+      "owner": "d7be3d2e-0250-4f20-9e3a-5d2705d7f8ee/worker-1",
+      "contributors": [
+        "d7be3d2e-0250-4f20-9e3a-5d2705d7f8ee/worker-1"
+      ],
+      "status": "integrated",
+      "reason": null,
+      "createdAt": "2026-12-22T12:44:04.867Z",
+      "startCommit": "b66b6573cf1e52173ac845622d03ff98d00b1e94",
+      "verifiedCommit": "4867cc50d16f73fc6c492752a27e5fda8b91a9a7",
+      "submittedBase": "b66b6573cf1e52173ac845622d03ff98d00b1e94",
+      "submissionId": "3e4493ff-7115-47ed-8ba4-7a8654be72b4",
+      "submittedAt": "2026-12-22T13:01:49.258Z",
+      "risk": null,
+      "dispatch": {
+        "id": "3aa7fcb0-78e8-49d4-87ea-bfa8a0b97ed4",
+        "runner": "d7be3d2e-0250-4f20-9e3a-5d2705d7f8ee",
+        "role": "reviewer",
+        "slot": 1,
+        "provider": "codex",
+        "model": "gpt-6.1-terra",
+        "status": "finished",
+        "startedAt": "2026-12-22T13:01:49.951Z",
+        "finishedAt": "2026-12-22T13:02:15.531Z",
+        "error": null,
+        "summary": "T443 commit 4867cc50 brings the scene’s light up once per mount and preserves the rise across inner-sky transitions. The worker reported passing task checks; the coordinator retains the final gate."
+      },
+      "review": {
+        "id": "1d503669-e55f-48c5-9e84-a27544ce14ae",
+        "owner": "d7be3d2e-0250-4f20-9e3a-5d2705d7f8ee/reviewer-1",
+        "status": "approved",
+        "verdict": "approved",
+        "summary": "T443 commit 4867cc50 brings the scene’s light up once per mount and preserves the rise across inner-sky transitions. The worker reported passing task checks; the coordinator retains the final gate.",
+        "findings": [],
+        "commit": "4867cc50d16f73fc6c492752a27e5fda8b91a9a7",
+        "baseCommit": "b66b6573cf1e52173ac845622d03ff98d00b1e94",
+        "submissionId": "3e4493ff-7115-47ed-8ba4-7a8654be72b4",
+        "createdAt": "2026-12-22T13:01:49.381Z",
+        "finishedAt": "2026-12-22T13:02:15.514Z"
+      },
+      "reviewHistory": [
+        {
+          "id": "6baf2678-a5f2-4986-9b87-3e6aba9b8cc5",
+          "owner": "d7be3d2e-0250-4f20-9e3a-5d2705d7f8ee/reviewer-1",
+          "status": "changes_requested",
+          "verdict": "changes_requested",
+          "summary": "T443 at commit 68f51de4 brings the outer scene up from darkness, but the exposure rise is lost while the inner sky is shown. The worker reported passing task checks; the final gate remains with the coordinator.",
+          "findings": [
+            {
+              "priority": "P2",
+              "where": "packages/universe-render/src/UniverseSceneLayers.tsx:229",
+              "message": "T443: If the scene enters the inner sky before the arrival gain settles, the swap unmounts SpotlightDim and SceneExposure restores full host exposure. The inner sky therefore cuts to full brightness while the arrival clock is still below 1; returning early dims it again. A scene mounted with an existing near visit likewise has no arrival exposure writer. Keep the single exposure path applying the arrival gain across both scene branches, while preserving spotlight cleanup, and verify a mid-rise swap and an initial inner-sky mount."
+            }
+          ],
+          "commit": "68f51de4ee35f300575a036d16aaa28ec9928ff3",
+          "baseCommit": "b66b6573cf1e52173ac845622d03ff98d00b1e94",
+          "submissionId": "44d4d70a-c4fa-4757-b8de-7128a635b6be",
+          "createdAt": "2026-12-22T12:54:42.088Z",
+          "finishedAt": "2026-12-22T12:55:26.896Z",
+          "invalidatedAt": "2026-12-22T12:55:26.942Z",
+          "invalidationReason": "correction assigned"
+        }
+      ],
+      "steps": [
+        {
+          "taskId": "T443",
+          "commit": "4867cc50d16f73fc6c492752a27e5fda8b91a9a7",
+          "at": "2026-12-22T13:01:49.243Z",
+          "verification": [
+            {
+              "command": "pnpm lint && pnpm typecheck:affected && pnpm test:affected",
+              "startedAt": "2026-12-22T12:59:36.761Z",
+              "finishedAt": "2026-12-22T13:01:49.132Z"
+            }
+          ]
+        }
+      ],
+      "verification": [
+        {
+          "command": "pnpm lint && pnpm typecheck:affected && pnpm test:affected",
+          "startedAt": "2026-12-22T12:59:36.761Z",
+          "finishedAt": "2026-12-22T13:01:49.132Z"
+        }
+      ]
+    }
+  ],
+  "history": [
+    {
+      "sequence": 453,
+      "at": "2026-12-22T12:43:58.561Z",
+      "type": "group",
+      "group": "ym7d33f2-arrival",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "ym7d33f2-arrival",
+        "branch": "yammy/ym7d33f2/6",
+        "status": "preparing",
+        "createdAt": "2026-12-22T12:43:58.532Z",
+        "limits": {
+          "workers": 1,
+          "reviewers": 1,
+          "maxPending": 8
+        },
+        "push": null,
+        "review": "all",
+        "taskScope": [
+          "T443"
+        ]
+      }
+    },
+    {
+      "sequence": 454,
+      "at": "2026-12-22T12:43:58.599Z",
+      "type": "group",
+      "group": "ym7d33f2-arrival",
+      "previousStatus": "preparing",
+      "status": "active",
+      "changes": {
+        "status": "active"
+      }
+    },
+    {
+      "sequence": 455,
+      "at": "2026-12-22T12:44:04.780Z",
+      "type": "group",
+      "group": "ym7d33f2-arrival",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "runner": {
+          "id": "d7be3d2e-0250-4f20-9e3a-5d2705d7f8ee",
+          "adapter": "builtin",
+          "providers": {
+            "worker": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            },
+            "reviewer": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          },
+          "workers": [
+            {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          ],
+          "startedAt": "2026-12-22T12:44:04.770Z",
+          "autopilot": true,
+          "decisionWaitMs": 60000
+        }
+      }
+    },
+    {
+      "sequence": 456,
+      "at": "2026-12-22T12:44:04.867Z",
+      "type": "attempt",
+      "group": "ym7d33f2-arrival",
+      "attemptId": "7c789168-fed5-47dc-b84b-c7cbffabe9a4",
+      "taskId": "T443",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "7c789168-fed5-47dc-b84b-c7cbffabe9a4",
+        "group": "ym7d33f2-arrival",
+        "taskId": "T443",
+        "tasks": [
+          "T443"
+        ],
+        "lane": null,
+        "owner": "d7be3d2e-0250-4f20-9e3a-5d2705d7f8ee/worker-1",
+        "contributors": [
+          "d7be3d2e-0250-4f20-9e3a-5d2705d7f8ee/worker-1"
+        ],
+        "status": "preparing",
+        "createdAt": "2026-12-22T12:44:04.867Z",
+        "startCommit": "b66b6573cf1e52173ac845622d03ff98d00b1e94"
+      }
+    },
+    {
+      "sequence": 457,
+      "at": "2026-12-22T12:44:08.770Z",
+      "type": "attempt",
+      "group": "ym7d33f2-arrival",
+      "attemptId": "7c789168-fed5-47dc-b84b-c7cbffabe9a4",
+      "taskId": "T443",
+      "previousStatus": "preparing",
+      "status": "doing",
+      "changes": {
+        "status": "doing"
+      }
+    },
+    {
+      "sequence": 458,
+      "at": "2026-12-22T12:44:12.970Z",
+      "type": "attempt",
+      "group": "ym7d33f2-arrival",
+      "attemptId": "7c789168-fed5-47dc-b84b-c7cbffabe9a4",
+      "taskId": "T443",
+      "previousStatus": "doing",
+      "status": "doing",
+      "changes": {
+        "dispatch": {
+          "id": "ba814b84-1edf-4777-8d72-d75cca13e598",
+          "runner": "d7be3d2e-0250-4f20-9e3a-5d2705d7f8ee",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": "opus",
+          "status": "starting",
+          "startedAt": "2026-12-22T12:44:12.970Z"
+        }
+      }
+    },
+    {
+      "sequence": 459,
+      "at": "2026-12-22T12:44:13.014Z",
+      "type": "attempt",
+      "group": "ym7d33f2-arrival",
+      "attemptId": "7c789168-fed5-47dc-b84b-c7cbffabe9a4",
+      "taskId": "T443",
+      "previousStatus": "doing",
+      "status": "doing",
+      "changes": {
+        "dispatch": {
+          "id": "ba814b84-1edf-4777-8d72-d75cca13e598",
+          "runner": "d7be3d2e-0250-4f20-9e3a-5d2705d7f8ee",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": "opus",
+          "status": "running",
+          "startedAt": "2026-12-22T12:44:12.970Z"
+        }
+      }
+    },
+    {
+      "sequence": 460,
+      "at": "2026-12-22T12:52:25.435Z",
+      "type": "attempt",
+      "group": "ym7d33f2-arrival",
+      "attemptId": "7c789168-fed5-47dc-b84b-c7cbffabe9a4",
+      "taskId": "T443",
+      "previousStatus": "doing",
+      "status": "committing",
+      "changes": {
+        "status": "committing"
+      }
+    },
+    {
+      "sequence": 461,
+      "at": "2026-12-22T12:52:26.623Z",
+      "type": "attempt",
+      "group": "ym7d33f2-arrival",
+      "attemptId": "7c789168-fed5-47dc-b84b-c7cbffabe9a4",
+      "taskId": "T443",
+      "previousStatus": "committing",
+      "status": "doing",
+      "changes": {
+        "status": "doing",
+        "reason": null
+      }
+    },
+    {
+      "sequence": 462,
+      "at": "2026-12-22T12:52:26.655Z",
+      "type": "attempt",
+      "group": "ym7d33f2-arrival",
+      "attemptId": "7c789168-fed5-47dc-b84b-c7cbffabe9a4",
+      "taskId": "T443",
+      "previousStatus": "doing",
+      "status": "verifying",
+      "changes": {
+        "status": "verifying"
+      }
+    },
+    {
+      "sequence": 463,
+      "at": "2026-12-22T12:54:41.955Z",
+      "type": "attempt",
+      "group": "ym7d33f2-arrival",
+      "attemptId": "7c789168-fed5-47dc-b84b-c7cbffabe9a4",
+      "taskId": "T443",
+      "previousStatus": "verifying",
+      "status": "ready",
+      "changes": {
+        "status": "ready",
+        "verifiedCommit": "68f51de4ee35f300575a036d16aaa28ec9928ff3",
+        "submittedBase": "b66b6573cf1e52173ac845622d03ff98d00b1e94",
+        "submissionId": "44d4d70a-c4fa-4757-b8de-7128a635b6be",
+        "submittedAt": "2026-12-22T12:54:41.955Z",
+        "risk": null,
+        "steps": [
+          {
+            "taskId": "T443",
+            "commit": "68f51de4ee35f300575a036d16aaa28ec9928ff3",
+            "at": "2026-12-22T12:54:41.938Z",
+            "verification": [
+              {
+                "command": "pnpm lint && pnpm typecheck:affected && pnpm test:affected",
+                "startedAt": "2026-12-22T12:52:26.747Z",
+                "finishedAt": "2026-12-22T12:54:41.832Z"
+              }
+            ]
+          }
+        ],
+        "verification": [
+          {
+            "command": "pnpm lint && pnpm typecheck:affected && pnpm test:affected",
+            "startedAt": "2026-12-22T12:52:26.747Z",
+            "finishedAt": "2026-12-22T12:54:41.832Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 464,
+      "at": "2026-12-22T12:54:41.974Z",
+      "type": "attempt",
+      "group": "ym7d33f2-arrival",
+      "attemptId": "7c789168-fed5-47dc-b84b-c7cbffabe9a4",
+      "taskId": "T443",
+      "previousStatus": "ready",
+      "status": "ready",
+      "changes": {
+        "dispatch": {
+          "id": "ba814b84-1edf-4777-8d72-d75cca13e598",
+          "runner": "d7be3d2e-0250-4f20-9e3a-5d2705d7f8ee",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": "opus",
+          "status": "finished",
+          "startedAt": "2026-12-22T12:44:12.970Z",
+          "finishedAt": "2026-12-22T12:54:41.974Z",
+          "error": null,
+          "summary": "T443을 구현했습니다. `arrival-light.ts`에는 순수 함수를 두었습니다. 장면 밝기 gain은 `1 − exp(−SPOTLIGHT_FADE_LAMBDA·t)`이며, 1과의 차이가 0.001 이내가 되거나 settle 시점에 이르면 정확히 1을 반환합니다. 시간 누적은 프레임마다 `min(delta, 1/30)`만 더하고, reduced motion에서는 처음부터 1입니다. `stepArrivalLight`는 이번 프레임의 delta를 더하기 전에 gain을 구하므로, n번째 프레임은 1~n−1 프레임에서 누적된 시간의 gain을 적용하고 장면이 마운트되는 프레임은 0을 적용합니다. 한 번 1에 도달한 gain은 그대로 1로 고정됩니다.\n\n`UniverseSceneLayers`가 이 시계를 ref로 소유합니다. JSX 맨 앞에 둔 `FrameTick`이 프레임마다 한 번씩 시계를 진행하므로, 바깥 장면과 안쪽 하늘이 전환되는 동안에도 시계가 계속 진행됩니다. 이 ref는 `SpotlightDim`에 전달되고, `SpotlightDim`은 하나뿐인 `SceneExposure`에 `dim × gain`을 기록합니다. 스포트라이트가 없고 dim이 1일 때는 gain만 전달하므로, 1로 안정된 뒤에는 exposure에 아무것도 쓰지 않습니다.\n\n측정값은 λ=3.4 기준으로 95% 도달이 약 0.881초, settle이 약 2.032초입니다. `DustChromeLayer`는 `NoToneMapping`으로 렌더하고 머티리얼에 `toneMapped=false`를 지정하므로 exposure의 영향을 받지 않습니다. 따라서 그 레이어는 수정하지 않았습니다.\n\n`vibe check --tier task`(lint, typecheck:affected, test:affected)를 한 번 실행했는데, lint 오류 4건(react-compiler 메모이제이션, 테스트 harness에서 ref 사용)으로 실패했습니다. 이를 수정하고 다시 실행한 결과 통과했습니다. universe-render는 86개, web은 665개 테스트가 통과했고 mobile은 38개 suite가 통과했습니다.\n\n한계는 다음과 같습니다. 배치 단계의 `pnpm check`는 조정자에게 넘겼습니다. 프레임 순서를 고정한 테스트는 R3F useFrame과 `SceneExposure`를 흉내 낸 harness 위에서 동작하며, 실제 렌더러로는 검증하지 않았습니다. `UniverseSceneLayers.test.tsx`는 건드리지 않았습니다."
+        }
+      }
+    },
+    {
+      "sequence": 465,
+      "at": "2026-12-22T12:54:42.088Z",
+      "type": "attempt",
+      "group": "ym7d33f2-arrival",
+      "attemptId": "7c789168-fed5-47dc-b84b-c7cbffabe9a4",
+      "taskId": "T443",
+      "previousStatus": "ready",
+      "status": "reviewing",
+      "changes": {
+        "status": "reviewing",
+        "review": {
+          "id": "6baf2678-a5f2-4986-9b87-3e6aba9b8cc5",
+          "owner": "d7be3d2e-0250-4f20-9e3a-5d2705d7f8ee/reviewer-1",
+          "status": "reviewing",
+          "commit": "68f51de4ee35f300575a036d16aaa28ec9928ff3",
+          "baseCommit": "b66b6573cf1e52173ac845622d03ff98d00b1e94",
+          "submissionId": "44d4d70a-c4fa-4757-b8de-7128a635b6be",
+          "createdAt": "2026-12-22T12:54:42.088Z"
+        }
+      }
+    },
+    {
+      "sequence": 466,
+      "at": "2026-12-22T12:54:42.715Z",
+      "type": "attempt",
+      "group": "ym7d33f2-arrival",
+      "attemptId": "7c789168-fed5-47dc-b84b-c7cbffabe9a4",
+      "taskId": "T443",
+      "previousStatus": "reviewing",
+      "status": "reviewing",
+      "changes": {
+        "dispatch": {
+          "id": "afe43413-49b9-487a-8d6c-5dd752c76358",
+          "runner": "d7be3d2e-0250-4f20-9e3a-5d2705d7f8ee",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "codex",
+          "model": "gpt-6.1-terra",
+          "status": "starting",
+          "startedAt": "2026-12-22T12:54:42.715Z"
+        }
+      }
+    },
+    {
+      "sequence": 467,
+      "at": "2026-12-22T12:54:42.735Z",
+      "type": "attempt",
+      "group": "ym7d33f2-arrival",
+      "attemptId": "7c789168-fed5-47dc-b84b-c7cbffabe9a4",
+      "taskId": "T443",
+      "previousStatus": "reviewing",
+      "status": "reviewing",
+      "changes": {
+        "dispatch": {
+          "id": "afe43413-49b9-487a-8d6c-5dd752c76358",
+          "runner": "d7be3d2e-0250-4f20-9e3a-5d2705d7f8ee",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "codex",
+          "model": "gpt-6.1-terra",
+          "status": "running",
+          "startedAt": "2026-12-22T12:54:42.715Z"
+        }
+      }
+    },
+    {
+      "sequence": 468,
+      "at": "2026-12-22T12:55:26.896Z",
+      "type": "attempt",
+      "group": "ym7d33f2-arrival",
+      "attemptId": "7c789168-fed5-47dc-b84b-c7cbffabe9a4",
+      "taskId": "T443",
+      "previousStatus": "reviewing",
+      "status": "changes_requested",
+      "changes": {
+        "status": "changes_requested",
+        "reason": "T443 at commit 68f51de4 brings the outer scene up from darkness, but the exposure rise is lost while the inner sky is shown. The worker reported passing task checks; the final gate remains with the coordinator.",
+        "review": {
+          "id": "6baf2678-a5f2-4986-9b87-3e6aba9b8cc5",
+          "owner": "d7be3d2e-0250-4f20-9e3a-5d2705d7f8ee/reviewer-1",
+          "status": "changes_requested",
+          "verdict": "changes_requested",
+          "summary": "T443 at commit 68f51de4 brings the outer scene up from darkness, but the exposure rise is lost while the inner sky is shown. The worker reported passing task checks; the final gate remains with the coordinator.",
+          "findings": [
+            {
+              "priority": "P2",
+              "where": "packages/universe-render/src/UniverseSceneLayers.tsx:229",
+              "message": "T443: If the scene enters the inner sky before the arrival gain settles, the swap unmounts SpotlightDim and SceneExposure restores full host exposure. The inner sky therefore cuts to full brightness while the arrival clock is still below 1; returning early dims it again. A scene mounted with an existing near visit likewise has no arrival exposure writer. Keep the single exposure path applying the arrival gain across both scene branches, while preserving spotlight cleanup, and verify a mid-rise swap and an initial inner-sky mount."
+            }
+          ],
+          "commit": "68f51de4ee35f300575a036d16aaa28ec9928ff3",
+          "baseCommit": "b66b6573cf1e52173ac845622d03ff98d00b1e94",
+          "submissionId": "44d4d70a-c4fa-4757-b8de-7128a635b6be",
+          "createdAt": "2026-12-22T12:54:42.088Z",
+          "finishedAt": "2026-12-22T12:55:26.896Z"
+        }
+      }
+    },
+    {
+      "sequence": 469,
+      "at": "2026-12-22T12:55:26.912Z",
+      "type": "attempt",
+      "group": "ym7d33f2-arrival",
+      "attemptId": "7c789168-fed5-47dc-b84b-c7cbffabe9a4",
+      "taskId": "T443",
+      "previousStatus": "changes_requested",
+      "status": "changes_requested",
+      "changes": {
+        "dispatch": {
+          "id": "afe43413-49b9-487a-8d6c-5dd752c76358",
+          "runner": "d7be3d2e-0250-4f20-9e3a-5d2705d7f8ee",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "codex",
+          "model": "gpt-6.1-terra",
+          "status": "finished",
+          "startedAt": "2026-12-22T12:54:42.715Z",
+          "finishedAt": "2026-12-22T12:55:26.912Z",
+          "error": null,
+          "summary": "T443 at commit 68f51de4 brings the outer scene up from darkness, but the exposure rise is lost while the inner sky is shown. The worker reported passing task checks; the final gate remains with the coordinator."
+        }
+      }
+    },
+    {
+      "sequence": 470,
+      "at": "2026-12-22T12:55:26.942Z",
+      "type": "attempt",
+      "group": "ym7d33f2-arrival",
+      "attemptId": "7c789168-fed5-47dc-b84b-c7cbffabe9a4",
+      "taskId": "T443",
+      "previousStatus": "changes_requested",
+      "status": "doing",
+      "changes": {
+        "status": "doing",
+        "verifiedCommit": null,
+        "review": null,
+        "reviewHistory": [
+          {
+            "id": "6baf2678-a5f2-4986-9b87-3e6aba9b8cc5",
+            "owner": "d7be3d2e-0250-4f20-9e3a-5d2705d7f8ee/reviewer-1",
+            "status": "changes_requested",
+            "verdict": "changes_requested",
+            "summary": "T443 at commit 68f51de4 brings the outer scene up from darkness, but the exposure rise is lost while the inner sky is shown. The worker reported passing task checks; the final gate remains with the coordinator.",
+            "findings": [
+              {
+                "priority": "P2",
+                "where": "packages/universe-render/src/UniverseSceneLayers.tsx:229",
+                "message": "T443: If the scene enters the inner sky before the arrival gain settles, the swap unmounts SpotlightDim and SceneExposure restores full host exposure. The inner sky therefore cuts to full brightness while the arrival clock is still below 1; returning early dims it again. A scene mounted with an existing near visit likewise has no arrival exposure writer. Keep the single exposure path applying the arrival gain across both scene branches, while preserving spotlight cleanup, and verify a mid-rise swap and an initial inner-sky mount."
+              }
+            ],
+            "commit": "68f51de4ee35f300575a036d16aaa28ec9928ff3",
+            "baseCommit": "b66b6573cf1e52173ac845622d03ff98d00b1e94",
+            "submissionId": "44d4d70a-c4fa-4757-b8de-7128a635b6be",
+            "createdAt": "2026-12-22T12:54:42.088Z",
+            "finishedAt": "2026-12-22T12:55:26.896Z",
+            "invalidatedAt": "2026-12-22T12:55:26.942Z",
+            "invalidationReason": "correction assigned"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 471,
+      "at": "2026-12-22T12:55:27.174Z",
+      "type": "attempt",
+      "group": "ym7d33f2-arrival",
+      "attemptId": "7c789168-fed5-47dc-b84b-c7cbffabe9a4",
+      "taskId": "T443",
+      "previousStatus": "doing",
+      "status": "doing",
+      "changes": {
+        "dispatch": {
+          "id": "c18b6ffd-1ace-4b81-bb13-858e46c54311",
+          "runner": "d7be3d2e-0250-4f20-9e3a-5d2705d7f8ee",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": "opus",
+          "status": "starting",
+          "startedAt": "2026-12-22T12:55:27.174Z"
+        }
+      }
+    },
+    {
+      "sequence": 472,
+      "at": "2026-12-22T12:55:27.204Z",
+      "type": "attempt",
+      "group": "ym7d33f2-arrival",
+      "attemptId": "7c789168-fed5-47dc-b84b-c7cbffabe9a4",
+      "taskId": "T443",
+      "previousStatus": "doing",
+      "status": "doing",
+      "changes": {
+        "dispatch": {
+          "id": "c18b6ffd-1ace-4b81-bb13-858e46c54311",
+          "runner": "d7be3d2e-0250-4f20-9e3a-5d2705d7f8ee",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": "opus",
+          "status": "running",
+          "startedAt": "2026-12-22T12:55:27.174Z"
+        }
+      }
+    },
+    {
+      "sequence": 473,
+      "at": "2026-12-22T12:59:35.559Z",
+      "type": "attempt",
+      "group": "ym7d33f2-arrival",
+      "attemptId": "7c789168-fed5-47dc-b84b-c7cbffabe9a4",
+      "taskId": "T443",
+      "previousStatus": "doing",
+      "status": "committing",
+      "changes": {
+        "status": "committing"
+      }
+    },
+    {
+      "sequence": 474,
+      "at": "2026-12-22T12:59:36.633Z",
+      "type": "attempt",
+      "group": "ym7d33f2-arrival",
+      "attemptId": "7c789168-fed5-47dc-b84b-c7cbffabe9a4",
+      "taskId": "T443",
+      "previousStatus": "committing",
+      "status": "doing",
+      "changes": {
+        "status": "doing",
+        "reason": null
+      }
+    },
+    {
+      "sequence": 475,
+      "at": "2026-12-22T12:59:36.668Z",
+      "type": "attempt",
+      "group": "ym7d33f2-arrival",
+      "attemptId": "7c789168-fed5-47dc-b84b-c7cbffabe9a4",
+      "taskId": "T443",
+      "previousStatus": "doing",
+      "status": "verifying",
+      "changes": {
+        "status": "verifying"
+      }
+    },
+    {
+      "sequence": 476,
+      "at": "2026-12-22T13:01:49.258Z",
+      "type": "attempt",
+      "group": "ym7d33f2-arrival",
+      "attemptId": "7c789168-fed5-47dc-b84b-c7cbffabe9a4",
+      "taskId": "T443",
+      "previousStatus": "verifying",
+      "status": "ready",
+      "changes": {
+        "status": "ready",
+        "submissionId": "3e4493ff-7115-47ed-8ba4-7a8654be72b4",
+        "submittedAt": "2026-12-22T13:01:49.258Z",
+        "steps": [
+          {
+            "taskId": "T443",
+            "commit": "4867cc50d16f73fc6c492752a27e5fda8b91a9a7",
+            "at": "2026-12-22T13:01:49.243Z",
+            "verification": [
+              {
+                "command": "pnpm lint && pnpm typecheck:affected && pnpm test:affected",
+                "startedAt": "2026-12-22T12:59:36.761Z",
+                "finishedAt": "2026-12-22T13:01:49.132Z"
+              }
+            ]
+          }
+        ],
+        "verification": [
+          {
+            "command": "pnpm lint && pnpm typecheck:affected && pnpm test:affected",
+            "startedAt": "2026-12-22T12:59:36.761Z",
+            "finishedAt": "2026-12-22T13:01:49.132Z"
+          }
+        ],
+        "verifiedCommit": "4867cc50d16f73fc6c492752a27e5fda8b91a9a7"
+      }
+    },
+    {
+      "sequence": 477,
+      "at": "2026-12-22T13:01:49.273Z",
+      "type": "attempt",
+      "group": "ym7d33f2-arrival",
+      "attemptId": "7c789168-fed5-47dc-b84b-c7cbffabe9a4",
+      "taskId": "T443",
+      "previousStatus": "ready",
+      "status": "ready",
+      "changes": {
+        "dispatch": {
+          "id": "c18b6ffd-1ace-4b81-bb13-858e46c54311",
+          "runner": "d7be3d2e-0250-4f20-9e3a-5d2705d7f8ee",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": "opus",
+          "status": "finished",
+          "startedAt": "2026-12-22T12:55:27.174Z",
+          "finishedAt": "2026-12-22T13:01:49.273Z",
+          "error": null,
+          "summary": "리뷰 지적 6baf2678 F1을 수정했습니다. 원인은 안쪽 하늘로 전환할 때 `SpotlightDim`이 언마운트되면서 `SceneExposure`가 호스트 exposure를 복원하던 것이었습니다. 그 결과 상승 도중에 화면이 한 번에 최대 밝기로 바뀌었고, 일찍 돌아오면 다시 어두워졌습니다.\n\n수정 내용은 세 가지입니다.\n- `UniverseSceneLayers`는 이제 `SpotlightDim`을 시계를 진행하는 `FrameTick` 바로 뒤에 두고, 바깥 장면과 안쪽 하늘 두 분기 모두에서 마운트한 상태로 유지합니다. exposure writer는 여전히 하나뿐입니다.\n- `SpotlightDim`에 `suspended` prop을 추가했습니다. 안쪽 하늘이 보이는 동안에는 언마운트 cleanup과 같은 방식(한 macrotask 지연, id 동일성 비교)으로 스포트라이트를 지웁니다. dim은 즉시 1로 되돌리고 exposure에는 arrival gain만 기록합니다.\n- 장면 테스트에 세 가지를 새로 고정했습니다. 상승 도중 안쪽 하늘에 들어갔다가 나와도 한 곡선을 따라 단조 증가하며 전환 시점에 exposure가 변하지 않는 것, 안쪽 하늘로 바로 마운트된 경우에도 0, gain(1/30), gain(1/30+1/60) 순서로 상승하는 것, 안쪽 하늘에 들어가면 스포트라이트가 지워지고 gain만 남는 것입니다.\n\n이 3개 테스트는 수정 전 `UniverseSceneLayers.tsx`에서는 실패하고 수정본에서는 통과함을 직접 확인했습니다. `vibe check --tier task`(lint, typecheck:affected, test:affected)는 한 번 실행해서 통과했습니다. universe-render는 88개, web은 665개 테스트가 통과했고 mobile은 38개 suite가 통과했습니다. 측정값은 이전과 같이 95% 도달이 약 0.881초, settle이 약 2.032초입니다. DustChromeLayer는 exposure의 영향을 받지 않습니다.\n\n배치 단계의 `pnpm check`는 조정자에게 넘겼고, result의 limits에 기록했습니다."
+        }
+      }
+    },
+    {
+      "sequence": 478,
+      "at": "2026-12-22T13:01:49.381Z",
+      "type": "attempt",
+      "group": "ym7d33f2-arrival",
+      "attemptId": "7c789168-fed5-47dc-b84b-c7cbffabe9a4",
+      "taskId": "T443",
+      "previousStatus": "ready",
+      "status": "reviewing",
+      "changes": {
+        "status": "reviewing",
+        "review": {
+          "id": "1d503669-e55f-48c5-9e84-a27544ce14ae",
+          "owner": "d7be3d2e-0250-4f20-9e3a-5d2705d7f8ee/reviewer-1",
+          "status": "reviewing",
+          "commit": "4867cc50d16f73fc6c492752a27e5fda8b91a9a7",
+          "baseCommit": "b66b6573cf1e52173ac845622d03ff98d00b1e94",
+          "submissionId": "3e4493ff-7115-47ed-8ba4-7a8654be72b4",
+          "createdAt": "2026-12-22T13:01:49.381Z"
+        }
+      }
+    },
+    {
+      "sequence": 479,
+      "at": "2026-12-22T13:01:49.951Z",
+      "type": "attempt",
+      "group": "ym7d33f2-arrival",
+      "attemptId": "7c789168-fed5-47dc-b84b-c7cbffabe9a4",
+      "taskId": "T443",
+      "previousStatus": "reviewing",
+      "status": "reviewing",
+      "changes": {
+        "dispatch": {
+          "id": "3aa7fcb0-78e8-49d4-87ea-bfa8a0b97ed4",
+          "runner": "d7be3d2e-0250-4f20-9e3a-5d2705d7f8ee",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "codex",
+          "model": "gpt-6.1-terra",
+          "status": "starting",
+          "startedAt": "2026-12-22T13:01:49.951Z"
+        }
+      }
+    },
+    {
+      "sequence": 480,
+      "at": "2026-12-22T13:01:49.972Z",
+      "type": "attempt",
+      "group": "ym7d33f2-arrival",
+      "attemptId": "7c789168-fed5-47dc-b84b-c7cbffabe9a4",
+      "taskId": "T443",
+      "previousStatus": "reviewing",
+      "status": "reviewing",
+      "changes": {
+        "dispatch": {
+          "id": "3aa7fcb0-78e8-49d4-87ea-bfa8a0b97ed4",
+          "runner": "d7be3d2e-0250-4f20-9e3a-5d2705d7f8ee",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "codex",
+          "model": "gpt-6.1-terra",
+          "status": "running",
+          "startedAt": "2026-12-22T13:01:49.951Z"
+        }
+      }
+    },
+    {
+      "sequence": 481,
+      "at": "2026-12-22T13:02:15.514Z",
+      "type": "attempt",
+      "group": "ym7d33f2-arrival",
+      "attemptId": "7c789168-fed5-47dc-b84b-c7cbffabe9a4",
+      "taskId": "T443",
+      "previousStatus": "reviewing",
+      "status": "approved",
+      "changes": {
+        "status": "approved",
+        "review": {
+          "id": "1d503669-e55f-48c5-9e84-a27544ce14ae",
+          "owner": "d7be3d2e-0250-4f20-9e3a-5d2705d7f8ee/reviewer-1",
+          "status": "approved",
+          "verdict": "approved",
+          "summary": "T443 commit 4867cc50 brings the scene’s light up once per mount and preserves the rise across inner-sky transitions. The worker reported passing task checks; the coordinator retains the final gate.",
+          "findings": [],
+          "commit": "4867cc50d16f73fc6c492752a27e5fda8b91a9a7",
+          "baseCommit": "b66b6573cf1e52173ac845622d03ff98d00b1e94",
+          "submissionId": "3e4493ff-7115-47ed-8ba4-7a8654be72b4",
+          "createdAt": "2026-12-22T13:01:49.381Z",
+          "finishedAt": "2026-12-22T13:02:15.514Z"
+        }
+      }
+    },
+    {
+      "sequence": 482,
+      "at": "2026-12-22T13:02:15.531Z",
+      "type": "attempt",
+      "group": "ym7d33f2-arrival",
+      "attemptId": "7c789168-fed5-47dc-b84b-c7cbffabe9a4",
+      "taskId": "T443",
+      "previousStatus": "approved",
+      "status": "approved",
+      "changes": {
+        "dispatch": {
+          "id": "3aa7fcb0-78e8-49d4-87ea-bfa8a0b97ed4",
+          "runner": "d7be3d2e-0250-4f20-9e3a-5d2705d7f8ee",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "codex",
+          "model": "gpt-6.1-terra",
+          "status": "finished",
+          "startedAt": "2026-12-22T13:01:49.951Z",
+          "finishedAt": "2026-12-22T13:02:15.531Z",
+          "error": null,
+          "summary": "T443 commit 4867cc50 brings the scene’s light up once per mount and preserves the rise across inner-sky transitions. The worker reported passing task checks; the coordinator retains the final gate."
+        }
+      }
+    },
+    {
+      "sequence": 483,
+      "at": "2026-12-22T13:02:15.577Z",
+      "type": "attempt",
+      "group": "ym7d33f2-arrival",
+      "attemptId": "7c789168-fed5-47dc-b84b-c7cbffabe9a4",
+      "taskId": "T443",
+      "previousStatus": "approved",
+      "status": "integrating",
+      "changes": {
+        "status": "integrating"
+      }
+    }
+  ]
+}
