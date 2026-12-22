@@ -14,7 +14,7 @@ import {
   UNIVERSE_CAMERA_RIG,
   type LatentWebDetail,
 } from '@cosimosi/universe/scene'
-import { useMemo } from 'react'
+import { useMemo, useRef } from 'react'
 import {
   advanceSkyRate,
   gistGlow,
@@ -23,6 +23,7 @@ import {
   useEpisodicMemoryStore,
 } from '@cosimosi/universe'
 
+import { createArrivalLight, stepArrivalLight } from './arrival-light.ts'
 import { AwakenNeuron } from './AwakenNeuron.tsx'
 import { CellStarLayer } from './CellStarLayer.tsx'
 import { FilamentLayer } from './FilamentLayer.tsx'
@@ -96,6 +97,14 @@ export function UniverseSceneLayers({
   nebulaResolution,
   onPixelRatio,
 }: UniverseSceneLayersProps) {
+  // The arrival rise belongs to the layers' whole life, not to the outer scene: the inner sky swaps
+  // `SpotlightDim` out and back, and the light must not rise a second time on return. Its stepper is
+  // the first frame callback, so `SpotlightDim` reads the gain of the frames before this one.
+  const arrival = useRef(createArrivalLight(reducedMotion))
+  const stepArrival = useMemo(
+    () => (delta: number) => stepArrivalLight(arrival.current, delta, reducedMotion),
+    [reducedMotion],
+  )
   const advancePending = useAdvanceAnnouncementStore((state) => state.pending !== null)
   const sweeping = useAdvanceSweepStore((state) => state.sampledTime !== null)
   const arrivalIds = useEpisodicMemoryStore((state) => state.pendingIds)
@@ -129,6 +138,7 @@ export function UniverseSceneLayers({
 
   return (
     <>
+      <FrameTick onFrame={stepArrival} />
       {/* A chosen backdrop returns with the outer scene on the far part of each crossing. */}
       <SkySphere
         stops={skyStops}
@@ -216,7 +226,7 @@ export function UniverseSceneLayers({
             neuronIndexById={nodeIndex?.neurons ?? EMPTY_NODE_INDEX}
             reducedMotion={reducedMotion}
           />
-          <SpotlightDim reducedMotion={reducedMotion} />
+          <SpotlightDim reducedMotion={reducedMotion} arrival={arrival} />
         </>
       )}
       <NavigationRig
