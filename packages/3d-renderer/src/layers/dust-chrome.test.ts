@@ -334,6 +334,80 @@ describe('DustChromeSim', () => {
     expect(sim.falloff).toEqual(expected.falloff)
   })
 
+  /** How many flight directions `step` works out: the halo flight is the module's one atan2. */
+  const directionsWorkedOut = (step: () => void): number => {
+    const atan2 = Math.atan2
+    let calls = 0
+    Math.atan2 = (y, x) => {
+      calls++
+      return atan2(y, x)
+    }
+    try {
+      step()
+    } finally {
+      Math.atan2 = atan2
+    }
+    return calls
+  }
+
+  /**
+   * A sim beside a reference whose boxes sit a pixel off on every other frame: the reference's
+   * rims never rest, so each flight it draws works its direction out afresh. `pair` steps both
+   * through two frames, compares the second, where the boxes agree, and returns how many
+   * directions the sim worked out on each.
+   */
+  const besideFresh = () => {
+    const sim = new DustChromeSim(128)
+    const fresh = new DustChromeSim(128)
+    let now = 0
+    const pair = (surfaces: readonly DustFrameSurface[]) => {
+      const nudged = surfaces.map((s) => ({ ...s, rect: { ...s.rect, x: s.rect.x + 1 } }))
+      const worked = [nudged, surfaces].map((reference) => {
+        now += 16
+        fresh.step(reference, now, false, view)
+        return directionsWorkedOut(() => sim.step(surfaces, now, false, view))
+      })
+      expect(sim.points).toEqual(fresh.points)
+      expect(sim.falloff).toEqual(fresh.falloff)
+      return worked
+    }
+    return { sim, pair }
+  }
+
+  it('reads a flight direction back while its rim rests, and works it out again once the rim changes', () => {
+    const { sim, pair } = besideFresh()
+    const surface = open(1)
+    // The rim is first seen, then sampled: both frames work every direction out.
+    expect(pair([surface])).toEqual([128, 128])
+    expect(pair([surface])).toEqual([0, 0])
+    // Turned on its side mid-gather: the same perimeter, other normals at most seats.
+    const turned = open(1, { ...panel, width: panel.height, height: panel.width })
+    expect(pair([turned])).toEqual([128, 128])
+    expect(pair([turned])).toEqual([0, 0])
+    const cornered = open(1, { ...turned.rect, radii: [60, 4, 60, 4] })
+    expect(pair([cornered])).toEqual([128, 128])
+    expect(pair([cornered])).toEqual([0, 0])
+    // The scatter flies the same directions back out.
+    expect(sim.readout(1)?.phase).toBe('gathering')
+    expect(pair([{ ...cornered, leaving: true }])).toEqual([0, 0])
+    expect(sim.readout(1)?.phase).toBe('scattering')
+  })
+
+  it('works a flight direction out again for a slot that takes another seat on a resting rim', () => {
+    const { sim, pair } = besideFresh()
+    const first = open(1)
+    const second = open(2, { ...panel, x: 700 })
+    pair([first, second])
+    expect(pair([first, second])).toEqual([0, 0])
+    expect(sim.heldBy(1)).toBe(64)
+    expect(sim.heldBy(2)).toBe(64)
+    // The second is gone at once and the first takes its slots, each at a new seat on a rim that
+    // has not moved: those alone work their directions out, once.
+    expect(pair([first])).toEqual([64, 0])
+    expect(sim.heldBy(1)).toBe(128)
+    expect(pair([first])).toEqual([0, 0])
+  })
+
   it('keeps every surface on a crowded screen', () => {
     const sim = new DustChromeSim(100, 2)
     const a = open(1)

@@ -110,6 +110,7 @@ gusta-registered: true
 | lowsky-rim-261216 | converted@261216 |
 | lowsky-guide-261216 | converted@261216 |
 | latent-web-light-grid-261222 | converted@261222 |
+| dust-flight-vectors-261222 | converted@261222 |
 
 ## tasks
 | id | title | ssot | dep | st |
@@ -131,6 +132,7 @@ gusta-registered: true
 | dustseats | 2 | 1 | 1 | 0 | 0 | 0 | 0 | 2026-12-16T08:31:49.853Z | [history](work/dustseats.json) |
 | guidesky | 2 | 1 | 1 | 0 | 0 | 0 | 0 | 2026-12-16T09:04:24.440Z | [history](work/guidesky.json) |
 | ym8b32f9-light | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 2026-12-22T00:33:28.488Z | [history](work/ym8b32f9-light.json) |
+| ym8b32f9-dust | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 2026-12-22T01:15:44.836Z | [history](work/ym8b32f9-dust.json) |
 
 ## next
 - inspect work board for remaining tasks

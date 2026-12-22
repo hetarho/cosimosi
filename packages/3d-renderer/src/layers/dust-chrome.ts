@@ -437,6 +437,9 @@ export interface RimSample {
 /** A seat's x, y and unit normal, all at the precision of sampleRim. */
 const RIM_STRIDE = 4
 
+/** A flight's unit direction out from the seat, x then y. */
+const FAR_DIR_STRIDE = 2
+
 type RimRadii = [number, number, number, number]
 
 function clampedRadii(rect: DustChromeRect, out: RimRadii = [0, 0, 0, 0]): RimRadii {
@@ -809,6 +812,9 @@ export class DustChromeSim {
   /** Fraction of a turn on the current surface, reassigned on hand-off. */
   private readonly seatT: Float32Array
   private readonly rimSamples: Float64Array
+  /** Where a slot's flight starts from, as the direction out from its seat: the cached rim
+   *  normal turned by `farTurn`. NaN until a flight asks for it; a new rim sample clears it. */
+  private readonly farDir: Float64Array
   // Static per-slot traits, drawn once.
   private readonly seatOffset: Float32Array
   private readonly radius: Float32Array
@@ -877,6 +883,7 @@ export class DustChromeSim {
     this.bodies = new Float32Array(MAX_BODIES * DUST_BODY_STRIDE)
     this.seatT = new Float32Array(capacity)
     this.rimSamples = new Float64Array(capacity * RIM_STRIDE)
+    this.farDir = new Float64Array(capacity * FAR_DIR_STRIDE).fill(NaN)
     this.seatOffset = new Float32Array(capacity)
     this.radius = new Float32Array(capacity)
     this.alpha = new Float32Array(capacity)
@@ -1735,6 +1742,7 @@ export class DustChromeSim {
       state.rimHeight = rect.height
       state.sampled = stable
       const cache = this.rimSamples
+      const farDir = this.farDir
 
       for (const slot of slots) {
         if (slot > highest) highest = slot
@@ -1759,6 +1767,8 @@ export class DustChromeSim {
             cache[rim + 1] = rimY
             cache[rim + 2] = nx
             cache[rim + 3] = ny
+            // A new seat or a moved rim has a new normal: the direction kept for the old one goes.
+            farDir[slot * FAR_DIR_STRIDE] = NaN
           }
         }
         const banded = this.seatOffset[slot]! * bandScale
@@ -1869,9 +1879,22 @@ export class DustChromeSim {
             const eased = easeOutSettle(raw)
             const arrive = smooth(raw)
             // The flight: from a loose halo out past the rim, on a curved path, into the seat.
-            const turn = Math.atan2(ny, nx) + this.farTurn[slot]!
-            const fx = Math.cos(turn)
-            const fy = Math.sin(turn)
+            // Its direction depends only on the seat's normal and the slot's own turn, so a
+            // stationary rim works it out once per seat and every later frame reads it back.
+            const dir = slot * FAR_DIR_STRIDE
+            let fx = stable ? farDir[dir]! : NaN
+            let fy: number
+            if (Number.isNaN(fx)) {
+              const turn = Math.atan2(ny, nx) + this.farTurn[slot]!
+              fx = Math.cos(turn)
+              fy = Math.sin(turn)
+              if (stable) {
+                farDir[dir] = fx
+                farDir[dir + 1] = fy
+              }
+            } else {
+              fy = farDir[dir + 1]!
+            }
             const far = this.farDist[slot]! * (1 - eased)
             const bend = Math.sin(Math.PI * raw) * this.curl[slot]!
             x = seatX + fx * far - fy * bend

@@ -1,0 +1,694 @@
+{
+  "schemaVersion": 1,
+  "snapshotAt": "2026-12-22T01:15:44.836Z",
+  "sourceCommit": "6b05ece20734cb6fd02d2bd9c4661223d6f0aebd",
+  "group": {
+    "id": "ym8b32f9-dust",
+    "branch": "yammy/ym8b32f9/2",
+    "status": "active",
+    "createdAt": "2026-12-22T00:43:13.137Z",
+    "limits": {
+      "workers": 1,
+      "reviewers": 1,
+      "maxPending": 8
+    },
+    "ready": {
+      "commit": "6b05ece20734cb6fd02d2bd9c4661223d6f0aebd",
+      "at": "2026-12-22T01:15:42.295Z",
+      "verified": false,
+      "owner": {
+        "tag": "ym8b32f9",
+        "branch": "yammy/ym8b32f9/2"
+      },
+      "checks": [
+        "pnpm check"
+      ],
+      "agentChecks": []
+    },
+    "integration": {
+      "reason": "owning-session-working",
+      "candidate": null,
+      "verified": false,
+      "scope": null
+    },
+    "push": null,
+    "review": "all",
+    "taskScope": [
+      "T439"
+    ],
+    "lastRun": {
+      "id": "c59125a7-c585-4177-9a40-fc5b59316595",
+      "adapter": "builtin",
+      "providers": {
+        "worker": {
+          "provider": "route",
+          "model": null,
+          "version": null
+        },
+        "reviewer": {
+          "provider": "route",
+          "model": null,
+          "version": null
+        }
+      },
+      "workers": [
+        {
+          "provider": "route",
+          "model": null,
+          "version": null
+        }
+      ],
+      "startedAt": "2026-12-22T00:43:22.374Z",
+      "stoppedAt": "2026-12-22T01:15:44.311Z",
+      "dispatched": 2,
+      "outcome": "completed",
+      "failures": [],
+      "autopilot": true,
+      "decisionWaitMs": 900000
+    }
+  },
+  "summary": {
+    "total": 1,
+    "completed": 1,
+    "remaining": 0,
+    "running": 0,
+    "review": 0,
+    "blocked": 0,
+    "unassigned": 0
+  },
+  "tasks": [],
+  "attempts": [
+    {
+      "id": "a6c2e33e-7f83-44e5-b43c-f3db6cc8f323",
+      "group": "ym8b32f9-dust",
+      "taskId": "T439",
+      "tasks": [
+        "T439"
+      ],
+      "lane": null,
+      "owner": "c59125a7-c585-4177-9a40-fc5b59316595/worker-1",
+      "contributors": [
+        "c59125a7-c585-4177-9a40-fc5b59316595/worker-1"
+      ],
+      "status": "integrated",
+      "reason": null,
+      "createdAt": "2026-12-22T00:43:22.438Z",
+      "startCommit": "fd0e926a1980a5db15ec2b678a4a97b336ee6d7f",
+      "verifiedCommit": "335b72be3908e955e5303ebbe232d5601cc83b87",
+      "submittedBase": "fd0e926a1980a5db15ec2b678a4a97b336ee6d7f",
+      "submissionId": "2c8f13ff-648b-4ce5-9856-eab93f2cc16e",
+      "submittedAt": "2026-12-22T01:14:09.834Z",
+      "integratedCommit": "6b05ece20734cb6fd02d2bd9c4661223d6f0aebd",
+      "integratedAt": "2026-12-22T01:15:42.085Z",
+      "cleanedAt": "2026-12-22T01:15:44.303Z",
+      "risk": null,
+      "dispatch": {
+        "id": "825bcfab-47b7-4a1b-b422-a1c33d874137",
+        "runner": "c59125a7-c585-4177-9a40-fc5b59316595",
+        "role": "reviewer",
+        "slot": 1,
+        "provider": "codex",
+        "model": null,
+        "status": "finished",
+        "startedAt": "2026-12-22T01:14:10.571Z",
+        "finishedAt": "2026-12-22T01:15:29.431Z",
+        "error": null,
+        "summary": "T439의 335b72be를 승인합니다. 좌석과 테두리 변경 시 방향 캐시가 무효화됩니다. 작업자 원자료에서 128개 사례, 63,008프레임의 출력 일치와 진입 비용 18.7~22.1% 절감을 확인했습니다. 종료·정상 상태 성능과 추가 메모리 96KiB도 허용 기준을 충족합니다. 작업 단계 검증은 통과했으며 최종 게이트는 코디네이터가 담당합니다."
+      },
+      "review": {
+        "id": "629dadd9-964a-475b-86ae-b8ca480126f9",
+        "owner": "c59125a7-c585-4177-9a40-fc5b59316595/reviewer-1",
+        "status": "approved",
+        "verdict": "approved",
+        "summary": "T439의 335b72be를 승인합니다. 좌석과 테두리 변경 시 방향 캐시가 무효화됩니다. 작업자 원자료에서 128개 사례, 63,008프레임의 출력 일치와 진입 비용 18.7~22.1% 절감을 확인했습니다. 종료·정상 상태 성능과 추가 메모리 96KiB도 허용 기준을 충족합니다. 작업 단계 검증은 통과했으며 최종 게이트는 코디네이터가 담당합니다.",
+        "findings": [
+          {
+            "priority": "P3",
+            "where": "T439 · 335b72be 커밋 메시지",
+            "message": "호스트가 생성한 `Implement T439`에는 ARCH-38의 제목 형식과 변경 이유가 빠져 있습니다. 코디네이터가 통합 커밋을 작성할 때 해당 형식과 최적화 이유를 반영하면 좋겠습니다."
+          }
+        ],
+        "commit": "335b72be3908e955e5303ebbe232d5601cc83b87",
+        "baseCommit": "fd0e926a1980a5db15ec2b678a4a97b336ee6d7f",
+        "submissionId": "2c8f13ff-648b-4ce5-9856-eab93f2cc16e",
+        "createdAt": "2026-12-22T01:14:09.916Z",
+        "finishedAt": "2026-12-22T01:15:29.424Z"
+      },
+      "steps": [
+        {
+          "taskId": "T439",
+          "commit": "335b72be3908e955e5303ebbe232d5601cc83b87",
+          "at": "2026-12-22T01:14:09.826Z",
+          "verification": [
+            {
+              "command": "pnpm lint && pnpm typecheck:affected && pnpm test:affected",
+              "startedAt": "2026-12-22T01:11:14.980Z",
+              "finishedAt": "2026-12-22T01:14:09.731Z"
+            }
+          ]
+        }
+      ],
+      "verification": [
+        {
+          "command": "pnpm lint && pnpm typecheck:affected && pnpm test:affected",
+          "startedAt": "2026-12-22T01:11:14.980Z",
+          "finishedAt": "2026-12-22T01:14:09.731Z"
+        }
+      ],
+      "integrationVerification": [
+        {
+          "command": "pnpm --filter @cosimosi/3d-renderer exec vitest run src/layers/dust-chrome.test.ts src/layers/DustChromeLayer.test.tsx",
+          "startedAt": "2026-12-22T01:15:33.950Z",
+          "finishedAt": "2026-12-22T01:15:41.939Z"
+        }
+      ]
+    }
+  ],
+  "history": [
+    {
+      "sequence": 75,
+      "at": "2026-12-22T00:43:13.161Z",
+      "type": "group",
+      "group": "ym8b32f9-dust",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "ym8b32f9-dust",
+        "branch": "yammy/ym8b32f9/2",
+        "status": "preparing",
+        "createdAt": "2026-12-22T00:43:13.137Z",
+        "limits": {
+          "workers": 1,
+          "reviewers": 1,
+          "maxPending": 8
+        },
+        "push": null,
+        "review": "all",
+        "taskScope": [
+          "T439"
+        ]
+      }
+    },
+    {
+      "sequence": 76,
+      "at": "2026-12-22T00:43:13.186Z",
+      "type": "group",
+      "group": "ym8b32f9-dust",
+      "previousStatus": "preparing",
+      "status": "active",
+      "changes": {
+        "status": "active"
+      }
+    },
+    {
+      "sequence": 77,
+      "at": "2026-12-22T00:43:22.378Z",
+      "type": "group",
+      "group": "ym8b32f9-dust",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "runner": {
+          "id": "c59125a7-c585-4177-9a40-fc5b59316595",
+          "adapter": "builtin",
+          "providers": {
+            "worker": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            },
+            "reviewer": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          },
+          "workers": [
+            {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          ],
+          "startedAt": "2026-12-22T00:43:22.374Z",
+          "autopilot": true,
+          "decisionWaitMs": 900000
+        }
+      }
+    },
+    {
+      "sequence": 78,
+      "at": "2026-12-22T00:43:22.438Z",
+      "type": "attempt",
+      "group": "ym8b32f9-dust",
+      "attemptId": "a6c2e33e-7f83-44e5-b43c-f3db6cc8f323",
+      "taskId": "T439",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "a6c2e33e-7f83-44e5-b43c-f3db6cc8f323",
+        "group": "ym8b32f9-dust",
+        "taskId": "T439",
+        "tasks": [
+          "T439"
+        ],
+        "lane": null,
+        "owner": "c59125a7-c585-4177-9a40-fc5b59316595/worker-1",
+        "contributors": [
+          "c59125a7-c585-4177-9a40-fc5b59316595/worker-1"
+        ],
+        "status": "preparing",
+        "createdAt": "2026-12-22T00:43:22.438Z",
+        "startCommit": "fd0e926a1980a5db15ec2b678a4a97b336ee6d7f"
+      }
+    },
+    {
+      "sequence": 79,
+      "at": "2026-12-22T00:43:26.382Z",
+      "type": "attempt",
+      "group": "ym8b32f9-dust",
+      "attemptId": "a6c2e33e-7f83-44e5-b43c-f3db6cc8f323",
+      "taskId": "T439",
+      "previousStatus": "preparing",
+      "status": "doing",
+      "changes": {
+        "status": "doing"
+      }
+    },
+    {
+      "sequence": 80,
+      "at": "2026-12-22T00:43:29.126Z",
+      "type": "attempt",
+      "group": "ym8b32f9-dust",
+      "attemptId": "a6c2e33e-7f83-44e5-b43c-f3db6cc8f323",
+      "taskId": "T439",
+      "previousStatus": "doing",
+      "status": "doing",
+      "changes": {
+        "dispatch": {
+          "id": "41bfa945-939c-42ff-a04e-dbb76ade318d",
+          "runner": "c59125a7-c585-4177-9a40-fc5b59316595",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": null,
+          "status": "starting",
+          "startedAt": "2026-12-22T00:43:29.126Z"
+        }
+      }
+    },
+    {
+      "sequence": 81,
+      "at": "2026-12-22T00:43:29.164Z",
+      "type": "attempt",
+      "group": "ym8b32f9-dust",
+      "attemptId": "a6c2e33e-7f83-44e5-b43c-f3db6cc8f323",
+      "taskId": "T439",
+      "previousStatus": "doing",
+      "status": "doing",
+      "changes": {
+        "dispatch": {
+          "id": "41bfa945-939c-42ff-a04e-dbb76ade318d",
+          "runner": "c59125a7-c585-4177-9a40-fc5b59316595",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": null,
+          "status": "running",
+          "startedAt": "2026-12-22T00:43:29.126Z"
+        }
+      }
+    },
+    {
+      "sequence": 82,
+      "at": "2026-12-22T01:11:12.557Z",
+      "type": "attempt",
+      "group": "ym8b32f9-dust",
+      "attemptId": "a6c2e33e-7f83-44e5-b43c-f3db6cc8f323",
+      "taskId": "T439",
+      "previousStatus": "doing",
+      "status": "committing",
+      "changes": {
+        "status": "committing"
+      }
+    },
+    {
+      "sequence": 83,
+      "at": "2026-12-22T01:11:14.808Z",
+      "type": "attempt",
+      "group": "ym8b32f9-dust",
+      "attemptId": "a6c2e33e-7f83-44e5-b43c-f3db6cc8f323",
+      "taskId": "T439",
+      "previousStatus": "committing",
+      "status": "doing",
+      "changes": {
+        "status": "doing",
+        "reason": null
+      }
+    },
+    {
+      "sequence": 84,
+      "at": "2026-12-22T01:11:14.845Z",
+      "type": "attempt",
+      "group": "ym8b32f9-dust",
+      "attemptId": "a6c2e33e-7f83-44e5-b43c-f3db6cc8f323",
+      "taskId": "T439",
+      "previousStatus": "doing",
+      "status": "verifying",
+      "changes": {
+        "status": "verifying"
+      }
+    },
+    {
+      "sequence": 85,
+      "at": "2026-12-22T01:14:09.834Z",
+      "type": "attempt",
+      "group": "ym8b32f9-dust",
+      "attemptId": "a6c2e33e-7f83-44e5-b43c-f3db6cc8f323",
+      "taskId": "T439",
+      "previousStatus": "verifying",
+      "status": "ready",
+      "changes": {
+        "status": "ready",
+        "verifiedCommit": "335b72be3908e955e5303ebbe232d5601cc83b87",
+        "submittedBase": "fd0e926a1980a5db15ec2b678a4a97b336ee6d7f",
+        "submissionId": "2c8f13ff-648b-4ce5-9856-eab93f2cc16e",
+        "submittedAt": "2026-12-22T01:14:09.834Z",
+        "risk": null,
+        "steps": [
+          {
+            "taskId": "T439",
+            "commit": "335b72be3908e955e5303ebbe232d5601cc83b87",
+            "at": "2026-12-22T01:14:09.826Z",
+            "verification": [
+              {
+                "command": "pnpm lint && pnpm typecheck:affected && pnpm test:affected",
+                "startedAt": "2026-12-22T01:11:14.980Z",
+                "finishedAt": "2026-12-22T01:14:09.731Z"
+              }
+            ]
+          }
+        ],
+        "verification": [
+          {
+            "command": "pnpm lint && pnpm typecheck:affected && pnpm test:affected",
+            "startedAt": "2026-12-22T01:11:14.980Z",
+            "finishedAt": "2026-12-22T01:14:09.731Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 86,
+      "at": "2026-12-22T01:14:09.843Z",
+      "type": "attempt",
+      "group": "ym8b32f9-dust",
+      "attemptId": "a6c2e33e-7f83-44e5-b43c-f3db6cc8f323",
+      "taskId": "T439",
+      "previousStatus": "ready",
+      "status": "ready",
+      "changes": {
+        "dispatch": {
+          "id": "41bfa945-939c-42ff-a04e-dbb76ade318d",
+          "runner": "c59125a7-c585-4177-9a40-fc5b59316595",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": null,
+          "status": "finished",
+          "startedAt": "2026-12-22T00:43:29.126Z",
+          "finishedAt": "2026-12-22T01:14:09.842Z",
+          "error": null,
+          "summary": "T439를 구현했고, acceptance 3건을 모두 충족했습니다. 커밋은 하지 않았으며, 편집 내용은 작업 트리에 그대로 남겨 두었습니다.\n\n**변경 내용**\n- `packages/3d-renderer/src/layers/dust-chrome.ts`: `DustChromeSim`이 슬롯마다 halo 비행 방향(cos, sin)을 double 2개로 보관하는 `farDir`(`Float64Array`)를 추가했습니다. rim이 정지해 있는 동안에는 기존과 동일한 `atan2`·`cos`·`sin`으로 한 번만 계산한 뒤 이후 프레임에서 다시 읽습니다. 무효화는 기존 rim 샘플 캐시가 다시 기록되는 지점 한 곳에서만 수행하며, 좌석이 바뀌는 경우와 정지한 rim이 바뀌는 경우가 모두 이 지점을 거칩니다. 움직이는 rim과 cue는 이전처럼 매 프레임 계산하고, hand-off 비행·reduced motion·정착 프레임은 이 캐시를 사용하지 않습니다.\n- `packages/3d-renderer/src/layers/dust-chrome.test.ts`: 회귀 테스트 2건을 추가했습니다(정지한 rim이 바뀌는 경우, 정지한 rim에서 슬롯이 다른 좌석을 받는 경우). 두 테스트는 무효화를 제거한 변이에서 실패하는 것을 확인했습니다.\n- `spec/tasks/T439.dust-flight-vectors.md`: acceptance 체크와 result(명령, 횟수, 변형, 비용, 입력 digest)를 기록했습니다.\n\n**검증 결과**\n- 동일성: 기준 리비전 fd0e926a와 후보를 128개 조합, 63,008개 프레임에서 비교했으며, 모든 버퍼(`points`·`falloff`·`tints`·`bodies`·`glint`·`tintIndex`)와 count·readout이 비트 단위로 일치했습니다(불일치 0건). 방향 계산 횟수는 24,637,080회에서 3,288,044회로 감소했습니다.\n- 측정: 교대 순서의 프로세스 7쌍을 두 차례(r1, r2) 실행했고, 동결된 기준 10개를 두 차례 모두 충족했습니다. 최악 화면 진입 구간의 step 중앙값은 0.137~0.169 ms(18.7~22.1%) 감소했고 7쌍 모두에서 후보가 더 빨랐습니다. 해제 구간도 17.7~19.1% 감소했습니다. 정지 구간은 허용치 이내입니다(HUD 중앙값 +0.002~+0.004 ms).\n- 메모리: 기본 풀 기준으로 정확히 96 KiB(98,304바이트)가 추가되었고, step 도중에 생성되는 typed array는 기준과 후보 모두 0개입니다.\n- 태스크 단계 검사: `vibe check --tier task`로 `pnpm lint`, `pnpm typecheck:affected`, `pnpm test:affected`를 실행했습니다. lint와 typecheck는 통과했습니다. `pnpm test:affected`는 첫 실행에서 `apps/mobile`의 `DiaryReaderBlock.test.tsx` 1건이 실패했고, 재실행에서 전부 통과했습니다(3d-renderer 617건, universe-render 72건, mobile 162건, web 665건).\n\n**한계 및 인계 사항**\n- 첫 실행에서 실패한 모바일 테스트는 이전 테스트의 `VirtualizedList` 정리 과정에서 `act()` 경고가 뒤늦게 출력된 것이며, 모바일에는 dust 패스가 없으므로 이번 변경과는 무관하다고 판단했습니다. 이 현상은 `vibe observe`에 한 줄로 기록해 두었습니다.\n- 측정값은 Node에서 esbuild로 변환한 모듈의 `DustChromeSim.step` 비용이며, 화면 프레임률이나 GPU 시간, 브라우저 엔진에서의 수치가 아닙니다.\n- cue의 포인트(진입 프레임당 5,916개 중 549개)는 rim이 정지하지 않기 때문에 여전히 매 프레임 방향을 계산합니다.\n- 측정 원본과 하네스는 추적 대상 트리 바깥인 `/tmp/dust-T439`에 있으며, digest는 같은 디렉터리의 `SHA256SUMS`와 태스크 result에 기록되어 있습니다.\n- `pnpm check`(batch 관문), 빌드, 통합은 실행하지 않았으며 조정자의 그룹 관문으로 넘깁니다. 브라우저와 E2E는 실행하지 않았습니다."
+        }
+      }
+    },
+    {
+      "sequence": 87,
+      "at": "2026-12-22T01:14:09.916Z",
+      "type": "attempt",
+      "group": "ym8b32f9-dust",
+      "attemptId": "a6c2e33e-7f83-44e5-b43c-f3db6cc8f323",
+      "taskId": "T439",
+      "previousStatus": "ready",
+      "status": "reviewing",
+      "changes": {
+        "status": "reviewing",
+        "review": {
+          "id": "629dadd9-964a-475b-86ae-b8ca480126f9",
+          "owner": "c59125a7-c585-4177-9a40-fc5b59316595/reviewer-1",
+          "status": "reviewing",
+          "commit": "335b72be3908e955e5303ebbe232d5601cc83b87",
+          "baseCommit": "fd0e926a1980a5db15ec2b678a4a97b336ee6d7f",
+          "submissionId": "2c8f13ff-648b-4ce5-9856-eab93f2cc16e",
+          "createdAt": "2026-12-22T01:14:09.916Z"
+        }
+      }
+    },
+    {
+      "sequence": 88,
+      "at": "2026-12-22T01:14:10.571Z",
+      "type": "attempt",
+      "group": "ym8b32f9-dust",
+      "attemptId": "a6c2e33e-7f83-44e5-b43c-f3db6cc8f323",
+      "taskId": "T439",
+      "previousStatus": "reviewing",
+      "status": "reviewing",
+      "changes": {
+        "dispatch": {
+          "id": "825bcfab-47b7-4a1b-b422-a1c33d874137",
+          "runner": "c59125a7-c585-4177-9a40-fc5b59316595",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "codex",
+          "model": null,
+          "status": "starting",
+          "startedAt": "2026-12-22T01:14:10.571Z"
+        }
+      }
+    },
+    {
+      "sequence": 89,
+      "at": "2026-12-22T01:14:10.581Z",
+      "type": "attempt",
+      "group": "ym8b32f9-dust",
+      "attemptId": "a6c2e33e-7f83-44e5-b43c-f3db6cc8f323",
+      "taskId": "T439",
+      "previousStatus": "reviewing",
+      "status": "reviewing",
+      "changes": {
+        "dispatch": {
+          "id": "825bcfab-47b7-4a1b-b422-a1c33d874137",
+          "runner": "c59125a7-c585-4177-9a40-fc5b59316595",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "codex",
+          "model": null,
+          "status": "running",
+          "startedAt": "2026-12-22T01:14:10.571Z"
+        }
+      }
+    },
+    {
+      "sequence": 90,
+      "at": "2026-12-22T01:15:29.424Z",
+      "type": "attempt",
+      "group": "ym8b32f9-dust",
+      "attemptId": "a6c2e33e-7f83-44e5-b43c-f3db6cc8f323",
+      "taskId": "T439",
+      "previousStatus": "reviewing",
+      "status": "approved",
+      "changes": {
+        "status": "approved",
+        "review": {
+          "id": "629dadd9-964a-475b-86ae-b8ca480126f9",
+          "owner": "c59125a7-c585-4177-9a40-fc5b59316595/reviewer-1",
+          "status": "approved",
+          "verdict": "approved",
+          "summary": "T439의 335b72be를 승인합니다. 좌석과 테두리 변경 시 방향 캐시가 무효화됩니다. 작업자 원자료에서 128개 사례, 63,008프레임의 출력 일치와 진입 비용 18.7~22.1% 절감을 확인했습니다. 종료·정상 상태 성능과 추가 메모리 96KiB도 허용 기준을 충족합니다. 작업 단계 검증은 통과했으며 최종 게이트는 코디네이터가 담당합니다.",
+          "findings": [
+            {
+              "priority": "P3",
+              "where": "T439 · 335b72be 커밋 메시지",
+              "message": "호스트가 생성한 `Implement T439`에는 ARCH-38의 제목 형식과 변경 이유가 빠져 있습니다. 코디네이터가 통합 커밋을 작성할 때 해당 형식과 최적화 이유를 반영하면 좋겠습니다."
+            }
+          ],
+          "commit": "335b72be3908e955e5303ebbe232d5601cc83b87",
+          "baseCommit": "fd0e926a1980a5db15ec2b678a4a97b336ee6d7f",
+          "submissionId": "2c8f13ff-648b-4ce5-9856-eab93f2cc16e",
+          "createdAt": "2026-12-22T01:14:09.916Z",
+          "finishedAt": "2026-12-22T01:15:29.424Z"
+        }
+      }
+    },
+    {
+      "sequence": 91,
+      "at": "2026-12-22T01:15:29.431Z",
+      "type": "attempt",
+      "group": "ym8b32f9-dust",
+      "attemptId": "a6c2e33e-7f83-44e5-b43c-f3db6cc8f323",
+      "taskId": "T439",
+      "previousStatus": "approved",
+      "status": "approved",
+      "changes": {
+        "dispatch": {
+          "id": "825bcfab-47b7-4a1b-b422-a1c33d874137",
+          "runner": "c59125a7-c585-4177-9a40-fc5b59316595",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "codex",
+          "model": null,
+          "status": "finished",
+          "startedAt": "2026-12-22T01:14:10.571Z",
+          "finishedAt": "2026-12-22T01:15:29.431Z",
+          "error": null,
+          "summary": "T439의 335b72be를 승인합니다. 좌석과 테두리 변경 시 방향 캐시가 무효화됩니다. 작업자 원자료에서 128개 사례, 63,008프레임의 출력 일치와 진입 비용 18.7~22.1% 절감을 확인했습니다. 종료·정상 상태 성능과 추가 메모리 96KiB도 허용 기준을 충족합니다. 작업 단계 검증은 통과했으며 최종 게이트는 코디네이터가 담당합니다."
+        }
+      }
+    },
+    {
+      "sequence": 92,
+      "at": "2026-12-22T01:15:29.453Z",
+      "type": "attempt",
+      "group": "ym8b32f9-dust",
+      "attemptId": "a6c2e33e-7f83-44e5-b43c-f3db6cc8f323",
+      "taskId": "T439",
+      "previousStatus": "approved",
+      "status": "integrating",
+      "changes": {
+        "status": "integrating"
+      }
+    },
+    {
+      "sequence": 93,
+      "at": "2026-12-22T01:15:42.004Z",
+      "type": "attempt",
+      "group": "ym8b32f9-dust",
+      "attemptId": "a6c2e33e-7f83-44e5-b43c-f3db6cc8f323",
+      "taskId": "T439",
+      "previousStatus": "integrating",
+      "status": "integrating",
+      "changes": {
+        "integrationVerification": [
+          {
+            "command": "pnpm --filter @cosimosi/3d-renderer exec vitest run src/layers/dust-chrome.test.ts src/layers/DustChromeLayer.test.tsx",
+            "startedAt": "2026-12-22T01:15:33.950Z",
+            "finishedAt": "2026-12-22T01:15:41.939Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 94,
+      "at": "2026-12-22T01:15:42.085Z",
+      "type": "attempt",
+      "group": "ym8b32f9-dust",
+      "attemptId": "a6c2e33e-7f83-44e5-b43c-f3db6cc8f323",
+      "taskId": "T439",
+      "previousStatus": "integrating",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "integratedCommit": "6b05ece20734cb6fd02d2bd9c4661223d6f0aebd",
+        "integratedAt": "2026-12-22T01:15:42.085Z"
+      }
+    },
+    {
+      "sequence": 95,
+      "at": "2026-12-22T01:15:42.298Z",
+      "type": "group",
+      "group": "ym8b32f9-dust",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "ready": {
+          "commit": "6b05ece20734cb6fd02d2bd9c4661223d6f0aebd",
+          "at": "2026-12-22T01:15:42.295Z",
+          "verified": false,
+          "owner": {
+            "tag": "ym8b32f9",
+            "branch": "yammy/ym8b32f9/2"
+          },
+          "checks": [
+            "pnpm check"
+          ],
+          "agentChecks": []
+        },
+        "integration": {
+          "reason": "owning-session-working",
+          "candidate": null,
+          "verified": false,
+          "scope": null
+        }
+      }
+    },
+    {
+      "sequence": 96,
+      "at": "2026-12-22T01:15:42.354Z",
+      "type": "attempt",
+      "group": "ym8b32f9-dust",
+      "attemptId": "a6c2e33e-7f83-44e5-b43c-f3db6cc8f323",
+      "taskId": "T439",
+      "previousStatus": "integrated",
+      "status": "cleaning",
+      "changes": {
+        "status": "cleaning"
+      }
+    },
+    {
+      "sequence": 97,
+      "at": "2026-12-22T01:15:44.303Z",
+      "type": "attempt",
+      "group": "ym8b32f9-dust",
+      "attemptId": "a6c2e33e-7f83-44e5-b43c-f3db6cc8f323",
+      "taskId": "T439",
+      "previousStatus": "cleaning",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "cleanedAt": "2026-12-22T01:15:44.303Z"
+      }
+    },
+    {
+      "sequence": 98,
+      "at": "2026-12-22T01:15:44.311Z",
+      "type": "group",
+      "group": "ym8b32f9-dust",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "runner": null,
+        "lastRun": {
+          "id": "c59125a7-c585-4177-9a40-fc5b59316595",
+          "adapter": "builtin",
+          "providers": {
+            "worker": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            },
+            "reviewer": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          },
+          "workers": [
+            {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          ],
+          "startedAt": "2026-12-22T00:43:22.374Z",
+          "stoppedAt": "2026-12-22T01:15:44.311Z",
+          "dispatched": 2,
+          "outcome": "completed",
+          "failures": [],
+          "autopilot": true,
+          "decisionWaitMs": 900000
+        }
+      }
+    }
+  ]
+}
