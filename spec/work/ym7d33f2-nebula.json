@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "snapshotAt": "2026-12-22T11:56:30.336Z",
-  "sourceCommit": "07aaa9503980eb0a424fc948792df0d8eae0615f",
+  "snapshotAt": "2026-12-22T12:01:38.144Z",
+  "sourceCommit": "a1f55e1f4f5a24ba9b2cc12a0370c0243d73f3bc",
   "group": {
     "id": "ym7d33f2-nebula",
     "branch": "yammy/ym7d33f2/4",
@@ -18,7 +18,7 @@
       "T442"
     ],
     "lastRun": {
-      "id": "0edbd15f-bd2b-43d1-af05-aeda31c4b46b",
+      "id": "7eb3d38d-5d51-4551-a6e3-4b1e6f2664af",
       "adapter": "builtin",
       "providers": {
         "worker": {
@@ -39,8 +39,8 @@
           "version": null
         }
       ],
-      "startedAt": "2026-12-22T11:49:32.665Z",
-      "stoppedAt": "2026-12-22T11:56:29.735Z",
+      "startedAt": "2026-12-22T11:58:09.132Z",
+      "stoppedAt": "2026-12-22T12:01:37.553Z",
       "dispatched": 1,
       "outcome": "needs-attention",
       "failures": [
@@ -80,10 +80,11 @@
         "T442"
       ],
       "lane": null,
-      "owner": "0edbd15f-bd2b-43d1-af05-aeda31c4b46b/worker-1",
+      "owner": "7eb3d38d-5d51-4551-a6e3-4b1e6f2664af/worker-1",
       "contributors": [
         "2aaa09bf-8972-4a83-aa37-6cc0470c07e4/worker-1",
-        "0edbd15f-bd2b-43d1-af05-aeda31c4b46b/worker-1"
+        "0edbd15f-bd2b-43d1-af05-aeda31c4b46b/worker-1",
+        "7eb3d38d-5d51-4551-a6e3-4b1e6f2664af/worker-1"
       ],
       "status": "blocked",
       "reason": "검증 실패: pnpm lint && pnpm typecheck:affected && pnpm test:affected",
@@ -94,17 +95,17 @@
       "submittedAt": "2026-12-22T11:47:57.987Z",
       "risk": null,
       "dispatch": {
-        "id": "b0d08491-03a5-4595-9c8c-4a82e1bee8cb",
-        "runner": "0edbd15f-bd2b-43d1-af05-aeda31c4b46b",
+        "id": "0495cc7a-d024-4f74-a582-42b891b8d16d",
+        "runner": "7eb3d38d-5d51-4551-a6e3-4b1e6f2664af",
         "role": "worker",
         "slot": 1,
         "provider": "claude",
         "model": "opus",
         "status": "finished",
-        "startedAt": "2026-12-22T11:49:36.811Z",
-        "finishedAt": "2026-12-22T11:56:29.569Z",
+        "startedAt": "2026-12-22T11:58:14.520Z",
+        "finishedAt": "2026-12-22T12:01:37.366Z",
         "error": "검증 실패: pnpm lint && pnpm typecheck:affected && pnpm test:affected",
-        "summary": "task owner의 결정(A)을 반영했습니다. 결정에 따라 fold 항의 \"자기 주기\"는 명목상의 grain width, 즉 기본 옥타브 격자 한 칸을 뜻합니다. 크기는 1/(gasScale×foldedScale) = 1.642 world unit입니다.\n\n- **테스트:** `ColorField.finish.test.ts`의 fold 케이스 이름을 'grain width, one lattice cell'로 바꿨습니다. 주석에서는 \"period\"라는 표현을 빼고, 노이즈 자체는 비주기로 남는다는 점과 broad warp가 격자를 평행이동시키지 않는다는 점을 적었습니다. 단언 내용은 그대로입니다. 격자 한 칸은 1.642 world unit이고 fold 바람이 이를 39.4초에 지나며(허용 범위 30–120초), 그 시각에 folded 정의역은 정확히 1 단위 이동합니다.\n- **task 문서:** 첫 번째 acceptance를 다시 `[v]`로 체크했습니다. result의 outcome을 grain width와 격자 한 칸이라는 용어로 고쳐 썼고, broad 격자 한 칸은 4.42 world unit이며 147초에 지난다는 수치도 기록했습니다. limits에 남겨 두었던 열린 질문 문구는 지웠고, at과 verified 줄도 갱신했습니다.\n- **변경하지 않은 부분:** 구현 코드는 바꾸지 않았습니다.\n- **검증:** fdbb3673 위에 이번 수정을 얹은 작업 트리에서 `vibe check --tier task`로 `pnpm lint && pnpm typecheck:affected && pnpm test:affected`를 다시 실행했고 통과했습니다.\n- **남은 범위:** batch gate(`pnpm check`)는 조정자가 실행합니다. 브라우저와 GPU로는 확인하지 않았습니다."
+        "summary": "조정자 노트에 따라 아무것도 바꾸지 않았습니다. 작업 트리는 깨끗합니다(git status가 비어 있음). HEAD 3f8267c6은 b398a4ce 위에 planning branch를 병합한 커밋입니다. 이 병합은 `spec/STATE.md`와 `spec/work/ym7d33f2-nebula.json`만 바꿨고, T442의 touches 파일과 task 문서는 b398a4ce와 같습니다. 따라서 b398a4ce를 그대로 다시 제출합니다.\n\n이번 회차에는 검사를 실행하지 않았습니다. task tier 검사(`pnpm lint && pnpm typecheck:affected && pnpm test:affected`)는 조정자가 b398a4ce에서 다시 실행해 통과했다고 노트에 적었고, 제 이전 회차에서도 같은 검사가 통과했습니다. batch gate(`pnpm check`)는 조정자가 실행합니다."
       },
       "reviewHistory": [
         {
@@ -1269,6 +1270,243 @@
           ],
           "startedAt": "2026-12-22T11:49:32.665Z",
           "stoppedAt": "2026-12-22T11:56:29.735Z",
+          "dispatched": 1,
+          "outcome": "needs-attention",
+          "failures": [
+            {
+              "attempt": "03184447-32be-4b98-b68f-8eb485400d51",
+              "role": "worker",
+              "error": "검증 실패: pnpm lint && pnpm typecheck:affected && pnpm test:affected"
+            }
+          ],
+          "autopilot": true,
+          "decisionWaitMs": 60000
+        }
+      }
+    },
+    {
+      "sequence": 390,
+      "at": "2026-12-22T11:58:03.423Z",
+      "type": "attempt",
+      "group": "ym7d33f2-nebula",
+      "attemptId": "03184447-32be-4b98-b68f-8eb485400d51",
+      "taskId": "T442",
+      "previousStatus": "blocked",
+      "status": "doing",
+      "changes": {
+        "status": "doing",
+        "reason": null
+      }
+    },
+    {
+      "sequence": 391,
+      "at": "2026-12-22T11:58:09.142Z",
+      "type": "group",
+      "group": "ym7d33f2-nebula",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "runner": {
+          "id": "7eb3d38d-5d51-4551-a6e3-4b1e6f2664af",
+          "adapter": "builtin",
+          "providers": {
+            "worker": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            },
+            "reviewer": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          },
+          "workers": [
+            {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          ],
+          "startedAt": "2026-12-22T11:58:09.132Z",
+          "autopilot": true,
+          "decisionWaitMs": 60000
+        }
+      }
+    },
+    {
+      "sequence": 392,
+      "at": "2026-12-22T11:58:09.164Z",
+      "type": "attempt",
+      "group": "ym7d33f2-nebula",
+      "attemptId": "03184447-32be-4b98-b68f-8eb485400d51",
+      "taskId": "T442",
+      "previousStatus": "doing",
+      "status": "doing",
+      "changes": {
+        "owner": "7eb3d38d-5d51-4551-a6e3-4b1e6f2664af/worker-1",
+        "contributors": [
+          "2aaa09bf-8972-4a83-aa37-6cc0470c07e4/worker-1",
+          "0edbd15f-bd2b-43d1-af05-aeda31c4b46b/worker-1",
+          "7eb3d38d-5d51-4551-a6e3-4b1e6f2664af/worker-1"
+        ]
+      }
+    },
+    {
+      "sequence": 393,
+      "at": "2026-12-22T11:58:14.520Z",
+      "type": "attempt",
+      "group": "ym7d33f2-nebula",
+      "attemptId": "03184447-32be-4b98-b68f-8eb485400d51",
+      "taskId": "T442",
+      "previousStatus": "doing",
+      "status": "doing",
+      "changes": {
+        "dispatch": {
+          "id": "0495cc7a-d024-4f74-a582-42b891b8d16d",
+          "runner": "7eb3d38d-5d51-4551-a6e3-4b1e6f2664af",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": "opus",
+          "status": "starting",
+          "startedAt": "2026-12-22T11:58:14.520Z"
+        }
+      }
+    },
+    {
+      "sequence": 394,
+      "at": "2026-12-22T11:58:14.558Z",
+      "type": "attempt",
+      "group": "ym7d33f2-nebula",
+      "attemptId": "03184447-32be-4b98-b68f-8eb485400d51",
+      "taskId": "T442",
+      "previousStatus": "doing",
+      "status": "doing",
+      "changes": {
+        "dispatch": {
+          "id": "0495cc7a-d024-4f74-a582-42b891b8d16d",
+          "runner": "7eb3d38d-5d51-4551-a6e3-4b1e6f2664af",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": "opus",
+          "status": "running",
+          "startedAt": "2026-12-22T11:58:14.520Z"
+        }
+      }
+    },
+    {
+      "sequence": 395,
+      "at": "2026-12-22T11:58:27.561Z",
+      "type": "attempt",
+      "group": "ym7d33f2-nebula",
+      "attemptId": "03184447-32be-4b98-b68f-8eb485400d51",
+      "taskId": "T442",
+      "previousStatus": "doing",
+      "status": "committing",
+      "changes": {
+        "status": "committing"
+      }
+    },
+    {
+      "sequence": 396,
+      "at": "2026-12-22T11:58:27.702Z",
+      "type": "attempt",
+      "group": "ym7d33f2-nebula",
+      "attemptId": "03184447-32be-4b98-b68f-8eb485400d51",
+      "taskId": "T442",
+      "previousStatus": "committing",
+      "status": "doing",
+      "changes": {
+        "status": "doing"
+      }
+    },
+    {
+      "sequence": 397,
+      "at": "2026-12-22T11:58:27.735Z",
+      "type": "attempt",
+      "group": "ym7d33f2-nebula",
+      "attemptId": "03184447-32be-4b98-b68f-8eb485400d51",
+      "taskId": "T442",
+      "previousStatus": "doing",
+      "status": "verifying",
+      "changes": {
+        "status": "verifying"
+      }
+    },
+    {
+      "sequence": 398,
+      "at": "2026-12-22T12:01:37.332Z",
+      "type": "attempt",
+      "group": "ym7d33f2-nebula",
+      "attemptId": "03184447-32be-4b98-b68f-8eb485400d51",
+      "taskId": "T442",
+      "previousStatus": "verifying",
+      "status": "blocked",
+      "changes": {
+        "status": "blocked",
+        "reason": "검증 실패: pnpm lint && pnpm typecheck:affected && pnpm test:affected"
+      }
+    },
+    {
+      "sequence": 399,
+      "at": "2026-12-22T12:01:37.366Z",
+      "type": "attempt",
+      "group": "ym7d33f2-nebula",
+      "attemptId": "03184447-32be-4b98-b68f-8eb485400d51",
+      "taskId": "T442",
+      "previousStatus": "blocked",
+      "status": "blocked",
+      "changes": {
+        "dispatch": {
+          "id": "0495cc7a-d024-4f74-a582-42b891b8d16d",
+          "runner": "7eb3d38d-5d51-4551-a6e3-4b1e6f2664af",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": "opus",
+          "status": "finished",
+          "startedAt": "2026-12-22T11:58:14.520Z",
+          "finishedAt": "2026-12-22T12:01:37.366Z",
+          "error": "검증 실패: pnpm lint && pnpm typecheck:affected && pnpm test:affected",
+          "summary": "조정자 노트에 따라 아무것도 바꾸지 않았습니다. 작업 트리는 깨끗합니다(git status가 비어 있음). HEAD 3f8267c6은 b398a4ce 위에 planning branch를 병합한 커밋입니다. 이 병합은 `spec/STATE.md`와 `spec/work/ym7d33f2-nebula.json`만 바꿨고, T442의 touches 파일과 task 문서는 b398a4ce와 같습니다. 따라서 b398a4ce를 그대로 다시 제출합니다.\n\n이번 회차에는 검사를 실행하지 않았습니다. task tier 검사(`pnpm lint && pnpm typecheck:affected && pnpm test:affected`)는 조정자가 b398a4ce에서 다시 실행해 통과했다고 노트에 적었고, 제 이전 회차에서도 같은 검사가 통과했습니다. batch gate(`pnpm check`)는 조정자가 실행합니다."
+        }
+      }
+    },
+    {
+      "sequence": 400,
+      "at": "2026-12-22T12:01:37.553Z",
+      "type": "group",
+      "group": "ym7d33f2-nebula",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "runner": null,
+        "lastRun": {
+          "id": "7eb3d38d-5d51-4551-a6e3-4b1e6f2664af",
+          "adapter": "builtin",
+          "providers": {
+            "worker": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            },
+            "reviewer": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          },
+          "workers": [
+            {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          ],
+          "startedAt": "2026-12-22T11:58:09.132Z",
+          "stoppedAt": "2026-12-22T12:01:37.553Z",
           "dispatched": 1,
           "outcome": "needs-attention",
           "failures": [
