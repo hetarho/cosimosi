@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "snapshotAt": "2026-12-22T09:22:27.896Z",
-  "sourceCommit": "8806b95d0eb9b2609aa0aec1ba9b8e4673e236d3",
+  "snapshotAt": "2026-12-22T09:42:50.058Z",
+  "sourceCommit": "f8b4ef52a39c2f2d280f45932ffe1f4d103e4153",
   "group": {
     "id": "ym7d33f2-float",
     "branch": "yammy/ym7d33f2/1",
@@ -18,7 +18,7 @@
       "T441"
     ],
     "lastRun": {
-      "id": "b8d4c1e6-edd7-4283-819d-a0af8f09555c",
+      "id": "f694b9a1-928d-4176-bd3e-3db1daaf1396",
       "adapter": "builtin",
       "providers": {
         "worker": {
@@ -39,9 +39,9 @@
           "version": null
         }
       ],
-      "startedAt": "2026-12-22T08:46:44.817Z",
-      "stoppedAt": "2026-12-22T09:20:56.815Z",
-      "dispatched": 6,
+      "startedAt": "2026-12-22T09:22:49.201Z",
+      "stoppedAt": "2026-12-22T09:42:49.491Z",
+      "dispatched": 4,
       "outcome": "dispatch-limit",
       "failures": [],
       "autopilot": true,
@@ -74,55 +74,51 @@
         "T441"
       ],
       "lane": null,
-      "owner": "b8d4c1e6-edd7-4283-819d-a0af8f09555c/worker-1",
+      "owner": "f694b9a1-928d-4176-bd3e-3db1daaf1396/worker-1",
       "contributors": [
-        "b8d4c1e6-edd7-4283-819d-a0af8f09555c/worker-1"
+        "b8d4c1e6-edd7-4283-819d-a0af8f09555c/worker-1",
+        "f694b9a1-928d-4176-bd3e-3db1daaf1396/worker-1"
       ],
       "status": "changes_requested",
-      "reason": "T441 commit 4354a8f enables the outer-camera float and addresses the prior review findings, but free-mode zoom can leave it disabled indefinitely and fade-in can start too far ahead after a long frame. Worker evidence reports targeted tests passing and an affected-suite mobile test failure followed by a successful isolated rerun. The coordinator owns the final gate.",
+      "reason": "T441 commit a99c185 adds the outer-camera rest float, and the worker reports passing targeted and task-tier checks. Pointer tracking still permits the float during a held gesture on mixed-input devices. The coordinator owns the final gate.",
       "createdAt": "2026-12-22T08:46:44.911Z",
       "startCommit": "540192307693254628b4e30d85b821d5d5b73ce3",
-      "verifiedCommit": "4354a8f310881f42cc19b4978cb2ff8724bcd4a2",
-      "submittedBase": "540192307693254628b4e30d85b821d5d5b73ce3",
-      "submissionId": "e949955d-ed56-4aca-883d-aff2b7dce638",
-      "submittedAt": "2026-12-22T09:20:31.109Z",
+      "verifiedCommit": "a99c185ab8b5e1a41bfbc77db399bf4a1c1dc1d5",
+      "submittedBase": "f8b4ef52a39c2f2d280f45932ffe1f4d103e4153",
+      "submissionId": "82d475f3-8b08-4194-bed4-beddf924b7a8",
+      "submittedAt": "2026-12-22T09:42:18.971Z",
       "risk": null,
       "dispatch": {
-        "id": "bc1a3175-9ec1-47db-8e47-d0523f876ead",
-        "runner": "b8d4c1e6-edd7-4283-819d-a0af8f09555c",
+        "id": "158c06d5-ad16-4d85-814f-7690d11f97b1",
+        "runner": "f694b9a1-928d-4176-bd3e-3db1daaf1396",
         "role": "reviewer",
         "slot": 1,
         "provider": "codex",
         "model": "gpt-6.1-terra",
         "status": "finished",
-        "startedAt": "2026-12-22T09:20:31.789Z",
-        "finishedAt": "2026-12-22T09:20:56.762Z",
+        "startedAt": "2026-12-22T09:42:19.671Z",
+        "finishedAt": "2026-12-22T09:42:49.439Z",
         "error": null,
-        "summary": "T441 commit 4354a8f enables the outer-camera float and addresses the prior review findings, but free-mode zoom can leave it disabled indefinitely and fade-in can start too far ahead after a long frame. Worker evidence reports targeted tests passing and an affected-suite mobile test failure followed by a successful isolated rerun. The coordinator owns the final gate."
+        "summary": "T441 commit a99c185 adds the outer-camera rest float, and the worker reports passing targeted and task-tier checks. Pointer tracking still permits the float during a held gesture on mixed-input devices. The coordinator owns the final gate."
       },
       "review": {
-        "id": "e731fe92-e28f-48af-904f-b8886355e6b8",
-        "owner": "b8d4c1e6-edd7-4283-819d-a0af8f09555c/reviewer-1",
+        "id": "20257833-cc42-4c14-8b91-71abd45bae02",
+        "owner": "f694b9a1-928d-4176-bd3e-3db1daaf1396/reviewer-1",
         "status": "changes_requested",
         "verdict": "changes_requested",
-        "summary": "T441 commit 4354a8f enables the outer-camera float and addresses the prior review findings, but free-mode zoom can leave it disabled indefinitely and fade-in can start too far ahead after a long frame. Worker evidence reports targeted tests passing and an affected-suite mobile test failure followed by a successful isolated rerun. The coordinator owns the final gate.",
+        "summary": "T441 commit a99c185 adds the outer-camera rest float, and the worker reports passing targeted and task-tier checks. Pointer tracking still permits the float during a held gesture on mixed-input devices. The coordinator owns the final gate.",
         "findings": [
           {
             "priority": "P2",
-            "where": "packages/3d-renderer/src/layers/NavigationRig.tsx:359",
-            "message": "T441: After a damped zoom in free mode, the worker observed TrackballControls changing the camera by an ulp on every frame. Exact comparison therefore keeps the float off indefinitely, even when the view appears at rest. This conflicts with the goal of floating in both holds, while the task also requires every pose change to end calm. Hand this conflict to the task owner for a contract decision, then implement and verify the agreed behavior with the real control boundary."
-          },
-          {
-            "priority": "P2",
-            "where": "packages/3d-renderer/src/layers/rest-float.ts:85",
-            "message": "T441: When a calm frame crosses floatAfter, the reducer applies the entire frame duration to fade-in, including time before the still interval elapsed. For example, a first calm frame of 1.6 seconds sets the weight to 1, although only 1.0 second has passed after the configured 0.6-second wait. Apply only the elapsed time beyond the threshold and verify a frame that crosses it."
+            "where": "packages/3d-renderer/src/layers/NavigationRig.tsx:503",
+            "message": "T441: Primary status is per pointer type, so a mouse or pen can go down as primary while a touch is still held. Clearing the entire set on that event loses the touch; after the mouse or pen lifts, the rig can resume floating even though the touch gesture remains active. Track stale pointers without clearing active pointers of other types, and verify a mixed touch-and-mouse or touch-and-pen sequence."
           }
         ],
-        "commit": "4354a8f310881f42cc19b4978cb2ff8724bcd4a2",
-        "baseCommit": "540192307693254628b4e30d85b821d5d5b73ce3",
-        "submissionId": "e949955d-ed56-4aca-883d-aff2b7dce638",
-        "createdAt": "2026-12-22T09:20:31.208Z",
-        "finishedAt": "2026-12-22T09:20:56.754Z"
+        "commit": "a99c185ab8b5e1a41bfbc77db399bf4a1c1dc1d5",
+        "baseCommit": "f8b4ef52a39c2f2d280f45932ffe1f4d103e4153",
+        "submissionId": "82d475f3-8b08-4194-bed4-beddf924b7a8",
+        "createdAt": "2026-12-22T09:42:19.075Z",
+        "finishedAt": "2026-12-22T09:42:49.430Z"
       },
       "reviewHistory": [
         {
@@ -176,18 +172,65 @@
           "finishedAt": "2026-12-22T09:12:08.684Z",
           "invalidatedAt": "2026-12-22T09:12:08.718Z",
           "invalidationReason": "correction assigned"
+        },
+        {
+          "id": "e731fe92-e28f-48af-904f-b8886355e6b8",
+          "owner": "b8d4c1e6-edd7-4283-819d-a0af8f09555c/reviewer-1",
+          "status": "changes_requested",
+          "verdict": "changes_requested",
+          "summary": "T441 commit 4354a8f enables the outer-camera float and addresses the prior review findings, but free-mode zoom can leave it disabled indefinitely and fade-in can start too far ahead after a long frame. Worker evidence reports targeted tests passing and an affected-suite mobile test failure followed by a successful isolated rerun. The coordinator owns the final gate.",
+          "findings": [
+            {
+              "priority": "P2",
+              "where": "packages/3d-renderer/src/layers/NavigationRig.tsx:359",
+              "message": "T441: After a damped zoom in free mode, the worker observed TrackballControls changing the camera by an ulp on every frame. Exact comparison therefore keeps the float off indefinitely, even when the view appears at rest. This conflicts with the goal of floating in both holds, while the task also requires every pose change to end calm. Hand this conflict to the task owner for a contract decision, then implement and verify the agreed behavior with the real control boundary."
+            },
+            {
+              "priority": "P2",
+              "where": "packages/3d-renderer/src/layers/rest-float.ts:85",
+              "message": "T441: When a calm frame crosses floatAfter, the reducer applies the entire frame duration to fade-in, including time before the still interval elapsed. For example, a first calm frame of 1.6 seconds sets the weight to 1, although only 1.0 second has passed after the configured 0.6-second wait. Apply only the elapsed time beyond the threshold and verify a frame that crosses it."
+            }
+          ],
+          "commit": "4354a8f310881f42cc19b4978cb2ff8724bcd4a2",
+          "baseCommit": "540192307693254628b4e30d85b821d5d5b73ce3",
+          "submissionId": "e949955d-ed56-4aca-883d-aff2b7dce638",
+          "createdAt": "2026-12-22T09:20:31.208Z",
+          "finishedAt": "2026-12-22T09:20:56.754Z",
+          "invalidatedAt": "2026-12-22T09:22:49.227Z",
+          "invalidationReason": "correction assigned"
+        },
+        {
+          "id": "52905a9c-4718-4b62-bf52-4e8a07266b7c",
+          "owner": "f694b9a1-928d-4176-bd3e-3db1daaf1396/reviewer-1",
+          "status": "changes_requested",
+          "verdict": "changes_requested",
+          "summary": "T441 commit deb8318 adds the outer-camera float and addresses the previous fade and damping findings. Worker evidence reports the targeted tests and task-tier checks passing; the coordinator owns the final gate. A free-mode touch lifecycle issue still needs correction.",
+          "findings": [
+            {
+              "priority": "P2",
+              "where": "packages/3d-renderer/src/layers/NavigationRig.tsx:296",
+              "message": "T441: In free mode, TrackballControls emits a start for each touch and an end when either finger lifts. After a pinch, lifting one finger sets interacting to false even while the other remains down, so the camera can resume floating during the held gesture. Its pointer-cancel path also emits no end, leaving the float disabled until another completed gesture. Track the actual interaction lifecycle, including remaining pointers and cancellation, and verify both cases against the real control boundary."
+            }
+          ],
+          "commit": "deb831877bb62ee543bfb1592b8679ae420409f1",
+          "baseCommit": "f8b4ef52a39c2f2d280f45932ffe1f4d103e4153",
+          "submissionId": "2a83ab90-4636-4ed6-ac61-6b6b3f546a66",
+          "createdAt": "2026-12-22T09:32:41.489Z",
+          "finishedAt": "2026-12-22T09:33:18.074Z",
+          "invalidatedAt": "2026-12-22T09:33:18.108Z",
+          "invalidationReason": "correction assigned"
         }
       ],
       "steps": [
         {
           "taskId": "T441",
-          "commit": "4354a8f310881f42cc19b4978cb2ff8724bcd4a2",
-          "at": "2026-12-22T09:20:31.100Z",
+          "commit": "a99c185ab8b5e1a41bfbc77db399bf4a1c1dc1d5",
+          "at": "2026-12-22T09:42:18.961Z",
           "verification": [
             {
               "command": "pnpm lint && pnpm typecheck:affected && pnpm test:affected",
-              "startedAt": "2026-12-22T09:17:58.059Z",
-              "finishedAt": "2026-12-22T09:20:31.004Z"
+              "startedAt": "2026-12-22T09:39:26.593Z",
+              "finishedAt": "2026-12-22T09:42:18.862Z"
             }
           ]
         }
@@ -195,8 +238,8 @@
       "verification": [
         {
           "command": "pnpm lint && pnpm typecheck:affected && pnpm test:affected",
-          "startedAt": "2026-12-22T09:17:58.059Z",
-          "finishedAt": "2026-12-22T09:20:31.004Z"
+          "startedAt": "2026-12-22T09:39:26.593Z",
+          "finishedAt": "2026-12-22T09:42:18.862Z"
         }
       ]
     }
@@ -1285,6 +1328,840 @@
           "startedAt": "2026-12-22T08:46:44.817Z",
           "stoppedAt": "2026-12-22T09:20:56.815Z",
           "dispatched": 6,
+          "outcome": "dispatch-limit",
+          "failures": [],
+          "autopilot": true,
+          "decisionWaitMs": 900000
+        }
+      }
+    },
+    {
+      "sequence": 180,
+      "at": "2026-12-22T09:22:49.207Z",
+      "type": "group",
+      "group": "ym7d33f2-float",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "runner": {
+          "id": "f694b9a1-928d-4176-bd3e-3db1daaf1396",
+          "adapter": "builtin",
+          "providers": {
+            "worker": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            },
+            "reviewer": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          },
+          "workers": [
+            {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          ],
+          "startedAt": "2026-12-22T09:22:49.201Z",
+          "autopilot": true,
+          "decisionWaitMs": 900000
+        }
+      }
+    },
+    {
+      "sequence": 181,
+      "at": "2026-12-22T09:22:49.227Z",
+      "type": "attempt",
+      "group": "ym7d33f2-float",
+      "attemptId": "bee24b17-6fd9-4af9-874c-02ddb2e72bb0",
+      "taskId": "T441",
+      "previousStatus": "changes_requested",
+      "status": "doing",
+      "changes": {
+        "owner": "f694b9a1-928d-4176-bd3e-3db1daaf1396/worker-1",
+        "contributors": [
+          "b8d4c1e6-edd7-4283-819d-a0af8f09555c/worker-1",
+          "f694b9a1-928d-4176-bd3e-3db1daaf1396/worker-1"
+        ],
+        "status": "doing",
+        "verifiedCommit": null,
+        "review": null,
+        "reviewHistory": [
+          {
+            "id": "5b19d4ac-a999-4c10-b8cc-044a462ae0c8",
+            "owner": "b8d4c1e6-edd7-4283-819d-a0af8f09555c/reviewer-1",
+            "status": "changes_requested",
+            "verdict": "changes_requested",
+            "summary": "T441 commit f647bfb adds the outer-camera float, but input handling can retain part of the float in the saved camera pose, and small camera movements do not end calm as required. The worker reported passing task checks; the final gate remains with the coordinator.",
+            "findings": [
+              {
+                "priority": "P2",
+                "where": "packages/3d-renderer/src/layers/NavigationRig.tsx:473",
+                "message": "T441: While the camera is floating, OrbitControls handles wheel input between frames using the floated position and recalculates its orientation. Subtracting the original offset afterward cannot undo that transformation: for a zoom factor s, the un-floated position retains (s - 1) times the offset, and the orientation may also reflect the floated pose. This changes the viewer's saved framing and violates the requirement that controls read the un-floated pose. Ensure between-frame control input operates on the un-floated pose, and verify wheel input against an equivalent float-less rig."
+              },
+              {
+                "priority": "P2",
+                "where": "packages/3d-renderer/src/layers/NavigationRig.tsx:345",
+                "message": "T441: An in-frame position or orientation change below STILL_TOLERANCE is treated as calm. Continuous small control movement can therefore leave the float active or start it while the view is moving, although acceptance says any change ends calm. Detect those changes or obtain a contract decision for the tolerance, and cover the agreed behavior with a focused test."
+              }
+            ],
+            "commit": "f647bfb123bbfe8b791e32d3c832b8011aa2d6f2",
+            "baseCommit": "540192307693254628b4e30d85b821d5d5b73ce3",
+            "submissionId": "ea40d0d3-f1de-4edb-ba58-90bfc5451060",
+            "createdAt": "2026-12-22T09:01:53.438Z",
+            "finishedAt": "2026-12-22T09:02:20.393Z",
+            "invalidatedAt": "2026-12-22T09:02:20.423Z",
+            "invalidationReason": "correction assigned"
+          },
+          {
+            "id": "138089b8-5589-4a10-ada8-1743239fd9de",
+            "owner": "b8d4c1e6-edd7-4283-819d-a0af8f09555c/reviewer-1",
+            "status": "changes_requested",
+            "verdict": "changes_requested",
+            "summary": "T441 commit b957093 adds the outer-camera float and addresses the earlier wheel-input issue, but calm detection still differs from the acceptance contract and fading takes too long at low frame rates. The worker reported passing task checks; the final gate remains with the coordinator.",
+            "findings": [
+              {
+                "priority": "P2",
+                "where": "packages/3d-renderer/src/layers/NavigationRig.tsx:367",
+                "message": "T441: A continuous in-frame movement smaller than 1e-12 times the look distance, or an orientation change below the quaternion threshold, is still treated as calm. The float can therefore remain active or start while the un-floated pose is changing, contrary to acceptance. The worker's evidence explains why exact comparison also detects TrackballControls rounding, but no contract decision authorizes the threshold. Detect the agreed class of movement or hand this tradeoff to the task owner for a contract decision, then verify the agreed boundary."
+              },
+              {
+                "priority": "P2",
+                "where": "packages/3d-renderer/src/layers/rest-float.ts:84",
+                "message": "T441: At frame intervals above 0.1 seconds, clamping delta makes the fade-out exceed its configured 0.3 seconds. For example, after a fully weighted float loses calm, a single 0.3-second frame reduces the weight only to two-thirds instead of zero. Use elapsed time for the fade contract and verify the low-frame-rate case."
+              }
+            ],
+            "commit": "b95709386d0941d41806f553121c893b260f6c45",
+            "baseCommit": "540192307693254628b4e30d85b821d5d5b73ce3",
+            "submissionId": "b84f1502-a69f-4b4d-9cfd-a8dd4e87fd90",
+            "createdAt": "2026-12-22T09:11:46.806Z",
+            "finishedAt": "2026-12-22T09:12:08.684Z",
+            "invalidatedAt": "2026-12-22T09:12:08.718Z",
+            "invalidationReason": "correction assigned"
+          },
+          {
+            "id": "e731fe92-e28f-48af-904f-b8886355e6b8",
+            "owner": "b8d4c1e6-edd7-4283-819d-a0af8f09555c/reviewer-1",
+            "status": "changes_requested",
+            "verdict": "changes_requested",
+            "summary": "T441 commit 4354a8f enables the outer-camera float and addresses the prior review findings, but free-mode zoom can leave it disabled indefinitely and fade-in can start too far ahead after a long frame. Worker evidence reports targeted tests passing and an affected-suite mobile test failure followed by a successful isolated rerun. The coordinator owns the final gate.",
+            "findings": [
+              {
+                "priority": "P2",
+                "where": "packages/3d-renderer/src/layers/NavigationRig.tsx:359",
+                "message": "T441: After a damped zoom in free mode, the worker observed TrackballControls changing the camera by an ulp on every frame. Exact comparison therefore keeps the float off indefinitely, even when the view appears at rest. This conflicts with the goal of floating in both holds, while the task also requires every pose change to end calm. Hand this conflict to the task owner for a contract decision, then implement and verify the agreed behavior with the real control boundary."
+              },
+              {
+                "priority": "P2",
+                "where": "packages/3d-renderer/src/layers/rest-float.ts:85",
+                "message": "T441: When a calm frame crosses floatAfter, the reducer applies the entire frame duration to fade-in, including time before the still interval elapsed. For example, a first calm frame of 1.6 seconds sets the weight to 1, although only 1.0 second has passed after the configured 0.6-second wait. Apply only the elapsed time beyond the threshold and verify a frame that crosses it."
+              }
+            ],
+            "commit": "4354a8f310881f42cc19b4978cb2ff8724bcd4a2",
+            "baseCommit": "540192307693254628b4e30d85b821d5d5b73ce3",
+            "submissionId": "e949955d-ed56-4aca-883d-aff2b7dce638",
+            "createdAt": "2026-12-22T09:20:31.208Z",
+            "finishedAt": "2026-12-22T09:20:56.754Z",
+            "invalidatedAt": "2026-12-22T09:22:49.227Z",
+            "invalidationReason": "correction assigned"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 182,
+      "at": "2026-12-22T09:22:51.891Z",
+      "type": "attempt",
+      "group": "ym7d33f2-float",
+      "attemptId": "bee24b17-6fd9-4af9-874c-02ddb2e72bb0",
+      "taskId": "T441",
+      "previousStatus": "doing",
+      "status": "doing",
+      "changes": {
+        "dispatch": {
+          "id": "b4fe67ab-c8b4-4cc2-80cf-cdd784caaa3f",
+          "runner": "f694b9a1-928d-4176-bd3e-3db1daaf1396",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": "opus",
+          "status": "starting",
+          "startedAt": "2026-12-22T09:22:51.890Z"
+        }
+      }
+    },
+    {
+      "sequence": 183,
+      "at": "2026-12-22T09:22:51.925Z",
+      "type": "attempt",
+      "group": "ym7d33f2-float",
+      "attemptId": "bee24b17-6fd9-4af9-874c-02ddb2e72bb0",
+      "taskId": "T441",
+      "previousStatus": "doing",
+      "status": "doing",
+      "changes": {
+        "dispatch": {
+          "id": "b4fe67ab-c8b4-4cc2-80cf-cdd784caaa3f",
+          "runner": "f694b9a1-928d-4176-bd3e-3db1daaf1396",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": "opus",
+          "status": "running",
+          "startedAt": "2026-12-22T09:22:51.890Z"
+        }
+      }
+    },
+    {
+      "sequence": 184,
+      "at": "2026-12-22T09:29:26.211Z",
+      "type": "attempt",
+      "group": "ym7d33f2-float",
+      "attemptId": "bee24b17-6fd9-4af9-874c-02ddb2e72bb0",
+      "taskId": "T441",
+      "previousStatus": "doing",
+      "status": "committing",
+      "changes": {
+        "status": "committing"
+      }
+    },
+    {
+      "sequence": 185,
+      "at": "2026-12-22T09:29:27.470Z",
+      "type": "attempt",
+      "group": "ym7d33f2-float",
+      "attemptId": "bee24b17-6fd9-4af9-874c-02ddb2e72bb0",
+      "taskId": "T441",
+      "previousStatus": "committing",
+      "status": "doing",
+      "changes": {
+        "status": "doing",
+        "reason": null
+      }
+    },
+    {
+      "sequence": 186,
+      "at": "2026-12-22T09:29:27.493Z",
+      "type": "attempt",
+      "group": "ym7d33f2-float",
+      "attemptId": "bee24b17-6fd9-4af9-874c-02ddb2e72bb0",
+      "taskId": "T441",
+      "previousStatus": "doing",
+      "status": "verifying",
+      "changes": {
+        "status": "verifying"
+      }
+    },
+    {
+      "sequence": 187,
+      "at": "2026-12-22T09:32:41.392Z",
+      "type": "attempt",
+      "group": "ym7d33f2-float",
+      "attemptId": "bee24b17-6fd9-4af9-874c-02ddb2e72bb0",
+      "taskId": "T441",
+      "previousStatus": "verifying",
+      "status": "ready",
+      "changes": {
+        "status": "ready",
+        "submittedBase": "f8b4ef52a39c2f2d280f45932ffe1f4d103e4153",
+        "submissionId": "2a83ab90-4636-4ed6-ac61-6b6b3f546a66",
+        "submittedAt": "2026-12-22T09:32:41.392Z",
+        "steps": [
+          {
+            "taskId": "T441",
+            "commit": "deb831877bb62ee543bfb1592b8679ae420409f1",
+            "at": "2026-12-22T09:32:41.381Z",
+            "verification": [
+              {
+                "command": "pnpm lint && pnpm typecheck:affected && pnpm test:affected",
+                "startedAt": "2026-12-22T09:29:27.575Z",
+                "finishedAt": "2026-12-22T09:32:41.276Z"
+              }
+            ]
+          }
+        ],
+        "verification": [
+          {
+            "command": "pnpm lint && pnpm typecheck:affected && pnpm test:affected",
+            "startedAt": "2026-12-22T09:29:27.575Z",
+            "finishedAt": "2026-12-22T09:32:41.276Z"
+          }
+        ],
+        "verifiedCommit": "deb831877bb62ee543bfb1592b8679ae420409f1"
+      }
+    },
+    {
+      "sequence": 188,
+      "at": "2026-12-22T09:32:41.401Z",
+      "type": "attempt",
+      "group": "ym7d33f2-float",
+      "attemptId": "bee24b17-6fd9-4af9-874c-02ddb2e72bb0",
+      "taskId": "T441",
+      "previousStatus": "ready",
+      "status": "ready",
+      "changes": {
+        "dispatch": {
+          "id": "b4fe67ab-c8b4-4cc2-80cf-cdd784caaa3f",
+          "runner": "f694b9a1-928d-4176-bd3e-3db1daaf1396",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": "opus",
+          "status": "finished",
+          "startedAt": "2026-12-22T09:22:51.890Z",
+          "finishedAt": "2026-12-22T09:32:41.401Z",
+          "error": null,
+          "summary": "Task owner의 두 결정(261222)을 T441에 반영했습니다. 커밋은 하지 않았고 host runner에 맡깁니다. 기능 범위는 바꾸지 않았습니다. 다만 F1을 테스트하다 회전 각도 측정 방식이 부정확한 것을 발견해 함께 고쳤습니다(아래 F1 참고).\n\n**F1: calm은 눈에 보이는 움직임으로 판정**\n- `UNIVERSE_CAMERA_RIG.restFloat.stillRate = 6e-5`/s를 추가했고, `RestFloatConfig`에도 같은 항목을 넣었습니다.\n- 프레임 안에서 float을 뺀 카메라가 다음 기준을 넘을 때만 움직인 것으로 봅니다. 위치는 `stillRate × 시선 거리 × delta`, 회전은 `stillRate × delta` rad입니다.\n- 회전 각도는 `Quaternion.angleTo`(acos) 대신 상대 쿼터니언의 `2·atan2(|vec|, |w|)`로 잽니다. acos 방식은 쿼터니언 norm의 반올림 오차 때문에, 120 Hz에서 기준의 절반 속도로 도는 회전을 움직임으로 잘못 판정했습니다.\n- 제스처(`start`~`end`)와 rig 밖에서 프레임 사이에 쓴 카메라 값은 이전처럼 크기와 상관없이 calm을 끝냅니다.\n- 끝나지 않는 ulp 잔여 움직임의 실제 원인을 확인했습니다.\n  - TrackballControls의 드래그·핀치 줌(`_zoomEnd` ≠ 0)에서 생기며, 2000프레임이 지나도 계속됩니다.\n  - 휠 줌은 약 220프레임 뒤에 정확히 멈춥니다.\n- 테스트는 다음을 고정합니다.\n  - 두 hold × 위치·회전 × 30/60/120 Hz에서, 기준의 2배 속도는 오프셋을 정확히 0으로 만듭니다. 0.5배 속도에서는 계속 떠다니면서 float을 뺀 위치가 컨트롤을 따라갑니다(24개 케이스).\n  - 실제 `TrackballControls`(`vi.importActual`)로 free 모드에서 드래그 줌을 하면, 눈에 보이게 감속하는 동안 float이 꺼집니다. 10초 뒤에도 ulp 단위 변화는 남아 있지만, 화면은 다시 떠다닙니다.\n\n**F2: fade-in은 `floatAfter`를 넘긴 시간만 반영**\n- `floatAfter`를 넘기는 프레임에서는 `min(dt, still − floatAfter) / fadeIn`만큼만 가중치가 오릅니다. fade-out은 이전처럼 프레임 전체 시간을 씁니다.\n- 테스트는 두 경우를 고정합니다.\n  - 첫 calm 프레임이 1.6 s이면 가중치는 정확히 1.0/1.6입니다.\n  - 0.5 s 뒤에 0.3 s 프레임이 오면 0.2/1.6이고, 그다음 프레임부터는 전체 시간이 반영됩니다.\n\n**검증**\n- 대상 테스트 60개가 통과했습니다.\n- mutation 확인 결과는 다음과 같습니다.\n  - 정확 비교로 바꾸면 잔여 움직임 테스트와 0.5배 케이스가 실패합니다.\n  - 기준을 100배로 올리면 2배 케이스 12개가 모두 실패합니다.\n  - fade-in에 프레임 전체 시간을 쓰면 threshold를 넘기는 프레임의 테스트가 실패합니다.\n- `vibe check --tier task`로 `pnpm lint && pnpm typecheck:affected && pnpm test:affected` 전체를 실행했고 통과했습니다(tree 213105b0).\n\n**한계**\n- 실제 TrackballControls를 쓴 잔여 움직임 테스트를 제외하면, rig 테스트는 컨트롤을 mock으로 대신합니다. OrbitControls 쪽은 node probe로만 측정했습니다.\n- 최종 `pnpm check`는 coordinator가 실행할 몫으로 남겼습니다."
+        }
+      }
+    },
+    {
+      "sequence": 189,
+      "at": "2026-12-22T09:32:41.489Z",
+      "type": "attempt",
+      "group": "ym7d33f2-float",
+      "attemptId": "bee24b17-6fd9-4af9-874c-02ddb2e72bb0",
+      "taskId": "T441",
+      "previousStatus": "ready",
+      "status": "reviewing",
+      "changes": {
+        "status": "reviewing",
+        "review": {
+          "id": "52905a9c-4718-4b62-bf52-4e8a07266b7c",
+          "owner": "f694b9a1-928d-4176-bd3e-3db1daaf1396/reviewer-1",
+          "status": "reviewing",
+          "commit": "deb831877bb62ee543bfb1592b8679ae420409f1",
+          "baseCommit": "f8b4ef52a39c2f2d280f45932ffe1f4d103e4153",
+          "submissionId": "2a83ab90-4636-4ed6-ac61-6b6b3f546a66",
+          "createdAt": "2026-12-22T09:32:41.489Z"
+        }
+      }
+    },
+    {
+      "sequence": 190,
+      "at": "2026-12-22T09:32:42.115Z",
+      "type": "attempt",
+      "group": "ym7d33f2-float",
+      "attemptId": "bee24b17-6fd9-4af9-874c-02ddb2e72bb0",
+      "taskId": "T441",
+      "previousStatus": "reviewing",
+      "status": "reviewing",
+      "changes": {
+        "dispatch": {
+          "id": "72ed5c83-7f4e-419f-9b39-c55b175b6cf1",
+          "runner": "f694b9a1-928d-4176-bd3e-3db1daaf1396",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "codex",
+          "model": "gpt-6.1-terra",
+          "status": "starting",
+          "startedAt": "2026-12-22T09:32:42.115Z"
+        }
+      }
+    },
+    {
+      "sequence": 191,
+      "at": "2026-12-22T09:32:42.130Z",
+      "type": "attempt",
+      "group": "ym7d33f2-float",
+      "attemptId": "bee24b17-6fd9-4af9-874c-02ddb2e72bb0",
+      "taskId": "T441",
+      "previousStatus": "reviewing",
+      "status": "reviewing",
+      "changes": {
+        "dispatch": {
+          "id": "72ed5c83-7f4e-419f-9b39-c55b175b6cf1",
+          "runner": "f694b9a1-928d-4176-bd3e-3db1daaf1396",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "codex",
+          "model": "gpt-6.1-terra",
+          "status": "running",
+          "startedAt": "2026-12-22T09:32:42.115Z"
+        }
+      }
+    },
+    {
+      "sequence": 192,
+      "at": "2026-12-22T09:33:18.074Z",
+      "type": "attempt",
+      "group": "ym7d33f2-float",
+      "attemptId": "bee24b17-6fd9-4af9-874c-02ddb2e72bb0",
+      "taskId": "T441",
+      "previousStatus": "reviewing",
+      "status": "changes_requested",
+      "changes": {
+        "status": "changes_requested",
+        "reason": "T441 commit deb8318 adds the outer-camera float and addresses the previous fade and damping findings. Worker evidence reports the targeted tests and task-tier checks passing; the coordinator owns the final gate. A free-mode touch lifecycle issue still needs correction.",
+        "review": {
+          "id": "52905a9c-4718-4b62-bf52-4e8a07266b7c",
+          "owner": "f694b9a1-928d-4176-bd3e-3db1daaf1396/reviewer-1",
+          "status": "changes_requested",
+          "verdict": "changes_requested",
+          "summary": "T441 commit deb8318 adds the outer-camera float and addresses the previous fade and damping findings. Worker evidence reports the targeted tests and task-tier checks passing; the coordinator owns the final gate. A free-mode touch lifecycle issue still needs correction.",
+          "findings": [
+            {
+              "priority": "P2",
+              "where": "packages/3d-renderer/src/layers/NavigationRig.tsx:296",
+              "message": "T441: In free mode, TrackballControls emits a start for each touch and an end when either finger lifts. After a pinch, lifting one finger sets interacting to false even while the other remains down, so the camera can resume floating during the held gesture. Its pointer-cancel path also emits no end, leaving the float disabled until another completed gesture. Track the actual interaction lifecycle, including remaining pointers and cancellation, and verify both cases against the real control boundary."
+            }
+          ],
+          "commit": "deb831877bb62ee543bfb1592b8679ae420409f1",
+          "baseCommit": "f8b4ef52a39c2f2d280f45932ffe1f4d103e4153",
+          "submissionId": "2a83ab90-4636-4ed6-ac61-6b6b3f546a66",
+          "createdAt": "2026-12-22T09:32:41.489Z",
+          "finishedAt": "2026-12-22T09:33:18.074Z"
+        }
+      }
+    },
+    {
+      "sequence": 193,
+      "at": "2026-12-22T09:33:18.089Z",
+      "type": "attempt",
+      "group": "ym7d33f2-float",
+      "attemptId": "bee24b17-6fd9-4af9-874c-02ddb2e72bb0",
+      "taskId": "T441",
+      "previousStatus": "changes_requested",
+      "status": "changes_requested",
+      "changes": {
+        "dispatch": {
+          "id": "72ed5c83-7f4e-419f-9b39-c55b175b6cf1",
+          "runner": "f694b9a1-928d-4176-bd3e-3db1daaf1396",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "codex",
+          "model": "gpt-6.1-terra",
+          "status": "finished",
+          "startedAt": "2026-12-22T09:32:42.115Z",
+          "finishedAt": "2026-12-22T09:33:18.089Z",
+          "error": null,
+          "summary": "T441 commit deb8318 adds the outer-camera float and addresses the previous fade and damping findings. Worker evidence reports the targeted tests and task-tier checks passing; the coordinator owns the final gate. A free-mode touch lifecycle issue still needs correction."
+        }
+      }
+    },
+    {
+      "sequence": 194,
+      "at": "2026-12-22T09:33:18.108Z",
+      "type": "attempt",
+      "group": "ym7d33f2-float",
+      "attemptId": "bee24b17-6fd9-4af9-874c-02ddb2e72bb0",
+      "taskId": "T441",
+      "previousStatus": "changes_requested",
+      "status": "doing",
+      "changes": {
+        "status": "doing",
+        "verifiedCommit": null,
+        "review": null,
+        "reviewHistory": [
+          {
+            "id": "5b19d4ac-a999-4c10-b8cc-044a462ae0c8",
+            "owner": "b8d4c1e6-edd7-4283-819d-a0af8f09555c/reviewer-1",
+            "status": "changes_requested",
+            "verdict": "changes_requested",
+            "summary": "T441 commit f647bfb adds the outer-camera float, but input handling can retain part of the float in the saved camera pose, and small camera movements do not end calm as required. The worker reported passing task checks; the final gate remains with the coordinator.",
+            "findings": [
+              {
+                "priority": "P2",
+                "where": "packages/3d-renderer/src/layers/NavigationRig.tsx:473",
+                "message": "T441: While the camera is floating, OrbitControls handles wheel input between frames using the floated position and recalculates its orientation. Subtracting the original offset afterward cannot undo that transformation: for a zoom factor s, the un-floated position retains (s - 1) times the offset, and the orientation may also reflect the floated pose. This changes the viewer's saved framing and violates the requirement that controls read the un-floated pose. Ensure between-frame control input operates on the un-floated pose, and verify wheel input against an equivalent float-less rig."
+              },
+              {
+                "priority": "P2",
+                "where": "packages/3d-renderer/src/layers/NavigationRig.tsx:345",
+                "message": "T441: An in-frame position or orientation change below STILL_TOLERANCE is treated as calm. Continuous small control movement can therefore leave the float active or start it while the view is moving, although acceptance says any change ends calm. Detect those changes or obtain a contract decision for the tolerance, and cover the agreed behavior with a focused test."
+              }
+            ],
+            "commit": "f647bfb123bbfe8b791e32d3c832b8011aa2d6f2",
+            "baseCommit": "540192307693254628b4e30d85b821d5d5b73ce3",
+            "submissionId": "ea40d0d3-f1de-4edb-ba58-90bfc5451060",
+            "createdAt": "2026-12-22T09:01:53.438Z",
+            "finishedAt": "2026-12-22T09:02:20.393Z",
+            "invalidatedAt": "2026-12-22T09:02:20.423Z",
+            "invalidationReason": "correction assigned"
+          },
+          {
+            "id": "138089b8-5589-4a10-ada8-1743239fd9de",
+            "owner": "b8d4c1e6-edd7-4283-819d-a0af8f09555c/reviewer-1",
+            "status": "changes_requested",
+            "verdict": "changes_requested",
+            "summary": "T441 commit b957093 adds the outer-camera float and addresses the earlier wheel-input issue, but calm detection still differs from the acceptance contract and fading takes too long at low frame rates. The worker reported passing task checks; the final gate remains with the coordinator.",
+            "findings": [
+              {
+                "priority": "P2",
+                "where": "packages/3d-renderer/src/layers/NavigationRig.tsx:367",
+                "message": "T441: A continuous in-frame movement smaller than 1e-12 times the look distance, or an orientation change below the quaternion threshold, is still treated as calm. The float can therefore remain active or start while the un-floated pose is changing, contrary to acceptance. The worker's evidence explains why exact comparison also detects TrackballControls rounding, but no contract decision authorizes the threshold. Detect the agreed class of movement or hand this tradeoff to the task owner for a contract decision, then verify the agreed boundary."
+              },
+              {
+                "priority": "P2",
+                "where": "packages/3d-renderer/src/layers/rest-float.ts:84",
+                "message": "T441: At frame intervals above 0.1 seconds, clamping delta makes the fade-out exceed its configured 0.3 seconds. For example, after a fully weighted float loses calm, a single 0.3-second frame reduces the weight only to two-thirds instead of zero. Use elapsed time for the fade contract and verify the low-frame-rate case."
+              }
+            ],
+            "commit": "b95709386d0941d41806f553121c893b260f6c45",
+            "baseCommit": "540192307693254628b4e30d85b821d5d5b73ce3",
+            "submissionId": "b84f1502-a69f-4b4d-9cfd-a8dd4e87fd90",
+            "createdAt": "2026-12-22T09:11:46.806Z",
+            "finishedAt": "2026-12-22T09:12:08.684Z",
+            "invalidatedAt": "2026-12-22T09:12:08.718Z",
+            "invalidationReason": "correction assigned"
+          },
+          {
+            "id": "e731fe92-e28f-48af-904f-b8886355e6b8",
+            "owner": "b8d4c1e6-edd7-4283-819d-a0af8f09555c/reviewer-1",
+            "status": "changes_requested",
+            "verdict": "changes_requested",
+            "summary": "T441 commit 4354a8f enables the outer-camera float and addresses the prior review findings, but free-mode zoom can leave it disabled indefinitely and fade-in can start too far ahead after a long frame. Worker evidence reports targeted tests passing and an affected-suite mobile test failure followed by a successful isolated rerun. The coordinator owns the final gate.",
+            "findings": [
+              {
+                "priority": "P2",
+                "where": "packages/3d-renderer/src/layers/NavigationRig.tsx:359",
+                "message": "T441: After a damped zoom in free mode, the worker observed TrackballControls changing the camera by an ulp on every frame. Exact comparison therefore keeps the float off indefinitely, even when the view appears at rest. This conflicts with the goal of floating in both holds, while the task also requires every pose change to end calm. Hand this conflict to the task owner for a contract decision, then implement and verify the agreed behavior with the real control boundary."
+              },
+              {
+                "priority": "P2",
+                "where": "packages/3d-renderer/src/layers/rest-float.ts:85",
+                "message": "T441: When a calm frame crosses floatAfter, the reducer applies the entire frame duration to fade-in, including time before the still interval elapsed. For example, a first calm frame of 1.6 seconds sets the weight to 1, although only 1.0 second has passed after the configured 0.6-second wait. Apply only the elapsed time beyond the threshold and verify a frame that crosses it."
+              }
+            ],
+            "commit": "4354a8f310881f42cc19b4978cb2ff8724bcd4a2",
+            "baseCommit": "540192307693254628b4e30d85b821d5d5b73ce3",
+            "submissionId": "e949955d-ed56-4aca-883d-aff2b7dce638",
+            "createdAt": "2026-12-22T09:20:31.208Z",
+            "finishedAt": "2026-12-22T09:20:56.754Z",
+            "invalidatedAt": "2026-12-22T09:22:49.227Z",
+            "invalidationReason": "correction assigned"
+          },
+          {
+            "id": "52905a9c-4718-4b62-bf52-4e8a07266b7c",
+            "owner": "f694b9a1-928d-4176-bd3e-3db1daaf1396/reviewer-1",
+            "status": "changes_requested",
+            "verdict": "changes_requested",
+            "summary": "T441 commit deb8318 adds the outer-camera float and addresses the previous fade and damping findings. Worker evidence reports the targeted tests and task-tier checks passing; the coordinator owns the final gate. A free-mode touch lifecycle issue still needs correction.",
+            "findings": [
+              {
+                "priority": "P2",
+                "where": "packages/3d-renderer/src/layers/NavigationRig.tsx:296",
+                "message": "T441: In free mode, TrackballControls emits a start for each touch and an end when either finger lifts. After a pinch, lifting one finger sets interacting to false even while the other remains down, so the camera can resume floating during the held gesture. Its pointer-cancel path also emits no end, leaving the float disabled until another completed gesture. Track the actual interaction lifecycle, including remaining pointers and cancellation, and verify both cases against the real control boundary."
+              }
+            ],
+            "commit": "deb831877bb62ee543bfb1592b8679ae420409f1",
+            "baseCommit": "f8b4ef52a39c2f2d280f45932ffe1f4d103e4153",
+            "submissionId": "2a83ab90-4636-4ed6-ac61-6b6b3f546a66",
+            "createdAt": "2026-12-22T09:32:41.489Z",
+            "finishedAt": "2026-12-22T09:33:18.074Z",
+            "invalidatedAt": "2026-12-22T09:33:18.108Z",
+            "invalidationReason": "correction assigned"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 195,
+      "at": "2026-12-22T09:33:18.361Z",
+      "type": "attempt",
+      "group": "ym7d33f2-float",
+      "attemptId": "bee24b17-6fd9-4af9-874c-02ddb2e72bb0",
+      "taskId": "T441",
+      "previousStatus": "doing",
+      "status": "doing",
+      "changes": {
+        "dispatch": {
+          "id": "f68ed884-56a3-4125-9d7c-f09e653af8cb",
+          "runner": "f694b9a1-928d-4176-bd3e-3db1daaf1396",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": "opus",
+          "status": "starting",
+          "startedAt": "2026-12-22T09:33:18.361Z"
+        }
+      }
+    },
+    {
+      "sequence": 196,
+      "at": "2026-12-22T09:33:18.388Z",
+      "type": "attempt",
+      "group": "ym7d33f2-float",
+      "attemptId": "bee24b17-6fd9-4af9-874c-02ddb2e72bb0",
+      "taskId": "T441",
+      "previousStatus": "doing",
+      "status": "doing",
+      "changes": {
+        "dispatch": {
+          "id": "f68ed884-56a3-4125-9d7c-f09e653af8cb",
+          "runner": "f694b9a1-928d-4176-bd3e-3db1daaf1396",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": "opus",
+          "status": "running",
+          "startedAt": "2026-12-22T09:33:18.361Z"
+        }
+      }
+    },
+    {
+      "sequence": 197,
+      "at": "2026-12-22T09:39:24.686Z",
+      "type": "attempt",
+      "group": "ym7d33f2-float",
+      "attemptId": "bee24b17-6fd9-4af9-874c-02ddb2e72bb0",
+      "taskId": "T441",
+      "previousStatus": "doing",
+      "status": "committing",
+      "changes": {
+        "status": "committing"
+      }
+    },
+    {
+      "sequence": 198,
+      "at": "2026-12-22T09:39:26.413Z",
+      "type": "attempt",
+      "group": "ym7d33f2-float",
+      "attemptId": "bee24b17-6fd9-4af9-874c-02ddb2e72bb0",
+      "taskId": "T441",
+      "previousStatus": "committing",
+      "status": "doing",
+      "changes": {
+        "status": "doing",
+        "reason": null
+      }
+    },
+    {
+      "sequence": 199,
+      "at": "2026-12-22T09:39:26.453Z",
+      "type": "attempt",
+      "group": "ym7d33f2-float",
+      "attemptId": "bee24b17-6fd9-4af9-874c-02ddb2e72bb0",
+      "taskId": "T441",
+      "previousStatus": "doing",
+      "status": "verifying",
+      "changes": {
+        "status": "verifying"
+      }
+    },
+    {
+      "sequence": 200,
+      "at": "2026-12-22T09:42:18.971Z",
+      "type": "attempt",
+      "group": "ym7d33f2-float",
+      "attemptId": "bee24b17-6fd9-4af9-874c-02ddb2e72bb0",
+      "taskId": "T441",
+      "previousStatus": "verifying",
+      "status": "ready",
+      "changes": {
+        "status": "ready",
+        "submissionId": "82d475f3-8b08-4194-bed4-beddf924b7a8",
+        "submittedAt": "2026-12-22T09:42:18.971Z",
+        "steps": [
+          {
+            "taskId": "T441",
+            "commit": "a99c185ab8b5e1a41bfbc77db399bf4a1c1dc1d5",
+            "at": "2026-12-22T09:42:18.961Z",
+            "verification": [
+              {
+                "command": "pnpm lint && pnpm typecheck:affected && pnpm test:affected",
+                "startedAt": "2026-12-22T09:39:26.593Z",
+                "finishedAt": "2026-12-22T09:42:18.862Z"
+              }
+            ]
+          }
+        ],
+        "verification": [
+          {
+            "command": "pnpm lint && pnpm typecheck:affected && pnpm test:affected",
+            "startedAt": "2026-12-22T09:39:26.593Z",
+            "finishedAt": "2026-12-22T09:42:18.862Z"
+          }
+        ],
+        "verifiedCommit": "a99c185ab8b5e1a41bfbc77db399bf4a1c1dc1d5"
+      }
+    },
+    {
+      "sequence": 201,
+      "at": "2026-12-22T09:42:18.981Z",
+      "type": "attempt",
+      "group": "ym7d33f2-float",
+      "attemptId": "bee24b17-6fd9-4af9-874c-02ddb2e72bb0",
+      "taskId": "T441",
+      "previousStatus": "ready",
+      "status": "ready",
+      "changes": {
+        "dispatch": {
+          "id": "f68ed884-56a3-4125-9d7c-f09e653af8cb",
+          "runner": "f694b9a1-928d-4176-bd3e-3db1daaf1396",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": "opus",
+          "status": "finished",
+          "startedAt": "2026-12-22T09:33:18.361Z",
+          "finishedAt": "2026-12-22T09:42:18.981Z",
+          "error": null,
+          "summary": "correction 52905a9c의 지적(free 모드 터치 제스처의 생명주기)을 고쳤습니다. 커밋은 하지 않았고 host runner에 맡깁니다.\n\n**원인**\nthree r185 소스를 확인한 결과, 두 컨트롤 모두 `start`/`end` 짝을 믿을 수 없습니다.\n- TrackballControls는 손가락마다 `start`를 보내고, 어느 한 손가락만 떼도 `end`를 보냅니다. 그래서 핀치 중 한 손가락이 아직 눌려 있어도 `end`가 옵니다. `pointercancel`에서는 아무 이벤트도 보내지 않습니다.\n- OrbitControls는 한 제스처에서 `start`를 여러 번 보낼 수 있습니다.\n\n**수정**\n- 제스처가 진행 중인지를 rig가 직접 추적하도록 바꿨습니다(`NavigationRig.tsx`의 `trackPointers`).\n  - 캔버스 요소의 `pointerdown`에서 포인터를 추가합니다.\n  - document의 `pointerup`과 `pointercancel`에서 제거합니다. 컨트롤이 포인터를 capture하고, 손을 캔버스 밖에서 뗄 수도 있기 때문입니다.\n  - primary 포인터가 눌리면 해제 이벤트를 받지 못한 예전 id를 정리합니다.\n- 포인터가 하나라도 눌려 있는 동안에는 calm이 아닙니다.\n- `start`는 이전처럼 float을 정확히 걷어내고 초기화하는 데만 씁니다.\n- 이 추적은 DOM 컨트롤이 있을 때만 붙습니다. native에는 DOM 컨트롤이 없으므로 동작이 달라지지 않습니다.\n\n**테스트**\n- 하네스를 고쳤습니다. 이제 테스트마다 document에 붙은 요소를 하나씩 쓰고, 그 요소 위에 실제 TrackballControls를 만들 수 있습니다.\n- 실제 trackball을 쓰는 free 모드 테스트를 두 개 추가했습니다.\n  - 핀치 중 한 손가락만 떼면(trackball은 `end`를 보냄) 다른 손가락이 눌려 있는 5초 동안 카메라가 float을 뺀 위치에 정확히 머뭅니다. 마지막 손가락을 떼면 다시 떠다닙니다.\n  - `pointercancel`된 터치(`end` 없음) 뒤에도 다시 떠다닙니다.\n- 두 hold 모두에서, 마우스를 누른 채 있으면 `end`가 먼저 와도 손을 뗄 때까지 float이 꺼져 있습니다.\n\n**검증**\n- 대상 테스트 62개가 통과했습니다.\n- mutation 확인 결과, 포인터 추적을 빼면 누름 유지·핀치 테스트가 실패하고, `pointercancel` 리스너를 빼면 cancel 테스트가 실패합니다.\n- `vibe check --tier task`로 `pnpm lint && pnpm typecheck:affected && pnpm test:affected`를 실행했고 통과했습니다(tree f7b476e9).\n\n**한계**\n- 실제 trackball 테스트는 jsdom 요소에서 돌며, pointer capture는 stub으로 대신했습니다.\n- OrbitControls는 테스트에서 여전히 mock입니다. 실제 이벤트 순서는 소스를 읽어 확인했습니다.\n- 최종 `pnpm check`는 coordinator가 실행할 몫으로 남겼습니다."
+        }
+      }
+    },
+    {
+      "sequence": 202,
+      "at": "2026-12-22T09:42:19.075Z",
+      "type": "attempt",
+      "group": "ym7d33f2-float",
+      "attemptId": "bee24b17-6fd9-4af9-874c-02ddb2e72bb0",
+      "taskId": "T441",
+      "previousStatus": "ready",
+      "status": "reviewing",
+      "changes": {
+        "status": "reviewing",
+        "review": {
+          "id": "20257833-cc42-4c14-8b91-71abd45bae02",
+          "owner": "f694b9a1-928d-4176-bd3e-3db1daaf1396/reviewer-1",
+          "status": "reviewing",
+          "commit": "a99c185ab8b5e1a41bfbc77db399bf4a1c1dc1d5",
+          "baseCommit": "f8b4ef52a39c2f2d280f45932ffe1f4d103e4153",
+          "submissionId": "82d475f3-8b08-4194-bed4-beddf924b7a8",
+          "createdAt": "2026-12-22T09:42:19.075Z"
+        }
+      }
+    },
+    {
+      "sequence": 203,
+      "at": "2026-12-22T09:42:19.672Z",
+      "type": "attempt",
+      "group": "ym7d33f2-float",
+      "attemptId": "bee24b17-6fd9-4af9-874c-02ddb2e72bb0",
+      "taskId": "T441",
+      "previousStatus": "reviewing",
+      "status": "reviewing",
+      "changes": {
+        "dispatch": {
+          "id": "158c06d5-ad16-4d85-814f-7690d11f97b1",
+          "runner": "f694b9a1-928d-4176-bd3e-3db1daaf1396",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "codex",
+          "model": "gpt-6.1-terra",
+          "status": "starting",
+          "startedAt": "2026-12-22T09:42:19.671Z"
+        }
+      }
+    },
+    {
+      "sequence": 204,
+      "at": "2026-12-22T09:42:19.685Z",
+      "type": "attempt",
+      "group": "ym7d33f2-float",
+      "attemptId": "bee24b17-6fd9-4af9-874c-02ddb2e72bb0",
+      "taskId": "T441",
+      "previousStatus": "reviewing",
+      "status": "reviewing",
+      "changes": {
+        "dispatch": {
+          "id": "158c06d5-ad16-4d85-814f-7690d11f97b1",
+          "runner": "f694b9a1-928d-4176-bd3e-3db1daaf1396",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "codex",
+          "model": "gpt-6.1-terra",
+          "status": "running",
+          "startedAt": "2026-12-22T09:42:19.671Z"
+        }
+      }
+    },
+    {
+      "sequence": 205,
+      "at": "2026-12-22T09:42:49.430Z",
+      "type": "attempt",
+      "group": "ym7d33f2-float",
+      "attemptId": "bee24b17-6fd9-4af9-874c-02ddb2e72bb0",
+      "taskId": "T441",
+      "previousStatus": "reviewing",
+      "status": "changes_requested",
+      "changes": {
+        "status": "changes_requested",
+        "reason": "T441 commit a99c185 adds the outer-camera rest float, and the worker reports passing targeted and task-tier checks. Pointer tracking still permits the float during a held gesture on mixed-input devices. The coordinator owns the final gate.",
+        "review": {
+          "id": "20257833-cc42-4c14-8b91-71abd45bae02",
+          "owner": "f694b9a1-928d-4176-bd3e-3db1daaf1396/reviewer-1",
+          "status": "changes_requested",
+          "verdict": "changes_requested",
+          "summary": "T441 commit a99c185 adds the outer-camera rest float, and the worker reports passing targeted and task-tier checks. Pointer tracking still permits the float during a held gesture on mixed-input devices. The coordinator owns the final gate.",
+          "findings": [
+            {
+              "priority": "P2",
+              "where": "packages/3d-renderer/src/layers/NavigationRig.tsx:503",
+              "message": "T441: Primary status is per pointer type, so a mouse or pen can go down as primary while a touch is still held. Clearing the entire set on that event loses the touch; after the mouse or pen lifts, the rig can resume floating even though the touch gesture remains active. Track stale pointers without clearing active pointers of other types, and verify a mixed touch-and-mouse or touch-and-pen sequence."
+            }
+          ],
+          "commit": "a99c185ab8b5e1a41bfbc77db399bf4a1c1dc1d5",
+          "baseCommit": "f8b4ef52a39c2f2d280f45932ffe1f4d103e4153",
+          "submissionId": "82d475f3-8b08-4194-bed4-beddf924b7a8",
+          "createdAt": "2026-12-22T09:42:19.075Z",
+          "finishedAt": "2026-12-22T09:42:49.430Z"
+        }
+      }
+    },
+    {
+      "sequence": 206,
+      "at": "2026-12-22T09:42:49.439Z",
+      "type": "attempt",
+      "group": "ym7d33f2-float",
+      "attemptId": "bee24b17-6fd9-4af9-874c-02ddb2e72bb0",
+      "taskId": "T441",
+      "previousStatus": "changes_requested",
+      "status": "changes_requested",
+      "changes": {
+        "dispatch": {
+          "id": "158c06d5-ad16-4d85-814f-7690d11f97b1",
+          "runner": "f694b9a1-928d-4176-bd3e-3db1daaf1396",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "codex",
+          "model": "gpt-6.1-terra",
+          "status": "finished",
+          "startedAt": "2026-12-22T09:42:19.671Z",
+          "finishedAt": "2026-12-22T09:42:49.439Z",
+          "error": null,
+          "summary": "T441 commit a99c185 adds the outer-camera rest float, and the worker reports passing targeted and task-tier checks. Pointer tracking still permits the float during a held gesture on mixed-input devices. The coordinator owns the final gate."
+        }
+      }
+    },
+    {
+      "sequence": 207,
+      "at": "2026-12-22T09:42:49.491Z",
+      "type": "group",
+      "group": "ym7d33f2-float",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "runner": null,
+        "lastRun": {
+          "id": "f694b9a1-928d-4176-bd3e-3db1daaf1396",
+          "adapter": "builtin",
+          "providers": {
+            "worker": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            },
+            "reviewer": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          },
+          "workers": [
+            {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          ],
+          "startedAt": "2026-12-22T09:22:49.201Z",
+          "stoppedAt": "2026-12-22T09:42:49.491Z",
+          "dispatched": 4,
           "outcome": "dispatch-limit",
           "failures": [],
           "autopilot": true,
