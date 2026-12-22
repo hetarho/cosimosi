@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import {
   createRestFloatState,
+  resetRestFloat,
   stepRestFloat,
   type RestFloatConfig,
   type RestFloatFrame,
@@ -86,6 +87,19 @@ describe('stepRestFloat', () => {
     expect(state.weight).toBe(0)
     for (let i = 0; i < 120; i++) {
       stepRestFloat(state, restless, CONFIG)
+      expect(state.offset).toEqual({ x: 0, y: 0, z: 0 })
+    }
+  })
+
+  it('drops at once on reset and keeps its phase', () => {
+    const state = createRestFloatState()
+    runCalm(state, 5, 60)
+    const time = state.time
+    resetRestFloat(state)
+    expect(state).toMatchObject({ still: 0, weight: 0, time, offset: { x: 0, y: 0, z: 0 } })
+    // A reset is a lost calm: the float waits floatAfter again before rising.
+    for (let i = 0; i < 33; i++) {
+      stepRestFloat(state, frame(), CONFIG)
       expect(state.offset).toEqual({ x: 0, y: 0, z: 0 })
     }
   })

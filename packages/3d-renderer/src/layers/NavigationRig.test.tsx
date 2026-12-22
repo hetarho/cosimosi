@@ -13,11 +13,12 @@ import type { RestFloatConfig } from './rest-float.ts'
 const orbits = vi.hoisted<Record<string, unknown>[]>(() => [])
 const trackballs = vi.hoisted<{ enabled: boolean; update(): void }[]>(() => [])
 // The pose the controls last read in update() — the camera the rig steps from, without the float.
-// `nudge` lets a test play a control that moves the camera inside the step.
+// `nudge` lets a test play a control that moves the camera inside one step, `creep` inside every one.
 const seen = {
   position: new Vector3(),
   quaternion: new Quaternion(),
   nudge: null as Vector3 | null,
+  creep: null as Vector3 | null,
 }
 function readByControls() {
   seen.position.copy(camera.position)
@@ -26,10 +27,28 @@ function readByControls() {
     camera.position.add(seen.nudge)
     seen.nudge = null
   }
+  if (seen.creep) camera.position.add(seen.creep)
 }
+// The `start` / `end` announcements both control families make around a gesture.
+const { Gestures } = vi.hoisted(() => {
+  class Gestures {
+    readonly listeners = new Map<string, Set<() => void>>()
+    addEventListener(type: string, listener: () => void) {
+      if (!this.listeners.has(type)) this.listeners.set(type, new Set())
+      this.listeners.get(type)!.add(listener)
+    }
+    removeEventListener(type: string, listener: () => void) {
+      this.listeners.get(type)?.delete(listener)
+    }
+    announce(type: 'start' | 'end') {
+      for (const listener of this.listeners.get(type) ?? []) listener()
+    }
+  }
+  return { Gestures }
+})
 
 vi.mock('three/addons/controls/OrbitControls.js', () => ({
-  OrbitControls: class {
+  OrbitControls: class extends Gestures {
     enabled = true
     target = new Vector3()
     minDistance = 0
@@ -43,13 +62,14 @@ vi.mock('three/addons/controls/OrbitControls.js', () => ({
     update = vi.fn(readByControls)
     dispose = vi.fn()
     constructor() {
+      super()
       orbits.push(this as unknown as Record<string, unknown>)
     }
   },
 }))
 
 vi.mock('three/addons/controls/TrackballControls.js', () => ({
-  TrackballControls: class {
+  TrackballControls: class extends Gestures {
     enabled = true
     target = new Vector3()
     minDistance = 0
@@ -63,6 +83,7 @@ vi.mock('three/addons/controls/TrackballControls.js', () => ({
     update = vi.fn(readByControls)
     dispose = vi.fn()
     constructor() {
+      super()
       trackballs.push(this)
     }
   },
@@ -122,6 +143,7 @@ beforeEach(() => {
   frame = null
   camera = new PerspectiveCamera()
   seen.nudge = null
+  seen.creep = null
 })
 
 describe('NavigationRig — arrival', () => {
@@ -499,20 +521,70 @@ describe('NavigationRig — rest float', () => {
     expect(landing(true).toArray()).toEqual(landing(false).toArray())
   })
 
-  it.each(holds)('%s: a camera moved between frames is kept and ends calm', (_, pinned) => {
+  const gestures = (pinned: boolean) =>
+    (pinned ? orbits[0] : trackballs[0]) as unknown as InstanceType<typeof Gestures>
+
+  // OrbitControls' wheel handler: announce, dolly about the target and re-aim, announce the end —
+  // all between two frames.
+  function wheel(pinned: boolean, scale: number) {
+    gestures(pinned).announce('start')
+    camera.position.multiplyScalar(scale)
+    camera.lookAt(0, 0, 0)
+    gestures(pinned).announce('end')
+  }
+
+  it.each(holds)(
+    '%s: wheel input between frames lands exactly where it does without the float',
+    (_, pinned) => {
+      const wheeled = (float: boolean) => {
+        const rig = mount(pinned, { float })
+        run(5)
+        wheel(pinned, 0.9)
+        frame?.(null, 1 / 60)
+        const landed = [...seen.position.toArray(), ...seen.quaternion.toArray()]
+        run(0.2)
+        wheel(pinned, 0.95)
+        run(3)
+        const settled = [...seen.position.toArray(), ...seen.quaternion.toArray()]
+        rig.unmount()
+        return { landed, settled }
+      }
+      const floating = wheeled(true)
+      expect(floating).toEqual(wheeled(false))
+    },
+  )
+
+  it.each(holds)('%s: a held gesture keeps the float off until it ends', (_, pinned) => {
     mount(pinned)
     run(5)
-    const offset = floated()
-    expect(offset.length()).toBeGreaterThan(0)
-    // OrbitControls dollies inside its wheel handler: the camera moves before the next frame.
-    const moved = camera.position.clone().multiplyScalar(0.9)
-    camera.position.copy(moved)
-    frame?.(null, 1 / 60)
-    // Not overwritten: the move stands, with only the float's own share taken out of it.
-    expect(seen.position.distanceTo(moved.clone().sub(offset))).toBeLessThan(1e-9)
-    run(FLOAT.fadeOut + 0.05)
-    expect(camera.position.toArray()).toEqual(seen.position.toArray())
+    expect(floated().length()).toBeGreaterThan(0)
+    const before = seen.position.clone()
+    // The pointer goes down and stays still: the float comes off at once, exactly.
+    gestures(pinned).announce('start')
+    expect(camera.position.toArray()).toEqual(before.toArray())
+    for (let i = 0; i < 5 * 60; i++) {
+      frame?.(null, 1 / 60)
+      expect(camera.position.toArray()).toEqual(seen.position.toArray())
+    }
+    gestures(pinned).announce('end')
+    run(FLOAT.floatAfter + 1)
+    expect(floated().length()).toBeGreaterThan(0)
   })
+
+  it.each(holds)(
+    '%s: a camera written between frames by anyone else stands as written',
+    (_, pinned) => {
+      mount(pinned)
+      run(5)
+      expect(floated().length()).toBeGreaterThan(0)
+      const moved = camera.position.clone().multiplyScalar(0.9)
+      camera.position.copy(moved)
+      frame?.(null, 1 / 60)
+      // Neither overwritten nor adjusted: the pose is the new un-floated one, and the float is gone.
+      expect(seen.position.toArray()).toEqual(moved.toArray())
+      expect(camera.position.toArray()).toEqual(moved.toArray())
+    },
+  )
 
   it.each(holds)('%s: a camera moved by a control inside the frame ends calm', (_, pinned) => {
     mount(pinned)
@@ -523,6 +595,26 @@ describe('NavigationRig — rest float', () => {
     run(FLOAT.fadeOut + 0.05)
     expect(camera.position.toArray()).toEqual(seen.position.toArray())
   })
+
+  it.each(holds)(
+    '%s: continuous movement far too small to see still ends calm and never starts the float',
+    (_, pinned) => {
+      mount(pinned)
+      run(5)
+      expect(floated().length()).toBeGreaterThan(0)
+      // ~1e-9 of the look distance per frame — a thousandth of the old 1e-6 allowance.
+      seen.creep = new Vector3(1.3e-7, 0, 0)
+      run(FLOAT.fadeOut + 0.05)
+      for (let i = 0; i < 10 * 60; i++) {
+        frame?.(null, 1 / 60)
+        expect(camera.position.toArray()).toEqual(seen.position.clone().add(seen.creep).toArray())
+      }
+      // Once it stops, the float comes back.
+      seen.creep = null
+      run(FLOAT.floatAfter + 1)
+      expect(floated().length()).toBeGreaterThan(0)
+    },
+  )
 
   it.each(holds)(
     '%s: a focus glide from a floating rest lands where it does without the float',

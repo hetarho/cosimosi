@@ -56,6 +56,13 @@ export function createRestFloatState(): RestFloatState {
   return { still: 0, weight: 0, time: 0, offset: { x: 0, y: 0, z: 0 } }
 }
 
+/** Drops the float at once — a gesture has taken the camera. The clock keeps its phase. */
+export function resetRestFloat(state: RestFloatState): void {
+  state.still = 0
+  state.weight = 0
+  zero(state)
+}
+
 function zero(state: RestFloatState) {
   state.offset.x = 0
   state.offset.y = 0

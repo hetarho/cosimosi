@@ -21,6 +21,7 @@ import {
 } from './navigation-latch.ts'
 import {
   createRestFloatState,
+  resetRestFloat,
   stepRestFloat,
   type RestFloatConfig,
   type RestFloatFrame,
@@ -105,11 +106,13 @@ const SETTLED_ANGLE = 0.01
 /** The pinned step's view before its first frame reads one. */
 const IDLE_PINNED_VIEW: PinnedView = { center: [0, 0, 0], held: false }
 /**
- * Movement inside one frame below this share of the look distance (and orientation change below
- * this many radians) still counts as calm: damped controls leave a residue that decays toward zero
- * without ever quite reaching it, and the float should not wait on that.
+ * A pose change inside one frame at or below this — a share of the look distance for position, a
+ * quaternion component for orientation — is floating-point rounding, not motion, and keeps the
+ * view calm. Any real move, however slow, is orders of magnitude above it. It exists because
+ * TrackballControls, after a damped zoom, rescales the camera by 1 ± an ulp every frame forever
+ * (measured ~2e-15 of the distance), which an exact comparison would read as input for good.
  */
-const STILL_TOLERANCE = 1e-6
+const ROUNDING = 1e-12
 const UNIT_X = new Vector3(1, 0, 0)
 const UNIT_Y = new Vector3(0, 1, 0)
 
@@ -241,7 +244,8 @@ export function NavigationRig({
       offset: new Vector3(),
       stepStart: new Vector3(),
       stepStartQuaternion: new Quaternion(),
-      applied: false,
+      recorded: false,
+      interacting: false,
       idleFrame: false,
     }),
     [],
@@ -287,6 +291,20 @@ export function NavigationRig({
     camera.position.copy(heldPosition)
     camera.quaternion.copy(heldQuaternion)
     controlsRef.current = controls
+    // OrbitControls moves the camera inside its own pointer, touch and wheel handlers, between
+    // frames, and announces each gesture with `start` before touching the camera. The float is
+    // taken off exactly there and stays off until `end`, so those handlers only ever see the
+    // un-floated pose — the same pose a rig without the float would hand them.
+    const onStart = () => {
+      liftRestFloat(camera, rest)
+      resetRestFloat(rest.state)
+      rest.interacting = true
+    }
+    const onEnd = () => {
+      rest.interacting = false
+    }
+    controls.addEventListener('start', onStart)
+    controls.addEventListener('end', onEnd)
     // A mode swap starts from the view it inherits rather than from a pose chosen in a previous one.
     pinnedMemory.hasHome = false
     pinnedMemory.settled = false
@@ -299,6 +317,9 @@ export function NavigationRig({
     return () => {
       controlsRef.current = null
       unobserve()
+      controls.removeEventListener('start', onStart)
+      controls.removeEventListener('end', onEnd)
+      rest.interacting = false
       controls.dispose()
     }
   }, [
@@ -313,6 +334,7 @@ export function NavigationRig({
     pinnedRotateSpeed,
     pinnedTiltDown,
     pinnedTiltUp,
+    rest,
   ])
 
   function recordIdle(targetId: string | null) {
@@ -342,14 +364,15 @@ export function NavigationRig({
     rest.idleFrame = false
     stepRig(delta)
     const lookDistance = camera.position.distanceTo(lookTarget)
-    const reach = STILL_TOLERANCE * lookDistance
+    const reach = ROUNDING * Math.max(lookDistance, 1)
     const movedWithin =
       camera.position.distanceToSquared(rest.stepStart) > reach * reach ||
-      camera.quaternion.angleTo(rest.stepStartQuaternion) > STILL_TOLERANCE
+      quaternionMoved(camera.quaternion, rest.stepStartQuaternion)
     const frame = rest.frame
     frame.delta = delta
     frame.calm =
       rest.idleFrame &&
+      !rest.interacting &&
       !reducedMotion &&
       (!pinned || pinnedMemory.settled) &&
       !movedBetween &&
@@ -439,38 +462,56 @@ export function NavigationRig({
 interface RestFloatMemory {
   readonly state: ReturnType<typeof createRestFloatState>
   readonly frame: Mutable<RestFloatFrame> & { readonly right: Vector3; readonly up: Vector3 }
-  /** The camera position the last step left, before the float was added. */
+  /** The un-floated camera position: where the last step, or the last input, left the camera. */
   readonly base: Vector3
-  /** The position the float wrote, compared exactly to tell it apart from a control's move. */
+  /** What the camera holds as the rig last left it, compared exactly to tell any other writer apart. */
   readonly written: Vector3
-  /** The camera orientation the last frame ended with; the float never changes it. */
+  /** The camera orientation the rig last left; the float never changes it. */
   readonly quaternion: Quaternion
-  /** The offset that was added on top of `base`. */
+  /** This frame's offset, added once on top of `base`. */
   readonly offset: Vector3
   readonly stepStart: Vector3
   readonly stepStartQuaternion: Quaternion
-  /** Whether the camera may still be holding a floated pose. */
-  applied: boolean
+  /** False until a frame has recorded the pose; nothing to compare against before that. */
+  recorded: boolean
+  /** Between a control's `start` and `end`: a gesture is live, so nothing is calm. */
+  interacting: boolean
   /** Set by the step when it ran an idle frame. */
   idleFrame: boolean
 }
 
+/** Whether two orientations differ by more than rounding (sign-aware: q and -q are one turn). */
+function quaternionMoved(a: Quaternion, b: Quaternion): boolean {
+  const sign = a.x * b.x + a.y * b.y + a.z * b.z + a.w * b.w < 0 ? -1 : 1
+  return (
+    Math.abs(a.x - sign * b.x) > ROUNDING ||
+    Math.abs(a.y - sign * b.y) > ROUNDING ||
+    Math.abs(a.z - sign * b.z) > ROUNDING ||
+    Math.abs(a.w - sign * b.w) > ROUNDING
+  )
+}
+
 /**
- * Takes the float off the camera and reports whether something moved it since the last frame.
+ * Takes the float off the camera and reports whether something else moved it since the rig last
+ * left it.
  *
- * When the camera still holds exactly what the float wrote, the un-floated position is copied
- * back, so nothing is subtracted and nothing drifts by rounding. Anything else moved it in between
- * — `OrbitControls` dollies and rotates inside its own event handlers — and that move is the
- * viewer's: it is kept, with the float's share taken out of it.
+ * When the camera still holds exactly what the rig wrote, the un-floated position is copied back,
+ * so nothing is subtracted and nothing drifts by rounding. Anything else is another writer's pose
+ * and is kept as it is — never adjusted by arithmetic on top — as the new un-floated pose, with the
+ * float dropped. Controls never land here: their gestures lift the float at `start`, before they
+ * touch the camera.
  */
 function liftRestFloat(camera: Camera, rest: RestFloatMemory): boolean {
-  if (!rest.applied) return false
-  rest.applied = false
+  if (!rest.recorded) return false
   if (camera.position.equals(rest.written) && camera.quaternion.equals(rest.quaternion)) {
     camera.position.copy(rest.base)
+    rest.written.copy(rest.base)
     return false
   }
-  camera.position.sub(rest.offset)
+  resetRestFloat(rest.state)
+  rest.base.copy(camera.position)
+  rest.written.copy(camera.position)
+  rest.quaternion.copy(camera.quaternion)
   return true
 }
 
@@ -482,7 +523,7 @@ function lowerRestFloat(camera: Camera, rest: RestFloatMemory) {
   rest.offset.set(offset.x, offset.y, offset.z)
   camera.position.add(rest.offset)
   rest.written.copy(camera.position)
-  rest.applied = true
+  rest.recorded = true
 }
 
 /** What the pinned view remembers between frames. Mutated in place — this runs every frame. */
