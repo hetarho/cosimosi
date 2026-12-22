@@ -1,0 +1,1044 @@
+{
+  "schemaVersion": 1,
+  "snapshotAt": "2026-12-22T11:49:25.226Z",
+  "sourceCommit": "2d3cd92f78b459dbee7841d1d2e490b69f516e14",
+  "group": {
+    "id": "ym7d33f2-nebula",
+    "branch": "yammy/ym7d33f2/4",
+    "status": "active",
+    "createdAt": "2026-12-22T11:30:16.317Z",
+    "limits": {
+      "workers": 1,
+      "reviewers": 1,
+      "maxPending": 8
+    },
+    "push": null,
+    "review": "all",
+    "taskScope": [
+      "T442"
+    ],
+    "lastRun": {
+      "id": "2aaa09bf-8972-4a83-aa37-6cc0470c07e4",
+      "adapter": "builtin",
+      "providers": {
+        "worker": {
+          "provider": "route",
+          "model": null,
+          "version": null
+        },
+        "reviewer": {
+          "provider": "route",
+          "model": null,
+          "version": null
+        }
+      },
+      "workers": [
+        {
+          "provider": "route",
+          "model": null,
+          "version": null
+        }
+      ],
+      "startedAt": "2026-12-22T11:30:23.288Z",
+      "stoppedAt": "2026-12-22T11:48:56.440Z",
+      "dispatched": 5,
+      "outcome": "dispatch-limit",
+      "failures": [],
+      "autopilot": true,
+      "decisionWaitMs": 60000
+    }
+  },
+  "summary": {
+    "total": 1,
+    "completed": 0,
+    "remaining": 1,
+    "running": 0,
+    "review": 0,
+    "blocked": 1,
+    "unassigned": 0
+  },
+  "tasks": [
+    {
+      "id": "T442",
+      "title": "The nebula's gas drifts at rest",
+      "dep": [],
+      "status": "blocked"
+    }
+  ],
+  "attempts": [
+    {
+      "id": "03184447-32be-4b98-b68f-8eb485400d51",
+      "group": "ym7d33f2-nebula",
+      "taskId": "T442",
+      "tasks": [
+        "T442"
+      ],
+      "lane": null,
+      "owner": "2aaa09bf-8972-4a83-aa37-6cc0470c07e4/worker-1",
+      "contributors": [
+        "2aaa09bf-8972-4a83-aa37-6cc0470c07e4/worker-1"
+      ],
+      "status": "blocked",
+      "reason": "decision: T442 첫 번째 acceptance에서 fold 항의 '주기'는 무엇을 뜻합니까? MaterialX fractal noise는 반복되지 않고 broad warp도 따로 움직이므로, 실제로 반복되는 주기는 없습니다. gasScale과 foldedScale에서 유도할 수 있는 값은 기본 격자 한 칸(1/(0.29×2.1) = 1.642 world unit)뿐입니다. 현재 fold 바람(초당 0.0417 world unit)은 이 한 칸을 39.4초에 지납니다.",
+      "createdAt": "2026-12-22T11:30:23.382Z",
+      "startCommit": "fcdafbd8a6a2d2474bc7b424e39ef575356de5df",
+      "submittedBase": "fcdafbd8a6a2d2474bc7b424e39ef575356de5df",
+      "submissionId": "8cea9d19-3e61-4824-a68a-c13342c44129",
+      "submittedAt": "2026-12-22T11:47:57.987Z",
+      "risk": null,
+      "dispatch": {
+        "id": "1acc6d51-6ef6-4b12-b94e-395674298626",
+        "runner": "2aaa09bf-8972-4a83-aa37-6cc0470c07e4",
+        "role": "worker",
+        "slot": 1,
+        "provider": "claude",
+        "model": "opus",
+        "status": "finished",
+        "startedAt": "2026-12-22T11:48:19.047Z",
+        "finishedAt": "2026-12-22T11:48:56.366Z",
+        "error": null,
+        "summary": "리뷰 지적 c230a334 F1은 기획 결정이 있어야 닫을 수 있어서 작업을 멈췄습니다. 첫 번째 acceptance는 fold 항이 \"자기 주기\"만큼 이동하는 데 30–120초가 걸려야 한다고 요구하고, 그 주기를 `gasScale`과 `CLOUD_COORDINATES.foldedScale`에서 유도하라고 정합니다. 그런데 folded sampler가 쓰는 MaterialX fractal noise는 반복되지 않습니다. 그 정의역에는 billow 바람으로 따로 움직이는 broad warp도 더해지므로, 실제로 반복되는 주기라는 값이 없습니다. 두 scale에서 유도할 수 있는 양은 기본 옥타브 격자 한 칸(1.642 world unit)뿐입니다. fold 바람은 초당 0.0417 world unit이므로 이 한 칸을 39.4초에 지납니다.\n\n리뷰어는 이 해석이 의도에 맞는지 task owner가 결정해 달라고 명시했습니다. 저는 task 계약을 고칠 수 없으므로 결정을 기다립니다.\n\n- **이번 수정:** 첫 번째 acceptance의 체크를 해제했습니다(`[v]` → `[ ]`). result의 limits 줄에는 이 열린 질문을 기록했습니다.\n- **그대로 둔 부분:** 코드와 테스트, 나머지 세 acceptance(`[v]`)는 바꾸지 않았습니다.\n- **검증:** 이전 커밋 077602da에서 task tier 검사(`pnpm lint && pnpm typecheck:affected && pnpm test:affected`)가 통과했습니다. 이번에는 task 문서만 고쳤으므로 다시 실행하지 않았습니다.\n- **남은 범위:** batch gate(`pnpm check`)는 조정자가 실행합니다."
+      },
+      "reviewHistory": [
+        {
+          "id": "383383db-41ab-4d62-ae75-796eb6e6c14e",
+          "owner": "2aaa09bf-8972-4a83-aa37-6cc0470c07e4/reviewer-1",
+          "status": "changes_requested",
+          "verdict": "changes_requested",
+          "summary": "T442 commit 48215b2724564e2196b4090eb824dd34171bc29e adds the drift and reduced-motion handling, but its claimed fold period is not established. Worker evidence reports the task checks passed; the final gate remains with the coordinator.",
+          "findings": [
+            {
+              "priority": "P2",
+              "where": "T442 packages/3d-renderer/src/layers/ColorField.finish.test.ts:131",
+              "message": "The test calls one noise-domain unit a period, but the folded sampler uses MaterialX fractal noise, which does not repeat after one unit; its input is also warped by the separately moving broad noise. The calculation establishes a nominal distance and crossing time, not the requested period, so the 30–120 second acceptance is not verified. Have the task owner clarify whether the intended measure is a nominal grain width or actual repetition, then correct the evidence and acceptance or implementation accordingly."
+            }
+          ],
+          "commit": "48215b2724564e2196b4090eb824dd34171bc29e",
+          "baseCommit": "fcdafbd8a6a2d2474bc7b424e39ef575356de5df",
+          "submissionId": "a43bcff9-8d21-42b3-b3bf-eab15b2c668a",
+          "createdAt": "2026-12-22T11:41:34.792Z",
+          "finishedAt": "2026-12-22T11:42:10.340Z",
+          "invalidatedAt": "2026-12-22T11:42:10.384Z",
+          "invalidationReason": "correction assigned"
+        },
+        {
+          "id": "c230a334-656a-4bb7-bc85-b390722fd804",
+          "owner": "2aaa09bf-8972-4a83-aa37-6cc0470c07e4/reviewer-1",
+          "status": "changes_requested",
+          "verdict": "changes_requested",
+          "summary": "T442 commit 077602daeb075cede97580e61ce95efdeba78ba7 adds gas drift and reduced-motion handling, but the required fold period remains unresolved. Worker checks passed; the final gate remains with the coordinator.",
+          "findings": [
+            {
+              "priority": "P2",
+              "where": "T442 packages/3d-renderer/src/layers/ColorField.finish.test.ts:131",
+              "message": "The correction measures travel across one noise lattice cell in 39.4 seconds, but the acceptance requires travel across the fold's period. The noise does not repeat after one cell, and the separately moving broad noise also warps the folded domain, so this does not establish the required period. Hand the ambiguity to the task owner for a planning decision on whether a nominal grain width is intended; then align the acceptance and evidence, or change the implementation and verify the actual period."
+            }
+          ],
+          "commit": "077602daeb075cede97580e61ce95efdeba78ba7",
+          "baseCommit": "fcdafbd8a6a2d2474bc7b424e39ef575356de5df",
+          "submissionId": "8cea9d19-3e61-4824-a68a-c13342c44129",
+          "createdAt": "2026-12-22T11:47:58.121Z",
+          "finishedAt": "2026-12-22T11:48:18.764Z",
+          "invalidatedAt": "2026-12-22T11:48:18.808Z",
+          "invalidationReason": "correction assigned"
+        }
+      ],
+      "steps": [
+        {
+          "taskId": "T442",
+          "commit": "077602daeb075cede97580e61ce95efdeba78ba7",
+          "at": "2026-12-22T11:47:57.973Z",
+          "verification": [
+            {
+              "command": "pnpm lint && pnpm typecheck:affected && pnpm test:affected",
+              "startedAt": "2026-12-22T11:45:25.318Z",
+              "finishedAt": "2026-12-22T11:47:57.871Z"
+            }
+          ]
+        }
+      ],
+      "verification": [
+        {
+          "command": "pnpm lint && pnpm typecheck:affected && pnpm test:affected",
+          "startedAt": "2026-12-22T11:45:25.318Z",
+          "finishedAt": "2026-12-22T11:47:57.871Z"
+        }
+      ]
+    }
+  ],
+  "history": [
+    {
+      "sequence": 343,
+      "at": "2026-12-22T11:30:16.343Z",
+      "type": "group",
+      "group": "ym7d33f2-nebula",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "ym7d33f2-nebula",
+        "branch": "yammy/ym7d33f2/4",
+        "status": "preparing",
+        "createdAt": "2026-12-22T11:30:16.317Z",
+        "limits": {
+          "workers": 1,
+          "reviewers": 1,
+          "maxPending": 8
+        },
+        "push": null,
+        "review": "all",
+        "taskScope": [
+          "T442"
+        ]
+      }
+    },
+    {
+      "sequence": 344,
+      "at": "2026-12-22T11:30:16.377Z",
+      "type": "group",
+      "group": "ym7d33f2-nebula",
+      "previousStatus": "preparing",
+      "status": "active",
+      "changes": {
+        "status": "active"
+      }
+    },
+    {
+      "sequence": 345,
+      "at": "2026-12-22T11:30:23.298Z",
+      "type": "group",
+      "group": "ym7d33f2-nebula",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "runner": {
+          "id": "2aaa09bf-8972-4a83-aa37-6cc0470c07e4",
+          "adapter": "builtin",
+          "providers": {
+            "worker": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            },
+            "reviewer": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          },
+          "workers": [
+            {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          ],
+          "startedAt": "2026-12-22T11:30:23.288Z",
+          "autopilot": true,
+          "decisionWaitMs": 60000
+        }
+      }
+    },
+    {
+      "sequence": 346,
+      "at": "2026-12-22T11:30:23.382Z",
+      "type": "attempt",
+      "group": "ym7d33f2-nebula",
+      "attemptId": "03184447-32be-4b98-b68f-8eb485400d51",
+      "taskId": "T442",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "03184447-32be-4b98-b68f-8eb485400d51",
+        "group": "ym7d33f2-nebula",
+        "taskId": "T442",
+        "tasks": [
+          "T442"
+        ],
+        "lane": null,
+        "owner": "2aaa09bf-8972-4a83-aa37-6cc0470c07e4/worker-1",
+        "contributors": [
+          "2aaa09bf-8972-4a83-aa37-6cc0470c07e4/worker-1"
+        ],
+        "status": "preparing",
+        "createdAt": "2026-12-22T11:30:23.382Z",
+        "startCommit": "fcdafbd8a6a2d2474bc7b424e39ef575356de5df"
+      }
+    },
+    {
+      "sequence": 347,
+      "at": "2026-12-22T11:30:27.463Z",
+      "type": "attempt",
+      "group": "ym7d33f2-nebula",
+      "attemptId": "03184447-32be-4b98-b68f-8eb485400d51",
+      "taskId": "T442",
+      "previousStatus": "preparing",
+      "status": "doing",
+      "changes": {
+        "status": "doing"
+      }
+    },
+    {
+      "sequence": 348,
+      "at": "2026-12-22T11:30:31.234Z",
+      "type": "attempt",
+      "group": "ym7d33f2-nebula",
+      "attemptId": "03184447-32be-4b98-b68f-8eb485400d51",
+      "taskId": "T442",
+      "previousStatus": "doing",
+      "status": "doing",
+      "changes": {
+        "dispatch": {
+          "id": "8bd3388b-0844-4b05-a98f-3defff5b50b9",
+          "runner": "2aaa09bf-8972-4a83-aa37-6cc0470c07e4",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": "opus",
+          "status": "starting",
+          "startedAt": "2026-12-22T11:30:31.234Z"
+        }
+      }
+    },
+    {
+      "sequence": 349,
+      "at": "2026-12-22T11:30:31.273Z",
+      "type": "attempt",
+      "group": "ym7d33f2-nebula",
+      "attemptId": "03184447-32be-4b98-b68f-8eb485400d51",
+      "taskId": "T442",
+      "previousStatus": "doing",
+      "status": "doing",
+      "changes": {
+        "dispatch": {
+          "id": "8bd3388b-0844-4b05-a98f-3defff5b50b9",
+          "runner": "2aaa09bf-8972-4a83-aa37-6cc0470c07e4",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": "opus",
+          "status": "running",
+          "startedAt": "2026-12-22T11:30:31.234Z"
+        }
+      }
+    },
+    {
+      "sequence": 350,
+      "at": "2026-12-22T11:38:59.053Z",
+      "type": "attempt",
+      "group": "ym7d33f2-nebula",
+      "attemptId": "03184447-32be-4b98-b68f-8eb485400d51",
+      "taskId": "T442",
+      "previousStatus": "doing",
+      "status": "committing",
+      "changes": {
+        "status": "committing"
+      }
+    },
+    {
+      "sequence": 351,
+      "at": "2026-12-22T11:39:00.475Z",
+      "type": "attempt",
+      "group": "ym7d33f2-nebula",
+      "attemptId": "03184447-32be-4b98-b68f-8eb485400d51",
+      "taskId": "T442",
+      "previousStatus": "committing",
+      "status": "doing",
+      "changes": {
+        "status": "doing",
+        "reason": null
+      }
+    },
+    {
+      "sequence": 352,
+      "at": "2026-12-22T11:39:00.511Z",
+      "type": "attempt",
+      "group": "ym7d33f2-nebula",
+      "attemptId": "03184447-32be-4b98-b68f-8eb485400d51",
+      "taskId": "T442",
+      "previousStatus": "doing",
+      "status": "verifying",
+      "changes": {
+        "status": "verifying"
+      }
+    },
+    {
+      "sequence": 353,
+      "at": "2026-12-22T11:41:34.641Z",
+      "type": "attempt",
+      "group": "ym7d33f2-nebula",
+      "attemptId": "03184447-32be-4b98-b68f-8eb485400d51",
+      "taskId": "T442",
+      "previousStatus": "verifying",
+      "status": "ready",
+      "changes": {
+        "status": "ready",
+        "verifiedCommit": "48215b2724564e2196b4090eb824dd34171bc29e",
+        "submittedBase": "fcdafbd8a6a2d2474bc7b424e39ef575356de5df",
+        "submissionId": "a43bcff9-8d21-42b3-b3bf-eab15b2c668a",
+        "submittedAt": "2026-12-22T11:41:34.641Z",
+        "risk": null,
+        "steps": [
+          {
+            "taskId": "T442",
+            "commit": "48215b2724564e2196b4090eb824dd34171bc29e",
+            "at": "2026-12-22T11:41:34.626Z",
+            "verification": [
+              {
+                "command": "pnpm lint && pnpm typecheck:affected && pnpm test:affected",
+                "startedAt": "2026-12-22T11:39:00.613Z",
+                "finishedAt": "2026-12-22T11:41:34.507Z"
+              }
+            ]
+          }
+        ],
+        "verification": [
+          {
+            "command": "pnpm lint && pnpm typecheck:affected && pnpm test:affected",
+            "startedAt": "2026-12-22T11:39:00.613Z",
+            "finishedAt": "2026-12-22T11:41:34.507Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 354,
+      "at": "2026-12-22T11:41:34.662Z",
+      "type": "attempt",
+      "group": "ym7d33f2-nebula",
+      "attemptId": "03184447-32be-4b98-b68f-8eb485400d51",
+      "taskId": "T442",
+      "previousStatus": "ready",
+      "status": "ready",
+      "changes": {
+        "dispatch": {
+          "id": "8bd3388b-0844-4b05-a98f-3defff5b50b9",
+          "runner": "2aaa09bf-8972-4a83-aa37-6cc0470c07e4",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": "opus",
+          "status": "finished",
+          "startedAt": "2026-12-22T11:30:31.234Z",
+          "finishedAt": "2026-12-22T11:41:34.662Z",
+          "error": null,
+          "summary": "T442을 구현했습니다. 정지 상태에서도 성운의 가스가 천천히 흐릅니다. `ColorField`는 머티리얼 uniform 하나(`nebulaGasClock`)를 기존 `useFrame`의 맨 앞에서 매 프레임 `min(delta, 0.1)`만큼 진행시킵니다. 이 지점은 mesh·채널·instance frame gate보다 앞이므로 행렬을 올리지 않는 프레임에서도 시계가 진행됩니다. `reducedMotion`에서는 시계가 `REDUCED_MOTION_FROZEN_TIME`에 고정되고, 해제되면 그 값부터 다시 진행됩니다. 볼륨은 `volumeLayers(...).total`을 거치며, 각 항의 sampler는 기본 노이즈를 그대로 유지하고 정의역에 `바람 × 시계`만 더합니다. 그래서 fragment당 노이즈 평가 횟수가 같고 `volume.ts`도 수정하지 않았습니다.\n\n- **바람 값:** CPU 미러는 `nebulaGasOffsets(time)`입니다. billow 바람(broad·light 항)은 초당 0.0301 world unit이고 fold 바람은 초당 0.0417 world unit입니다. 두 바람 방향의 코사인은 -0.30입니다.\n- **fold 주기:** 1/(0.29×2.1) = 1.642 world unit이고, fold 항이 이 거리를 지나는 데 39.4초가 걸립니다(허용 범위 30–120초).\n- **변경하지 않은 부분:** 머티리얼은 `reducedMotion`이 바뀌어도 같은 객체로 유지됩니다. 프레임 경로는 숫자만 대입하므로 객체를 만들지 않습니다. tint, 반경, 감쇠, 진폭, 블렌딩, depth, renderOrder도 그대로입니다.\n- **prop 전달:** `ColorField`와 `NebulaField`는 선택적 `reducedMotion`(기본값 false)을 받습니다. `UniverseSceneLayers`와 `DemoUniverseScene`은 각자의 값을 넘기고, 이는 새 `.nebula.test.tsx` 파일들에서 테스트로 고정했습니다.\n- **검증:** `vibe check --tier task`로 `pnpm lint && pnpm typecheck:affected && pnpm test:affected`를 실행했고 통과했습니다.\n- **남은 범위:** batch gate(`pnpm check`)는 조정자가 실행합니다. 브라우저와 GPU로는 확인하지 않았습니다."
+        }
+      }
+    },
+    {
+      "sequence": 355,
+      "at": "2026-12-22T11:41:34.792Z",
+      "type": "attempt",
+      "group": "ym7d33f2-nebula",
+      "attemptId": "03184447-32be-4b98-b68f-8eb485400d51",
+      "taskId": "T442",
+      "previousStatus": "ready",
+      "status": "reviewing",
+      "changes": {
+        "status": "reviewing",
+        "review": {
+          "id": "383383db-41ab-4d62-ae75-796eb6e6c14e",
+          "owner": "2aaa09bf-8972-4a83-aa37-6cc0470c07e4/reviewer-1",
+          "status": "reviewing",
+          "commit": "48215b2724564e2196b4090eb824dd34171bc29e",
+          "baseCommit": "fcdafbd8a6a2d2474bc7b424e39ef575356de5df",
+          "submissionId": "a43bcff9-8d21-42b3-b3bf-eab15b2c668a",
+          "createdAt": "2026-12-22T11:41:34.792Z"
+        }
+      }
+    },
+    {
+      "sequence": 356,
+      "at": "2026-12-22T11:41:35.392Z",
+      "type": "attempt",
+      "group": "ym7d33f2-nebula",
+      "attemptId": "03184447-32be-4b98-b68f-8eb485400d51",
+      "taskId": "T442",
+      "previousStatus": "reviewing",
+      "status": "reviewing",
+      "changes": {
+        "dispatch": {
+          "id": "821c8377-bc6b-436b-9830-0b59f4a68590",
+          "runner": "2aaa09bf-8972-4a83-aa37-6cc0470c07e4",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "codex",
+          "model": "gpt-6.1-terra",
+          "status": "starting",
+          "startedAt": "2026-12-22T11:41:35.392Z"
+        }
+      }
+    },
+    {
+      "sequence": 357,
+      "at": "2026-12-22T11:41:35.415Z",
+      "type": "attempt",
+      "group": "ym7d33f2-nebula",
+      "attemptId": "03184447-32be-4b98-b68f-8eb485400d51",
+      "taskId": "T442",
+      "previousStatus": "reviewing",
+      "status": "reviewing",
+      "changes": {
+        "dispatch": {
+          "id": "821c8377-bc6b-436b-9830-0b59f4a68590",
+          "runner": "2aaa09bf-8972-4a83-aa37-6cc0470c07e4",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "codex",
+          "model": "gpt-6.1-terra",
+          "status": "running",
+          "startedAt": "2026-12-22T11:41:35.392Z"
+        }
+      }
+    },
+    {
+      "sequence": 358,
+      "at": "2026-12-22T11:42:10.340Z",
+      "type": "attempt",
+      "group": "ym7d33f2-nebula",
+      "attemptId": "03184447-32be-4b98-b68f-8eb485400d51",
+      "taskId": "T442",
+      "previousStatus": "reviewing",
+      "status": "changes_requested",
+      "changes": {
+        "status": "changes_requested",
+        "reason": "T442 commit 48215b2724564e2196b4090eb824dd34171bc29e adds the drift and reduced-motion handling, but its claimed fold period is not established. Worker evidence reports the task checks passed; the final gate remains with the coordinator.",
+        "review": {
+          "id": "383383db-41ab-4d62-ae75-796eb6e6c14e",
+          "owner": "2aaa09bf-8972-4a83-aa37-6cc0470c07e4/reviewer-1",
+          "status": "changes_requested",
+          "verdict": "changes_requested",
+          "summary": "T442 commit 48215b2724564e2196b4090eb824dd34171bc29e adds the drift and reduced-motion handling, but its claimed fold period is not established. Worker evidence reports the task checks passed; the final gate remains with the coordinator.",
+          "findings": [
+            {
+              "priority": "P2",
+              "where": "T442 packages/3d-renderer/src/layers/ColorField.finish.test.ts:131",
+              "message": "The test calls one noise-domain unit a period, but the folded sampler uses MaterialX fractal noise, which does not repeat after one unit; its input is also warped by the separately moving broad noise. The calculation establishes a nominal distance and crossing time, not the requested period, so the 30–120 second acceptance is not verified. Have the task owner clarify whether the intended measure is a nominal grain width or actual repetition, then correct the evidence and acceptance or implementation accordingly."
+            }
+          ],
+          "commit": "48215b2724564e2196b4090eb824dd34171bc29e",
+          "baseCommit": "fcdafbd8a6a2d2474bc7b424e39ef575356de5df",
+          "submissionId": "a43bcff9-8d21-42b3-b3bf-eab15b2c668a",
+          "createdAt": "2026-12-22T11:41:34.792Z",
+          "finishedAt": "2026-12-22T11:42:10.340Z"
+        }
+      }
+    },
+    {
+      "sequence": 359,
+      "at": "2026-12-22T11:42:10.355Z",
+      "type": "attempt",
+      "group": "ym7d33f2-nebula",
+      "attemptId": "03184447-32be-4b98-b68f-8eb485400d51",
+      "taskId": "T442",
+      "previousStatus": "changes_requested",
+      "status": "changes_requested",
+      "changes": {
+        "dispatch": {
+          "id": "821c8377-bc6b-436b-9830-0b59f4a68590",
+          "runner": "2aaa09bf-8972-4a83-aa37-6cc0470c07e4",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "codex",
+          "model": "gpt-6.1-terra",
+          "status": "finished",
+          "startedAt": "2026-12-22T11:41:35.392Z",
+          "finishedAt": "2026-12-22T11:42:10.355Z",
+          "error": null,
+          "summary": "T442 commit 48215b2724564e2196b4090eb824dd34171bc29e adds the drift and reduced-motion handling, but its claimed fold period is not established. Worker evidence reports the task checks passed; the final gate remains with the coordinator."
+        }
+      }
+    },
+    {
+      "sequence": 360,
+      "at": "2026-12-22T11:42:10.384Z",
+      "type": "attempt",
+      "group": "ym7d33f2-nebula",
+      "attemptId": "03184447-32be-4b98-b68f-8eb485400d51",
+      "taskId": "T442",
+      "previousStatus": "changes_requested",
+      "status": "doing",
+      "changes": {
+        "status": "doing",
+        "verifiedCommit": null,
+        "review": null,
+        "reviewHistory": [
+          {
+            "id": "383383db-41ab-4d62-ae75-796eb6e6c14e",
+            "owner": "2aaa09bf-8972-4a83-aa37-6cc0470c07e4/reviewer-1",
+            "status": "changes_requested",
+            "verdict": "changes_requested",
+            "summary": "T442 commit 48215b2724564e2196b4090eb824dd34171bc29e adds the drift and reduced-motion handling, but its claimed fold period is not established. Worker evidence reports the task checks passed; the final gate remains with the coordinator.",
+            "findings": [
+              {
+                "priority": "P2",
+                "where": "T442 packages/3d-renderer/src/layers/ColorField.finish.test.ts:131",
+                "message": "The test calls one noise-domain unit a period, but the folded sampler uses MaterialX fractal noise, which does not repeat after one unit; its input is also warped by the separately moving broad noise. The calculation establishes a nominal distance and crossing time, not the requested period, so the 30–120 second acceptance is not verified. Have the task owner clarify whether the intended measure is a nominal grain width or actual repetition, then correct the evidence and acceptance or implementation accordingly."
+              }
+            ],
+            "commit": "48215b2724564e2196b4090eb824dd34171bc29e",
+            "baseCommit": "fcdafbd8a6a2d2474bc7b424e39ef575356de5df",
+            "submissionId": "a43bcff9-8d21-42b3-b3bf-eab15b2c668a",
+            "createdAt": "2026-12-22T11:41:34.792Z",
+            "finishedAt": "2026-12-22T11:42:10.340Z",
+            "invalidatedAt": "2026-12-22T11:42:10.384Z",
+            "invalidationReason": "correction assigned"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 361,
+      "at": "2026-12-22T11:42:10.601Z",
+      "type": "attempt",
+      "group": "ym7d33f2-nebula",
+      "attemptId": "03184447-32be-4b98-b68f-8eb485400d51",
+      "taskId": "T442",
+      "previousStatus": "doing",
+      "status": "doing",
+      "changes": {
+        "dispatch": {
+          "id": "ed073d83-5342-4473-bc0a-8aef8eb8e7a6",
+          "runner": "2aaa09bf-8972-4a83-aa37-6cc0470c07e4",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": "opus",
+          "status": "starting",
+          "startedAt": "2026-12-22T11:42:10.601Z"
+        }
+      }
+    },
+    {
+      "sequence": 362,
+      "at": "2026-12-22T11:42:10.631Z",
+      "type": "attempt",
+      "group": "ym7d33f2-nebula",
+      "attemptId": "03184447-32be-4b98-b68f-8eb485400d51",
+      "taskId": "T442",
+      "previousStatus": "doing",
+      "status": "doing",
+      "changes": {
+        "dispatch": {
+          "id": "ed073d83-5342-4473-bc0a-8aef8eb8e7a6",
+          "runner": "2aaa09bf-8972-4a83-aa37-6cc0470c07e4",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": "opus",
+          "status": "running",
+          "startedAt": "2026-12-22T11:42:10.601Z"
+        }
+      }
+    },
+    {
+      "sequence": 363,
+      "at": "2026-12-22T11:45:24.185Z",
+      "type": "attempt",
+      "group": "ym7d33f2-nebula",
+      "attemptId": "03184447-32be-4b98-b68f-8eb485400d51",
+      "taskId": "T442",
+      "previousStatus": "doing",
+      "status": "committing",
+      "changes": {
+        "status": "committing"
+      }
+    },
+    {
+      "sequence": 364,
+      "at": "2026-12-22T11:45:25.200Z",
+      "type": "attempt",
+      "group": "ym7d33f2-nebula",
+      "attemptId": "03184447-32be-4b98-b68f-8eb485400d51",
+      "taskId": "T442",
+      "previousStatus": "committing",
+      "status": "doing",
+      "changes": {
+        "status": "doing",
+        "reason": null
+      }
+    },
+    {
+      "sequence": 365,
+      "at": "2026-12-22T11:45:25.234Z",
+      "type": "attempt",
+      "group": "ym7d33f2-nebula",
+      "attemptId": "03184447-32be-4b98-b68f-8eb485400d51",
+      "taskId": "T442",
+      "previousStatus": "doing",
+      "status": "verifying",
+      "changes": {
+        "status": "verifying"
+      }
+    },
+    {
+      "sequence": 366,
+      "at": "2026-12-22T11:47:57.987Z",
+      "type": "attempt",
+      "group": "ym7d33f2-nebula",
+      "attemptId": "03184447-32be-4b98-b68f-8eb485400d51",
+      "taskId": "T442",
+      "previousStatus": "verifying",
+      "status": "ready",
+      "changes": {
+        "status": "ready",
+        "submissionId": "8cea9d19-3e61-4824-a68a-c13342c44129",
+        "submittedAt": "2026-12-22T11:47:57.987Z",
+        "steps": [
+          {
+            "taskId": "T442",
+            "commit": "077602daeb075cede97580e61ce95efdeba78ba7",
+            "at": "2026-12-22T11:47:57.973Z",
+            "verification": [
+              {
+                "command": "pnpm lint && pnpm typecheck:affected && pnpm test:affected",
+                "startedAt": "2026-12-22T11:45:25.318Z",
+                "finishedAt": "2026-12-22T11:47:57.871Z"
+              }
+            ]
+          }
+        ],
+        "verification": [
+          {
+            "command": "pnpm lint && pnpm typecheck:affected && pnpm test:affected",
+            "startedAt": "2026-12-22T11:45:25.318Z",
+            "finishedAt": "2026-12-22T11:47:57.871Z"
+          }
+        ],
+        "verifiedCommit": "077602daeb075cede97580e61ce95efdeba78ba7"
+      }
+    },
+    {
+      "sequence": 367,
+      "at": "2026-12-22T11:47:58.003Z",
+      "type": "attempt",
+      "group": "ym7d33f2-nebula",
+      "attemptId": "03184447-32be-4b98-b68f-8eb485400d51",
+      "taskId": "T442",
+      "previousStatus": "ready",
+      "status": "ready",
+      "changes": {
+        "dispatch": {
+          "id": "ed073d83-5342-4473-bc0a-8aef8eb8e7a6",
+          "runner": "2aaa09bf-8972-4a83-aa37-6cc0470c07e4",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": "opus",
+          "status": "finished",
+          "startedAt": "2026-12-22T11:42:10.601Z",
+          "finishedAt": "2026-12-22T11:47:58.003Z",
+          "error": null,
+          "summary": "리뷰 지적 F1(P2)을 반영했습니다. 지적 내용은 1.642 world unit을 fold 항의 주기라고 부를 근거가 없다는 것이었습니다. 지적대로 MaterialX fractal noise는 반복되지 않으므로, 테스트가 실제 반복 주기를 검증한 것은 아닙니다. 다만 acceptance는 주기를 `gasScale`과 `CLOUD_COORDINATES.foldedScale` 두 값에서 유도하라고 정의합니다. 이 두 값으로 유도할 수 있는 양은 folded sampler 정의역에서 기본 옥타브 정수 격자 한 칸의 world 폭뿐이므로, 이 정의를 명목상의 결 너비로 해석해 증거를 고쳤습니다. 이 해석은 원래 담당자가 확인하지 않은 판단이므로 조정자의 확인이 필요합니다.\n\n- **테스트:** `ColorField.finish.test.ts`의 fold 케이스 이름과 주석을 \"기본 격자 한 칸 통과\"로 바꿨습니다. 이것이 반복 주기가 아니라는 점도 주석에 적었습니다. broad warp는 broad ∈ [0, 1] × `fold`로 크기가 제한되고 billow 바람을 따라 움직입니다. 그래서 folds를 휘게 하지만 격자를 평행이동시키지는 않는다는 점도 함께 적었습니다. 또한 통과 시각(39.4초)에 folded 정의역이 정확히 1 단위 이동한다는 단언을 추가했습니다.\n- **수치:** 격자 한 칸은 1/(0.29×2.1) = 1.642 world unit이고 통과에 39.4초가 걸립니다(허용 범위 30–120초). broad 격자 한 칸은 4.42 world unit이고 통과에 147초가 걸립니다.\n- **result 기록:** result의 outcome, at, verified 줄에 이 해석과 근거, 그리고 리뷰 지적 ID를 적었습니다.\n- **변경하지 않은 부분:** 구현 코드와 task 계약 문구는 그대로 두었습니다.\n- **검증:** 수정 후 `vibe check --tier task`로 `pnpm lint && pnpm typecheck:affected && pnpm test:affected`를 다시 실행했고 통과했습니다.\n- **남은 범위:** batch gate(`pnpm check`)는 조정자가 실행합니다. 브라우저와 GPU로는 확인하지 않았습니다."
+        }
+      }
+    },
+    {
+      "sequence": 368,
+      "at": "2026-12-22T11:47:58.121Z",
+      "type": "attempt",
+      "group": "ym7d33f2-nebula",
+      "attemptId": "03184447-32be-4b98-b68f-8eb485400d51",
+      "taskId": "T442",
+      "previousStatus": "ready",
+      "status": "reviewing",
+      "changes": {
+        "status": "reviewing",
+        "review": {
+          "id": "c230a334-656a-4bb7-bc85-b390722fd804",
+          "owner": "2aaa09bf-8972-4a83-aa37-6cc0470c07e4/reviewer-1",
+          "status": "reviewing",
+          "commit": "077602daeb075cede97580e61ce95efdeba78ba7",
+          "baseCommit": "fcdafbd8a6a2d2474bc7b424e39ef575356de5df",
+          "submissionId": "8cea9d19-3e61-4824-a68a-c13342c44129",
+          "createdAt": "2026-12-22T11:47:58.121Z"
+        }
+      }
+    },
+    {
+      "sequence": 369,
+      "at": "2026-12-22T11:47:58.734Z",
+      "type": "attempt",
+      "group": "ym7d33f2-nebula",
+      "attemptId": "03184447-32be-4b98-b68f-8eb485400d51",
+      "taskId": "T442",
+      "previousStatus": "reviewing",
+      "status": "reviewing",
+      "changes": {
+        "dispatch": {
+          "id": "eb9d5a4a-518c-4f0d-98b4-c10e6c1c14d3",
+          "runner": "2aaa09bf-8972-4a83-aa37-6cc0470c07e4",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "codex",
+          "model": "gpt-6.1-terra",
+          "status": "starting",
+          "startedAt": "2026-12-22T11:47:58.734Z"
+        }
+      }
+    },
+    {
+      "sequence": 370,
+      "at": "2026-12-22T11:47:58.752Z",
+      "type": "attempt",
+      "group": "ym7d33f2-nebula",
+      "attemptId": "03184447-32be-4b98-b68f-8eb485400d51",
+      "taskId": "T442",
+      "previousStatus": "reviewing",
+      "status": "reviewing",
+      "changes": {
+        "dispatch": {
+          "id": "eb9d5a4a-518c-4f0d-98b4-c10e6c1c14d3",
+          "runner": "2aaa09bf-8972-4a83-aa37-6cc0470c07e4",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "codex",
+          "model": "gpt-6.1-terra",
+          "status": "running",
+          "startedAt": "2026-12-22T11:47:58.734Z"
+        }
+      }
+    },
+    {
+      "sequence": 371,
+      "at": "2026-12-22T11:48:18.764Z",
+      "type": "attempt",
+      "group": "ym7d33f2-nebula",
+      "attemptId": "03184447-32be-4b98-b68f-8eb485400d51",
+      "taskId": "T442",
+      "previousStatus": "reviewing",
+      "status": "changes_requested",
+      "changes": {
+        "status": "changes_requested",
+        "reason": "T442 commit 077602daeb075cede97580e61ce95efdeba78ba7 adds gas drift and reduced-motion handling, but the required fold period remains unresolved. Worker checks passed; the final gate remains with the coordinator.",
+        "review": {
+          "id": "c230a334-656a-4bb7-bc85-b390722fd804",
+          "owner": "2aaa09bf-8972-4a83-aa37-6cc0470c07e4/reviewer-1",
+          "status": "changes_requested",
+          "verdict": "changes_requested",
+          "summary": "T442 commit 077602daeb075cede97580e61ce95efdeba78ba7 adds gas drift and reduced-motion handling, but the required fold period remains unresolved. Worker checks passed; the final gate remains with the coordinator.",
+          "findings": [
+            {
+              "priority": "P2",
+              "where": "T442 packages/3d-renderer/src/layers/ColorField.finish.test.ts:131",
+              "message": "The correction measures travel across one noise lattice cell in 39.4 seconds, but the acceptance requires travel across the fold's period. The noise does not repeat after one cell, and the separately moving broad noise also warps the folded domain, so this does not establish the required period. Hand the ambiguity to the task owner for a planning decision on whether a nominal grain width is intended; then align the acceptance and evidence, or change the implementation and verify the actual period."
+            }
+          ],
+          "commit": "077602daeb075cede97580e61ce95efdeba78ba7",
+          "baseCommit": "fcdafbd8a6a2d2474bc7b424e39ef575356de5df",
+          "submissionId": "8cea9d19-3e61-4824-a68a-c13342c44129",
+          "createdAt": "2026-12-22T11:47:58.121Z",
+          "finishedAt": "2026-12-22T11:48:18.764Z"
+        }
+      }
+    },
+    {
+      "sequence": 372,
+      "at": "2026-12-22T11:48:18.781Z",
+      "type": "attempt",
+      "group": "ym7d33f2-nebula",
+      "attemptId": "03184447-32be-4b98-b68f-8eb485400d51",
+      "taskId": "T442",
+      "previousStatus": "changes_requested",
+      "status": "changes_requested",
+      "changes": {
+        "dispatch": {
+          "id": "eb9d5a4a-518c-4f0d-98b4-c10e6c1c14d3",
+          "runner": "2aaa09bf-8972-4a83-aa37-6cc0470c07e4",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "codex",
+          "model": "gpt-6.1-terra",
+          "status": "finished",
+          "startedAt": "2026-12-22T11:47:58.734Z",
+          "finishedAt": "2026-12-22T11:48:18.781Z",
+          "error": null,
+          "summary": "T442 commit 077602daeb075cede97580e61ce95efdeba78ba7 adds gas drift and reduced-motion handling, but the required fold period remains unresolved. Worker checks passed; the final gate remains with the coordinator."
+        }
+      }
+    },
+    {
+      "sequence": 373,
+      "at": "2026-12-22T11:48:18.808Z",
+      "type": "attempt",
+      "group": "ym7d33f2-nebula",
+      "attemptId": "03184447-32be-4b98-b68f-8eb485400d51",
+      "taskId": "T442",
+      "previousStatus": "changes_requested",
+      "status": "doing",
+      "changes": {
+        "status": "doing",
+        "verifiedCommit": null,
+        "review": null,
+        "reviewHistory": [
+          {
+            "id": "383383db-41ab-4d62-ae75-796eb6e6c14e",
+            "owner": "2aaa09bf-8972-4a83-aa37-6cc0470c07e4/reviewer-1",
+            "status": "changes_requested",
+            "verdict": "changes_requested",
+            "summary": "T442 commit 48215b2724564e2196b4090eb824dd34171bc29e adds the drift and reduced-motion handling, but its claimed fold period is not established. Worker evidence reports the task checks passed; the final gate remains with the coordinator.",
+            "findings": [
+              {
+                "priority": "P2",
+                "where": "T442 packages/3d-renderer/src/layers/ColorField.finish.test.ts:131",
+                "message": "The test calls one noise-domain unit a period, but the folded sampler uses MaterialX fractal noise, which does not repeat after one unit; its input is also warped by the separately moving broad noise. The calculation establishes a nominal distance and crossing time, not the requested period, so the 30–120 second acceptance is not verified. Have the task owner clarify whether the intended measure is a nominal grain width or actual repetition, then correct the evidence and acceptance or implementation accordingly."
+              }
+            ],
+            "commit": "48215b2724564e2196b4090eb824dd34171bc29e",
+            "baseCommit": "fcdafbd8a6a2d2474bc7b424e39ef575356de5df",
+            "submissionId": "a43bcff9-8d21-42b3-b3bf-eab15b2c668a",
+            "createdAt": "2026-12-22T11:41:34.792Z",
+            "finishedAt": "2026-12-22T11:42:10.340Z",
+            "invalidatedAt": "2026-12-22T11:42:10.384Z",
+            "invalidationReason": "correction assigned"
+          },
+          {
+            "id": "c230a334-656a-4bb7-bc85-b390722fd804",
+            "owner": "2aaa09bf-8972-4a83-aa37-6cc0470c07e4/reviewer-1",
+            "status": "changes_requested",
+            "verdict": "changes_requested",
+            "summary": "T442 commit 077602daeb075cede97580e61ce95efdeba78ba7 adds gas drift and reduced-motion handling, but the required fold period remains unresolved. Worker checks passed; the final gate remains with the coordinator.",
+            "findings": [
+              {
+                "priority": "P2",
+                "where": "T442 packages/3d-renderer/src/layers/ColorField.finish.test.ts:131",
+                "message": "The correction measures travel across one noise lattice cell in 39.4 seconds, but the acceptance requires travel across the fold's period. The noise does not repeat after one cell, and the separately moving broad noise also warps the folded domain, so this does not establish the required period. Hand the ambiguity to the task owner for a planning decision on whether a nominal grain width is intended; then align the acceptance and evidence, or change the implementation and verify the actual period."
+              }
+            ],
+            "commit": "077602daeb075cede97580e61ce95efdeba78ba7",
+            "baseCommit": "fcdafbd8a6a2d2474bc7b424e39ef575356de5df",
+            "submissionId": "8cea9d19-3e61-4824-a68a-c13342c44129",
+            "createdAt": "2026-12-22T11:47:58.121Z",
+            "finishedAt": "2026-12-22T11:48:18.764Z",
+            "invalidatedAt": "2026-12-22T11:48:18.808Z",
+            "invalidationReason": "correction assigned"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 374,
+      "at": "2026-12-22T11:48:19.047Z",
+      "type": "attempt",
+      "group": "ym7d33f2-nebula",
+      "attemptId": "03184447-32be-4b98-b68f-8eb485400d51",
+      "taskId": "T442",
+      "previousStatus": "doing",
+      "status": "doing",
+      "changes": {
+        "dispatch": {
+          "id": "1acc6d51-6ef6-4b12-b94e-395674298626",
+          "runner": "2aaa09bf-8972-4a83-aa37-6cc0470c07e4",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": "opus",
+          "status": "starting",
+          "startedAt": "2026-12-22T11:48:19.047Z"
+        }
+      }
+    },
+    {
+      "sequence": 375,
+      "at": "2026-12-22T11:48:19.080Z",
+      "type": "attempt",
+      "group": "ym7d33f2-nebula",
+      "attemptId": "03184447-32be-4b98-b68f-8eb485400d51",
+      "taskId": "T442",
+      "previousStatus": "doing",
+      "status": "doing",
+      "changes": {
+        "dispatch": {
+          "id": "1acc6d51-6ef6-4b12-b94e-395674298626",
+          "runner": "2aaa09bf-8972-4a83-aa37-6cc0470c07e4",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": "opus",
+          "status": "running",
+          "startedAt": "2026-12-22T11:48:19.047Z"
+        }
+      }
+    },
+    {
+      "sequence": 376,
+      "at": "2026-12-22T11:48:56.352Z",
+      "type": "attempt",
+      "group": "ym7d33f2-nebula",
+      "attemptId": "03184447-32be-4b98-b68f-8eb485400d51",
+      "taskId": "T442",
+      "previousStatus": "doing",
+      "status": "blocked",
+      "changes": {
+        "status": "blocked",
+        "reason": "decision: T442 첫 번째 acceptance에서 fold 항의 '주기'는 무엇을 뜻합니까? MaterialX fractal noise는 반복되지 않고 broad warp도 따로 움직이므로, 실제로 반복되는 주기는 없습니다. gasScale과 foldedScale에서 유도할 수 있는 값은 기본 격자 한 칸(1/(0.29×2.1) = 1.642 world unit)뿐입니다. 현재 fold 바람(초당 0.0417 world unit)은 이 한 칸을 39.4초에 지납니다."
+      }
+    },
+    {
+      "sequence": 377,
+      "at": "2026-12-22T11:48:56.366Z",
+      "type": "attempt",
+      "group": "ym7d33f2-nebula",
+      "attemptId": "03184447-32be-4b98-b68f-8eb485400d51",
+      "taskId": "T442",
+      "previousStatus": "blocked",
+      "status": "blocked",
+      "changes": {
+        "dispatch": {
+          "id": "1acc6d51-6ef6-4b12-b94e-395674298626",
+          "runner": "2aaa09bf-8972-4a83-aa37-6cc0470c07e4",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": "opus",
+          "status": "finished",
+          "startedAt": "2026-12-22T11:48:19.047Z",
+          "finishedAt": "2026-12-22T11:48:56.366Z",
+          "error": null,
+          "summary": "리뷰 지적 c230a334 F1은 기획 결정이 있어야 닫을 수 있어서 작업을 멈췄습니다. 첫 번째 acceptance는 fold 항이 \"자기 주기\"만큼 이동하는 데 30–120초가 걸려야 한다고 요구하고, 그 주기를 `gasScale`과 `CLOUD_COORDINATES.foldedScale`에서 유도하라고 정합니다. 그런데 folded sampler가 쓰는 MaterialX fractal noise는 반복되지 않습니다. 그 정의역에는 billow 바람으로 따로 움직이는 broad warp도 더해지므로, 실제로 반복되는 주기라는 값이 없습니다. 두 scale에서 유도할 수 있는 양은 기본 옥타브 격자 한 칸(1.642 world unit)뿐입니다. fold 바람은 초당 0.0417 world unit이므로 이 한 칸을 39.4초에 지납니다.\n\n리뷰어는 이 해석이 의도에 맞는지 task owner가 결정해 달라고 명시했습니다. 저는 task 계약을 고칠 수 없으므로 결정을 기다립니다.\n\n- **이번 수정:** 첫 번째 acceptance의 체크를 해제했습니다(`[v]` → `[ ]`). result의 limits 줄에는 이 열린 질문을 기록했습니다.\n- **그대로 둔 부분:** 코드와 테스트, 나머지 세 acceptance(`[v]`)는 바꾸지 않았습니다.\n- **검증:** 이전 커밋 077602da에서 task tier 검사(`pnpm lint && pnpm typecheck:affected && pnpm test:affected`)가 통과했습니다. 이번에는 task 문서만 고쳤으므로 다시 실행하지 않았습니다.\n- **남은 범위:** batch gate(`pnpm check`)는 조정자가 실행합니다."
+        }
+      }
+    },
+    {
+      "sequence": 378,
+      "at": "2026-12-22T11:48:56.440Z",
+      "type": "group",
+      "group": "ym7d33f2-nebula",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "runner": null,
+        "lastRun": {
+          "id": "2aaa09bf-8972-4a83-aa37-6cc0470c07e4",
+          "adapter": "builtin",
+          "providers": {
+            "worker": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            },
+            "reviewer": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          },
+          "workers": [
+            {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          ],
+          "startedAt": "2026-12-22T11:30:23.288Z",
+          "stoppedAt": "2026-12-22T11:48:56.440Z",
+          "dispatched": 5,
+          "outcome": "dispatch-limit",
+          "failures": [],
+          "autopilot": true,
+          "decisionWaitMs": 60000
+        }
+      }
+    }
+  ]
+}
