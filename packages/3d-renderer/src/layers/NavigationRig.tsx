@@ -238,7 +238,7 @@ export function NavigationRig({
       stepStartQuaternion: new Quaternion(),
       turn: new Quaternion(),
       recorded: false,
-      pointers: new Set<number>(),
+      pointers: new Map<number, string>(),
       idleFrame: false,
     }),
     [],
@@ -473,8 +473,11 @@ interface RestFloatMemory {
   readonly turn: Quaternion
   /** False until a frame has recorded the pose; nothing to compare against before that. */
   recorded: boolean
-  /** Pointers down on the canvas: while any is, a gesture is live and nothing is calm. */
-  readonly pointers: Set<number>
+  /**
+   * Pointers down on the canvas, id to pointer type: while any is, a gesture is live and nothing is
+   * calm.
+   */
+  readonly pointers: Map<number, string>
   /** Set by the step when it ran an idle frame. */
   idleFrame: boolean
 }
@@ -482,6 +485,7 @@ interface RestFloatMemory {
 /** The slice of a pointer event the gesture tracker reads. */
 interface PointerLike {
   readonly pointerId: number
+  readonly pointerType?: string
   readonly isPrimary?: boolean
 }
 interface PointerEventTarget {
@@ -493,15 +497,20 @@ interface PointerEventTarget {
  * Keeps `pointers` to the ids down on `element`: added on `pointerdown` there, removed on
  * `pointerup` or `pointercancel` anywhere in its document (the controls capture the pointer, and
  * a release can land outside the canvas). A primary pointer going down means no older one of its
- * kind is still down, so it also clears ids whose release never arrived. Structural types keep
- * this body typechecking in the native build, where it is never reached (no DOM controls).
+ * type is still down, so it also clears ids of that type whose release never arrived. Primary is
+ * per pointer type: a mouse or pen goes down as primary while a touch is held, so ids of other
+ * types are kept. Structural types keep this body typechecking in the native build, where it is
+ * never reached (no DOM controls).
  */
-function trackPointers(element: unknown, pointers: Set<number>): () => void {
+function trackPointers(element: unknown, pointers: Map<number, string>): () => void {
   const target = element as PointerEventTarget & { readonly ownerDocument: PointerEventTarget }
   const doc = target.ownerDocument
   const down = (event: PointerLike) => {
-    if (event.isPrimary) pointers.clear()
-    pointers.add(event.pointerId)
+    const type = event.pointerType ?? ''
+    if (event.isPrimary) {
+      for (const [id, held] of pointers) if (held === type) pointers.delete(id)
+    }
+    pointers.set(event.pointerId, type)
   }
   const up = (event: PointerLike) => {
     pointers.delete(event.pointerId)

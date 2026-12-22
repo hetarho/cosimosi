@@ -163,12 +163,12 @@ function offsetFrom(center: readonly [number, number, number]) {
 function pointer(
   type: 'pointerdown' | 'pointermove' | 'pointerup' | 'pointercancel',
   pointerId: number,
-  { touch = false, primary = pointerId === 1, x = 400, y = 300 } = {},
+  { touch = false, pen = false, primary = pointerId === 1, x = 400, y = 300 } = {},
 ) {
   const event = new Event(type, { bubbles: true })
   Object.assign(event, {
     pointerId,
-    pointerType: touch ? 'touch' : 'mouse',
+    pointerType: touch ? 'touch' : pen ? 'pen' : 'mouse',
     isPrimary: primary,
     button: 0,
     pageX: x,
@@ -626,6 +626,43 @@ describe('NavigationRig — rest float', () => {
     run(FLOAT.floatAfter + 1)
     expect(floated().length()).toBeGreaterThan(0)
   })
+
+  // Primary is per pointer type: a mouse or pen goes down as primary while a touch is still held.
+  // Its press must not forget the touch, or the float would return once the mouse or pen lifts.
+  it.each(
+    holds.flatMap(([name, pinned]) =>
+      (['mouse', 'pen'] as const).map((other) => [name, other, pinned] as const),
+    ),
+  )('%s: a held touch keeps the float off through a %s press and release', (_, other, pinned) => {
+    mount(pinned)
+    run(5)
+    expect(floated().length()).toBeGreaterThan(0)
+    pointer('pointerdown', 1, { touch: true })
+    gestures(pinned).announce('start')
+    pointer('pointerdown', 7, { pen: other === 'pen', primary: true })
+    pointer('pointerup', 7, { pen: other === 'pen', primary: true })
+    for (let i = 0; i < 5 * 60; i++) {
+      frame?.(null, 1 / 60)
+      expect(camera.position.toArray()).toEqual(seen.position.toArray())
+    }
+    pointer('pointerup', 1, { touch: true })
+    run(FLOAT.floatAfter + 1)
+    expect(floated().length()).toBeGreaterThan(0)
+  })
+
+  it.each(holds)(
+    '%s: a primary press forgets an older pointer of its type whose release never arrived',
+    (_, pinned) => {
+      mount(pinned)
+      run(5)
+      // A touch whose release was lost (no pointerup, no pointercancel).
+      pointer('pointerdown', 3, { touch: true, primary: true })
+      pointer('pointerdown', 4, { touch: true, primary: true })
+      pointer('pointerup', 4, { touch: true, primary: true })
+      run(FLOAT.floatAfter + 1)
+      expect(floated().length()).toBeGreaterThan(0)
+    },
+  )
 
   // The free hold against a real TrackballControls on the rig's element: it sends `end` when one
   // finger of a pinch lifts and nothing on `pointercancel`.
