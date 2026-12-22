@@ -1,0 +1,518 @@
+{
+  "schemaVersion": 1,
+  "snapshotAt": "2026-12-22T13:18:42.560Z",
+  "sourceCommit": "4f6eae12ab9b84f5fc650797ad0e11cbcc810432",
+  "group": {
+    "id": "ym7d33f2-hairline",
+    "branch": "yammy/ym7d33f2/7",
+    "status": "active",
+    "createdAt": "2026-12-22T13:10:51.129Z",
+    "limits": {
+      "workers": 1,
+      "reviewers": 1,
+      "maxPending": 8
+    },
+    "push": null,
+    "review": "all",
+    "taskScope": [
+      "T447"
+    ],
+    "runner": {
+      "id": "f9fd0c4d-0bad-4218-b945-83bffff2f84d",
+      "adapter": "builtin",
+      "providers": {
+        "worker": {
+          "provider": "route",
+          "model": null,
+          "version": null
+        },
+        "reviewer": {
+          "provider": "route",
+          "model": null,
+          "version": null
+        }
+      },
+      "workers": [
+        {
+          "provider": "route",
+          "model": null,
+          "version": null
+        }
+      ],
+      "startedAt": "2026-12-22T13:10:57.387Z",
+      "autopilot": true,
+      "decisionWaitMs": 60000
+    }
+  },
+  "summary": {
+    "total": 1,
+    "completed": 1,
+    "remaining": 0,
+    "running": 0,
+    "review": 0,
+    "blocked": 0,
+    "unassigned": 0
+  },
+  "tasks": [],
+  "attempts": [
+    {
+      "id": "78a2600c-9d45-4276-82e8-d789f24cf3b6",
+      "group": "ym7d33f2-hairline",
+      "taskId": "T447",
+      "tasks": [
+        "T447"
+      ],
+      "lane": null,
+      "owner": "f9fd0c4d-0bad-4218-b945-83bffff2f84d/worker-1",
+      "contributors": [
+        "f9fd0c4d-0bad-4218-b945-83bffff2f84d/worker-1"
+      ],
+      "status": "integrated",
+      "reason": null,
+      "createdAt": "2026-12-22T13:10:57.529Z",
+      "startCommit": "4f6eae12ab9b84f5fc650797ad0e11cbcc810432",
+      "verifiedCommit": "b076fe41358f7a945fd5092885fed7f9a75e4d9c",
+      "submittedBase": "4f6eae12ab9b84f5fc650797ad0e11cbcc810432",
+      "submissionId": "f20fe808-2950-4555-8833-df575792f5d3",
+      "submittedAt": "2026-12-22T13:18:24.301Z",
+      "risk": null,
+      "dispatch": {
+        "id": "3a4af24d-f6d4-4b1c-aee6-8ed5525fb64c",
+        "runner": "f9fd0c4d-0bad-4218-b945-83bffff2f84d",
+        "role": "reviewer",
+        "slot": 1,
+        "provider": "codex",
+        "model": "gpt-6.1-terra",
+        "status": "finished",
+        "startedAt": "2026-12-22T13:18:25.088Z",
+        "finishedAt": "2026-12-22T13:18:41.687Z",
+        "error": null,
+        "summary": "T447 commit b076fe41358f7a945fd5092885fed7f9a75e4d9c meets the reviewed acceptance and SSOT requirements: distant hairlines dim with depth while the existing ribbon and lighting behavior remain intact. Worker evidence reports the required task checks passing. The coordinator retains the final batch gate; a live visual look was not performed."
+      },
+      "review": {
+        "id": "984185a7-837e-4fd5-b661-b6cbcecba431",
+        "owner": "f9fd0c4d-0bad-4218-b945-83bffff2f84d/reviewer-1",
+        "status": "approved",
+        "verdict": "approved",
+        "summary": "T447 commit b076fe41358f7a945fd5092885fed7f9a75e4d9c meets the reviewed acceptance and SSOT requirements: distant hairlines dim with depth while the existing ribbon and lighting behavior remain intact. Worker evidence reports the required task checks passing. The coordinator retains the final batch gate; a live visual look was not performed.",
+        "findings": [],
+        "commit": "b076fe41358f7a945fd5092885fed7f9a75e4d9c",
+        "baseCommit": "4f6eae12ab9b84f5fc650797ad0e11cbcc810432",
+        "submissionId": "f20fe808-2950-4555-8833-df575792f5d3",
+        "createdAt": "2026-12-22T13:18:24.438Z",
+        "finishedAt": "2026-12-22T13:18:41.670Z"
+      },
+      "steps": [
+        {
+          "taskId": "T447",
+          "commit": "b076fe41358f7a945fd5092885fed7f9a75e4d9c",
+          "at": "2026-12-22T13:18:24.286Z",
+          "verification": [
+            {
+              "command": "pnpm lint && pnpm typecheck:affected && pnpm test:affected",
+              "startedAt": "2026-12-22T13:15:55.102Z",
+              "finishedAt": "2026-12-22T13:18:24.193Z"
+            }
+          ]
+        }
+      ],
+      "verification": [
+        {
+          "command": "pnpm lint && pnpm typecheck:affected && pnpm test:affected",
+          "startedAt": "2026-12-22T13:15:55.102Z",
+          "finishedAt": "2026-12-22T13:18:24.193Z"
+        }
+      ]
+    }
+  ],
+  "history": [
+    {
+      "sequence": 490,
+      "at": "2026-12-22T13:10:51.158Z",
+      "type": "group",
+      "group": "ym7d33f2-hairline",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "ym7d33f2-hairline",
+        "branch": "yammy/ym7d33f2/7",
+        "status": "preparing",
+        "createdAt": "2026-12-22T13:10:51.129Z",
+        "limits": {
+          "workers": 1,
+          "reviewers": 1,
+          "maxPending": 8
+        },
+        "push": null,
+        "review": "all",
+        "taskScope": [
+          "T447"
+        ]
+      }
+    },
+    {
+      "sequence": 491,
+      "at": "2026-12-22T13:10:51.197Z",
+      "type": "group",
+      "group": "ym7d33f2-hairline",
+      "previousStatus": "preparing",
+      "status": "active",
+      "changes": {
+        "status": "active"
+      }
+    },
+    {
+      "sequence": 492,
+      "at": "2026-12-22T13:10:57.402Z",
+      "type": "group",
+      "group": "ym7d33f2-hairline",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "runner": {
+          "id": "f9fd0c4d-0bad-4218-b945-83bffff2f84d",
+          "adapter": "builtin",
+          "providers": {
+            "worker": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            },
+            "reviewer": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          },
+          "workers": [
+            {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          ],
+          "startedAt": "2026-12-22T13:10:57.387Z",
+          "autopilot": true,
+          "decisionWaitMs": 60000
+        }
+      }
+    },
+    {
+      "sequence": 493,
+      "at": "2026-12-22T13:10:57.529Z",
+      "type": "attempt",
+      "group": "ym7d33f2-hairline",
+      "attemptId": "78a2600c-9d45-4276-82e8-d789f24cf3b6",
+      "taskId": "T447",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "78a2600c-9d45-4276-82e8-d789f24cf3b6",
+        "group": "ym7d33f2-hairline",
+        "taskId": "T447",
+        "tasks": [
+          "T447"
+        ],
+        "lane": null,
+        "owner": "f9fd0c4d-0bad-4218-b945-83bffff2f84d/worker-1",
+        "contributors": [
+          "f9fd0c4d-0bad-4218-b945-83bffff2f84d/worker-1"
+        ],
+        "status": "preparing",
+        "createdAt": "2026-12-22T13:10:57.529Z",
+        "startCommit": "4f6eae12ab9b84f5fc650797ad0e11cbcc810432"
+      }
+    },
+    {
+      "sequence": 494,
+      "at": "2026-12-22T13:11:01.401Z",
+      "type": "attempt",
+      "group": "ym7d33f2-hairline",
+      "attemptId": "78a2600c-9d45-4276-82e8-d789f24cf3b6",
+      "taskId": "T447",
+      "previousStatus": "preparing",
+      "status": "doing",
+      "changes": {
+        "status": "doing"
+      }
+    },
+    {
+      "sequence": 495,
+      "at": "2026-12-22T13:11:06.076Z",
+      "type": "attempt",
+      "group": "ym7d33f2-hairline",
+      "attemptId": "78a2600c-9d45-4276-82e8-d789f24cf3b6",
+      "taskId": "T447",
+      "previousStatus": "doing",
+      "status": "doing",
+      "changes": {
+        "dispatch": {
+          "id": "4abc8cf6-e660-4bc4-a925-a05bc068102d",
+          "runner": "f9fd0c4d-0bad-4218-b945-83bffff2f84d",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": "opus",
+          "status": "starting",
+          "startedAt": "2026-12-22T13:11:06.076Z"
+        }
+      }
+    },
+    {
+      "sequence": 496,
+      "at": "2026-12-22T13:11:06.125Z",
+      "type": "attempt",
+      "group": "ym7d33f2-hairline",
+      "attemptId": "78a2600c-9d45-4276-82e8-d789f24cf3b6",
+      "taskId": "T447",
+      "previousStatus": "doing",
+      "status": "doing",
+      "changes": {
+        "dispatch": {
+          "id": "4abc8cf6-e660-4bc4-a925-a05bc068102d",
+          "runner": "f9fd0c4d-0bad-4218-b945-83bffff2f84d",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": "opus",
+          "status": "running",
+          "startedAt": "2026-12-22T13:11:06.076Z"
+        }
+      }
+    },
+    {
+      "sequence": 497,
+      "at": "2026-12-22T13:15:53.827Z",
+      "type": "attempt",
+      "group": "ym7d33f2-hairline",
+      "attemptId": "78a2600c-9d45-4276-82e8-d789f24cf3b6",
+      "taskId": "T447",
+      "previousStatus": "doing",
+      "status": "committing",
+      "changes": {
+        "status": "committing"
+      }
+    },
+    {
+      "sequence": 498,
+      "at": "2026-12-22T13:15:54.980Z",
+      "type": "attempt",
+      "group": "ym7d33f2-hairline",
+      "attemptId": "78a2600c-9d45-4276-82e8-d789f24cf3b6",
+      "taskId": "T447",
+      "previousStatus": "committing",
+      "status": "doing",
+      "changes": {
+        "status": "doing",
+        "reason": null
+      }
+    },
+    {
+      "sequence": 499,
+      "at": "2026-12-22T13:15:55.016Z",
+      "type": "attempt",
+      "group": "ym7d33f2-hairline",
+      "attemptId": "78a2600c-9d45-4276-82e8-d789f24cf3b6",
+      "taskId": "T447",
+      "previousStatus": "doing",
+      "status": "verifying",
+      "changes": {
+        "status": "verifying"
+      }
+    },
+    {
+      "sequence": 500,
+      "at": "2026-12-22T13:18:24.301Z",
+      "type": "attempt",
+      "group": "ym7d33f2-hairline",
+      "attemptId": "78a2600c-9d45-4276-82e8-d789f24cf3b6",
+      "taskId": "T447",
+      "previousStatus": "verifying",
+      "status": "ready",
+      "changes": {
+        "status": "ready",
+        "verifiedCommit": "b076fe41358f7a945fd5092885fed7f9a75e4d9c",
+        "submittedBase": "4f6eae12ab9b84f5fc650797ad0e11cbcc810432",
+        "submissionId": "f20fe808-2950-4555-8833-df575792f5d3",
+        "submittedAt": "2026-12-22T13:18:24.301Z",
+        "risk": null,
+        "steps": [
+          {
+            "taskId": "T447",
+            "commit": "b076fe41358f7a945fd5092885fed7f9a75e4d9c",
+            "at": "2026-12-22T13:18:24.286Z",
+            "verification": [
+              {
+                "command": "pnpm lint && pnpm typecheck:affected && pnpm test:affected",
+                "startedAt": "2026-12-22T13:15:55.102Z",
+                "finishedAt": "2026-12-22T13:18:24.193Z"
+              }
+            ]
+          }
+        ],
+        "verification": [
+          {
+            "command": "pnpm lint && pnpm typecheck:affected && pnpm test:affected",
+            "startedAt": "2026-12-22T13:15:55.102Z",
+            "finishedAt": "2026-12-22T13:18:24.193Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 501,
+      "at": "2026-12-22T13:18:24.319Z",
+      "type": "attempt",
+      "group": "ym7d33f2-hairline",
+      "attemptId": "78a2600c-9d45-4276-82e8-d789f24cf3b6",
+      "taskId": "T447",
+      "previousStatus": "ready",
+      "status": "ready",
+      "changes": {
+        "dispatch": {
+          "id": "4abc8cf6-e660-4bc4-a925-a05bc068102d",
+          "runner": "f9fd0c4d-0bad-4218-b945-83bffff2f84d",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": "opus",
+          "status": "finished",
+          "startedAt": "2026-12-22T13:11:06.076Z",
+          "finishedAt": "2026-12-22T13:18:24.319Z",
+          "error": null,
+          "summary": "T447 구현을 마쳤습니다. `WebHairline.tsx`가 이제 `HAIRLINE_LIGHT_HALF_WIDTH = 0.0676737`을 내보냅니다. 이 값은 0.65 × 100 × 2·tan(27.5°)/1000으로 구했고, 뷰포트 A(1000px, 55°)에서 knee가 100 유닛 거리에 오도록 맞춘 것이며 유도식은 주석에 적었습니다. 순수 함수 `hairlineDepthLight(distance, pixelScale) = min(1, HLW / drawnHalfWidth)²`도 함께 내보냅니다. 머티리얼은 vertex 단계에서 이미 계산하던 halfWidth로 같은 계수를 구하고, 그 값을 varying으로 넘겨 `colorNode`에 곱합니다. 정점 위치, 끝 페이드, 리본 단면 프로파일, `HAIRLINE_GAIN`, 블렌딩, depth 설정, renderOrder, 조명 패스와 props는 바꾸지 않았습니다. `HAIRLINE_HALF_PIXELS`·`HAIRLINE_MIN_HALF_WIDTH`·`HAIRLINE_GAIN`은 테스트에서 쓰려고 export만 추가했고 값은 그대로입니다.\n\n`WebHairline.test.ts`에 다음 테스트를 추가했습니다.\n- 계수의 상한이 1이고 거리에 따라 단조 감소하는지, 그려지는 반폭이 상수 이하일 때 1인지, knee를 지나면 거리 제곱에 반비례하는지(상대오차 1e-9 이내) 고정합니다.\n- 뷰포트 A에서 knee가 100이고, 20·64 유닛에서는 적용 전후 값이 같고, 100 유닛에서는 차이가 1% 이내인지 확인합니다.\n- 뷰포트 A·B의 모든 지정 거리와 모든 채널에서, 적용 후 값이 적용 전 값 이하이고 가장 작은 먼지 알갱이 중심광의 절반 이하인지 확인합니다.\n- 뷰포트 A의 253·420·720 유닛에서는 적용 전 값이 알갱이보다 밝았다는 점을 확인합니다.\n- colorNode가 `cameraPosition`과 pixel-scale uniform에 도달하는지 노드 그래프로 확인합니다.\n\n표는 태스크 result에 기록했습니다. 두 knee를 모두 지난 구간에서 after ÷ grain 값은 red 0.402, green 0.383, blue 0.367로, impl notes에 적힌 기대치와 일치합니다.\n\n검증으로 `vibe check --tier task --diff-base 4f6eae12 --task T447 -- 'pnpm lint && pnpm typecheck:affected && pnpm test:affected'`를 실행해 ok를 받았고, 단위 테스트는 10개 모두 통과했습니다. 태스크 문서를 수정한 뒤에는 lint:spec과 prettier를 다시 돌려 통과를 확인했습니다. 배치 단계의 `pnpm check`와 CI는 조정자에게 넘겼습니다."
+        }
+      }
+    },
+    {
+      "sequence": 502,
+      "at": "2026-12-22T13:18:24.438Z",
+      "type": "attempt",
+      "group": "ym7d33f2-hairline",
+      "attemptId": "78a2600c-9d45-4276-82e8-d789f24cf3b6",
+      "taskId": "T447",
+      "previousStatus": "ready",
+      "status": "reviewing",
+      "changes": {
+        "status": "reviewing",
+        "review": {
+          "id": "984185a7-837e-4fd5-b661-b6cbcecba431",
+          "owner": "f9fd0c4d-0bad-4218-b945-83bffff2f84d/reviewer-1",
+          "status": "reviewing",
+          "commit": "b076fe41358f7a945fd5092885fed7f9a75e4d9c",
+          "baseCommit": "4f6eae12ab9b84f5fc650797ad0e11cbcc810432",
+          "submissionId": "f20fe808-2950-4555-8833-df575792f5d3",
+          "createdAt": "2026-12-22T13:18:24.438Z"
+        }
+      }
+    },
+    {
+      "sequence": 503,
+      "at": "2026-12-22T13:18:25.088Z",
+      "type": "attempt",
+      "group": "ym7d33f2-hairline",
+      "attemptId": "78a2600c-9d45-4276-82e8-d789f24cf3b6",
+      "taskId": "T447",
+      "previousStatus": "reviewing",
+      "status": "reviewing",
+      "changes": {
+        "dispatch": {
+          "id": "3a4af24d-f6d4-4b1c-aee6-8ed5525fb64c",
+          "runner": "f9fd0c4d-0bad-4218-b945-83bffff2f84d",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "codex",
+          "model": "gpt-6.1-terra",
+          "status": "starting",
+          "startedAt": "2026-12-22T13:18:25.088Z"
+        }
+      }
+    },
+    {
+      "sequence": 504,
+      "at": "2026-12-22T13:18:25.113Z",
+      "type": "attempt",
+      "group": "ym7d33f2-hairline",
+      "attemptId": "78a2600c-9d45-4276-82e8-d789f24cf3b6",
+      "taskId": "T447",
+      "previousStatus": "reviewing",
+      "status": "reviewing",
+      "changes": {
+        "dispatch": {
+          "id": "3a4af24d-f6d4-4b1c-aee6-8ed5525fb64c",
+          "runner": "f9fd0c4d-0bad-4218-b945-83bffff2f84d",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "codex",
+          "model": "gpt-6.1-terra",
+          "status": "running",
+          "startedAt": "2026-12-22T13:18:25.088Z"
+        }
+      }
+    },
+    {
+      "sequence": 505,
+      "at": "2026-12-22T13:18:41.670Z",
+      "type": "attempt",
+      "group": "ym7d33f2-hairline",
+      "attemptId": "78a2600c-9d45-4276-82e8-d789f24cf3b6",
+      "taskId": "T447",
+      "previousStatus": "reviewing",
+      "status": "approved",
+      "changes": {
+        "status": "approved",
+        "review": {
+          "id": "984185a7-837e-4fd5-b661-b6cbcecba431",
+          "owner": "f9fd0c4d-0bad-4218-b945-83bffff2f84d/reviewer-1",
+          "status": "approved",
+          "verdict": "approved",
+          "summary": "T447 commit b076fe41358f7a945fd5092885fed7f9a75e4d9c meets the reviewed acceptance and SSOT requirements: distant hairlines dim with depth while the existing ribbon and lighting behavior remain intact. Worker evidence reports the required task checks passing. The coordinator retains the final batch gate; a live visual look was not performed.",
+          "findings": [],
+          "commit": "b076fe41358f7a945fd5092885fed7f9a75e4d9c",
+          "baseCommit": "4f6eae12ab9b84f5fc650797ad0e11cbcc810432",
+          "submissionId": "f20fe808-2950-4555-8833-df575792f5d3",
+          "createdAt": "2026-12-22T13:18:24.438Z",
+          "finishedAt": "2026-12-22T13:18:41.670Z"
+        }
+      }
+    },
+    {
+      "sequence": 506,
+      "at": "2026-12-22T13:18:41.687Z",
+      "type": "attempt",
+      "group": "ym7d33f2-hairline",
+      "attemptId": "78a2600c-9d45-4276-82e8-d789f24cf3b6",
+      "taskId": "T447",
+      "previousStatus": "approved",
+      "status": "approved",
+      "changes": {
+        "dispatch": {
+          "id": "3a4af24d-f6d4-4b1c-aee6-8ed5525fb64c",
+          "runner": "f9fd0c4d-0bad-4218-b945-83bffff2f84d",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "codex",
+          "model": "gpt-6.1-terra",
+          "status": "finished",
+          "startedAt": "2026-12-22T13:18:25.088Z",
+          "finishedAt": "2026-12-22T13:18:41.687Z",
+          "error": null,
+          "summary": "T447 commit b076fe41358f7a945fd5092885fed7f9a75e4d9c meets the reviewed acceptance and SSOT requirements: distant hairlines dim with depth while the existing ribbon and lighting behavior remain intact. Worker evidence reports the required task checks passing. The coordinator retains the final batch gate; a live visual look was not performed."
+        }
+      }
+    },
+    {
+      "sequence": 507,
+      "at": "2026-12-22T13:18:41.727Z",
+      "type": "attempt",
+      "group": "ym7d33f2-hairline",
+      "attemptId": "78a2600c-9d45-4276-82e8-d789f24cf3b6",
+      "taskId": "T447",
+      "previousStatus": "approved",
+      "status": "integrating",
+      "changes": {
+        "status": "integrating"
+      }
+    }
+  ]
+}

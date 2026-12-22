@@ -32,11 +32,18 @@ export const WEB_HAIRLINE_EDGE = 'aWebEdge'
 export const WEB_HAIRLINE_COLOR = 'aWebColor'
 
 /** Half-width in physical pixels: a hairline, a shade over one pixel across. */
-const HAIRLINE_HALF_PIXELS = 0.65
+export const HAIRLINE_HALF_PIXELS = 0.65
 /** Floor in world units, so a near segment is never thinner than a thread. */
-const HAIRLINE_MIN_HALF_WIDTH = 0.012
+export const HAIRLINE_MIN_HALF_WIDTH = 0.012
 /** The line's light at its centre relative to its colour; the rims fall to nothing. */
-const HAIRLINE_GAIN = 0.55
+export const HAIRLINE_GAIN = 0.55
+/**
+ * The widest the line may be drawn, in world units, before its light thins with the width it
+ * borrowed: the dust's own law (VIS-31 keeps the line fainter than the dust at every depth).
+ * HAIRLINE_HALF_PIXELS × 100 × pixelScale, for a 1000-physical-pixel-tall viewport at a 55° vertical
+ * field of view (pixelScale = 2·tan(27.5°) / 1000 ≈ 0.00104113), so the knee sits 100 units out.
+ */
+export const HAIRLINE_LIGHT_HALF_WIDTH = 0.0676737
 /** Share of a strand's run over which each end fades from nothing to full. */
 export const HAIRLINE_END_FADE = 0.1
 
@@ -99,6 +106,9 @@ export function createWebHairlineMaterial({ pixelScale }: WebHairlineMaterialOpt
     .mul(float(HAIRLINE_HALF_PIXELS))
     .max(float(HAIRLINE_MIN_HALF_WIDTH))
   mat.positionNode = positionGeometry.add(across.mul(halfWidth.mul(side)))
+  // hairlineDepthLight, from the distance and half-width above: past the knee the far web recedes.
+  const kept = float(HAIRLINE_LIGHT_HALF_WIDTH).div(halfWidth).min(1)
+  const depthLight = varying(kept.mul(kept))
 
   const lit = varying(color)
   const span = varying(side)
@@ -106,8 +116,22 @@ export function createWebHairlineMaterial({ pixelScale }: WebHairlineMaterialOpt
   const profile = float(1).sub(span.mul(span)).clamp(0, 1)
   // Tuck both ends: nothing at the knot, full a tenth of the strand in.
   const endFade = strandRun.min(float(1).sub(strandRun)).smoothstep(0, HAIRLINE_END_FADE)
-  mat.colorNode = lit.mul(profile).mul(endFade).mul(float(HAIRLINE_GAIN))
+  mat.colorNode = lit.mul(profile).mul(endFade).mul(float(HAIRLINE_GAIN)).mul(depthLight)
   return mat
+}
+
+/** The half-width the material draws at `distance`: never under a thread, never under the pixels. */
+function drawnHalfWidth(distance: number, pixelScale: number): number {
+  return Math.max(pixelScale * distance * HAIRLINE_HALF_PIXELS, HAIRLINE_MIN_HALF_WIDTH)
+}
+
+/**
+ * The share of its light a hairline keeps at `distance`: whole while drawn no wider than
+ * HAIRLINE_LIGHT_HALF_WIDTH, then falling with the square of the width it borrowed beyond that.
+ */
+export function hairlineDepthLight(distance: number, pixelScale: number): number {
+  const kept = Math.min(1, HAIRLINE_LIGHT_HALF_WIDTH / drawnHalfWidth(distance, pixelScale))
+  return kept * kept
 }
 
 /** Four corners per segment in the fixed order a(-1) · a(+1) · b(-1) · b(+1), two triangles each. */
