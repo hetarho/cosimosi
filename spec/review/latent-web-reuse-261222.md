@@ -8,7 +8,7 @@ gusta-kind: review
 Stop rebuilding the identical latent web each time a sky surface mounts.
 
 ## findings
-- F1 [o] P2 `packages/universe-render/src/use-scene-assembly.ts:84` and `apps/web/src/widgets/empty-sky/ui/EmptySky.tsx:102` call `generateLatentWeb` once per mount, synchronously on the main thread. Its inputs are the shipped seed, the lens constants and a detail profile, so every web mount computes the same arrays. The scout measured a 91 ms warm median and 238 ms for the first call on the web profile (Node 26.15.1, this 2-core host). Returning from `/diary`, `/me` or `/admin` to `/universe`, and going from login or landing to a scene without a reload, repeats it (inferred from the route tree, not traced in a browser). →T449
+- F1 [o] P2 `packages/universe-render/src/use-scene-assembly.ts:84` and `apps/web/src/widgets/empty-sky/ui/EmptySky.tsx:102` call `generateLatentWeb` once per mount, synchronously on the main thread. Its inputs are the shipped seed, the lens constants and a detail profile, so every web mount computes the same arrays. The scout measured a 91 ms warm median and 238 ms for the first call on the web profile (Node 26.15.1, this 2-core host). Returning from `/diary`, `/me` or `/admin` to `/universe`, and going from login or landing to a scene without a reload, repeats it (inferred from the route tree, not traced in a browser). →T449 →T452
 
 ## notes
 - Hold at most one generated web at module level, matched on all four detail fields. Another profile replaces it. The retained arrays are about 1.9 MB for the web profile (computed by the scout) and hold no user data.
