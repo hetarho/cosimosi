@@ -5,7 +5,7 @@ gusta-first: []
 ---
 # VIS visual expression
 
-> r8 | 3D navigation, visual meanings, emergent layout, sky and shared rendering on web and mobile
+> r9 | 3D navigation, visual meanings, emergent layout, sky and shared rendering on web and mobile
 
 ## decisions
 - VIS-0 [o] the universe page is a rendered 3D space: memories float in it as shader-built 3D bodies, the viewer moves through it with standard 3D navigation (zoom, rotate, pan), and one central glow opens inward into the gist stars →~VIS-9
@@ -244,7 +244,9 @@ gusta-first: []
   - the seam stays typed so a future ambiance variant needs no consumer change
 - VIS-42 [o] camera zoom-out limit < star-backdrop radius < sky-sphere radius < canvas far plane ← keep the camera inside both shells and the sky unclipped
   - the four numbers: `UNIVERSE_CAMERA_ENVELOPE.maxDistance`, `rendering.star_field_radius` (mobile `star_field_radius_mobile`), `SKY_SPHERE_RADIUS`, `UNIVERSE_CANVAS_FAR`
-  - guard: `packages/universe-render/src/backdrop-scale.test.ts` walks the order for both platform profiles; the mobile radius key exists so a mobile-only camera change has somewhere to break it
+  - on a navigable universe surface (the universe scene and the demo) the outer sky is centred on the camera, like the inner sky, so zoom and travel never scale or shift it and the star backdrop moves against it; its radius `SKY_FOLLOW_RADIUS` exceeds `maxDistance` plus the star-backdrop radius, the farthest a mote can be from the camera, and stays under the far plane ← the sky is blended after the opaque motes and tests depth, so a nearer followed sphere would paint over them
+  - origin-centred surfaces (benches, previews, the empty sky) keep `SKY_SPHERE_RADIUS`
+  - guard: `packages/universe-render/src/backdrop-scale.test.ts` walks the order and the followed radius for both platform profiles; the mobile radius key exists so a mobile-only camera change has somewhere to break it
 - VIS-43 [o] the star backdrop is two independent choices poured together: a mote (`BACKDROP_MOTES`: form and colour, default `pinprick`) into a field (`BACKDROP_FIELDS`: scatter, density, life mode, twinkle rate and depth, spin; default `even`)
   - the possible backdrops are their product; there is no catalogue of named pairs, and anything neither offers goes into an axis
   - mote size is not a choice: `dealBackdropMoteSizes` deals every field the steps of `BACKDROP_MOTE_SIZE_MIX` (1, 2, 3 and 4 times the geometry) at fixed shares of 50, 30, 15 and 5%, shuffled on their own seed
@@ -341,6 +343,7 @@ gusta-first: []
 - the demo draws the same layers and projections over its own fixtures →~DEMO-30
 
 ## chg
+- r9 261222 VIS-42✎ outer sky origin-centred→camera-centred on navigable surfaces at `SKY_FOLLOW_RADIUS`, +followed-radius bound and guard
 - r8 261221 VIS-0✎ native waiver→outside camera only, inner-sky gestures by CONSOL-24 ; VIS-7✎ lens, gist layer and bridge→lens and outer weave, risen-gist light→glow light ; VIS-8✎ risen gists ease up→mote joins the glow, upward rise→inward choreography ; VIS-15✎ renderer `gistZOffset` lift→golden parity only, no body ; VIS-29✎ chrome pass over the composed frame→over either frame ; VIS-45✎ gist pick with no glide→no outside pick, inside pick flies ; stale wording and repeated text trimmed
 - r7 261218 VIS-55✎ animated cloud light and local dust at rest and in flight, with a reduced-motion hold
 - r6 261218 VIS-0✎ two z-layers→central glow opening inward, VIS-5✎ z rise→glow and inner star, VIS-9✎ two z-stores→one volume with one entrance, VIS-29✎ gist bodies→gist glow plus inner order, VIS-38✎ galaxy painting exception, VIS-39✎ default `grainient`→`galaxy`, VIS-44✎ `GistStarLayer`→inner-sky gist star, VIS-54✎ risen gist lights→glow light, VIS-55+ galaxy sky
