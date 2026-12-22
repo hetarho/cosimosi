@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "snapshotAt": "2026-12-22T23:38:53.938Z",
-  "sourceCommit": "6d396ee8e9733c0eb775033c548bcd1ad30540b3",
+  "snapshotAt": "2026-12-22T23:53:07.235Z",
+  "sourceCommit": "fc92659684d8816645bcbc4c0a7cc868cc95849c",
   "group": {
     "id": "pf-api2",
     "branch": "yammy/pf132228/2",
@@ -34,10 +34,11 @@
     "push": null,
     "review": "all",
     "taskScope": [
-      "T450"
+      "T450",
+      "T453"
     ],
     "lastRun": {
-      "id": "1238ff7f-466b-483e-bd17-31b792f4fd8b",
+      "id": "d5d40529-2bdd-435d-b55c-e372cabf3c60",
       "adapter": "builtin",
       "providers": {
         "worker": {
@@ -58,25 +59,46 @@
           "version": null
         }
       ],
-      "startedAt": "2026-12-22T23:21:34.326Z",
-      "stoppedAt": "2026-12-22T23:38:53.460Z",
-      "dispatched": 2,
-      "outcome": "completed",
+      "startedAt": "2026-12-22T23:47:03.246Z",
+      "stoppedAt": "2026-12-22T23:53:06.753Z",
+      "dispatched": 1,
+      "outcome": "decision-wait",
       "failures": [],
       "autopilot": true,
-      "decisionWaitMs": 1000
+      "decisionWaitMs": 1000,
+      "decisionWait": {
+        "startedAt": "2026-12-22T23:53:06.561Z",
+        "deadlineAt": "2026-12-22T23:53:06.628Z",
+        "attempts": [
+          {
+            "attempt": "c366b486-c99f-43c0-a8bb-26bbb52a93ba",
+            "taskId": "T453",
+            "question": "탈퇴 정리(`PurgeUser`)와 임베딩 저장 사이의 교착을 어떻게 처리할까요? 기준 커밋에도 있던 문제이고, 고치려면 T453의 touches 밖인 `apps/api/internal/memory/pg/purge.go`를 바꿔야 합니다.",
+            "requestedAt": "2026-12-22T23:53:06.452Z"
+          }
+        ]
+      }
     }
   },
   "summary": {
-    "total": 1,
+    "total": 2,
     "completed": 1,
-    "remaining": 0,
+    "remaining": 1,
     "running": 0,
     "review": 0,
-    "blocked": 0,
+    "blocked": 1,
     "unassigned": 0
   },
-  "tasks": [],
+  "tasks": [
+    {
+      "id": "T453",
+      "title": "An embedding batch never waits while it holds locks",
+      "dep": [
+        "T450"
+      ],
+      "status": "blocked"
+    }
+  ],
   "attempts": [
     {
       "id": "7576fd15-aef0-4e83-a532-d7c9a072939c",
@@ -162,6 +184,36 @@
           "finishedAt": "2026-12-22T23:38:50.079Z"
         }
       ]
+    },
+    {
+      "id": "c366b486-c99f-43c0-a8bb-26bbb52a93ba",
+      "group": "pf-api2",
+      "taskId": "T453",
+      "tasks": [
+        "T453"
+      ],
+      "lane": null,
+      "owner": "d5d40529-2bdd-435d-b55c-e372cabf3c60/worker-1",
+      "contributors": [
+        "d5d40529-2bdd-435d-b55c-e372cabf3c60/worker-1"
+      ],
+      "status": "blocked",
+      "reason": "decision: 탈퇴 정리(`PurgeUser`)와 임베딩 저장 사이의 교착을 어떻게 처리할까요? 기준 커밋에도 있던 문제이고, 고치려면 T453의 touches 밖인 `apps/api/internal/memory/pg/purge.go`를 바꿔야 합니다.",
+      "createdAt": "2026-12-22T23:47:03.301Z",
+      "startCommit": "fc92659684d8816645bcbc4c0a7cc868cc95849c",
+      "dispatch": {
+        "id": "c712f070-0ace-490a-8634-180814d46c85",
+        "runner": "d5d40529-2bdd-435d-b55c-e372cabf3c60",
+        "role": "worker",
+        "slot": 1,
+        "provider": "claude",
+        "model": null,
+        "status": "finished",
+        "startedAt": "2026-12-22T23:47:09.266Z",
+        "finishedAt": "2026-12-22T23:53:06.456Z",
+        "error": null,
+        "summary": "구현은 끝났지만, 완료기준 3이 보고하라고 한 교착을 실제로 재현해 blocked로 올립니다. 편집은 워크트리에 그대로 있습니다.\n\n**구현한 것**\n- 배치 문장은 neuron·target·job 행 잠금을 `NOWAIT`로 잡습니다. 55P03이 나면 그 배치만 neuron 하나씩 기다리며 씁니다. 다른 오류는 그대로 돌려줍니다.\n- 새 통합 테스트로 두 경우를 확인했습니다. 저장이 기다리는 동안 배치의 다른 neuron은 잠기지 않고, 그 사이 봉인된 neuron만 건너뜁니다.\n\n**남은 교착**\n- 탈퇴 정리 `PurgeUser`는 그래프 잠금 없이 `embeddings` → `neurons` → `job_targets` → `jobs` 순서로 지웁니다.\n- 배치가 neuron을 잠근 채 지워지는 중인 `embeddings` 행을 기다리면, 정리 작업은 그 neuron을 기다리게 되어 서로 막힙니다.\n- 정리 작업의 실제 쿼리로 돌려 보니 배치와 기준 커밋 6bd21858의 문장 모두 40P01이 났습니다. 배치가 새로 만든 문제는 아닙니다. 두 번 모두 저장이 실패하고 정리는 계속됐습니다.\n- 고칠 곳인 `purge.go`는 touches 밖입니다. 다른 `embeddings` 쓰기(다른 임베딩 job, 보존 기간 sweep)와는 순환이 없습니다.\n\n**성능 (300개, 교대 20회)**\n- 문장 수는 300개에서 2개로 줄었습니다.\n- 테이블 통계가 있으면 중앙값이 232.29ms에서 90.85ms로 61% 줄어 기준을 채웁니다.\n- 통계가 없으면 234.00ms 대 252.81ms로 이득이 없습니다. `NOWAIT`를 빼도 실행 계획이 같으므로 T450에서 온 한계입니다.\n\n**검사**\n- `pnpm test:api`, `pnpm lint`, `pnpm typecheck:affected`가 통과했고 `pnpm gen:sql`은 추가 diff가 없습니다.\n- `pnpm test:affected`는 impl notes의 지시대로 돌리지 않았습니다. 이 검사와 최종 관문은 호스트 몫입니다."
+      }
     }
   ],
   "history": [
@@ -687,6 +739,279 @@
           "failures": [],
           "autopilot": true,
           "decisionWaitMs": 1000
+        }
+      }
+    },
+    {
+      "sequence": 99,
+      "at": "2026-12-22T23:47:02.655Z",
+      "type": "group",
+      "group": "pf-api2",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "taskScope": [
+          "T450",
+          "T453"
+        ]
+      }
+    },
+    {
+      "sequence": 100,
+      "at": "2026-12-22T23:47:03.249Z",
+      "type": "group",
+      "group": "pf-api2",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "runner": {
+          "id": "d5d40529-2bdd-435d-b55c-e372cabf3c60",
+          "adapter": "builtin",
+          "providers": {
+            "worker": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            },
+            "reviewer": {
+              "provider": "claude",
+              "model": null,
+              "version": "2.1.356 (Claude Code)"
+            }
+          },
+          "workers": [
+            {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          ],
+          "startedAt": "2026-12-22T23:47:03.246Z",
+          "autopilot": true,
+          "decisionWaitMs": 1000
+        }
+      }
+    },
+    {
+      "sequence": 101,
+      "at": "2026-12-22T23:47:03.301Z",
+      "type": "attempt",
+      "group": "pf-api2",
+      "attemptId": "c366b486-c99f-43c0-a8bb-26bbb52a93ba",
+      "taskId": "T453",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "c366b486-c99f-43c0-a8bb-26bbb52a93ba",
+        "group": "pf-api2",
+        "taskId": "T453",
+        "tasks": [
+          "T453"
+        ],
+        "lane": null,
+        "owner": "d5d40529-2bdd-435d-b55c-e372cabf3c60/worker-1",
+        "contributors": [
+          "d5d40529-2bdd-435d-b55c-e372cabf3c60/worker-1"
+        ],
+        "status": "preparing",
+        "createdAt": "2026-12-22T23:47:03.301Z",
+        "startCommit": "fc92659684d8816645bcbc4c0a7cc868cc95849c"
+      }
+    },
+    {
+      "sequence": 102,
+      "at": "2026-12-22T23:47:08.222Z",
+      "type": "attempt",
+      "group": "pf-api2",
+      "attemptId": "c366b486-c99f-43c0-a8bb-26bbb52a93ba",
+      "taskId": "T453",
+      "previousStatus": "preparing",
+      "status": "doing",
+      "changes": {
+        "status": "doing"
+      }
+    },
+    {
+      "sequence": 103,
+      "at": "2026-12-22T23:47:09.266Z",
+      "type": "attempt",
+      "group": "pf-api2",
+      "attemptId": "c366b486-c99f-43c0-a8bb-26bbb52a93ba",
+      "taskId": "T453",
+      "previousStatus": "doing",
+      "status": "doing",
+      "changes": {
+        "dispatch": {
+          "id": "c712f070-0ace-490a-8634-180814d46c85",
+          "runner": "d5d40529-2bdd-435d-b55c-e372cabf3c60",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": null,
+          "status": "starting",
+          "startedAt": "2026-12-22T23:47:09.266Z"
+        }
+      }
+    },
+    {
+      "sequence": 104,
+      "at": "2026-12-22T23:47:09.293Z",
+      "type": "attempt",
+      "group": "pf-api2",
+      "attemptId": "c366b486-c99f-43c0-a8bb-26bbb52a93ba",
+      "taskId": "T453",
+      "previousStatus": "doing",
+      "status": "doing",
+      "changes": {
+        "dispatch": {
+          "id": "c712f070-0ace-490a-8634-180814d46c85",
+          "runner": "d5d40529-2bdd-435d-b55c-e372cabf3c60",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": null,
+          "status": "running",
+          "startedAt": "2026-12-22T23:47:09.266Z"
+        }
+      }
+    },
+    {
+      "sequence": 105,
+      "at": "2026-12-22T23:53:06.452Z",
+      "type": "attempt",
+      "group": "pf-api2",
+      "attemptId": "c366b486-c99f-43c0-a8bb-26bbb52a93ba",
+      "taskId": "T453",
+      "previousStatus": "doing",
+      "status": "blocked",
+      "changes": {
+        "status": "blocked",
+        "reason": "decision: 탈퇴 정리(`PurgeUser`)와 임베딩 저장 사이의 교착을 어떻게 처리할까요? 기준 커밋에도 있던 문제이고, 고치려면 T453의 touches 밖인 `apps/api/internal/memory/pg/purge.go`를 바꿔야 합니다."
+      }
+    },
+    {
+      "sequence": 106,
+      "at": "2026-12-22T23:53:06.457Z",
+      "type": "attempt",
+      "group": "pf-api2",
+      "attemptId": "c366b486-c99f-43c0-a8bb-26bbb52a93ba",
+      "taskId": "T453",
+      "previousStatus": "blocked",
+      "status": "blocked",
+      "changes": {
+        "dispatch": {
+          "id": "c712f070-0ace-490a-8634-180814d46c85",
+          "runner": "d5d40529-2bdd-435d-b55c-e372cabf3c60",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": null,
+          "status": "finished",
+          "startedAt": "2026-12-22T23:47:09.266Z",
+          "finishedAt": "2026-12-22T23:53:06.456Z",
+          "error": null,
+          "summary": "구현은 끝났지만, 완료기준 3이 보고하라고 한 교착을 실제로 재현해 blocked로 올립니다. 편집은 워크트리에 그대로 있습니다.\n\n**구현한 것**\n- 배치 문장은 neuron·target·job 행 잠금을 `NOWAIT`로 잡습니다. 55P03이 나면 그 배치만 neuron 하나씩 기다리며 씁니다. 다른 오류는 그대로 돌려줍니다.\n- 새 통합 테스트로 두 경우를 확인했습니다. 저장이 기다리는 동안 배치의 다른 neuron은 잠기지 않고, 그 사이 봉인된 neuron만 건너뜁니다.\n\n**남은 교착**\n- 탈퇴 정리 `PurgeUser`는 그래프 잠금 없이 `embeddings` → `neurons` → `job_targets` → `jobs` 순서로 지웁니다.\n- 배치가 neuron을 잠근 채 지워지는 중인 `embeddings` 행을 기다리면, 정리 작업은 그 neuron을 기다리게 되어 서로 막힙니다.\n- 정리 작업의 실제 쿼리로 돌려 보니 배치와 기준 커밋 6bd21858의 문장 모두 40P01이 났습니다. 배치가 새로 만든 문제는 아닙니다. 두 번 모두 저장이 실패하고 정리는 계속됐습니다.\n- 고칠 곳인 `purge.go`는 touches 밖입니다. 다른 `embeddings` 쓰기(다른 임베딩 job, 보존 기간 sweep)와는 순환이 없습니다.\n\n**성능 (300개, 교대 20회)**\n- 문장 수는 300개에서 2개로 줄었습니다.\n- 테이블 통계가 있으면 중앙값이 232.29ms에서 90.85ms로 61% 줄어 기준을 채웁니다.\n- 통계가 없으면 234.00ms 대 252.81ms로 이득이 없습니다. `NOWAIT`를 빼도 실행 계획이 같으므로 T450에서 온 한계입니다.\n\n**검사**\n- `pnpm test:api`, `pnpm lint`, `pnpm typecheck:affected`가 통과했고 `pnpm gen:sql`은 추가 diff가 없습니다.\n- `pnpm test:affected`는 impl notes의 지시대로 돌리지 않았습니다. 이 검사와 최종 관문은 호스트 몫입니다."
+        }
+      }
+    },
+    {
+      "sequence": 107,
+      "at": "2026-12-22T23:53:06.564Z",
+      "type": "group",
+      "group": "pf-api2",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "runner": {
+          "id": "d5d40529-2bdd-435d-b55c-e372cabf3c60",
+          "adapter": "builtin",
+          "providers": {
+            "worker": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            },
+            "reviewer": {
+              "provider": "claude",
+              "model": null,
+              "version": "2.1.356 (Claude Code)"
+            }
+          },
+          "workers": [
+            {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          ],
+          "startedAt": "2026-12-22T23:47:03.246Z",
+          "autopilot": true,
+          "decisionWaitMs": 1000,
+          "decisionWait": {
+            "startedAt": "2026-12-22T23:53:06.561Z",
+            "deadlineAt": "2026-12-22T23:53:06.628Z",
+            "attempts": [
+              {
+                "attempt": "c366b486-c99f-43c0-a8bb-26bbb52a93ba",
+                "taskId": "T453",
+                "question": "탈퇴 정리(`PurgeUser`)와 임베딩 저장 사이의 교착을 어떻게 처리할까요? 기준 커밋에도 있던 문제이고, 고치려면 T453의 touches 밖인 `apps/api/internal/memory/pg/purge.go`를 바꿔야 합니다.",
+                "requestedAt": "2026-12-22T23:53:06.452Z"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "sequence": 108,
+      "at": "2026-12-22T23:53:06.753Z",
+      "type": "group",
+      "group": "pf-api2",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "runner": null,
+        "lastRun": {
+          "id": "d5d40529-2bdd-435d-b55c-e372cabf3c60",
+          "adapter": "builtin",
+          "providers": {
+            "worker": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            },
+            "reviewer": {
+              "provider": "claude",
+              "model": null,
+              "version": "2.1.356 (Claude Code)"
+            }
+          },
+          "workers": [
+            {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          ],
+          "startedAt": "2026-12-22T23:47:03.246Z",
+          "stoppedAt": "2026-12-22T23:53:06.753Z",
+          "dispatched": 1,
+          "outcome": "decision-wait",
+          "failures": [],
+          "autopilot": true,
+          "decisionWaitMs": 1000,
+          "decisionWait": {
+            "startedAt": "2026-12-22T23:53:06.561Z",
+            "deadlineAt": "2026-12-22T23:53:06.628Z",
+            "attempts": [
+              {
+                "attempt": "c366b486-c99f-43c0-a8bb-26bbb52a93ba",
+                "taskId": "T453",
+                "question": "탈퇴 정리(`PurgeUser`)와 임베딩 저장 사이의 교착을 어떻게 처리할까요? 기준 커밋에도 있던 문제이고, 고치려면 T453의 touches 밖인 `apps/api/internal/memory/pg/purge.go`를 바꿔야 합니다.",
+                "requestedAt": "2026-12-22T23:53:06.452Z"
+              }
+            ]
+          }
         }
       }
     }
