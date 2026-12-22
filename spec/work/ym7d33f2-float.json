@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "snapshotAt": "2026-12-22T09:50:24.116Z",
-  "sourceCommit": "36cc54eff3eb39fa1df1aa49f4bea3bb43a0784b",
+  "snapshotAt": "2026-12-22T09:50:34.902Z",
+  "sourceCommit": "7f57d72033b3fbae149e12ed3e9a3a0881659d98",
   "group": {
     "id": "ym7d33f2-float",
     "branch": "yammy/ym7d33f2/1",
@@ -12,12 +12,31 @@
       "reviewers": 1,
       "maxPending": 8
     },
+    "ready": {
+      "commit": "7f57d72033b3fbae149e12ed3e9a3a0881659d98",
+      "at": "2026-12-22T09:50:32.046Z",
+      "verified": false,
+      "owner": {
+        "tag": "ym7d33f2",
+        "branch": "yammy/ym7d33f2/1"
+      },
+      "checks": [
+        "pnpm check"
+      ],
+      "agentChecks": []
+    },
+    "integration": {
+      "reason": "owning-session-working",
+      "candidate": null,
+      "verified": false,
+      "scope": null
+    },
     "push": null,
     "review": "all",
     "taskScope": [
       "T441"
     ],
-    "runner": {
+    "lastRun": {
       "id": "7498fa43-88af-4a70-bba1-ee4675b3e19d",
       "adapter": "builtin",
       "providers": {
@@ -40,35 +59,9 @@
         }
       ],
       "startedAt": "2026-12-22T09:43:16.263Z",
-      "autopilot": true,
-      "decisionWaitMs": 900000
-    },
-    "lastRun": {
-      "id": "f694b9a1-928d-4176-bd3e-3db1daaf1396",
-      "adapter": "builtin",
-      "providers": {
-        "worker": {
-          "provider": "route",
-          "model": null,
-          "version": null
-        },
-        "reviewer": {
-          "provider": "route",
-          "model": null,
-          "version": null
-        }
-      },
-      "workers": [
-        {
-          "provider": "route",
-          "model": null,
-          "version": null
-        }
-      ],
-      "startedAt": "2026-12-22T09:22:49.201Z",
-      "stoppedAt": "2026-12-22T09:42:49.491Z",
-      "dispatched": 4,
-      "outcome": "dispatch-limit",
+      "stoppedAt": "2026-12-22T09:50:34.521Z",
+      "dispatched": 2,
+      "outcome": "completed",
       "failures": [],
       "autopilot": true,
       "decisionWaitMs": 900000
@@ -107,6 +100,9 @@
       "submittedBase": "36cc54eff3eb39fa1df1aa49f4bea3bb43a0784b",
       "submissionId": "eb259838-1a18-4b7f-a3aa-d482207c0b55",
       "submittedAt": "2026-12-22T09:49:53.934Z",
+      "integratedCommit": "7f57d72033b3fbae149e12ed3e9a3a0881659d98",
+      "integratedAt": "2026-12-22T09:50:31.870Z",
+      "cleanedAt": "2026-12-22T09:50:34.509Z",
       "risk": null,
       "dispatch": {
         "id": "0aa7baa6-159c-4c0c-8e76-ed0cde366cad",
@@ -275,6 +271,13 @@
           "command": "pnpm lint && pnpm typecheck:affected && pnpm test:affected",
           "startedAt": "2026-12-22T09:47:21.088Z",
           "finishedAt": "2026-12-22T09:49:53.809Z"
+        }
+      ],
+      "integrationVerification": [
+        {
+          "command": "pnpm --filter @cosimosi/3d-renderer exec vitest run src/layers/rest-float.test.ts src/layers/NavigationRig.test.tsx",
+          "startedAt": "2026-12-22T09:50:28.814Z",
+          "finishedAt": "2026-12-22T09:50:31.695Z"
         }
       ]
     }
@@ -2658,6 +2661,137 @@
       "status": "integrating",
       "changes": {
         "status": "integrating"
+      }
+    },
+    {
+      "sequence": 223,
+      "at": "2026-12-22T09:50:31.769Z",
+      "type": "attempt",
+      "group": "ym7d33f2-float",
+      "attemptId": "bee24b17-6fd9-4af9-874c-02ddb2e72bb0",
+      "taskId": "T441",
+      "previousStatus": "integrating",
+      "status": "integrating",
+      "changes": {
+        "integrationVerification": [
+          {
+            "command": "pnpm --filter @cosimosi/3d-renderer exec vitest run src/layers/rest-float.test.ts src/layers/NavigationRig.test.tsx",
+            "startedAt": "2026-12-22T09:50:28.814Z",
+            "finishedAt": "2026-12-22T09:50:31.695Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 224,
+      "at": "2026-12-22T09:50:31.870Z",
+      "type": "attempt",
+      "group": "ym7d33f2-float",
+      "attemptId": "bee24b17-6fd9-4af9-874c-02ddb2e72bb0",
+      "taskId": "T441",
+      "previousStatus": "integrating",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "integratedCommit": "7f57d72033b3fbae149e12ed3e9a3a0881659d98",
+        "integratedAt": "2026-12-22T09:50:31.870Z"
+      }
+    },
+    {
+      "sequence": 225,
+      "at": "2026-12-22T09:50:32.050Z",
+      "type": "group",
+      "group": "ym7d33f2-float",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "ready": {
+          "commit": "7f57d72033b3fbae149e12ed3e9a3a0881659d98",
+          "at": "2026-12-22T09:50:32.046Z",
+          "verified": false,
+          "owner": {
+            "tag": "ym7d33f2",
+            "branch": "yammy/ym7d33f2/1"
+          },
+          "checks": [
+            "pnpm check"
+          ],
+          "agentChecks": []
+        },
+        "integration": {
+          "reason": "owning-session-working",
+          "candidate": null,
+          "verified": false,
+          "scope": null
+        }
+      }
+    },
+    {
+      "sequence": 226,
+      "at": "2026-12-22T09:50:32.126Z",
+      "type": "attempt",
+      "group": "ym7d33f2-float",
+      "attemptId": "bee24b17-6fd9-4af9-874c-02ddb2e72bb0",
+      "taskId": "T441",
+      "previousStatus": "integrated",
+      "status": "cleaning",
+      "changes": {
+        "status": "cleaning"
+      }
+    },
+    {
+      "sequence": 227,
+      "at": "2026-12-22T09:50:34.509Z",
+      "type": "attempt",
+      "group": "ym7d33f2-float",
+      "attemptId": "bee24b17-6fd9-4af9-874c-02ddb2e72bb0",
+      "taskId": "T441",
+      "previousStatus": "cleaning",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "cleanedAt": "2026-12-22T09:50:34.509Z"
+      }
+    },
+    {
+      "sequence": 228,
+      "at": "2026-12-22T09:50:34.521Z",
+      "type": "group",
+      "group": "ym7d33f2-float",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "runner": null,
+        "lastRun": {
+          "id": "7498fa43-88af-4a70-bba1-ee4675b3e19d",
+          "adapter": "builtin",
+          "providers": {
+            "worker": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            },
+            "reviewer": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          },
+          "workers": [
+            {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          ],
+          "startedAt": "2026-12-22T09:43:16.263Z",
+          "stoppedAt": "2026-12-22T09:50:34.521Z",
+          "dispatched": 2,
+          "outcome": "completed",
+          "failures": [],
+          "autopilot": true,
+          "decisionWaitMs": 900000
+        }
       }
     }
   ]
