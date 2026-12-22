@@ -140,6 +140,8 @@ const LIFE_BUILDERS: Record<BackdropLifeKey, BackdropBuilder<'float'>> = {
  *  it was picked rather than the way the linear pipeline would darken a raw triple. */
 const TONE_COLORS = {
   starlight: 0xcfe0ff,
+  starlightWarm: 0xffd8b6,
+  starlightCool: 0xbcdcff,
   ember: 0xffb478,
   ice: 0xdaf6ff,
   ash: 0x9aa0b0,
@@ -154,10 +156,66 @@ function toneColor(hex: number) {
   return vec3(color.r, color.g, color.b)
 }
 
+/** The `starlight` anchor most motes sit on and the two ends of its warm-to-cool axis, sRGB hex. */
+export const BACKDROP_STARLIGHT_COLORS = {
+  anchor: TONE_COLORS.starlight,
+  warm: TONE_COLORS.starlightWarm,
+  cool: TONE_COLORS.starlightCool,
+} as const
+
+/** The salt `starlight` draws each mote's colour temperature from. */
+export const BACKDROP_STARLIGHT_TEMPERATURE_SALT = 47.9
+/** Draws under this lean cool; the rest lean warm. */
+const STARLIGHT_COOL_SHARE = 0.1
+/** The cool lean's curve: a high power keeps most of the cool tail close to the anchor. */
+const STARLIGHT_COOL_CURVE = 3
+/** Warm draws below this stay on the anchor; above it they ramp linearly to the warm end. */
+const STARLIGHT_WARM_ONSET = 0.64
+
+/** How far a temperature draw moves its mote and toward which end — only one end, never both. */
+function starlightLean(draw: number): { toward: 'warm' | 'cool'; amount: number } {
+  if (draw < STARLIGHT_COOL_SHARE)
+    return { toward: 'cool', amount: (1 - draw / STARLIGHT_COOL_SHARE) ** STARLIGHT_COOL_CURVE }
+  const amount = (draw - STARLIGHT_WARM_ONSET) / (1 - STARLIGHT_WARM_ONSET)
+  return { toward: 'warm', amount: Math.min(1, Math.max(0, amount)) }
+}
+
+/** The `starlight` tint on the CPU, at double precision: what the graph below computes for instance
+ *  `index`, as linear rgb, so the field's colour spread and light can be measured without a GPU. */
+export function backdropStarlightTint(index: number): [number, number, number] {
+  const { toward, amount } = starlightLean(
+    backdropMoteHash(index, BACKDROP_STARLIGHT_TEMPERATURE_SALT),
+  )
+  const anchor = new THREE.Color(BACKDROP_STARLIGHT_COLORS.anchor)
+  const end = new THREE.Color(BACKDROP_STARLIGHT_COLORS[toward])
+  return [
+    anchor.r + (end.r - anchor.r) * amount,
+    anchor.g + (end.g - anchor.g) * amount,
+    anchor.b + (end.b - anchor.b) * amount,
+  ]
+}
+
+function starlightTint() {
+  const draw = moteHash(BACKDROP_STARLIGHT_TEMPERATURE_SALT)
+  const anchor = toneColor(TONE_COLORS.starlight)
+  const cool = pow(float(1).sub(draw.div(STARLIGHT_COOL_SHARE)).max(0), STARLIGHT_COOL_CURVE)
+  const warm = draw
+    .sub(STARLIGHT_WARM_ONSET)
+    .div(1 - STARLIGHT_WARM_ONSET)
+    .clamp(0, 1)
+  return draw
+    .lessThan(STARLIGHT_COOL_SHARE)
+    .select(
+      mix(anchor, toneColor(TONE_COLORS.starlightCool), cool),
+      mix(anchor, toneColor(TONE_COLORS.starlightWarm), warm),
+    )
+}
+
 const TONE_BUILDERS: Record<BackdropToneKey, BackdropBuilder<'vec3'>> = {
-  // Cool white — the colour a sky of distant stars already is, and the one that leaves the emotion
-  // sky behind it as the only source of hue in frame.
-  starlight: () => toneColor(TONE_COLORS.starlight),
+  // Cool white with a colour temperature per mote: most sit on the anchor, about a fifth lean warm
+  // and a tenth lean bluer, all near-white and as bright as the anchor, so the emotion sky stays the
+  // only strong hue in frame.
+  starlight: () => starlightTint(),
 
   // Warm amber: a dust-lit sky. Reads as air between the viewer and the light rather than vacuum.
   ember: () => toneColor(TONE_COLORS.ember),

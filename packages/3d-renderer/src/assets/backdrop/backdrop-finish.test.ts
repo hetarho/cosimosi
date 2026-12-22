@@ -1,4 +1,8 @@
+import { readFileSync } from 'node:fs'
+
+import { instanceIndex, positionLocal, uniform } from 'three/tsl'
 import { describe, expect, it } from 'vitest'
+import * as THREE from 'three/webgpu'
 
 import { VALUES } from '@cosimosi/config'
 
@@ -11,7 +15,12 @@ import {
 import {
   BACKDROP_SHIMMER_PHASE_SALT,
   BACKDROP_SHIMMER_RATE_SALT,
+  BACKDROP_STARLIGHT_COLORS,
+  BACKDROP_STARLIGHT_TEMPERATURE_SALT,
+  type BackdropToneKey,
   backdropMoteHash,
+  backdropStarlightTint,
+  backdropTint,
 } from './backdrop-life.ts'
 import { DEFAULT_BACKDROP_MOTE, resolveBackdropMote } from './backdrop-motes.ts'
 import {
@@ -178,5 +187,166 @@ describe('star backdrop grain', () => {
     expect(new Set(phases).size).toBe(count)
     expect(Math.abs(pearson(phases.slice(0, -1), phases.slice(1)))).toBeLessThan(0.05)
     expect(Math.abs(pearson(phases, rates))).toBeLessThan(0.05)
+  })
+})
+
+type Rgb = readonly [number, number, number]
+
+const linearOf = (hex: number): Rgb => {
+  const color = new THREE.Color(hex)
+  return [color.r, color.g, color.b]
+}
+
+/** Rec. 709 luminance of a linear rgb. */
+const luminance = ([r, g, b]: Rgb) => 0.2126 * r + 0.7152 * g + 0.0722 * b
+
+/** HSV saturation of the colour as displayed (sRGB-encoded), which is how the tint is picked and
+ *  read: the anchor's linear triple alone would already sit at 0.376. */
+function displaySaturation(rgb: Rgb): number {
+  const encoded = rgb.map((v) => new THREE.Color(v, v, v).convertLinearToSRGB().r)
+  const max = Math.max(...encoded)
+  return max === 0 ? 0 : 1 - Math.min(...encoded) / max
+}
+
+/** Distance from `point` to the segment `from → to`. */
+function segmentDistance(point: Rgb, from: Rgb, to: Rgb): number {
+  const d = to.map((v, k) => v - (from[k] ?? 0))
+  const p = point.map((v, k) => v - (from[k] ?? 0))
+  const dd = d.reduce((sum, v) => sum + v * v, 0)
+  const t = Math.min(1, Math.max(0, p.reduce((sum, v, k) => sum + v * (d[k] ?? 0), 0) / dd))
+  return Math.hypot(...p.map((v, k) => v - t * (d[k] ?? 0)))
+}
+
+// The densest field at the web count bounds every instance index any field draws.
+const DENSEST_COUNT = Math.round(VALUES.rendering.starFieldCount * 2.4)
+
+describe('starlight colour temperature', () => {
+  const anchor = linearOf(BACKDROP_STARLIGHT_COLORS.anchor)
+  const warmEnd = linearOf(BACKDROP_STARLIGHT_COLORS.warm)
+  const coolEnd = linearOf(BACKDROP_STARLIGHT_COLORS.cool)
+  const anchorSaturation = displaySaturation(anchor)
+  const anchorLight = luminance(anchor)
+  const tints = (count: number) => Array.from({ length: count }, (_, i) => backdropStarlightTint(i))
+
+  it('keeps the present tint as the anchor', () => {
+    // Before T444 every mote was this one colour: hue spread 0, display saturation 0.188,
+    // luminance 0.738.
+    expect(BACKDROP_STARLIGHT_COLORS.anchor).toBe(0xcfe0ff)
+    expect(anchorSaturation).toBeCloseTo(0.188, 3)
+    expect(anchorLight).toBeCloseTo(0.738, 3)
+  })
+
+  for (const count of [DENSEST_COUNT, 1000]) {
+    it(`moves each mote toward one end only and stays near-white (first ${count})`, () => {
+      const sampled = tints(count)
+      let near = 0
+      let warm = 0
+      let bluer = 0
+      for (const tint of sampled) {
+        const off = Math.min(
+          segmentDistance(tint, anchor, warmEnd),
+          segmentDistance(tint, anchor, coolEnd),
+        )
+        expect(off).toBeLessThan(1e-9)
+        const saturation = displaySaturation(tint)
+        expect(saturation).toBeLessThanOrEqual(0.3)
+        // Near the anchor: the same saturation and still blue-white, not a warm white of equal chroma.
+        if (
+          Math.abs(saturation - anchorSaturation) <= 0.03 &&
+          tint[2] >= Math.max(tint[0], tint[1])
+        )
+          near++
+        if (tint[0] > tint[2]) warm++
+        if (tint[0] / tint[2] < anchor[0] / anchor[2]) bluer++
+      }
+      // After T444 (2,600 / 1,000): near 0.637 / 0.641, warm 0.216 / 0.218, bluer 0.100 / 0.098,
+      // max saturation 0.286 / 0.284.
+      expect(near / count).toBeGreaterThanOrEqual(0.55)
+      expect(warm / count).toBeGreaterThanOrEqual(0.15)
+      expect(bluer / count).toBeGreaterThanOrEqual(0.05)
+    })
+
+    it(`spends the same light as the anchor (first ${count})`, () => {
+      const lights = tints(count).map(luminance)
+      const mean = lights.reduce((sum, v) => sum + v, 0) / count
+      // After T444: mean 0.998 and max 1.000 of the anchor's luminance.
+      expect(Math.abs(mean / anchorLight - 1)).toBeLessThan(0.03)
+      expect(Math.max(...lights) / anchorLight).toBeLessThanOrEqual(1.05)
+    })
+  }
+
+  it('draws temperature independently of the twinkle', () => {
+    const temperatures = Array.from({ length: DENSEST_COUNT }, (_, i) =>
+      backdropMoteHash(i, BACKDROP_STARLIGHT_TEMPERATURE_SALT),
+    )
+    for (const salt of [BACKDROP_SHIMMER_PHASE_SALT, BACKDROP_SHIMMER_RATE_SALT]) {
+      const twinkle = Array.from({ length: DENSEST_COUNT }, (_, i) => backdropMoteHash(i, salt))
+      expect(Math.abs(pearson(temperatures, twinkle))).toBeLessThan(0.05)
+    }
+  })
+
+  it('uses a salt no other draw in the life file uses', () => {
+    const source = readFileSync(new URL('./backdrop-life.ts', import.meta.url), 'utf8')
+    const salts = [
+      ...[...source.matchAll(/moteHash\((\d+(?:\.\d+)?)\)/g)].map((m) => Number(m[1])),
+      BACKDROP_SHIMMER_PHASE_SALT,
+      BACKDROP_SHIMMER_RATE_SALT,
+    ]
+    expect(salts.length).toBeGreaterThan(10)
+    expect(salts).not.toContain(BACKDROP_STARLIGHT_TEMPERATURE_SALT)
+  })
+})
+
+/** A structural fingerprint of a node graph: every node's class, output type and constant value in
+ *  traversal order, FNV-1a hashed, plus the node count. */
+function graphFingerprint(graph: THREE.Node): string {
+  const parts: string[] = []
+  graph.traverse((node: THREE.Node) => {
+    const { isConstNode, value, nodeType } = node as unknown as {
+      isConstNode?: boolean
+      value?: unknown
+      nodeType?: string | null
+    }
+    parts.push(`${node.type}:${nodeType ?? ''}${isConstNode ? `=${JSON.stringify(value)}` : ''}`)
+  })
+  let hash = 0x811c9dc5
+  for (const char of parts.join('|'))
+    hash = Math.imul(hash ^ (char.codePointAt(0) ?? 0), 0x01000193) >>> 0
+  return `${hash.toString(16)} ${parts.length}`
+}
+
+const readsInstanceId = (graph: THREE.Node) => {
+  let found = false
+  graph.traverse((node) => {
+    if (node === instanceIndex) found = true
+  })
+  return found
+}
+
+describe('backdrop tone graphs', () => {
+  const inputs = () => ({
+    time: uniform(0),
+    place: positionLocal.div(VALUES.rendering.starFieldRadius),
+  })
+
+  it('makes the starlight tint depend on the instance id', () => {
+    expect(readsInstanceId(backdropTint('starlight', inputs()))).toBe(true)
+  })
+
+  it('builds every other tone exactly as before T444', () => {
+    // Fingerprints taken on the tree before T444.
+    const before: Record<Exclude<BackdropToneKey, 'starlight'>, string> = {
+      ember: '37880d54 4',
+      ice: '91eaaf8c 4',
+      ash: '2533d751 4',
+      rose: '21aacac3 4',
+      violet: 'd3bdd7d4 4',
+      duotone: 'fc424b40 21',
+      spectrum: '8ab2b741 43',
+    }
+    for (const [key, fingerprint] of Object.entries(before))
+      expect(graphFingerprint(backdropTint(key as BackdropToneKey, inputs())), key).toBe(
+        fingerprint,
+      )
   })
 })
