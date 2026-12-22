@@ -242,6 +242,7 @@ function DemoCanvasHost({
               paletteVersion={paletteVersion}
               positions={bridge.coordinates}
               firstNodeIndex={neuronCount}
+              reducedMotion={reducedMotion}
             />
             <LatentWebLayer
               web={latentWeb}

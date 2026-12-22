@@ -3,8 +3,11 @@ import { describe, expect, it } from 'vitest'
 import { VALUES } from '@cosimosi/config'
 
 import { UNIVERSE_SKINS } from '../assets/skins/presets.ts'
+import { CLOUD_COORDINATES } from '../shader-art/volume.ts'
 import {
+  NEBULA_GAS_SCALE,
   NEBULA_KERNEL_AMPLITUDE,
+  nebulaGasOffsets,
   nebulaHalfIntensityFraction,
   nebulaKernelAlpha,
 } from './ColorField.tsx'
@@ -75,5 +78,70 @@ describe('nebula kernel light', () => {
     // At the midpoint both hues are present and the sum is still coloured, not grey or white.
     expect(Math.max(...midpoint)).toBeLessThan(1)
     expect(Math.min(...midpoint) / Math.max(...midpoint)).toBeLessThan(0.9)
+  })
+})
+
+type Triple = readonly [number, number, number]
+const length = (v: Triple) => Math.hypot(...v)
+const unit = (v: Triple) => v.map((c) => c / length(v))
+
+describe('nebula gas drift', () => {
+  const terms = ['broad', 'folded', 'light'] as const
+
+  it('moves every sampling domain linearly in the clock', () => {
+    const zero = nebulaGasOffsets(0)
+    for (const term of terms) {
+      for (const component of zero[term]) expect(Math.abs(component)).toBe(0)
+      for (const [a, b] of [
+        [1.5, 4],
+        [8, 0.25],
+        [37, 120],
+      ] as const) {
+        const sum = nebulaGasOffsets(a + b)[term]
+        const parts = [nebulaGasOffsets(a)[term], nebulaGasOffsets(b)[term]]
+        sum.forEach((c, i) =>
+          expect(c).toBeCloseTo((parts[0]?.[i] ?? 0) + (parts[1]?.[i] ?? 0), 12),
+        )
+        const scaled = nebulaGasOffsets(a * 3)[term]
+        scaled.forEach((c, i) => expect(c).toBeCloseTo((parts[0]?.[i] ?? 0) * 3, 12))
+      }
+    }
+  })
+
+  it('drifts the billows and the folds on two different oblique winds', () => {
+    const second = nebulaGasOffsets(1)
+    // A wind along a world axis would read as the gas sliding on a rail.
+    for (const term of terms) {
+      for (const cosine of unit(second[term])) expect(Math.abs(cosine)).toBeLessThan(0.9)
+    }
+    // The light rides with the billows it falls through.
+    const billow = unit(second.broad)
+    unit(second.light).forEach((c, i) => expect(c).toBeCloseTo(billow[i] ?? 0, 12))
+    const fold = unit(second.folded)
+    const cosine = billow.reduce((sum, c, i) => sum + c * (fold[i] ?? 0), 0)
+    expect(cosine).toBeLessThan(0.9)
+    // Billow 0.0301 and fold 0.0417 world units per second.
+    const billowSpeed = length(second.broad) / (NEBULA_GAS_SCALE * CLOUD_COORDINATES.broadScale)
+    const foldSpeed = length(second.folded) / (NEBULA_GAS_SCALE * CLOUD_COORDINATES.foldedScale)
+    expect(billowSpeed).toBeCloseTo(0.0301, 4)
+    expect(foldSpeed).toBeCloseTo(0.0417, 4)
+    expect(foldSpeed).not.toBeCloseTo(billowSpeed, 3)
+  })
+
+  it('carries the folds across their grain width, one lattice cell, in 30 to 120 seconds', () => {
+    // The folds' grain width is one cell of the base octave's integer lattice in the folded
+    // sampler's domain, 1 / (0.29 × 2.1) = 1.642 world units. The noise itself stays aperiodic, and
+    // the broad warp added to that domain is bounded (broad ∈ [0, 1] times `fold`) and rides the
+    // billow wind, so it bends the folds without translating their lattice; only the fold wind does.
+    const cell = 1 / (NEBULA_GAS_SCALE * CLOUD_COORDINATES.foldedScale)
+    expect(cell).toBeCloseTo(1.642, 3)
+    const speed =
+      length(nebulaGasOffsets(1).folded) / (NEBULA_GAS_SCALE * CLOUD_COORDINATES.foldedScale)
+    const crossing = cell / speed
+    expect(crossing).toBeCloseTo(39.4, 1)
+    expect(crossing).toBeGreaterThanOrEqual(30)
+    expect(crossing).toBeLessThanOrEqual(120)
+    // At that moment the folded sampler's domain has slid exactly one lattice unit.
+    expect(length(nebulaGasOffsets(crossing).folded)).toBeCloseTo(1, 12)
   })
 })

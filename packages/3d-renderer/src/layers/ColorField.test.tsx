@@ -2,7 +2,13 @@ import { act, createRoot, extend, type RootState, type RootStore } from '@react-
 import * as THREE from 'three/webgpu'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { ColorField, type ColorFieldProps } from './ColorField.tsx'
+import {
+  ColorField,
+  NEBULA_GAS_CLOCK,
+  NEBULA_GAS_MAX_STEP,
+  type ColorFieldProps,
+} from './ColorField.tsx'
+import { REDUCED_MOTION_FROZEN_TIME } from './reduced-motion.ts'
 
 extend({ InstancedMesh: THREE.InstancedMesh })
 
@@ -77,8 +83,8 @@ async function createFieldHarness() {
       expect(mesh).toBeInstanceOf(THREE.InstancedMesh)
       return mesh as THREE.InstancedMesh<THREE.BufferGeometry, THREE.Material>
     },
-    async frame() {
-      await act(async () => store.getState().advance((timestamp += 1 / 60)))
+    async frame(step = 1 / 60) {
+      await act(async () => store.getState().advance((timestamp += step)))
     },
     async unmount() {
       await act(async () => {
@@ -399,6 +405,103 @@ describe('ColorField contributor publication', () => {
         expect(radius.array.slice(0, count)).toEqual(channels.radii)
         expect(mesh.instanceMatrix.array[(count - 1) * 16 + 12]).toBe((count - 1) * 3)
       }
+    } finally {
+      await field.dispose()
+    }
+  })
+})
+
+type FieldMaterial = THREE.MeshBasicNodeMaterial
+
+function graphNodes(node: THREE.Node | null | undefined) {
+  const nodes = new Set<THREE.Node>()
+  node?.traverse((child) => nodes.add(child))
+  return nodes
+}
+
+type ClockNode = THREE.Node & { readonly isUniformNode?: boolean; value: number }
+
+function gasClock(material: THREE.Material) {
+  const clocks = [...graphNodes((material as FieldMaterial).opacityNode)].filter(
+    (node): node is ClockNode =>
+      (node as ClockNode).isUniformNode === true && node.name === NEBULA_GAS_CLOCK,
+  )
+  expect(clocks).toHaveLength(1)
+  return clocks[0]!
+}
+
+describe('ColorField gas drift', () => {
+  it('feeds the clock to the opacity alone and leaves the tint path as it was', async () => {
+    const field = await createFieldHarness()
+    try {
+      await field.render()
+      const material = field.mesh().material as FieldMaterial
+      const clock = gasClock(material)
+      expect(graphNodes(material.colorNode).has(clock)).toBe(false)
+      expect(material).toMatchObject({
+        transparent: true,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+        depthTest: false,
+      })
+      expect(field.mesh().renderOrder).toBe(-2)
+    } finally {
+      await field.dispose()
+    }
+  })
+
+  it('advances by the clamped frame delta, even on frames that upload no matrix', async () => {
+    const field = await createFieldHarness()
+    try {
+      await field.render()
+      const mesh = field.mesh()
+      const clock = gasClock(mesh.material)
+      expect(clock.value).toBe(0)
+      await field.frame()
+      const uploaded = mesh.instanceMatrix.version
+      const matrixWrites = vi.spyOn(mesh, 'setMatrixAt')
+      let expected = clock.value
+      expect(expected).toBeCloseTo(1 / 60, 9)
+      // Settled frames skip the matrix upload; the gas still walks, and a stall walks one step.
+      for (const step of [1 / 60, 1 / 30, 0.1, 0.5, 3, 1 / 60]) {
+        await field.frame(step)
+        expected += Math.min(step, NEBULA_GAS_MAX_STEP)
+        expect(clock.value).toBeCloseTo(expected, 9)
+      }
+      expect(NEBULA_GAS_MAX_STEP).toBe(0.1)
+      expect(matrixWrites).not.toHaveBeenCalled()
+      expect(mesh.instanceMatrix.version).toBe(uploaded)
+      // A field with no contributors draws nothing, and its gas keeps walking all the same.
+      await field.render('field', contributorChannels(0))
+      await field.frame(0.05)
+      expect(field.mesh().visible).toBe(false)
+      expect(clock.value).toBeCloseTo(expected + 0.05, 9)
+    } finally {
+      await field.dispose()
+    }
+  })
+
+  it('holds the frozen frame under reduced motion and resumes from it on the same material', async () => {
+    const field = await createFieldHarness()
+    try {
+      await field.render()
+      const material = field.mesh().material
+      const clock = gasClock(material)
+      await field.frame(0.05)
+      await field.frame(0.05)
+      expect(clock.value).toBeCloseTo(0.1, 9)
+      await field.render('field', { reducedMotion: true })
+      expect(field.mesh().material).toBe(material)
+      for (const step of [1 / 60, 0.05, 2, 1 / 60]) {
+        await field.frame(step)
+        expect(clock.value).toBe(REDUCED_MOTION_FROZEN_TIME)
+      }
+      await field.render('field', { reducedMotion: false })
+      expect(field.mesh().material).toBe(material)
+      await field.frame(0.05)
+      expect(clock.value).toBeCloseTo(REDUCED_MOTION_FROZEN_TIME + 0.05, 9)
+      await field.frame(0.05)
+      expect(clock.value).toBeCloseTo(REDUCED_MOTION_FROZEN_TIME + 0.1, 9)
     } finally {
       await field.dispose()
     }

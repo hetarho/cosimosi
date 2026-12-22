@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "snapshotAt": "2026-12-22T12:01:38.144Z",
-  "sourceCommit": "a1f55e1f4f5a24ba9b2cc12a0370c0243d73f3bc",
+  "snapshotAt": "2026-12-22T12:09:37.688Z",
+  "sourceCommit": "5f34cf4483d327afe55df88788aeb37576f1e7af",
   "group": {
     "id": "ym7d33f2-nebula",
     "branch": "yammy/ym7d33f2/4",
@@ -17,6 +17,32 @@
     "taskScope": [
       "T442"
     ],
+    "runner": {
+      "id": "33bcb559-f4cb-428f-9ca8-a7628a0e95b4",
+      "adapter": "builtin",
+      "providers": {
+        "worker": {
+          "provider": "route",
+          "model": null,
+          "version": null
+        },
+        "reviewer": {
+          "provider": "route",
+          "model": null,
+          "version": null
+        }
+      },
+      "workers": [
+        {
+          "provider": "route",
+          "model": null,
+          "version": null
+        }
+      ],
+      "startedAt": "2026-12-22T12:09:14.637Z",
+      "autopilot": true,
+      "decisionWaitMs": 60000
+    },
     "lastRun": {
       "id": "7eb3d38d-5d51-4551-a6e3-4b1e6f2664af",
       "adapter": "builtin",
@@ -56,21 +82,14 @@
   },
   "summary": {
     "total": 1,
-    "completed": 0,
-    "remaining": 1,
+    "completed": 1,
+    "remaining": 0,
     "running": 0,
     "review": 0,
-    "blocked": 1,
+    "blocked": 0,
     "unassigned": 0
   },
-  "tasks": [
-    {
-      "id": "T442",
-      "title": "The nebula's gas drifts at rest",
-      "dep": [],
-      "status": "blocked"
-    }
-  ],
+  "tasks": [],
   "attempts": [
     {
       "id": "03184447-32be-4b98-b68f-8eb485400d51",
@@ -86,26 +105,40 @@
         "0edbd15f-bd2b-43d1-af05-aeda31c4b46b/worker-1",
         "7eb3d38d-5d51-4551-a6e3-4b1e6f2664af/worker-1"
       ],
-      "status": "blocked",
-      "reason": "검증 실패: pnpm lint && pnpm typecheck:affected && pnpm test:affected",
+      "status": "integrated",
+      "reason": null,
       "createdAt": "2026-12-22T11:30:23.382Z",
       "startCommit": "fcdafbd8a6a2d2474bc7b424e39ef575356de5df",
-      "submittedBase": "fcdafbd8a6a2d2474bc7b424e39ef575356de5df",
-      "submissionId": "8cea9d19-3e61-4824-a68a-c13342c44129",
-      "submittedAt": "2026-12-22T11:47:57.987Z",
+      "verifiedCommit": "3f8267c673fc504383ef7f5caebcb1c178d95e57",
+      "submittedBase": "5f34cf4483d327afe55df88788aeb37576f1e7af",
+      "submissionId": "8cc63690-02b3-4185-9c0c-e26c506cafef",
+      "submittedAt": "2026-12-22T12:09:05.276Z",
       "risk": null,
       "dispatch": {
-        "id": "0495cc7a-d024-4f74-a582-42b891b8d16d",
-        "runner": "7eb3d38d-5d51-4551-a6e3-4b1e6f2664af",
-        "role": "worker",
+        "id": "9ea47019-283a-4881-90c3-9e9d64420e0b",
+        "runner": "33bcb559-f4cb-428f-9ca8-a7628a0e95b4",
+        "role": "reviewer",
         "slot": 1,
-        "provider": "claude",
-        "model": "opus",
+        "provider": "codex",
+        "model": "gpt-6.1-terra",
         "status": "finished",
-        "startedAt": "2026-12-22T11:58:14.520Z",
-        "finishedAt": "2026-12-22T12:01:37.366Z",
-        "error": "검증 실패: pnpm lint && pnpm typecheck:affected && pnpm test:affected",
-        "summary": "조정자 노트에 따라 아무것도 바꾸지 않았습니다. 작업 트리는 깨끗합니다(git status가 비어 있음). HEAD 3f8267c6은 b398a4ce 위에 planning branch를 병합한 커밋입니다. 이 병합은 `spec/STATE.md`와 `spec/work/ym7d33f2-nebula.json`만 바꿨고, T442의 touches 파일과 task 문서는 b398a4ce와 같습니다. 따라서 b398a4ce를 그대로 다시 제출합니다.\n\n이번 회차에는 검사를 실행하지 않았습니다. task tier 검사(`pnpm lint && pnpm typecheck:affected && pnpm test:affected`)는 조정자가 b398a4ce에서 다시 실행해 통과했다고 노트에 적었고, 제 이전 회차에서도 같은 검사가 통과했습니다. batch gate(`pnpm check`)는 조정자가 실행합니다."
+        "startedAt": "2026-12-22T12:09:19.220Z",
+        "finishedAt": "2026-12-22T12:09:36.827Z",
+        "error": null,
+        "summary": "T442 commit 3f8267c673fc504383ef7f5caebcb1c178d95e57 adds slow nebula gas drift while preserving the kernel peak and honoring reduced motion. The task owner resolved the fold-period ambiguity as a nominal grain-width crossing, and the implementation and evidence match that decision. Worker task-tier checks passed; the final gate remains with the coordinator."
+      },
+      "review": {
+        "id": "7b146e14-4efd-4090-a9a7-3b57da8b14f9",
+        "owner": "33bcb559-f4cb-428f-9ca8-a7628a0e95b4/reviewer-1",
+        "status": "approved",
+        "verdict": "approved",
+        "summary": "T442 commit 3f8267c673fc504383ef7f5caebcb1c178d95e57 adds slow nebula gas drift while preserving the kernel peak and honoring reduced motion. The task owner resolved the fold-period ambiguity as a nominal grain-width crossing, and the implementation and evidence match that decision. Worker task-tier checks passed; the final gate remains with the coordinator.",
+        "findings": [],
+        "commit": "3f8267c673fc504383ef7f5caebcb1c178d95e57",
+        "baseCommit": "5f34cf4483d327afe55df88788aeb37576f1e7af",
+        "submissionId": "8cc63690-02b3-4185-9c0c-e26c506cafef",
+        "createdAt": "2026-12-22T12:09:14.771Z",
+        "finishedAt": "2026-12-22T12:09:36.809Z"
       },
       "reviewHistory": [
         {
@@ -154,13 +187,13 @@
       "steps": [
         {
           "taskId": "T442",
-          "commit": "077602daeb075cede97580e61ce95efdeba78ba7",
-          "at": "2026-12-22T11:47:57.973Z",
+          "commit": "3f8267c673fc504383ef7f5caebcb1c178d95e57",
+          "at": "2026-12-22T12:09:05.262Z",
           "verification": [
             {
               "command": "pnpm lint && pnpm typecheck:affected && pnpm test:affected",
-              "startedAt": "2026-12-22T11:45:25.318Z",
-              "finishedAt": "2026-12-22T11:47:57.871Z"
+              "startedAt": "2026-12-22T12:05:54.467Z",
+              "finishedAt": "2026-12-22T12:09:05.166Z"
             }
           ]
         }
@@ -168,8 +201,8 @@
       "verification": [
         {
           "command": "pnpm lint && pnpm typecheck:affected && pnpm test:affected",
-          "startedAt": "2026-12-22T11:45:25.318Z",
-          "finishedAt": "2026-12-22T11:47:57.871Z"
+          "startedAt": "2026-12-22T12:05:54.467Z",
+          "finishedAt": "2026-12-22T12:09:05.166Z"
         }
       ]
     }
@@ -1519,6 +1552,224 @@
           "autopilot": true,
           "decisionWaitMs": 60000
         }
+      }
+    },
+    {
+      "sequence": 401,
+      "at": "2026-12-22T12:05:54.377Z",
+      "type": "attempt",
+      "group": "ym7d33f2-nebula",
+      "attemptId": "03184447-32be-4b98-b68f-8eb485400d51",
+      "taskId": "T442",
+      "previousStatus": "blocked",
+      "status": "verifying",
+      "changes": {
+        "status": "verifying"
+      }
+    },
+    {
+      "sequence": 402,
+      "at": "2026-12-22T12:09:05.276Z",
+      "type": "attempt",
+      "group": "ym7d33f2-nebula",
+      "attemptId": "03184447-32be-4b98-b68f-8eb485400d51",
+      "taskId": "T442",
+      "previousStatus": "verifying",
+      "status": "ready",
+      "changes": {
+        "status": "ready",
+        "reason": null,
+        "submittedBase": "5f34cf4483d327afe55df88788aeb37576f1e7af",
+        "submissionId": "8cc63690-02b3-4185-9c0c-e26c506cafef",
+        "submittedAt": "2026-12-22T12:09:05.276Z",
+        "steps": [
+          {
+            "taskId": "T442",
+            "commit": "3f8267c673fc504383ef7f5caebcb1c178d95e57",
+            "at": "2026-12-22T12:09:05.262Z",
+            "verification": [
+              {
+                "command": "pnpm lint && pnpm typecheck:affected && pnpm test:affected",
+                "startedAt": "2026-12-22T12:05:54.467Z",
+                "finishedAt": "2026-12-22T12:09:05.166Z"
+              }
+            ]
+          }
+        ],
+        "verification": [
+          {
+            "command": "pnpm lint && pnpm typecheck:affected && pnpm test:affected",
+            "startedAt": "2026-12-22T12:05:54.467Z",
+            "finishedAt": "2026-12-22T12:09:05.166Z"
+          }
+        ],
+        "verifiedCommit": "3f8267c673fc504383ef7f5caebcb1c178d95e57"
+      }
+    },
+    {
+      "sequence": 403,
+      "at": "2026-12-22T12:09:14.647Z",
+      "type": "group",
+      "group": "ym7d33f2-nebula",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "runner": {
+          "id": "33bcb559-f4cb-428f-9ca8-a7628a0e95b4",
+          "adapter": "builtin",
+          "providers": {
+            "worker": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            },
+            "reviewer": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          },
+          "workers": [
+            {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          ],
+          "startedAt": "2026-12-22T12:09:14.637Z",
+          "autopilot": true,
+          "decisionWaitMs": 60000
+        }
+      }
+    },
+    {
+      "sequence": 404,
+      "at": "2026-12-22T12:09:14.771Z",
+      "type": "attempt",
+      "group": "ym7d33f2-nebula",
+      "attemptId": "03184447-32be-4b98-b68f-8eb485400d51",
+      "taskId": "T442",
+      "previousStatus": "ready",
+      "status": "reviewing",
+      "changes": {
+        "status": "reviewing",
+        "review": {
+          "id": "7b146e14-4efd-4090-a9a7-3b57da8b14f9",
+          "owner": "33bcb559-f4cb-428f-9ca8-a7628a0e95b4/reviewer-1",
+          "status": "reviewing",
+          "commit": "3f8267c673fc504383ef7f5caebcb1c178d95e57",
+          "baseCommit": "5f34cf4483d327afe55df88788aeb37576f1e7af",
+          "submissionId": "8cc63690-02b3-4185-9c0c-e26c506cafef",
+          "createdAt": "2026-12-22T12:09:14.771Z"
+        }
+      }
+    },
+    {
+      "sequence": 405,
+      "at": "2026-12-22T12:09:19.220Z",
+      "type": "attempt",
+      "group": "ym7d33f2-nebula",
+      "attemptId": "03184447-32be-4b98-b68f-8eb485400d51",
+      "taskId": "T442",
+      "previousStatus": "reviewing",
+      "status": "reviewing",
+      "changes": {
+        "dispatch": {
+          "id": "9ea47019-283a-4881-90c3-9e9d64420e0b",
+          "runner": "33bcb559-f4cb-428f-9ca8-a7628a0e95b4",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "codex",
+          "model": "gpt-6.1-terra",
+          "status": "starting",
+          "startedAt": "2026-12-22T12:09:19.220Z"
+        }
+      }
+    },
+    {
+      "sequence": 406,
+      "at": "2026-12-22T12:09:19.238Z",
+      "type": "attempt",
+      "group": "ym7d33f2-nebula",
+      "attemptId": "03184447-32be-4b98-b68f-8eb485400d51",
+      "taskId": "T442",
+      "previousStatus": "reviewing",
+      "status": "reviewing",
+      "changes": {
+        "dispatch": {
+          "id": "9ea47019-283a-4881-90c3-9e9d64420e0b",
+          "runner": "33bcb559-f4cb-428f-9ca8-a7628a0e95b4",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "codex",
+          "model": "gpt-6.1-terra",
+          "status": "running",
+          "startedAt": "2026-12-22T12:09:19.220Z"
+        }
+      }
+    },
+    {
+      "sequence": 407,
+      "at": "2026-12-22T12:09:36.809Z",
+      "type": "attempt",
+      "group": "ym7d33f2-nebula",
+      "attemptId": "03184447-32be-4b98-b68f-8eb485400d51",
+      "taskId": "T442",
+      "previousStatus": "reviewing",
+      "status": "approved",
+      "changes": {
+        "status": "approved",
+        "review": {
+          "id": "7b146e14-4efd-4090-a9a7-3b57da8b14f9",
+          "owner": "33bcb559-f4cb-428f-9ca8-a7628a0e95b4/reviewer-1",
+          "status": "approved",
+          "verdict": "approved",
+          "summary": "T442 commit 3f8267c673fc504383ef7f5caebcb1c178d95e57 adds slow nebula gas drift while preserving the kernel peak and honoring reduced motion. The task owner resolved the fold-period ambiguity as a nominal grain-width crossing, and the implementation and evidence match that decision. Worker task-tier checks passed; the final gate remains with the coordinator.",
+          "findings": [],
+          "commit": "3f8267c673fc504383ef7f5caebcb1c178d95e57",
+          "baseCommit": "5f34cf4483d327afe55df88788aeb37576f1e7af",
+          "submissionId": "8cc63690-02b3-4185-9c0c-e26c506cafef",
+          "createdAt": "2026-12-22T12:09:14.771Z",
+          "finishedAt": "2026-12-22T12:09:36.809Z"
+        }
+      }
+    },
+    {
+      "sequence": 408,
+      "at": "2026-12-22T12:09:36.827Z",
+      "type": "attempt",
+      "group": "ym7d33f2-nebula",
+      "attemptId": "03184447-32be-4b98-b68f-8eb485400d51",
+      "taskId": "T442",
+      "previousStatus": "approved",
+      "status": "approved",
+      "changes": {
+        "dispatch": {
+          "id": "9ea47019-283a-4881-90c3-9e9d64420e0b",
+          "runner": "33bcb559-f4cb-428f-9ca8-a7628a0e95b4",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "codex",
+          "model": "gpt-6.1-terra",
+          "status": "finished",
+          "startedAt": "2026-12-22T12:09:19.220Z",
+          "finishedAt": "2026-12-22T12:09:36.827Z",
+          "error": null,
+          "summary": "T442 commit 3f8267c673fc504383ef7f5caebcb1c178d95e57 adds slow nebula gas drift while preserving the kernel peak and honoring reduced motion. The task owner resolved the fold-period ambiguity as a nominal grain-width crossing, and the implementation and evidence match that decision. Worker task-tier checks passed; the final gate remains with the coordinator."
+        }
+      }
+    },
+    {
+      "sequence": 409,
+      "at": "2026-12-22T12:09:36.864Z",
+      "type": "attempt",
+      "group": "ym7d33f2-nebula",
+      "attemptId": "03184447-32be-4b98-b68f-8eb485400d51",
+      "taskId": "T442",
+      "previousStatus": "approved",
+      "status": "integrating",
+      "changes": {
+        "status": "integrating"
       }
     }
   ]
