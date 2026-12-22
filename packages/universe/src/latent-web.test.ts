@@ -14,6 +14,7 @@ import {
   hubSpacingAt,
   latentWebDim,
   latentWebSpentMask,
+  universeLatentWeb,
   universeLatentWebParams,
   type LatentWebParams,
 } from './latent-web.ts'
@@ -31,6 +32,42 @@ const smallParams: LatentWebParams = {
 
 const hub = (hubs: Float32Array, i: number) =>
   [hubs[i * 3] as number, hubs[i * 3 + 1] as number, hubs[i * 3 + 2] as number] as const
+
+describe('universeLatentWeb', () => {
+  it.each(Object.entries(LATENT_WEB_DETAIL))(
+    'hands out one web for equal %s details, identical to a fresh generation',
+    (_, detail) => {
+      const web = universeLatentWeb(detail)
+      expect(universeLatentWeb({ ...detail })).toBe(web)
+      // After both calls, so a shared web that drifted from the generator would show here.
+      expect(web).toEqual(generateLatentWeb(universeLatentWebParams(detail)))
+    },
+  )
+
+  it('holds one web: any changed detail field generates another and replaces it', () => {
+    const base = smallParams.detail
+    for (const change of [
+      { moteSpacing: 3 },
+      { knotMotes: 4 },
+      { strandSegments: 1 },
+      { reach: 75 },
+    ]) {
+      const held = universeLatentWeb(base)
+      const other = { ...base, ...change }
+      const replaced = universeLatentWeb(other)
+      expect(replaced).not.toBe(held)
+      expect(universeLatentWeb(other)).toBe(replaced)
+      expect(universeLatentWeb(base)).not.toBe(held)
+    }
+  })
+
+  it('keeps its web when the caller later changes the detail object it passed', () => {
+    const detail = { ...smallParams.detail }
+    const web = universeLatentWeb(detail)
+    detail.reach = 75
+    expect(universeLatentWeb(detail)).not.toBe(web)
+  })
+})
 
 describe('generateLatentWeb', () => {
   it('is deterministic for a seed and differs across seeds', () => {

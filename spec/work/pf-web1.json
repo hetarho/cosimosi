@@ -1,0 +1,1222 @@
+{
+  "schemaVersion": 1,
+  "snapshotAt": "2026-12-22T22:50:21.701Z",
+  "sourceCommit": "9ec370cd9851faec216a9e459c415e86d4a2d3a3",
+  "group": {
+    "id": "pf-web1",
+    "branch": "yammy/pf132228/1",
+    "status": "active",
+    "createdAt": "2026-12-22T22:33:47.412Z",
+    "limits": {
+      "workers": 2,
+      "reviewers": 1,
+      "maxPending": 8
+    },
+    "push": null,
+    "review": "all",
+    "taskScope": [
+      "T449"
+    ],
+    "runner": {
+      "id": "5cb01a26-3467-4adc-a2d3-3aa8948b7d93",
+      "adapter": "builtin",
+      "providers": {
+        "worker": {
+          "provider": "route",
+          "model": null,
+          "version": null
+        },
+        "reviewer": {
+          "provider": "claude",
+          "model": null,
+          "version": "2.1.356 (Claude Code)"
+        }
+      },
+      "workers": [
+        {
+          "provider": "route",
+          "model": null,
+          "version": null
+        }
+      ],
+      "startedAt": "2026-12-22T22:49:50.415Z",
+      "autopilot": true,
+      "decisionWaitMs": 1000
+    },
+    "lastRun": {
+      "id": "6c2c8851-cb78-4dc5-9483-b3dc7a00376b",
+      "adapter": "builtin",
+      "providers": {
+        "worker": {
+          "provider": "route",
+          "model": null,
+          "version": null
+        },
+        "reviewer": {
+          "provider": "route",
+          "model": null,
+          "version": null
+        }
+      },
+      "workers": [
+        {
+          "provider": "route",
+          "model": null,
+          "version": null
+        }
+      ],
+      "startedAt": "2026-12-22T22:33:54.680Z",
+      "stoppedAt": "2026-12-22T22:49:00.174Z",
+      "dispatched": 4,
+      "outcome": "dispatch-limit",
+      "failures": [],
+      "autopilot": true,
+      "decisionWaitMs": 1000
+    }
+  },
+  "summary": {
+    "total": 1,
+    "completed": 1,
+    "remaining": 0,
+    "running": 0,
+    "review": 0,
+    "blocked": 0,
+    "unassigned": 0
+  },
+  "tasks": [],
+  "attempts": [
+    {
+      "id": "1a483e53-3953-40c4-96c4-e99685d1091e",
+      "group": "pf-web1",
+      "taskId": "T449",
+      "tasks": [
+        "T449"
+      ],
+      "lane": null,
+      "owner": "yammy-pf132228",
+      "contributors": [
+        "6c2c8851-cb78-4dc5-9483-b3dc7a00376b/worker-1",
+        "yammy-pf132228"
+      ],
+      "status": "integrated",
+      "reason": null,
+      "createdAt": "2026-12-22T22:33:54.817Z",
+      "startCommit": "9bae0344ccb6a6e281f918fb33632dcc47c7db8e",
+      "verifiedCommit": "a79bdb49890aab837020c272e8c3d6077e5bbeac",
+      "submittedBase": "9ec370cd9851faec216a9e459c415e86d4a2d3a3",
+      "submissionId": "895fd525-e333-423d-8853-dc29ebaf88ed",
+      "submittedAt": "2026-12-22T22:49:49.764Z",
+      "risk": null,
+      "dispatch": {
+        "id": "405c4b95-8b4f-4b1f-8c31-deaf75f1c911",
+        "runner": "5cb01a26-3467-4adc-a2d3-3aa8948b7d93",
+        "role": "reviewer",
+        "slot": 1,
+        "provider": "claude",
+        "model": null,
+        "status": "finished",
+        "startedAt": "2026-12-22T22:49:51.688Z",
+        "finishedAt": "2026-12-22T22:50:20.951Z",
+        "error": null,
+        "summary": "T449 at a79bdb49 meets its acceptance; no P1, P2 or P3 findings.\n\nBehaviour: `universeLatentWeb(detail)` holds one web per document. It compares all four `LatentWebDetail` fields, copies the detail key, and replaces the entry when the profile differs. `generateLatentWeb` and its random stream are unchanged, and the showcase callers still use it. `useSceneAssembly` and `EmptySky` both use the new export, so a remounted sky reuses the same web. This is consistent with VIS-7 and VIS-28.\n\nShared arrays: I read the consumers and none writes them. `WebDust` slices its attributes, `WebHairline` copies into its own buffers, and the lighting pass writes only to each geometry's own colour array. `latentWebSpentMask` fills its own array, and the awaken code only reads `knots`. Geometry disposal does not touch the shared arrays.\n\nTests: they cover identity for equal details, equality with a fresh generation on both profiles, replacement on each field, a caller mutating its detail object, and remounting both callers.\n\nCheck evidence: I ran no tests; I read the worker's logs. Lint and affected typecheck completed cleanly. Tests passed in universe (412), universe-render (73), mobile (162) and web (666). The recorded test tree 71376d6c differs from this commit only in the T449 task file. The affected suites ran as two split commands covering the same four packages, not as the literal `pnpm test:affected`. The host's own verification entry is a cached result with no output.\n\nTiming evidence, as recorded and not re-measured: the worker's web first call was 10.18 ms slower, inside the 18.24 ms allowance but on a loaded host. The coordinator's idle-host run recorded a paired difference of -2.5 ms on the first call and 0.004 ms for the second call, which meets the thresholds.\n\nLeft to the coordinator: the full `pnpm check` on the integrated candidate. No browser timing is claimed."
+      },
+      "review": {
+        "id": "2a2807e9-ebbf-43c6-abae-8cca6f71c754",
+        "owner": "5cb01a26-3467-4adc-a2d3-3aa8948b7d93/reviewer-1",
+        "status": "approved",
+        "verdict": "approved",
+        "summary": "T449 at a79bdb49 meets its acceptance; no P1, P2 or P3 findings.\n\nBehaviour: `universeLatentWeb(detail)` holds one web per document. It compares all four `LatentWebDetail` fields, copies the detail key, and replaces the entry when the profile differs. `generateLatentWeb` and its random stream are unchanged, and the showcase callers still use it. `useSceneAssembly` and `EmptySky` both use the new export, so a remounted sky reuses the same web. This is consistent with VIS-7 and VIS-28.\n\nShared arrays: I read the consumers and none writes them. `WebDust` slices its attributes, `WebHairline` copies into its own buffers, and the lighting pass writes only to each geometry's own colour array. `latentWebSpentMask` fills its own array, and the awaken code only reads `knots`. Geometry disposal does not touch the shared arrays.\n\nTests: they cover identity for equal details, equality with a fresh generation on both profiles, replacement on each field, a caller mutating its detail object, and remounting both callers.\n\nCheck evidence: I ran no tests; I read the worker's logs. Lint and affected typecheck completed cleanly. Tests passed in universe (412), universe-render (73), mobile (162) and web (666). The recorded test tree 71376d6c differs from this commit only in the T449 task file. The affected suites ran as two split commands covering the same four packages, not as the literal `pnpm test:affected`. The host's own verification entry is a cached result with no output.\n\nTiming evidence, as recorded and not re-measured: the worker's web first call was 10.18 ms slower, inside the 18.24 ms allowance but on a loaded host. The coordinator's idle-host run recorded a paired difference of -2.5 ms on the first call and 0.004 ms for the second call, which meets the thresholds.\n\nLeft to the coordinator: the full `pnpm check` on the integrated candidate. No browser timing is claimed.",
+        "findings": [],
+        "commit": "a79bdb49890aab837020c272e8c3d6077e5bbeac",
+        "baseCommit": "9ec370cd9851faec216a9e459c415e86d4a2d3a3",
+        "submissionId": "895fd525-e333-423d-8853-dc29ebaf88ed",
+        "createdAt": "2026-12-22T22:49:50.502Z",
+        "finishedAt": "2026-12-22T22:50:20.948Z"
+      },
+      "reviewHistory": [
+        {
+          "id": "475721a4-79d6-4545-acb3-7a3fb9c8bb91",
+          "owner": "6c2c8851-cb78-4dc5-9483-b3dc7a00376b/reviewer-1",
+          "status": "changes_requested",
+          "verdict": "changes_requested",
+          "summary": "T449 review blocked. The sandbox failed to initialize, and approval requests for read-only inspection were rejected. Commit 9a51d3c remains unverified.",
+          "findings": [
+            {
+              "priority": "P2",
+              "where": "T449 — review evidence",
+              "message": "The assigned diff, acceptance criteria, SSOT, and worker test evidence could not be inspected. Restore read-only access and repeat the review against base 9bae0344 before approval. No implementation defect has been established."
+            }
+          ],
+          "commit": "9a51d3c5bf7400c1ef8f364536741f7876ea3bb0",
+          "baseCommit": "9bae0344ccb6a6e281f918fb33632dcc47c7db8e",
+          "submissionId": "8b942978-b2e2-455d-b262-ea7960bb9c6f",
+          "createdAt": "2026-12-22T22:46:51.900Z",
+          "finishedAt": "2026-12-22T22:47:20.570Z",
+          "invalidatedAt": "2026-12-22T22:47:20.583Z",
+          "invalidationReason": "correction assigned"
+        },
+        {
+          "id": "1188e2c6-21b8-4d6b-8f8e-44b6cc969316",
+          "owner": "6c2c8851-cb78-4dc5-9483-b3dc7a00376b/reviewer-1",
+          "status": "changes_requested",
+          "verdict": "changes_requested",
+          "summary": "T449 commit a79bdb4 remains unverified. Sandbox initialization failed, and automatic approval rejected all read-only inspection requests.",
+          "findings": [
+            {
+              "priority": "P2",
+              "where": "T449 — review evidence",
+              "message": "The diff against 9bae0344, acceptance criteria, SSOT, and worker test evidence remain inaccessible. The coordinator must restore read-only access and repeat the review before approval. No implementation defect has been established."
+            }
+          ],
+          "commit": "a79bdb49890aab837020c272e8c3d6077e5bbeac",
+          "baseCommit": "9bae0344ccb6a6e281f918fb33632dcc47c7db8e",
+          "submissionId": "5ddff5c3-595b-413a-b852-d62d21ea79f6",
+          "createdAt": "2026-12-22T22:48:36.545Z",
+          "finishedAt": "2026-12-22T22:49:00.094Z",
+          "invalidatedAt": "2026-12-22T22:49:49.527Z",
+          "invalidationReason": "correction assigned"
+        }
+      ],
+      "steps": [
+        {
+          "taskId": "T449",
+          "commit": "a79bdb49890aab837020c272e8c3d6077e5bbeac",
+          "at": "2026-12-22T22:49:49.759Z",
+          "verification": [
+            {
+              "command": "pnpm lint && pnpm typecheck:affected && pnpm test:affected",
+              "startedAt": "2026-12-22T22:49:49.696Z",
+              "finishedAt": "2026-12-22T22:49:49.696Z",
+              "cached": "2026-12-22T22:48:36.325Z"
+            }
+          ]
+        }
+      ],
+      "verification": [
+        {
+          "command": "pnpm lint && pnpm typecheck:affected && pnpm test:affected",
+          "startedAt": "2026-12-22T22:49:49.696Z",
+          "finishedAt": "2026-12-22T22:49:49.696Z",
+          "cached": "2026-12-22T22:48:36.325Z"
+        }
+      ]
+    }
+  ],
+  "history": [
+    {
+      "sequence": 1,
+      "at": "2026-12-22T22:33:47.471Z",
+      "type": "group",
+      "group": "pf-web1",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "pf-web1",
+        "branch": "yammy/pf132228/1",
+        "status": "preparing",
+        "createdAt": "2026-12-22T22:33:47.412Z",
+        "limits": {
+          "workers": 2,
+          "reviewers": 1,
+          "maxPending": 8
+        },
+        "push": null,
+        "review": "all",
+        "taskScope": [
+          "T449"
+        ]
+      }
+    },
+    {
+      "sequence": 2,
+      "at": "2026-12-22T22:33:47.572Z",
+      "type": "group",
+      "group": "pf-web1",
+      "previousStatus": "preparing",
+      "status": "active",
+      "changes": {
+        "status": "active"
+      }
+    },
+    {
+      "sequence": 3,
+      "at": "2026-12-22T22:33:54.689Z",
+      "type": "group",
+      "group": "pf-web1",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "runner": {
+          "id": "6c2c8851-cb78-4dc5-9483-b3dc7a00376b",
+          "adapter": "builtin",
+          "providers": {
+            "worker": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            },
+            "reviewer": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          },
+          "workers": [
+            {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          ],
+          "startedAt": "2026-12-22T22:33:54.680Z",
+          "autopilot": true,
+          "decisionWaitMs": 1000
+        }
+      }
+    },
+    {
+      "sequence": 4,
+      "at": "2026-12-22T22:33:54.817Z",
+      "type": "attempt",
+      "group": "pf-web1",
+      "attemptId": "1a483e53-3953-40c4-96c4-e99685d1091e",
+      "taskId": "T449",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "1a483e53-3953-40c4-96c4-e99685d1091e",
+        "group": "pf-web1",
+        "taskId": "T449",
+        "tasks": [
+          "T449"
+        ],
+        "lane": null,
+        "owner": "6c2c8851-cb78-4dc5-9483-b3dc7a00376b/worker-1",
+        "contributors": [
+          "6c2c8851-cb78-4dc5-9483-b3dc7a00376b/worker-1"
+        ],
+        "status": "preparing",
+        "createdAt": "2026-12-22T22:33:54.817Z",
+        "startCommit": "9bae0344ccb6a6e281f918fb33632dcc47c7db8e"
+      }
+    },
+    {
+      "sequence": 5,
+      "at": "2026-12-22T22:34:09.054Z",
+      "type": "attempt",
+      "group": "pf-web1",
+      "attemptId": "1a483e53-3953-40c4-96c4-e99685d1091e",
+      "taskId": "T449",
+      "previousStatus": "preparing",
+      "status": "doing",
+      "changes": {
+        "status": "doing"
+      }
+    },
+    {
+      "sequence": 6,
+      "at": "2026-12-22T22:34:11.468Z",
+      "type": "attempt",
+      "group": "pf-web1",
+      "attemptId": "1a483e53-3953-40c4-96c4-e99685d1091e",
+      "taskId": "T449",
+      "previousStatus": "doing",
+      "status": "doing",
+      "changes": {
+        "dispatch": {
+          "id": "48d3f871-a4b3-42c8-a91a-b59927ebe8a8",
+          "runner": "6c2c8851-cb78-4dc5-9483-b3dc7a00376b",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": null,
+          "status": "starting",
+          "startedAt": "2026-12-22T22:34:11.468Z"
+        }
+      }
+    },
+    {
+      "sequence": 7,
+      "at": "2026-12-22T22:34:11.530Z",
+      "type": "attempt",
+      "group": "pf-web1",
+      "attemptId": "1a483e53-3953-40c4-96c4-e99685d1091e",
+      "taskId": "T449",
+      "previousStatus": "doing",
+      "status": "doing",
+      "changes": {
+        "dispatch": {
+          "id": "48d3f871-a4b3-42c8-a91a-b59927ebe8a8",
+          "runner": "6c2c8851-cb78-4dc5-9483-b3dc7a00376b",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": null,
+          "status": "running",
+          "startedAt": "2026-12-22T22:34:11.468Z"
+        }
+      }
+    },
+    {
+      "sequence": 8,
+      "at": "2026-12-22T22:42:36.569Z",
+      "type": "attempt",
+      "group": "pf-web1",
+      "attemptId": "1a483e53-3953-40c4-96c4-e99685d1091e",
+      "taskId": "T449",
+      "previousStatus": "doing",
+      "status": "committing",
+      "changes": {
+        "status": "committing"
+      }
+    },
+    {
+      "sequence": 9,
+      "at": "2026-12-22T22:42:37.813Z",
+      "type": "attempt",
+      "group": "pf-web1",
+      "attemptId": "1a483e53-3953-40c4-96c4-e99685d1091e",
+      "taskId": "T449",
+      "previousStatus": "committing",
+      "status": "doing",
+      "changes": {
+        "status": "doing",
+        "reason": null
+      }
+    },
+    {
+      "sequence": 10,
+      "at": "2026-12-22T22:42:37.824Z",
+      "type": "attempt",
+      "group": "pf-web1",
+      "attemptId": "1a483e53-3953-40c4-96c4-e99685d1091e",
+      "taskId": "T449",
+      "previousStatus": "doing",
+      "status": "verifying",
+      "changes": {
+        "status": "verifying"
+      }
+    },
+    {
+      "sequence": 11,
+      "at": "2026-12-22T22:46:51.807Z",
+      "type": "attempt",
+      "group": "pf-web1",
+      "attemptId": "1a483e53-3953-40c4-96c4-e99685d1091e",
+      "taskId": "T449",
+      "previousStatus": "verifying",
+      "status": "ready",
+      "changes": {
+        "status": "ready",
+        "verifiedCommit": "9a51d3c5bf7400c1ef8f364536741f7876ea3bb0",
+        "submittedBase": "9bae0344ccb6a6e281f918fb33632dcc47c7db8e",
+        "submissionId": "8b942978-b2e2-455d-b262-ea7960bb9c6f",
+        "submittedAt": "2026-12-22T22:46:51.807Z",
+        "risk": null,
+        "steps": [
+          {
+            "taskId": "T449",
+            "commit": "9a51d3c5bf7400c1ef8f364536741f7876ea3bb0",
+            "at": "2026-12-22T22:46:51.802Z",
+            "verification": [
+              {
+                "command": "pnpm lint && pnpm typecheck:affected && pnpm test:affected",
+                "startedAt": "2026-12-22T22:42:37.902Z",
+                "finishedAt": "2026-12-22T22:46:51.685Z"
+              }
+            ]
+          }
+        ],
+        "verification": [
+          {
+            "command": "pnpm lint && pnpm typecheck:affected && pnpm test:affected",
+            "startedAt": "2026-12-22T22:42:37.902Z",
+            "finishedAt": "2026-12-22T22:46:51.685Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 12,
+      "at": "2026-12-22T22:46:51.810Z",
+      "type": "attempt",
+      "group": "pf-web1",
+      "attemptId": "1a483e53-3953-40c4-96c4-e99685d1091e",
+      "taskId": "T449",
+      "previousStatus": "ready",
+      "status": "ready",
+      "changes": {
+        "dispatch": {
+          "id": "48d3f871-a4b3-42c8-a91a-b59927ebe8a8",
+          "runner": "6c2c8851-cb78-4dc5-9483-b3dc7a00376b",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": null,
+          "status": "finished",
+          "startedAt": "2026-12-22T22:34:11.468Z",
+          "finishedAt": "2026-12-22T22:46:51.810Z",
+          "error": null,
+          "summary": "같은 디테일로 하늘이 다시 마운트되면, 이제 이 문서에서 이미 생성한 latent web을 재사용합니다. `packages/universe/src/latent-web.ts`에 추가한 `universeLatentWeb(detail)`이 웹 하나만 보관하고, 디테일이 다르면 새로 만들어 교체합니다. `useSceneAssembly`와 `EmptySky`가 이 함수를 쓰며, `generateLatentWeb`과 showcase 호출부는 그대로입니다.\n\n**소비자 확인:** 공유 배열에 쓰는 프로덕션 소비자는 없습니다. 목록은 태스크 result에 적었습니다.\n\n**검사 (모두 통과)**\n- `pnpm lint`와 `pnpm typecheck:affected`.\n- 영향받은 패키지 4개의 테스트: universe 412, universe-render 73, web 666, mobile 162. `pnpm test:affected`를 그대로 실행하지 않고, 그 명령이 고른 패키지를 같은 test 스크립트로 두 명령에 나눠 동시에 돌렸습니다.\n\n**측정 (새 Node 프로세스 15쌍, 교대 순서, 중앙값)**\n\n| 프로필 | 첫 호출 base → 변경 후 | 허용 증가폭 | 두 번째 호출 base → 변경 후 |\n|---|---|---|---|\n| web | 195.6 → 205.8 ms (+10.2) | 18.2 ms | 151.3 → 0.004 ms |\n| mobile | 93.9 → 92.8 ms (-1.2) | 8.1 ms | 65.5 → 0.004 ms |\n\n- 두 프로필 모두 typed array 12개가 캐시 없는 생성 결과와 바이트 단위로 같습니다.\n\n**한계**\n- 측정 중 다른 worktree의 테스트가 돌고 있어(2코어에 부하 약 6) 첫 호출 값에 잡음이 큽니다. web 첫 호출은 5% 기준(9.8 ms)은 넘었고, 리뷰가 함께 허용한 paired MAD 기준으로 통과했습니다.\n- 브라우저 시간은 재지 않았고, 전체 `pnpm check`는 최종 관문에 남깁니다.\n- `gusta lint`가 T449의 ssot 항목이 STATE의 ssot 표에 없다고 경고합니다. STATE는 호스트 소유라 고치지 않았습니다."
+        }
+      }
+    },
+    {
+      "sequence": 13,
+      "at": "2026-12-22T22:46:51.900Z",
+      "type": "attempt",
+      "group": "pf-web1",
+      "attemptId": "1a483e53-3953-40c4-96c4-e99685d1091e",
+      "taskId": "T449",
+      "previousStatus": "ready",
+      "status": "reviewing",
+      "changes": {
+        "status": "reviewing",
+        "review": {
+          "id": "475721a4-79d6-4545-acb3-7a3fb9c8bb91",
+          "owner": "6c2c8851-cb78-4dc5-9483-b3dc7a00376b/reviewer-1",
+          "status": "reviewing",
+          "commit": "9a51d3c5bf7400c1ef8f364536741f7876ea3bb0",
+          "baseCommit": "9bae0344ccb6a6e281f918fb33632dcc47c7db8e",
+          "submissionId": "8b942978-b2e2-455d-b262-ea7960bb9c6f",
+          "createdAt": "2026-12-22T22:46:51.900Z"
+        }
+      }
+    },
+    {
+      "sequence": 14,
+      "at": "2026-12-22T22:46:52.406Z",
+      "type": "attempt",
+      "group": "pf-web1",
+      "attemptId": "1a483e53-3953-40c4-96c4-e99685d1091e",
+      "taskId": "T449",
+      "previousStatus": "reviewing",
+      "status": "reviewing",
+      "changes": {
+        "dispatch": {
+          "id": "76847862-2cc8-4b0a-b2b7-d133f96a1654",
+          "runner": "6c2c8851-cb78-4dc5-9483-b3dc7a00376b",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "codex",
+          "model": null,
+          "status": "starting",
+          "startedAt": "2026-12-22T22:46:52.406Z"
+        }
+      }
+    },
+    {
+      "sequence": 15,
+      "at": "2026-12-22T22:46:52.413Z",
+      "type": "attempt",
+      "group": "pf-web1",
+      "attemptId": "1a483e53-3953-40c4-96c4-e99685d1091e",
+      "taskId": "T449",
+      "previousStatus": "reviewing",
+      "status": "reviewing",
+      "changes": {
+        "dispatch": {
+          "id": "76847862-2cc8-4b0a-b2b7-d133f96a1654",
+          "runner": "6c2c8851-cb78-4dc5-9483-b3dc7a00376b",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "codex",
+          "model": null,
+          "status": "running",
+          "startedAt": "2026-12-22T22:46:52.406Z"
+        }
+      }
+    },
+    {
+      "sequence": 16,
+      "at": "2026-12-22T22:47:20.570Z",
+      "type": "attempt",
+      "group": "pf-web1",
+      "attemptId": "1a483e53-3953-40c4-96c4-e99685d1091e",
+      "taskId": "T449",
+      "previousStatus": "reviewing",
+      "status": "changes_requested",
+      "changes": {
+        "status": "changes_requested",
+        "reason": "T449 review blocked. The sandbox failed to initialize, and approval requests for read-only inspection were rejected. Commit 9a51d3c remains unverified.",
+        "review": {
+          "id": "475721a4-79d6-4545-acb3-7a3fb9c8bb91",
+          "owner": "6c2c8851-cb78-4dc5-9483-b3dc7a00376b/reviewer-1",
+          "status": "changes_requested",
+          "verdict": "changes_requested",
+          "summary": "T449 review blocked. The sandbox failed to initialize, and approval requests for read-only inspection were rejected. Commit 9a51d3c remains unverified.",
+          "findings": [
+            {
+              "priority": "P2",
+              "where": "T449 — review evidence",
+              "message": "The assigned diff, acceptance criteria, SSOT, and worker test evidence could not be inspected. Restore read-only access and repeat the review against base 9bae0344 before approval. No implementation defect has been established."
+            }
+          ],
+          "commit": "9a51d3c5bf7400c1ef8f364536741f7876ea3bb0",
+          "baseCommit": "9bae0344ccb6a6e281f918fb33632dcc47c7db8e",
+          "submissionId": "8b942978-b2e2-455d-b262-ea7960bb9c6f",
+          "createdAt": "2026-12-22T22:46:51.900Z",
+          "finishedAt": "2026-12-22T22:47:20.570Z"
+        }
+      }
+    },
+    {
+      "sequence": 17,
+      "at": "2026-12-22T22:47:20.572Z",
+      "type": "attempt",
+      "group": "pf-web1",
+      "attemptId": "1a483e53-3953-40c4-96c4-e99685d1091e",
+      "taskId": "T449",
+      "previousStatus": "changes_requested",
+      "status": "changes_requested",
+      "changes": {
+        "dispatch": {
+          "id": "76847862-2cc8-4b0a-b2b7-d133f96a1654",
+          "runner": "6c2c8851-cb78-4dc5-9483-b3dc7a00376b",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "codex",
+          "model": null,
+          "status": "finished",
+          "startedAt": "2026-12-22T22:46:52.406Z",
+          "finishedAt": "2026-12-22T22:47:20.572Z",
+          "error": null,
+          "summary": "T449 review blocked. The sandbox failed to initialize, and approval requests for read-only inspection were rejected. Commit 9a51d3c remains unverified."
+        }
+      }
+    },
+    {
+      "sequence": 18,
+      "at": "2026-12-22T22:47:20.583Z",
+      "type": "attempt",
+      "group": "pf-web1",
+      "attemptId": "1a483e53-3953-40c4-96c4-e99685d1091e",
+      "taskId": "T449",
+      "previousStatus": "changes_requested",
+      "status": "doing",
+      "changes": {
+        "status": "doing",
+        "verifiedCommit": null,
+        "review": null,
+        "reviewHistory": [
+          {
+            "id": "475721a4-79d6-4545-acb3-7a3fb9c8bb91",
+            "owner": "6c2c8851-cb78-4dc5-9483-b3dc7a00376b/reviewer-1",
+            "status": "changes_requested",
+            "verdict": "changes_requested",
+            "summary": "T449 review blocked. The sandbox failed to initialize, and approval requests for read-only inspection were rejected. Commit 9a51d3c remains unverified.",
+            "findings": [
+              {
+                "priority": "P2",
+                "where": "T449 — review evidence",
+                "message": "The assigned diff, acceptance criteria, SSOT, and worker test evidence could not be inspected. Restore read-only access and repeat the review against base 9bae0344 before approval. No implementation defect has been established."
+              }
+            ],
+            "commit": "9a51d3c5bf7400c1ef8f364536741f7876ea3bb0",
+            "baseCommit": "9bae0344ccb6a6e281f918fb33632dcc47c7db8e",
+            "submissionId": "8b942978-b2e2-455d-b262-ea7960bb9c6f",
+            "createdAt": "2026-12-22T22:46:51.900Z",
+            "finishedAt": "2026-12-22T22:47:20.570Z",
+            "invalidatedAt": "2026-12-22T22:47:20.583Z",
+            "invalidationReason": "correction assigned"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 19,
+      "at": "2026-12-22T22:47:20.792Z",
+      "type": "attempt",
+      "group": "pf-web1",
+      "attemptId": "1a483e53-3953-40c4-96c4-e99685d1091e",
+      "taskId": "T449",
+      "previousStatus": "doing",
+      "status": "doing",
+      "changes": {
+        "dispatch": {
+          "id": "62217af8-a506-4768-acb0-5f0603d6f6c7",
+          "runner": "6c2c8851-cb78-4dc5-9483-b3dc7a00376b",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": null,
+          "status": "starting",
+          "startedAt": "2026-12-22T22:47:20.792Z"
+        }
+      }
+    },
+    {
+      "sequence": 20,
+      "at": "2026-12-22T22:47:20.819Z",
+      "type": "attempt",
+      "group": "pf-web1",
+      "attemptId": "1a483e53-3953-40c4-96c4-e99685d1091e",
+      "taskId": "T449",
+      "previousStatus": "doing",
+      "status": "doing",
+      "changes": {
+        "dispatch": {
+          "id": "62217af8-a506-4768-acb0-5f0603d6f6c7",
+          "runner": "6c2c8851-cb78-4dc5-9483-b3dc7a00376b",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": null,
+          "status": "running",
+          "startedAt": "2026-12-22T22:47:20.792Z"
+        }
+      }
+    },
+    {
+      "sequence": 21,
+      "at": "2026-12-22T22:47:37.775Z",
+      "type": "attempt",
+      "group": "pf-web1",
+      "attemptId": "1a483e53-3953-40c4-96c4-e99685d1091e",
+      "taskId": "T449",
+      "previousStatus": "doing",
+      "status": "committing",
+      "changes": {
+        "status": "committing"
+      }
+    },
+    {
+      "sequence": 22,
+      "at": "2026-12-22T22:47:38.705Z",
+      "type": "attempt",
+      "group": "pf-web1",
+      "attemptId": "1a483e53-3953-40c4-96c4-e99685d1091e",
+      "taskId": "T449",
+      "previousStatus": "committing",
+      "status": "doing",
+      "changes": {
+        "status": "doing",
+        "reason": null
+      }
+    },
+    {
+      "sequence": 23,
+      "at": "2026-12-22T22:47:38.723Z",
+      "type": "attempt",
+      "group": "pf-web1",
+      "attemptId": "1a483e53-3953-40c4-96c4-e99685d1091e",
+      "taskId": "T449",
+      "previousStatus": "doing",
+      "status": "verifying",
+      "changes": {
+        "status": "verifying"
+      }
+    },
+    {
+      "sequence": 24,
+      "at": "2026-12-22T22:48:36.429Z",
+      "type": "attempt",
+      "group": "pf-web1",
+      "attemptId": "1a483e53-3953-40c4-96c4-e99685d1091e",
+      "taskId": "T449",
+      "previousStatus": "verifying",
+      "status": "ready",
+      "changes": {
+        "status": "ready",
+        "submissionId": "5ddff5c3-595b-413a-b852-d62d21ea79f6",
+        "submittedAt": "2026-12-22T22:48:36.428Z",
+        "steps": [
+          {
+            "taskId": "T449",
+            "commit": "a79bdb49890aab837020c272e8c3d6077e5bbeac",
+            "at": "2026-12-22T22:48:36.422Z",
+            "verification": [
+              {
+                "command": "pnpm lint && pnpm typecheck:affected && pnpm test:affected",
+                "startedAt": "2026-12-22T22:47:38.818Z",
+                "finishedAt": "2026-12-22T22:48:36.282Z"
+              }
+            ]
+          }
+        ],
+        "verification": [
+          {
+            "command": "pnpm lint && pnpm typecheck:affected && pnpm test:affected",
+            "startedAt": "2026-12-22T22:47:38.818Z",
+            "finishedAt": "2026-12-22T22:48:36.282Z"
+          }
+        ],
+        "verifiedCommit": "a79bdb49890aab837020c272e8c3d6077e5bbeac"
+      }
+    },
+    {
+      "sequence": 25,
+      "at": "2026-12-22T22:48:36.431Z",
+      "type": "attempt",
+      "group": "pf-web1",
+      "attemptId": "1a483e53-3953-40c4-96c4-e99685d1091e",
+      "taskId": "T449",
+      "previousStatus": "ready",
+      "status": "ready",
+      "changes": {
+        "dispatch": {
+          "id": "62217af8-a506-4768-acb0-5f0603d6f6c7",
+          "runner": "6c2c8851-cb78-4dc5-9483-b3dc7a00376b",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": null,
+          "status": "finished",
+          "startedAt": "2026-12-22T22:47:20.792Z",
+          "finishedAt": "2026-12-22T22:48:36.431Z",
+          "error": null,
+          "summary": "T449는 아직 실질적인 리뷰를 받지 못했으니, base 9bae0344 기준으로 다시 리뷰해야 합니다. 이번 리뷰(475721a4)는 리뷰어의 샌드박스가 시작되지 않아 diff를 읽지 못한 채 끝났고, 코드 결함은 지적하지 않았습니다. 리뷰어의 읽기 권한은 이 작업공간에서 고칠 수 없어 호스트가 복구해야 합니다.\n\n**이번에 바꾼 것:** 코드는 그대로 두고 태스크 result만 보완했습니다. 검증한 커밋과 검사 로그 ID, 리뷰가 아직 필요하다는 점을 적었습니다.\n\n**기존 증거가 유효한지 확인한 것**\n- 앞서 lint, typecheck, 테스트를 통과한 트리(71376d6c)와 제출 커밋 9a51d3c5는 태스크 문서만 다르고 코드는 같습니다.\n- 성능 측정에 쓴 `latent-web.ts`와 `latent-field.ts`도 현재 파일과 같습니다.\n- 그래서 lint, typecheck, 테스트는 다시 돌리지 않았습니다. 수정한 태스크 문서의 포맷과 spec 문서 검사만 새로 돌렸고 통과했습니다.\n\n**리뷰 때 볼 점**\n- 테스트는 `pnpm test:affected`를 그대로 실행하지 않고, 그 명령이 고른 패키지 4개를 같은 test 스크립트로 두 명령에 나눠 돌렸습니다.\n- web 첫 호출은 중앙값이 10.2 ms 늘어 5% 기준(9.8 ms)을 넘었고, 리뷰가 함께 허용한 paired MAD 기준(18.2 ms)으로 통과했습니다. 측정 중 호스트 부하가 높아 잡음이 큽니다.\n- 전체 `pnpm check`는 아직 돌리지 않았으며 최종 관문에 남깁니다."
+        }
+      }
+    },
+    {
+      "sequence": 26,
+      "at": "2026-12-22T22:48:36.545Z",
+      "type": "attempt",
+      "group": "pf-web1",
+      "attemptId": "1a483e53-3953-40c4-96c4-e99685d1091e",
+      "taskId": "T449",
+      "previousStatus": "ready",
+      "status": "reviewing",
+      "changes": {
+        "status": "reviewing",
+        "review": {
+          "id": "1188e2c6-21b8-4d6b-8f8e-44b6cc969316",
+          "owner": "6c2c8851-cb78-4dc5-9483-b3dc7a00376b/reviewer-1",
+          "status": "reviewing",
+          "commit": "a79bdb49890aab837020c272e8c3d6077e5bbeac",
+          "baseCommit": "9bae0344ccb6a6e281f918fb33632dcc47c7db8e",
+          "submissionId": "5ddff5c3-595b-413a-b852-d62d21ea79f6",
+          "createdAt": "2026-12-22T22:48:36.545Z"
+        }
+      }
+    },
+    {
+      "sequence": 27,
+      "at": "2026-12-22T22:48:37.064Z",
+      "type": "attempt",
+      "group": "pf-web1",
+      "attemptId": "1a483e53-3953-40c4-96c4-e99685d1091e",
+      "taskId": "T449",
+      "previousStatus": "reviewing",
+      "status": "reviewing",
+      "changes": {
+        "dispatch": {
+          "id": "43605b7d-6a1c-4c15-acd4-38451b40ef98",
+          "runner": "6c2c8851-cb78-4dc5-9483-b3dc7a00376b",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "codex",
+          "model": null,
+          "status": "starting",
+          "startedAt": "2026-12-22T22:48:37.064Z"
+        }
+      }
+    },
+    {
+      "sequence": 28,
+      "at": "2026-12-22T22:48:37.071Z",
+      "type": "attempt",
+      "group": "pf-web1",
+      "attemptId": "1a483e53-3953-40c4-96c4-e99685d1091e",
+      "taskId": "T449",
+      "previousStatus": "reviewing",
+      "status": "reviewing",
+      "changes": {
+        "dispatch": {
+          "id": "43605b7d-6a1c-4c15-acd4-38451b40ef98",
+          "runner": "6c2c8851-cb78-4dc5-9483-b3dc7a00376b",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "codex",
+          "model": null,
+          "status": "running",
+          "startedAt": "2026-12-22T22:48:37.064Z"
+        }
+      }
+    },
+    {
+      "sequence": 29,
+      "at": "2026-12-22T22:49:00.094Z",
+      "type": "attempt",
+      "group": "pf-web1",
+      "attemptId": "1a483e53-3953-40c4-96c4-e99685d1091e",
+      "taskId": "T449",
+      "previousStatus": "reviewing",
+      "status": "changes_requested",
+      "changes": {
+        "status": "changes_requested",
+        "reason": "T449 commit a79bdb4 remains unverified. Sandbox initialization failed, and automatic approval rejected all read-only inspection requests.",
+        "review": {
+          "id": "1188e2c6-21b8-4d6b-8f8e-44b6cc969316",
+          "owner": "6c2c8851-cb78-4dc5-9483-b3dc7a00376b/reviewer-1",
+          "status": "changes_requested",
+          "verdict": "changes_requested",
+          "summary": "T449 commit a79bdb4 remains unverified. Sandbox initialization failed, and automatic approval rejected all read-only inspection requests.",
+          "findings": [
+            {
+              "priority": "P2",
+              "where": "T449 — review evidence",
+              "message": "The diff against 9bae0344, acceptance criteria, SSOT, and worker test evidence remain inaccessible. The coordinator must restore read-only access and repeat the review before approval. No implementation defect has been established."
+            }
+          ],
+          "commit": "a79bdb49890aab837020c272e8c3d6077e5bbeac",
+          "baseCommit": "9bae0344ccb6a6e281f918fb33632dcc47c7db8e",
+          "submissionId": "5ddff5c3-595b-413a-b852-d62d21ea79f6",
+          "createdAt": "2026-12-22T22:48:36.545Z",
+          "finishedAt": "2026-12-22T22:49:00.094Z"
+        }
+      }
+    },
+    {
+      "sequence": 30,
+      "at": "2026-12-22T22:49:00.096Z",
+      "type": "attempt",
+      "group": "pf-web1",
+      "attemptId": "1a483e53-3953-40c4-96c4-e99685d1091e",
+      "taskId": "T449",
+      "previousStatus": "changes_requested",
+      "status": "changes_requested",
+      "changes": {
+        "dispatch": {
+          "id": "43605b7d-6a1c-4c15-acd4-38451b40ef98",
+          "runner": "6c2c8851-cb78-4dc5-9483-b3dc7a00376b",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "codex",
+          "model": null,
+          "status": "finished",
+          "startedAt": "2026-12-22T22:48:37.064Z",
+          "finishedAt": "2026-12-22T22:49:00.096Z",
+          "error": null,
+          "summary": "T449 commit a79bdb4 remains unverified. Sandbox initialization failed, and automatic approval rejected all read-only inspection requests."
+        }
+      }
+    },
+    {
+      "sequence": 31,
+      "at": "2026-12-22T22:49:00.174Z",
+      "type": "group",
+      "group": "pf-web1",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "runner": null,
+        "lastRun": {
+          "id": "6c2c8851-cb78-4dc5-9483-b3dc7a00376b",
+          "adapter": "builtin",
+          "providers": {
+            "worker": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            },
+            "reviewer": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          },
+          "workers": [
+            {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          ],
+          "startedAt": "2026-12-22T22:33:54.680Z",
+          "stoppedAt": "2026-12-22T22:49:00.174Z",
+          "dispatched": 4,
+          "outcome": "dispatch-limit",
+          "failures": [],
+          "autopilot": true,
+          "decisionWaitMs": 1000
+        }
+      }
+    },
+    {
+      "sequence": 32,
+      "at": "2026-12-22T22:49:49.527Z",
+      "type": "attempt",
+      "group": "pf-web1",
+      "attemptId": "1a483e53-3953-40c4-96c4-e99685d1091e",
+      "taskId": "T449",
+      "previousStatus": "changes_requested",
+      "status": "doing",
+      "changes": {
+        "owner": "yammy-pf132228",
+        "contributors": [
+          "6c2c8851-cb78-4dc5-9483-b3dc7a00376b/worker-1",
+          "yammy-pf132228"
+        ],
+        "status": "doing",
+        "verifiedCommit": null,
+        "review": null,
+        "reviewHistory": [
+          {
+            "id": "475721a4-79d6-4545-acb3-7a3fb9c8bb91",
+            "owner": "6c2c8851-cb78-4dc5-9483-b3dc7a00376b/reviewer-1",
+            "status": "changes_requested",
+            "verdict": "changes_requested",
+            "summary": "T449 review blocked. The sandbox failed to initialize, and approval requests for read-only inspection were rejected. Commit 9a51d3c remains unverified.",
+            "findings": [
+              {
+                "priority": "P2",
+                "where": "T449 — review evidence",
+                "message": "The assigned diff, acceptance criteria, SSOT, and worker test evidence could not be inspected. Restore read-only access and repeat the review against base 9bae0344 before approval. No implementation defect has been established."
+              }
+            ],
+            "commit": "9a51d3c5bf7400c1ef8f364536741f7876ea3bb0",
+            "baseCommit": "9bae0344ccb6a6e281f918fb33632dcc47c7db8e",
+            "submissionId": "8b942978-b2e2-455d-b262-ea7960bb9c6f",
+            "createdAt": "2026-12-22T22:46:51.900Z",
+            "finishedAt": "2026-12-22T22:47:20.570Z",
+            "invalidatedAt": "2026-12-22T22:47:20.583Z",
+            "invalidationReason": "correction assigned"
+          },
+          {
+            "id": "1188e2c6-21b8-4d6b-8f8e-44b6cc969316",
+            "owner": "6c2c8851-cb78-4dc5-9483-b3dc7a00376b/reviewer-1",
+            "status": "changes_requested",
+            "verdict": "changes_requested",
+            "summary": "T449 commit a79bdb4 remains unverified. Sandbox initialization failed, and automatic approval rejected all read-only inspection requests.",
+            "findings": [
+              {
+                "priority": "P2",
+                "where": "T449 — review evidence",
+                "message": "The diff against 9bae0344, acceptance criteria, SSOT, and worker test evidence remain inaccessible. The coordinator must restore read-only access and repeat the review before approval. No implementation defect has been established."
+              }
+            ],
+            "commit": "a79bdb49890aab837020c272e8c3d6077e5bbeac",
+            "baseCommit": "9bae0344ccb6a6e281f918fb33632dcc47c7db8e",
+            "submissionId": "5ddff5c3-595b-413a-b852-d62d21ea79f6",
+            "createdAt": "2026-12-22T22:48:36.545Z",
+            "finishedAt": "2026-12-22T22:49:00.094Z",
+            "invalidatedAt": "2026-12-22T22:49:49.527Z",
+            "invalidationReason": "correction assigned"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 33,
+      "at": "2026-12-22T22:49:49.619Z",
+      "type": "attempt",
+      "group": "pf-web1",
+      "attemptId": "1a483e53-3953-40c4-96c4-e99685d1091e",
+      "taskId": "T449",
+      "previousStatus": "doing",
+      "status": "verifying",
+      "changes": {
+        "status": "verifying"
+      }
+    },
+    {
+      "sequence": 34,
+      "at": "2026-12-22T22:49:49.764Z",
+      "type": "attempt",
+      "group": "pf-web1",
+      "attemptId": "1a483e53-3953-40c4-96c4-e99685d1091e",
+      "taskId": "T449",
+      "previousStatus": "verifying",
+      "status": "ready",
+      "changes": {
+        "status": "ready",
+        "reason": null,
+        "submittedBase": "9ec370cd9851faec216a9e459c415e86d4a2d3a3",
+        "submissionId": "895fd525-e333-423d-8853-dc29ebaf88ed",
+        "submittedAt": "2026-12-22T22:49:49.764Z",
+        "steps": [
+          {
+            "taskId": "T449",
+            "commit": "a79bdb49890aab837020c272e8c3d6077e5bbeac",
+            "at": "2026-12-22T22:49:49.759Z",
+            "verification": [
+              {
+                "command": "pnpm lint && pnpm typecheck:affected && pnpm test:affected",
+                "startedAt": "2026-12-22T22:49:49.696Z",
+                "finishedAt": "2026-12-22T22:49:49.696Z",
+                "cached": "2026-12-22T22:48:36.325Z"
+              }
+            ]
+          }
+        ],
+        "verification": [
+          {
+            "command": "pnpm lint && pnpm typecheck:affected && pnpm test:affected",
+            "startedAt": "2026-12-22T22:49:49.696Z",
+            "finishedAt": "2026-12-22T22:49:49.696Z",
+            "cached": "2026-12-22T22:48:36.325Z"
+          }
+        ],
+        "verifiedCommit": "a79bdb49890aab837020c272e8c3d6077e5bbeac"
+      }
+    },
+    {
+      "sequence": 35,
+      "at": "2026-12-22T22:49:50.418Z",
+      "type": "group",
+      "group": "pf-web1",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "runner": {
+          "id": "5cb01a26-3467-4adc-a2d3-3aa8948b7d93",
+          "adapter": "builtin",
+          "providers": {
+            "worker": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            },
+            "reviewer": {
+              "provider": "claude",
+              "model": null,
+              "version": "2.1.356 (Claude Code)"
+            }
+          },
+          "workers": [
+            {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          ],
+          "startedAt": "2026-12-22T22:49:50.415Z",
+          "autopilot": true,
+          "decisionWaitMs": 1000
+        }
+      }
+    },
+    {
+      "sequence": 36,
+      "at": "2026-12-22T22:49:50.502Z",
+      "type": "attempt",
+      "group": "pf-web1",
+      "attemptId": "1a483e53-3953-40c4-96c4-e99685d1091e",
+      "taskId": "T449",
+      "previousStatus": "ready",
+      "status": "reviewing",
+      "changes": {
+        "status": "reviewing",
+        "review": {
+          "id": "2a2807e9-ebbf-43c6-abae-8cca6f71c754",
+          "owner": "5cb01a26-3467-4adc-a2d3-3aa8948b7d93/reviewer-1",
+          "status": "reviewing",
+          "commit": "a79bdb49890aab837020c272e8c3d6077e5bbeac",
+          "baseCommit": "9ec370cd9851faec216a9e459c415e86d4a2d3a3",
+          "submissionId": "895fd525-e333-423d-8853-dc29ebaf88ed",
+          "createdAt": "2026-12-22T22:49:50.502Z"
+        }
+      }
+    },
+    {
+      "sequence": 37,
+      "at": "2026-12-22T22:49:51.688Z",
+      "type": "attempt",
+      "group": "pf-web1",
+      "attemptId": "1a483e53-3953-40c4-96c4-e99685d1091e",
+      "taskId": "T449",
+      "previousStatus": "reviewing",
+      "status": "reviewing",
+      "changes": {
+        "dispatch": {
+          "id": "405c4b95-8b4f-4b1f-8c31-deaf75f1c911",
+          "runner": "5cb01a26-3467-4adc-a2d3-3aa8948b7d93",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "claude",
+          "model": null,
+          "status": "starting",
+          "startedAt": "2026-12-22T22:49:51.688Z"
+        }
+      }
+    },
+    {
+      "sequence": 38,
+      "at": "2026-12-22T22:49:51.695Z",
+      "type": "attempt",
+      "group": "pf-web1",
+      "attemptId": "1a483e53-3953-40c4-96c4-e99685d1091e",
+      "taskId": "T449",
+      "previousStatus": "reviewing",
+      "status": "reviewing",
+      "changes": {
+        "dispatch": {
+          "id": "405c4b95-8b4f-4b1f-8c31-deaf75f1c911",
+          "runner": "5cb01a26-3467-4adc-a2d3-3aa8948b7d93",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "claude",
+          "model": null,
+          "status": "running",
+          "startedAt": "2026-12-22T22:49:51.688Z"
+        }
+      }
+    },
+    {
+      "sequence": 39,
+      "at": "2026-12-22T22:50:20.948Z",
+      "type": "attempt",
+      "group": "pf-web1",
+      "attemptId": "1a483e53-3953-40c4-96c4-e99685d1091e",
+      "taskId": "T449",
+      "previousStatus": "reviewing",
+      "status": "approved",
+      "changes": {
+        "status": "approved",
+        "review": {
+          "id": "2a2807e9-ebbf-43c6-abae-8cca6f71c754",
+          "owner": "5cb01a26-3467-4adc-a2d3-3aa8948b7d93/reviewer-1",
+          "status": "approved",
+          "verdict": "approved",
+          "summary": "T449 at a79bdb49 meets its acceptance; no P1, P2 or P3 findings.\n\nBehaviour: `universeLatentWeb(detail)` holds one web per document. It compares all four `LatentWebDetail` fields, copies the detail key, and replaces the entry when the profile differs. `generateLatentWeb` and its random stream are unchanged, and the showcase callers still use it. `useSceneAssembly` and `EmptySky` both use the new export, so a remounted sky reuses the same web. This is consistent with VIS-7 and VIS-28.\n\nShared arrays: I read the consumers and none writes them. `WebDust` slices its attributes, `WebHairline` copies into its own buffers, and the lighting pass writes only to each geometry's own colour array. `latentWebSpentMask` fills its own array, and the awaken code only reads `knots`. Geometry disposal does not touch the shared arrays.\n\nTests: they cover identity for equal details, equality with a fresh generation on both profiles, replacement on each field, a caller mutating its detail object, and remounting both callers.\n\nCheck evidence: I ran no tests; I read the worker's logs. Lint and affected typecheck completed cleanly. Tests passed in universe (412), universe-render (73), mobile (162) and web (666). The recorded test tree 71376d6c differs from this commit only in the T449 task file. The affected suites ran as two split commands covering the same four packages, not as the literal `pnpm test:affected`. The host's own verification entry is a cached result with no output.\n\nTiming evidence, as recorded and not re-measured: the worker's web first call was 10.18 ms slower, inside the 18.24 ms allowance but on a loaded host. The coordinator's idle-host run recorded a paired difference of -2.5 ms on the first call and 0.004 ms for the second call, which meets the thresholds.\n\nLeft to the coordinator: the full `pnpm check` on the integrated candidate. No browser timing is claimed.",
+          "findings": [],
+          "commit": "a79bdb49890aab837020c272e8c3d6077e5bbeac",
+          "baseCommit": "9ec370cd9851faec216a9e459c415e86d4a2d3a3",
+          "submissionId": "895fd525-e333-423d-8853-dc29ebaf88ed",
+          "createdAt": "2026-12-22T22:49:50.502Z",
+          "finishedAt": "2026-12-22T22:50:20.948Z"
+        }
+      }
+    },
+    {
+      "sequence": 40,
+      "at": "2026-12-22T22:50:20.951Z",
+      "type": "attempt",
+      "group": "pf-web1",
+      "attemptId": "1a483e53-3953-40c4-96c4-e99685d1091e",
+      "taskId": "T449",
+      "previousStatus": "approved",
+      "status": "approved",
+      "changes": {
+        "dispatch": {
+          "id": "405c4b95-8b4f-4b1f-8c31-deaf75f1c911",
+          "runner": "5cb01a26-3467-4adc-a2d3-3aa8948b7d93",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "claude",
+          "model": null,
+          "status": "finished",
+          "startedAt": "2026-12-22T22:49:51.688Z",
+          "finishedAt": "2026-12-22T22:50:20.951Z",
+          "error": null,
+          "summary": "T449 at a79bdb49 meets its acceptance; no P1, P2 or P3 findings.\n\nBehaviour: `universeLatentWeb(detail)` holds one web per document. It compares all four `LatentWebDetail` fields, copies the detail key, and replaces the entry when the profile differs. `generateLatentWeb` and its random stream are unchanged, and the showcase callers still use it. `useSceneAssembly` and `EmptySky` both use the new export, so a remounted sky reuses the same web. This is consistent with VIS-7 and VIS-28.\n\nShared arrays: I read the consumers and none writes them. `WebDust` slices its attributes, `WebHairline` copies into its own buffers, and the lighting pass writes only to each geometry's own colour array. `latentWebSpentMask` fills its own array, and the awaken code only reads `knots`. Geometry disposal does not touch the shared arrays.\n\nTests: they cover identity for equal details, equality with a fresh generation on both profiles, replacement on each field, a caller mutating its detail object, and remounting both callers.\n\nCheck evidence: I ran no tests; I read the worker's logs. Lint and affected typecheck completed cleanly. Tests passed in universe (412), universe-render (73), mobile (162) and web (666). The recorded test tree 71376d6c differs from this commit only in the T449 task file. The affected suites ran as two split commands covering the same four packages, not as the literal `pnpm test:affected`. The host's own verification entry is a cached result with no output.\n\nTiming evidence, as recorded and not re-measured: the worker's web first call was 10.18 ms slower, inside the 18.24 ms allowance but on a loaded host. The coordinator's idle-host run recorded a paired difference of -2.5 ms on the first call and 0.004 ms for the second call, which meets the thresholds.\n\nLeft to the coordinator: the full `pnpm check` on the integrated candidate. No browser timing is claimed."
+        }
+      }
+    },
+    {
+      "sequence": 41,
+      "at": "2026-12-22T22:50:20.965Z",
+      "type": "attempt",
+      "group": "pf-web1",
+      "attemptId": "1a483e53-3953-40c4-96c4-e99685d1091e",
+      "taskId": "T449",
+      "previousStatus": "approved",
+      "status": "integrating",
+      "changes": {
+        "status": "integrating"
+      }
+    }
+  ]
+}

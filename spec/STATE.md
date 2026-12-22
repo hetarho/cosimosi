@@ -121,7 +121,6 @@ gusta-registered: true
 | T346 | Restore the glow star cores lost to the occlusion fix | ARCH | T344 | blocked@261213 |
 | T347 | Multisample the web scene pass where it is measured to fit | ARCH | T342 | blocked@261213 |
 | T428 | GUSTA skill copies, TASTE.md and sketch leftovers stop widening the affected checks | ARCH | - | todo |
-| T449 | Reuse the generated latent web across scene mounts | VIS ARCH | - | todo |
 
 ## work
 | id | workers | total | done | remaining | running | review | blocked | updated | history |
@@ -137,6 +136,7 @@ gusta-registered: true
 | ym8b32f9-light | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 2026-12-22T00:33:28.488Z | [history](work/ym8b32f9-light.json) |
 | ym8b32f9-dust | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 2026-12-22T01:15:44.836Z | [history](work/ym8b32f9-dust.json) |
 | ym8b32f9-sky | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 2026-12-22T02:10:54.173Z | [history](work/ym8b32f9-sky.json) |
+| pf-web1 | 2 | 1 | 1 | 0 | 0 | 0 | 0 | 2026-12-22T22:50:21.701Z | [history](work/pf-web1.json) |
 
 ## next
 - inspect work board for remaining tasks

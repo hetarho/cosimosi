@@ -5,6 +5,7 @@ import { act, cleanup, render, screen } from '@testing-library/react'
 import { Component, useEffect, type ComponentType, type ReactNode } from 'react'
 
 import { Button, TextField, dustRegistry } from '@cosimosi/ui'
+import { LATENT_WEB_DETAIL, universeLatentWeb } from '@cosimosi/universe/scene'
 
 // The renderer cannot run in jsdom. The stub canvas reports whether the sky's loop is asked to run;
 // the stub dust layer attaches once the commit is done, as a renderer that has started does, and
@@ -155,6 +156,16 @@ describe('EmptySky', () => {
     expect(
       (scene.web?.web as { knots: { count: number } } | undefined)?.knots.count,
     ).toBeGreaterThan(0)
+  })
+
+  it('draws the shared universe web again on a later mount', () => {
+    const view = render(<EmptySky />)
+    const web = scene.web?.web
+    view.unmount()
+    scene.web = null
+    render(<EmptySky />)
+    expect(web).toBe(universeLatentWeb(LATENT_WEB_DETAIL.web))
+    expect((scene.web as Record<string, unknown> | null)?.web).toBe(web)
   })
 
   it('mounts only the poster under reduced motion, never the canvas', () => {

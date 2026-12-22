@@ -154,8 +154,31 @@ export function universeLatentWebParams(detail: LatentWebDetail): LatentWebParam
   }
 }
 
+let heldUniverseWeb: { readonly detail: LatentWebDetail; readonly web: LatentWeb } | null = null
+
 /**
- * Assign the geometry once at mount. The frame loop reads these buffers without resampling.
+ * The universe's own web, kept for the document's life so a sky that mounts again does not generate
+ * it again. One web is held: another detail profile replaces it. Every caller shares the same
+ * arrays, so nothing may write them.
+ */
+export function universeLatentWeb(detail: LatentWebDetail): LatentWeb {
+  const held = heldUniverseWeb
+  if (
+    held &&
+    held.detail.moteSpacing === detail.moteSpacing &&
+    held.detail.knotMotes === detail.knotMotes &&
+    held.detail.strandSegments === detail.strandSegments &&
+    held.detail.reach === detail.reach
+  )
+    return held.web
+  const web = generateLatentWeb(universeLatentWebParams(detail))
+  // A copy, so a caller changing its own detail object cannot relabel the held web.
+  heldUniverseWeb = { detail: { ...detail }, web }
+  return web
+}
+
+/**
+ * Generate the geometry afresh. The frame loop reads these buffers without resampling.
  */
 export function generateLatentWeb(params: LatentWebParams): LatentWeb {
   const random = seededRandom(params.seed)
