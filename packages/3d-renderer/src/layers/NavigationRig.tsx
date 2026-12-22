@@ -238,7 +238,7 @@ export function NavigationRig({
       stepStartQuaternion: new Quaternion(),
       turn: new Quaternion(),
       recorded: false,
-      interacting: false,
+      pointers: new Set<number>(),
       idleFrame: false,
     }),
     [],
@@ -286,18 +286,18 @@ export function NavigationRig({
     controlsRef.current = controls
     // OrbitControls moves the camera inside its own pointer, touch and wheel handlers, between
     // frames, and announces each gesture with `start` before touching the camera. The float is
-    // taken off exactly there and stays off until `end`, so those handlers only ever see the
-    // un-floated pose — the same pose a rig without the float would hand them.
+    // taken off exactly there, so those handlers only ever see the un-floated pose — the same pose
+    // a rig without the float would hand them.
     const onStart = () => {
       liftRestFloat(camera, rest)
       resetRestFloat(rest.state)
-      rest.interacting = true
-    }
-    const onEnd = () => {
-      rest.interacting = false
     }
     controls.addEventListener('start', onStart)
-    controls.addEventListener('end', onEnd)
+    // How long a gesture lasts is read from the pointers themselves, not from `start` / `end`:
+    // TrackballControls sends `end` when any one finger of a pinch lifts and none on
+    // `pointercancel`, and OrbitControls may send `start` more than once per gesture. While any
+    // pointer is down, nothing is calm.
+    const untrackPointers = trackPointers(el, rest.pointers)
     // A mode swap starts from the view it inherits rather than from a pose chosen in a previous one.
     pinnedMemory.hasHome = false
     pinnedMemory.settled = false
@@ -311,8 +311,7 @@ export function NavigationRig({
       controlsRef.current = null
       unobserve()
       controls.removeEventListener('start', onStart)
-      controls.removeEventListener('end', onEnd)
-      rest.interacting = false
+      untrackPointers()
       controls.dispose()
     }
   }, [
@@ -370,7 +369,7 @@ export function NavigationRig({
     frame.delta = delta
     frame.calm =
       rest.idleFrame &&
-      !rest.interacting &&
+      rest.pointers.size === 0 &&
       !reducedMotion &&
       (!pinned || pinnedMemory.settled) &&
       !movedBetween &&
@@ -474,10 +473,48 @@ interface RestFloatMemory {
   readonly turn: Quaternion
   /** False until a frame has recorded the pose; nothing to compare against before that. */
   recorded: boolean
-  /** Between a control's `start` and `end`: a gesture is live, so nothing is calm. */
-  interacting: boolean
+  /** Pointers down on the canvas: while any is, a gesture is live and nothing is calm. */
+  readonly pointers: Set<number>
   /** Set by the step when it ran an idle frame. */
   idleFrame: boolean
+}
+
+/** The slice of a pointer event the gesture tracker reads. */
+interface PointerLike {
+  readonly pointerId: number
+  readonly isPrimary?: boolean
+}
+interface PointerEventTarget {
+  addEventListener(type: string, listener: (event: PointerLike) => void): void
+  removeEventListener(type: string, listener: (event: PointerLike) => void): void
+}
+
+/**
+ * Keeps `pointers` to the ids down on `element`: added on `pointerdown` there, removed on
+ * `pointerup` or `pointercancel` anywhere in its document (the controls capture the pointer, and
+ * a release can land outside the canvas). A primary pointer going down means no older one of its
+ * kind is still down, so it also clears ids whose release never arrived. Structural types keep
+ * this body typechecking in the native build, where it is never reached (no DOM controls).
+ */
+function trackPointers(element: unknown, pointers: Set<number>): () => void {
+  const target = element as PointerEventTarget & { readonly ownerDocument: PointerEventTarget }
+  const doc = target.ownerDocument
+  const down = (event: PointerLike) => {
+    if (event.isPrimary) pointers.clear()
+    pointers.add(event.pointerId)
+  }
+  const up = (event: PointerLike) => {
+    pointers.delete(event.pointerId)
+  }
+  target.addEventListener('pointerdown', down)
+  doc.addEventListener('pointerup', up)
+  doc.addEventListener('pointercancel', up)
+  return () => {
+    target.removeEventListener('pointerdown', down)
+    doc.removeEventListener('pointerup', up)
+    doc.removeEventListener('pointercancel', up)
+    pointers.clear()
+  }
 }
 
 /**

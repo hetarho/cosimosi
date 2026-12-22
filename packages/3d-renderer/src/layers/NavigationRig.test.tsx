@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { render } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi, type Mock } from 'vitest'
-import { PerspectiveCamera, Quaternion, Vector3 } from 'three/webgpu'
+import { PerspectiveCamera, Quaternion, Vector3, type Camera } from 'three/webgpu'
 
 import { NavigationRig, type NavigationPose, type PinnedView } from './NavigationRig.tsx'
 import { createPinnedOffset, readPinnedOffset } from './pinned-pose.ts'
@@ -77,33 +77,46 @@ vi.mock('three/addons/controls/OrbitControls.js', () => ({
   },
 }))
 
-vi.mock('three/addons/controls/TrackballControls.js', () => ({
-  TrackballControls: class extends Gestures {
-    enabled = true
-    target = new Vector3()
-    minDistance = 0
-    maxDistance = 0
-    staticMoving = true
-    dynamicDampingFactor = 0
-    zoomSpeed = 0
-    rotateSpeed = 0
-    panSpeed = 0
-    handleResize = vi.fn()
-    update = vi.fn(readByControls)
-    dispose = vi.fn()
-    constructor() {
-      super()
-      trackballs.push(this)
-    }
-  },
-}))
+// `realTrackball.on` makes the next rig build a real TrackballControls on its element instead.
+const realTrackball = vi.hoisted(() => ({ on: false }))
+vi.mock('three/addons/controls/TrackballControls.js', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('three/addons/controls/TrackballControls.js')>()
+  return {
+    TrackballControls: class extends Gestures {
+      enabled = true
+      target = new Vector3()
+      minDistance = 0
+      maxDistance = 0
+      staticMoving = true
+      dynamicDampingFactor = 0
+      zoomSpeed = 0
+      rotateSpeed = 0
+      panSpeed = 0
+      handleResize = vi.fn()
+      update = vi.fn(readByControls)
+      dispose = vi.fn()
+      constructor(object: Camera, element: HTMLElement) {
+        super()
+        if (realTrackball.on) {
+          const real = new actual.TrackballControls(object, element)
+          trackballs.push(real)
+          return real as never
+        }
+        trackballs.push(this)
+      }
+    },
+  }
+})
 
 let camera = new PerspectiveCamera()
+// One canvas element per test, so the rig's effect keeps its controls across rerenders and a test
+// can dispatch pointer events on what the controls are attached to.
+let element = document.createElement('div')
+let gl = { domElement: element }
 let frame: ((state: unknown, delta: number) => void) | null = null
 
 vi.mock('@react-three/fiber', () => ({
-  useThree: (selector: (state: Record<string, unknown>) => unknown) =>
-    selector({ camera, gl: { domElement: document.createElement('div') } }),
+  useThree: (selector: (state: Record<string, unknown>) => unknown) => selector({ camera, gl }),
   useFrame: (callback: (state: unknown, delta: number) => void) => {
     frame = callback
   },
@@ -146,11 +159,38 @@ function offsetFrom(center: readonly [number, number, number]) {
   }
 }
 
+/** A pointer event as the controls and the rig read it; `up` and `cancel` bubble to the document. */
+function pointer(
+  type: 'pointerdown' | 'pointermove' | 'pointerup' | 'pointercancel',
+  pointerId: number,
+  { touch = false, primary = pointerId === 1, x = 400, y = 300 } = {},
+) {
+  const event = new Event(type, { bubbles: true })
+  Object.assign(event, {
+    pointerId,
+    pointerType: touch ? 'touch' : 'mouse',
+    isPrimary: primary,
+    button: 0,
+    pageX: x,
+    pageY: y,
+    clientX: x,
+    clientY: y,
+  })
+  element.dispatchEvent(event)
+}
+
 beforeEach(() => {
   orbits.length = 0
   trackballs.length = 0
   frame = null
   camera = new PerspectiveCamera()
+  element.remove()
+  // Attached, so a release dispatched on it bubbles to the document as in a page.
+  element = document.body.appendChild(document.createElement('div'))
+  // jsdom has no pointer capture; the real controls call it on the first pointer down.
+  Object.assign(element, { setPointerCapture() {}, releasePointerCapture() {} })
+  gl = { domElement: element }
+  realTrackball.on = false
   seen.nudge = null
   seen.creep = null
   seen.turn = null
@@ -566,21 +606,69 @@ describe('NavigationRig — rest float', () => {
     },
   )
 
-  it.each(holds)('%s: a held gesture keeps the float off until it ends', (_, pinned) => {
+  it.each(holds)('%s: a held pointer keeps the float off until it lifts', (_, pinned) => {
     mount(pinned)
     run(5)
     expect(floated().length()).toBeGreaterThan(0)
     const before = seen.position.clone()
-    // The pointer goes down and stays still: the float comes off at once, exactly.
+    // The pointer goes down and stays still: the controls announce `start`, and the float comes
+    // off at once, exactly.
+    pointer('pointerdown', 1)
     gestures(pinned).announce('start')
     expect(camera.position.toArray()).toEqual(before.toArray())
+    // An early `end` (a control that announces one per finger) does not end the hold.
+    gestures(pinned).announce('end')
     for (let i = 0; i < 5 * 60; i++) {
       frame?.(null, 1 / 60)
       expect(camera.position.toArray()).toEqual(seen.position.toArray())
     }
-    gestures(pinned).announce('end')
+    pointer('pointerup', 1)
     run(FLOAT.floatAfter + 1)
     expect(floated().length()).toBeGreaterThan(0)
+  })
+
+  // The free hold against a real TrackballControls on the rig's element: it sends `end` when one
+  // finger of a pinch lifts and nothing on `pointercancel`.
+  function mountRealTrackball() {
+    realTrackball.on = true
+    mount(false)
+    const real = trackballs[0] as unknown as {
+      screen: { left: number; top: number; width: number; height: number }
+      update(): boolean
+    }
+    real.screen = { left: 0, top: 0, width: 800, height: 600 }
+    const update = real.update.bind(real)
+    real.update = () => {
+      const changed = update()
+      seen.wrote.copy(camera.position)
+      return changed
+    }
+    run(5)
+    expect(camera.position.distanceTo(seen.wrote)).toBeGreaterThan(0)
+  }
+
+  it('free: one finger lifting from a pinch keeps the float off while the other stays down', () => {
+    mountRealTrackball()
+    pointer('pointerdown', 1, { touch: true, x: 300 })
+    pointer('pointerdown', 2, { touch: true, x: 500 })
+    pointer('pointerup', 2, { touch: true, x: 500 })
+    for (let i = 0; i < 5 * 60; i++) {
+      frame?.(null, 1 / 60)
+      expect(camera.position.toArray()).toEqual(seen.wrote.toArray())
+    }
+    pointer('pointerup', 1, { touch: true, x: 300 })
+    run(FLOAT.floatAfter + 1)
+    expect(camera.position.distanceTo(seen.wrote)).toBeGreaterThan(0)
+  })
+
+  it('free: a cancelled touch ends the gesture, though the trackball sends no end', () => {
+    mountRealTrackball()
+    pointer('pointerdown', 1, { touch: true })
+    frame?.(null, 1 / 60)
+    expect(camera.position.toArray()).toEqual(seen.wrote.toArray())
+    pointer('pointercancel', 1, { touch: true })
+    run(FLOAT.floatAfter + 1)
+    expect(camera.position.distanceTo(seen.wrote)).toBeGreaterThan(0)
   })
 
   it.each(holds)(
