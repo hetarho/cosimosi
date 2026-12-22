@@ -80,5 +80,12 @@ export const UNIVERSE_CAMERA_RIG = {
     maxAngle: 0.006,
     /** Largest drift in world units, so a far view does not swing a whole star spacing. */
     amplitude: 1.2,
+    /**
+     * Fastest the un-floated view may move and still count as at rest, per second — a share of
+     * the look distance for position, radians for a turn. ~0.06 px/s on a 1000 px tall view:
+     * nothing a viewer can see, which is what a damped control's coast and a TrackballControls
+     * zoom's endless 1 ± ulp rescale sit under.
+     */
+    stillRate: 6e-5,
   },
 } as const

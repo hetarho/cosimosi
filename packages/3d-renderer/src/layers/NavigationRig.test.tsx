@@ -6,6 +6,7 @@ import { PerspectiveCamera, Quaternion, Vector3 } from 'three/webgpu'
 import { NavigationRig, type NavigationPose, type PinnedView } from './NavigationRig.tsx'
 import { createPinnedOffset, readPinnedOffset } from './pinned-pose.ts'
 import type { RestFloatConfig } from './rest-float.ts'
+import { applyTrackballFeel } from './trackball-feel.ts'
 
 // The real controls attach pointer listeners and run their own math. What is under test is the rig's
 // own half — the pinned envelope and the return — so both families are plain records here, and the
@@ -14,13 +15,16 @@ const orbits = vi.hoisted<Record<string, unknown>[]>(() => [])
 const trackballs = vi.hoisted<{ enabled: boolean; update(): void }[]>(() => [])
 // The pose the controls last read in update() — the camera the rig steps from, without the float.
 // `nudge` lets a test play a control that moves the camera inside one step, `creep` and `turn`
-// inside every one.
+// inside every one; `real` hands update() to a real control on the same camera.
 const seen = {
   position: new Vector3(),
   quaternion: new Quaternion(),
   nudge: null as Vector3 | null,
   creep: null as Vector3 | null,
   turn: null as Quaternion | null,
+  real: null as { update(): unknown } | null,
+  /** Where the controls left the camera — the un-floated pose after the step. */
+  wrote: new Vector3(),
 }
 function readByControls() {
   seen.position.copy(camera.position)
@@ -31,6 +35,8 @@ function readByControls() {
   }
   if (seen.creep) camera.position.add(seen.creep)
   if (seen.turn) camera.quaternion.premultiply(seen.turn)
+  seen.real?.update()
+  seen.wrote.copy(camera.position)
 }
 // The `start` / `end` announcements both control families make around a gesture.
 const { Gestures } = vi.hoisted(() => {
@@ -148,6 +154,7 @@ beforeEach(() => {
   seen.nudge = null
   seen.creep = null
   seen.turn = null
+  seen.real = null
 })
 
 describe('NavigationRig — arrival', () => {
@@ -407,6 +414,7 @@ describe('NavigationRig — rest float', () => {
     periods: [7.3, 9.7],
     maxAngle: 0.006,
     amplitude: 1.2,
+    stillRate: 6e-5,
   }
   const START = new Vector3(-120, 40, 30)
   const CENTER: [number, number, number] = [0, 0, 0]
@@ -600,42 +608,91 @@ describe('NavigationRig — rest float', () => {
     expect(camera.position.toArray()).toEqual(seen.position.toArray())
   })
 
-  // The boundary of calm is exact: the smallest change a step can make — a couple of ulps of
-  // position, or a turn of 1e-12 rad (below any rounding allowance) — is movement.
-  const creeps = [
-    ['free', 'position', false],
-    ['pinned', 'position', true],
-    ['free', 'orientation', false],
-    ['pinned', 'orientation', true],
-  ] as const
+  // The boundary of calm is a rate a viewer cannot see: `stillRate` of the look distance per
+  // second, or `stillRate` radians per second. Twice it ends calm; half of it is rest, and the
+  // un-floated pose still follows the control. Pinned on both sides, at three frame rates.
+  const rates = [30, 60, 120] as const
+  const creeps = holds.flatMap(([hold, pinned]) =>
+    (['position', 'orientation'] as const).flatMap((kind) =>
+      rates.flatMap((hz) =>
+        ([2, 0.5] as const).map((times) => [hold, kind, hz, times, pinned] as const),
+      ),
+    ),
+  )
   it.each(creeps)(
-    '%s: a continuous %s change of rounding size ends calm and never starts the float',
-    (_, kind, pinned) => {
+    '%s: a continuous %s change at %i Hz, %f × stillRate',
+    (_, kind, hz, times, pinned) => {
       mount(pinned)
       run(5)
       expect(floated().length()).toBeGreaterThan(0)
+      const delta = 1 / hz
+      const perFrame = times * FLOAT.stillRate * delta
+      const lookDistance = seen.position.length()
       if (kind === 'position') {
-        // ~2 ulps of a coordinate near 120 per frame.
-        seen.creep = new Vector3(120 * Number.EPSILON, 0, 0)
+        seen.creep = new Vector3(perFrame * lookDistance, 0, 0)
       } else {
-        seen.turn = new Quaternion().setFromAxisAngle(new Vector3(0, 0, 1), 1e-12)
+        seen.turn = new Quaternion().setFromAxisAngle(new Vector3(0, 0, 1), perFrame)
       }
-      run(FLOAT.fadeOut + 0.05)
-      for (let i = 0; i < 10 * 60; i++) {
-        const quaternion = camera.quaternion.clone()
-        frame?.(null, 1 / 60)
-        if (seen.creep) {
-          expect(camera.position.toArray()).toEqual(seen.position.clone().add(seen.creep).toArray())
-        } else expect(camera.position.toArray()).toEqual(seen.position.toArray())
-        if (kind === 'orientation') expect(camera.quaternion.equals(quaternion)).toBe(false)
+      const from = seen.position.clone()
+      const fromQuaternion = seen.quaternion.clone()
+      const frames = Math.round(10 * hz)
+      for (let i = 0; i < frames; i++) {
+        frame?.(null, delta)
+        const unfloated = seen.creep ? seen.position.clone().add(seen.creep) : seen.position
+        const offset = camera.position.distanceTo(unfloated)
+        if (times > 1 && i * delta > FLOAT.fadeOut + 0.05) expect(offset).toBe(0)
       }
-      // Once it stops, the float comes back.
-      seen.creep = null
-      seen.turn = null
-      run(FLOAT.floatAfter + 1)
-      expect(floated().length()).toBeGreaterThan(0)
+      if (times < 1) {
+        // At rest: floating, and the un-floated pose went where the control took it.
+        const unfloated = seen.creep ? seen.position.clone().add(seen.creep) : seen.position
+        expect(camera.position.distanceTo(unfloated)).toBeGreaterThan(0)
+        if (kind === 'position') {
+          expect(seen.position.distanceTo(from)).toBeCloseTo(
+            (frames - 1) * perFrame * lookDistance,
+            6,
+          )
+        } else {
+          expect(seen.quaternion.angleTo(fromQuaternion)).toBeGreaterThan((frames - 2) * perFrame)
+        }
+      }
     },
   )
+
+  it('floats again in the free hold after a damped TrackballControls drag zoom leaves its ulp residue', async () => {
+    const { TrackballControls: Real } = await vi.importActual<
+      typeof import('three/addons/controls/TrackballControls.js')
+    >('three/addons/controls/TrackballControls.js')
+    mount(false)
+    run(5)
+    expect(floated().length()).toBeGreaterThan(0)
+    // A real trackball on the same camera does the zooming; the rig's control hands it update().
+    const real = new Real(camera)
+    applyTrackballFeel(real)
+    real.update()
+    seen.real = real
+    gestures(false).announce('start')
+    // A drag (or pinch) zoom: the pointer's screen height moves the zoom's end, and the damped
+    // start chases it — the path that leaves a 1 ± ulp rescale running for good (a wheel's end
+    // stays at 0, and its coast does stop exactly).
+    ;(real as unknown as { _zoomEnd: { y: number } })._zoomEnd.y += 0.3
+    gestures(false).announce('end')
+    // While the zoom coasts visibly, the float is off: the camera is where the trackball left it.
+    for (let i = 0; i < 30; i++) {
+      frame?.(null, 1 / 60)
+      expect(camera.position.toArray()).toEqual(seen.wrote.toArray())
+    }
+    run(10)
+    // The residue is real: the trackball still rescales the camera in the last second …
+    let changed = 0
+    for (let i = 0; i < 60; i++) {
+      const before = seen.position.clone()
+      frame?.(null, 1 / 60)
+      if (!seen.position.equals(before)) changed++
+    }
+    expect(changed).toBeGreaterThan(0)
+    // … and the view, at rest to the eye, floats again.
+    expect(camera.position.distanceTo(seen.wrote)).toBeGreaterThan(0)
+  })
 
   it.each(holds)(
     '%s: a focus glide from a floating rest lands where it does without the float',

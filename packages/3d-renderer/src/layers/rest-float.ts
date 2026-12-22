@@ -19,6 +19,11 @@ export interface RestFloatConfig {
   readonly maxAngle: number
   /** Largest offset length, in world units. */
   readonly amplitude: number
+  /**
+   * Per second: the un-floated pose moving slower than this share of the look distance (or turning
+   * slower than this many radians) is at rest. The rig applies it; the reducer only carries it.
+   */
+  readonly stillRate: number
 }
 
 export interface RestFloatState {
@@ -83,9 +88,11 @@ export function stepRestFloat(
   const dt = Math.max(frame.delta, 0)
   state.time += dt
   state.still = frame.calm ? state.still + dt : 0
+  // The fade-in counts only the calm time past `floatAfter` — in the frame that crosses it, the
+  // part after the crossing — while the fade-out counts the whole frame.
   let weight =
     frame.calm && state.still >= config.floatAfter
-      ? state.weight + dt / config.fadeIn
+      ? state.weight + Math.min(dt, state.still - config.floatAfter) / config.fadeIn
       : state.weight - dt / config.fadeOut
   if (weight < WEIGHT_SNAP) weight = 0
   else if (weight > 1 - WEIGHT_SNAP) weight = 1

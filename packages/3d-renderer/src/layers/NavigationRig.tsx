@@ -236,6 +236,7 @@ export function NavigationRig({
       offset: new Vector3(),
       stepStart: new Vector3(),
       stepStartQuaternion: new Quaternion(),
+      turn: new Quaternion(),
       recorded: false,
       interacting: false,
       idleFrame: false,
@@ -356,11 +357,15 @@ export function NavigationRig({
     rest.idleFrame = false
     stepRig(delta)
     const lookDistance = camera.position.distanceTo(lookTarget)
-    // Exact: any change the step made to the un-floated pose, however small, is movement. (A
-    // damped TrackballControls zoom can leave a 1 ± ulp rescale running every frame; that keeps
-    // the free view from floating, by this contract, until the next gesture settles it.)
+    // Movement is what a viewer could see: faster than `stillRate` of the look distance per second,
+    // or a turn faster than `stillRate` radians per second. Below it — a damped control's coast,
+    // TrackballControls' endless 1 ± ulp zoom rescale — the pose is at rest, and it still follows
+    // whatever the controls wrote. Gestures and between-frame writes end calm at any size.
+    const reach = restFloat.stillRate * lookDistance * delta
     const movedWithin =
-      !camera.position.equals(rest.stepStart) || !camera.quaternion.equals(rest.stepStartQuaternion)
+      camera.position.distanceToSquared(rest.stepStart) > reach * reach ||
+      turnAngle(rest.turn, rest.stepStartQuaternion, camera.quaternion) >
+        restFloat.stillRate * delta
     const frame = rest.frame
     frame.delta = delta
     frame.calm =
@@ -465,12 +470,26 @@ interface RestFloatMemory {
   readonly offset: Vector3
   readonly stepStart: Vector3
   readonly stepStartQuaternion: Quaternion
+  /** Scratch for the turn between the step's start and end. */
+  readonly turn: Quaternion
   /** False until a frame has recorded the pose; nothing to compare against before that. */
   recorded: boolean
   /** Between a control's `start` and `end`: a gesture is live, so nothing is calm. */
   interacting: boolean
   /** Set by the step when it ran an idle frame. */
   idleFrame: boolean
+}
+
+/**
+ * The angle of the turn from `from` to `to`, in radians. Read from the relative rotation's axis
+ * and scalar parts with atan2 rather than `Quaternion.angleTo`'s acos of a dot product: near zero
+ * the acos is blind below ~3e-8 rad and the dot shifts with any rounding in the quaternions' norm,
+ * where this ratio stays exact enough for a per-frame threshold of a few 1e-7 rad.
+ */
+function turnAngle(scratch: Quaternion, from: Quaternion, to: Quaternion): number {
+  scratch.copy(from).conjugate().multiply(to)
+  const axis = Math.hypot(scratch.x, scratch.y, scratch.z)
+  return 2 * Math.atan2(axis, Math.abs(scratch.w))
 }
 
 /**

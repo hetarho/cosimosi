@@ -16,6 +16,7 @@ const CONFIG: RestFloatConfig = {
   periods: [7.3, 9.7],
   maxAngle: 0.006,
   amplitude: 1.2,
+  stillRate: 6e-5,
 }
 
 // A tilted, orthonormal view frame, so the plane test is not an axis-aligned accident.
@@ -107,6 +108,22 @@ describe('stepRestFloat', () => {
       elapsed += slow.delta
     }
     expect(elapsed).toBeLessThanOrEqual(CONFIG.floatAfter + CONFIG.fadeIn + slow.delta)
+  })
+
+  it('fades in only by the calm time past floatAfter in the frame that crosses it', () => {
+    // One first calm frame of 1.6 s: 1.0 s of it lies past the 0.6 s wait.
+    const long = createRestFloatState()
+    stepRestFloat(long, frame({ delta: 1.6 }), CONFIG)
+    expect(long.weight).toBe(1.0 / CONFIG.fadeIn)
+    // Calm for 0.5 s, then a 0.3 s frame: only its last 0.2 s counts.
+    const crossing = createRestFloatState()
+    stepRestFloat(crossing, frame({ delta: 0.5 }), CONFIG)
+    expect(crossing.weight).toBe(0)
+    stepRestFloat(crossing, frame({ delta: 0.3 }), CONFIG)
+    expect(crossing.weight).toBeCloseTo(0.2 / CONFIG.fadeIn, 12)
+    // From then on every calm frame counts whole.
+    stepRestFloat(crossing, frame({ delta: 0.1 }), CONFIG)
+    expect(crossing.weight).toBeCloseTo(0.3 / CONFIG.fadeIn, 12)
   })
 
   it('drops at once on reset and keeps its phase', () => {
