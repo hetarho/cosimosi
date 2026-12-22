@@ -1014,6 +1014,99 @@ func TestJobHandlersHonorStoreLivenessAndRevisionFences(t *testing.T) {
 	}
 }
 
+// One batch fences each neuron on its own: only a live neuron at the target's revision, owned by the
+// job's user, is written, and a stale lease writes nothing.
+func TestSaveJobEmbeddingsFencesEachNeuronInABatch(t *testing.T) {
+	pool := openMemoryTestPool(t)
+	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+	defer cancel()
+
+	base := fmt.Sprintf("test-embedding-batch-%d", time.Now().UnixNano())
+	store := NewStore(pool.PgxPool())
+	day := time.Date(2026, 7, 2, 0, 0, 0, 0, time.UTC)
+	scopes := map[string]platform.UserScope{}
+	for _, userID := range []string{base + "-user", base + "-other"} {
+		cleanupMemoryTestRows(t, pool, userID)
+		scope, err := platform.NewUserScope(userID)
+		if err != nil {
+			t.Fatalf("NewUserScope failed: %v", err)
+		}
+		scopes[userID] = scope
+	}
+	userID, otherID := base+"-user", base+"-other"
+	live, sealed, superseded, foreign := base+"-live", base+"-sealed", base+"-superseded", base+"-foreign"
+	job := jobqueue.Record{
+		ID: base + "-job", Kind: memory.JobKindEmbed, Payload: []byte(`{}`),
+		Status: jobqueue.StatusPending, NextRunAt: day, CreatedAt: day,
+	}
+	var embeddings []memory.RevisionedEmbedding
+	for _, neuron := range []struct{ id, owner string }{
+		{live, userID}, {sealed, userID}, {superseded, userID}, {foreign, otherID},
+	} {
+		name := neuron.id
+		if _, err := store.UpsertNeuron(ctx, scopes[neuron.owner], memory.Neuron{
+			ID: neuron.id, Name: &name, Type: memory.NeuronTypeSemantic, CreatedAt: day,
+		}); err != nil {
+			t.Fatalf("UpsertNeuron failed: %v", err)
+		}
+		job.Targets = append(job.Targets, jobqueue.Target{Kind: jobqueue.TargetNeuron, ID: neuron.id, ExpectedRevision: 1})
+		embeddings = append(embeddings, memory.RevisionedEmbedding{
+			NeuronID: neuron.id, ExpectedRevision: 1, Vector: make([]float32, values.AiEmbeddingDim),
+		})
+	}
+	// A repeated target collapses into one row, so a job's sources never repeat a neuron.
+	job.Targets = append(job.Targets, job.Targets[0])
+	job = enqueueRunningJobFixture(t, ctx, store, scopes[userID], job)
+	if _, err := pool.PgxPool().Exec(ctx, `
+		UPDATE neurons SET
+			sealed_at = CASE WHEN id = $2 THEN now() END,
+			representation_revision = CASE WHEN id = $3 THEN 2 ELSE 1 END
+		WHERE user_id = $1`, userID, sealed, superseded); err != nil {
+		t.Fatalf("retire neurons failed: %v", err)
+	}
+	sources, err := store.EmbedJobSources(ctx, job)
+	if err != nil {
+		t.Fatalf("EmbedJobSources failed: %v", err)
+	}
+	if len(sources) != 1 || sources[0].NeuronID != live {
+		t.Fatalf("sources = %+v, want the live neuron once", sources)
+	}
+
+	expect := func(step string, liveCount int) {
+		t.Helper()
+		for _, row := range []struct {
+			owner, id string
+			want      int
+		}{{userID, live, liveCount}, {userID, sealed, 0}, {userID, superseded, 0}, {userID, foreign, 0}, {otherID, foreign, 0}} {
+			if got := readEmbeddingCount(t, pool, row.owner, row.id); got != row.want {
+				t.Errorf("%s: %s has %d embeddings, want %d", step, row.id, got, row.want)
+			}
+		}
+	}
+	stale := job
+	stale.LeaseGeneration--
+	if err := store.SaveJobEmbeddings(ctx, stale, embeddings); err != nil {
+		t.Fatalf("stale SaveJobEmbeddings failed: %v", err)
+	}
+	expect("stale lease", 0)
+
+	// A launch reusing the neuron holds this lock through its foreign-key checks; the write must not wait.
+	tx, err := pool.PgxPool().Begin(ctx)
+	if err != nil {
+		t.Fatalf("Begin failed: %v", err)
+	}
+	defer func() { _ = tx.Rollback(context.Background()) }()
+	if _, err := tx.Exec(ctx, `SELECT 1 FROM neurons WHERE user_id = $1 AND id = $2 FOR KEY SHARE`, userID, live); err != nil {
+		t.Fatalf("key share lock failed: %v", err)
+	}
+	unblocked, stop := context.WithTimeout(ctx, 5*time.Second)
+	defer stop()
+	if err := store.SaveJobEmbeddings(unblocked, job, embeddings); err != nil {
+		t.Fatalf("SaveJobEmbeddings failed: %v", err)
+	}
+	expect("mixed batch", 1)
+}
+
 func TestLaunchTxAdvancesClockAtomicallyAndUniverseReadsIt(t *testing.T) {
 	pool := openMemoryTestPool(t)
 

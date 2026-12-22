@@ -10,6 +10,7 @@ import (
 
 	"github.com/cosimosi/api/internal/memory"
 	"github.com/cosimosi/api/internal/platform"
+	"github.com/cosimosi/api/internal/platform/jobqueue"
 	"github.com/cosimosi/api/internal/platform/values"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -239,5 +240,66 @@ func TestStageAdvanceBatchesItsWrites(t *testing.T) {
 	}
 	if provenance != memories || filled != memories {
 		t.Fatalf("advance wrote %d provenance rows and %d decay fills, want %d each", provenance, filled, memories)
+	}
+}
+
+// A job's embeddings above persistence.graph_write_batch_size are all written, each to its own neuron,
+// in one statement per batch; an invalid vector anywhere in the set stops the write before it starts.
+func TestSaveJobEmbeddingsBatchesItsWrites(t *testing.T) {
+	pool, counter := openTracedMemoryPool(t)
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+	const neurons = values.PersistenceGraphWriteBatchSize + 1
+	prefix := fmt.Sprintf("test-statements-embeddings-%d", time.Now().UnixNano())
+	cleanupMemoryTestRows(t, openMemoryTestPool(t), prefix+"-user")
+	scope, err := platform.NewUserScope(prefix + "-user")
+	if err != nil {
+		t.Fatalf("NewUserScope failed: %v", err)
+	}
+	if _, err := pool.Exec(ctx, `INSERT INTO neurons (id, user_id, name, neuron_type, created_at)
+		SELECT $1 || '-n' || g, $2, 'neuron ' || g, $3, now() FROM generate_series(0, $4::int - 1) AS g`,
+		prefix, scope.UserID(), string(memory.NeuronTypeSemantic), neurons); err != nil {
+		t.Fatalf("seed neurons failed: %v", err)
+	}
+	store := NewStore(pool)
+	now := time.Now().UTC()
+	job := jobqueue.Record{
+		ID: prefix + "-job", Kind: memory.JobKindConsolidate, Payload: []byte(`{}`),
+		Status: jobqueue.StatusPending, NextRunAt: now, CreatedAt: now,
+	}
+	embeddings := make([]memory.RevisionedEmbedding, neurons)
+	for i := range embeddings {
+		id := fmt.Sprintf("%s-n%d", prefix, i)
+		job.Targets = append(job.Targets, jobqueue.Target{Kind: jobqueue.TargetNeuron, ID: id, ExpectedRevision: 1})
+		vector := make([]float32, values.AiEmbeddingDim)
+		vector[0] = float32(i)
+		embeddings[i] = memory.RevisionedEmbedding{NeuronID: id, ExpectedRevision: 1, Vector: vector}
+	}
+	job = enqueueRunningJobFixture(t, ctx, store, scope, job)
+
+	invalid := append([]memory.RevisionedEmbedding(nil), embeddings...)
+	invalid[neurons-1].Vector = nil
+	total, _ := counter.count(t, func() error {
+		if err := store.SaveJobEmbeddings(ctx, job, invalid); err == nil {
+			return fmt.Errorf("an invalid vector was accepted")
+		}
+		return nil
+	})
+	if total != 0 {
+		t.Errorf("an invalid vector issued %d statements, want none", total)
+	}
+
+	total, byName := counter.count(t, func() error { return store.SaveJobEmbeddings(ctx, job, embeddings) })
+	if total != 2 || byName["UpsertJobEmbeddings"] != 2 {
+		t.Errorf("%d embeddings issued %v, want two UpsertJobEmbeddings", neurons, byName)
+	}
+	var matched int
+	if err := pool.QueryRow(ctx, `SELECT count(*) FROM embeddings
+		WHERE user_id = $1 AND neuron_id = $2 || '-n' || ((vector::real[])[1])::int`,
+		scope.UserID(), prefix).Scan(&matched); err != nil {
+		t.Fatalf("read embeddings failed: %v", err)
+	}
+	if matched != neurons {
+		t.Fatalf("%d neurons hold their own vector, want %d", matched, neurons)
 	}
 }
