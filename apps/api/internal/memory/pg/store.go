@@ -17,8 +17,12 @@ import (
 	queuepg "github.com/cosimosi/api/internal/platform/jobqueue/pg"
 	"github.com/cosimosi/api/internal/platform/values"
 	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgtype"
 )
+
+// pgLockNotAvailable is the SQLSTATE a NOWAIT lock reports when another transaction holds the row.
+const pgLockNotAvailable = "55P03"
 
 var (
 	ErrUserScopeRequired = errors.New("memory store requires authenticated user scope")
@@ -234,6 +238,9 @@ func (s Store) SemanticizeJobSource(ctx context.Context, job jobqueue.Record) (m
 // SaveJobEmbeddings writes a claimed job's vectors in batches of persistence.graph_write_batch_size,
 // each its own statement. Every vector is validated before the first batch is written. A job's targets
 // are unique, so the sources its embeddings come from never repeat a neuron.
+// A batch that meets a locked row is written one neuron per statement instead, so a lock wait never
+// holds the batch's other neurons. Only the worker calls this, on a pool-backed store: inside an open
+// transaction the refused batch would abort it.
 func (s Store) SaveJobEmbeddings(ctx context.Context, job jobqueue.Record, embeddings []memory.RevisionedEmbedding) error {
 	if err := s.readyJob(job); err != nil {
 		return err
@@ -258,7 +265,29 @@ func (s Store) SaveJobEmbeddings(ctx context.Context, job jobqueue.Record, embed
 			params.NeuronIds = append(params.NeuronIds, embedding.NeuronID)
 			params.ExpectedRevisions = append(params.ExpectedRevisions, embedding.ExpectedRevision)
 		}
-		if err := s.queries.UpsertJobEmbeddings(ctx, params); err != nil {
+		err := s.queries.UpsertJobEmbeddings(ctx, params)
+		var pgErr *pgconn.PgError
+		if errors.As(err, &pgErr) && pgErr.Code == pgLockNotAvailable {
+			err = s.saveJobEmbeddingsOneByOne(ctx, params)
+		}
+		if err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// saveJobEmbeddingsOneByOne writes one refused batch, each neuron in its own waiting statement.
+func (s Store) saveJobEmbeddingsOneByOne(ctx context.Context, batch dbgen.UpsertJobEmbeddingsParams) error {
+	for i, neuronID := range batch.NeuronIds {
+		if err := s.queries.UpsertJobEmbedding(ctx, dbgen.UpsertJobEmbeddingParams{
+			UserID:           batch.UserID,
+			JobID:            batch.JobID,
+			LeaseGeneration:  batch.LeaseGeneration,
+			NeuronID:         neuronID,
+			ExpectedRevision: batch.ExpectedRevisions[i],
+			Vector:           batch.Vectors[i],
+		}); err != nil {
 			return err
 		}
 	}

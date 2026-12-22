@@ -10,12 +10,14 @@ import (
 	"testing"
 	"time"
 
+	dbgen "github.com/cosimosi/api/db/gen"
 	"github.com/cosimosi/api/internal/memory"
 	"github.com/cosimosi/api/internal/platform"
 	platformdb "github.com/cosimosi/api/internal/platform/db"
 	"github.com/cosimosi/api/internal/platform/jobqueue"
 	"github.com/cosimosi/api/internal/platform/values"
 	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgconn"
 )
 
 func TestGetUniverseReturnsOnlyVisibleGraph(t *testing.T) {
@@ -1105,6 +1107,124 @@ func TestSaveJobEmbeddingsFencesEachNeuronInABatch(t *testing.T) {
 		t.Fatalf("SaveJobEmbeddings failed: %v", err)
 	}
 	expect("mixed batch", 1)
+}
+
+// A batch that meets a locked neuron waits for that neuron alone: every other neuron of the batch stays
+// free to lock, and the held one is fenced on the state its holder commits.
+func TestSaveJobEmbeddingsWaitsWithoutHoldingTheBatch(t *testing.T) {
+	pool := openMemoryTestPool(t)
+	for _, tc := range []struct {
+		name     string
+		seal     bool
+		heldRows int
+	}{
+		{name: "released", heldRows: 1},
+		{name: "sealed", seal: true, heldRows: 0},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+			defer cancel()
+			userID := fmt.Sprintf("test-embedding-wait-%s-%d", tc.name, time.Now().UnixNano())
+			cleanupMemoryTestRows(t, pool, userID)
+			scope, err := platform.NewUserScope(userID)
+			if err != nil {
+				t.Fatalf("NewUserScope failed: %v", err)
+			}
+			store := NewStore(pool.PgxPool())
+			now := time.Now().UTC()
+			job := jobqueue.Record{
+				ID: userID + "-job", Kind: memory.JobKindEmbed, Payload: []byte(`{}`),
+				Status: jobqueue.StatusPending, NextRunAt: now, CreatedAt: now,
+			}
+			// The held neuron sorts between the others, so a waiting batch would already hold the first.
+			first, held, last := userID+"-a", userID+"-b", userID+"-c"
+			var embeddings []memory.RevisionedEmbedding
+			for _, id := range []string{first, held, last} {
+				name := id
+				if _, err := store.UpsertNeuron(ctx, scope, memory.Neuron{
+					ID: id, Name: &name, Type: memory.NeuronTypeSemantic, CreatedAt: now,
+				}); err != nil {
+					t.Fatalf("UpsertNeuron failed: %v", err)
+				}
+				job.Targets = append(job.Targets, jobqueue.Target{Kind: jobqueue.TargetNeuron, ID: id, ExpectedRevision: 1})
+				embeddings = append(embeddings, memory.RevisionedEmbedding{
+					NeuronID: id, ExpectedRevision: 1, Vector: make([]float32, values.AiEmbeddingDim),
+				})
+			}
+			job = enqueueRunningJobFixture(t, ctx, store, scope, job)
+
+			holder, err := pool.PgxPool().Begin(ctx)
+			if err != nil {
+				t.Fatalf("Begin failed: %v", err)
+			}
+			defer func() { _ = holder.Rollback(context.Background()) }()
+			if _, err := holder.Exec(ctx, `SELECT 1 FROM neurons WHERE user_id = $1 AND id = $2 FOR UPDATE`, userID, held); err != nil {
+				t.Fatalf("hold neuron failed: %v", err)
+			}
+
+			saved := make(chan error, 1)
+			go func() { saved <- store.SaveJobEmbeddings(ctx, job, embeddings) }()
+			holderPID := holder.Conn().PgConn().PID()
+			for waiting := false; !waiting; {
+				select {
+				case err := <-saved:
+					t.Fatalf("save returned while the neuron was held: %v", err)
+				default:
+				}
+				if err := pool.PgxPool().QueryRow(ctx, `SELECT EXISTS (
+					SELECT 1 FROM pg_stat_activity
+					WHERE datname = current_database() AND $1::int = ANY(pg_blocking_pids(pid)))`,
+					int32(holderPID)).Scan(&waiting); err != nil {
+					t.Fatalf("poll blocked save failed: %v", err)
+				}
+			}
+			if _, err := pool.PgxPool().Exec(ctx, `SELECT 1 FROM neurons
+				WHERE user_id = $1 AND id <> $2 FOR UPDATE NOWAIT`, userID, held); err != nil {
+				t.Errorf("the waiting save holds another neuron of its batch: %v", err)
+			}
+
+			if tc.seal {
+				if _, err := holder.Exec(ctx, `UPDATE neurons SET sealed_at = now() WHERE user_id = $1 AND id = $2`, userID, held); err != nil {
+					t.Fatalf("seal neuron failed: %v", err)
+				}
+			}
+			if err := holder.Commit(ctx); err != nil {
+				t.Fatalf("release neuron failed: %v", err)
+			}
+			if err := <-saved; err != nil {
+				t.Fatalf("SaveJobEmbeddings failed: %v", err)
+			}
+			for id, want := range map[string]int{first: 1, held: tc.heldRows, last: 1} {
+				if got := readEmbeddingCount(t, pool, userID, id); got != want {
+					t.Errorf("%s has %d embeddings, want %d", id, got, want)
+				}
+			}
+		})
+	}
+}
+
+type failingExecDB struct {
+	dbgen.DBTX
+	err   error
+	calls int
+}
+
+func (f *failingExecDB) Exec(context.Context, string, ...any) (pgconn.CommandTag, error) {
+	f.calls++
+	return pgconn.CommandTag{}, f.err
+}
+
+// Only lock_not_available sends a batch to the one-by-one path; any other error comes back as it is.
+func TestSaveJobEmbeddingsReturnsOtherErrorsUnchanged(t *testing.T) {
+	deadlock := &pgconn.PgError{Code: "40P01"}
+	db := &failingExecDB{err: deadlock}
+	job := jobqueue.Record{ID: "job", UserID: "user", LeaseGeneration: 1}
+	err := NewReadStore(db).SaveJobEmbeddings(context.Background(), job, []memory.RevisionedEmbedding{
+		{NeuronID: "neuron", ExpectedRevision: 1, Vector: make([]float32, values.AiEmbeddingDim)},
+	})
+	if err != error(deadlock) || db.calls != 1 {
+		t.Fatalf("error = %v after %d statements, want the original after one", err, db.calls)
+	}
 }
 
 func TestLaunchTxAdvancesClockAtomicallyAndUniverseReadsIt(t *testing.T) {
