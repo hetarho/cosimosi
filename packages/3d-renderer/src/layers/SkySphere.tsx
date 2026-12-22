@@ -425,6 +425,23 @@ export function SkySphere({
     )
   })
 
+  // The rigs that move the camera mount after the sky and run later in the same frame, so the copy
+  // above can hold last frame's eye. The renderer calls this with the camera the frame is drawn
+  // with, after every frame callback, so a followed sphere is centred on the final pose. The frame
+  // copy stays: without a draw (a parked or headless host) the sphere still sits where it did.
+  const followAtDraw = useMemo<THREE.Object3D['onBeforeRender']>(
+    () =>
+      followCamera
+        ? (_renderer, _scene, camera) => {
+            const body = mesh.current
+            if (!body) return
+            body.position.copy(camera.position)
+            body.updateMatrixWorld()
+          }
+        : () => {},
+    [followCamera],
+  )
+
   return (
     <mesh
       ref={mesh}
@@ -433,6 +450,7 @@ export function SkySphere({
       material={material}
       frustumCulled={false}
       renderOrder={-3}
+      onBeforeRender={followAtDraw}
     />
   )
 }
