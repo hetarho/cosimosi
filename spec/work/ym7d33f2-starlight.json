@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "snapshotAt": "2026-12-22T12:35:15.943Z",
-  "sourceCommit": "3eac9fa70aff0737bb75aa77b8f2ef671d2fd3b0",
+  "snapshotAt": "2026-12-22T12:35:22.414Z",
+  "sourceCommit": "14b2efe9cf810ef4a7af8cd4d33b60cdbb9fec08",
   "group": {
     "id": "ym7d33f2-starlight",
     "branch": "yammy/ym7d33f2/5",
@@ -12,12 +12,31 @@
       "reviewers": 1,
       "maxPending": 8
     },
+    "ready": {
+      "commit": "14b2efe9cf810ef4a7af8cd4d33b60cdbb9fec08",
+      "at": "2026-12-22T12:35:19.795Z",
+      "verified": false,
+      "owner": {
+        "tag": "ym7d33f2",
+        "branch": "yammy/ym7d33f2/5"
+      },
+      "checks": [
+        "pnpm check"
+      ],
+      "agentChecks": []
+    },
+    "integration": {
+      "reason": "owning-session-working",
+      "candidate": null,
+      "verified": false,
+      "scope": null
+    },
     "push": null,
     "review": "all",
     "taskScope": [
       "T444"
     ],
-    "runner": {
+    "lastRun": {
       "id": "40412e13-71b6-45b3-b662-9efa142e9b1f",
       "adapter": "builtin",
       "providers": {
@@ -40,6 +59,10 @@
         }
       ],
       "startedAt": "2026-12-22T12:18:17.234Z",
+      "stoppedAt": "2026-12-22T12:35:21.880Z",
+      "dispatched": 4,
+      "outcome": "completed",
+      "failures": [],
       "autopilot": true,
       "decisionWaitMs": 60000
     }
@@ -75,6 +98,9 @@
       "submittedBase": "3eac9fa70aff0737bb75aa77b8f2ef671d2fd3b0",
       "submissionId": "95e6a1cd-9cc8-4f80-ac49-5c011245b00a",
       "submittedAt": "2026-12-22T12:34:53.680Z",
+      "integratedCommit": "14b2efe9cf810ef4a7af8cd4d33b60cdbb9fec08",
+      "integratedAt": "2026-12-22T12:35:19.494Z",
+      "cleanedAt": "2026-12-22T12:35:21.862Z",
       "risk": null,
       "dispatch": {
         "id": "d43a2163-ca52-49e6-b4af-943d58ea0f34",
@@ -144,6 +170,13 @@
           "command": "pnpm lint && pnpm typecheck:affected && pnpm test:affected",
           "startedAt": "2026-12-22T12:32:25.815Z",
           "finishedAt": "2026-12-22T12:34:53.542Z"
+        }
+      ],
+      "integrationVerification": [
+        {
+          "command": "pnpm --filter @cosimosi/3d-renderer exec vitest run src/assets/backdrop",
+          "startedAt": "2026-12-22T12:35:17.887Z",
+          "finishedAt": "2026-12-22T12:35:19.293Z"
         }
       ]
     }
@@ -843,6 +876,137 @@
       "status": "integrating",
       "changes": {
         "status": "integrating"
+      }
+    },
+    {
+      "sequence": 447,
+      "at": "2026-12-22T12:35:19.374Z",
+      "type": "attempt",
+      "group": "ym7d33f2-starlight",
+      "attemptId": "8b86aae6-d698-4851-b2f3-405387df55c5",
+      "taskId": "T444",
+      "previousStatus": "integrating",
+      "status": "integrating",
+      "changes": {
+        "integrationVerification": [
+          {
+            "command": "pnpm --filter @cosimosi/3d-renderer exec vitest run src/assets/backdrop",
+            "startedAt": "2026-12-22T12:35:17.887Z",
+            "finishedAt": "2026-12-22T12:35:19.293Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 448,
+      "at": "2026-12-22T12:35:19.494Z",
+      "type": "attempt",
+      "group": "ym7d33f2-starlight",
+      "attemptId": "8b86aae6-d698-4851-b2f3-405387df55c5",
+      "taskId": "T444",
+      "previousStatus": "integrating",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "integratedCommit": "14b2efe9cf810ef4a7af8cd4d33b60cdbb9fec08",
+        "integratedAt": "2026-12-22T12:35:19.494Z"
+      }
+    },
+    {
+      "sequence": 449,
+      "at": "2026-12-22T12:35:19.802Z",
+      "type": "group",
+      "group": "ym7d33f2-starlight",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "ready": {
+          "commit": "14b2efe9cf810ef4a7af8cd4d33b60cdbb9fec08",
+          "at": "2026-12-22T12:35:19.795Z",
+          "verified": false,
+          "owner": {
+            "tag": "ym7d33f2",
+            "branch": "yammy/ym7d33f2/5"
+          },
+          "checks": [
+            "pnpm check"
+          ],
+          "agentChecks": []
+        },
+        "integration": {
+          "reason": "owning-session-working",
+          "candidate": null,
+          "verified": false,
+          "scope": null
+        }
+      }
+    },
+    {
+      "sequence": 450,
+      "at": "2026-12-22T12:35:19.891Z",
+      "type": "attempt",
+      "group": "ym7d33f2-starlight",
+      "attemptId": "8b86aae6-d698-4851-b2f3-405387df55c5",
+      "taskId": "T444",
+      "previousStatus": "integrated",
+      "status": "cleaning",
+      "changes": {
+        "status": "cleaning"
+      }
+    },
+    {
+      "sequence": 451,
+      "at": "2026-12-22T12:35:21.862Z",
+      "type": "attempt",
+      "group": "ym7d33f2-starlight",
+      "attemptId": "8b86aae6-d698-4851-b2f3-405387df55c5",
+      "taskId": "T444",
+      "previousStatus": "cleaning",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "cleanedAt": "2026-12-22T12:35:21.862Z"
+      }
+    },
+    {
+      "sequence": 452,
+      "at": "2026-12-22T12:35:21.881Z",
+      "type": "group",
+      "group": "ym7d33f2-starlight",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "runner": null,
+        "lastRun": {
+          "id": "40412e13-71b6-45b3-b662-9efa142e9b1f",
+          "adapter": "builtin",
+          "providers": {
+            "worker": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            },
+            "reviewer": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          },
+          "workers": [
+            {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          ],
+          "startedAt": "2026-12-22T12:18:17.234Z",
+          "stoppedAt": "2026-12-22T12:35:21.880Z",
+          "dispatched": 4,
+          "outcome": "completed",
+          "failures": [],
+          "autopilot": true,
+          "decisionWaitMs": 60000
+        }
       }
     }
   ]
