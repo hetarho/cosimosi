@@ -10,9 +10,8 @@ import type { UniverseSnapshot } from '@cosimosi/memory'
 import {
   buildUniverseGraph,
   createUniverseSimBridge,
-  generateLatentWeb,
   universeEmotionSlices,
-  universeLatentWebParams,
+  universeLatentWeb,
   type LatentWeb,
   type LatentWebDetail,
   type SimWorkerSpawner,
@@ -78,13 +77,10 @@ export function useSceneAssembly({
     return memories ? universeEmotionSlices(memories) : []
   }, [memories, paletteVersion])
 
-  // The latent web is built once from the shared seed (web↔native agree on the seed, not on the
-  // detail) and is NOT a sim node — decorative, static, never attracting real nodes [E7a][I5]. The
-  // build is a few tens of milliseconds, here at mount and never on the render path.
-  const latentWeb = useMemo(
-    () => generateLatentWeb(universeLatentWebParams(latentWebDetail)),
-    [latentWebDetail],
-  )
+  // The latent web is built from the shared seed (web↔native agree on the seed, not on the detail)
+  // and is NOT a sim node — decorative, static, never attracting real nodes [E7a][I5]. The first
+  // mount of a detail builds it, off the frame loop; later mounts share that same read-only web.
+  const latentWeb = useMemo(() => universeLatentWeb(latentWebDetail), [latentWebDetail])
 
   return {
     bridge,

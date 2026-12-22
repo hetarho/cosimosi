@@ -98,6 +98,17 @@ describe('useSceneAssembly', () => {
     expect(first.latentWeb.knots.count).toBeGreaterThan(0)
   })
 
+  it('keeps the same latent web across an unmount and a new mount', () => {
+    const mount = () =>
+      renderHook(() =>
+        useSceneAssembly({ universe: null, simSpawner: null, latentWebDetail: { ...detail } }),
+      )
+    const first = mount()
+    const web = first.result.current.latentWeb
+    first.unmount()
+    expect(mount().result.current.latentWeb).toBe(web)
+  })
+
   it('recolours live slots and masks spent knots without rebuilding the web', () => {
     const snapshot = universe()
     useEpisodicMemoryStore.getState().setAll(snapshot.memories)

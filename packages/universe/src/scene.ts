@@ -44,6 +44,7 @@ export {
   LATENT_WEB_DETAIL,
   generateLatentWeb,
   latentWebSpentMask,
+  universeLatentWeb,
   universeLatentWebParams,
   type LatentWeb,
   type LatentWebDetail,

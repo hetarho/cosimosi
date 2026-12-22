@@ -18,8 +18,7 @@ import {
   LATENT_WEB_DETAIL,
   UNIVERSE_ARRIVAL_CAMERA_POSITION,
   UNIVERSE_CAMERA_RIG,
-  generateLatentWeb,
-  universeLatentWebParams,
+  universeLatentWeb,
 } from '@cosimosi/universe/scene'
 import { LatentWebLayer } from '@cosimosi/universe-render'
 import { dustRegistry, useDustHostAnnouncement, useReducedMotion } from '@cosimosi/ui'
@@ -99,7 +98,8 @@ function EmptySkyCanvas({
 
   // No coordinate buffer is passed, so the web has no lights: cool, dim and colourless throughout. It
   // is the universe's own web (same seed, same lens), so the first memory a visitor makes lands in it.
-  const web = useMemo(() => generateLatentWeb(universeLatentWebParams(LATENT_WEB_DETAIL.web)), [])
+  // The web app's universe canvas shares this same object, whichever of the two mounts first.
+  const web = useMemo(() => universeLatentWeb(LATENT_WEB_DETAIL.web), [])
 
   return (
     <UniverseCanvas
