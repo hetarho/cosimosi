@@ -13,6 +13,8 @@ export interface NebulaFieldProps {
   /** Kernel silhouette tessellation; omit for the web default (the mount passes the platform value). */
   readonly resolution?: number
   readonly paletteVersion?: number
+  /** Hold the gas drift still (`prefers-reduced-motion`); omitted, the gas drifts. */
+  readonly reducedMotion?: boolean
 }
 
 // The R3F binding for the emotion color field (visual entity, §3.1/§3.4): it reads the domain
@@ -26,6 +28,7 @@ export function NebulaField({
   firstNodeIndex,
   resolution,
   paletteVersion = 0,
+  reducedMotion = false,
 }: NebulaFieldProps) {
   const byId = useEpisodicMemoryStore((state) => state.byId)
   const ids = useEpisodicMemoryStore((state) => state.ids)
@@ -46,6 +49,7 @@ export function NebulaField({
       falloffExponent={VALUES.nebula.falloffExponent}
       baseIntensity={VALUES.nebula.baseIntensity}
       resolution={resolution ?? VALUES.nebula.fieldResolutionWeb}
+      reducedMotion={reducedMotion}
     />
   )
 }

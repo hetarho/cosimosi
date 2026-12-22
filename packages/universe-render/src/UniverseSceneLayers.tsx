@@ -165,6 +165,7 @@ export function UniverseSceneLayers({
             positions={bridge.coordinates}
             firstNodeIndex={neuronCount}
             resolution={nebulaResolution}
+            reducedMotion={reducedMotion}
           />
           {/* The latent web (renderOrder -1): the unlit tissue the latent neurons form, lit where the
           memories are and by the glow of the published gists from the world origin. It fills the
