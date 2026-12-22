@@ -238,9 +238,9 @@ func (q *Queries) LockSemanticizeCompletion(ctx context.Context, arg LockSemanti
 	return i, err
 }
 
-const upsertJobEmbedding = `-- name: UpsertJobEmbedding :one
+const upsertJobEmbeddings = `-- name: UpsertJobEmbeddings :exec
 WITH eligible AS MATERIALIZED (
-    SELECT n.id, n.user_id
+    SELECT n.id, n.user_id, n.representation_revision
     FROM neurons AS n
     JOIN job_targets AS jt
       ON jt.user_id = n.user_id
@@ -250,46 +250,55 @@ WITH eligible AS MATERIALIZED (
     JOIN jobs AS j
       ON j.id = jt.job_id
      AND j.user_id = jt.user_id
-    WHERE j.user_id = $1
-      AND j.id = $2
+    WHERE j.user_id = $4
+      AND j.id = $5
       AND j.status = 'running'
       AND j.terminal_at IS NULL
-      AND j.lease_generation = $3
-      AND n.id = $4
-      AND n.representation_revision = $5
+      AND j.lease_generation = $6
+      AND n.id = ANY($1::text[])
       AND n.sealed_at IS NULL
-    FOR UPDATE OF n, jt, j
-), upserted AS (
-    INSERT INTO embeddings (neuron_id, user_id, vector)
-    SELECT id, user_id, $6::vector(1024)
-    FROM eligible
-    ON CONFLICT (neuron_id) DO UPDATE
-    SET vector = EXCLUDED.vector
-    WHERE embeddings.user_id = EXCLUDED.user_id
-    RETURNING neuron_id
+    ORDER BY n.id
+    FOR SHARE OF n
+    FOR UPDATE OF jt, j
 )
-SELECT count(*)::bigint AS rows_written FROM upserted
+INSERT INTO embeddings (neuron_id, user_id, vector)
+SELECT eligible.id, eligible.user_id, batch.vector::vector(1024)
+FROM eligible
+JOIN (
+    SELECT
+        UNNEST($1::text[]) AS neuron_id,
+        UNNEST($2::bigint[]) AS expected_revision,
+        UNNEST($3::text[]) AS vector
+) AS batch
+  ON batch.neuron_id = eligible.id
+ AND batch.expected_revision = eligible.representation_revision
+ORDER BY eligible.id
+ON CONFLICT (neuron_id) DO UPDATE
+SET vector = EXCLUDED.vector
+WHERE embeddings.user_id = EXCLUDED.user_id
 `
 
-type UpsertJobEmbeddingParams struct {
-	UserID           string
-	JobID            string
-	LeaseGeneration  int64
-	NeuronID         string
-	ExpectedRevision int64
-	Vector           string
+type UpsertJobEmbeddingsParams struct {
+	NeuronIds         []string
+	ExpectedRevisions []int64
+	Vectors           []string
+	UserID            string
+	JobID             string
+	LeaseGeneration   int64
 }
 
-func (q *Queries) UpsertJobEmbedding(ctx context.Context, arg UpsertJobEmbeddingParams) (int64, error) {
-	row := q.db.QueryRow(ctx, upsertJobEmbedding,
+// Writes one batch of a claimed job's vectors. Each neuron passes the fence on its own: the running
+// lease, a target at the expected revision, and an unsealed row; a neuron that fails it is skipped.
+// Neuron rows lock in id order ([MEM-14][MEM-18]). The share lock blocks a seal or a revision bump,
+// but lets a launch's foreign-key checks on the same neurons pass, so the two cannot deadlock.
+func (q *Queries) UpsertJobEmbeddings(ctx context.Context, arg UpsertJobEmbeddingsParams) error {
+	_, err := q.db.Exec(ctx, upsertJobEmbeddings,
+		arg.NeuronIds,
+		arg.ExpectedRevisions,
+		arg.Vectors,
 		arg.UserID,
 		arg.JobID,
 		arg.LeaseGeneration,
-		arg.NeuronID,
-		arg.ExpectedRevision,
-		arg.Vector,
 	)
-	var rows_written int64
-	err := row.Scan(&rows_written)
-	return rows_written, err
+	return err
 }

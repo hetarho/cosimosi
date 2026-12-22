@@ -231,23 +231,34 @@ func (s Store) SemanticizeJobSource(ctx context.Context, job jobqueue.Record) (m
 	}, true, nil
 }
 
+// SaveJobEmbeddings writes a claimed job's vectors in batches of persistence.graph_write_batch_size,
+// each its own statement. Every vector is validated before the first batch is written. A job's targets
+// are unique, so the sources its embeddings come from never repeat a neuron.
 func (s Store) SaveJobEmbeddings(ctx context.Context, job jobqueue.Record, embeddings []memory.RevisionedEmbedding) error {
 	if err := s.readyJob(job); err != nil {
 		return err
 	}
-	for _, embedding := range embeddings {
+	vectors := make([]string, len(embeddings))
+	for i, embedding := range embeddings {
 		vector, err := vectorLiteral(embedding.Vector)
 		if err != nil {
 			return err
 		}
-		if _, err := s.queries.UpsertJobEmbedding(ctx, dbgen.UpsertJobEmbeddingParams{
-			UserID:           job.UserID,
-			JobID:            job.ID,
-			LeaseGeneration:  job.LeaseGeneration,
-			NeuronID:         embedding.NeuronID,
-			ExpectedRevision: embedding.ExpectedRevision,
-			Vector:           vector,
-		}); err != nil {
+		vectors[i] = vector
+	}
+	for start := 0; start < len(embeddings); start += values.PersistenceGraphWriteBatchSize {
+		end := min(start+values.PersistenceGraphWriteBatchSize, len(embeddings))
+		params := dbgen.UpsertJobEmbeddingsParams{
+			UserID:          job.UserID,
+			JobID:           job.ID,
+			LeaseGeneration: job.LeaseGeneration,
+			Vectors:         vectors[start:end],
+		}
+		for _, embedding := range embeddings[start:end] {
+			params.NeuronIds = append(params.NeuronIds, embedding.NeuronID)
+			params.ExpectedRevisions = append(params.ExpectedRevisions, embedding.ExpectedRevision)
+		}
+		if err := s.queries.UpsertJobEmbeddings(ctx, params); err != nil {
 			return err
 		}
 	}

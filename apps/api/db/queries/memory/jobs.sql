@@ -108,9 +108,13 @@ WHERE user_id = sqlc.arg(user_id)
   AND id = sqlc.arg(memory_id)
   AND deleted_at IS NULL;
 
--- name: UpsertJobEmbedding :one
+-- Writes one batch of a claimed job's vectors. Each neuron passes the fence on its own: the running
+-- lease, a target at the expected revision, and an unsealed row; a neuron that fails it is skipped.
+-- Neuron rows lock in id order ([MEM-14][MEM-18]). The share lock blocks a seal or a revision bump,
+-- but lets a launch's foreign-key checks on the same neurons pass, so the two cannot deadlock.
+-- name: UpsertJobEmbeddings :exec
 WITH eligible AS MATERIALIZED (
-    SELECT n.id, n.user_id
+    SELECT n.id, n.user_id, n.representation_revision
     FROM neurons AS n
     JOIN job_targets AS jt
       ON jt.user_id = n.user_id
@@ -125,17 +129,24 @@ WITH eligible AS MATERIALIZED (
       AND j.status = 'running'
       AND j.terminal_at IS NULL
       AND j.lease_generation = sqlc.arg(lease_generation)
-      AND n.id = sqlc.arg(neuron_id)
-      AND n.representation_revision = sqlc.arg(expected_revision)
+      AND n.id = ANY(sqlc.arg(neuron_ids)::text[])
       AND n.sealed_at IS NULL
-    FOR UPDATE OF n, jt, j
-), upserted AS (
-    INSERT INTO embeddings (neuron_id, user_id, vector)
-    SELECT id, user_id, sqlc.arg(vector)::vector(1024)
-    FROM eligible
-    ON CONFLICT (neuron_id) DO UPDATE
-    SET vector = EXCLUDED.vector
-    WHERE embeddings.user_id = EXCLUDED.user_id
-    RETURNING neuron_id
+    ORDER BY n.id
+    FOR SHARE OF n
+    FOR UPDATE OF jt, j
 )
-SELECT count(*)::bigint AS rows_written FROM upserted;
+INSERT INTO embeddings (neuron_id, user_id, vector)
+SELECT eligible.id, eligible.user_id, batch.vector::vector(1024)
+FROM eligible
+JOIN (
+    SELECT
+        UNNEST(sqlc.arg(neuron_ids)::text[]) AS neuron_id,
+        UNNEST(sqlc.arg(expected_revisions)::bigint[]) AS expected_revision,
+        UNNEST(sqlc.arg(vectors)::text[]) AS vector
+) AS batch
+  ON batch.neuron_id = eligible.id
+ AND batch.expected_revision = eligible.representation_revision
+ORDER BY eligible.id
+ON CONFLICT (neuron_id) DO UPDATE
+SET vector = EXCLUDED.vector
+WHERE embeddings.user_id = EXCLUDED.user_id;

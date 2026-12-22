@@ -1,0 +1,530 @@
+{
+  "schemaVersion": 1,
+  "snapshotAt": "2026-12-22T23:38:42.045Z",
+  "sourceCommit": "f3ff41bbd3a49d365835010085a3cc1829d387db",
+  "group": {
+    "id": "pf-api2",
+    "branch": "yammy/pf132228/2",
+    "status": "active",
+    "createdAt": "2026-12-22T23:21:33.699Z",
+    "limits": {
+      "workers": 1,
+      "reviewers": 1,
+      "maxPending": 8
+    },
+    "push": null,
+    "review": "all",
+    "taskScope": [
+      "T450"
+    ],
+    "runner": {
+      "id": "1238ff7f-466b-483e-bd17-31b792f4fd8b",
+      "adapter": "builtin",
+      "providers": {
+        "worker": {
+          "provider": "route",
+          "model": null,
+          "version": null
+        },
+        "reviewer": {
+          "provider": "claude",
+          "model": null,
+          "version": "2.1.356 (Claude Code)"
+        }
+      },
+      "workers": [
+        {
+          "provider": "route",
+          "model": null,
+          "version": null
+        }
+      ],
+      "startedAt": "2026-12-22T23:21:34.326Z",
+      "autopilot": true,
+      "decisionWaitMs": 1000
+    }
+  },
+  "summary": {
+    "total": 1,
+    "completed": 1,
+    "remaining": 0,
+    "running": 0,
+    "review": 0,
+    "blocked": 0,
+    "unassigned": 0
+  },
+  "tasks": [],
+  "attempts": [
+    {
+      "id": "7576fd15-aef0-4e83-a532-d7c9a072939c",
+      "group": "pf-api2",
+      "taskId": "T450",
+      "tasks": [
+        "T450"
+      ],
+      "lane": null,
+      "owner": "1238ff7f-466b-483e-bd17-31b792f4fd8b/worker-1",
+      "contributors": [
+        "1238ff7f-466b-483e-bd17-31b792f4fd8b/worker-1"
+      ],
+      "status": "integrated",
+      "reason": null,
+      "createdAt": "2026-12-22T23:21:34.374Z",
+      "startCommit": "f3ff41bbd3a49d365835010085a3cc1829d387db",
+      "verifiedCommit": "91c0b993c8892364d3e7f19d8f7b8456237e1bde",
+      "submittedBase": "f3ff41bbd3a49d365835010085a3cc1829d387db",
+      "submissionId": "cd940b26-f877-4854-aec4-70d4094d3b20",
+      "submittedAt": "2026-12-22T23:37:48.776Z",
+      "risk": null,
+      "dispatch": {
+        "id": "685cd837-8248-49b2-87bb-b25074382692",
+        "runner": "1238ff7f-466b-483e-bd17-31b792f4fd8b",
+        "role": "reviewer",
+        "slot": 1,
+        "provider": "claude",
+        "model": null,
+        "status": "finished",
+        "startedAt": "2026-12-22T23:37:49.312Z",
+        "finishedAt": "2026-12-22T23:38:41.294Z",
+        "error": null,
+        "summary": "T450 at 91c0b993 meets its acceptance. UpsertJobEmbeddings keeps the per-neuron fence (user, running lease, target revision, unsealed), locks neurons in id order, and sends one statement per PersistenceGraphWriteBatchSize; the single-row query is gone. FOR SHARE still blocks seals and revision bumps while letting a launch's foreign-key checks through. The new tests cover sealed, superseded, foreign-user, stale-lease and over-batch cases, and the job_targets primary key rules out repeated neurons. The measurement log matches the reported figures: 300 to 2 statements, about 63% lower median at 300 neurons, and faster at 10. Worker and host logs show test:api, lint, typecheck:affected and test:affected completing; test:guards is in the worker log only. I ran no tests and did not rerun gen:sql; the checked-in generated query matches its source on reading. The full pnpm check is left to the coordinator's final gate."
+      },
+      "review": {
+        "id": "16461baa-a050-4805-9abc-80360e3c9da4",
+        "owner": "1238ff7f-466b-483e-bd17-31b792f4fd8b/reviewer-1",
+        "status": "approved",
+        "verdict": "approved",
+        "summary": "T450 at 91c0b993 meets its acceptance. UpsertJobEmbeddings keeps the per-neuron fence (user, running lease, target revision, unsealed), locks neurons in id order, and sends one statement per PersistenceGraphWriteBatchSize; the single-row query is gone. FOR SHARE still blocks seals and revision bumps while letting a launch's foreign-key checks through. The new tests cover sealed, superseded, foreign-user, stale-lease and over-batch cases, and the job_targets primary key rules out repeated neurons. The measurement log matches the reported figures: 300 to 2 statements, about 63% lower median at 300 neurons, and faster at 10. Worker and host logs show test:api, lint, typecheck:affected and test:affected completing; test:guards is in the worker log only. I ran no tests and did not rerun gen:sql; the checked-in generated query matches its source on reading. The full pnpm check is left to the coordinator's final gate.",
+        "findings": [
+          {
+            "priority": "P3",
+            "where": "T450 · apps/api/db/queries/memory/deletion.sql:50 (SealNeurons), against apps/api/db/queries/memory/jobs.sql UpsertJobEmbeddings",
+            "message": "Optional follow-up, outside this task's touches. An embedding batch now holds several neuron locks at once, while SealNeurons updates several neurons with no guaranteed order. If a Release or LetGo seals two or more neurons of a running batch and its plan visits them in another order (for example a bitmap or sequential scan), PostgreSQL can abort one side with a deadlock: the job would retry, but the user's release would return an error. The task result already discloses this. Suggested fix in a separate task: lock the target neurons in id order (SELECT ... ORDER BY id FOR UPDATE) before the seal update, as the restore query in release.sql already does."
+          }
+        ],
+        "commit": "91c0b993c8892364d3e7f19d8f7b8456237e1bde",
+        "baseCommit": "f3ff41bbd3a49d365835010085a3cc1829d387db",
+        "submissionId": "cd940b26-f877-4854-aec4-70d4094d3b20",
+        "createdAt": "2026-12-22T23:37:48.840Z",
+        "finishedAt": "2026-12-22T23:38:41.290Z"
+      },
+      "steps": [
+        {
+          "taskId": "T450",
+          "commit": "91c0b993c8892364d3e7f19d8f7b8456237e1bde",
+          "at": "2026-12-22T23:37:48.770Z",
+          "verification": [
+            {
+              "command": "bash /home/gusta/.cache/cosimosi-yammy/task-verify-api.sh",
+              "startedAt": "2026-12-22T23:32:20.486Z",
+              "finishedAt": "2026-12-22T23:37:48.666Z"
+            }
+          ]
+        }
+      ],
+      "verification": [
+        {
+          "command": "bash /home/gusta/.cache/cosimosi-yammy/task-verify-api.sh",
+          "startedAt": "2026-12-22T23:32:20.486Z",
+          "finishedAt": "2026-12-22T23:37:48.666Z"
+        }
+      ]
+    }
+  ],
+  "history": [
+    {
+      "sequence": 75,
+      "at": "2026-12-22T23:21:33.717Z",
+      "type": "group",
+      "group": "pf-api2",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "pf-api2",
+        "branch": "yammy/pf132228/2",
+        "status": "preparing",
+        "createdAt": "2026-12-22T23:21:33.699Z",
+        "limits": {
+          "workers": 1,
+          "reviewers": 1,
+          "maxPending": 8
+        },
+        "push": null,
+        "review": "all",
+        "taskScope": [
+          "T450"
+        ]
+      }
+    },
+    {
+      "sequence": 76,
+      "at": "2026-12-22T23:21:33.740Z",
+      "type": "group",
+      "group": "pf-api2",
+      "previousStatus": "preparing",
+      "status": "active",
+      "changes": {
+        "status": "active"
+      }
+    },
+    {
+      "sequence": 77,
+      "at": "2026-12-22T23:21:34.328Z",
+      "type": "group",
+      "group": "pf-api2",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "runner": {
+          "id": "1238ff7f-466b-483e-bd17-31b792f4fd8b",
+          "adapter": "builtin",
+          "providers": {
+            "worker": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            },
+            "reviewer": {
+              "provider": "claude",
+              "model": null,
+              "version": "2.1.356 (Claude Code)"
+            }
+          },
+          "workers": [
+            {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          ],
+          "startedAt": "2026-12-22T23:21:34.326Z",
+          "autopilot": true,
+          "decisionWaitMs": 1000
+        }
+      }
+    },
+    {
+      "sequence": 78,
+      "at": "2026-12-22T23:21:34.374Z",
+      "type": "attempt",
+      "group": "pf-api2",
+      "attemptId": "7576fd15-aef0-4e83-a532-d7c9a072939c",
+      "taskId": "T450",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "7576fd15-aef0-4e83-a532-d7c9a072939c",
+        "group": "pf-api2",
+        "taskId": "T450",
+        "tasks": [
+          "T450"
+        ],
+        "lane": null,
+        "owner": "1238ff7f-466b-483e-bd17-31b792f4fd8b/worker-1",
+        "contributors": [
+          "1238ff7f-466b-483e-bd17-31b792f4fd8b/worker-1"
+        ],
+        "status": "preparing",
+        "createdAt": "2026-12-22T23:21:34.374Z",
+        "startCommit": "f3ff41bbd3a49d365835010085a3cc1829d387db"
+      }
+    },
+    {
+      "sequence": 79,
+      "at": "2026-12-22T23:21:39.315Z",
+      "type": "attempt",
+      "group": "pf-api2",
+      "attemptId": "7576fd15-aef0-4e83-a532-d7c9a072939c",
+      "taskId": "T450",
+      "previousStatus": "preparing",
+      "status": "doing",
+      "changes": {
+        "status": "doing"
+      }
+    },
+    {
+      "sequence": 80,
+      "at": "2026-12-22T23:21:40.257Z",
+      "type": "attempt",
+      "group": "pf-api2",
+      "attemptId": "7576fd15-aef0-4e83-a532-d7c9a072939c",
+      "taskId": "T450",
+      "previousStatus": "doing",
+      "status": "doing",
+      "changes": {
+        "dispatch": {
+          "id": "0d8f5ac5-c38d-40e4-98bf-6893a1c767ac",
+          "runner": "1238ff7f-466b-483e-bd17-31b792f4fd8b",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": null,
+          "status": "starting",
+          "startedAt": "2026-12-22T23:21:40.257Z"
+        }
+      }
+    },
+    {
+      "sequence": 81,
+      "at": "2026-12-22T23:21:40.282Z",
+      "type": "attempt",
+      "group": "pf-api2",
+      "attemptId": "7576fd15-aef0-4e83-a532-d7c9a072939c",
+      "taskId": "T450",
+      "previousStatus": "doing",
+      "status": "doing",
+      "changes": {
+        "dispatch": {
+          "id": "0d8f5ac5-c38d-40e4-98bf-6893a1c767ac",
+          "runner": "1238ff7f-466b-483e-bd17-31b792f4fd8b",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": null,
+          "status": "running",
+          "startedAt": "2026-12-22T23:21:40.257Z"
+        }
+      }
+    },
+    {
+      "sequence": 82,
+      "at": "2026-12-22T23:32:19.506Z",
+      "type": "attempt",
+      "group": "pf-api2",
+      "attemptId": "7576fd15-aef0-4e83-a532-d7c9a072939c",
+      "taskId": "T450",
+      "previousStatus": "doing",
+      "status": "committing",
+      "changes": {
+        "status": "committing"
+      }
+    },
+    {
+      "sequence": 83,
+      "at": "2026-12-22T23:32:20.377Z",
+      "type": "attempt",
+      "group": "pf-api2",
+      "attemptId": "7576fd15-aef0-4e83-a532-d7c9a072939c",
+      "taskId": "T450",
+      "previousStatus": "committing",
+      "status": "doing",
+      "changes": {
+        "status": "doing",
+        "reason": null
+      }
+    },
+    {
+      "sequence": 84,
+      "at": "2026-12-22T23:32:20.405Z",
+      "type": "attempt",
+      "group": "pf-api2",
+      "attemptId": "7576fd15-aef0-4e83-a532-d7c9a072939c",
+      "taskId": "T450",
+      "previousStatus": "doing",
+      "status": "verifying",
+      "changes": {
+        "status": "verifying"
+      }
+    },
+    {
+      "sequence": 85,
+      "at": "2026-12-22T23:37:48.776Z",
+      "type": "attempt",
+      "group": "pf-api2",
+      "attemptId": "7576fd15-aef0-4e83-a532-d7c9a072939c",
+      "taskId": "T450",
+      "previousStatus": "verifying",
+      "status": "ready",
+      "changes": {
+        "status": "ready",
+        "verifiedCommit": "91c0b993c8892364d3e7f19d8f7b8456237e1bde",
+        "submittedBase": "f3ff41bbd3a49d365835010085a3cc1829d387db",
+        "submissionId": "cd940b26-f877-4854-aec4-70d4094d3b20",
+        "submittedAt": "2026-12-22T23:37:48.776Z",
+        "risk": null,
+        "steps": [
+          {
+            "taskId": "T450",
+            "commit": "91c0b993c8892364d3e7f19d8f7b8456237e1bde",
+            "at": "2026-12-22T23:37:48.770Z",
+            "verification": [
+              {
+                "command": "bash /home/gusta/.cache/cosimosi-yammy/task-verify-api.sh",
+                "startedAt": "2026-12-22T23:32:20.486Z",
+                "finishedAt": "2026-12-22T23:37:48.666Z"
+              }
+            ]
+          }
+        ],
+        "verification": [
+          {
+            "command": "bash /home/gusta/.cache/cosimosi-yammy/task-verify-api.sh",
+            "startedAt": "2026-12-22T23:32:20.486Z",
+            "finishedAt": "2026-12-22T23:37:48.666Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 86,
+      "at": "2026-12-22T23:37:48.780Z",
+      "type": "attempt",
+      "group": "pf-api2",
+      "attemptId": "7576fd15-aef0-4e83-a532-d7c9a072939c",
+      "taskId": "T450",
+      "previousStatus": "ready",
+      "status": "ready",
+      "changes": {
+        "dispatch": {
+          "id": "0d8f5ac5-c38d-40e4-98bf-6893a1c767ac",
+          "runner": "1238ff7f-466b-483e-bd17-31b792f4fd8b",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": null,
+          "status": "finished",
+          "startedAt": "2026-12-22T23:21:40.257Z",
+          "finishedAt": "2026-12-22T23:37:48.779Z",
+          "error": null,
+          "summary": "T450 구현을 마쳤습니다. `SaveJobEmbeddings`는 이제 모든 벡터를 먼저 검증한 뒤, 최대 256개(`PersistenceGraphWriteBatchSize`) 묶음마다 `UpsertJobEmbeddings` 한 문장으로 씁니다. 기존 `UpsertJobEmbedding`은 제거했고, `pnpm gen:sql`을 다시 돌려도 추가 diff가 없습니다.\n\n**잠금:** 뉴런 행은 id 순서로 `FOR SHARE`로 잠급니다. 봉인과 리비전 변경은 막지만 launch의 외래 키 검사는 막지 않습니다. 여러 행을 `FOR UPDATE`로 잠그면 launch와 교착할 수 있어 바꿨습니다.\n\n**테스트:** 통합 테스트 2개를 추가했습니다.\n- 정상·봉인·이전 리비전·다른 사용자 뉴런이 섞인 묶음에서 정상 뉴런만 쓰이고, 만료된 lease는 아무것도 쓰지 않습니다.\n- 257개는 2문장으로 모두 쓰이고, 잘못된 벡터가 하나라도 있으면 한 문장도 나가지 않습니다.\n- 한 job 안에서 뉴런이 반복될 수 없다는 점도 확인했습니다.\n\n**측정(중앙값, 각 20회 교차):** 두 기준 모두 충족합니다.\n- 300개: 300문장 221.71ms → 2문장 81.29ms(63% 감소)\n- 10개: 7.21ms → 3.50ms\n\n**검사:** `test:api`, `lint`, `test:guards`, `typecheck:affected`, `test:affected`가 모두 통과했습니다. 설치된 CLI의 `check`에 `--tier` 옵션이 없어 같은 명령을 직접 실행했습니다. 전체 `pnpm check`는 돌리지 않았고 최종 관문에 맡깁니다.\n\n**남은 한계:**\n- `SealNeurons`는 여러 뉴런의 잠금 순서를 보장하지 않아, 실행 계획에 따라 이론상 교착이 가능합니다. 그 쿼리는 touches 밖이라 고치지 않았습니다.\n- 통계가 전혀 없는 테이블에서는 300개 묶음 쓰기의 첫 4회가 243~549ms로, 기존 방식(약 210ms)보다 느렸습니다."
+        }
+      }
+    },
+    {
+      "sequence": 87,
+      "at": "2026-12-22T23:37:48.840Z",
+      "type": "attempt",
+      "group": "pf-api2",
+      "attemptId": "7576fd15-aef0-4e83-a532-d7c9a072939c",
+      "taskId": "T450",
+      "previousStatus": "ready",
+      "status": "reviewing",
+      "changes": {
+        "status": "reviewing",
+        "review": {
+          "id": "16461baa-a050-4805-9abc-80360e3c9da4",
+          "owner": "1238ff7f-466b-483e-bd17-31b792f4fd8b/reviewer-1",
+          "status": "reviewing",
+          "commit": "91c0b993c8892364d3e7f19d8f7b8456237e1bde",
+          "baseCommit": "f3ff41bbd3a49d365835010085a3cc1829d387db",
+          "submissionId": "cd940b26-f877-4854-aec4-70d4094d3b20",
+          "createdAt": "2026-12-22T23:37:48.840Z"
+        }
+      }
+    },
+    {
+      "sequence": 88,
+      "at": "2026-12-22T23:37:49.312Z",
+      "type": "attempt",
+      "group": "pf-api2",
+      "attemptId": "7576fd15-aef0-4e83-a532-d7c9a072939c",
+      "taskId": "T450",
+      "previousStatus": "reviewing",
+      "status": "reviewing",
+      "changes": {
+        "dispatch": {
+          "id": "685cd837-8248-49b2-87bb-b25074382692",
+          "runner": "1238ff7f-466b-483e-bd17-31b792f4fd8b",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "claude",
+          "model": null,
+          "status": "starting",
+          "startedAt": "2026-12-22T23:37:49.312Z"
+        }
+      }
+    },
+    {
+      "sequence": 89,
+      "at": "2026-12-22T23:37:49.319Z",
+      "type": "attempt",
+      "group": "pf-api2",
+      "attemptId": "7576fd15-aef0-4e83-a532-d7c9a072939c",
+      "taskId": "T450",
+      "previousStatus": "reviewing",
+      "status": "reviewing",
+      "changes": {
+        "dispatch": {
+          "id": "685cd837-8248-49b2-87bb-b25074382692",
+          "runner": "1238ff7f-466b-483e-bd17-31b792f4fd8b",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "claude",
+          "model": null,
+          "status": "running",
+          "startedAt": "2026-12-22T23:37:49.312Z"
+        }
+      }
+    },
+    {
+      "sequence": 90,
+      "at": "2026-12-22T23:38:41.290Z",
+      "type": "attempt",
+      "group": "pf-api2",
+      "attemptId": "7576fd15-aef0-4e83-a532-d7c9a072939c",
+      "taskId": "T450",
+      "previousStatus": "reviewing",
+      "status": "approved",
+      "changes": {
+        "status": "approved",
+        "review": {
+          "id": "16461baa-a050-4805-9abc-80360e3c9da4",
+          "owner": "1238ff7f-466b-483e-bd17-31b792f4fd8b/reviewer-1",
+          "status": "approved",
+          "verdict": "approved",
+          "summary": "T450 at 91c0b993 meets its acceptance. UpsertJobEmbeddings keeps the per-neuron fence (user, running lease, target revision, unsealed), locks neurons in id order, and sends one statement per PersistenceGraphWriteBatchSize; the single-row query is gone. FOR SHARE still blocks seals and revision bumps while letting a launch's foreign-key checks through. The new tests cover sealed, superseded, foreign-user, stale-lease and over-batch cases, and the job_targets primary key rules out repeated neurons. The measurement log matches the reported figures: 300 to 2 statements, about 63% lower median at 300 neurons, and faster at 10. Worker and host logs show test:api, lint, typecheck:affected and test:affected completing; test:guards is in the worker log only. I ran no tests and did not rerun gen:sql; the checked-in generated query matches its source on reading. The full pnpm check is left to the coordinator's final gate.",
+          "findings": [
+            {
+              "priority": "P3",
+              "where": "T450 · apps/api/db/queries/memory/deletion.sql:50 (SealNeurons), against apps/api/db/queries/memory/jobs.sql UpsertJobEmbeddings",
+              "message": "Optional follow-up, outside this task's touches. An embedding batch now holds several neuron locks at once, while SealNeurons updates several neurons with no guaranteed order. If a Release or LetGo seals two or more neurons of a running batch and its plan visits them in another order (for example a bitmap or sequential scan), PostgreSQL can abort one side with a deadlock: the job would retry, but the user's release would return an error. The task result already discloses this. Suggested fix in a separate task: lock the target neurons in id order (SELECT ... ORDER BY id FOR UPDATE) before the seal update, as the restore query in release.sql already does."
+            }
+          ],
+          "commit": "91c0b993c8892364d3e7f19d8f7b8456237e1bde",
+          "baseCommit": "f3ff41bbd3a49d365835010085a3cc1829d387db",
+          "submissionId": "cd940b26-f877-4854-aec4-70d4094d3b20",
+          "createdAt": "2026-12-22T23:37:48.840Z",
+          "finishedAt": "2026-12-22T23:38:41.290Z"
+        }
+      }
+    },
+    {
+      "sequence": 91,
+      "at": "2026-12-22T23:38:41.294Z",
+      "type": "attempt",
+      "group": "pf-api2",
+      "attemptId": "7576fd15-aef0-4e83-a532-d7c9a072939c",
+      "taskId": "T450",
+      "previousStatus": "approved",
+      "status": "approved",
+      "changes": {
+        "dispatch": {
+          "id": "685cd837-8248-49b2-87bb-b25074382692",
+          "runner": "1238ff7f-466b-483e-bd17-31b792f4fd8b",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "claude",
+          "model": null,
+          "status": "finished",
+          "startedAt": "2026-12-22T23:37:49.312Z",
+          "finishedAt": "2026-12-22T23:38:41.294Z",
+          "error": null,
+          "summary": "T450 at 91c0b993 meets its acceptance. UpsertJobEmbeddings keeps the per-neuron fence (user, running lease, target revision, unsealed), locks neurons in id order, and sends one statement per PersistenceGraphWriteBatchSize; the single-row query is gone. FOR SHARE still blocks seals and revision bumps while letting a launch's foreign-key checks through. The new tests cover sealed, superseded, foreign-user, stale-lease and over-batch cases, and the job_targets primary key rules out repeated neurons. The measurement log matches the reported figures: 300 to 2 statements, about 63% lower median at 300 neurons, and faster at 10. Worker and host logs show test:api, lint, typecheck:affected and test:affected completing; test:guards is in the worker log only. I ran no tests and did not rerun gen:sql; the checked-in generated query matches its source on reading. The full pnpm check is left to the coordinator's final gate."
+        }
+      }
+    },
+    {
+      "sequence": 92,
+      "at": "2026-12-22T23:38:41.309Z",
+      "type": "attempt",
+      "group": "pf-api2",
+      "attemptId": "7576fd15-aef0-4e83-a532-d7c9a072939c",
+      "taskId": "T450",
+      "previousStatus": "approved",
+      "status": "integrating",
+      "changes": {
+        "status": "integrating"
+      }
+    }
+  ]
+}
