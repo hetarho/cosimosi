@@ -45,8 +45,6 @@ export interface RestFloatFrame {
   readonly up: Vec3Like
 }
 
-/** A frame longer than this (a tab coming back) steps the float as if it were this long. */
-const MAX_STEP_SECONDS = 0.1
 /** A weight this close to an end is that end, so summed steps cannot strand it a hair off. */
 const WEIGHT_SNAP = 1e-9
 /** Phase between the two sines, so the drift starts on a curve rather than a line. */
@@ -81,7 +79,8 @@ export function stepRestFloat(
     zero(state)
     return
   }
-  const dt = Math.min(Math.max(frame.delta, 0), MAX_STEP_SECONDS)
+  // Whole elapsed time, however long the frame: the fades are promised in seconds, not frames.
+  const dt = Math.max(frame.delta, 0)
   state.time += dt
   state.still = frame.calm ? state.still + dt : 0
   let weight =

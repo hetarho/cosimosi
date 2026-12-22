@@ -13,12 +13,14 @@ import type { RestFloatConfig } from './rest-float.ts'
 const orbits = vi.hoisted<Record<string, unknown>[]>(() => [])
 const trackballs = vi.hoisted<{ enabled: boolean; update(): void }[]>(() => [])
 // The pose the controls last read in update() — the camera the rig steps from, without the float.
-// `nudge` lets a test play a control that moves the camera inside one step, `creep` inside every one.
+// `nudge` lets a test play a control that moves the camera inside one step, `creep` and `turn`
+// inside every one.
 const seen = {
   position: new Vector3(),
   quaternion: new Quaternion(),
   nudge: null as Vector3 | null,
   creep: null as Vector3 | null,
+  turn: null as Quaternion | null,
 }
 function readByControls() {
   seen.position.copy(camera.position)
@@ -28,6 +30,7 @@ function readByControls() {
     seen.nudge = null
   }
   if (seen.creep) camera.position.add(seen.creep)
+  if (seen.turn) camera.quaternion.premultiply(seen.turn)
 }
 // The `start` / `end` announcements both control families make around a gesture.
 const { Gestures } = vi.hoisted(() => {
@@ -144,6 +147,7 @@ beforeEach(() => {
   camera = new PerspectiveCamera()
   seen.nudge = null
   seen.creep = null
+  seen.turn = null
 })
 
 describe('NavigationRig — arrival', () => {
@@ -596,21 +600,38 @@ describe('NavigationRig — rest float', () => {
     expect(camera.position.toArray()).toEqual(seen.position.toArray())
   })
 
-  it.each(holds)(
-    '%s: continuous movement far too small to see still ends calm and never starts the float',
-    (_, pinned) => {
+  // The boundary of calm is exact: the smallest change a step can make — a couple of ulps of
+  // position, or a turn of 1e-12 rad (below any rounding allowance) — is movement.
+  const creeps = [
+    ['free', 'position', false],
+    ['pinned', 'position', true],
+    ['free', 'orientation', false],
+    ['pinned', 'orientation', true],
+  ] as const
+  it.each(creeps)(
+    '%s: a continuous %s change of rounding size ends calm and never starts the float',
+    (_, kind, pinned) => {
       mount(pinned)
       run(5)
       expect(floated().length()).toBeGreaterThan(0)
-      // ~1e-9 of the look distance per frame — a thousandth of the old 1e-6 allowance.
-      seen.creep = new Vector3(1.3e-7, 0, 0)
+      if (kind === 'position') {
+        // ~2 ulps of a coordinate near 120 per frame.
+        seen.creep = new Vector3(120 * Number.EPSILON, 0, 0)
+      } else {
+        seen.turn = new Quaternion().setFromAxisAngle(new Vector3(0, 0, 1), 1e-12)
+      }
       run(FLOAT.fadeOut + 0.05)
       for (let i = 0; i < 10 * 60; i++) {
+        const quaternion = camera.quaternion.clone()
         frame?.(null, 1 / 60)
-        expect(camera.position.toArray()).toEqual(seen.position.clone().add(seen.creep).toArray())
+        if (seen.creep) {
+          expect(camera.position.toArray()).toEqual(seen.position.clone().add(seen.creep).toArray())
+        } else expect(camera.position.toArray()).toEqual(seen.position.toArray())
+        if (kind === 'orientation') expect(camera.quaternion.equals(quaternion)).toBe(false)
       }
       // Once it stops, the float comes back.
       seen.creep = null
+      seen.turn = null
       run(FLOAT.floatAfter + 1)
       expect(floated().length()).toBeGreaterThan(0)
     },

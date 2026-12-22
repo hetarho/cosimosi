@@ -105,14 +105,6 @@ const WORLD_UP = new Vector3(0, 0, 1)
 const SETTLED_ANGLE = 0.01
 /** The pinned step's view before its first frame reads one. */
 const IDLE_PINNED_VIEW: PinnedView = { center: [0, 0, 0], held: false }
-/**
- * A pose change inside one frame at or below this — a share of the look distance for position, a
- * quaternion component for orientation — is floating-point rounding, not motion, and keeps the
- * view calm. Any real move, however slow, is orders of magnitude above it. It exists because
- * TrackballControls, after a damped zoom, rescales the camera by 1 ± an ulp every frame forever
- * (measured ~2e-15 of the distance), which an exact comparison would read as input for good.
- */
-const ROUNDING = 1e-12
 const UNIT_X = new Vector3(1, 0, 0)
 const UNIT_Y = new Vector3(0, 1, 0)
 
@@ -364,10 +356,11 @@ export function NavigationRig({
     rest.idleFrame = false
     stepRig(delta)
     const lookDistance = camera.position.distanceTo(lookTarget)
-    const reach = ROUNDING * Math.max(lookDistance, 1)
+    // Exact: any change the step made to the un-floated pose, however small, is movement. (A
+    // damped TrackballControls zoom can leave a 1 ± ulp rescale running every frame; that keeps
+    // the free view from floating, by this contract, until the next gesture settles it.)
     const movedWithin =
-      camera.position.distanceToSquared(rest.stepStart) > reach * reach ||
-      quaternionMoved(camera.quaternion, rest.stepStartQuaternion)
+      !camera.position.equals(rest.stepStart) || !camera.quaternion.equals(rest.stepStartQuaternion)
     const frame = rest.frame
     frame.delta = delta
     frame.calm =
@@ -478,17 +471,6 @@ interface RestFloatMemory {
   interacting: boolean
   /** Set by the step when it ran an idle frame. */
   idleFrame: boolean
-}
-
-/** Whether two orientations differ by more than rounding (sign-aware: q and -q are one turn). */
-function quaternionMoved(a: Quaternion, b: Quaternion): boolean {
-  const sign = a.x * b.x + a.y * b.y + a.z * b.z + a.w * b.w < 0 ? -1 : 1
-  return (
-    Math.abs(a.x - sign * b.x) > ROUNDING ||
-    Math.abs(a.y - sign * b.y) > ROUNDING ||
-    Math.abs(a.z - sign * b.z) > ROUNDING ||
-    Math.abs(a.w - sign * b.w) > ROUNDING
-  )
 }
 
 /**

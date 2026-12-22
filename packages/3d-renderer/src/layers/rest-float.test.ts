@@ -91,6 +91,24 @@ describe('stepRestFloat', () => {
     }
   })
 
+  it('keeps the fades in seconds at low frame rates', () => {
+    const state = createRestFloatState()
+    runCalm(state, 6, 60)
+    expect(state.weight).toBe(1)
+    // One 0.3 s frame that loses calm is the whole fade-out.
+    stepRestFloat(state, frame({ calm: false, delta: CONFIG.fadeOut }), CONFIG)
+    expect(state.weight).toBe(0)
+    expect(state.offset).toEqual({ x: 0, y: 0, z: 0 })
+    // At 4 Hz the float is fully in by floatAfter + fadeIn, give or take one frame.
+    const slow = frame({ delta: 0.25 })
+    let elapsed = 0
+    while (state.weight < 1 && elapsed < 10) {
+      stepRestFloat(state, slow, CONFIG)
+      elapsed += slow.delta
+    }
+    expect(elapsed).toBeLessThanOrEqual(CONFIG.floatAfter + CONFIG.fadeIn + slow.delta)
+  })
+
   it('drops at once on reset and keeps its phase', () => {
     const state = createRestFloatState()
     runCalm(state, 5, 60)
