@@ -1,0 +1,1013 @@
+{
+  "schemaVersion": 1,
+  "snapshotAt": "2026-12-22T02:10:54.173Z",
+  "sourceCommit": "f93cd76fe640b0f33706659405a908624f6264a1",
+  "group": {
+    "id": "ym8b32f9-sky",
+    "branch": "yammy/ym8b32f9/3",
+    "status": "active",
+    "createdAt": "2026-12-22T01:39:50.819Z",
+    "limits": {
+      "workers": 1,
+      "reviewers": 1,
+      "maxPending": 8
+    },
+    "ready": {
+      "commit": "f93cd76fe640b0f33706659405a908624f6264a1",
+      "at": "2026-12-22T02:10:51.256Z",
+      "verified": false,
+      "owner": {
+        "tag": "ym8b32f9",
+        "branch": "yammy/ym8b32f9/3"
+      },
+      "checks": [
+        "pnpm check"
+      ],
+      "agentChecks": []
+    },
+    "integration": {
+      "reason": "owning-session-working",
+      "candidate": null,
+      "verified": false,
+      "scope": null
+    },
+    "push": null,
+    "review": "all",
+    "taskScope": [
+      "T440"
+    ],
+    "lastRun": {
+      "id": "0a1edc17-ebaf-44b9-b2f9-1244995bfc1b",
+      "adapter": "builtin",
+      "providers": {
+        "worker": {
+          "provider": "route",
+          "model": null,
+          "version": null
+        },
+        "reviewer": {
+          "provider": "route",
+          "model": null,
+          "version": null
+        }
+      },
+      "workers": [
+        {
+          "provider": "route",
+          "model": null,
+          "version": null
+        }
+      ],
+      "startedAt": "2026-12-22T01:39:55.983Z",
+      "stoppedAt": "2026-12-22T02:10:53.584Z",
+      "dispatched": 4,
+      "outcome": "completed",
+      "failures": [],
+      "autopilot": true,
+      "decisionWaitMs": 900000
+    }
+  },
+  "summary": {
+    "total": 1,
+    "completed": 1,
+    "remaining": 0,
+    "running": 0,
+    "review": 0,
+    "blocked": 0,
+    "unassigned": 0
+  },
+  "tasks": [],
+  "attempts": [
+    {
+      "id": "e05a82a7-c90f-48bb-ae95-950b094421ee",
+      "group": "ym8b32f9-sky",
+      "taskId": "T440",
+      "tasks": [
+        "T440"
+      ],
+      "lane": null,
+      "owner": "0a1edc17-ebaf-44b9-b2f9-1244995bfc1b/worker-1",
+      "contributors": [
+        "0a1edc17-ebaf-44b9-b2f9-1244995bfc1b/worker-1"
+      ],
+      "status": "integrated",
+      "reason": null,
+      "createdAt": "2026-12-22T01:39:56.054Z",
+      "startCommit": "61cb182ab355621bcb750f555c1bfc2270c5cea4",
+      "verifiedCommit": "d6098924657bf0688e049bdfd02d76b1e382cbb4",
+      "submittedBase": "61cb182ab355621bcb750f555c1bfc2270c5cea4",
+      "submissionId": "e612c704-7c04-4df4-a02f-9adae66ac86d",
+      "submittedAt": "2026-12-22T02:09:41.429Z",
+      "integratedCommit": "f93cd76fe640b0f33706659405a908624f6264a1",
+      "integratedAt": "2026-12-22T02:10:51.021Z",
+      "cleanedAt": "2026-12-22T02:10:53.574Z",
+      "risk": null,
+      "dispatch": {
+        "id": "1e113d3a-9984-42ad-8012-6f444bc068f0",
+        "runner": "0a1edc17-ebaf-44b9-b2f9-1244995bfc1b",
+        "role": "reviewer",
+        "slot": 1,
+        "provider": "codex",
+        "model": null,
+        "status": "finished",
+        "startedAt": "2026-12-22T02:09:42.112Z",
+        "finishedAt": "2026-12-22T02:10:47.060Z",
+        "error": null,
+        "summary": "T440 커밋 d6098924를 승인합니다. 이미지 로드와 외부 복귀가 겹쳐도 기존 외부 재질을 유지하고 임시 Galaxy 재질을 즉시 한 번만 해제합니다. 이전 P2 수정과 회귀 테스트, SSOT 준수 및 작업자 검증 통과 기록을 확인했습니다. 최종 검증은 코디네이터에게 맡깁니다."
+      },
+      "review": {
+        "id": "e80b37d1-d285-461d-b505-a49a07e46afd",
+        "owner": "0a1edc17-ebaf-44b9-b2f9-1244995bfc1b/reviewer-1",
+        "status": "approved",
+        "verdict": "approved",
+        "summary": "T440 커밋 d6098924를 승인합니다. 이미지 로드와 외부 복귀가 겹쳐도 기존 외부 재질을 유지하고 임시 Galaxy 재질을 즉시 한 번만 해제합니다. 이전 P2 수정과 회귀 테스트, SSOT 준수 및 작업자 검증 통과 기록을 확인했습니다. 최종 검증은 코디네이터에게 맡깁니다.",
+        "findings": [],
+        "commit": "d6098924657bf0688e049bdfd02d76b1e382cbb4",
+        "baseCommit": "61cb182ab355621bcb750f555c1bfc2270c5cea4",
+        "submissionId": "e612c704-7c04-4df4-a02f-9adae66ac86d",
+        "createdAt": "2026-12-22T02:09:41.518Z",
+        "finishedAt": "2026-12-22T02:10:47.052Z"
+      },
+      "reviewHistory": [
+        {
+          "id": "e63bdc02-a658-4f78-8182-36032ab0ffbd",
+          "owner": "0a1edc17-ebaf-44b9-b2f9-1244995bfc1b/reviewer-1",
+          "status": "changes_requested",
+          "verdict": "changes_requested",
+          "summary": "T440 커밋 be21f31f는 일반적인 전환에서 외부 하늘 재질을 재사용하고 작업자 검사도 통과했습니다. 다만 이미지 로드 완료와 외부 복귀가 겹치면 불필요한 임시 재질이 남는 문제를 재현했습니다. 최종 검증은 코디네이터에게 맡깁니다.",
+          "findings": [
+            {
+              "priority": "P2",
+              "where": "T440 · packages/3d-renderer/src/layers/SkySphere.tsx:327–341",
+              "message": "이미지 로드 완료와 lightfall 복귀를 같은 act에서 처리하면 현재 선택된 lightfall만 검사하므로 기존 galaxy 임시 재질이 캐시에 남습니다. 격리 재현에서 복귀 직후 임시 재질 해제 횟수는 기준 커밋 1회, 제출 커밋 0회였으며 galaxy를 다시 방문해야 해제됐습니다. 이미지가 반영되는 커밋에서 현재 선택과 관계없이 무효화된 galaxy 항목을 제거하고 정확히 한 번 해제하도록 수정하세요. 같은 전환에서 외부 재질은 유지되고 임시 재질은 즉시 해제되는 회귀 검증도 필요합니다."
+            }
+          ],
+          "commit": "be21f31fd0d94a421f5fe2d93843b323f99dc60b",
+          "baseCommit": "61cb182ab355621bcb750f555c1bfc2270c5cea4",
+          "submissionId": "9df94709-accc-4607-95b2-087db51f094b",
+          "createdAt": "2026-12-22T01:59:28.074Z",
+          "finishedAt": "2026-12-22T02:01:30.810Z",
+          "invalidatedAt": "2026-12-22T02:01:30.832Z",
+          "invalidationReason": "correction assigned"
+        }
+      ],
+      "steps": [
+        {
+          "taskId": "T440",
+          "commit": "d6098924657bf0688e049bdfd02d76b1e382cbb4",
+          "at": "2026-12-22T02:09:41.421Z",
+          "verification": [
+            {
+              "command": "pnpm lint && pnpm typecheck:affected && pnpm test:affected",
+              "startedAt": "2026-12-22T02:07:05.707Z",
+              "finishedAt": "2026-12-22T02:09:41.324Z"
+            }
+          ]
+        }
+      ],
+      "verification": [
+        {
+          "command": "pnpm lint && pnpm typecheck:affected && pnpm test:affected",
+          "startedAt": "2026-12-22T02:07:05.707Z",
+          "finishedAt": "2026-12-22T02:09:41.324Z"
+        }
+      ],
+      "integrationVerification": [
+        {
+          "command": "pnpm --filter @cosimosi/3d-renderer exec vitest run src/layers/SkySphere.test.tsx src/layers/SkySphere.test.ts src/layers/SkySphere.live.test.tsx",
+          "startedAt": "2026-12-22T02:10:49.051Z",
+          "finishedAt": "2026-12-22T02:10:50.824Z"
+        }
+      ]
+    }
+  ],
+  "history": [
+    {
+      "sequence": 99,
+      "at": "2026-12-22T01:39:50.844Z",
+      "type": "group",
+      "group": "ym8b32f9-sky",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "ym8b32f9-sky",
+        "branch": "yammy/ym8b32f9/3",
+        "status": "preparing",
+        "createdAt": "2026-12-22T01:39:50.819Z",
+        "limits": {
+          "workers": 1,
+          "reviewers": 1,
+          "maxPending": 8
+        },
+        "push": null,
+        "review": "all",
+        "taskScope": [
+          "T440"
+        ]
+      }
+    },
+    {
+      "sequence": 100,
+      "at": "2026-12-22T01:39:50.870Z",
+      "type": "group",
+      "group": "ym8b32f9-sky",
+      "previousStatus": "preparing",
+      "status": "active",
+      "changes": {
+        "status": "active"
+      }
+    },
+    {
+      "sequence": 101,
+      "at": "2026-12-22T01:39:55.988Z",
+      "type": "group",
+      "group": "ym8b32f9-sky",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "runner": {
+          "id": "0a1edc17-ebaf-44b9-b2f9-1244995bfc1b",
+          "adapter": "builtin",
+          "providers": {
+            "worker": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            },
+            "reviewer": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          },
+          "workers": [
+            {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          ],
+          "startedAt": "2026-12-22T01:39:55.983Z",
+          "autopilot": true,
+          "decisionWaitMs": 900000
+        }
+      }
+    },
+    {
+      "sequence": 102,
+      "at": "2026-12-22T01:39:56.054Z",
+      "type": "attempt",
+      "group": "ym8b32f9-sky",
+      "attemptId": "e05a82a7-c90f-48bb-ae95-950b094421ee",
+      "taskId": "T440",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "e05a82a7-c90f-48bb-ae95-950b094421ee",
+        "group": "ym8b32f9-sky",
+        "taskId": "T440",
+        "tasks": [
+          "T440"
+        ],
+        "lane": null,
+        "owner": "0a1edc17-ebaf-44b9-b2f9-1244995bfc1b/worker-1",
+        "contributors": [
+          "0a1edc17-ebaf-44b9-b2f9-1244995bfc1b/worker-1"
+        ],
+        "status": "preparing",
+        "createdAt": "2026-12-22T01:39:56.054Z",
+        "startCommit": "61cb182ab355621bcb750f555c1bfc2270c5cea4"
+      }
+    },
+    {
+      "sequence": 103,
+      "at": "2026-12-22T01:39:59.982Z",
+      "type": "attempt",
+      "group": "ym8b32f9-sky",
+      "attemptId": "e05a82a7-c90f-48bb-ae95-950b094421ee",
+      "taskId": "T440",
+      "previousStatus": "preparing",
+      "status": "doing",
+      "changes": {
+        "status": "doing"
+      }
+    },
+    {
+      "sequence": 104,
+      "at": "2026-12-22T01:40:05.377Z",
+      "type": "attempt",
+      "group": "ym8b32f9-sky",
+      "attemptId": "e05a82a7-c90f-48bb-ae95-950b094421ee",
+      "taskId": "T440",
+      "previousStatus": "doing",
+      "status": "doing",
+      "changes": {
+        "dispatch": {
+          "id": "3f334e06-8320-475b-97d9-593537a5fa8e",
+          "runner": "0a1edc17-ebaf-44b9-b2f9-1244995bfc1b",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": null,
+          "status": "starting",
+          "startedAt": "2026-12-22T01:40:05.377Z"
+        }
+      }
+    },
+    {
+      "sequence": 105,
+      "at": "2026-12-22T01:40:05.404Z",
+      "type": "attempt",
+      "group": "ym8b32f9-sky",
+      "attemptId": "e05a82a7-c90f-48bb-ae95-950b094421ee",
+      "taskId": "T440",
+      "previousStatus": "doing",
+      "status": "doing",
+      "changes": {
+        "dispatch": {
+          "id": "3f334e06-8320-475b-97d9-593537a5fa8e",
+          "runner": "0a1edc17-ebaf-44b9-b2f9-1244995bfc1b",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": null,
+          "status": "running",
+          "startedAt": "2026-12-22T01:40:05.377Z"
+        }
+      }
+    },
+    {
+      "sequence": 106,
+      "at": "2026-12-22T01:56:44.424Z",
+      "type": "attempt",
+      "group": "ym8b32f9-sky",
+      "attemptId": "e05a82a7-c90f-48bb-ae95-950b094421ee",
+      "taskId": "T440",
+      "previousStatus": "doing",
+      "status": "committing",
+      "changes": {
+        "status": "committing"
+      }
+    },
+    {
+      "sequence": 107,
+      "at": "2026-12-22T01:56:45.646Z",
+      "type": "attempt",
+      "group": "ym8b32f9-sky",
+      "attemptId": "e05a82a7-c90f-48bb-ae95-950b094421ee",
+      "taskId": "T440",
+      "previousStatus": "committing",
+      "status": "doing",
+      "changes": {
+        "status": "doing",
+        "reason": null
+      }
+    },
+    {
+      "sequence": 108,
+      "at": "2026-12-22T01:56:45.668Z",
+      "type": "attempt",
+      "group": "ym8b32f9-sky",
+      "attemptId": "e05a82a7-c90f-48bb-ae95-950b094421ee",
+      "taskId": "T440",
+      "previousStatus": "doing",
+      "status": "verifying",
+      "changes": {
+        "status": "verifying"
+      }
+    },
+    {
+      "sequence": 109,
+      "at": "2026-12-22T01:59:27.982Z",
+      "type": "attempt",
+      "group": "ym8b32f9-sky",
+      "attemptId": "e05a82a7-c90f-48bb-ae95-950b094421ee",
+      "taskId": "T440",
+      "previousStatus": "verifying",
+      "status": "ready",
+      "changes": {
+        "status": "ready",
+        "verifiedCommit": "be21f31fd0d94a421f5fe2d93843b323f99dc60b",
+        "submittedBase": "61cb182ab355621bcb750f555c1bfc2270c5cea4",
+        "submissionId": "9df94709-accc-4607-95b2-087db51f094b",
+        "submittedAt": "2026-12-22T01:59:27.982Z",
+        "risk": null,
+        "steps": [
+          {
+            "taskId": "T440",
+            "commit": "be21f31fd0d94a421f5fe2d93843b323f99dc60b",
+            "at": "2026-12-22T01:59:27.974Z",
+            "verification": [
+              {
+                "command": "pnpm lint && pnpm typecheck:affected && pnpm test:affected",
+                "startedAt": "2026-12-22T01:56:45.755Z",
+                "finishedAt": "2026-12-22T01:59:27.879Z"
+              }
+            ]
+          }
+        ],
+        "verification": [
+          {
+            "command": "pnpm lint && pnpm typecheck:affected && pnpm test:affected",
+            "startedAt": "2026-12-22T01:56:45.755Z",
+            "finishedAt": "2026-12-22T01:59:27.879Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 110,
+      "at": "2026-12-22T01:59:27.990Z",
+      "type": "attempt",
+      "group": "ym8b32f9-sky",
+      "attemptId": "e05a82a7-c90f-48bb-ae95-950b094421ee",
+      "taskId": "T440",
+      "previousStatus": "ready",
+      "status": "ready",
+      "changes": {
+        "dispatch": {
+          "id": "3f334e06-8320-475b-97d9-593537a5fa8e",
+          "runner": "0a1edc17-ebaf-44b9-b2f9-1244995bfc1b",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": null,
+          "status": "finished",
+          "startedAt": "2026-12-22T01:40:05.377Z",
+          "finishedAt": "2026-12-22T01:59:27.990Z",
+          "error": null,
+          "summary": "T440을 구현했습니다. 은하 그림이 도착해도 이미 방문한 외부 하늘의 material은 그대로 유지됩니다. 커밋은 하지 않았으며, 편집 내용은 작업 트리에 남겨 두었습니다(기준 SHA 61cb182ab355621bcb750f555c1bfc2270c5cea4).\n\n**변경 내용** (`packages/3d-renderer/src/layers/SkySphere.tsx`)\n- `palette` 메모의 의존성에서 `painting`을 제거했습니다. 이제 방문한 레시피마다 \"커밋된 material이 읽은 그림\"을 함께 기록하며, 그림을 읽는 레시피는 Galaxy뿐이므로 그림이 도착하면 Galaxy의 material만 교체됩니다.\n- 그림 없이 만들어진 Galaxy material은, 그림을 읽는 새 material이 커밋되는 layout effect에서 한 번만 폐기됩니다.\n- 감정 개수, 비중, opacity가 바뀌면 palette 전체를 교체하는 기존 규칙과 언마운트 시 정리 로직은 그대로입니다. `createSkyMaterial`, 노드 그래프, 로딩 effect, 텍스처 소유 effect는 수정하지 않았습니다.\n- Galaxy가 아닌 레시피의 빌더에는 이제 그림을 전달하지 않습니다. 이전 코드는 그림이 로드된 뒤에 빌드되는 다른 레시피에도 그림을 전달했지만, 그 레시피들은 그림을 읽지 않으므로 화면에는 차이가 없습니다.\n\n**측정값** (StrictMode, 고정 횡단 경로: lightfall → 그림 없는 galaxy → 1×1 DataTexture 도착 → lightfall → galaxy → lightfall)\n\n| 항목 | 변경 전 | 변경 후 |\n|---|---|---|\n| lightfall 커밋된 material 수 | 2 | 1 |\n| lightfall 빌더 호출 수 | 4 | 2 |\n| lightfall 조기 폐기 수 | 1 | 0 |\n| galaxy 커밋된 버전 수 | 2 | 2 |\n| galaxy 폐기 수 (그림 없는 버전, 그림 있는 버전) | 1, 0 | 1, 0 |\n| 로드 시작 횟수 | 1 | 1 |\n\nStrictMode가 메모 빌더를 두 번 실행하기 때문에, 한 번의 방문은 빌더 호출 2회로 집계됩니다.\n\n**테스트** (`SkySphere.test.tsx`)\n- 기존 케이스의 하네스를 `mountSky`로 추출해서 공유했고, 기존 단언은 그대로 유지했습니다. 다만 언마운트 후 단언은 `finally` 블록이 아니라 본문 뒤에서 실행되도록 위치가 바뀌었습니다.\n- 새 케이스 1은 위 표의 수치, 빌더 입력의 동일성, 그림이 로드된 상태에서의 비중·opacity 무효화, 그리고 material과 텍스처가 정확히 한 번씩 정리되는지를 검증합니다. 변경 전 컴포넌트에서는 수치 단언에서 실패합니다.\n- 새 케이스 2는 StrictMode 재연결로 취소된 로드와 Galaxy를 떠나면서 취소된 로드를 검증합니다. 변경 전 컴포넌트에서는 취소 부분까지 통과하고, 그림 도착 후 lightfall로 복귀하는 지점에서 실패합니다.\n\n**검증**\n- `vibe check --tier task`로 `pnpm lint && pnpm typecheck:affected && pnpm test:affected`를 한 번 실행했습니다. lint와 typecheck는 통과했습니다.\n- `test:affected`는 첫 실행에서 `apps/mobile`의 `RestoreSection.test.tsx` 1건이 `act()` 경고로 실패했습니다. 이 파일은 이번 변경과 무관하며, 이 실패 때문에 web 스위트도 중간에 중단되었습니다.\n- 실패한 단계인 `pnpm test:affected`만 다시 실행했고 통과했습니다: 3d-renderer 48파일 617건, universe-render 17파일 72건, mobile 38스위트 162건, web 101파일 665건.\n\n**한계**\n- 최종 `pnpm check`는 조정자에게 인계합니다. 브라우저 검사는 실행하지 않았습니다.\n- GPU 컴파일 시간은 측정하지 않았습니다. 위 수치는 컴포넌트 경계에서 줄어든 작업량입니다.\n- mobile `RestoreSection.test.tsx`의 타이밍 실패는 touches 밖이라 수정하지 않았고, observe에 한 줄로 기록했습니다.\n\n태스크 문서(`spec/tasks/T440.sky-painting-cache.md`)의 acceptance 3건을 `[v]`로 표시했고, result에 측정 표와 파일 digest를 기록했습니다."
+        }
+      }
+    },
+    {
+      "sequence": 111,
+      "at": "2026-12-22T01:59:28.074Z",
+      "type": "attempt",
+      "group": "ym8b32f9-sky",
+      "attemptId": "e05a82a7-c90f-48bb-ae95-950b094421ee",
+      "taskId": "T440",
+      "previousStatus": "ready",
+      "status": "reviewing",
+      "changes": {
+        "status": "reviewing",
+        "review": {
+          "id": "e63bdc02-a658-4f78-8182-36032ab0ffbd",
+          "owner": "0a1edc17-ebaf-44b9-b2f9-1244995bfc1b/reviewer-1",
+          "status": "reviewing",
+          "commit": "be21f31fd0d94a421f5fe2d93843b323f99dc60b",
+          "baseCommit": "61cb182ab355621bcb750f555c1bfc2270c5cea4",
+          "submissionId": "9df94709-accc-4607-95b2-087db51f094b",
+          "createdAt": "2026-12-22T01:59:28.074Z"
+        }
+      }
+    },
+    {
+      "sequence": 112,
+      "at": "2026-12-22T01:59:28.689Z",
+      "type": "attempt",
+      "group": "ym8b32f9-sky",
+      "attemptId": "e05a82a7-c90f-48bb-ae95-950b094421ee",
+      "taskId": "T440",
+      "previousStatus": "reviewing",
+      "status": "reviewing",
+      "changes": {
+        "dispatch": {
+          "id": "335c4aa0-9d78-422b-8405-5b97cd07b0fb",
+          "runner": "0a1edc17-ebaf-44b9-b2f9-1244995bfc1b",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "codex",
+          "model": null,
+          "status": "starting",
+          "startedAt": "2026-12-22T01:59:28.689Z"
+        }
+      }
+    },
+    {
+      "sequence": 113,
+      "at": "2026-12-22T01:59:28.701Z",
+      "type": "attempt",
+      "group": "ym8b32f9-sky",
+      "attemptId": "e05a82a7-c90f-48bb-ae95-950b094421ee",
+      "taskId": "T440",
+      "previousStatus": "reviewing",
+      "status": "reviewing",
+      "changes": {
+        "dispatch": {
+          "id": "335c4aa0-9d78-422b-8405-5b97cd07b0fb",
+          "runner": "0a1edc17-ebaf-44b9-b2f9-1244995bfc1b",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "codex",
+          "model": null,
+          "status": "running",
+          "startedAt": "2026-12-22T01:59:28.689Z"
+        }
+      }
+    },
+    {
+      "sequence": 114,
+      "at": "2026-12-22T02:01:30.810Z",
+      "type": "attempt",
+      "group": "ym8b32f9-sky",
+      "attemptId": "e05a82a7-c90f-48bb-ae95-950b094421ee",
+      "taskId": "T440",
+      "previousStatus": "reviewing",
+      "status": "changes_requested",
+      "changes": {
+        "status": "changes_requested",
+        "reason": "T440 커밋 be21f31f는 일반적인 전환에서 외부 하늘 재질을 재사용하고 작업자 검사도 통과했습니다. 다만 이미지 로드 완료와 외부 복귀가 겹치면 불필요한 임시 재질이 남는 문제를 재현했습니다. 최종 검증은 코디네이터에게 맡깁니다.",
+        "review": {
+          "id": "e63bdc02-a658-4f78-8182-36032ab0ffbd",
+          "owner": "0a1edc17-ebaf-44b9-b2f9-1244995bfc1b/reviewer-1",
+          "status": "changes_requested",
+          "verdict": "changes_requested",
+          "summary": "T440 커밋 be21f31f는 일반적인 전환에서 외부 하늘 재질을 재사용하고 작업자 검사도 통과했습니다. 다만 이미지 로드 완료와 외부 복귀가 겹치면 불필요한 임시 재질이 남는 문제를 재현했습니다. 최종 검증은 코디네이터에게 맡깁니다.",
+          "findings": [
+            {
+              "priority": "P2",
+              "where": "T440 · packages/3d-renderer/src/layers/SkySphere.tsx:327–341",
+              "message": "이미지 로드 완료와 lightfall 복귀를 같은 act에서 처리하면 현재 선택된 lightfall만 검사하므로 기존 galaxy 임시 재질이 캐시에 남습니다. 격리 재현에서 복귀 직후 임시 재질 해제 횟수는 기준 커밋 1회, 제출 커밋 0회였으며 galaxy를 다시 방문해야 해제됐습니다. 이미지가 반영되는 커밋에서 현재 선택과 관계없이 무효화된 galaxy 항목을 제거하고 정확히 한 번 해제하도록 수정하세요. 같은 전환에서 외부 재질은 유지되고 임시 재질은 즉시 해제되는 회귀 검증도 필요합니다."
+            }
+          ],
+          "commit": "be21f31fd0d94a421f5fe2d93843b323f99dc60b",
+          "baseCommit": "61cb182ab355621bcb750f555c1bfc2270c5cea4",
+          "submissionId": "9df94709-accc-4607-95b2-087db51f094b",
+          "createdAt": "2026-12-22T01:59:28.074Z",
+          "finishedAt": "2026-12-22T02:01:30.810Z"
+        }
+      }
+    },
+    {
+      "sequence": 115,
+      "at": "2026-12-22T02:01:30.817Z",
+      "type": "attempt",
+      "group": "ym8b32f9-sky",
+      "attemptId": "e05a82a7-c90f-48bb-ae95-950b094421ee",
+      "taskId": "T440",
+      "previousStatus": "changes_requested",
+      "status": "changes_requested",
+      "changes": {
+        "dispatch": {
+          "id": "335c4aa0-9d78-422b-8405-5b97cd07b0fb",
+          "runner": "0a1edc17-ebaf-44b9-b2f9-1244995bfc1b",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "codex",
+          "model": null,
+          "status": "finished",
+          "startedAt": "2026-12-22T01:59:28.689Z",
+          "finishedAt": "2026-12-22T02:01:30.817Z",
+          "error": null,
+          "summary": "T440 커밋 be21f31f는 일반적인 전환에서 외부 하늘 재질을 재사용하고 작업자 검사도 통과했습니다. 다만 이미지 로드 완료와 외부 복귀가 겹치면 불필요한 임시 재질이 남는 문제를 재현했습니다. 최종 검증은 코디네이터에게 맡깁니다."
+        }
+      }
+    },
+    {
+      "sequence": 116,
+      "at": "2026-12-22T02:01:30.833Z",
+      "type": "attempt",
+      "group": "ym8b32f9-sky",
+      "attemptId": "e05a82a7-c90f-48bb-ae95-950b094421ee",
+      "taskId": "T440",
+      "previousStatus": "changes_requested",
+      "status": "doing",
+      "changes": {
+        "status": "doing",
+        "verifiedCommit": null,
+        "review": null,
+        "reviewHistory": [
+          {
+            "id": "e63bdc02-a658-4f78-8182-36032ab0ffbd",
+            "owner": "0a1edc17-ebaf-44b9-b2f9-1244995bfc1b/reviewer-1",
+            "status": "changes_requested",
+            "verdict": "changes_requested",
+            "summary": "T440 커밋 be21f31f는 일반적인 전환에서 외부 하늘 재질을 재사용하고 작업자 검사도 통과했습니다. 다만 이미지 로드 완료와 외부 복귀가 겹치면 불필요한 임시 재질이 남는 문제를 재현했습니다. 최종 검증은 코디네이터에게 맡깁니다.",
+            "findings": [
+              {
+                "priority": "P2",
+                "where": "T440 · packages/3d-renderer/src/layers/SkySphere.tsx:327–341",
+                "message": "이미지 로드 완료와 lightfall 복귀를 같은 act에서 처리하면 현재 선택된 lightfall만 검사하므로 기존 galaxy 임시 재질이 캐시에 남습니다. 격리 재현에서 복귀 직후 임시 재질 해제 횟수는 기준 커밋 1회, 제출 커밋 0회였으며 galaxy를 다시 방문해야 해제됐습니다. 이미지가 반영되는 커밋에서 현재 선택과 관계없이 무효화된 galaxy 항목을 제거하고 정확히 한 번 해제하도록 수정하세요. 같은 전환에서 외부 재질은 유지되고 임시 재질은 즉시 해제되는 회귀 검증도 필요합니다."
+              }
+            ],
+            "commit": "be21f31fd0d94a421f5fe2d93843b323f99dc60b",
+            "baseCommit": "61cb182ab355621bcb750f555c1bfc2270c5cea4",
+            "submissionId": "9df94709-accc-4607-95b2-087db51f094b",
+            "createdAt": "2026-12-22T01:59:28.074Z",
+            "finishedAt": "2026-12-22T02:01:30.810Z",
+            "invalidatedAt": "2026-12-22T02:01:30.832Z",
+            "invalidationReason": "correction assigned"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 117,
+      "at": "2026-12-22T02:01:31.054Z",
+      "type": "attempt",
+      "group": "ym8b32f9-sky",
+      "attemptId": "e05a82a7-c90f-48bb-ae95-950b094421ee",
+      "taskId": "T440",
+      "previousStatus": "doing",
+      "status": "doing",
+      "changes": {
+        "dispatch": {
+          "id": "4c393873-5531-4f13-bd32-a7626fa7e9d2",
+          "runner": "0a1edc17-ebaf-44b9-b2f9-1244995bfc1b",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": null,
+          "status": "starting",
+          "startedAt": "2026-12-22T02:01:31.054Z"
+        }
+      }
+    },
+    {
+      "sequence": 118,
+      "at": "2026-12-22T02:01:31.081Z",
+      "type": "attempt",
+      "group": "ym8b32f9-sky",
+      "attemptId": "e05a82a7-c90f-48bb-ae95-950b094421ee",
+      "taskId": "T440",
+      "previousStatus": "doing",
+      "status": "doing",
+      "changes": {
+        "dispatch": {
+          "id": "4c393873-5531-4f13-bd32-a7626fa7e9d2",
+          "runner": "0a1edc17-ebaf-44b9-b2f9-1244995bfc1b",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": null,
+          "status": "running",
+          "startedAt": "2026-12-22T02:01:31.054Z"
+        }
+      }
+    },
+    {
+      "sequence": 119,
+      "at": "2026-12-22T02:07:04.457Z",
+      "type": "attempt",
+      "group": "ym8b32f9-sky",
+      "attemptId": "e05a82a7-c90f-48bb-ae95-950b094421ee",
+      "taskId": "T440",
+      "previousStatus": "doing",
+      "status": "committing",
+      "changes": {
+        "status": "committing"
+      }
+    },
+    {
+      "sequence": 120,
+      "at": "2026-12-22T02:07:05.599Z",
+      "type": "attempt",
+      "group": "ym8b32f9-sky",
+      "attemptId": "e05a82a7-c90f-48bb-ae95-950b094421ee",
+      "taskId": "T440",
+      "previousStatus": "committing",
+      "status": "doing",
+      "changes": {
+        "status": "doing",
+        "reason": null
+      }
+    },
+    {
+      "sequence": 121,
+      "at": "2026-12-22T02:07:05.621Z",
+      "type": "attempt",
+      "group": "ym8b32f9-sky",
+      "attemptId": "e05a82a7-c90f-48bb-ae95-950b094421ee",
+      "taskId": "T440",
+      "previousStatus": "doing",
+      "status": "verifying",
+      "changes": {
+        "status": "verifying"
+      }
+    },
+    {
+      "sequence": 122,
+      "at": "2026-12-22T02:09:41.429Z",
+      "type": "attempt",
+      "group": "ym8b32f9-sky",
+      "attemptId": "e05a82a7-c90f-48bb-ae95-950b094421ee",
+      "taskId": "T440",
+      "previousStatus": "verifying",
+      "status": "ready",
+      "changes": {
+        "status": "ready",
+        "submissionId": "e612c704-7c04-4df4-a02f-9adae66ac86d",
+        "submittedAt": "2026-12-22T02:09:41.429Z",
+        "steps": [
+          {
+            "taskId": "T440",
+            "commit": "d6098924657bf0688e049bdfd02d76b1e382cbb4",
+            "at": "2026-12-22T02:09:41.421Z",
+            "verification": [
+              {
+                "command": "pnpm lint && pnpm typecheck:affected && pnpm test:affected",
+                "startedAt": "2026-12-22T02:07:05.707Z",
+                "finishedAt": "2026-12-22T02:09:41.324Z"
+              }
+            ]
+          }
+        ],
+        "verification": [
+          {
+            "command": "pnpm lint && pnpm typecheck:affected && pnpm test:affected",
+            "startedAt": "2026-12-22T02:07:05.707Z",
+            "finishedAt": "2026-12-22T02:09:41.324Z"
+          }
+        ],
+        "verifiedCommit": "d6098924657bf0688e049bdfd02d76b1e382cbb4"
+      }
+    },
+    {
+      "sequence": 123,
+      "at": "2026-12-22T02:09:41.438Z",
+      "type": "attempt",
+      "group": "ym8b32f9-sky",
+      "attemptId": "e05a82a7-c90f-48bb-ae95-950b094421ee",
+      "taskId": "T440",
+      "previousStatus": "ready",
+      "status": "ready",
+      "changes": {
+        "dispatch": {
+          "id": "4c393873-5531-4f13-bd32-a7626fa7e9d2",
+          "runner": "0a1edc17-ebaf-44b9-b2f9-1244995bfc1b",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": null,
+          "status": "finished",
+          "startedAt": "2026-12-22T02:01:31.054Z",
+          "finishedAt": "2026-12-22T02:09:41.438Z",
+          "error": null,
+          "summary": "리뷰 지적 사항(P2)을 수정했습니다. 이미지 로드 완료와 외부 하늘 복귀가 같은 커밋에서 처리되어도, 그림 없는 Galaxy material은 그 커밋에서 한 번만 해제되고 외부 material은 유지됩니다. 커밋은 하지 않았으며, 편집 내용은 be21f31fd0d94a421f5fe2d93843b323f99dc60b 위의 작업 트리에 남겨 두었습니다.\n\n**원인**\n- 첫 제출에서는 커밋 시점의 layout effect가 현재 선택된 레시피의 항목만 검사했습니다. 그래서 그림이 반영되는 커밋에서 lightfall이 선택되어 있으면, 무효가 된 Galaxy 항목이 캐시에 남았다가 Galaxy를 다시 방문할 때에야 해제되었습니다.\n\n**수정** (`packages/3d-renderer/src/layers/SkySphere.tsx`)\n- layout effect가 palette 전체를 훑어서, 기록된 그림이 해당 레시피가 지금 읽어야 하는 그림과 다른 항목을 현재 선택과 무관하게 캐시에서 제거한 뒤 해제합니다. 캐시에서 먼저 제거하므로 언마운트 시 정리 로직이 같은 material을 다시 해제하지 않습니다.\n- effect의 의존성에 `painting`을 추가해서, 그림이 반영되는 커밋에서 항상 실행되도록 했습니다.\n- \"Galaxy만 그림을 읽는다\"는 판단은 `paintingOf` 헬퍼 한 곳에서 내립니다.\n\n**회귀 테스트** (`SkySphere.test.tsx`)\n- 새 케이스 `releases the bare Galaxy in the commit that takes the painting and returns outside`를 추가했습니다. 하나의 `act` 안에서 lightfall 복귀와 로드 완료를 함께 처리합니다.\n- 이를 위해 하네스에 `act` 없이 선택만 예약하는 `render`와, 로드에 응답만 하는 `answer`를 추가했습니다. 기존 케이스의 단언은 바꾸지 않았습니다.\n\n| 해당 커밋 직후 | 61cb182a | 첫 제출 be21f31f | 수정 후 |\n|---|---|---|---|\n| lightfall material 유지 | 아니오 | 예 | 예 |\n| lightfall 해제 횟수 | 1 | 0 | 0 |\n| 그림 없는 galaxy 해제 횟수 | 1 | 0 | 1 |\n\n- 새 케이스는 이전 두 버전에서 각각 위 수치로 실패하고, 수정 후에는 통과합니다. 이어서 Galaxy를 다시 방문하면 추가 로드 없이 그림을 읽는 material이 만들어지고, 언마운트 후에는 커밋된 material 3개와 텍스처가 정확히 한 번씩 해제됩니다.\n- 첫 제출의 고정 횡단 경로 수치는 수정 후에도 같습니다: lightfall 커밋된 material 2→1, 빌더 호출 4→2, 조기 해제 1→0.\n\n**검증**\n- `vibe check --tier task`로 `pnpm lint && pnpm typecheck:affected && pnpm test:affected`를 한 번 실행했고, 한 번에 통과했습니다: 3d-renderer 48파일 618건, universe-render 17파일 72건, mobile 38스위트 162건, web 101파일 665건.\n- 첫 라운드에서 한 번 실패했던 mobile `RestoreSection.test.tsx`는 이번 실행에서는 통과했습니다.\n\n**한계**\n- 최종 `pnpm check`는 조정자에게 인계합니다. 브라우저 검사는 실행하지 않았습니다.\n- GPU 컴파일 시간은 측정하지 않았습니다.\n\n태스크 문서(`spec/tasks/T440.sky-painting-cache.md`)의 result에 이번 수정 내용, 세 버전의 측정 표, 갱신된 파일 digest와 검증 내역을 반영했습니다. acceptance 3건은 `[v]`로 유지됩니다."
+        }
+      }
+    },
+    {
+      "sequence": 124,
+      "at": "2026-12-22T02:09:41.518Z",
+      "type": "attempt",
+      "group": "ym8b32f9-sky",
+      "attemptId": "e05a82a7-c90f-48bb-ae95-950b094421ee",
+      "taskId": "T440",
+      "previousStatus": "ready",
+      "status": "reviewing",
+      "changes": {
+        "status": "reviewing",
+        "review": {
+          "id": "e80b37d1-d285-461d-b505-a49a07e46afd",
+          "owner": "0a1edc17-ebaf-44b9-b2f9-1244995bfc1b/reviewer-1",
+          "status": "reviewing",
+          "commit": "d6098924657bf0688e049bdfd02d76b1e382cbb4",
+          "baseCommit": "61cb182ab355621bcb750f555c1bfc2270c5cea4",
+          "submissionId": "e612c704-7c04-4df4-a02f-9adae66ac86d",
+          "createdAt": "2026-12-22T02:09:41.518Z"
+        }
+      }
+    },
+    {
+      "sequence": 125,
+      "at": "2026-12-22T02:09:42.112Z",
+      "type": "attempt",
+      "group": "ym8b32f9-sky",
+      "attemptId": "e05a82a7-c90f-48bb-ae95-950b094421ee",
+      "taskId": "T440",
+      "previousStatus": "reviewing",
+      "status": "reviewing",
+      "changes": {
+        "dispatch": {
+          "id": "1e113d3a-9984-42ad-8012-6f444bc068f0",
+          "runner": "0a1edc17-ebaf-44b9-b2f9-1244995bfc1b",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "codex",
+          "model": null,
+          "status": "starting",
+          "startedAt": "2026-12-22T02:09:42.112Z"
+        }
+      }
+    },
+    {
+      "sequence": 126,
+      "at": "2026-12-22T02:09:42.122Z",
+      "type": "attempt",
+      "group": "ym8b32f9-sky",
+      "attemptId": "e05a82a7-c90f-48bb-ae95-950b094421ee",
+      "taskId": "T440",
+      "previousStatus": "reviewing",
+      "status": "reviewing",
+      "changes": {
+        "dispatch": {
+          "id": "1e113d3a-9984-42ad-8012-6f444bc068f0",
+          "runner": "0a1edc17-ebaf-44b9-b2f9-1244995bfc1b",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "codex",
+          "model": null,
+          "status": "running",
+          "startedAt": "2026-12-22T02:09:42.112Z"
+        }
+      }
+    },
+    {
+      "sequence": 127,
+      "at": "2026-12-22T02:10:47.052Z",
+      "type": "attempt",
+      "group": "ym8b32f9-sky",
+      "attemptId": "e05a82a7-c90f-48bb-ae95-950b094421ee",
+      "taskId": "T440",
+      "previousStatus": "reviewing",
+      "status": "approved",
+      "changes": {
+        "status": "approved",
+        "review": {
+          "id": "e80b37d1-d285-461d-b505-a49a07e46afd",
+          "owner": "0a1edc17-ebaf-44b9-b2f9-1244995bfc1b/reviewer-1",
+          "status": "approved",
+          "verdict": "approved",
+          "summary": "T440 커밋 d6098924를 승인합니다. 이미지 로드와 외부 복귀가 겹쳐도 기존 외부 재질을 유지하고 임시 Galaxy 재질을 즉시 한 번만 해제합니다. 이전 P2 수정과 회귀 테스트, SSOT 준수 및 작업자 검증 통과 기록을 확인했습니다. 최종 검증은 코디네이터에게 맡깁니다.",
+          "findings": [],
+          "commit": "d6098924657bf0688e049bdfd02d76b1e382cbb4",
+          "baseCommit": "61cb182ab355621bcb750f555c1bfc2270c5cea4",
+          "submissionId": "e612c704-7c04-4df4-a02f-9adae66ac86d",
+          "createdAt": "2026-12-22T02:09:41.518Z",
+          "finishedAt": "2026-12-22T02:10:47.052Z"
+        }
+      }
+    },
+    {
+      "sequence": 128,
+      "at": "2026-12-22T02:10:47.060Z",
+      "type": "attempt",
+      "group": "ym8b32f9-sky",
+      "attemptId": "e05a82a7-c90f-48bb-ae95-950b094421ee",
+      "taskId": "T440",
+      "previousStatus": "approved",
+      "status": "approved",
+      "changes": {
+        "dispatch": {
+          "id": "1e113d3a-9984-42ad-8012-6f444bc068f0",
+          "runner": "0a1edc17-ebaf-44b9-b2f9-1244995bfc1b",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "codex",
+          "model": null,
+          "status": "finished",
+          "startedAt": "2026-12-22T02:09:42.112Z",
+          "finishedAt": "2026-12-22T02:10:47.060Z",
+          "error": null,
+          "summary": "T440 커밋 d6098924를 승인합니다. 이미지 로드와 외부 복귀가 겹쳐도 기존 외부 재질을 유지하고 임시 Galaxy 재질을 즉시 한 번만 해제합니다. 이전 P2 수정과 회귀 테스트, SSOT 준수 및 작업자 검증 통과 기록을 확인했습니다. 최종 검증은 코디네이터에게 맡깁니다."
+        }
+      }
+    },
+    {
+      "sequence": 129,
+      "at": "2026-12-22T02:10:47.083Z",
+      "type": "attempt",
+      "group": "ym8b32f9-sky",
+      "attemptId": "e05a82a7-c90f-48bb-ae95-950b094421ee",
+      "taskId": "T440",
+      "previousStatus": "approved",
+      "status": "integrating",
+      "changes": {
+        "status": "integrating"
+      }
+    },
+    {
+      "sequence": 130,
+      "at": "2026-12-22T02:10:50.928Z",
+      "type": "attempt",
+      "group": "ym8b32f9-sky",
+      "attemptId": "e05a82a7-c90f-48bb-ae95-950b094421ee",
+      "taskId": "T440",
+      "previousStatus": "integrating",
+      "status": "integrating",
+      "changes": {
+        "integrationVerification": [
+          {
+            "command": "pnpm --filter @cosimosi/3d-renderer exec vitest run src/layers/SkySphere.test.tsx src/layers/SkySphere.test.ts src/layers/SkySphere.live.test.tsx",
+            "startedAt": "2026-12-22T02:10:49.051Z",
+            "finishedAt": "2026-12-22T02:10:50.824Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 131,
+      "at": "2026-12-22T02:10:51.021Z",
+      "type": "attempt",
+      "group": "ym8b32f9-sky",
+      "attemptId": "e05a82a7-c90f-48bb-ae95-950b094421ee",
+      "taskId": "T440",
+      "previousStatus": "integrating",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "integratedCommit": "f93cd76fe640b0f33706659405a908624f6264a1",
+        "integratedAt": "2026-12-22T02:10:51.021Z"
+      }
+    },
+    {
+      "sequence": 132,
+      "at": "2026-12-22T02:10:51.260Z",
+      "type": "group",
+      "group": "ym8b32f9-sky",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "ready": {
+          "commit": "f93cd76fe640b0f33706659405a908624f6264a1",
+          "at": "2026-12-22T02:10:51.256Z",
+          "verified": false,
+          "owner": {
+            "tag": "ym8b32f9",
+            "branch": "yammy/ym8b32f9/3"
+          },
+          "checks": [
+            "pnpm check"
+          ],
+          "agentChecks": []
+        },
+        "integration": {
+          "reason": "owning-session-working",
+          "candidate": null,
+          "verified": false,
+          "scope": null
+        }
+      }
+    },
+    {
+      "sequence": 133,
+      "at": "2026-12-22T02:10:51.327Z",
+      "type": "attempt",
+      "group": "ym8b32f9-sky",
+      "attemptId": "e05a82a7-c90f-48bb-ae95-950b094421ee",
+      "taskId": "T440",
+      "previousStatus": "integrated",
+      "status": "cleaning",
+      "changes": {
+        "status": "cleaning"
+      }
+    },
+    {
+      "sequence": 134,
+      "at": "2026-12-22T02:10:53.574Z",
+      "type": "attempt",
+      "group": "ym8b32f9-sky",
+      "attemptId": "e05a82a7-c90f-48bb-ae95-950b094421ee",
+      "taskId": "T440",
+      "previousStatus": "cleaning",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "cleanedAt": "2026-12-22T02:10:53.574Z"
+      }
+    },
+    {
+      "sequence": 135,
+      "at": "2026-12-22T02:10:53.584Z",
+      "type": "group",
+      "group": "ym8b32f9-sky",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "runner": null,
+        "lastRun": {
+          "id": "0a1edc17-ebaf-44b9-b2f9-1244995bfc1b",
+          "adapter": "builtin",
+          "providers": {
+            "worker": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            },
+            "reviewer": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          },
+          "workers": [
+            {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          ],
+          "startedAt": "2026-12-22T01:39:55.983Z",
+          "stoppedAt": "2026-12-22T02:10:53.584Z",
+          "dispatched": 4,
+          "outcome": "completed",
+          "failures": [],
+          "autopilot": true,
+          "decisionWaitMs": 900000
+        }
+      }
+    }
+  ]
+}

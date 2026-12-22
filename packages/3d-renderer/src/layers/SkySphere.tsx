@@ -83,6 +83,17 @@ interface SkyMaterialOptions {
   readonly headroom: number
 }
 
+/** A recipe's committed material, with the painting that version read. */
+interface VisitedSky {
+  readonly material: THREE.MeshBasicNodeMaterial
+  readonly painting: THREE.Texture | undefined
+}
+
+/** The painting a recipe's material is built from. Only Galaxy reads one. */
+function paintingOf(recipe: SkyEffect, painting: THREE.Texture | undefined) {
+  return recipe.key === 'galaxy' ? painting : undefined
+}
+
 // Package-internal construction seam: the emotion layer uses normal alpha over the black void and
 // never writes depth. It still tests depth because Three renders transparent materials after opaque
 // ones; the far sphere must fail behind already-drawn stars instead of washing over them.
@@ -299,13 +310,15 @@ export function SkySphere({
 
   // A sphere owns only the registered recipes it visits for this set of shader inputs. Colours
   // are painted into the same texture, so changing only the colours keeps those materials valid.
+  // The galaxy painting is not one of those inputs: Galaxy alone reads it, so its arrival replaces
+  // that one recipe's material and leaves every other visited recipe in place.
   const palette = useMemo(
     () => ({
-      materials: new Map<SkyEffect, THREE.MeshBasicNodeMaterial>(),
-      build: (recipe: SkyEffect) =>
+      materials: new Map<SkyEffect, VisitedSky>(),
+      build: (recipe: SkyEffect, image: THREE.Texture | undefined) =>
         createSkyMaterial({
           gradient,
-          painting,
+          painting: image,
           time,
           count: materialCount,
           weights: materialWeights,
@@ -314,16 +327,32 @@ export function SkySphere({
           headroom: recipe.headroom,
         }),
     }),
-    [gradient, painting, time, materialCount, materialWeights, opacity],
+    [gradient, time, materialCount, materialWeights, opacity],
   )
-  const material = useMemo(
-    () => palette.materials.get(resolved) ?? palette.build(resolved),
-    [palette, resolved],
-  )
-  // A render that suspends may never attach its material. Only a committed choice is retained.
+  const recipePainting = paintingOf(resolved, painting)
+  const material = useMemo(() => {
+    const visited = palette.materials.get(resolved)
+    return visited && visited.painting === recipePainting
+      ? visited.material
+      : palette.build(resolved, recipePainting)
+  }, [palette, resolved, recipePainting])
+  // A render that suspends may never attach its material. Only a committed choice is retained, and
+  // a version this commit leaves behind is released with it: Galaxy's bare night once the painting
+  // is in, whether or not Galaxy is the recipe shown.
   useLayoutEffect(() => {
-    palette.materials.set(resolved, material)
-  }, [palette, resolved, material])
+    for (const [recipe, visited] of palette.materials) {
+      const current =
+        recipe === resolved
+          ? visited.material === material
+          : visited.painting === paintingOf(recipe, painting)
+      if (current) continue
+      palette.materials.delete(recipe)
+      visited.material.dispose()
+    }
+    if (!palette.materials.has(resolved)) {
+      palette.materials.set(resolved, { material, painting: paintingOf(resolved, painting) })
+    }
+  }, [palette, resolved, material, painting])
 
   // Repaint the ramp when the emotions change (no material rebuild). A LAYOUT effect, so the first
   // paint lands before R3F's first rendered frame rather than after it — a passive effect would let
@@ -341,7 +370,7 @@ export function SkySphere({
       // unmounted sphere has no further use for its visited materials.
       queueMicrotask(() => {
         if (activePalette.current === palette) return
-        for (const visited of palette.materials.values()) visited.dispose()
+        for (const visited of palette.materials.values()) visited.material.dispose()
         palette.materials.clear()
       })
     }
