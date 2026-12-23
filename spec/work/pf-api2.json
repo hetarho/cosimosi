@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "snapshotAt": "2026-12-23T00:00:03.308Z",
-  "sourceCommit": "7543d913dc1e6a6ac606f2a2b26d6159124b6c1b",
+  "snapshotAt": "2026-12-23T00:00:15.253Z",
+  "sourceCommit": "1e33efcd11734ad996b8279e0a81d855b865cb80",
   "group": {
     "id": "pf-api2",
     "branch": "yammy/pf132228/2",
@@ -13,8 +13,8 @@
       "maxPending": 8
     },
     "ready": {
-      "commit": "6d396ee8e9733c0eb775033c548bcd1ad30540b3",
-      "at": "2026-12-22T23:38:50.482Z",
+      "commit": "1e33efcd11734ad996b8279e0a81d855b865cb80",
+      "at": "2026-12-23T00:00:11.790Z",
       "verified": false,
       "owner": {
         "tag": "pf132228",
@@ -37,7 +37,7 @@
       "T450",
       "T453"
     ],
-    "runner": {
+    "lastRun": {
       "id": "80405c69-6d16-44b3-898e-aa831284b36d",
       "adapter": "builtin",
       "providers": {
@@ -60,50 +60,12 @@
         }
       ],
       "startedAt": "2026-12-22T23:59:19.143Z",
-      "autopilot": true,
-      "decisionWaitMs": 1000
-    },
-    "lastRun": {
-      "id": "d5d40529-2bdd-435d-b55c-e372cabf3c60",
-      "adapter": "builtin",
-      "providers": {
-        "worker": {
-          "provider": "route",
-          "model": null,
-          "version": null
-        },
-        "reviewer": {
-          "provider": "claude",
-          "model": null,
-          "version": "2.1.356 (Claude Code)"
-        }
-      },
-      "workers": [
-        {
-          "provider": "route",
-          "model": null,
-          "version": null
-        }
-      ],
-      "startedAt": "2026-12-22T23:47:03.246Z",
-      "stoppedAt": "2026-12-22T23:53:06.753Z",
+      "stoppedAt": "2026-12-23T00:00:14.807Z",
       "dispatched": 1,
-      "outcome": "decision-wait",
+      "outcome": "completed",
       "failures": [],
       "autopilot": true,
-      "decisionWaitMs": 1000,
-      "decisionWait": {
-        "startedAt": "2026-12-22T23:53:06.561Z",
-        "deadlineAt": "2026-12-22T23:53:06.628Z",
-        "attempts": [
-          {
-            "attempt": "c366b486-c99f-43c0-a8bb-26bbb52a93ba",
-            "taskId": "T453",
-            "question": "탈퇴 정리(`PurgeUser`)와 임베딩 저장 사이의 교착을 어떻게 처리할까요? 기준 커밋에도 있던 문제이고, 고치려면 T453의 touches 밖인 `apps/api/internal/memory/pg/purge.go`를 바꿔야 합니다.",
-            "requestedAt": "2026-12-22T23:53:06.452Z"
-          }
-        ]
-      }
+      "decisionWaitMs": 1000
     }
   },
   "summary": {
@@ -222,6 +184,9 @@
       "submittedBase": "7543d913dc1e6a6ac606f2a2b26d6159124b6c1b",
       "submissionId": "c7e383e2-a512-4989-abb1-6a5e537c5ebe",
       "submittedAt": "2026-12-22T23:59:18.524Z",
+      "integratedCommit": "1e33efcd11734ad996b8279e0a81d855b865cb80",
+      "integratedAt": "2026-12-23T00:00:11.614Z",
+      "cleanedAt": "2026-12-23T00:00:14.801Z",
       "risk": null,
       "dispatch": {
         "id": "4e525360-7682-4943-b93e-4709bc2fd193",
@@ -274,6 +239,13 @@
           "command": "bash /home/gusta/.cache/cosimosi-yammy/task-verify-api.sh",
           "startedAt": "2026-12-22T23:53:44.943Z",
           "finishedAt": "2026-12-22T23:59:18.420Z"
+        }
+      ],
+      "integrationVerification": [
+        {
+          "command": "cd apps/api && go test ./internal/memory/pg",
+          "startedAt": "2026-12-23T00:00:08.151Z",
+          "finishedAt": "2026-12-23T00:00:11.369Z"
         }
       ]
     }
@@ -1313,6 +1285,131 @@
       "status": "integrating",
       "changes": {
         "status": "integrating"
+      }
+    },
+    {
+      "sequence": 119,
+      "at": "2026-12-23T00:00:11.505Z",
+      "type": "attempt",
+      "group": "pf-api2",
+      "attemptId": "c366b486-c99f-43c0-a8bb-26bbb52a93ba",
+      "taskId": "T453",
+      "previousStatus": "integrating",
+      "status": "integrating",
+      "changes": {
+        "integrationVerification": [
+          {
+            "command": "cd apps/api && go test ./internal/memory/pg",
+            "startedAt": "2026-12-23T00:00:08.151Z",
+            "finishedAt": "2026-12-23T00:00:11.369Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 120,
+      "at": "2026-12-23T00:00:11.614Z",
+      "type": "attempt",
+      "group": "pf-api2",
+      "attemptId": "c366b486-c99f-43c0-a8bb-26bbb52a93ba",
+      "taskId": "T453",
+      "previousStatus": "integrating",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "integratedCommit": "1e33efcd11734ad996b8279e0a81d855b865cb80",
+        "integratedAt": "2026-12-23T00:00:11.614Z"
+      }
+    },
+    {
+      "sequence": 121,
+      "at": "2026-12-23T00:00:11.793Z",
+      "type": "group",
+      "group": "pf-api2",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "ready": {
+          "commit": "1e33efcd11734ad996b8279e0a81d855b865cb80",
+          "at": "2026-12-23T00:00:11.790Z",
+          "verified": false,
+          "owner": {
+            "tag": "pf132228",
+            "branch": "yammy/pf132228/2"
+          },
+          "checks": [
+            "bash /home/gusta/.cache/cosimosi-yammy/final-check.sh"
+          ],
+          "agentChecks": []
+        }
+      }
+    },
+    {
+      "sequence": 122,
+      "at": "2026-12-23T00:00:11.845Z",
+      "type": "attempt",
+      "group": "pf-api2",
+      "attemptId": "c366b486-c99f-43c0-a8bb-26bbb52a93ba",
+      "taskId": "T453",
+      "previousStatus": "integrated",
+      "status": "cleaning",
+      "changes": {
+        "status": "cleaning"
+      }
+    },
+    {
+      "sequence": 123,
+      "at": "2026-12-23T00:00:14.801Z",
+      "type": "attempt",
+      "group": "pf-api2",
+      "attemptId": "c366b486-c99f-43c0-a8bb-26bbb52a93ba",
+      "taskId": "T453",
+      "previousStatus": "cleaning",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "cleanedAt": "2026-12-23T00:00:14.801Z"
+      }
+    },
+    {
+      "sequence": 124,
+      "at": "2026-12-23T00:00:14.807Z",
+      "type": "group",
+      "group": "pf-api2",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "runner": null,
+        "lastRun": {
+          "id": "80405c69-6d16-44b3-898e-aa831284b36d",
+          "adapter": "builtin",
+          "providers": {
+            "worker": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            },
+            "reviewer": {
+              "provider": "claude",
+              "model": null,
+              "version": "2.1.356 (Claude Code)"
+            }
+          },
+          "workers": [
+            {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          ],
+          "startedAt": "2026-12-22T23:59:19.143Z",
+          "stoppedAt": "2026-12-23T00:00:14.807Z",
+          "dispatched": 1,
+          "outcome": "completed",
+          "failures": [],
+          "autopilot": true,
+          "decisionWaitMs": 1000
+        }
       }
     }
   ]

@@ -136,7 +136,7 @@ gusta-registered: true
 | ym8b32f9-light | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 2026-12-22T00:33:28.488Z | [history](work/ym8b32f9-light.json) |
 | ym8b32f9-dust | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 2026-12-22T01:15:44.836Z | [history](work/ym8b32f9-dust.json) |
 | ym8b32f9-sky | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 2026-12-22T02:10:54.173Z | [history](work/ym8b32f9-sky.json) |
-| pf-api2 | 1 | 2 | 2 | 0 | 0 | 0 | 0 | 2026-12-23T00:00:03.308Z | [history](work/pf-api2.json) |
+| pf-api2 | 1 | 2 | 2 | 0 | 0 | 0 | 0 | 2026-12-23T00:00:15.253Z | [history](work/pf-api2.json) |
 
 ## next
 - inspect work board for remaining tasks
