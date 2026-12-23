@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "snapshotAt": "2026-12-23T17:00:49.307Z",
-  "sourceCommit": "8c2f67e044dda963b338deeb47d1b04964b30766",
+  "snapshotAt": "2026-12-23T17:08:03.248Z",
+  "sourceCommit": "ed82be47d3bff6c7fbd649c7392bda7902055123",
   "group": {
     "id": "ympf7q3n8w1",
     "branch": "yammy/pf7q3n8w/1",
@@ -34,8 +34,35 @@
     "push": null,
     "review": "all",
     "taskScope": [
-      "T454"
+      "T454",
+      "T455"
     ],
+    "runner": {
+      "id": "e3b8c70a-718e-4f68-83b5-7190c98fc04f",
+      "adapter": "builtin",
+      "providers": {
+        "worker": {
+          "provider": "route",
+          "model": null,
+          "version": null
+        },
+        "reviewer": {
+          "provider": "route",
+          "model": null,
+          "version": null
+        }
+      },
+      "workers": [
+        {
+          "provider": "route",
+          "model": null,
+          "version": null
+        }
+      ],
+      "startedAt": "2026-12-23T17:01:09.847Z",
+      "autopilot": true,
+      "decisionWaitMs": 900000
+    },
     "lastRun": {
       "id": "22e08f2f-5208-430d-b21a-db444eaefc1d",
       "adapter": "builtin",
@@ -68,8 +95,8 @@
     }
   },
   "summary": {
-    "total": 1,
-    "completed": 1,
+    "total": 2,
+    "completed": 2,
     "remaining": 0,
     "running": 0,
     "review": 0,
@@ -178,6 +205,75 @@
           "command": "pnpm --filter @cosimosi/force-sim test",
           "startedAt": "2026-12-23T16:52:24.577Z",
           "finishedAt": "2026-12-23T16:52:27.760Z"
+        }
+      ]
+    },
+    {
+      "id": "4e621dfc-38ec-4df8-85a3-f2fa571c44dc",
+      "group": "ympf7q3n8w1",
+      "taskId": "T455",
+      "tasks": [
+        "T455"
+      ],
+      "lane": null,
+      "owner": "e3b8c70a-718e-4f68-83b5-7190c98fc04f/worker-1",
+      "contributors": [
+        "e3b8c70a-718e-4f68-83b5-7190c98fc04f/worker-1"
+      ],
+      "status": "integrated",
+      "reason": null,
+      "createdAt": "2026-12-23T17:01:09.905Z",
+      "startCommit": "ed82be47d3bff6c7fbd649c7392bda7902055123",
+      "verifiedCommit": "6db99517b1872c07f502164c3dec42c594c62045",
+      "submittedBase": "ed82be47d3bff6c7fbd649c7392bda7902055123",
+      "submissionId": "1b11a790-8266-41b9-a778-29d4a8c35c5e",
+      "submittedAt": "2026-12-23T17:07:30.095Z",
+      "risk": null,
+      "dispatch": {
+        "id": "4a14f225-b5e1-41a1-915d-557a2fd3eb75",
+        "runner": "e3b8c70a-718e-4f68-83b5-7190c98fc04f",
+        "role": "reviewer",
+        "slot": 1,
+        "provider": "claude",
+        "model": null,
+        "status": "finished",
+        "startedAt": "2026-12-23T17:07:30.723Z",
+        "finishedAt": "2026-12-23T17:08:02.362Z",
+        "error": null,
+        "summary": "T455 (6db99517) lists the five module-level octree values of `packages/force-sim/src/barnes-hut.ts` in `scripts/device-scoped-state.json`. I checked each entry against the source and all five reasons hold; the guard test itself could not be re-run here because the review worktree has no `node_modules`, so the final gate stays with the coordinator.\n\n- **Counters:** `buildTree` sets `cellCount` and `childBlockCount` to 0 before any read (`barnes-hut.ts:85-86`), and the early return at line 51 reads neither.\n- **`cells` / `links`:** `createCell` rewrites all 8 floats and all 4 link fields of the row it hands out (`:100-113`). `insert`, `threadTree` and the walk only reach rows created in the same call, starting from the root.\n- **`childSlots`:** `createChildBlock` fills the block with `NONE` on handout (`:121`), and a block is only reached through `LINK_CHILDREN` written in the same call.\n- **Exposure:** the module exports only `applyBarnesHutRepulsion`, so none of the five is reachable from outside. The entries openly say that stale coordinates and ids stay in memory after a call.\n- **Inventory rules:** keys are sorted, no reset seam clears these values, and all five exist as module `let`s, so the \"listed but cleared\" and \"no such state\" branches of `findUnresetState` do not apply. Nothing in CLIENT-11 conflicts with the listing.\n\nWorker evidence is 143 pass / 0 fail on `pnpm test:guards`, with exactly the one inventory failure before the edit, plus `format:check` and `lint:spec`. `pnpm --filter @cosimosi/force-sim test` was not run by the worker; no source under that package changed in this commit, so that is an acceptable handoff to the final gate."
+      },
+      "review": {
+        "id": "6fe38650-a662-49e2-9177-852b4ea7de8f",
+        "owner": "e3b8c70a-718e-4f68-83b5-7190c98fc04f/reviewer-1",
+        "status": "approved",
+        "verdict": "approved",
+        "summary": "T455 (6db99517) lists the five module-level octree values of `packages/force-sim/src/barnes-hut.ts` in `scripts/device-scoped-state.json`. I checked each entry against the source and all five reasons hold; the guard test itself could not be re-run here because the review worktree has no `node_modules`, so the final gate stays with the coordinator.\n\n- **Counters:** `buildTree` sets `cellCount` and `childBlockCount` to 0 before any read (`barnes-hut.ts:85-86`), and the early return at line 51 reads neither.\n- **`cells` / `links`:** `createCell` rewrites all 8 floats and all 4 link fields of the row it hands out (`:100-113`). `insert`, `threadTree` and the walk only reach rows created in the same call, starting from the root.\n- **`childSlots`:** `createChildBlock` fills the block with `NONE` on handout (`:121`), and a block is only reached through `LINK_CHILDREN` written in the same call.\n- **Exposure:** the module exports only `applyBarnesHutRepulsion`, so none of the five is reachable from outside. The entries openly say that stale coordinates and ids stay in memory after a call.\n- **Inventory rules:** keys are sorted, no reset seam clears these values, and all five exist as module `let`s, so the \"listed but cleared\" and \"no such state\" branches of `findUnresetState` do not apply. Nothing in CLIENT-11 conflicts with the listing.\n\nWorker evidence is 143 pass / 0 fail on `pnpm test:guards`, with exactly the one inventory failure before the edit, plus `format:check` and `lint:spec`. `pnpm --filter @cosimosi/force-sim test` was not run by the worker; no source under that package changed in this commit, so that is an acceptable handoff to the final gate.",
+        "findings": [],
+        "commit": "6db99517b1872c07f502164c3dec42c594c62045",
+        "baseCommit": "ed82be47d3bff6c7fbd649c7392bda7902055123",
+        "submissionId": "1b11a790-8266-41b9-a778-29d4a8c35c5e",
+        "createdAt": "2026-12-23T17:07:30.173Z",
+        "finishedAt": "2026-12-23T17:08:02.354Z"
+      },
+      "steps": [
+        {
+          "taskId": "T455",
+          "commit": "6db99517b1872c07f502164c3dec42c594c62045",
+          "at": "2026-12-23T17:07:30.089Z",
+          "verification": [
+            {
+              "command": "export PATH=$HOME/.local/opt/node-v22.22.1-linux-x64/bin:$PATH; pnpm test:guards && pnpm format:check && pnpm lint:spec && pnpm --filter @cosimosi/force-sim test",
+              "startedAt": "2026-12-23T17:05:32.274Z",
+              "finishedAt": "2026-12-23T17:07:29.963Z"
+            }
+          ]
+        }
+      ],
+      "verification": [
+        {
+          "command": "export PATH=$HOME/.local/opt/node-v22.22.1-linux-x64/bin:$PATH; pnpm test:guards && pnpm format:check && pnpm lint:spec && pnpm --filter @cosimosi/force-sim test",
+          "startedAt": "2026-12-23T17:05:32.274Z",
+          "finishedAt": "2026-12-23T17:07:29.963Z"
         }
       ]
     }
@@ -1443,6 +1539,373 @@
           ],
           "agentChecks": []
         }
+      }
+    },
+    {
+      "sequence": 53,
+      "at": "2026-12-23T17:01:02.631Z",
+      "type": "group",
+      "group": "ympf7q3n8w1",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "taskScope": [
+          "T454",
+          "T455"
+        ]
+      }
+    },
+    {
+      "sequence": 54,
+      "at": "2026-12-23T17:01:09.852Z",
+      "type": "group",
+      "group": "ympf7q3n8w1",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "runner": {
+          "id": "e3b8c70a-718e-4f68-83b5-7190c98fc04f",
+          "adapter": "builtin",
+          "providers": {
+            "worker": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            },
+            "reviewer": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          },
+          "workers": [
+            {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          ],
+          "startedAt": "2026-12-23T17:01:09.847Z",
+          "autopilot": true,
+          "decisionWaitMs": 900000
+        }
+      }
+    },
+    {
+      "sequence": 55,
+      "at": "2026-12-23T17:01:09.905Z",
+      "type": "attempt",
+      "group": "ympf7q3n8w1",
+      "attemptId": "4e621dfc-38ec-4df8-85a3-f2fa571c44dc",
+      "taskId": "T455",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "4e621dfc-38ec-4df8-85a3-f2fa571c44dc",
+        "group": "ympf7q3n8w1",
+        "taskId": "T455",
+        "tasks": [
+          "T455"
+        ],
+        "lane": null,
+        "owner": "e3b8c70a-718e-4f68-83b5-7190c98fc04f/worker-1",
+        "contributors": [
+          "e3b8c70a-718e-4f68-83b5-7190c98fc04f/worker-1"
+        ],
+        "status": "preparing",
+        "createdAt": "2026-12-23T17:01:09.905Z",
+        "startCommit": "ed82be47d3bff6c7fbd649c7392bda7902055123"
+      }
+    },
+    {
+      "sequence": 56,
+      "at": "2026-12-23T17:01:16.399Z",
+      "type": "attempt",
+      "group": "ympf7q3n8w1",
+      "attemptId": "4e621dfc-38ec-4df8-85a3-f2fa571c44dc",
+      "taskId": "T455",
+      "previousStatus": "preparing",
+      "status": "doing",
+      "changes": {
+        "status": "doing"
+      }
+    },
+    {
+      "sequence": 57,
+      "at": "2026-12-23T17:01:16.912Z",
+      "type": "attempt",
+      "group": "ympf7q3n8w1",
+      "attemptId": "4e621dfc-38ec-4df8-85a3-f2fa571c44dc",
+      "taskId": "T455",
+      "previousStatus": "doing",
+      "status": "doing",
+      "changes": {
+        "dispatch": {
+          "id": "f24179f5-5bf7-4139-a884-735af93385cf",
+          "runner": "e3b8c70a-718e-4f68-83b5-7190c98fc04f",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": null,
+          "status": "starting",
+          "startedAt": "2026-12-23T17:01:16.912Z"
+        }
+      }
+    },
+    {
+      "sequence": 58,
+      "at": "2026-12-23T17:01:16.941Z",
+      "type": "attempt",
+      "group": "ympf7q3n8w1",
+      "attemptId": "4e621dfc-38ec-4df8-85a3-f2fa571c44dc",
+      "taskId": "T455",
+      "previousStatus": "doing",
+      "status": "doing",
+      "changes": {
+        "dispatch": {
+          "id": "f24179f5-5bf7-4139-a884-735af93385cf",
+          "runner": "e3b8c70a-718e-4f68-83b5-7190c98fc04f",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": null,
+          "status": "running",
+          "startedAt": "2026-12-23T17:01:16.912Z"
+        }
+      }
+    },
+    {
+      "sequence": 59,
+      "at": "2026-12-23T17:05:30.696Z",
+      "type": "attempt",
+      "group": "ympf7q3n8w1",
+      "attemptId": "4e621dfc-38ec-4df8-85a3-f2fa571c44dc",
+      "taskId": "T455",
+      "previousStatus": "doing",
+      "status": "committing",
+      "changes": {
+        "status": "committing"
+      }
+    },
+    {
+      "sequence": 60,
+      "at": "2026-12-23T17:05:32.161Z",
+      "type": "attempt",
+      "group": "ympf7q3n8w1",
+      "attemptId": "4e621dfc-38ec-4df8-85a3-f2fa571c44dc",
+      "taskId": "T455",
+      "previousStatus": "committing",
+      "status": "doing",
+      "changes": {
+        "status": "doing",
+        "reason": null
+      }
+    },
+    {
+      "sequence": 61,
+      "at": "2026-12-23T17:05:32.181Z",
+      "type": "attempt",
+      "group": "ympf7q3n8w1",
+      "attemptId": "4e621dfc-38ec-4df8-85a3-f2fa571c44dc",
+      "taskId": "T455",
+      "previousStatus": "doing",
+      "status": "verifying",
+      "changes": {
+        "status": "verifying"
+      }
+    },
+    {
+      "sequence": 62,
+      "at": "2026-12-23T17:07:30.095Z",
+      "type": "attempt",
+      "group": "ympf7q3n8w1",
+      "attemptId": "4e621dfc-38ec-4df8-85a3-f2fa571c44dc",
+      "taskId": "T455",
+      "previousStatus": "verifying",
+      "status": "ready",
+      "changes": {
+        "status": "ready",
+        "verifiedCommit": "6db99517b1872c07f502164c3dec42c594c62045",
+        "submittedBase": "ed82be47d3bff6c7fbd649c7392bda7902055123",
+        "submissionId": "1b11a790-8266-41b9-a778-29d4a8c35c5e",
+        "submittedAt": "2026-12-23T17:07:30.095Z",
+        "risk": null,
+        "steps": [
+          {
+            "taskId": "T455",
+            "commit": "6db99517b1872c07f502164c3dec42c594c62045",
+            "at": "2026-12-23T17:07:30.089Z",
+            "verification": [
+              {
+                "command": "export PATH=$HOME/.local/opt/node-v22.22.1-linux-x64/bin:$PATH; pnpm test:guards && pnpm format:check && pnpm lint:spec && pnpm --filter @cosimosi/force-sim test",
+                "startedAt": "2026-12-23T17:05:32.274Z",
+                "finishedAt": "2026-12-23T17:07:29.963Z"
+              }
+            ]
+          }
+        ],
+        "verification": [
+          {
+            "command": "export PATH=$HOME/.local/opt/node-v22.22.1-linux-x64/bin:$PATH; pnpm test:guards && pnpm format:check && pnpm lint:spec && pnpm --filter @cosimosi/force-sim test",
+            "startedAt": "2026-12-23T17:05:32.274Z",
+            "finishedAt": "2026-12-23T17:07:29.963Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 63,
+      "at": "2026-12-23T17:07:30.100Z",
+      "type": "attempt",
+      "group": "ympf7q3n8w1",
+      "attemptId": "4e621dfc-38ec-4df8-85a3-f2fa571c44dc",
+      "taskId": "T455",
+      "previousStatus": "ready",
+      "status": "ready",
+      "changes": {
+        "dispatch": {
+          "id": "f24179f5-5bf7-4139-a884-735af93385cf",
+          "runner": "e3b8c70a-718e-4f68-83b5-7190c98fc04f",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": null,
+          "status": "finished",
+          "startedAt": "2026-12-23T17:01:16.912Z",
+          "finishedAt": "2026-12-23T17:07:30.099Z",
+          "error": null,
+          "summary": "T455 완료. `scripts/device-scoped-state.json`에 `packages/force-sim/src/barnes-hut.ts`의 `cellCount`, `cells`, `childBlockCount`, `childSlots`, `links` 다섯 항목을 키 정렬 순서로 등재했습니다.\n\n- 소스 대조: `buildTree`가 두 카운터를 읽기 전에 0으로 되돌리고, `createCell`이 내주는 행의 실수 8개와 링크 4개를 모두 다시 쓰며, `createChildBlock`이 블록을 `NONE`으로 채웁니다. 읽기는 `cellCount` 아래 행과 같은 호출에서 쓴 행이 가리키는 블록에만 닿습니다. 앞선 호출이 쓴 값을 뒤 호출이 다시 쓰기 전에 읽는 경로는 없었습니다.\n- 항목 문구: 배열에는 호출이 끝난 뒤에도 이전 트리의 좌표와 질량이 남는다고 적고, 관찰 불가능한 이유(모듈이 내보내지 않음, 읽기 전 전량 재기록)를 밝혔습니다.\n- 실행한 검사: `pnpm test:guards`(143 통과, 0 실패), `pnpm format:check`, `pnpm lint:spec` 모두 통과. 변경 전에는 142 통과, 1 실패였고 실패는 인벤토리 테스트 하나뿐이며 정확히 이 다섯 값을 지목했습니다.\n- 실행하지 않은 것: `vibe check --tier task`는 이 호스트에 없어(`gusta check --tier`는 알 수 없는 옵션) 세 명령을 직접 한 번 돌렸습니다. `vibe observe add`도 없어 관찰 기록은 남기지 못했습니다. brief의 `pnpm --filter @cosimosi/force-sim test`는 해당 패키지 소스가 바뀌지 않아 돌리지 않고 최종 관문에 넘깁니다.\n\n태스크 문서의 acceptance 세 건을 `[v]`로 체크하고 result를 적었습니다. 커밋은 하지 않았습니다."
+        }
+      }
+    },
+    {
+      "sequence": 64,
+      "at": "2026-12-23T17:07:30.173Z",
+      "type": "attempt",
+      "group": "ympf7q3n8w1",
+      "attemptId": "4e621dfc-38ec-4df8-85a3-f2fa571c44dc",
+      "taskId": "T455",
+      "previousStatus": "ready",
+      "status": "reviewing",
+      "changes": {
+        "status": "reviewing",
+        "review": {
+          "id": "6fe38650-a662-49e2-9177-852b4ea7de8f",
+          "owner": "e3b8c70a-718e-4f68-83b5-7190c98fc04f/reviewer-1",
+          "status": "reviewing",
+          "commit": "6db99517b1872c07f502164c3dec42c594c62045",
+          "baseCommit": "ed82be47d3bff6c7fbd649c7392bda7902055123",
+          "submissionId": "1b11a790-8266-41b9-a778-29d4a8c35c5e",
+          "createdAt": "2026-12-23T17:07:30.173Z"
+        }
+      }
+    },
+    {
+      "sequence": 65,
+      "at": "2026-12-23T17:07:30.723Z",
+      "type": "attempt",
+      "group": "ympf7q3n8w1",
+      "attemptId": "4e621dfc-38ec-4df8-85a3-f2fa571c44dc",
+      "taskId": "T455",
+      "previousStatus": "reviewing",
+      "status": "reviewing",
+      "changes": {
+        "dispatch": {
+          "id": "4a14f225-b5e1-41a1-915d-557a2fd3eb75",
+          "runner": "e3b8c70a-718e-4f68-83b5-7190c98fc04f",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "claude",
+          "model": null,
+          "status": "starting",
+          "startedAt": "2026-12-23T17:07:30.723Z"
+        }
+      }
+    },
+    {
+      "sequence": 66,
+      "at": "2026-12-23T17:07:30.730Z",
+      "type": "attempt",
+      "group": "ympf7q3n8w1",
+      "attemptId": "4e621dfc-38ec-4df8-85a3-f2fa571c44dc",
+      "taskId": "T455",
+      "previousStatus": "reviewing",
+      "status": "reviewing",
+      "changes": {
+        "dispatch": {
+          "id": "4a14f225-b5e1-41a1-915d-557a2fd3eb75",
+          "runner": "e3b8c70a-718e-4f68-83b5-7190c98fc04f",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "claude",
+          "model": null,
+          "status": "running",
+          "startedAt": "2026-12-23T17:07:30.723Z"
+        }
+      }
+    },
+    {
+      "sequence": 67,
+      "at": "2026-12-23T17:08:02.354Z",
+      "type": "attempt",
+      "group": "ympf7q3n8w1",
+      "attemptId": "4e621dfc-38ec-4df8-85a3-f2fa571c44dc",
+      "taskId": "T455",
+      "previousStatus": "reviewing",
+      "status": "approved",
+      "changes": {
+        "status": "approved",
+        "review": {
+          "id": "6fe38650-a662-49e2-9177-852b4ea7de8f",
+          "owner": "e3b8c70a-718e-4f68-83b5-7190c98fc04f/reviewer-1",
+          "status": "approved",
+          "verdict": "approved",
+          "summary": "T455 (6db99517) lists the five module-level octree values of `packages/force-sim/src/barnes-hut.ts` in `scripts/device-scoped-state.json`. I checked each entry against the source and all five reasons hold; the guard test itself could not be re-run here because the review worktree has no `node_modules`, so the final gate stays with the coordinator.\n\n- **Counters:** `buildTree` sets `cellCount` and `childBlockCount` to 0 before any read (`barnes-hut.ts:85-86`), and the early return at line 51 reads neither.\n- **`cells` / `links`:** `createCell` rewrites all 8 floats and all 4 link fields of the row it hands out (`:100-113`). `insert`, `threadTree` and the walk only reach rows created in the same call, starting from the root.\n- **`childSlots`:** `createChildBlock` fills the block with `NONE` on handout (`:121`), and a block is only reached through `LINK_CHILDREN` written in the same call.\n- **Exposure:** the module exports only `applyBarnesHutRepulsion`, so none of the five is reachable from outside. The entries openly say that stale coordinates and ids stay in memory after a call.\n- **Inventory rules:** keys are sorted, no reset seam clears these values, and all five exist as module `let`s, so the \"listed but cleared\" and \"no such state\" branches of `findUnresetState` do not apply. Nothing in CLIENT-11 conflicts with the listing.\n\nWorker evidence is 143 pass / 0 fail on `pnpm test:guards`, with exactly the one inventory failure before the edit, plus `format:check` and `lint:spec`. `pnpm --filter @cosimosi/force-sim test` was not run by the worker; no source under that package changed in this commit, so that is an acceptable handoff to the final gate.",
+          "findings": [],
+          "commit": "6db99517b1872c07f502164c3dec42c594c62045",
+          "baseCommit": "ed82be47d3bff6c7fbd649c7392bda7902055123",
+          "submissionId": "1b11a790-8266-41b9-a778-29d4a8c35c5e",
+          "createdAt": "2026-12-23T17:07:30.173Z",
+          "finishedAt": "2026-12-23T17:08:02.354Z"
+        }
+      }
+    },
+    {
+      "sequence": 68,
+      "at": "2026-12-23T17:08:02.362Z",
+      "type": "attempt",
+      "group": "ympf7q3n8w1",
+      "attemptId": "4e621dfc-38ec-4df8-85a3-f2fa571c44dc",
+      "taskId": "T455",
+      "previousStatus": "approved",
+      "status": "approved",
+      "changes": {
+        "dispatch": {
+          "id": "4a14f225-b5e1-41a1-915d-557a2fd3eb75",
+          "runner": "e3b8c70a-718e-4f68-83b5-7190c98fc04f",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "claude",
+          "model": null,
+          "status": "finished",
+          "startedAt": "2026-12-23T17:07:30.723Z",
+          "finishedAt": "2026-12-23T17:08:02.362Z",
+          "error": null,
+          "summary": "T455 (6db99517) lists the five module-level octree values of `packages/force-sim/src/barnes-hut.ts` in `scripts/device-scoped-state.json`. I checked each entry against the source and all five reasons hold; the guard test itself could not be re-run here because the review worktree has no `node_modules`, so the final gate stays with the coordinator.\n\n- **Counters:** `buildTree` sets `cellCount` and `childBlockCount` to 0 before any read (`barnes-hut.ts:85-86`), and the early return at line 51 reads neither.\n- **`cells` / `links`:** `createCell` rewrites all 8 floats and all 4 link fields of the row it hands out (`:100-113`). `insert`, `threadTree` and the walk only reach rows created in the same call, starting from the root.\n- **`childSlots`:** `createChildBlock` fills the block with `NONE` on handout (`:121`), and a block is only reached through `LINK_CHILDREN` written in the same call.\n- **Exposure:** the module exports only `applyBarnesHutRepulsion`, so none of the five is reachable from outside. The entries openly say that stale coordinates and ids stay in memory after a call.\n- **Inventory rules:** keys are sorted, no reset seam clears these values, and all five exist as module `let`s, so the \"listed but cleared\" and \"no such state\" branches of `findUnresetState` do not apply. Nothing in CLIENT-11 conflicts with the listing.\n\nWorker evidence is 143 pass / 0 fail on `pnpm test:guards`, with exactly the one inventory failure before the edit, plus `format:check` and `lint:spec`. `pnpm --filter @cosimosi/force-sim test` was not run by the worker; no source under that package changed in this commit, so that is an acceptable handoff to the final gate."
+        }
+      }
+    },
+    {
+      "sequence": 69,
+      "at": "2026-12-23T17:08:02.395Z",
+      "type": "attempt",
+      "group": "ympf7q3n8w1",
+      "attemptId": "4e621dfc-38ec-4df8-85a3-f2fa571c44dc",
+      "taskId": "T455",
+      "previousStatus": "approved",
+      "status": "integrating",
+      "changes": {
+        "status": "integrating"
       }
     }
   ]
