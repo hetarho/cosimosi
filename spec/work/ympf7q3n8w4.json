@@ -1,0 +1,518 @@
+{
+  "schemaVersion": 1,
+  "snapshotAt": "2026-12-23T19:02:24.835Z",
+  "sourceCommit": "2ac3e95e48d2b81051aa3fbe2c82ebbecda2b0f5",
+  "group": {
+    "id": "ympf7q3n8w4",
+    "branch": "yammy/pf7q3n8w/4",
+    "status": "active",
+    "createdAt": "2026-12-23T18:45:20.650Z",
+    "limits": {
+      "workers": 1,
+      "reviewers": 1,
+      "maxPending": 8
+    },
+    "push": null,
+    "review": "all",
+    "taskScope": [
+      "T458"
+    ],
+    "runner": {
+      "id": "05a13e9b-ef87-4bb1-97d4-f1d789042211",
+      "adapter": "builtin",
+      "providers": {
+        "worker": {
+          "provider": "route",
+          "model": null,
+          "version": null
+        },
+        "reviewer": {
+          "provider": "route",
+          "model": null,
+          "version": null
+        }
+      },
+      "workers": [
+        {
+          "provider": "route",
+          "model": null,
+          "version": null
+        }
+      ],
+      "startedAt": "2026-12-23T18:45:21.274Z",
+      "autopilot": true,
+      "decisionWaitMs": 900000
+    }
+  },
+  "summary": {
+    "total": 1,
+    "completed": 1,
+    "remaining": 0,
+    "running": 0,
+    "review": 0,
+    "blocked": 0,
+    "unassigned": 0
+  },
+  "tasks": [],
+  "attempts": [
+    {
+      "id": "1329715c-1a88-47b1-a7ca-a69939dd5984",
+      "group": "ympf7q3n8w4",
+      "taskId": "T458",
+      "tasks": [
+        "T458"
+      ],
+      "lane": null,
+      "owner": "05a13e9b-ef87-4bb1-97d4-f1d789042211/worker-1",
+      "contributors": [
+        "05a13e9b-ef87-4bb1-97d4-f1d789042211/worker-1"
+      ],
+      "status": "integrated",
+      "reason": null,
+      "createdAt": "2026-12-23T18:45:21.349Z",
+      "startCommit": "2ac3e95e48d2b81051aa3fbe2c82ebbecda2b0f5",
+      "verifiedCommit": "0d92920236b5b1710d41f8bcb1808e226991df23",
+      "submittedBase": "2ac3e95e48d2b81051aa3fbe2c82ebbecda2b0f5",
+      "submissionId": "707601b5-1625-4cfe-b36e-fcbf5ecc2a96",
+      "submittedAt": "2026-12-23T19:01:52.031Z",
+      "risk": null,
+      "dispatch": {
+        "id": "aa7f8b08-4319-4197-b731-0590ee972810",
+        "runner": "05a13e9b-ef87-4bb1-97d4-f1d789042211",
+        "role": "reviewer",
+        "slot": 1,
+        "provider": "claude",
+        "model": null,
+        "status": "finished",
+        "startedAt": "2026-12-23T19:01:52.674Z",
+        "finishedAt": "2026-12-23T19:02:23.881Z",
+        "error": null,
+        "summary": "T458 (commit 0d929202 against base 2ac3e95e) is approved: `generateLatentWeb` now does less work at first mount and its output is unchanged.\n\n- **Scope:** only `latent-web.ts`, `latent-web.test.ts` and the task's own result changed. No package-level mutable value was added, and `seededRandom`, hub placement and the spatial hash are untouched.\n- **Equivalence by reading the diff:**\n  - The `random()` call order is the same in the strand and knot loops.\n  - `bezierAxis` keeps the base's floating-point association and applies `Math.fround` where the base stored into a `Float32Array` scratch point.\n  - `latentWebDim` still receives the unrounded doubles for motes and the rounded values for the hairline.\n  - `Uint8Array` strand counts are safe because `STRAND_MOTE_CAP` is 48.\n  - `Math.ceil(knotMotes)` matches the base loop's iteration count for fractional, zero and negative budgets.\n- **Equality evidence:** `/tmp/t458-bench/equal.out` shows all 17 parameter sets equal on every buffer (bytes and array type) and on the seven scalars. The bench inputs are the real files: `base-latent-web.ts` hashes to the base commit's file and `cand-latent-web.ts` to the committed one.\n- **Mote count pin:** the fill throws when the written count differs from the allocated count, and the new `fills exactly the motes it allocates` test covers five parameter sets, including zero knot dust.\n- **Frozen gate:** it passes in each run read on its own. Web warm is −18.7% and −19.0% with 7/7 wins and the delta well above the paired MAD. Web cold is −18.9% (8/9) and −15.9% (9/9). Mobile shows no regression, warm or cold.\n- **Not run:** I ran no tests myself; the lint, typecheck and test results are the worker's recorded evidence. `pnpm lint:api` was not run, as the acceptance allows, and timings are from Node on the server, not a browser engine or Hermes. The final gate stays with the coordinator host."
+      },
+      "review": {
+        "id": "baa5ebb8-b654-4999-818a-42b916eacc75",
+        "owner": "05a13e9b-ef87-4bb1-97d4-f1d789042211/reviewer-1",
+        "status": "approved",
+        "verdict": "approved",
+        "summary": "T458 (commit 0d929202 against base 2ac3e95e) is approved: `generateLatentWeb` now does less work at first mount and its output is unchanged.\n\n- **Scope:** only `latent-web.ts`, `latent-web.test.ts` and the task's own result changed. No package-level mutable value was added, and `seededRandom`, hub placement and the spatial hash are untouched.\n- **Equivalence by reading the diff:**\n  - The `random()` call order is the same in the strand and knot loops.\n  - `bezierAxis` keeps the base's floating-point association and applies `Math.fround` where the base stored into a `Float32Array` scratch point.\n  - `latentWebDim` still receives the unrounded doubles for motes and the rounded values for the hairline.\n  - `Uint8Array` strand counts are safe because `STRAND_MOTE_CAP` is 48.\n  - `Math.ceil(knotMotes)` matches the base loop's iteration count for fractional, zero and negative budgets.\n- **Equality evidence:** `/tmp/t458-bench/equal.out` shows all 17 parameter sets equal on every buffer (bytes and array type) and on the seven scalars. The bench inputs are the real files: `base-latent-web.ts` hashes to the base commit's file and `cand-latent-web.ts` to the committed one.\n- **Mote count pin:** the fill throws when the written count differs from the allocated count, and the new `fills exactly the motes it allocates` test covers five parameter sets, including zero knot dust.\n- **Frozen gate:** it passes in each run read on its own. Web warm is −18.7% and −19.0% with 7/7 wins and the delta well above the paired MAD. Web cold is −18.9% (8/9) and −15.9% (9/9). Mobile shows no regression, warm or cold.\n- **Not run:** I ran no tests myself; the lint, typecheck and test results are the worker's recorded evidence. `pnpm lint:api` was not run, as the acceptance allows, and timings are from Node on the server, not a browser engine or Hermes. The final gate stays with the coordinator host.",
+        "findings": [],
+        "commit": "0d92920236b5b1710d41f8bcb1808e226991df23",
+        "baseCommit": "2ac3e95e48d2b81051aa3fbe2c82ebbecda2b0f5",
+        "submissionId": "707601b5-1625-4cfe-b36e-fcbf5ecc2a96",
+        "createdAt": "2026-12-23T19:01:52.141Z",
+        "finishedAt": "2026-12-23T19:02:23.870Z"
+      },
+      "steps": [
+        {
+          "taskId": "T458",
+          "commit": "0d92920236b5b1710d41f8bcb1808e226991df23",
+          "at": "2026-12-23T19:01:52.023Z",
+          "verification": [
+            {
+              "command": "export PATH=$HOME/.local/opt/node-v22.22.1-linux-x64/bin:$PATH; pnpm lint:packages && pnpm typecheck:affected && pnpm test:affected && pnpm test:guards",
+              "startedAt": "2026-12-23T18:56:14.063Z",
+              "finishedAt": "2026-12-23T19:01:51.912Z"
+            }
+          ]
+        }
+      ],
+      "verification": [
+        {
+          "command": "export PATH=$HOME/.local/opt/node-v22.22.1-linux-x64/bin:$PATH; pnpm lint:packages && pnpm typecheck:affected && pnpm test:affected && pnpm test:guards",
+          "startedAt": "2026-12-23T18:56:14.063Z",
+          "finishedAt": "2026-12-23T19:01:51.912Z"
+        }
+      ]
+    }
+  ],
+  "history": [
+    {
+      "sequence": 124,
+      "at": "2026-12-23T18:45:20.677Z",
+      "type": "group",
+      "group": "ympf7q3n8w4",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "ympf7q3n8w4",
+        "branch": "yammy/pf7q3n8w/4",
+        "status": "preparing",
+        "createdAt": "2026-12-23T18:45:20.650Z",
+        "limits": {
+          "workers": 1,
+          "reviewers": 1,
+          "maxPending": 8
+        },
+        "push": null,
+        "review": "all",
+        "taskScope": [
+          "T458"
+        ]
+      }
+    },
+    {
+      "sequence": 125,
+      "at": "2026-12-23T18:45:20.716Z",
+      "type": "group",
+      "group": "ympf7q3n8w4",
+      "previousStatus": "preparing",
+      "status": "active",
+      "changes": {
+        "status": "active"
+      }
+    },
+    {
+      "sequence": 126,
+      "at": "2026-12-23T18:45:21.279Z",
+      "type": "group",
+      "group": "ympf7q3n8w4",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "runner": {
+          "id": "05a13e9b-ef87-4bb1-97d4-f1d789042211",
+          "adapter": "builtin",
+          "providers": {
+            "worker": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            },
+            "reviewer": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          },
+          "workers": [
+            {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          ],
+          "startedAt": "2026-12-23T18:45:21.274Z",
+          "autopilot": true,
+          "decisionWaitMs": 900000
+        }
+      }
+    },
+    {
+      "sequence": 127,
+      "at": "2026-12-23T18:45:21.349Z",
+      "type": "attempt",
+      "group": "ympf7q3n8w4",
+      "attemptId": "1329715c-1a88-47b1-a7ca-a69939dd5984",
+      "taskId": "T458",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "1329715c-1a88-47b1-a7ca-a69939dd5984",
+        "group": "ympf7q3n8w4",
+        "taskId": "T458",
+        "tasks": [
+          "T458"
+        ],
+        "lane": null,
+        "owner": "05a13e9b-ef87-4bb1-97d4-f1d789042211/worker-1",
+        "contributors": [
+          "05a13e9b-ef87-4bb1-97d4-f1d789042211/worker-1"
+        ],
+        "status": "preparing",
+        "createdAt": "2026-12-23T18:45:21.349Z",
+        "startCommit": "2ac3e95e48d2b81051aa3fbe2c82ebbecda2b0f5"
+      }
+    },
+    {
+      "sequence": 128,
+      "at": "2026-12-23T18:45:27.983Z",
+      "type": "attempt",
+      "group": "ympf7q3n8w4",
+      "attemptId": "1329715c-1a88-47b1-a7ca-a69939dd5984",
+      "taskId": "T458",
+      "previousStatus": "preparing",
+      "status": "doing",
+      "changes": {
+        "status": "doing"
+      }
+    },
+    {
+      "sequence": 129,
+      "at": "2026-12-23T18:45:28.525Z",
+      "type": "attempt",
+      "group": "ympf7q3n8w4",
+      "attemptId": "1329715c-1a88-47b1-a7ca-a69939dd5984",
+      "taskId": "T458",
+      "previousStatus": "doing",
+      "status": "doing",
+      "changes": {
+        "dispatch": {
+          "id": "217607f1-ff8e-4880-8c3b-9064285a80c4",
+          "runner": "05a13e9b-ef87-4bb1-97d4-f1d789042211",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": null,
+          "status": "starting",
+          "startedAt": "2026-12-23T18:45:28.525Z"
+        }
+      }
+    },
+    {
+      "sequence": 130,
+      "at": "2026-12-23T18:45:28.564Z",
+      "type": "attempt",
+      "group": "ympf7q3n8w4",
+      "attemptId": "1329715c-1a88-47b1-a7ca-a69939dd5984",
+      "taskId": "T458",
+      "previousStatus": "doing",
+      "status": "doing",
+      "changes": {
+        "dispatch": {
+          "id": "217607f1-ff8e-4880-8c3b-9064285a80c4",
+          "runner": "05a13e9b-ef87-4bb1-97d4-f1d789042211",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": null,
+          "status": "running",
+          "startedAt": "2026-12-23T18:45:28.525Z"
+        }
+      }
+    },
+    {
+      "sequence": 131,
+      "at": "2026-12-23T18:56:11.988Z",
+      "type": "attempt",
+      "group": "ympf7q3n8w4",
+      "attemptId": "1329715c-1a88-47b1-a7ca-a69939dd5984",
+      "taskId": "T458",
+      "previousStatus": "doing",
+      "status": "committing",
+      "changes": {
+        "status": "committing"
+      }
+    },
+    {
+      "sequence": 132,
+      "at": "2026-12-23T18:56:13.926Z",
+      "type": "attempt",
+      "group": "ympf7q3n8w4",
+      "attemptId": "1329715c-1a88-47b1-a7ca-a69939dd5984",
+      "taskId": "T458",
+      "previousStatus": "committing",
+      "status": "doing",
+      "changes": {
+        "status": "doing",
+        "reason": null
+      }
+    },
+    {
+      "sequence": 133,
+      "at": "2026-12-23T18:56:13.954Z",
+      "type": "attempt",
+      "group": "ympf7q3n8w4",
+      "attemptId": "1329715c-1a88-47b1-a7ca-a69939dd5984",
+      "taskId": "T458",
+      "previousStatus": "doing",
+      "status": "verifying",
+      "changes": {
+        "status": "verifying"
+      }
+    },
+    {
+      "sequence": 134,
+      "at": "2026-12-23T19:01:52.032Z",
+      "type": "attempt",
+      "group": "ympf7q3n8w4",
+      "attemptId": "1329715c-1a88-47b1-a7ca-a69939dd5984",
+      "taskId": "T458",
+      "previousStatus": "verifying",
+      "status": "ready",
+      "changes": {
+        "status": "ready",
+        "verifiedCommit": "0d92920236b5b1710d41f8bcb1808e226991df23",
+        "submittedBase": "2ac3e95e48d2b81051aa3fbe2c82ebbecda2b0f5",
+        "submissionId": "707601b5-1625-4cfe-b36e-fcbf5ecc2a96",
+        "submittedAt": "2026-12-23T19:01:52.031Z",
+        "risk": null,
+        "steps": [
+          {
+            "taskId": "T458",
+            "commit": "0d92920236b5b1710d41f8bcb1808e226991df23",
+            "at": "2026-12-23T19:01:52.023Z",
+            "verification": [
+              {
+                "command": "export PATH=$HOME/.local/opt/node-v22.22.1-linux-x64/bin:$PATH; pnpm lint:packages && pnpm typecheck:affected && pnpm test:affected && pnpm test:guards",
+                "startedAt": "2026-12-23T18:56:14.063Z",
+                "finishedAt": "2026-12-23T19:01:51.912Z"
+              }
+            ]
+          }
+        ],
+        "verification": [
+          {
+            "command": "export PATH=$HOME/.local/opt/node-v22.22.1-linux-x64/bin:$PATH; pnpm lint:packages && pnpm typecheck:affected && pnpm test:affected && pnpm test:guards",
+            "startedAt": "2026-12-23T18:56:14.063Z",
+            "finishedAt": "2026-12-23T19:01:51.912Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 135,
+      "at": "2026-12-23T19:01:52.040Z",
+      "type": "attempt",
+      "group": "ympf7q3n8w4",
+      "attemptId": "1329715c-1a88-47b1-a7ca-a69939dd5984",
+      "taskId": "T458",
+      "previousStatus": "ready",
+      "status": "ready",
+      "changes": {
+        "dispatch": {
+          "id": "217607f1-ff8e-4880-8c3b-9064285a80c4",
+          "runner": "05a13e9b-ef87-4bb1-97d4-f1d789042211",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": null,
+          "status": "finished",
+          "startedAt": "2026-12-23T18:45:28.525Z",
+          "finishedAt": "2026-12-23T19:01:52.040Z",
+          "error": null,
+          "summary": "T458 구현 완료: `generateLatentWeb`의 출력은 기준(6bd21858)과 바이트 단위로 같고, 동결 게이트는 두 번의 측정 모두 통과했습니다. 커밋은 하지 않았습니다(러너 소유).\n\n**변경** (`packages/universe/src/latent-web.ts`, `latent-web.test.ts`, 태스크 result)\n- `stringMotes`: 가닥별 먼지 개수를 먼저 세고, 네 개의 버퍼를 정확한 크기로 한 번 할당한 뒤 인덱스로 씁니다. `random()` 호출 순서와 횟수는 그대로입니다.\n- `generateLatentWeb`이 지역 `StrandCurve[]`를 한 번 만들어 먼지와 hairline이 함께 읽습니다. 패키지 수준 가변 값은 없고 `seededRandom`, hub 배치, 공간 해시는 건드리지 않았습니다.\n- 채운 개수가 할당 개수와 다르면 코드가 throw하고, 새 테스트 `fills exactly the motes it allocates`가 5개 파라미터 세트에서 이를 고정합니다.\n\n**동등성**: 프로덕션 web·mobile과 시드 5개 × (기본, `reachCenterZ: -40`, 작은 lens·reach) 총 17세트에서 모든 버퍼와 개수가 일치했습니다.\n\n**게이트** (Node v22.22.1, 2코어 서버, ms 중앙값)\n\n| 실행 | 프로필 | 기준 | 후보 | 변화 | 승 |\n|---|---|---|---|---|---|\n| 1 | web warm | 44.62 | 36.30 | −18.7% | 7/7 |\n| 1 | web cold | 100.72 | 81.63 | −18.9% | 8/9 |\n| 1 | mobile warm | 19.67 | 16.57 | −15.8% | 7/7 |\n| 1 | mobile cold | 56.69 | 51.40 | −9.3% | 7/9 |\n| 2 | web warm | 44.23 | 35.84 | −19.0% | 7/7 |\n| 2 | web cold | 93.69 | 78.82 | −15.9% | 9/9 |\n| 2 | mobile warm | 20.02 | 17.11 | −14.6% | 7/7 |\n| 2 | mobile cold | 57.61 | 54.47 | −5.5% | 8/9 |\n\nweb warm의 paired delta(−8.43, −8.35)는 paired MAD(0.73, 0.52)를 넘습니다. 실행 1은 포매터가 한 줄을 다시 감싸기 전 소스로 쟀고(토큰 변화 없음), 실행 2가 최종 소스입니다. 두 실행은 합치지 않고 각각 판정했습니다.\n\n**검사**: `lint:api`를 뺀 `pnpm lint`의 모든 단계, `pnpm typecheck:affected`, `pnpm test:affected`(universe 54개 파일 / 413개 테스트), `pnpm test:guards`가 exit 0으로 통과했습니다.\n\n**한계**\n- `pnpm lint:api`(Go 포맷)는 컨테이너 접근이 없어 실행하지 않았습니다.\n- `vibe check --tier task`는 실행하지 못했습니다. `gusta.mjs check`가 `--tier`를 거부해 같은 명령들을 직접 한 번 돌렸습니다. `observe add`도 거부되어 관찰 기록은 남기지 못했습니다.\n- 빌드·통합·전체 스위트는 최종 관문에 남겼습니다.\n- 측정값은 Node 기준이며 브라우저 엔진이나 Hermes가 아닙니다.\n\n샘플별 값과 입력 다이제스트는 태스크 result와 `/tmp/t458-bench/digests.txt`에 있습니다."
+        }
+      }
+    },
+    {
+      "sequence": 136,
+      "at": "2026-12-23T19:01:52.141Z",
+      "type": "attempt",
+      "group": "ympf7q3n8w4",
+      "attemptId": "1329715c-1a88-47b1-a7ca-a69939dd5984",
+      "taskId": "T458",
+      "previousStatus": "ready",
+      "status": "reviewing",
+      "changes": {
+        "status": "reviewing",
+        "review": {
+          "id": "baa5ebb8-b654-4999-818a-42b916eacc75",
+          "owner": "05a13e9b-ef87-4bb1-97d4-f1d789042211/reviewer-1",
+          "status": "reviewing",
+          "commit": "0d92920236b5b1710d41f8bcb1808e226991df23",
+          "baseCommit": "2ac3e95e48d2b81051aa3fbe2c82ebbecda2b0f5",
+          "submissionId": "707601b5-1625-4cfe-b36e-fcbf5ecc2a96",
+          "createdAt": "2026-12-23T19:01:52.141Z"
+        }
+      }
+    },
+    {
+      "sequence": 137,
+      "at": "2026-12-23T19:01:52.674Z",
+      "type": "attempt",
+      "group": "ympf7q3n8w4",
+      "attemptId": "1329715c-1a88-47b1-a7ca-a69939dd5984",
+      "taskId": "T458",
+      "previousStatus": "reviewing",
+      "status": "reviewing",
+      "changes": {
+        "dispatch": {
+          "id": "aa7f8b08-4319-4197-b731-0590ee972810",
+          "runner": "05a13e9b-ef87-4bb1-97d4-f1d789042211",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "claude",
+          "model": null,
+          "status": "starting",
+          "startedAt": "2026-12-23T19:01:52.674Z"
+        }
+      }
+    },
+    {
+      "sequence": 138,
+      "at": "2026-12-23T19:01:52.686Z",
+      "type": "attempt",
+      "group": "ympf7q3n8w4",
+      "attemptId": "1329715c-1a88-47b1-a7ca-a69939dd5984",
+      "taskId": "T458",
+      "previousStatus": "reviewing",
+      "status": "reviewing",
+      "changes": {
+        "dispatch": {
+          "id": "aa7f8b08-4319-4197-b731-0590ee972810",
+          "runner": "05a13e9b-ef87-4bb1-97d4-f1d789042211",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "claude",
+          "model": null,
+          "status": "running",
+          "startedAt": "2026-12-23T19:01:52.674Z"
+        }
+      }
+    },
+    {
+      "sequence": 139,
+      "at": "2026-12-23T19:02:23.870Z",
+      "type": "attempt",
+      "group": "ympf7q3n8w4",
+      "attemptId": "1329715c-1a88-47b1-a7ca-a69939dd5984",
+      "taskId": "T458",
+      "previousStatus": "reviewing",
+      "status": "approved",
+      "changes": {
+        "status": "approved",
+        "review": {
+          "id": "baa5ebb8-b654-4999-818a-42b916eacc75",
+          "owner": "05a13e9b-ef87-4bb1-97d4-f1d789042211/reviewer-1",
+          "status": "approved",
+          "verdict": "approved",
+          "summary": "T458 (commit 0d929202 against base 2ac3e95e) is approved: `generateLatentWeb` now does less work at first mount and its output is unchanged.\n\n- **Scope:** only `latent-web.ts`, `latent-web.test.ts` and the task's own result changed. No package-level mutable value was added, and `seededRandom`, hub placement and the spatial hash are untouched.\n- **Equivalence by reading the diff:**\n  - The `random()` call order is the same in the strand and knot loops.\n  - `bezierAxis` keeps the base's floating-point association and applies `Math.fround` where the base stored into a `Float32Array` scratch point.\n  - `latentWebDim` still receives the unrounded doubles for motes and the rounded values for the hairline.\n  - `Uint8Array` strand counts are safe because `STRAND_MOTE_CAP` is 48.\n  - `Math.ceil(knotMotes)` matches the base loop's iteration count for fractional, zero and negative budgets.\n- **Equality evidence:** `/tmp/t458-bench/equal.out` shows all 17 parameter sets equal on every buffer (bytes and array type) and on the seven scalars. The bench inputs are the real files: `base-latent-web.ts` hashes to the base commit's file and `cand-latent-web.ts` to the committed one.\n- **Mote count pin:** the fill throws when the written count differs from the allocated count, and the new `fills exactly the motes it allocates` test covers five parameter sets, including zero knot dust.\n- **Frozen gate:** it passes in each run read on its own. Web warm is −18.7% and −19.0% with 7/7 wins and the delta well above the paired MAD. Web cold is −18.9% (8/9) and −15.9% (9/9). Mobile shows no regression, warm or cold.\n- **Not run:** I ran no tests myself; the lint, typecheck and test results are the worker's recorded evidence. `pnpm lint:api` was not run, as the acceptance allows, and timings are from Node on the server, not a browser engine or Hermes. The final gate stays with the coordinator host.",
+          "findings": [],
+          "commit": "0d92920236b5b1710d41f8bcb1808e226991df23",
+          "baseCommit": "2ac3e95e48d2b81051aa3fbe2c82ebbecda2b0f5",
+          "submissionId": "707601b5-1625-4cfe-b36e-fcbf5ecc2a96",
+          "createdAt": "2026-12-23T19:01:52.141Z",
+          "finishedAt": "2026-12-23T19:02:23.870Z"
+        }
+      }
+    },
+    {
+      "sequence": 140,
+      "at": "2026-12-23T19:02:23.881Z",
+      "type": "attempt",
+      "group": "ympf7q3n8w4",
+      "attemptId": "1329715c-1a88-47b1-a7ca-a69939dd5984",
+      "taskId": "T458",
+      "previousStatus": "approved",
+      "status": "approved",
+      "changes": {
+        "dispatch": {
+          "id": "aa7f8b08-4319-4197-b731-0590ee972810",
+          "runner": "05a13e9b-ef87-4bb1-97d4-f1d789042211",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "claude",
+          "model": null,
+          "status": "finished",
+          "startedAt": "2026-12-23T19:01:52.674Z",
+          "finishedAt": "2026-12-23T19:02:23.881Z",
+          "error": null,
+          "summary": "T458 (commit 0d929202 against base 2ac3e95e) is approved: `generateLatentWeb` now does less work at first mount and its output is unchanged.\n\n- **Scope:** only `latent-web.ts`, `latent-web.test.ts` and the task's own result changed. No package-level mutable value was added, and `seededRandom`, hub placement and the spatial hash are untouched.\n- **Equivalence by reading the diff:**\n  - The `random()` call order is the same in the strand and knot loops.\n  - `bezierAxis` keeps the base's floating-point association and applies `Math.fround` where the base stored into a `Float32Array` scratch point.\n  - `latentWebDim` still receives the unrounded doubles for motes and the rounded values for the hairline.\n  - `Uint8Array` strand counts are safe because `STRAND_MOTE_CAP` is 48.\n  - `Math.ceil(knotMotes)` matches the base loop's iteration count for fractional, zero and negative budgets.\n- **Equality evidence:** `/tmp/t458-bench/equal.out` shows all 17 parameter sets equal on every buffer (bytes and array type) and on the seven scalars. The bench inputs are the real files: `base-latent-web.ts` hashes to the base commit's file and `cand-latent-web.ts` to the committed one.\n- **Mote count pin:** the fill throws when the written count differs from the allocated count, and the new `fills exactly the motes it allocates` test covers five parameter sets, including zero knot dust.\n- **Frozen gate:** it passes in each run read on its own. Web warm is −18.7% and −19.0% with 7/7 wins and the delta well above the paired MAD. Web cold is −18.9% (8/9) and −15.9% (9/9). Mobile shows no regression, warm or cold.\n- **Not run:** I ran no tests myself; the lint, typecheck and test results are the worker's recorded evidence. `pnpm lint:api` was not run, as the acceptance allows, and timings are from Node on the server, not a browser engine or Hermes. The final gate stays with the coordinator host."
+        }
+      }
+    },
+    {
+      "sequence": 141,
+      "at": "2026-12-23T19:02:23.909Z",
+      "type": "attempt",
+      "group": "ympf7q3n8w4",
+      "attemptId": "1329715c-1a88-47b1-a7ca-a69939dd5984",
+      "taskId": "T458",
+      "previousStatus": "approved",
+      "status": "integrating",
+      "changes": {
+        "status": "integrating"
+      }
+    }
+  ]
+}

@@ -161,8 +161,10 @@ export function generateLatentWeb(params: LatentWebParams): LatentWeb {
   const random = seededRandom(params.seed)
   const hubs = sampleHubs(params, random)
   const strands = gabrielStrands(hubs.positions, hubs.count)
-  const motes = stringMotes(hubs.positions, strands, params, random)
-  const hairline = traceHairline(hubs.positions, strands, params)
+  // One curve per strand, local to this call: the dust and the hairline both read it.
+  const curves = strandCurves(hubs.positions, strands)
+  const motes = stringMotes(hubs.positions, curves, params, random)
+  const hairline = traceHairline(curves, params)
   const knots: LatentField =
     hubs.lensCount > 0
       ? { positions: hubs.positions.slice(0, hubs.lensCount * 3), count: hubs.lensCount }
@@ -541,19 +543,26 @@ function strandCurve(hubs: Float32Array, a: number, b: number): StrandCurve {
   }
 }
 
+function strandCurves(hubs: Float32Array, strands: Strands): StrandCurve[] {
+  const curves = new Array<StrandCurve>(strands.count)
+  for (let s = 0; s < strands.count; s++)
+    curves[s] = strandCurve(
+      hubs,
+      strands.pairs[s * 2] as number,
+      strands.pairs[s * 2 + 1] as number,
+    )
+  return curves
+}
+
 function hash(n: number): number {
   const s = Math.sin(n * 12.9898) * 43758.5453
   return s - Math.floor(s)
 }
 
-function bezier(curve: StrandCurve, t: number, out: Float32Array, offset: number) {
+// A point of the curve on one axis, rounded to the single precision the buffers hold it in.
+function bezierAxis(a: number, c: number, b: number, t: number): number {
   const s = 1 - t
-  const w0 = s * s
-  const w1 = 2 * s * t
-  const w2 = t * t
-  out[offset] = w0 * curve.ax + w1 * curve.cx + w2 * curve.bx
-  out[offset + 1] = w0 * curve.ay + w1 * curve.cy + w2 * curve.by
-  out[offset + 2] = w0 * curve.az + w1 * curve.cz + w2 * curve.bz
+  return Math.fround(s * s * a + 2 * s * t * c + t * t * b)
 }
 
 /** The dust size law: most grains at the floor, a steep tail to the cap. */
@@ -566,126 +575,136 @@ function bell(random: () => number): number {
   return random() + random() + random() - 1.5
 }
 
+/** How many grains a strand carries: its length over a spacing that widens away from the origin. */
+function strandMoteCount(curve: StrandCurve, moteSpacing: number): number {
+  const midDistance = Math.hypot(
+    (curve.ax + curve.bx) / 2,
+    (curve.ay + curve.by) / 2,
+    (curve.az + curve.bz) / 2,
+  )
+  const spacing = moteSpacing * (1 + (STRAND_SPARSITY_GAIN * midDistance) / LATENT_WEB_FADE_RADIUS)
+  return Math.max(2, Math.min(STRAND_MOTE_CAP, Math.round(curve.length / spacing)))
+}
+
 function stringMotes(
   hubs: Float32Array,
-  strands: Strands,
+  curves: readonly StrandCurve[],
   params: LatentWebParams,
   random: () => number,
 ): LatentWebMotes {
   const { detail } = params
-  const positions: number[] = []
-  const sizes: number[] = []
-  const softness: number[] = []
-  const dims: number[] = []
-  const point = new Float32Array(3)
+  const reach = detail.reach
+  const reachCenterZ = params.reachCenterZ ?? 0
+  const hubCount = hubs.length / 3
+  // As many as the knot loop below runs: a fractional budget rounds up, anything else is none.
+  const knotMotes = detail.knotMotes > 0 ? Math.ceil(detail.knotMotes) : 0
 
-  const push = (x: number, y: number, z: number, size: number, soft: number) => {
-    positions.push(x, y, z)
-    sizes.push(size)
-    softness.push(soft)
-    dims.push(latentWebDim(x, y, z, detail.reach, params.reachCenterZ ?? 0))
+  // Count first, so every buffer is allocated once at its final size and written by index.
+  const strandCounts = new Uint8Array(curves.length)
+  let total = hubCount * (knotMotes + 1)
+  for (let s = 0; s < curves.length; s++) {
+    const count = strandMoteCount(curves[s] as StrandCurve, detail.moteSpacing)
+    strandCounts[s] = count
+    total += count
   }
+  const positions = new Float32Array(total * 3)
+  const sizes = new Float32Array(total)
+  const softness = new Float32Array(total)
+  const dims = new Float32Array(total)
+  let i = 0
 
   // Dust along every strand: stratified along the curve with jitter, a tight bell across it.
-  for (let s = 0; s < strands.count; s++) {
-    const curve = strandCurve(
-      hubs,
-      strands.pairs[s * 2] as number,
-      strands.pairs[s * 2 + 1] as number,
-    )
-    const midDistance = Math.hypot(
-      (curve.ax + curve.bx) / 2,
-      (curve.ay + curve.by) / 2,
-      (curve.az + curve.bz) / 2,
-    )
-    const spacing =
-      detail.moteSpacing * (1 + (STRAND_SPARSITY_GAIN * midDistance) / LATENT_WEB_FADE_RADIUS)
-    const count = Math.max(2, Math.min(STRAND_MOTE_CAP, Math.round(curve.length / spacing)))
+  for (let s = 0; s < curves.length; s++) {
+    const curve = curves[s] as StrandCurve
+    const count = strandCounts[s] as number
     for (let m = 0; m < count; m++) {
       const t = (m + 0.2 + 0.6 * random()) / count
-      bezier(curve, t, point, 0)
       const across = bell(random) * STRAND_SPREAD
       const up = bell(random) * STRAND_SPREAD
-      push(
-        (point[0] as number) + curve.ux * across + curve.vx * up,
-        (point[1] as number) + curve.uy * across + curve.vy * up,
-        (point[2] as number) + curve.uz * across + curve.vz * up,
-        moteSize(random()),
-        0,
-      )
+      const x = bezierAxis(curve.ax, curve.cx, curve.bx, t) + curve.ux * across + curve.vx * up
+      const y = bezierAxis(curve.ay, curve.cy, curve.by, t) + curve.uy * across + curve.vy * up
+      const z = bezierAxis(curve.az, curve.cz, curve.bz, t) + curve.uz * across + curve.vz * up
+      positions[i * 3] = x
+      positions[i * 3 + 1] = y
+      positions[i * 3 + 2] = z
+      sizes[i] = moteSize(random())
+      dims[i] = latentWebDim(x, y, z, reach, reachCenterZ)
+      i++
     }
   }
 
   // Every knot: a small ball of dust around one soft glow, both growing with the local spacing so a
   // far knot stays a knot at the size its strands are drawn.
-  for (let h = 0; h < hubs.length / 3; h++) {
-    const x = hubs[h * 3] as number
-    const y = hubs[h * 3 + 1] as number
-    const z = hubs[h * 3 + 2] as number
-    const grow = Math.min(2.2, Math.sqrt(hubSpacingAt(x, y, z, params) / LENS_HUB_SPACING))
-    for (let m = 0; m < detail.knotMotes; m++) {
+  for (let h = 0; h < hubCount; h++) {
+    const hx = hubs[h * 3] as number
+    const hy = hubs[h * 3 + 1] as number
+    const hz = hubs[h * 3 + 2] as number
+    const grow = Math.min(2.2, Math.sqrt(hubSpacingAt(hx, hy, hz, params) / LENS_HUB_SPACING))
+    for (let m = 0; m < knotMotes; m++) {
       const radius = KNOT_RADIUS * grow * Math.cbrt(random())
       const u = random() * 2 - 1
       const angle = random() * Math.PI * 2
       const ring = Math.sqrt(1 - u * u)
-      push(
-        x + radius * ring * Math.cos(angle),
-        y + radius * ring * Math.sin(angle),
-        z + radius * u,
-        moteSize(random()) * 1.3,
-        0,
-      )
+      const x = hx + radius * ring * Math.cos(angle)
+      const y = hy + radius * ring * Math.sin(angle)
+      const z = hz + radius * u
+      positions[i * 3] = x
+      positions[i * 3 + 1] = y
+      positions[i * 3 + 2] = z
+      sizes[i] = moteSize(random()) * 1.3
+      dims[i] = latentWebDim(x, y, z, reach, reachCenterZ)
+      i++
     }
-    push(x, y, z, KNOT_GLOW_SIZE * grow, 1)
+    positions[i * 3] = hx
+    positions[i * 3 + 1] = hy
+    positions[i * 3 + 2] = hz
+    sizes[i] = KNOT_GLOW_SIZE * grow
+    softness[i] = 1
+    dims[i] = latentWebDim(hx, hy, hz, reach, reachCenterZ)
+    i++
   }
 
-  const count = sizes.length
-  const seeds = new Float32Array(count)
-  for (let i = 0; i < count; i++) seeds[i] = (i * GOLDEN) % 1
-  return {
-    positions: Float32Array.from(positions),
-    sizes: Float32Array.from(sizes),
-    softness: Float32Array.from(softness),
-    seeds,
-    dims: Float32Array.from(dims),
-    count,
-  }
+  // The count pass and the fill must agree, or a buffer carries unwritten or dropped motes.
+  if (i !== total) throw new Error(`latent web filled ${i} motes into ${total} slots`)
+  const seeds = new Float32Array(total)
+  for (let m = 0; m < total; m++) seeds[m] = (m * GOLDEN) % 1
+  return { positions, sizes, softness, seeds, dims, count: total }
 }
 
-function traceHairline(
-  hubs: Float32Array,
-  strands: Strands,
-  params: LatentWebParams,
-): LatentWebHairline {
+function traceHairline(curves: readonly StrandCurve[], params: LatentWebParams): LatentWebHairline {
   const per = Math.max(1, Math.trunc(params.detail.strandSegments))
-  const count = strands.count * per
+  const reach = params.detail.reach
+  const reachCenterZ = params.reachCenterZ ?? 0
+  const count = curves.length * per
   const segments = new Float32Array(count * 6)
   const midpoints = new Float32Array(count * 3)
   const dims = new Float32Array(count)
   const spans = new Float32Array(count * 2)
-  const point = new Float32Array(3)
   let segment = 0
-  for (let s = 0; s < strands.count; s++) {
-    const curve = strandCurve(
-      hubs,
-      strands.pairs[s * 2] as number,
-      strands.pairs[s * 2 + 1] as number,
-    )
-    bezier(curve, 0, point, 0)
-    let px = point[0] as number
-    let py = point[1] as number
-    let pz = point[2] as number
+  for (let s = 0; s < curves.length; s++) {
+    const curve = curves[s] as StrandCurve
+    let px = bezierAxis(curve.ax, curve.cx, curve.bx, 0)
+    let py = bezierAxis(curve.ay, curve.cy, curve.by, 0)
+    let pz = bezierAxis(curve.az, curve.cz, curve.bz, 0)
     for (let k = 1; k <= per; k++) {
-      bezier(curve, k / per, point, 0)
-      const qx = point[0] as number
-      const qy = point[1] as number
-      const qz = point[2] as number
-      segments.set([px, py, pz, qx, qy, qz], segment * 6)
+      const t = k / per
+      const qx = bezierAxis(curve.ax, curve.cx, curve.bx, t)
+      const qy = bezierAxis(curve.ay, curve.cy, curve.by, t)
+      const qz = bezierAxis(curve.az, curve.cz, curve.bz, t)
+      const at = segment * 6
+      segments[at] = px
+      segments[at + 1] = py
+      segments[at + 2] = pz
+      segments[at + 3] = qx
+      segments[at + 4] = qy
+      segments[at + 5] = qz
       const mx = (px + qx) / 2
       const my = (py + qy) / 2
       const mz = (pz + qz) / 2
-      midpoints.set([mx, my, mz], segment * 3)
-      dims[segment] = latentWebDim(mx, my, mz, params.detail.reach, params.reachCenterZ ?? 0)
+      midpoints[segment * 3] = mx
+      midpoints[segment * 3 + 1] = my
+      midpoints[segment * 3 + 2] = mz
+      dims[segment] = latentWebDim(mx, my, mz, reach, reachCenterZ)
       spans[segment * 2] = (k - 1) / per
       spans[segment * 2 + 1] = k / per
       segment++
