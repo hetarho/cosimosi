@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "snapshotAt": "2026-12-23T16:28:37.294Z",
-  "sourceCommit": "3982be7b8df8e361ac5ce139932e25d980daef68",
+  "snapshotAt": "2026-12-23T16:31:27.131Z",
+  "sourceCommit": "adb1eb5f5aacb00aa7161f984edeed8e0bfb1338",
   "group": {
     "id": "ympf7q3n8w1",
     "branch": "yammy/pf7q3n8w/1",
@@ -18,7 +18,7 @@
       "T454"
     ],
     "lastRun": {
-      "id": "32d349e0-6015-4111-ba9f-99fabe30e026",
+      "id": "2c14879f-1517-4f05-9fbd-0bc3d38117ad",
       "adapter": "builtin",
       "providers": {
         "worker": {
@@ -39,17 +39,11 @@
           "version": null
         }
       ],
-      "startedAt": "2026-12-23T16:28:36.518Z",
-      "stoppedAt": "2026-12-23T16:28:36.678Z",
+      "startedAt": "2026-12-23T16:31:26.349Z",
+      "stoppedAt": "2026-12-23T16:31:26.497Z",
       "dispatched": 0,
       "outcome": "needs-attention",
-      "failures": [
-        {
-          "attempt": "2a2d28af-9d50-4da0-bdb1-b5ee54ee9050",
-          "role": "worker",
-          "error": "미커밋·미추적 변경이 있습니다. 해당 작업을 먼저 정리하세요."
-        }
-      ],
+      "failures": [],
       "autopilot": true,
       "decisionWaitMs": 900000
     }
@@ -86,7 +80,7 @@
         "32d349e0-6015-4111-ba9f-99fabe30e026/worker-1"
       ],
       "status": "blocked",
-      "reason": "미커밋·미추적 변경이 있습니다. 해당 작업을 먼저 정리하세요.",
+      "reason": "T454: 태스크 result에 verified 기록이 필요합니다.",
       "createdAt": "2026-12-23T15:52:04.154Z",
       "startCommit": "59f48819f94e65ca190dd6833f6bd27956b36ee1",
       "dispatch": {
@@ -558,6 +552,110 @@
               "error": "미커밋·미추적 변경이 있습니다. 해당 작업을 먼저 정리하세요."
             }
           ],
+          "autopilot": true,
+          "decisionWaitMs": 900000
+        }
+      }
+    },
+    {
+      "sequence": 19,
+      "at": "2026-12-23T16:31:25.687Z",
+      "type": "attempt",
+      "group": "ympf7q3n8w1",
+      "attemptId": "2a2d28af-9d50-4da0-bdb1-b5ee54ee9050",
+      "taskId": "T454",
+      "previousStatus": "blocked",
+      "status": "verifying",
+      "changes": {
+        "status": "verifying"
+      }
+    },
+    {
+      "sequence": 20,
+      "at": "2026-12-23T16:31:25.783Z",
+      "type": "attempt",
+      "group": "ympf7q3n8w1",
+      "attemptId": "2a2d28af-9d50-4da0-bdb1-b5ee54ee9050",
+      "taskId": "T454",
+      "previousStatus": "verifying",
+      "status": "blocked",
+      "changes": {
+        "status": "blocked",
+        "reason": "T454: 태스크 result에 verified 기록이 필요합니다."
+      }
+    },
+    {
+      "sequence": 21,
+      "at": "2026-12-23T16:31:26.352Z",
+      "type": "group",
+      "group": "ympf7q3n8w1",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "runner": {
+          "id": "2c14879f-1517-4f05-9fbd-0bc3d38117ad",
+          "adapter": "builtin",
+          "providers": {
+            "worker": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            },
+            "reviewer": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          },
+          "workers": [
+            {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          ],
+          "startedAt": "2026-12-23T16:31:26.349Z",
+          "autopilot": true,
+          "decisionWaitMs": 900000
+        }
+      }
+    },
+    {
+      "sequence": 22,
+      "at": "2026-12-23T16:31:26.497Z",
+      "type": "group",
+      "group": "ympf7q3n8w1",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "runner": null,
+        "lastRun": {
+          "id": "2c14879f-1517-4f05-9fbd-0bc3d38117ad",
+          "adapter": "builtin",
+          "providers": {
+            "worker": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            },
+            "reviewer": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          },
+          "workers": [
+            {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          ],
+          "startedAt": "2026-12-23T16:31:26.349Z",
+          "stoppedAt": "2026-12-23T16:31:26.497Z",
+          "dispatched": 0,
+          "outcome": "needs-attention",
+          "failures": [],
           "autopilot": true,
           "decisionWaitMs": 900000
         }
