@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "snapshotAt": "2026-12-23T16:52:15.326Z",
-  "sourceCommit": "fe2355a03f806379690af4a39a6439aa534c9499",
+  "snapshotAt": "2026-12-23T16:52:33.325Z",
+  "sourceCommit": "f2a4c8f5b3132e72926fb6301452a3dc03fa8ca6",
   "group": {
     "id": "ympf7q3n8w1",
     "branch": "yammy/pf7q3n8w/1",
@@ -12,12 +12,31 @@
       "reviewers": 1,
       "maxPending": 8
     },
+    "ready": {
+      "commit": "f2a4c8f5b3132e72926fb6301452a3dc03fa8ca6",
+      "at": "2026-12-23T16:52:28.279Z",
+      "verified": false,
+      "owner": {
+        "tag": "pf7q3n8w",
+        "branch": "yammy/pf7q3n8w/1"
+      },
+      "checks": [
+        "pnpm typecheck:force-sim && pnpm test:force-sim && pnpm test:universe"
+      ],
+      "agentChecks": []
+    },
+    "integration": {
+      "reason": "owning-session-working",
+      "candidate": null,
+      "verified": false,
+      "scope": null
+    },
     "push": null,
     "review": "all",
     "taskScope": [
       "T454"
     ],
-    "runner": {
+    "lastRun": {
       "id": "22e08f2f-5208-430d-b21a-db444eaefc1d",
       "adapter": "builtin",
       "providers": {
@@ -40,44 +59,10 @@
         }
       ],
       "startedAt": "2026-12-23T16:49:24.175Z",
-      "autopilot": true,
-      "decisionWaitMs": 900000
-    },
-    "lastRun": {
-      "id": "87149d41-8393-4850-b7b4-aabd7a87c3c9",
-      "adapter": "builtin",
-      "providers": {
-        "worker": {
-          "provider": "route",
-          "model": null,
-          "version": null
-        },
-        "reviewer": {
-          "provider": "route",
-          "model": null,
-          "version": null
-        }
-      },
-      "workers": [
-        {
-          "provider": "route",
-          "model": null,
-          "version": null
-        }
-      ],
-      "startedAt": "2026-12-23T16:47:13.112Z",
-      "stoppedAt": "2026-12-23T16:48:06.836Z",
+      "stoppedAt": "2026-12-23T16:52:32.666Z",
       "dispatched": 1,
-      "outcome": "needs-attention",
-      "failures": [
-        {
-          "attempt": "2a2d28af-9d50-4da0-bdb1-b5ee54ee9050",
-          "submissionId": "1a51e7ee-5a06-4f05-a282-00fe7c5c977d",
-          "commit": "b471ea4006ef54c0b5dd0b54d9a89d5cf706ae5c",
-          "role": "integration",
-          "error": "통합을 완료하지 못했습니다. 후보 작업 공간을 보존했습니다. work status/recover로 확인하세요."
-        }
-      ],
+      "outcome": "completed",
+      "failures": [],
       "autopilot": true,
       "decisionWaitMs": 900000
     }
@@ -114,6 +99,9 @@
       "submittedBase": "a59f8817f1c89e2d2d04c7b3d78fd0fef87efd74",
       "submissionId": "1a51e7ee-5a06-4f05-a282-00fe7c5c977d",
       "submittedAt": "2026-12-23T16:47:08.341Z",
+      "integratedCommit": "f2a4c8f5b3132e72926fb6301452a3dc03fa8ca6",
+      "integratedAt": "2026-12-23T16:52:27.976Z",
+      "cleanedAt": "2026-12-23T16:52:32.657Z",
       "risk": null,
       "dispatch": {
         "id": "1cbdca7e-5261-4b4f-aa59-19447d7ecfc0",
@@ -183,6 +171,13 @@
           "command": "pnpm lint:packages && pnpm typecheck:affected && pnpm test:affected",
           "startedAt": "2026-12-23T16:40:42.085Z",
           "finishedAt": "2026-12-23T16:47:08.172Z"
+        }
+      ],
+      "integrationVerification": [
+        {
+          "command": "pnpm --filter @cosimosi/force-sim test",
+          "startedAt": "2026-12-23T16:52:24.577Z",
+          "finishedAt": "2026-12-23T16:52:27.760Z"
         }
       ]
     }
@@ -1294,6 +1289,137 @@
       "status": "integrating",
       "changes": {
         "status": "integrating"
+      }
+    },
+    {
+      "sequence": 46,
+      "at": "2026-12-23T16:52:27.859Z",
+      "type": "attempt",
+      "group": "ympf7q3n8w1",
+      "attemptId": "2a2d28af-9d50-4da0-bdb1-b5ee54ee9050",
+      "taskId": "T454",
+      "previousStatus": "integrating",
+      "status": "integrating",
+      "changes": {
+        "integrationVerification": [
+          {
+            "command": "pnpm --filter @cosimosi/force-sim test",
+            "startedAt": "2026-12-23T16:52:24.577Z",
+            "finishedAt": "2026-12-23T16:52:27.760Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 47,
+      "at": "2026-12-23T16:52:27.976Z",
+      "type": "attempt",
+      "group": "ympf7q3n8w1",
+      "attemptId": "2a2d28af-9d50-4da0-bdb1-b5ee54ee9050",
+      "taskId": "T454",
+      "previousStatus": "integrating",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "integratedCommit": "f2a4c8f5b3132e72926fb6301452a3dc03fa8ca6",
+        "integratedAt": "2026-12-23T16:52:27.976Z"
+      }
+    },
+    {
+      "sequence": 48,
+      "at": "2026-12-23T16:52:28.281Z",
+      "type": "group",
+      "group": "ympf7q3n8w1",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "ready": {
+          "commit": "f2a4c8f5b3132e72926fb6301452a3dc03fa8ca6",
+          "at": "2026-12-23T16:52:28.279Z",
+          "verified": false,
+          "owner": {
+            "tag": "pf7q3n8w",
+            "branch": "yammy/pf7q3n8w/1"
+          },
+          "checks": [
+            "pnpm typecheck:force-sim && pnpm test:force-sim && pnpm test:universe"
+          ],
+          "agentChecks": []
+        },
+        "integration": {
+          "reason": "owning-session-working",
+          "candidate": null,
+          "verified": false,
+          "scope": null
+        }
+      }
+    },
+    {
+      "sequence": 49,
+      "at": "2026-12-23T16:52:28.351Z",
+      "type": "attempt",
+      "group": "ympf7q3n8w1",
+      "attemptId": "2a2d28af-9d50-4da0-bdb1-b5ee54ee9050",
+      "taskId": "T454",
+      "previousStatus": "integrated",
+      "status": "cleaning",
+      "changes": {
+        "status": "cleaning"
+      }
+    },
+    {
+      "sequence": 50,
+      "at": "2026-12-23T16:52:32.657Z",
+      "type": "attempt",
+      "group": "ympf7q3n8w1",
+      "attemptId": "2a2d28af-9d50-4da0-bdb1-b5ee54ee9050",
+      "taskId": "T454",
+      "previousStatus": "cleaning",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "cleanedAt": "2026-12-23T16:52:32.657Z"
+      }
+    },
+    {
+      "sequence": 51,
+      "at": "2026-12-23T16:52:32.666Z",
+      "type": "group",
+      "group": "ympf7q3n8w1",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "runner": null,
+        "lastRun": {
+          "id": "22e08f2f-5208-430d-b21a-db444eaefc1d",
+          "adapter": "builtin",
+          "providers": {
+            "worker": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            },
+            "reviewer": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          },
+          "workers": [
+            {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          ],
+          "startedAt": "2026-12-23T16:49:24.175Z",
+          "stoppedAt": "2026-12-23T16:52:32.666Z",
+          "dispatched": 1,
+          "outcome": "completed",
+          "failures": [],
+          "autopilot": true,
+          "decisionWaitMs": 900000
+        }
       }
     }
   ]
