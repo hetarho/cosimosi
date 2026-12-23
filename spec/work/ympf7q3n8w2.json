@@ -1,0 +1,530 @@
+{
+  "schemaVersion": 1,
+  "snapshotAt": "2026-12-23T17:45:24.180Z",
+  "sourceCommit": "9ced5470b444ae13baaacfd8a49d9928f88737de",
+  "group": {
+    "id": "ympf7q3n8w2",
+    "branch": "yammy/pf7q3n8w/2",
+    "status": "active",
+    "createdAt": "2026-12-23T17:28:06.206Z",
+    "limits": {
+      "workers": 1,
+      "reviewers": 1,
+      "maxPending": 8
+    },
+    "push": null,
+    "review": "all",
+    "taskScope": [
+      "T456"
+    ],
+    "runner": {
+      "id": "aee3acac-e8ce-4686-81a3-c494da17e659",
+      "adapter": "builtin",
+      "providers": {
+        "worker": {
+          "provider": "route",
+          "model": null,
+          "version": null
+        },
+        "reviewer": {
+          "provider": "route",
+          "model": null,
+          "version": null
+        }
+      },
+      "workers": [
+        {
+          "provider": "route",
+          "model": null,
+          "version": null
+        }
+      ],
+      "startedAt": "2026-12-23T17:28:06.750Z",
+      "autopilot": true,
+      "decisionWaitMs": 900000
+    }
+  },
+  "summary": {
+    "total": 1,
+    "completed": 1,
+    "remaining": 0,
+    "running": 0,
+    "review": 0,
+    "blocked": 0,
+    "unassigned": 0
+  },
+  "tasks": [],
+  "attempts": [
+    {
+      "id": "f5bde251-d2f9-4694-ab9a-9eeddffe8c78",
+      "group": "ympf7q3n8w2",
+      "taskId": "T456",
+      "tasks": [
+        "T456"
+      ],
+      "lane": null,
+      "owner": "aee3acac-e8ce-4686-81a3-c494da17e659/worker-1",
+      "contributors": [
+        "aee3acac-e8ce-4686-81a3-c494da17e659/worker-1"
+      ],
+      "status": "integrated",
+      "reason": null,
+      "createdAt": "2026-12-23T17:28:06.816Z",
+      "startCommit": "9ced5470b444ae13baaacfd8a49d9928f88737de",
+      "verifiedCommit": "6b16e26e9a3b775217d1eb6e9cef6d61e339d711",
+      "submittedBase": "9ced5470b444ae13baaacfd8a49d9928f88737de",
+      "submissionId": "faf87abe-2313-43a6-bd20-d944135e12f9",
+      "submittedAt": "2026-12-23T17:44:39.413Z",
+      "risk": null,
+      "dispatch": {
+        "id": "8b90fa60-5d8c-4571-82fe-379e56dbb089",
+        "runner": "aee3acac-e8ce-4686-81a3-c494da17e659",
+        "role": "reviewer",
+        "slot": 1,
+        "provider": "claude",
+        "model": null,
+        "status": "finished",
+        "startedAt": "2026-12-23T17:44:40.047Z",
+        "finishedAt": "2026-12-23T17:45:23.376Z",
+        "error": null,
+        "summary": "T456 (commit 6b16e26e against base 9ced5470) is approved: `projectFilaments` is cheaper per call and its output is unchanged, so filament rendering (VIS-6, CLIENT-11) behaves as before.\n\n- **Equivalence:** I traced the new loop against the base. With no running clock, elapsed is 0, as in the base. Otherwise `effectiveElapsedDaysMs(nowMs, Date.parse(date), 0)` reduces to the base's `elapsedUniverseDaysMs`. The per-call date memo only reuses a value that is a pure function of the date and clock. Direct typed-array writes and the `slice` on dropped edges give the same types, lengths and exact-size buffers as the old `.from()` calls.\n- **Equality evidence:** `/tmp/t456-bench/equal.txt` ends with `EQUAL: all cases Object.is-identical` over 25 cases. The `base.ts` and `cand.ts` digests match the base commit's file and the reviewed commit's file.\n- **New test:** the fold test pins `projectFilaments` to a per-synapse `filamentChannels` fold across the memo-kept, memo-dropped and mixed paths, including NaN/infinite strengths, bad dates, missing endpoints and invalid or null clocks.\n- **Frozen gate:** met on the recorded samples. At 15,000 synapses the median drops 38–81% with 7/7 wins and deltas well above paired MAD on both date spreads; at 3,000 there is no regression (37–74% lower).\n- **Checks:** the worker logs show `test:affected` passing (universe 409, universe-render 72, web 665 tests), and typecheck, guards, `lint:packages` and format logs end clean. `lint:api` was not run and is reported as such. I ran no tests myself; the final gate is left to the coordinator host.\n- **Scope:** only the two files in touches plus the task result changed; no package-level mutable state and no change to the public API or callers (`FilamentLayer`, `scene.ts`)."
+      },
+      "review": {
+        "id": "3cabd8b6-631f-4eea-ae3a-0cfad71795bd",
+        "owner": "aee3acac-e8ce-4686-81a3-c494da17e659/reviewer-1",
+        "status": "approved",
+        "verdict": "approved",
+        "summary": "T456 (commit 6b16e26e against base 9ced5470) is approved: `projectFilaments` is cheaper per call and its output is unchanged, so filament rendering (VIS-6, CLIENT-11) behaves as before.\n\n- **Equivalence:** I traced the new loop against the base. With no running clock, elapsed is 0, as in the base. Otherwise `effectiveElapsedDaysMs(nowMs, Date.parse(date), 0)` reduces to the base's `elapsedUniverseDaysMs`. The per-call date memo only reuses a value that is a pure function of the date and clock. Direct typed-array writes and the `slice` on dropped edges give the same types, lengths and exact-size buffers as the old `.from()` calls.\n- **Equality evidence:** `/tmp/t456-bench/equal.txt` ends with `EQUAL: all cases Object.is-identical` over 25 cases. The `base.ts` and `cand.ts` digests match the base commit's file and the reviewed commit's file.\n- **New test:** the fold test pins `projectFilaments` to a per-synapse `filamentChannels` fold across the memo-kept, memo-dropped and mixed paths, including NaN/infinite strengths, bad dates, missing endpoints and invalid or null clocks.\n- **Frozen gate:** met on the recorded samples. At 15,000 synapses the median drops 38–81% with 7/7 wins and deltas well above paired MAD on both date spreads; at 3,000 there is no regression (37–74% lower).\n- **Checks:** the worker logs show `test:affected` passing (universe 409, universe-render 72, web 665 tests), and typecheck, guards, `lint:packages` and format logs end clean. `lint:api` was not run and is reported as such. I ran no tests myself; the final gate is left to the coordinator host.\n- **Scope:** only the two files in touches plus the task result changed; no package-level mutable state and no change to the public API or callers (`FilamentLayer`, `scene.ts`).",
+        "findings": [
+          {
+            "priority": "P3",
+            "where": "packages/universe/src/filament-channels.ts:62 (T456)",
+            "message": "`MEMO_PROBE = 256` and the `size * 2 > probed` drop ratio are tuning literals measured only on Node 22 on a 2-core server. They affect cost only, never output, so this does not block. If the browser or Hermes profile differs, re-measure there. A separate follow-up could export `elapsedUniverseDaysMs` from `@cosimosi/memory-logic` to replace the `effectiveElapsedDaysMs(…, 0)` detour, as the worker noted in limits."
+          }
+        ],
+        "commit": "6b16e26e9a3b775217d1eb6e9cef6d61e339d711",
+        "baseCommit": "9ced5470b444ae13baaacfd8a49d9928f88737de",
+        "submissionId": "faf87abe-2313-43a6-bd20-d944135e12f9",
+        "createdAt": "2026-12-23T17:44:39.500Z",
+        "finishedAt": "2026-12-23T17:45:23.370Z"
+      },
+      "steps": [
+        {
+          "taskId": "T456",
+          "commit": "6b16e26e9a3b775217d1eb6e9cef6d61e339d711",
+          "at": "2026-12-23T17:44:39.403Z",
+          "verification": [
+            {
+              "command": "export PATH=$HOME/.local/opt/node-v22.22.1-linux-x64/bin:$PATH; pnpm lint:packages && pnpm typecheck:affected && pnpm test:affected && pnpm test:guards",
+              "startedAt": "2026-12-23T17:38:41.939Z",
+              "finishedAt": "2026-12-23T17:44:39.271Z"
+            }
+          ]
+        }
+      ],
+      "verification": [
+        {
+          "command": "export PATH=$HOME/.local/opt/node-v22.22.1-linux-x64/bin:$PATH; pnpm lint:packages && pnpm typecheck:affected && pnpm test:affected && pnpm test:guards",
+          "startedAt": "2026-12-23T17:38:41.939Z",
+          "finishedAt": "2026-12-23T17:44:39.271Z"
+        }
+      ]
+    }
+  ],
+  "history": [
+    {
+      "sequence": 76,
+      "at": "2026-12-23T17:28:06.231Z",
+      "type": "group",
+      "group": "ympf7q3n8w2",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "ympf7q3n8w2",
+        "branch": "yammy/pf7q3n8w/2",
+        "status": "preparing",
+        "createdAt": "2026-12-23T17:28:06.206Z",
+        "limits": {
+          "workers": 1,
+          "reviewers": 1,
+          "maxPending": 8
+        },
+        "push": null,
+        "review": "all",
+        "taskScope": [
+          "T456"
+        ]
+      }
+    },
+    {
+      "sequence": 77,
+      "at": "2026-12-23T17:28:06.268Z",
+      "type": "group",
+      "group": "ympf7q3n8w2",
+      "previousStatus": "preparing",
+      "status": "active",
+      "changes": {
+        "status": "active"
+      }
+    },
+    {
+      "sequence": 78,
+      "at": "2026-12-23T17:28:06.754Z",
+      "type": "group",
+      "group": "ympf7q3n8w2",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "runner": {
+          "id": "aee3acac-e8ce-4686-81a3-c494da17e659",
+          "adapter": "builtin",
+          "providers": {
+            "worker": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            },
+            "reviewer": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          },
+          "workers": [
+            {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          ],
+          "startedAt": "2026-12-23T17:28:06.750Z",
+          "autopilot": true,
+          "decisionWaitMs": 900000
+        }
+      }
+    },
+    {
+      "sequence": 79,
+      "at": "2026-12-23T17:28:06.816Z",
+      "type": "attempt",
+      "group": "ympf7q3n8w2",
+      "attemptId": "f5bde251-d2f9-4694-ab9a-9eeddffe8c78",
+      "taskId": "T456",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "f5bde251-d2f9-4694-ab9a-9eeddffe8c78",
+        "group": "ympf7q3n8w2",
+        "taskId": "T456",
+        "tasks": [
+          "T456"
+        ],
+        "lane": null,
+        "owner": "aee3acac-e8ce-4686-81a3-c494da17e659/worker-1",
+        "contributors": [
+          "aee3acac-e8ce-4686-81a3-c494da17e659/worker-1"
+        ],
+        "status": "preparing",
+        "createdAt": "2026-12-23T17:28:06.816Z",
+        "startCommit": "9ced5470b444ae13baaacfd8a49d9928f88737de"
+      }
+    },
+    {
+      "sequence": 80,
+      "at": "2026-12-23T17:28:13.184Z",
+      "type": "attempt",
+      "group": "ympf7q3n8w2",
+      "attemptId": "f5bde251-d2f9-4694-ab9a-9eeddffe8c78",
+      "taskId": "T456",
+      "previousStatus": "preparing",
+      "status": "doing",
+      "changes": {
+        "status": "doing"
+      }
+    },
+    {
+      "sequence": 81,
+      "at": "2026-12-23T17:28:13.631Z",
+      "type": "attempt",
+      "group": "ympf7q3n8w2",
+      "attemptId": "f5bde251-d2f9-4694-ab9a-9eeddffe8c78",
+      "taskId": "T456",
+      "previousStatus": "doing",
+      "status": "doing",
+      "changes": {
+        "dispatch": {
+          "id": "f298fd26-b896-475a-a223-7c962087d989",
+          "runner": "aee3acac-e8ce-4686-81a3-c494da17e659",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": null,
+          "status": "starting",
+          "startedAt": "2026-12-23T17:28:13.631Z"
+        }
+      }
+    },
+    {
+      "sequence": 82,
+      "at": "2026-12-23T17:28:13.665Z",
+      "type": "attempt",
+      "group": "ympf7q3n8w2",
+      "attemptId": "f5bde251-d2f9-4694-ab9a-9eeddffe8c78",
+      "taskId": "T456",
+      "previousStatus": "doing",
+      "status": "doing",
+      "changes": {
+        "dispatch": {
+          "id": "f298fd26-b896-475a-a223-7c962087d989",
+          "runner": "aee3acac-e8ce-4686-81a3-c494da17e659",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": null,
+          "status": "running",
+          "startedAt": "2026-12-23T17:28:13.631Z"
+        }
+      }
+    },
+    {
+      "sequence": 83,
+      "at": "2026-12-23T17:38:40.270Z",
+      "type": "attempt",
+      "group": "ympf7q3n8w2",
+      "attemptId": "f5bde251-d2f9-4694-ab9a-9eeddffe8c78",
+      "taskId": "T456",
+      "previousStatus": "doing",
+      "status": "committing",
+      "changes": {
+        "status": "committing"
+      }
+    },
+    {
+      "sequence": 84,
+      "at": "2026-12-23T17:38:41.839Z",
+      "type": "attempt",
+      "group": "ympf7q3n8w2",
+      "attemptId": "f5bde251-d2f9-4694-ab9a-9eeddffe8c78",
+      "taskId": "T456",
+      "previousStatus": "committing",
+      "status": "doing",
+      "changes": {
+        "status": "doing",
+        "reason": null
+      }
+    },
+    {
+      "sequence": 85,
+      "at": "2026-12-23T17:38:41.858Z",
+      "type": "attempt",
+      "group": "ympf7q3n8w2",
+      "attemptId": "f5bde251-d2f9-4694-ab9a-9eeddffe8c78",
+      "taskId": "T456",
+      "previousStatus": "doing",
+      "status": "verifying",
+      "changes": {
+        "status": "verifying"
+      }
+    },
+    {
+      "sequence": 86,
+      "at": "2026-12-23T17:44:39.413Z",
+      "type": "attempt",
+      "group": "ympf7q3n8w2",
+      "attemptId": "f5bde251-d2f9-4694-ab9a-9eeddffe8c78",
+      "taskId": "T456",
+      "previousStatus": "verifying",
+      "status": "ready",
+      "changes": {
+        "status": "ready",
+        "verifiedCommit": "6b16e26e9a3b775217d1eb6e9cef6d61e339d711",
+        "submittedBase": "9ced5470b444ae13baaacfd8a49d9928f88737de",
+        "submissionId": "faf87abe-2313-43a6-bd20-d944135e12f9",
+        "submittedAt": "2026-12-23T17:44:39.413Z",
+        "risk": null,
+        "steps": [
+          {
+            "taskId": "T456",
+            "commit": "6b16e26e9a3b775217d1eb6e9cef6d61e339d711",
+            "at": "2026-12-23T17:44:39.403Z",
+            "verification": [
+              {
+                "command": "export PATH=$HOME/.local/opt/node-v22.22.1-linux-x64/bin:$PATH; pnpm lint:packages && pnpm typecheck:affected && pnpm test:affected && pnpm test:guards",
+                "startedAt": "2026-12-23T17:38:41.939Z",
+                "finishedAt": "2026-12-23T17:44:39.271Z"
+              }
+            ]
+          }
+        ],
+        "verification": [
+          {
+            "command": "export PATH=$HOME/.local/opt/node-v22.22.1-linux-x64/bin:$PATH; pnpm lint:packages && pnpm typecheck:affected && pnpm test:affected && pnpm test:guards",
+            "startedAt": "2026-12-23T17:38:41.939Z",
+            "finishedAt": "2026-12-23T17:44:39.271Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 87,
+      "at": "2026-12-23T17:44:39.419Z",
+      "type": "attempt",
+      "group": "ympf7q3n8w2",
+      "attemptId": "f5bde251-d2f9-4694-ab9a-9eeddffe8c78",
+      "taskId": "T456",
+      "previousStatus": "ready",
+      "status": "ready",
+      "changes": {
+        "dispatch": {
+          "id": "f298fd26-b896-475a-a223-7c962087d989",
+          "runner": "aee3acac-e8ce-4686-81a3-c494da17e659",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": null,
+          "status": "finished",
+          "startedAt": "2026-12-23T17:28:13.631Z",
+          "finishedAt": "2026-12-23T17:44:39.419Z",
+          "error": null,
+          "summary": "T456 구현 완료(커밋은 러너 몫, 기준 SHA 9ced5470). `projectFilaments`가 시계를 한 번만 파싱하고, 시계가 없으면 날짜 파싱을 건너뛰며, 호출 내부 한정 날짜 메모(처음 256개에서 날짜가 대부분 서로 다르면 버림)와 typed array 직접 쓰기를 사용한다. `filamentChannels`·시그니처·`FilamentBatch` 형태는 그대로이고 패키지 수준 가변 값은 없다.\n\n- 동등성: base(6bd21858)와 후보 번들을 25개 경우(빈 배열 + 3,000/15,000 × 날짜 56종/전부 상이, 시계 `2026-12-01`·`2026-10-15`·null·잘못된 문자열·빈 문자열)에서 `Object.is`로 원소별 비교해 타입·길이·`count`까지 모두 동일. `projectFilaments` = `filamentChannels` fold 단위 테스트 추가.\n- 동결 게이트 충족: 15,000개에서 중앙값 −38.3%~−81.0%(날짜 56종 −63.2/−69.7/−81.0%, 전부 상이 −38.3/−45.5/−68.8%), 모두 paired MAD 초과, 7/7 승. 3,000개는 회귀 없음(−36.8%~−74.1%).\n- 검사: `lint:api`를 제외한 `pnpm lint` 전 단계, `typecheck:affected`, `test:affected`(universe 409개, universe-render 72개 통과), `test:guards` 모두 exit 0.\n\n한계: `lint:api`(Go 포맷)는 컨테이너 접근이 없어 미실행. `vibe check --tier task`는 이 환경에 없어(`gusta check`가 `--tier` 거부) 명령을 직접 한 번씩 실행. 리뷰가 지정한 `elapsedUniverseDaysMs`는 `@cosimosi/memory-logic` 엔트리에서 export되지 않고 그 파일은 touches 밖이라, 이를 감싸는 export된 `effectiveElapsedDaysMs(nowMs, anchorMs, 0)`를 사용했다(오프셋 0에서 비트 동일, `star-channels.ts`와 같은 방식). 무조건 메모 변형은 날짜가 전부 다른 입력에서 게이트 미달(−17.7%, −22.1%)이라 채택하지 않았다. 측정은 2코어 서버의 Node 22.22.1 기준이며 브라우저/Hermes 수치가 아니다. 원자료와 다이제스트는 `/tmp/t456-bench`와 태스크 result에 기록."
+        }
+      }
+    },
+    {
+      "sequence": 88,
+      "at": "2026-12-23T17:44:39.500Z",
+      "type": "attempt",
+      "group": "ympf7q3n8w2",
+      "attemptId": "f5bde251-d2f9-4694-ab9a-9eeddffe8c78",
+      "taskId": "T456",
+      "previousStatus": "ready",
+      "status": "reviewing",
+      "changes": {
+        "status": "reviewing",
+        "review": {
+          "id": "3cabd8b6-631f-4eea-ae3a-0cfad71795bd",
+          "owner": "aee3acac-e8ce-4686-81a3-c494da17e659/reviewer-1",
+          "status": "reviewing",
+          "commit": "6b16e26e9a3b775217d1eb6e9cef6d61e339d711",
+          "baseCommit": "9ced5470b444ae13baaacfd8a49d9928f88737de",
+          "submissionId": "faf87abe-2313-43a6-bd20-d944135e12f9",
+          "createdAt": "2026-12-23T17:44:39.500Z"
+        }
+      }
+    },
+    {
+      "sequence": 89,
+      "at": "2026-12-23T17:44:40.047Z",
+      "type": "attempt",
+      "group": "ympf7q3n8w2",
+      "attemptId": "f5bde251-d2f9-4694-ab9a-9eeddffe8c78",
+      "taskId": "T456",
+      "previousStatus": "reviewing",
+      "status": "reviewing",
+      "changes": {
+        "dispatch": {
+          "id": "8b90fa60-5d8c-4571-82fe-379e56dbb089",
+          "runner": "aee3acac-e8ce-4686-81a3-c494da17e659",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "claude",
+          "model": null,
+          "status": "starting",
+          "startedAt": "2026-12-23T17:44:40.047Z"
+        }
+      }
+    },
+    {
+      "sequence": 90,
+      "at": "2026-12-23T17:44:40.072Z",
+      "type": "attempt",
+      "group": "ympf7q3n8w2",
+      "attemptId": "f5bde251-d2f9-4694-ab9a-9eeddffe8c78",
+      "taskId": "T456",
+      "previousStatus": "reviewing",
+      "status": "reviewing",
+      "changes": {
+        "dispatch": {
+          "id": "8b90fa60-5d8c-4571-82fe-379e56dbb089",
+          "runner": "aee3acac-e8ce-4686-81a3-c494da17e659",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "claude",
+          "model": null,
+          "status": "running",
+          "startedAt": "2026-12-23T17:44:40.047Z"
+        }
+      }
+    },
+    {
+      "sequence": 91,
+      "at": "2026-12-23T17:45:23.370Z",
+      "type": "attempt",
+      "group": "ympf7q3n8w2",
+      "attemptId": "f5bde251-d2f9-4694-ab9a-9eeddffe8c78",
+      "taskId": "T456",
+      "previousStatus": "reviewing",
+      "status": "approved",
+      "changes": {
+        "status": "approved",
+        "review": {
+          "id": "3cabd8b6-631f-4eea-ae3a-0cfad71795bd",
+          "owner": "aee3acac-e8ce-4686-81a3-c494da17e659/reviewer-1",
+          "status": "approved",
+          "verdict": "approved",
+          "summary": "T456 (commit 6b16e26e against base 9ced5470) is approved: `projectFilaments` is cheaper per call and its output is unchanged, so filament rendering (VIS-6, CLIENT-11) behaves as before.\n\n- **Equivalence:** I traced the new loop against the base. With no running clock, elapsed is 0, as in the base. Otherwise `effectiveElapsedDaysMs(nowMs, Date.parse(date), 0)` reduces to the base's `elapsedUniverseDaysMs`. The per-call date memo only reuses a value that is a pure function of the date and clock. Direct typed-array writes and the `slice` on dropped edges give the same types, lengths and exact-size buffers as the old `.from()` calls.\n- **Equality evidence:** `/tmp/t456-bench/equal.txt` ends with `EQUAL: all cases Object.is-identical` over 25 cases. The `base.ts` and `cand.ts` digests match the base commit's file and the reviewed commit's file.\n- **New test:** the fold test pins `projectFilaments` to a per-synapse `filamentChannels` fold across the memo-kept, memo-dropped and mixed paths, including NaN/infinite strengths, bad dates, missing endpoints and invalid or null clocks.\n- **Frozen gate:** met on the recorded samples. At 15,000 synapses the median drops 38–81% with 7/7 wins and deltas well above paired MAD on both date spreads; at 3,000 there is no regression (37–74% lower).\n- **Checks:** the worker logs show `test:affected` passing (universe 409, universe-render 72, web 665 tests), and typecheck, guards, `lint:packages` and format logs end clean. `lint:api` was not run and is reported as such. I ran no tests myself; the final gate is left to the coordinator host.\n- **Scope:** only the two files in touches plus the task result changed; no package-level mutable state and no change to the public API or callers (`FilamentLayer`, `scene.ts`).",
+          "findings": [
+            {
+              "priority": "P3",
+              "where": "packages/universe/src/filament-channels.ts:62 (T456)",
+              "message": "`MEMO_PROBE = 256` and the `size * 2 > probed` drop ratio are tuning literals measured only on Node 22 on a 2-core server. They affect cost only, never output, so this does not block. If the browser or Hermes profile differs, re-measure there. A separate follow-up could export `elapsedUniverseDaysMs` from `@cosimosi/memory-logic` to replace the `effectiveElapsedDaysMs(…, 0)` detour, as the worker noted in limits."
+            }
+          ],
+          "commit": "6b16e26e9a3b775217d1eb6e9cef6d61e339d711",
+          "baseCommit": "9ced5470b444ae13baaacfd8a49d9928f88737de",
+          "submissionId": "faf87abe-2313-43a6-bd20-d944135e12f9",
+          "createdAt": "2026-12-23T17:44:39.500Z",
+          "finishedAt": "2026-12-23T17:45:23.370Z"
+        }
+      }
+    },
+    {
+      "sequence": 92,
+      "at": "2026-12-23T17:45:23.376Z",
+      "type": "attempt",
+      "group": "ympf7q3n8w2",
+      "attemptId": "f5bde251-d2f9-4694-ab9a-9eeddffe8c78",
+      "taskId": "T456",
+      "previousStatus": "approved",
+      "status": "approved",
+      "changes": {
+        "dispatch": {
+          "id": "8b90fa60-5d8c-4571-82fe-379e56dbb089",
+          "runner": "aee3acac-e8ce-4686-81a3-c494da17e659",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "claude",
+          "model": null,
+          "status": "finished",
+          "startedAt": "2026-12-23T17:44:40.047Z",
+          "finishedAt": "2026-12-23T17:45:23.376Z",
+          "error": null,
+          "summary": "T456 (commit 6b16e26e against base 9ced5470) is approved: `projectFilaments` is cheaper per call and its output is unchanged, so filament rendering (VIS-6, CLIENT-11) behaves as before.\n\n- **Equivalence:** I traced the new loop against the base. With no running clock, elapsed is 0, as in the base. Otherwise `effectiveElapsedDaysMs(nowMs, Date.parse(date), 0)` reduces to the base's `elapsedUniverseDaysMs`. The per-call date memo only reuses a value that is a pure function of the date and clock. Direct typed-array writes and the `slice` on dropped edges give the same types, lengths and exact-size buffers as the old `.from()` calls.\n- **Equality evidence:** `/tmp/t456-bench/equal.txt` ends with `EQUAL: all cases Object.is-identical` over 25 cases. The `base.ts` and `cand.ts` digests match the base commit's file and the reviewed commit's file.\n- **New test:** the fold test pins `projectFilaments` to a per-synapse `filamentChannels` fold across the memo-kept, memo-dropped and mixed paths, including NaN/infinite strengths, bad dates, missing endpoints and invalid or null clocks.\n- **Frozen gate:** met on the recorded samples. At 15,000 synapses the median drops 38–81% with 7/7 wins and deltas well above paired MAD on both date spreads; at 3,000 there is no regression (37–74% lower).\n- **Checks:** the worker logs show `test:affected` passing (universe 409, universe-render 72, web 665 tests), and typecheck, guards, `lint:packages` and format logs end clean. `lint:api` was not run and is reported as such. I ran no tests myself; the final gate is left to the coordinator host.\n- **Scope:** only the two files in touches plus the task result changed; no package-level mutable state and no change to the public API or callers (`FilamentLayer`, `scene.ts`)."
+        }
+      }
+    },
+    {
+      "sequence": 93,
+      "at": "2026-12-23T17:45:23.401Z",
+      "type": "attempt",
+      "group": "ympf7q3n8w2",
+      "attemptId": "f5bde251-d2f9-4694-ab9a-9eeddffe8c78",
+      "taskId": "T456",
+      "previousStatus": "approved",
+      "status": "integrating",
+      "changes": {
+        "status": "integrating"
+      }
+    }
+  ]
+}

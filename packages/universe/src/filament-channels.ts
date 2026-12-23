@@ -1,5 +1,10 @@
 import { VALUES } from '@cosimosi/config'
-import { effectiveSynapseStrength, elapsedUniverseDays } from '@cosimosi/memory-logic'
+import {
+  effectiveElapsedDaysMs,
+  effectiveSynapseStrength,
+  elapsedUniverseDays,
+  universeTimeMs,
+} from '@cosimosi/memory-logic'
 
 import type { Synapse } from '@cosimosi/memory'
 
@@ -53,6 +58,9 @@ export interface FilamentBatch {
   readonly count: number
 }
 
+// How many dated synapses decide whether the per-call date memo pays for itself.
+const MEMO_PROBE = 256
+
 // Project synapses to the batched fat-line buffers. A synapse is kept only when BOTH of its
 // neurons have a coordinate slot, and its endpoints are those two neuron slots — so a filament
 // is structurally always neuron↔neuron, never star↔star [I4][I6]. The neuron-only index map
@@ -62,23 +70,61 @@ export function projectFilaments(
   neuronIndexById: Readonly<Record<string, number>>,
   universeTime: string | null,
 ): FilamentBatch {
-  const pairs: number[] = []
-  const widths: number[] = []
-  const colors: number[] = []
+  const { rendering } = VALUES
+  const nowMs = universeTimeMs(universeTime)
+  // Without a clock no synapse has elapsed time, so no anchor date needs parsing at all.
+  const clockRuns = !Number.isNaN(nowMs)
+  // Synapses activated on the same universe day share one parse. The memo lives for this call
+  // only, and is dropped when the first lookups show mostly distinct days, where it costs more
+  // than the parses it saves.
+  let elapsedByDate: Map<string, number> | null = new Map<string, number>()
+  let probed = 0
+  const capacity = synapses.length
+  const endpointPairs = new Uint32Array(capacity * 2)
+  const widths = new Float32Array(capacity)
+  const colors = new Float32Array(capacity * 3)
+  let count = 0
   for (const synapse of synapses) {
     const a = neuronIndexById[synapse.neuronAId]
     const b = neuronIndexById[synapse.neuronBId]
     if (a === undefined || b === undefined) continue
-    const channel = filamentChannels(synapse, universeTime)
-    pairs.push(a, b)
-    widths.push(channel.width)
-    colors.push(channel.color[0], channel.color[1], channel.color[2])
+    let elapsed = 0
+    if (clockRuns) {
+      const date = synapse.lastActivatedUniverseTime
+      const known = elapsedByDate?.get(date)
+      if (known === undefined) {
+        elapsed = effectiveElapsedDaysMs(nowMs, Date.parse(date), 0)
+        elapsedByDate?.set(date, elapsed)
+      } else {
+        elapsed = known
+      }
+      if (elapsedByDate && ++probed === MEMO_PROBE && elapsedByDate.size * 2 > probed) {
+        elapsedByDate = null
+      }
+    }
+    // The same expressions, in the same order, as `filamentChannels`.
+    const effective = effectiveSynapseStrength(synapse.strength, elapsed)
+    const width = lerpClamp(rendering.filamentWidthMin, rendering.filamentWidthMax, effective)
+    const brightness = lerpClamp(
+      rendering.filamentBrightnessMin,
+      rendering.filamentBrightnessMax,
+      effective,
+    )
+    endpointPairs[count * 2] = a
+    endpointPairs[count * 2 + 1] = b
+    widths[count] = width
+    colors[count * 3] = FILAMENT_TINT[0] * brightness
+    colors[count * 3 + 1] = FILAMENT_TINT[1] * brightness
+    colors[count * 3 + 2] = FILAMENT_TINT[2] * brightness
+    count++
   }
+  // Dropped synapses leave unused tail capacity; the buffers are exactly as long as the kept edges.
+  if (count === capacity) return { endpointPairs, widths, colors, count }
   return {
-    endpointPairs: Uint32Array.from(pairs),
-    widths: Float32Array.from(widths),
-    colors: Float32Array.from(colors),
-    count: widths.length,
+    endpointPairs: endpointPairs.slice(0, count * 2),
+    widths: widths.slice(0, count),
+    colors: colors.slice(0, count * 3),
+    count,
   }
 }
 
