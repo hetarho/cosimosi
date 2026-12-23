@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "snapshotAt": "2026-12-23T16:48:07.403Z",
-  "sourceCommit": "a59f8817f1c89e2d2d04c7b3d78fd0fef87efd74",
+  "snapshotAt": "2026-12-23T16:52:15.326Z",
+  "sourceCommit": "fe2355a03f806379690af4a39a6439aa534c9499",
   "group": {
     "id": "ympf7q3n8w1",
     "branch": "yammy/pf7q3n8w/1",
@@ -17,6 +17,32 @@
     "taskScope": [
       "T454"
     ],
+    "runner": {
+      "id": "22e08f2f-5208-430d-b21a-db444eaefc1d",
+      "adapter": "builtin",
+      "providers": {
+        "worker": {
+          "provider": "route",
+          "model": null,
+          "version": null
+        },
+        "reviewer": {
+          "provider": "route",
+          "model": null,
+          "version": null
+        }
+      },
+      "workers": [
+        {
+          "provider": "route",
+          "model": null,
+          "version": null
+        }
+      ],
+      "startedAt": "2026-12-23T16:49:24.175Z",
+      "autopilot": true,
+      "decisionWaitMs": 900000
+    },
     "lastRun": {
       "id": "87149d41-8393-4850-b7b4-aabd7a87c3c9",
       "adapter": "builtin",
@@ -58,21 +84,14 @@
   },
   "summary": {
     "total": 1,
-    "completed": 0,
-    "remaining": 1,
+    "completed": 1,
+    "remaining": 0,
     "running": 0,
-    "review": 1,
+    "review": 0,
     "blocked": 0,
     "unassigned": 0
   },
-  "tasks": [
-    {
-      "id": "T454",
-      "title": "Reuse Barnes-Hut octree nodes between force-sim ticks",
-      "dep": [],
-      "status": "approved"
-    }
-  ],
+  "tasks": [],
   "attempts": [
     {
       "id": "2a2d28af-9d50-4da0-bdb1-b5ee54ee9050",
@@ -87,8 +106,8 @@
         "9e8cf541-ab38-4d71-b41d-2d3967c2e673/worker-1",
         "32d349e0-6015-4111-ba9f-99fabe30e026/worker-1"
       ],
-      "status": "approved",
-      "reason": "Command failed: git -C /srv/gusta/.gusta-worktrees/cosimosi-9693bf42/ympf7q3n8w1-integrate-c0662470 merge --no-ff --no-commit b471ea4006ef54c0b5dd0b54d9a89d5cf706ae5c\n",
+      "status": "integrated",
+      "reason": null,
       "createdAt": "2026-12-23T15:52:04.154Z",
       "startCommit": "59f48819f94e65ca190dd6833f6bd27956b36ee1",
       "verifiedCommit": "b471ea4006ef54c0b5dd0b54d9a89d5cf706ae5c",
@@ -97,37 +116,54 @@
       "submittedAt": "2026-12-23T16:47:08.341Z",
       "risk": null,
       "dispatch": {
-        "id": "cd3b1012-d5bd-4aff-8c90-2b536ed53015",
-        "runner": "87149d41-8393-4850-b7b4-aabd7a87c3c9",
+        "id": "1cbdca7e-5261-4b4f-aa59-19447d7ecfc0",
+        "runner": "22e08f2f-5208-430d-b21a-db444eaefc1d",
         "role": "reviewer",
         "slot": 1,
         "provider": "claude",
         "model": null,
         "status": "finished",
-        "startedAt": "2026-12-23T16:47:14.001Z",
-        "finishedAt": "2026-12-23T16:48:05.764Z",
+        "startedAt": "2026-12-23T16:49:25.067Z",
+        "finishedAt": "2026-12-23T16:52:14.540Z",
         "error": null,
-        "summary": "T454 승인 (commit b471ea40, base a59f8817). 변경 범위는 허용된 두 경로(`barnes-hut.ts`, `barnes-hut.test.ts`)와 태스크 result뿐이며, 마지막 커밋은 result 문서만 고쳤다. 테스트는 이 리뷰에서 실행하지 않았고 워커 증거와 코드 대조로 판단했다. 최종 게이트는 코디네이터 몫이다.\n\n- **비트 동일성**: base와 한 줄씩 대조했다. 삽입 순서, 질량중심 증분 산술, 자식 슬롯 선택, 깊이 제한(`depth > 32`)과 그 지점의 body 재설정 동작, theta·softening 식이 모두 같다. 스레드 순회(`LINK_FIRST_CHILD`/`LINK_NEXT`)는 재귀와 같은 자식 슬롯 깊이 우선 순서로 셀을 방문하고, 지역 변수 누적도 `forces[...] +=`와 덧셈 순서가 같다. `mass === 0` 건너뛰기 제거는 안전하다(루트는 body 2개 이상, 자식은 삽입 직전에만 생성).\n- **시뮬레이션 간 격리**: `createCell`·`createChildBlock`이 내주는 행의 모든 필드를 다시 쓰고, `cellCount`·`childBlockCount`를 호출마다 0으로 되돌린다. 배열 확장은 인덱스 기반이라 삽입 도중 커져도 안전하고, 순회 중에는 확장이 없다.\n- **증거 대조**: `/tmp/t454-bench`의 candidate 소스 sha256(9f8589ba…)이 커밋된 파일과, base(b12ac2b7…)가 baseCommit과 일치한다. `raw/equality.jsonl`(46bd08d2…)은 37건 모두 equal이고 sim 6건은 330회 호출에 불일치 0이다. `timing-summary.jsonl` 기준 동결 게이트 충족: 1,000 뉴런 call -29.9%/-26.9%, 두 시드 모두 paired MAD 초과, 7/7 승. 200 뉴런 call·tick은 회귀 없이 -27~-31%.\n- **회귀 테스트**: 크기가 다른 호출 간 재사용(새 모듈 인스턴스와 비트 비교)과 교차 실행 두 시뮬레이션을 다룬다.\n- **미실행**: `lint:api`(Go fmt)는 컨테이너 접근이 없어 실행되지 않았고, acceptance가 이를 허용한다."
+        "summary": "T454 approved at b471ea40 (base fe2355a0). The Barnes-Hut octree is now built in reused module-owned typed arrays and walked without recursion, with forces bit-identical to the base and the frozen gate met.\n\n- **Scope:** only `barnes-hut.ts`, the new `barnes-hut.test.ts` and the task file changed; the exported signature and the constants are unchanged.\n- **Correctness (read against the base):** insertion order, centre-of-mass arithmetic, the depth and size limits, and the child-slot depth-first summation order are preserved. Every cell row and child block is fully rewritten when handed out, and the counters reset on each call, so nothing leaks between calls or simulations. Array growth is safe because rows are addressed by index and the arrays are not grown during the walk. Dropping the mass-0 skip is sound: no empty cell can be reached.\n- **Equality:** I reran the worker's `/tmp/t454-bench/out/equality.mjs` and got 0 failures. Its `threadTree` and `createChildBlock` match the committed source exactly and its walk differs only by type annotations; the committed source digest matches the recorded 9f8589ba1214, and the base digest matches b12ac2b7….\n- **Gate (from `raw/timing-summary.jsonl`, not rerun):** call at 1,000 neurons fell 29.9% and 26.9%, 7/7 wins, paired delta about 10x the MAD. At 200 neurons call and tick both improved by 27–31%, so no regression.\n- **Memory:** scavenges and collection time dropped; retained array buffers at 4,000 neurons grew by 786,432 bytes, as recorded.\n- **Tests:** the new tests compare reused builds against fresh-module builds across sizes and check two interleaved simulations against solo runs. I did not run the vitest suite or lint; the worker's task check is recorded as passing.\n- **Not run:** `lint:api` (no container access), which the third acceptance line allows. The final gate is left to the coordinator."
       },
       "review": {
-        "id": "bf8991f1-afe4-4269-a91d-dc9a1745e1a2",
-        "owner": "87149d41-8393-4850-b7b4-aabd7a87c3c9/reviewer-1",
+        "id": "8eaf7ce4-2283-4407-a347-99d84ec4e663",
+        "owner": "22e08f2f-5208-430d-b21a-db444eaefc1d/reviewer-1",
         "status": "approved",
         "verdict": "approved",
-        "summary": "T454 승인 (commit b471ea40, base a59f8817). 변경 범위는 허용된 두 경로(`barnes-hut.ts`, `barnes-hut.test.ts`)와 태스크 result뿐이며, 마지막 커밋은 result 문서만 고쳤다. 테스트는 이 리뷰에서 실행하지 않았고 워커 증거와 코드 대조로 판단했다. 최종 게이트는 코디네이터 몫이다.\n\n- **비트 동일성**: base와 한 줄씩 대조했다. 삽입 순서, 질량중심 증분 산술, 자식 슬롯 선택, 깊이 제한(`depth > 32`)과 그 지점의 body 재설정 동작, theta·softening 식이 모두 같다. 스레드 순회(`LINK_FIRST_CHILD`/`LINK_NEXT`)는 재귀와 같은 자식 슬롯 깊이 우선 순서로 셀을 방문하고, 지역 변수 누적도 `forces[...] +=`와 덧셈 순서가 같다. `mass === 0` 건너뛰기 제거는 안전하다(루트는 body 2개 이상, 자식은 삽입 직전에만 생성).\n- **시뮬레이션 간 격리**: `createCell`·`createChildBlock`이 내주는 행의 모든 필드를 다시 쓰고, `cellCount`·`childBlockCount`를 호출마다 0으로 되돌린다. 배열 확장은 인덱스 기반이라 삽입 도중 커져도 안전하고, 순회 중에는 확장이 없다.\n- **증거 대조**: `/tmp/t454-bench`의 candidate 소스 sha256(9f8589ba…)이 커밋된 파일과, base(b12ac2b7…)가 baseCommit과 일치한다. `raw/equality.jsonl`(46bd08d2…)은 37건 모두 equal이고 sim 6건은 330회 호출에 불일치 0이다. `timing-summary.jsonl` 기준 동결 게이트 충족: 1,000 뉴런 call -29.9%/-26.9%, 두 시드 모두 paired MAD 초과, 7/7 승. 200 뉴런 call·tick은 회귀 없이 -27~-31%.\n- **회귀 테스트**: 크기가 다른 호출 간 재사용(새 모듈 인스턴스와 비트 비교)과 교차 실행 두 시뮬레이션을 다룬다.\n- **미실행**: `lint:api`(Go fmt)는 컨테이너 접근이 없어 실행되지 않았고, acceptance가 이를 허용한다.",
-        "findings": [
-          {
-            "priority": "P3",
-            "where": "packages/force-sim/src/barnes-hut.ts:38-40 (T454)",
-            "message": "모듈 소유 배열은 가장 큰 트리 크기까지 커진 뒤 줄어들지 않는다(4,000 뉴런에서 +786KB 유지, result에 기록됨). 리뷰 노트가 허용한 범위라 수정은 필요 없다. 훨씬 큰 그래프를 한 번 처리한 뒤 작은 그래프만 도는 장수명 모바일 세션이 문제가 되면 그때 상한이나 축소 정책을 검토하면 된다."
-          }
-        ],
+        "summary": "T454 approved at b471ea40 (base fe2355a0). The Barnes-Hut octree is now built in reused module-owned typed arrays and walked without recursion, with forces bit-identical to the base and the frozen gate met.\n\n- **Scope:** only `barnes-hut.ts`, the new `barnes-hut.test.ts` and the task file changed; the exported signature and the constants are unchanged.\n- **Correctness (read against the base):** insertion order, centre-of-mass arithmetic, the depth and size limits, and the child-slot depth-first summation order are preserved. Every cell row and child block is fully rewritten when handed out, and the counters reset on each call, so nothing leaks between calls or simulations. Array growth is safe because rows are addressed by index and the arrays are not grown during the walk. Dropping the mass-0 skip is sound: no empty cell can be reached.\n- **Equality:** I reran the worker's `/tmp/t454-bench/out/equality.mjs` and got 0 failures. Its `threadTree` and `createChildBlock` match the committed source exactly and its walk differs only by type annotations; the committed source digest matches the recorded 9f8589ba1214, and the base digest matches b12ac2b7….\n- **Gate (from `raw/timing-summary.jsonl`, not rerun):** call at 1,000 neurons fell 29.9% and 26.9%, 7/7 wins, paired delta about 10x the MAD. At 200 neurons call and tick both improved by 27–31%, so no regression.\n- **Memory:** scavenges and collection time dropped; retained array buffers at 4,000 neurons grew by 786,432 bytes, as recorded.\n- **Tests:** the new tests compare reused builds against fresh-module builds across sizes and check two interleaved simulations against solo runs. I did not run the vitest suite or lint; the worker's task check is recorded as passing.\n- **Not run:** `lint:api` (no container access), which the third acceptance line allows. The final gate is left to the coordinator.",
+        "findings": [],
         "commit": "b471ea4006ef54c0b5dd0b54d9a89d5cf706ae5c",
-        "baseCommit": "a59f8817f1c89e2d2d04c7b3d78fd0fef87efd74",
+        "baseCommit": "fe2355a03f806379690af4a39a6439aa534c9499",
         "submissionId": "1a51e7ee-5a06-4f05-a282-00fe7c5c977d",
-        "createdAt": "2026-12-23T16:47:13.192Z",
-        "finishedAt": "2026-12-23T16:48:05.761Z"
+        "createdAt": "2026-12-23T16:49:24.260Z",
+        "finishedAt": "2026-12-23T16:52:14.536Z"
       },
+      "reviewHistory": [
+        {
+          "id": "bf8991f1-afe4-4269-a91d-dc9a1745e1a2",
+          "owner": "87149d41-8393-4850-b7b4-aabd7a87c3c9/reviewer-1",
+          "status": "approved",
+          "verdict": "approved",
+          "summary": "T454 승인 (commit b471ea40, base a59f8817). 변경 범위는 허용된 두 경로(`barnes-hut.ts`, `barnes-hut.test.ts`)와 태스크 result뿐이며, 마지막 커밋은 result 문서만 고쳤다. 테스트는 이 리뷰에서 실행하지 않았고 워커 증거와 코드 대조로 판단했다. 최종 게이트는 코디네이터 몫이다.\n\n- **비트 동일성**: base와 한 줄씩 대조했다. 삽입 순서, 질량중심 증분 산술, 자식 슬롯 선택, 깊이 제한(`depth > 32`)과 그 지점의 body 재설정 동작, theta·softening 식이 모두 같다. 스레드 순회(`LINK_FIRST_CHILD`/`LINK_NEXT`)는 재귀와 같은 자식 슬롯 깊이 우선 순서로 셀을 방문하고, 지역 변수 누적도 `forces[...] +=`와 덧셈 순서가 같다. `mass === 0` 건너뛰기 제거는 안전하다(루트는 body 2개 이상, 자식은 삽입 직전에만 생성).\n- **시뮬레이션 간 격리**: `createCell`·`createChildBlock`이 내주는 행의 모든 필드를 다시 쓰고, `cellCount`·`childBlockCount`를 호출마다 0으로 되돌린다. 배열 확장은 인덱스 기반이라 삽입 도중 커져도 안전하고, 순회 중에는 확장이 없다.\n- **증거 대조**: `/tmp/t454-bench`의 candidate 소스 sha256(9f8589ba…)이 커밋된 파일과, base(b12ac2b7…)가 baseCommit과 일치한다. `raw/equality.jsonl`(46bd08d2…)은 37건 모두 equal이고 sim 6건은 330회 호출에 불일치 0이다. `timing-summary.jsonl` 기준 동결 게이트 충족: 1,000 뉴런 call -29.9%/-26.9%, 두 시드 모두 paired MAD 초과, 7/7 승. 200 뉴런 call·tick은 회귀 없이 -27~-31%.\n- **회귀 테스트**: 크기가 다른 호출 간 재사용(새 모듈 인스턴스와 비트 비교)과 교차 실행 두 시뮬레이션을 다룬다.\n- **미실행**: `lint:api`(Go fmt)는 컨테이너 접근이 없어 실행되지 않았고, acceptance가 이를 허용한다.",
+          "findings": [
+            {
+              "priority": "P3",
+              "where": "packages/force-sim/src/barnes-hut.ts:38-40 (T454)",
+              "message": "모듈 소유 배열은 가장 큰 트리 크기까지 커진 뒤 줄어들지 않는다(4,000 뉴런에서 +786KB 유지, result에 기록됨). 리뷰 노트가 허용한 범위라 수정은 필요 없다. 훨씬 큰 그래프를 한 번 처리한 뒤 작은 그래프만 도는 장수명 모바일 세션이 문제가 되면 그때 상한이나 축소 정책을 검토하면 된다."
+            }
+          ],
+          "commit": "b471ea4006ef54c0b5dd0b54d9a89d5cf706ae5c",
+          "baseCommit": "a59f8817f1c89e2d2d04c7b3d78fd0fef87efd74",
+          "submissionId": "1a51e7ee-5a06-4f05-a282-00fe7c5c977d",
+          "createdAt": "2026-12-23T16:47:13.192Z",
+          "finishedAt": "2026-12-23T16:48:05.761Z",
+          "invalidatedAt": "2026-12-23T16:49:19.328Z",
+          "invalidationReason": "integration base changed"
+        }
+      ],
       "steps": [
         {
           "taskId": "T454",
@@ -1013,6 +1049,251 @@
           "autopilot": true,
           "decisionWaitMs": 900000
         }
+      }
+    },
+    {
+      "sequence": 35,
+      "at": "2026-12-23T16:49:11.602Z",
+      "type": "attempt",
+      "group": "ympf7q3n8w1",
+      "attemptId": "2a2d28af-9d50-4da0-bdb1-b5ee54ee9050",
+      "taskId": "T454",
+      "previousStatus": "approved",
+      "status": "integrating",
+      "changes": {
+        "status": "integrating"
+      }
+    },
+    {
+      "sequence": 36,
+      "at": "2026-12-23T16:49:12.494Z",
+      "type": "attempt",
+      "group": "ympf7q3n8w1",
+      "attemptId": "2a2d28af-9d50-4da0-bdb1-b5ee54ee9050",
+      "taskId": "T454",
+      "previousStatus": "integrating",
+      "status": "approved",
+      "changes": {
+        "status": "approved",
+        "reason": "Command failed: git -C /srv/gusta/.gusta-worktrees/cosimosi-9693bf42/ympf7q3n8w1-integrate-c7556444 merge --no-ff --no-commit b471ea4006ef54c0b5dd0b54d9a89d5cf706ae5c\n"
+      }
+    },
+    {
+      "sequence": 37,
+      "at": "2026-12-23T16:49:19.128Z",
+      "type": "attempt",
+      "group": "ympf7q3n8w1",
+      "attemptId": "2a2d28af-9d50-4da0-bdb1-b5ee54ee9050",
+      "taskId": "T454",
+      "previousStatus": "approved",
+      "status": "integrating",
+      "changes": {
+        "status": "integrating"
+      }
+    },
+    {
+      "sequence": 38,
+      "at": "2026-12-23T16:49:19.328Z",
+      "type": "attempt",
+      "group": "ympf7q3n8w1",
+      "attemptId": "2a2d28af-9d50-4da0-bdb1-b5ee54ee9050",
+      "taskId": "T454",
+      "previousStatus": "integrating",
+      "status": "ready",
+      "changes": {
+        "status": "ready",
+        "reason": "review-base-changed",
+        "review": null,
+        "reviewHistory": [
+          {
+            "id": "bf8991f1-afe4-4269-a91d-dc9a1745e1a2",
+            "owner": "87149d41-8393-4850-b7b4-aabd7a87c3c9/reviewer-1",
+            "status": "approved",
+            "verdict": "approved",
+            "summary": "T454 승인 (commit b471ea40, base a59f8817). 변경 범위는 허용된 두 경로(`barnes-hut.ts`, `barnes-hut.test.ts`)와 태스크 result뿐이며, 마지막 커밋은 result 문서만 고쳤다. 테스트는 이 리뷰에서 실행하지 않았고 워커 증거와 코드 대조로 판단했다. 최종 게이트는 코디네이터 몫이다.\n\n- **비트 동일성**: base와 한 줄씩 대조했다. 삽입 순서, 질량중심 증분 산술, 자식 슬롯 선택, 깊이 제한(`depth > 32`)과 그 지점의 body 재설정 동작, theta·softening 식이 모두 같다. 스레드 순회(`LINK_FIRST_CHILD`/`LINK_NEXT`)는 재귀와 같은 자식 슬롯 깊이 우선 순서로 셀을 방문하고, 지역 변수 누적도 `forces[...] +=`와 덧셈 순서가 같다. `mass === 0` 건너뛰기 제거는 안전하다(루트는 body 2개 이상, 자식은 삽입 직전에만 생성).\n- **시뮬레이션 간 격리**: `createCell`·`createChildBlock`이 내주는 행의 모든 필드를 다시 쓰고, `cellCount`·`childBlockCount`를 호출마다 0으로 되돌린다. 배열 확장은 인덱스 기반이라 삽입 도중 커져도 안전하고, 순회 중에는 확장이 없다.\n- **증거 대조**: `/tmp/t454-bench`의 candidate 소스 sha256(9f8589ba…)이 커밋된 파일과, base(b12ac2b7…)가 baseCommit과 일치한다. `raw/equality.jsonl`(46bd08d2…)은 37건 모두 equal이고 sim 6건은 330회 호출에 불일치 0이다. `timing-summary.jsonl` 기준 동결 게이트 충족: 1,000 뉴런 call -29.9%/-26.9%, 두 시드 모두 paired MAD 초과, 7/7 승. 200 뉴런 call·tick은 회귀 없이 -27~-31%.\n- **회귀 테스트**: 크기가 다른 호출 간 재사용(새 모듈 인스턴스와 비트 비교)과 교차 실행 두 시뮬레이션을 다룬다.\n- **미실행**: `lint:api`(Go fmt)는 컨테이너 접근이 없어 실행되지 않았고, acceptance가 이를 허용한다.",
+            "findings": [
+              {
+                "priority": "P3",
+                "where": "packages/force-sim/src/barnes-hut.ts:38-40 (T454)",
+                "message": "모듈 소유 배열은 가장 큰 트리 크기까지 커진 뒤 줄어들지 않는다(4,000 뉴런에서 +786KB 유지, result에 기록됨). 리뷰 노트가 허용한 범위라 수정은 필요 없다. 훨씬 큰 그래프를 한 번 처리한 뒤 작은 그래프만 도는 장수명 모바일 세션이 문제가 되면 그때 상한이나 축소 정책을 검토하면 된다."
+              }
+            ],
+            "commit": "b471ea4006ef54c0b5dd0b54d9a89d5cf706ae5c",
+            "baseCommit": "a59f8817f1c89e2d2d04c7b3d78fd0fef87efd74",
+            "submissionId": "1a51e7ee-5a06-4f05-a282-00fe7c5c977d",
+            "createdAt": "2026-12-23T16:47:13.192Z",
+            "finishedAt": "2026-12-23T16:48:05.761Z",
+            "invalidatedAt": "2026-12-23T16:49:19.328Z",
+            "invalidationReason": "integration base changed"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 39,
+      "at": "2026-12-23T16:49:24.179Z",
+      "type": "group",
+      "group": "ympf7q3n8w1",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "runner": {
+          "id": "22e08f2f-5208-430d-b21a-db444eaefc1d",
+          "adapter": "builtin",
+          "providers": {
+            "worker": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            },
+            "reviewer": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          },
+          "workers": [
+            {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          ],
+          "startedAt": "2026-12-23T16:49:24.175Z",
+          "autopilot": true,
+          "decisionWaitMs": 900000
+        }
+      }
+    },
+    {
+      "sequence": 40,
+      "at": "2026-12-23T16:49:24.260Z",
+      "type": "attempt",
+      "group": "ympf7q3n8w1",
+      "attemptId": "2a2d28af-9d50-4da0-bdb1-b5ee54ee9050",
+      "taskId": "T454",
+      "previousStatus": "ready",
+      "status": "reviewing",
+      "changes": {
+        "status": "reviewing",
+        "review": {
+          "id": "8eaf7ce4-2283-4407-a347-99d84ec4e663",
+          "owner": "22e08f2f-5208-430d-b21a-db444eaefc1d/reviewer-1",
+          "status": "reviewing",
+          "commit": "b471ea4006ef54c0b5dd0b54d9a89d5cf706ae5c",
+          "baseCommit": "fe2355a03f806379690af4a39a6439aa534c9499",
+          "submissionId": "1a51e7ee-5a06-4f05-a282-00fe7c5c977d",
+          "createdAt": "2026-12-23T16:49:24.260Z"
+        }
+      }
+    },
+    {
+      "sequence": 41,
+      "at": "2026-12-23T16:49:25.067Z",
+      "type": "attempt",
+      "group": "ympf7q3n8w1",
+      "attemptId": "2a2d28af-9d50-4da0-bdb1-b5ee54ee9050",
+      "taskId": "T454",
+      "previousStatus": "reviewing",
+      "status": "reviewing",
+      "changes": {
+        "dispatch": {
+          "id": "1cbdca7e-5261-4b4f-aa59-19447d7ecfc0",
+          "runner": "22e08f2f-5208-430d-b21a-db444eaefc1d",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "claude",
+          "model": null,
+          "status": "starting",
+          "startedAt": "2026-12-23T16:49:25.067Z"
+        }
+      }
+    },
+    {
+      "sequence": 42,
+      "at": "2026-12-23T16:49:25.079Z",
+      "type": "attempt",
+      "group": "ympf7q3n8w1",
+      "attemptId": "2a2d28af-9d50-4da0-bdb1-b5ee54ee9050",
+      "taskId": "T454",
+      "previousStatus": "reviewing",
+      "status": "reviewing",
+      "changes": {
+        "dispatch": {
+          "id": "1cbdca7e-5261-4b4f-aa59-19447d7ecfc0",
+          "runner": "22e08f2f-5208-430d-b21a-db444eaefc1d",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "claude",
+          "model": null,
+          "status": "running",
+          "startedAt": "2026-12-23T16:49:25.067Z"
+        }
+      }
+    },
+    {
+      "sequence": 43,
+      "at": "2026-12-23T16:52:14.536Z",
+      "type": "attempt",
+      "group": "ympf7q3n8w1",
+      "attemptId": "2a2d28af-9d50-4da0-bdb1-b5ee54ee9050",
+      "taskId": "T454",
+      "previousStatus": "reviewing",
+      "status": "approved",
+      "changes": {
+        "status": "approved",
+        "reason": null,
+        "review": {
+          "id": "8eaf7ce4-2283-4407-a347-99d84ec4e663",
+          "owner": "22e08f2f-5208-430d-b21a-db444eaefc1d/reviewer-1",
+          "status": "approved",
+          "verdict": "approved",
+          "summary": "T454 approved at b471ea40 (base fe2355a0). The Barnes-Hut octree is now built in reused module-owned typed arrays and walked without recursion, with forces bit-identical to the base and the frozen gate met.\n\n- **Scope:** only `barnes-hut.ts`, the new `barnes-hut.test.ts` and the task file changed; the exported signature and the constants are unchanged.\n- **Correctness (read against the base):** insertion order, centre-of-mass arithmetic, the depth and size limits, and the child-slot depth-first summation order are preserved. Every cell row and child block is fully rewritten when handed out, and the counters reset on each call, so nothing leaks between calls or simulations. Array growth is safe because rows are addressed by index and the arrays are not grown during the walk. Dropping the mass-0 skip is sound: no empty cell can be reached.\n- **Equality:** I reran the worker's `/tmp/t454-bench/out/equality.mjs` and got 0 failures. Its `threadTree` and `createChildBlock` match the committed source exactly and its walk differs only by type annotations; the committed source digest matches the recorded 9f8589ba1214, and the base digest matches b12ac2b7….\n- **Gate (from `raw/timing-summary.jsonl`, not rerun):** call at 1,000 neurons fell 29.9% and 26.9%, 7/7 wins, paired delta about 10x the MAD. At 200 neurons call and tick both improved by 27–31%, so no regression.\n- **Memory:** scavenges and collection time dropped; retained array buffers at 4,000 neurons grew by 786,432 bytes, as recorded.\n- **Tests:** the new tests compare reused builds against fresh-module builds across sizes and check two interleaved simulations against solo runs. I did not run the vitest suite or lint; the worker's task check is recorded as passing.\n- **Not run:** `lint:api` (no container access), which the third acceptance line allows. The final gate is left to the coordinator.",
+          "findings": [],
+          "commit": "b471ea4006ef54c0b5dd0b54d9a89d5cf706ae5c",
+          "baseCommit": "fe2355a03f806379690af4a39a6439aa534c9499",
+          "submissionId": "1a51e7ee-5a06-4f05-a282-00fe7c5c977d",
+          "createdAt": "2026-12-23T16:49:24.260Z",
+          "finishedAt": "2026-12-23T16:52:14.536Z"
+        }
+      }
+    },
+    {
+      "sequence": 44,
+      "at": "2026-12-23T16:52:14.540Z",
+      "type": "attempt",
+      "group": "ympf7q3n8w1",
+      "attemptId": "2a2d28af-9d50-4da0-bdb1-b5ee54ee9050",
+      "taskId": "T454",
+      "previousStatus": "approved",
+      "status": "approved",
+      "changes": {
+        "dispatch": {
+          "id": "1cbdca7e-5261-4b4f-aa59-19447d7ecfc0",
+          "runner": "22e08f2f-5208-430d-b21a-db444eaefc1d",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "claude",
+          "model": null,
+          "status": "finished",
+          "startedAt": "2026-12-23T16:49:25.067Z",
+          "finishedAt": "2026-12-23T16:52:14.540Z",
+          "error": null,
+          "summary": "T454 approved at b471ea40 (base fe2355a0). The Barnes-Hut octree is now built in reused module-owned typed arrays and walked without recursion, with forces bit-identical to the base and the frozen gate met.\n\n- **Scope:** only `barnes-hut.ts`, the new `barnes-hut.test.ts` and the task file changed; the exported signature and the constants are unchanged.\n- **Correctness (read against the base):** insertion order, centre-of-mass arithmetic, the depth and size limits, and the child-slot depth-first summation order are preserved. Every cell row and child block is fully rewritten when handed out, and the counters reset on each call, so nothing leaks between calls or simulations. Array growth is safe because rows are addressed by index and the arrays are not grown during the walk. Dropping the mass-0 skip is sound: no empty cell can be reached.\n- **Equality:** I reran the worker's `/tmp/t454-bench/out/equality.mjs` and got 0 failures. Its `threadTree` and `createChildBlock` match the committed source exactly and its walk differs only by type annotations; the committed source digest matches the recorded 9f8589ba1214, and the base digest matches b12ac2b7….\n- **Gate (from `raw/timing-summary.jsonl`, not rerun):** call at 1,000 neurons fell 29.9% and 26.9%, 7/7 wins, paired delta about 10x the MAD. At 200 neurons call and tick both improved by 27–31%, so no regression.\n- **Memory:** scavenges and collection time dropped; retained array buffers at 4,000 neurons grew by 786,432 bytes, as recorded.\n- **Tests:** the new tests compare reused builds against fresh-module builds across sizes and check two interleaved simulations against solo runs. I did not run the vitest suite or lint; the worker's task check is recorded as passing.\n- **Not run:** `lint:api` (no container access), which the third acceptance line allows. The final gate is left to the coordinator."
+        }
+      }
+    },
+    {
+      "sequence": 45,
+      "at": "2026-12-23T16:52:14.558Z",
+      "type": "attempt",
+      "group": "ympf7q3n8w1",
+      "attemptId": "2a2d28af-9d50-4da0-bdb1-b5ee54ee9050",
+      "taskId": "T454",
+      "previousStatus": "approved",
+      "status": "integrating",
+      "changes": {
+        "status": "integrating"
       }
     }
   ]
