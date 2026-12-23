@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "snapshotAt": "2026-12-23T16:28:16.680Z",
-  "sourceCommit": "99282f4577b295c16325176ac0ccb7a280c3a0f2",
+  "snapshotAt": "2026-12-23T16:28:37.294Z",
+  "sourceCommit": "3982be7b8df8e361ac5ce139932e25d980daef68",
   "group": {
     "id": "ympf7q3n8w1",
     "branch": "yammy/pf7q3n8w/1",
@@ -18,7 +18,7 @@
       "T454"
     ],
     "lastRun": {
-      "id": "1a459a75-7f3a-482a-ab11-e5866d73d85b",
+      "id": "32d349e0-6015-4111-ba9f-99fabe30e026",
       "adapter": "builtin",
       "providers": {
         "worker": {
@@ -39,11 +39,17 @@
           "version": null
         }
       ],
-      "startedAt": "2026-12-23T16:28:15.950Z",
-      "stoppedAt": "2026-12-23T16:28:16.114Z",
+      "startedAt": "2026-12-23T16:28:36.518Z",
+      "stoppedAt": "2026-12-23T16:28:36.678Z",
       "dispatched": 0,
       "outcome": "needs-attention",
-      "failures": [],
+      "failures": [
+        {
+          "attempt": "2a2d28af-9d50-4da0-bdb1-b5ee54ee9050",
+          "role": "worker",
+          "error": "미커밋·미추적 변경이 있습니다. 해당 작업을 먼저 정리하세요."
+        }
+      ],
       "autopilot": true,
       "decisionWaitMs": 900000
     }
@@ -74,12 +80,13 @@
         "T454"
       ],
       "lane": null,
-      "owner": "9e8cf541-ab38-4d71-b41d-2d3967c2e673/worker-1",
+      "owner": "32d349e0-6015-4111-ba9f-99fabe30e026/worker-1",
       "contributors": [
-        "9e8cf541-ab38-4d71-b41d-2d3967c2e673/worker-1"
+        "9e8cf541-ab38-4d71-b41d-2d3967c2e673/worker-1",
+        "32d349e0-6015-4111-ba9f-99fabe30e026/worker-1"
       ],
       "status": "blocked",
-      "reason": "T454: 태스크 acceptance를 실제로 확인하고 모두 [v]로 기록하세요.",
+      "reason": "미커밋·미추적 변경이 있습니다. 해당 작업을 먼저 정리하세요.",
       "createdAt": "2026-12-23T15:52:04.154Z",
       "startCommit": "59f48819f94e65ca190dd6833f6bd27956b36ee1",
       "dispatch": {
@@ -423,6 +430,134 @@
           "dispatched": 0,
           "outcome": "needs-attention",
           "failures": [],
+          "autopilot": true,
+          "decisionWaitMs": 900000
+        }
+      }
+    },
+    {
+      "sequence": 14,
+      "at": "2026-12-23T16:28:32.593Z",
+      "type": "attempt",
+      "group": "ympf7q3n8w1",
+      "attemptId": "2a2d28af-9d50-4da0-bdb1-b5ee54ee9050",
+      "taskId": "T454",
+      "previousStatus": "blocked",
+      "status": "doing",
+      "changes": {
+        "status": "doing",
+        "reason": null
+      }
+    },
+    {
+      "sequence": 15,
+      "at": "2026-12-23T16:28:36.521Z",
+      "type": "group",
+      "group": "ympf7q3n8w1",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "runner": {
+          "id": "32d349e0-6015-4111-ba9f-99fabe30e026",
+          "adapter": "builtin",
+          "providers": {
+            "worker": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            },
+            "reviewer": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          },
+          "workers": [
+            {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          ],
+          "startedAt": "2026-12-23T16:28:36.518Z",
+          "autopilot": true,
+          "decisionWaitMs": 900000
+        }
+      }
+    },
+    {
+      "sequence": 16,
+      "at": "2026-12-23T16:28:36.528Z",
+      "type": "attempt",
+      "group": "ympf7q3n8w1",
+      "attemptId": "2a2d28af-9d50-4da0-bdb1-b5ee54ee9050",
+      "taskId": "T454",
+      "previousStatus": "doing",
+      "status": "doing",
+      "changes": {
+        "owner": "32d349e0-6015-4111-ba9f-99fabe30e026/worker-1",
+        "contributors": [
+          "9e8cf541-ab38-4d71-b41d-2d3967c2e673/worker-1",
+          "32d349e0-6015-4111-ba9f-99fabe30e026/worker-1"
+        ]
+      }
+    },
+    {
+      "sequence": 17,
+      "at": "2026-12-23T16:28:36.561Z",
+      "type": "attempt",
+      "group": "ympf7q3n8w1",
+      "attemptId": "2a2d28af-9d50-4da0-bdb1-b5ee54ee9050",
+      "taskId": "T454",
+      "previousStatus": "doing",
+      "status": "blocked",
+      "changes": {
+        "status": "blocked",
+        "reason": "미커밋·미추적 변경이 있습니다. 해당 작업을 먼저 정리하세요."
+      }
+    },
+    {
+      "sequence": 18,
+      "at": "2026-12-23T16:28:36.679Z",
+      "type": "group",
+      "group": "ympf7q3n8w1",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "runner": null,
+        "lastRun": {
+          "id": "32d349e0-6015-4111-ba9f-99fabe30e026",
+          "adapter": "builtin",
+          "providers": {
+            "worker": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            },
+            "reviewer": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          },
+          "workers": [
+            {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          ],
+          "startedAt": "2026-12-23T16:28:36.518Z",
+          "stoppedAt": "2026-12-23T16:28:36.678Z",
+          "dispatched": 0,
+          "outcome": "needs-attention",
+          "failures": [
+            {
+              "attempt": "2a2d28af-9d50-4da0-bdb1-b5ee54ee9050",
+              "role": "worker",
+              "error": "미커밋·미추적 변경이 있습니다. 해당 작업을 먼저 정리하세요."
+            }
+          ],
           "autopilot": true,
           "decisionWaitMs": 900000
         }
