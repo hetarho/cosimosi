@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "snapshotAt": "2026-12-23T16:52:33.325Z",
-  "sourceCommit": "f2a4c8f5b3132e72926fb6301452a3dc03fa8ca6",
+  "snapshotAt": "2026-12-23T17:00:49.307Z",
+  "sourceCommit": "8c2f67e044dda963b338deeb47d1b04964b30766",
   "group": {
     "id": "ympf7q3n8w1",
     "branch": "yammy/pf7q3n8w/1",
@@ -13,8 +13,8 @@
       "maxPending": 8
     },
     "ready": {
-      "commit": "f2a4c8f5b3132e72926fb6301452a3dc03fa8ca6",
-      "at": "2026-12-23T16:52:28.279Z",
+      "commit": "8c2f67e044dda963b338deeb47d1b04964b30766",
+      "at": "2026-12-23T17:00:48.746Z",
       "verified": false,
       "owner": {
         "tag": "pf7q3n8w",
@@ -1419,6 +1419,29 @@
           "failures": [],
           "autopilot": true,
           "decisionWaitMs": 900000
+        }
+      }
+    },
+    {
+      "sequence": 52,
+      "at": "2026-12-23T17:00:48.748Z",
+      "type": "group",
+      "group": "ympf7q3n8w1",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "ready": {
+          "commit": "8c2f67e044dda963b338deeb47d1b04964b30766",
+          "at": "2026-12-23T17:00:48.746Z",
+          "verified": false,
+          "owner": {
+            "tag": "pf7q3n8w",
+            "branch": "yammy/pf7q3n8w/1"
+          },
+          "checks": [
+            "pnpm typecheck:force-sim && pnpm test:force-sim && pnpm test:universe"
+          ],
+          "agentChecks": []
         }
       }
     }
