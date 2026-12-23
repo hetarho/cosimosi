@@ -128,6 +128,26 @@ describe('generateLatentWeb', () => {
     }
   })
 
+  it.each([
+    ['web', universeLatentWebParams(LATENT_WEB_DETAIL.web)],
+    ['mobile', universeLatentWebParams(LATENT_WEB_DETAIL.mobile)],
+    ['a sunk reach', { ...universeLatentWebParams(LATENT_WEB_DETAIL.mobile), reachCenterZ: -40 }],
+    ['a small web', smallParams],
+    ['no knot dust', { ...smallParams, detail: { ...smallParams.detail, knotMotes: 0 } }],
+  ] as const)('fills exactly the motes it allocates on %s', (_, params) => {
+    const web = generateLatentWeb(params)
+    const { positions, sizes, softness, seeds, dims, count } = web.motes
+    expect(positions.length).toBe(count * 3)
+    for (const buffer of [sizes, softness, seeds, dims]) expect(buffer.length).toBe(count)
+    // A slot the fill never reached would keep size 0, and a fill that ran short or long would not
+    // end on the last hub's glow.
+    expect(sizes.every((size) => size > 0)).toBe(true)
+    expect(softness[count - 1]).toBe(1)
+    expect(hub(positions, count - 1)).toEqual(hub(web.hubs, web.hubCount - 1))
+    expect(web.knotMoteFirst).toBeGreaterThanOrEqual(web.strandCount * 2)
+    expect(softness.subarray(0, web.knotMoteFirst).every((soft) => soft === 0)).toBe(true)
+  })
+
   it('sizes dust on a steep power law and dims with distance from the origin', () => {
     const web = generateLatentWeb(smallParams)
     const dust = Array.from(web.motes.sizes).filter((_, i) => web.motes.softness[i] === 0)
