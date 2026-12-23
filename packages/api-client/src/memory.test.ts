@@ -119,6 +119,45 @@ describe('memory transport facade', () => {
     expect(share(first, changed)).toBe(changed)
   })
 
+  describe('GetUniverse structural sharing by revision (CLIENT-39)', () => {
+    const read = (overrides: Partial<ReturnType<typeof universeFixture>> = {}, revision = 7n) =>
+      createMemoryClient(
+        createMemoryMockTransport(() => ({
+          ...universeFixture(),
+          universeRevision: revision,
+          ...overrides,
+        })),
+      ).getUniverse({})
+    const share = createGetUniverseQueryOptions(
+      createMemoryMockTransport(universeFixture),
+    ).structuralSharing
+
+    it('returns next when only the revision differs', async () => {
+      const previous = await read()
+      const next = await read({}, 8n)
+      expect(share(previous, next)).toBe(next)
+    })
+
+    it('returns next when the revision is equal but content differs', async () => {
+      const previous = await read()
+      const next = await read({ universeTime: '2026-07-09' })
+      expect(next.universeRevision).toBe(previous.universeRevision)
+      expect(share(previous, next)).toBe(next)
+    })
+
+    it('returns previous when everything is equal', async () => {
+      const previous = await read()
+      const next = await read()
+      expect(next).not.toBe(previous)
+      expect(share(previous, next)).toBe(previous)
+    })
+
+    it('returns next when previous is undefined', async () => {
+      const next = await read()
+      expect(share(undefined, next)).toBe(next)
+    })
+  })
+
   it('creates paginated Query options for GetDiaries mirroring the universe read', () => {
     const transport = createMemoryMockTransport(universeFixture)
     const options = createGetDiariesQueryOptions({ pageSize: 20, pageToken: '' }, transport)
