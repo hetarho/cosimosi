@@ -62,6 +62,7 @@ gusta-registered: true
 ## review
 | id | st |
 | ------------------------------------- | ---------------- |
+| filament-projection-261223 | converted@261223 |
 | lowsky-gradient-261216 | converted@261216 |
 | deepgl-checks-261212 | converted@261212 |
 | deepgl-ramp-261212 | converted@261212 |
@@ -120,6 +121,7 @@ gusta-registered: true
 | T346 | Restore the glow star cores lost to the occlusion fix | ARCH | T344 | blocked@261213 |
 | T347 | Multisample the web scene pass where it is measured to fit | ARCH | T342 | blocked@261213 |
 | T428 | GUSTA skill copies, TASTE.md and sketch leftovers stop widening the affected checks | ARCH | - | todo |
+| T456 | Project filaments with one clock parse and direct typed-array writes | VIS CLIENT | - | todo |
 
 ## work
 | id | workers | total | done | remaining | running | review | blocked | updated | history |
