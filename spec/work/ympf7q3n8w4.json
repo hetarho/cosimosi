@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "snapshotAt": "2026-12-23T19:02:24.835Z",
-  "sourceCommit": "2ac3e95e48d2b81051aa3fbe2c82ebbecda2b0f5",
+  "snapshotAt": "2026-12-23T19:03:01.553Z",
+  "sourceCommit": "383f9f4a9cfca43c66ce9eef24ff25dff2fe6aff",
   "group": {
     "id": "ympf7q3n8w4",
     "branch": "yammy/pf7q3n8w/4",
@@ -12,12 +12,31 @@
       "reviewers": 1,
       "maxPending": 8
     },
+    "ready": {
+      "commit": "383f9f4a9cfca43c66ce9eef24ff25dff2fe6aff",
+      "at": "2026-12-23T19:02:57.861Z",
+      "verified": false,
+      "owner": {
+        "tag": "pf7q3n8w",
+        "branch": "yammy/pf7q3n8w/4"
+      },
+      "checks": [
+        "export PATH=$HOME/.local/opt/node-v22.22.1-linux-x64/bin:$PATH; pnpm test:universe && pnpm test:universe-render"
+      ],
+      "agentChecks": []
+    },
+    "integration": {
+      "reason": "owning-session-working",
+      "candidate": null,
+      "verified": false,
+      "scope": null
+    },
     "push": null,
     "review": "all",
     "taskScope": [
       "T458"
     ],
-    "runner": {
+    "lastRun": {
       "id": "05a13e9b-ef87-4bb1-97d4-f1d789042211",
       "adapter": "builtin",
       "providers": {
@@ -40,6 +59,10 @@
         }
       ],
       "startedAt": "2026-12-23T18:45:21.274Z",
+      "stoppedAt": "2026-12-23T19:03:01.006Z",
+      "dispatched": 2,
+      "outcome": "completed",
+      "failures": [],
       "autopilot": true,
       "decisionWaitMs": 900000
     }
@@ -75,6 +98,9 @@
       "submittedBase": "2ac3e95e48d2b81051aa3fbe2c82ebbecda2b0f5",
       "submissionId": "707601b5-1625-4cfe-b36e-fcbf5ecc2a96",
       "submittedAt": "2026-12-23T19:01:52.031Z",
+      "integratedCommit": "383f9f4a9cfca43c66ce9eef24ff25dff2fe6aff",
+      "integratedAt": "2026-12-23T19:02:57.544Z",
+      "cleanedAt": "2026-12-23T19:03:00.996Z",
       "risk": null,
       "dispatch": {
         "id": "aa7f8b08-4319-4197-b731-0590ee972810",
@@ -121,6 +147,13 @@
           "command": "export PATH=$HOME/.local/opt/node-v22.22.1-linux-x64/bin:$PATH; pnpm lint:packages && pnpm typecheck:affected && pnpm test:affected && pnpm test:guards",
           "startedAt": "2026-12-23T18:56:14.063Z",
           "finishedAt": "2026-12-23T19:01:51.912Z"
+        }
+      ],
+      "integrationVerification": [
+        {
+          "command": "export PATH=$HOME/.local/opt/node-v22.22.1-linux-x64/bin:$PATH; pnpm --filter @cosimosi/universe test",
+          "startedAt": "2026-12-23T19:02:31.085Z",
+          "finishedAt": "2026-12-23T19:02:57.341Z"
         }
       ]
     }
@@ -512,6 +545,137 @@
       "status": "integrating",
       "changes": {
         "status": "integrating"
+      }
+    },
+    {
+      "sequence": 142,
+      "at": "2026-12-23T19:02:57.434Z",
+      "type": "attempt",
+      "group": "ympf7q3n8w4",
+      "attemptId": "1329715c-1a88-47b1-a7ca-a69939dd5984",
+      "taskId": "T458",
+      "previousStatus": "integrating",
+      "status": "integrating",
+      "changes": {
+        "integrationVerification": [
+          {
+            "command": "export PATH=$HOME/.local/opt/node-v22.22.1-linux-x64/bin:$PATH; pnpm --filter @cosimosi/universe test",
+            "startedAt": "2026-12-23T19:02:31.085Z",
+            "finishedAt": "2026-12-23T19:02:57.341Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 143,
+      "at": "2026-12-23T19:02:57.545Z",
+      "type": "attempt",
+      "group": "ympf7q3n8w4",
+      "attemptId": "1329715c-1a88-47b1-a7ca-a69939dd5984",
+      "taskId": "T458",
+      "previousStatus": "integrating",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "integratedCommit": "383f9f4a9cfca43c66ce9eef24ff25dff2fe6aff",
+        "integratedAt": "2026-12-23T19:02:57.544Z"
+      }
+    },
+    {
+      "sequence": 144,
+      "at": "2026-12-23T19:02:57.865Z",
+      "type": "group",
+      "group": "ympf7q3n8w4",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "ready": {
+          "commit": "383f9f4a9cfca43c66ce9eef24ff25dff2fe6aff",
+          "at": "2026-12-23T19:02:57.861Z",
+          "verified": false,
+          "owner": {
+            "tag": "pf7q3n8w",
+            "branch": "yammy/pf7q3n8w/4"
+          },
+          "checks": [
+            "export PATH=$HOME/.local/opt/node-v22.22.1-linux-x64/bin:$PATH; pnpm test:universe && pnpm test:universe-render"
+          ],
+          "agentChecks": []
+        },
+        "integration": {
+          "reason": "owning-session-working",
+          "candidate": null,
+          "verified": false,
+          "scope": null
+        }
+      }
+    },
+    {
+      "sequence": 145,
+      "at": "2026-12-23T19:02:57.937Z",
+      "type": "attempt",
+      "group": "ympf7q3n8w4",
+      "attemptId": "1329715c-1a88-47b1-a7ca-a69939dd5984",
+      "taskId": "T458",
+      "previousStatus": "integrated",
+      "status": "cleaning",
+      "changes": {
+        "status": "cleaning"
+      }
+    },
+    {
+      "sequence": 146,
+      "at": "2026-12-23T19:03:00.996Z",
+      "type": "attempt",
+      "group": "ympf7q3n8w4",
+      "attemptId": "1329715c-1a88-47b1-a7ca-a69939dd5984",
+      "taskId": "T458",
+      "previousStatus": "cleaning",
+      "status": "integrated",
+      "changes": {
+        "status": "integrated",
+        "cleanedAt": "2026-12-23T19:03:00.996Z"
+      }
+    },
+    {
+      "sequence": 147,
+      "at": "2026-12-23T19:03:01.006Z",
+      "type": "group",
+      "group": "ympf7q3n8w4",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "runner": null,
+        "lastRun": {
+          "id": "05a13e9b-ef87-4bb1-97d4-f1d789042211",
+          "adapter": "builtin",
+          "providers": {
+            "worker": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            },
+            "reviewer": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          },
+          "workers": [
+            {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          ],
+          "startedAt": "2026-12-23T18:45:21.274Z",
+          "stoppedAt": "2026-12-23T19:03:01.006Z",
+          "dispatched": 2,
+          "outcome": "completed",
+          "failures": [],
+          "autopilot": true,
+          "decisionWaitMs": 900000
+        }
       }
     }
   ]
