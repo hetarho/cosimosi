@@ -238,6 +238,60 @@ func (q *Queries) LockSemanticizeCompletion(ctx context.Context, arg LockSemanti
 	return i, err
 }
 
+const upsertJobEmbedding = `-- name: UpsertJobEmbedding :exec
+WITH eligible AS MATERIALIZED (
+    SELECT n.id, n.user_id
+    FROM neurons AS n
+    JOIN job_targets AS jt
+      ON jt.user_id = n.user_id
+     AND jt.target_kind = 'neuron'
+     AND jt.target_id = n.id
+     AND jt.expected_revision = n.representation_revision
+    JOIN jobs AS j
+      ON j.id = jt.job_id
+     AND j.user_id = jt.user_id
+    WHERE j.user_id = $2
+      AND j.id = $3
+      AND j.status = 'running'
+      AND j.terminal_at IS NULL
+      AND j.lease_generation = $4
+      AND n.id = $5
+      AND n.representation_revision = $6
+      AND n.sealed_at IS NULL
+    FOR SHARE OF n
+    FOR UPDATE OF jt, j
+)
+INSERT INTO embeddings (neuron_id, user_id, vector)
+SELECT id, user_id, $1::vector(1024)
+FROM eligible
+ON CONFLICT (neuron_id) DO UPDATE
+SET vector = EXCLUDED.vector
+WHERE embeddings.user_id = EXCLUDED.user_id
+`
+
+type UpsertJobEmbeddingParams struct {
+	Vector           string
+	UserID           string
+	JobID            string
+	LeaseGeneration  int64
+	NeuronID         string
+	ExpectedRevision int64
+}
+
+// UpsertJobEmbeddings for one neuron, with the same fence and lock modes, waiting for a contended row.
+// Its lock wait never holds another neuron.
+func (q *Queries) UpsertJobEmbedding(ctx context.Context, arg UpsertJobEmbeddingParams) error {
+	_, err := q.db.Exec(ctx, upsertJobEmbedding,
+		arg.Vector,
+		arg.UserID,
+		arg.JobID,
+		arg.LeaseGeneration,
+		arg.NeuronID,
+		arg.ExpectedRevision,
+	)
+	return err
+}
+
 const upsertJobEmbeddings = `-- name: UpsertJobEmbeddings :exec
 WITH eligible AS MATERIALIZED (
     SELECT n.id, n.user_id, n.representation_revision
@@ -258,8 +312,8 @@ WITH eligible AS MATERIALIZED (
       AND n.id = ANY($1::text[])
       AND n.sealed_at IS NULL
     ORDER BY n.id
-    FOR SHARE OF n
-    FOR UPDATE OF jt, j
+    FOR SHARE OF n NOWAIT
+    FOR UPDATE OF jt, j NOWAIT
 )
 INSERT INTO embeddings (neuron_id, user_id, vector)
 SELECT eligible.id, eligible.user_id, batch.vector::vector(1024)
@@ -291,6 +345,8 @@ type UpsertJobEmbeddingsParams struct {
 // lease, a target at the expected revision, and an unsealed row; a neuron that fails it is skipped.
 // Neuron rows lock in id order ([MEM-14][MEM-18]). The share lock blocks a seal or a revision bump,
 // but lets a launch's foreign-key checks on the same neurons pass, so the two cannot deadlock.
+// NOWAIT: a contended row fails the statement with lock_not_available instead of waiting while it holds
+// the batch's other neurons; the caller then writes that batch through UpsertJobEmbedding.
 func (q *Queries) UpsertJobEmbeddings(ctx context.Context, arg UpsertJobEmbeddingsParams) error {
 	_, err := q.db.Exec(ctx, upsertJobEmbeddings,
 		arg.NeuronIds,

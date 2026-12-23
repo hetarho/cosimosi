@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "snapshotAt": "2026-12-22T23:53:07.235Z",
-  "sourceCommit": "fc92659684d8816645bcbc4c0a7cc868cc95849c",
+  "snapshotAt": "2026-12-23T00:00:03.308Z",
+  "sourceCommit": "7543d913dc1e6a6ac606f2a2b26d6159124b6c1b",
   "group": {
     "id": "pf-api2",
     "branch": "yammy/pf132228/2",
@@ -37,6 +37,32 @@
       "T450",
       "T453"
     ],
+    "runner": {
+      "id": "80405c69-6d16-44b3-898e-aa831284b36d",
+      "adapter": "builtin",
+      "providers": {
+        "worker": {
+          "provider": "route",
+          "model": null,
+          "version": null
+        },
+        "reviewer": {
+          "provider": "claude",
+          "model": null,
+          "version": "2.1.356 (Claude Code)"
+        }
+      },
+      "workers": [
+        {
+          "provider": "route",
+          "model": null,
+          "version": null
+        }
+      ],
+      "startedAt": "2026-12-22T23:59:19.143Z",
+      "autopilot": true,
+      "decisionWaitMs": 1000
+    },
     "lastRun": {
       "id": "d5d40529-2bdd-435d-b55c-e372cabf3c60",
       "adapter": "builtin",
@@ -82,23 +108,14 @@
   },
   "summary": {
     "total": 2,
-    "completed": 1,
-    "remaining": 1,
+    "completed": 2,
+    "remaining": 0,
     "running": 0,
     "review": 0,
-    "blocked": 1,
+    "blocked": 0,
     "unassigned": 0
   },
-  "tasks": [
-    {
-      "id": "T453",
-      "title": "An embedding batch never waits while it holds locks",
-      "dep": [
-        "T450"
-      ],
-      "status": "blocked"
-    }
-  ],
+  "tasks": [],
   "attempts": [
     {
       "id": "7576fd15-aef0-4e83-a532-d7c9a072939c",
@@ -197,23 +214,68 @@
       "contributors": [
         "d5d40529-2bdd-435d-b55c-e372cabf3c60/worker-1"
       ],
-      "status": "blocked",
-      "reason": "decision: 탈퇴 정리(`PurgeUser`)와 임베딩 저장 사이의 교착을 어떻게 처리할까요? 기준 커밋에도 있던 문제이고, 고치려면 T453의 touches 밖인 `apps/api/internal/memory/pg/purge.go`를 바꿔야 합니다.",
+      "status": "integrated",
+      "reason": null,
       "createdAt": "2026-12-22T23:47:03.301Z",
       "startCommit": "fc92659684d8816645bcbc4c0a7cc868cc95849c",
+      "verifiedCommit": "d6a3132d920572a7073a4ba0bc057bf221111be9",
+      "submittedBase": "7543d913dc1e6a6ac606f2a2b26d6159124b6c1b",
+      "submissionId": "c7e383e2-a512-4989-abb1-6a5e537c5ebe",
+      "submittedAt": "2026-12-22T23:59:18.524Z",
+      "risk": null,
       "dispatch": {
-        "id": "c712f070-0ace-490a-8634-180814d46c85",
-        "runner": "d5d40529-2bdd-435d-b55c-e372cabf3c60",
-        "role": "worker",
+        "id": "4e525360-7682-4943-b93e-4709bc2fd193",
+        "runner": "80405c69-6d16-44b3-898e-aa831284b36d",
+        "role": "reviewer",
         "slot": 1,
         "provider": "claude",
         "model": null,
         "status": "finished",
-        "startedAt": "2026-12-22T23:47:09.266Z",
-        "finishedAt": "2026-12-22T23:53:06.456Z",
+        "startedAt": "2026-12-22T23:59:20.327Z",
+        "finishedAt": "2026-12-23T00:00:02.675Z",
         "error": null,
-        "summary": "구현은 끝났지만, 완료기준 3이 보고하라고 한 교착을 실제로 재현해 blocked로 올립니다. 편집은 워크트리에 그대로 있습니다.\n\n**구현한 것**\n- 배치 문장은 neuron·target·job 행 잠금을 `NOWAIT`로 잡습니다. 55P03이 나면 그 배치만 neuron 하나씩 기다리며 씁니다. 다른 오류는 그대로 돌려줍니다.\n- 새 통합 테스트로 두 경우를 확인했습니다. 저장이 기다리는 동안 배치의 다른 neuron은 잠기지 않고, 그 사이 봉인된 neuron만 건너뜁니다.\n\n**남은 교착**\n- 탈퇴 정리 `PurgeUser`는 그래프 잠금 없이 `embeddings` → `neurons` → `job_targets` → `jobs` 순서로 지웁니다.\n- 배치가 neuron을 잠근 채 지워지는 중인 `embeddings` 행을 기다리면, 정리 작업은 그 neuron을 기다리게 되어 서로 막힙니다.\n- 정리 작업의 실제 쿼리로 돌려 보니 배치와 기준 커밋 6bd21858의 문장 모두 40P01이 났습니다. 배치가 새로 만든 문제는 아닙니다. 두 번 모두 저장이 실패하고 정리는 계속됐습니다.\n- 고칠 곳인 `purge.go`는 touches 밖입니다. 다른 `embeddings` 쓰기(다른 임베딩 job, 보존 기간 sweep)와는 순환이 없습니다.\n\n**성능 (300개, 교대 20회)**\n- 문장 수는 300개에서 2개로 줄었습니다.\n- 테이블 통계가 있으면 중앙값이 232.29ms에서 90.85ms로 61% 줄어 기준을 채웁니다.\n- 통계가 없으면 234.00ms 대 252.81ms로 이득이 없습니다. `NOWAIT`를 빼도 실행 계획이 같으므로 T450에서 온 한계입니다.\n\n**검사**\n- `pnpm test:api`, `pnpm lint`, `pnpm typecheck:affected`가 통과했고 `pnpm gen:sql`은 추가 diff가 없습니다.\n- `pnpm test:affected`는 impl notes의 지시대로 돌리지 않았습니다. 이 검사와 최종 관문은 호스트 몫입니다."
-      }
+        "summary": "T453 at d6a3132d meets its acceptance. The batch statement takes neuron, target and job locks with NOWAIT. Only 55P03 sends that batch to the one-neuron waiting statement, with the same eligibility fence; other errors return unchanged. The refused batch is its own implicit transaction on the worker's pool-backed store, so its locks are released before the fallback starts. The new integration test proves the other neurons stay lockable during the wait and that only a neuron sealed meanwhile is skipped. I checked the writers of `embeddings` against the queries: the only cycle found is with PurgeUser. The worker reproduced it on the 6bd21858 statement too, the coordinator accepted it, and it is held for the owner as F3 in the review spec. Evidence read, not rerun: the memory/pg tests ran uncached in the worker's run (11.3s), and the host's test:api, lint, typecheck:affected and test:affected logs show no failure. The final gate is left to the coordinator host."
+      },
+      "review": {
+        "id": "325c5f8f-64f8-42d8-8aea-f70aa48cd483",
+        "owner": "80405c69-6d16-44b3-898e-aa831284b36d/reviewer-1",
+        "status": "approved",
+        "verdict": "approved",
+        "summary": "T453 at d6a3132d meets its acceptance. The batch statement takes neuron, target and job locks with NOWAIT. Only 55P03 sends that batch to the one-neuron waiting statement, with the same eligibility fence; other errors return unchanged. The refused batch is its own implicit transaction on the worker's pool-backed store, so its locks are released before the fallback starts. The new integration test proves the other neurons stay lockable during the wait and that only a neuron sealed meanwhile is skipped. I checked the writers of `embeddings` against the queries: the only cycle found is with PurgeUser. The worker reproduced it on the 6bd21858 statement too, the coordinator accepted it, and it is held for the owner as F3 in the review spec. Evidence read, not rerun: the memory/pg tests ran uncached in the worker's run (11.3s), and the host's test:api, lint, typecheck:affected and test:affected logs show no failure. The final gate is left to the coordinator host.",
+        "findings": [
+          {
+            "priority": "P3",
+            "where": "apps/api/db/queries/memory/jobs.sql:118",
+            "message": "T453: the 61% gain for 300 neurons (90.85 ms against 232.29 ms) holds only when the tables have statistics. Without them the batch took 252.81 ms against 234.00 ms, because the planner rescans the neurons for every target in a nested loop. The plan is the same without NOWAIT, so it comes from T450, and the result and review notes already disclose it. Optional follow-up: try a query shape that does not depend on statistics, for example joining from the unnested batch input, and measure it on never-analyzed tables. No change is required for this task."
+          }
+        ],
+        "commit": "d6a3132d920572a7073a4ba0bc057bf221111be9",
+        "baseCommit": "7543d913dc1e6a6ac606f2a2b26d6159124b6c1b",
+        "submissionId": "c7e383e2-a512-4989-abb1-6a5e537c5ebe",
+        "createdAt": "2026-12-22T23:59:19.209Z",
+        "finishedAt": "2026-12-23T00:00:02.671Z"
+      },
+      "steps": [
+        {
+          "taskId": "T453",
+          "commit": "d6a3132d920572a7073a4ba0bc057bf221111be9",
+          "at": "2026-12-22T23:59:18.519Z",
+          "verification": [
+            {
+              "command": "bash /home/gusta/.cache/cosimosi-yammy/task-verify-api.sh",
+              "startedAt": "2026-12-22T23:53:44.943Z",
+              "finishedAt": "2026-12-22T23:59:18.420Z"
+            }
+          ]
+        }
+      ],
+      "verification": [
+        {
+          "command": "bash /home/gusta/.cache/cosimosi-yammy/task-verify-api.sh",
+          "startedAt": "2026-12-22T23:53:44.943Z",
+          "finishedAt": "2026-12-22T23:59:18.420Z"
+        }
+      ]
     }
   ],
   "history": [
@@ -1013,6 +1075,244 @@
             ]
           }
         }
+      }
+    },
+    {
+      "sequence": 109,
+      "at": "2026-12-22T23:53:44.065Z",
+      "type": "attempt",
+      "group": "pf-api2",
+      "attemptId": "c366b486-c99f-43c0-a8bb-26bbb52a93ba",
+      "taskId": "T453",
+      "previousStatus": "blocked",
+      "status": "doing",
+      "changes": {
+        "status": "doing",
+        "reason": null
+      }
+    },
+    {
+      "sequence": 110,
+      "at": "2026-12-22T23:53:44.860Z",
+      "type": "attempt",
+      "group": "pf-api2",
+      "attemptId": "c366b486-c99f-43c0-a8bb-26bbb52a93ba",
+      "taskId": "T453",
+      "previousStatus": "doing",
+      "status": "verifying",
+      "changes": {
+        "status": "verifying"
+      }
+    },
+    {
+      "sequence": 111,
+      "at": "2026-12-22T23:59:18.524Z",
+      "type": "attempt",
+      "group": "pf-api2",
+      "attemptId": "c366b486-c99f-43c0-a8bb-26bbb52a93ba",
+      "taskId": "T453",
+      "previousStatus": "verifying",
+      "status": "ready",
+      "changes": {
+        "status": "ready",
+        "verifiedCommit": "d6a3132d920572a7073a4ba0bc057bf221111be9",
+        "submittedBase": "7543d913dc1e6a6ac606f2a2b26d6159124b6c1b",
+        "submissionId": "c7e383e2-a512-4989-abb1-6a5e537c5ebe",
+        "submittedAt": "2026-12-22T23:59:18.524Z",
+        "risk": null,
+        "steps": [
+          {
+            "taskId": "T453",
+            "commit": "d6a3132d920572a7073a4ba0bc057bf221111be9",
+            "at": "2026-12-22T23:59:18.519Z",
+            "verification": [
+              {
+                "command": "bash /home/gusta/.cache/cosimosi-yammy/task-verify-api.sh",
+                "startedAt": "2026-12-22T23:53:44.943Z",
+                "finishedAt": "2026-12-22T23:59:18.420Z"
+              }
+            ]
+          }
+        ],
+        "verification": [
+          {
+            "command": "bash /home/gusta/.cache/cosimosi-yammy/task-verify-api.sh",
+            "startedAt": "2026-12-22T23:53:44.943Z",
+            "finishedAt": "2026-12-22T23:59:18.420Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 112,
+      "at": "2026-12-22T23:59:19.146Z",
+      "type": "group",
+      "group": "pf-api2",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "runner": {
+          "id": "80405c69-6d16-44b3-898e-aa831284b36d",
+          "adapter": "builtin",
+          "providers": {
+            "worker": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            },
+            "reviewer": {
+              "provider": "claude",
+              "model": null,
+              "version": "2.1.356 (Claude Code)"
+            }
+          },
+          "workers": [
+            {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          ],
+          "startedAt": "2026-12-22T23:59:19.143Z",
+          "autopilot": true,
+          "decisionWaitMs": 1000
+        }
+      }
+    },
+    {
+      "sequence": 113,
+      "at": "2026-12-22T23:59:19.209Z",
+      "type": "attempt",
+      "group": "pf-api2",
+      "attemptId": "c366b486-c99f-43c0-a8bb-26bbb52a93ba",
+      "taskId": "T453",
+      "previousStatus": "ready",
+      "status": "reviewing",
+      "changes": {
+        "status": "reviewing",
+        "review": {
+          "id": "325c5f8f-64f8-42d8-8aea-f70aa48cd483",
+          "owner": "80405c69-6d16-44b3-898e-aa831284b36d/reviewer-1",
+          "status": "reviewing",
+          "commit": "d6a3132d920572a7073a4ba0bc057bf221111be9",
+          "baseCommit": "7543d913dc1e6a6ac606f2a2b26d6159124b6c1b",
+          "submissionId": "c7e383e2-a512-4989-abb1-6a5e537c5ebe",
+          "createdAt": "2026-12-22T23:59:19.209Z"
+        }
+      }
+    },
+    {
+      "sequence": 114,
+      "at": "2026-12-22T23:59:20.327Z",
+      "type": "attempt",
+      "group": "pf-api2",
+      "attemptId": "c366b486-c99f-43c0-a8bb-26bbb52a93ba",
+      "taskId": "T453",
+      "previousStatus": "reviewing",
+      "status": "reviewing",
+      "changes": {
+        "dispatch": {
+          "id": "4e525360-7682-4943-b93e-4709bc2fd193",
+          "runner": "80405c69-6d16-44b3-898e-aa831284b36d",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "claude",
+          "model": null,
+          "status": "starting",
+          "startedAt": "2026-12-22T23:59:20.327Z"
+        }
+      }
+    },
+    {
+      "sequence": 115,
+      "at": "2026-12-22T23:59:20.336Z",
+      "type": "attempt",
+      "group": "pf-api2",
+      "attemptId": "c366b486-c99f-43c0-a8bb-26bbb52a93ba",
+      "taskId": "T453",
+      "previousStatus": "reviewing",
+      "status": "reviewing",
+      "changes": {
+        "dispatch": {
+          "id": "4e525360-7682-4943-b93e-4709bc2fd193",
+          "runner": "80405c69-6d16-44b3-898e-aa831284b36d",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "claude",
+          "model": null,
+          "status": "running",
+          "startedAt": "2026-12-22T23:59:20.327Z"
+        }
+      }
+    },
+    {
+      "sequence": 116,
+      "at": "2026-12-23T00:00:02.671Z",
+      "type": "attempt",
+      "group": "pf-api2",
+      "attemptId": "c366b486-c99f-43c0-a8bb-26bbb52a93ba",
+      "taskId": "T453",
+      "previousStatus": "reviewing",
+      "status": "approved",
+      "changes": {
+        "status": "approved",
+        "review": {
+          "id": "325c5f8f-64f8-42d8-8aea-f70aa48cd483",
+          "owner": "80405c69-6d16-44b3-898e-aa831284b36d/reviewer-1",
+          "status": "approved",
+          "verdict": "approved",
+          "summary": "T453 at d6a3132d meets its acceptance. The batch statement takes neuron, target and job locks with NOWAIT. Only 55P03 sends that batch to the one-neuron waiting statement, with the same eligibility fence; other errors return unchanged. The refused batch is its own implicit transaction on the worker's pool-backed store, so its locks are released before the fallback starts. The new integration test proves the other neurons stay lockable during the wait and that only a neuron sealed meanwhile is skipped. I checked the writers of `embeddings` against the queries: the only cycle found is with PurgeUser. The worker reproduced it on the 6bd21858 statement too, the coordinator accepted it, and it is held for the owner as F3 in the review spec. Evidence read, not rerun: the memory/pg tests ran uncached in the worker's run (11.3s), and the host's test:api, lint, typecheck:affected and test:affected logs show no failure. The final gate is left to the coordinator host.",
+          "findings": [
+            {
+              "priority": "P3",
+              "where": "apps/api/db/queries/memory/jobs.sql:118",
+              "message": "T453: the 61% gain for 300 neurons (90.85 ms against 232.29 ms) holds only when the tables have statistics. Without them the batch took 252.81 ms against 234.00 ms, because the planner rescans the neurons for every target in a nested loop. The plan is the same without NOWAIT, so it comes from T450, and the result and review notes already disclose it. Optional follow-up: try a query shape that does not depend on statistics, for example joining from the unnested batch input, and measure it on never-analyzed tables. No change is required for this task."
+            }
+          ],
+          "commit": "d6a3132d920572a7073a4ba0bc057bf221111be9",
+          "baseCommit": "7543d913dc1e6a6ac606f2a2b26d6159124b6c1b",
+          "submissionId": "c7e383e2-a512-4989-abb1-6a5e537c5ebe",
+          "createdAt": "2026-12-22T23:59:19.209Z",
+          "finishedAt": "2026-12-23T00:00:02.671Z"
+        }
+      }
+    },
+    {
+      "sequence": 117,
+      "at": "2026-12-23T00:00:02.675Z",
+      "type": "attempt",
+      "group": "pf-api2",
+      "attemptId": "c366b486-c99f-43c0-a8bb-26bbb52a93ba",
+      "taskId": "T453",
+      "previousStatus": "approved",
+      "status": "approved",
+      "changes": {
+        "dispatch": {
+          "id": "4e525360-7682-4943-b93e-4709bc2fd193",
+          "runner": "80405c69-6d16-44b3-898e-aa831284b36d",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "claude",
+          "model": null,
+          "status": "finished",
+          "startedAt": "2026-12-22T23:59:20.327Z",
+          "finishedAt": "2026-12-23T00:00:02.675Z",
+          "error": null,
+          "summary": "T453 at d6a3132d meets its acceptance. The batch statement takes neuron, target and job locks with NOWAIT. Only 55P03 sends that batch to the one-neuron waiting statement, with the same eligibility fence; other errors return unchanged. The refused batch is its own implicit transaction on the worker's pool-backed store, so its locks are released before the fallback starts. The new integration test proves the other neurons stay lockable during the wait and that only a neuron sealed meanwhile is skipped. I checked the writers of `embeddings` against the queries: the only cycle found is with PurgeUser. The worker reproduced it on the 6bd21858 statement too, the coordinator accepted it, and it is held for the owner as F3 in the review spec. Evidence read, not rerun: the memory/pg tests ran uncached in the worker's run (11.3s), and the host's test:api, lint, typecheck:affected and test:affected logs show no failure. The final gate is left to the coordinator host."
+        }
+      }
+    },
+    {
+      "sequence": 118,
+      "at": "2026-12-23T00:00:02.694Z",
+      "type": "attempt",
+      "group": "pf-api2",
+      "attemptId": "c366b486-c99f-43c0-a8bb-26bbb52a93ba",
+      "taskId": "T453",
+      "previousStatus": "approved",
+      "status": "integrating",
+      "changes": {
+        "status": "integrating"
       }
     }
   ]
