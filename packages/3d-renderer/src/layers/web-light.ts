@@ -175,6 +175,28 @@ export function buildWebPointGrid(
   return { cell, dense: null, cells }
 }
 
+interface HeldWebPointGrid {
+  readonly points: Float32Array
+  readonly count: number
+  readonly grid: WebPointGrid
+}
+
+// The web is generated once and never mutated, and a layer remounts over the same web each time the
+// outer scene returns. Held weakly by the web's own object, so a replaced web takes its grid along.
+const heldGrids = new WeakMap<object, HeldWebPointGrid>()
+
+/**
+ * The default-cell grid over `owner`'s points, built once per owner. `owner` is the immutable
+ * object the points belong to; nothing writes a grid after it is built, so every mount may share it.
+ */
+export function webPointGridOf(owner: object, points: Float32Array, count: number): WebPointGrid {
+  const held = heldGrids.get(owner)
+  if (held && held.points === points && held.count === count) return held.grid
+  const grid = buildWebPointGrid(points, count)
+  heldGrids.set(owner, { points, count, grid })
+  return grid
+}
+
 interface ShadeWebPointsInput {
   readonly grid: WebPointGrid
   /** The points the grid was built over, interleaved xyz. */

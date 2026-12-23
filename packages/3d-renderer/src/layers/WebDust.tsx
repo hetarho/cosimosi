@@ -20,8 +20,8 @@ import type { CoordinateBufferRef } from './InstancedNodeLayer.tsx'
 import { REDUCED_MOTION_FROZEN_TIME } from './reduced-motion.ts'
 import {
   NO_WEB_LIGHTS,
-  buildWebPointGrid,
   createWebLightingPass,
+  webPointGridOf,
   type WebLights,
 } from './web-light.ts'
 
@@ -174,6 +174,25 @@ export function createWebDustMaterial({ time, right, up, pixelScale }: WebDustMa
   return mat
 }
 
+// The grains' extent is a walk over every grain of input that never changes, and the layer remounts
+// over the same points each time the outer scene returns: measured once per points object.
+const heldReaches = new WeakMap<WebDustPoints, number>()
+
+/** How far the first `count` grains reach from the origin, each by its centre plus its radius. */
+function webDustReach(points: WebDustPoints, count: number): number {
+  const held = heldReaches.get(points)
+  if (held !== undefined) return held
+  let reach = 0
+  for (let i = 0; i < count; i++) {
+    const x = points.positions[i * 3] ?? 0
+    const y = points.positions[i * 3 + 1] ?? 0
+    const z = points.positions[i * 3 + 2] ?? 0
+    reach = Math.max(reach, Math.hypot(x, y, z) + (points.sizes[i] ?? 0))
+  }
+  heldReaches.set(points, reach)
+  return reach
+}
+
 /** One quad per grain, with the per-grain attributes; the colour attribute is the pass's to rewrite. */
 export function createWebDustGeometry(points: WebDustPoints) {
   const quad = new THREE.PlaneGeometry(1, 1)
@@ -204,13 +223,7 @@ export function createWebDustGeometry(points: WebDustPoints) {
   geometry.setAttribute(WEB_DUST_COLOR, colors)
   // Computed from the unit quad, the bounds would be a one-unit ball at the origin; the mesh is never
   // frustum-culled, but anything else reading the bounds gets the grains' real extent.
-  let reach = 0
-  for (let i = 0; i < count; i++) {
-    const x = points.positions[i * 3] ?? 0
-    const y = points.positions[i * 3 + 1] ?? 0
-    const z = points.positions[i * 3 + 2] ?? 0
-    reach = Math.max(reach, Math.hypot(x, y, z) + (points.sizes[i] ?? 0))
-  }
+  const reach = webDustReach(points, count)
   geometry.boundingSphere = new THREE.Sphere(new THREE.Vector3(), reach)
   return geometry
 }
@@ -267,7 +280,7 @@ export function WebDust({
     const colors = geometry.getAttribute(WEB_DUST_COLOR) as THREE.InstancedBufferAttribute
     const count = geometry.instanceCount
     return createWebLightingPass({
-      grid: buildWebPointGrid(points.positions, count),
+      grid: webPointGridOf(points, points.positions, count),
       points: points.positions,
       dims: points.dims,
       count,

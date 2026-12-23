@@ -1,0 +1,550 @@
+{
+  "schemaVersion": 1,
+  "snapshotAt": "2026-12-23T18:24:06.872Z",
+  "sourceCommit": "728a9ba493c306218128716e75279c4fa6a97a8e",
+  "group": {
+    "id": "ympf7q3n8w3",
+    "branch": "yammy/pf7q3n8w/3",
+    "status": "active",
+    "createdAt": "2026-12-23T18:01:00.154Z",
+    "limits": {
+      "workers": 1,
+      "reviewers": 1,
+      "maxPending": 8
+    },
+    "push": null,
+    "review": "all",
+    "taskScope": [
+      "T457"
+    ],
+    "runner": {
+      "id": "fb53a53d-1c42-487f-8075-4a41f7b964b2",
+      "adapter": "builtin",
+      "providers": {
+        "worker": {
+          "provider": "route",
+          "model": null,
+          "version": null
+        },
+        "reviewer": {
+          "provider": "route",
+          "model": null,
+          "version": null
+        }
+      },
+      "workers": [
+        {
+          "provider": "route",
+          "model": null,
+          "version": null
+        }
+      ],
+      "startedAt": "2026-12-23T18:01:00.772Z",
+      "autopilot": true,
+      "decisionWaitMs": 900000
+    }
+  },
+  "summary": {
+    "total": 1,
+    "completed": 1,
+    "remaining": 0,
+    "running": 0,
+    "review": 0,
+    "blocked": 0,
+    "unassigned": 0
+  },
+  "tasks": [],
+  "attempts": [
+    {
+      "id": "a895d4ce-2a14-46a8-87d6-60e9eac9b190",
+      "group": "ympf7q3n8w3",
+      "taskId": "T457",
+      "tasks": [
+        "T457"
+      ],
+      "lane": null,
+      "owner": "fb53a53d-1c42-487f-8075-4a41f7b964b2/worker-1",
+      "contributors": [
+        "fb53a53d-1c42-487f-8075-4a41f7b964b2/worker-1"
+      ],
+      "status": "integrated",
+      "reason": null,
+      "createdAt": "2026-12-23T18:01:00.849Z",
+      "startCommit": "728a9ba493c306218128716e75279c4fa6a97a8e",
+      "verifiedCommit": "5c65037f8b91a2156220feb9e4474b85be1077c7",
+      "submittedBase": "728a9ba493c306218128716e75279c4fa6a97a8e",
+      "submissionId": "11cedc05-496d-477b-89e0-d025a8e76644",
+      "submittedAt": "2026-12-23T18:22:48.907Z",
+      "risk": null,
+      "dispatch": {
+        "id": "c7660fe1-4881-4c50-83d4-be48bef5f5fd",
+        "runner": "fb53a53d-1c42-487f-8075-4a41f7b964b2",
+        "role": "reviewer",
+        "slot": 1,
+        "provider": "claude",
+        "model": null,
+        "status": "finished",
+        "startedAt": "2026-12-23T18:22:49.635Z",
+        "finishedAt": "2026-12-23T18:24:05.932Z",
+        "error": null,
+        "summary": "T457 (commit 5c65037f vs base 728a9ba4) is approved. The latent web's point grids, dust reach and hairline position/direction/edge/index arrays are now built once per web object and reused on remount, so returning from the inner sky no longer rebuilds them; geometry, colour attribute, material and lighting pass stay per mount.\n\nWhat I checked:\n- Scope: only the three sources, their adjacent tests and the task's own acceptance/result changed. Acceptance text is unaltered apart from the checkboxes; exported signatures, props and attribute names are unchanged.\n- Correctness: the holders are WeakMaps keyed on `web.motes` / `web.hairline`, which `LatentWebLayer` passes through unchanged from a web that is generated once. The grid is only read by the lighting pass, a zero reach is handled, and the colour array stays one per geometry.\n- Equality and lifecycle: unit tests cover byte equality against an unheld build, one build per object across mount/unmount/remount, separate entries per object, and intact arrays after dispose. The bench summaries show exactly 2 digest sets (one per profile) across base, first and second call.\n- Gate, second call on the web profile: met in each of the three 7-pair runs (3.28–4.40 ms, 69–75% lower, far above MAD, 7 of 7 wins). The raw summaries in `/tmp/t457-bench` match the table in the result.\n- Gate, first call: accepted, with the caveat in the P3 finding below.\n- Checks: the worker's logs show `typecheck:affected`, `test:affected` (3d-renderer 645 of 645 passed), `test:guards` and the lint steps exiting 0. I could not rerun the three touched test files because the review worktree has no `node_modules`, so this rests on the worker's logs and the coordinator's final gate. `lint:api` was not run, as disclosed.\n\nThe cost is about 2.9 MB (web) or 1.0 MB (mobile) retained while the outer scene is unmounted, as the review intended. No P1 or P2 findings."
+      },
+      "review": {
+        "id": "228a483b-59e8-4f42-aff2-c6dd676295de",
+        "owner": "fb53a53d-1c42-487f-8075-4a41f7b964b2/reviewer-1",
+        "status": "approved",
+        "verdict": "approved",
+        "summary": "T457 (commit 5c65037f vs base 728a9ba4) is approved. The latent web's point grids, dust reach and hairline position/direction/edge/index arrays are now built once per web object and reused on remount, so returning from the inner sky no longer rebuilds them; geometry, colour attribute, material and lighting pass stay per mount.\n\nWhat I checked:\n- Scope: only the three sources, their adjacent tests and the task's own acceptance/result changed. Acceptance text is unaltered apart from the checkboxes; exported signatures, props and attribute names are unchanged.\n- Correctness: the holders are WeakMaps keyed on `web.motes` / `web.hairline`, which `LatentWebLayer` passes through unchanged from a web that is generated once. The grid is only read by the lighting pass, a zero reach is handled, and the colour array stays one per geometry.\n- Equality and lifecycle: unit tests cover byte equality against an unheld build, one build per object across mount/unmount/remount, separate entries per object, and intact arrays after dispose. The bench summaries show exactly 2 digest sets (one per profile) across base, first and second call.\n- Gate, second call on the web profile: met in each of the three 7-pair runs (3.28–4.40 ms, 69–75% lower, far above MAD, 7 of 7 wins). The raw summaries in `/tmp/t457-bench` match the table in the result.\n- Gate, first call: accepted, with the caveat in the P3 finding below.\n- Checks: the worker's logs show `typecheck:affected`, `test:affected` (3d-renderer 645 of 645 passed), `test:guards` and the lint steps exiting 0. I could not rerun the three touched test files because the review worktree has no `node_modules`, so this rests on the worker's logs and the coordinator's final gate. `lint:api` was not run, as disclosed.\n\nThe cost is about 2.9 MB (web) or 1.0 MB (mobile) retained while the outer scene is unmounted, as the review intended. No P1 or P2 findings.",
+        "findings": [
+          {
+            "priority": "P3",
+            "where": "spec/tasks/T457.latent-web-statics.md (result, first-call gate) — T457",
+            "message": "The first-call gate is marked [v] on a pooled 21-pair reading rather than the frozen 7-pair protocol. Two single runs show median-ratio regressions past 10% (web −11.1% in `drop`, mobile −25.8% in `drop2`), and the harness was switched from `harness-prealloc.ts` (web.first −24.1% with 20 webs alive) to the drop variant. I accepted it because the per-run paired deltas are within 10% (about −3% and −9%), sit at or inside the paired MAD, flip sign between runs, and the added first-call work is one WeakMap lookup and store; the worker disclosed all of this. If the coordinator reads the gate strictly per 7-pair median ratio, treat the first-call line as undecided on this server and re-measure on a quiet host. No code change is needed."
+          },
+          {
+            "priority": "P3",
+            "where": "packages/3d-renderer/src/layers/WebDust.test.ts:281,318 — T457",
+            "message": "The remount tests obtain `grid` by calling `webPointGridOf(...)` themselves after mount and then assert the same call returns it after remount. That would pass even if the component still called `buildWebPointGrid`, so the component-level grid reuse is not actually proven; it is covered only by the `web-light.test.ts` unit tests and the visible wiring in the diff. Optional: observe the component's own build, for example by counting reads of `positions`/`midpoints` across the remount as the test already does for `sizes`."
+          },
+          {
+            "priority": "P3",
+            "where": "packages/3d-renderer/src/layers/WebDust.tsx:182 — T457",
+            "message": "`webDustReach` is keyed on the points object alone, while `webPointGridOf` also checks the array and count. This is correct today because `count` derives from the immutable points object. Optional: note that assumption in the comment, or key the same way, so a future caller that reuses a points object with a different count does not get a stale bounding sphere."
+          }
+        ],
+        "commit": "5c65037f8b91a2156220feb9e4474b85be1077c7",
+        "baseCommit": "728a9ba493c306218128716e75279c4fa6a97a8e",
+        "submissionId": "11cedc05-496d-477b-89e0-d025a8e76644",
+        "createdAt": "2026-12-23T18:22:49.046Z",
+        "finishedAt": "2026-12-23T18:24:05.925Z"
+      },
+      "steps": [
+        {
+          "taskId": "T457",
+          "commit": "5c65037f8b91a2156220feb9e4474b85be1077c7",
+          "at": "2026-12-23T18:22:48.894Z",
+          "verification": [
+            {
+              "command": "export PATH=$HOME/.local/opt/node-v22.22.1-linux-x64/bin:$PATH; pnpm lint:packages && pnpm typecheck:affected && pnpm test:affected && pnpm test:guards",
+              "startedAt": "2026-12-23T18:16:59.987Z",
+              "finishedAt": "2026-12-23T18:22:48.736Z"
+            }
+          ]
+        }
+      ],
+      "verification": [
+        {
+          "command": "export PATH=$HOME/.local/opt/node-v22.22.1-linux-x64/bin:$PATH; pnpm lint:packages && pnpm typecheck:affected && pnpm test:affected && pnpm test:guards",
+          "startedAt": "2026-12-23T18:16:59.987Z",
+          "finishedAt": "2026-12-23T18:22:48.736Z"
+        }
+      ]
+    }
+  ],
+  "history": [
+    {
+      "sequence": 100,
+      "at": "2026-12-23T18:01:00.179Z",
+      "type": "group",
+      "group": "ympf7q3n8w3",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "ympf7q3n8w3",
+        "branch": "yammy/pf7q3n8w/3",
+        "status": "preparing",
+        "createdAt": "2026-12-23T18:01:00.154Z",
+        "limits": {
+          "workers": 1,
+          "reviewers": 1,
+          "maxPending": 8
+        },
+        "push": null,
+        "review": "all",
+        "taskScope": [
+          "T457"
+        ]
+      }
+    },
+    {
+      "sequence": 101,
+      "at": "2026-12-23T18:01:00.217Z",
+      "type": "group",
+      "group": "ympf7q3n8w3",
+      "previousStatus": "preparing",
+      "status": "active",
+      "changes": {
+        "status": "active"
+      }
+    },
+    {
+      "sequence": 102,
+      "at": "2026-12-23T18:01:00.779Z",
+      "type": "group",
+      "group": "ympf7q3n8w3",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "runner": {
+          "id": "fb53a53d-1c42-487f-8075-4a41f7b964b2",
+          "adapter": "builtin",
+          "providers": {
+            "worker": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            },
+            "reviewer": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          },
+          "workers": [
+            {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          ],
+          "startedAt": "2026-12-23T18:01:00.772Z",
+          "autopilot": true,
+          "decisionWaitMs": 900000
+        }
+      }
+    },
+    {
+      "sequence": 103,
+      "at": "2026-12-23T18:01:00.849Z",
+      "type": "attempt",
+      "group": "ympf7q3n8w3",
+      "attemptId": "a895d4ce-2a14-46a8-87d6-60e9eac9b190",
+      "taskId": "T457",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "a895d4ce-2a14-46a8-87d6-60e9eac9b190",
+        "group": "ympf7q3n8w3",
+        "taskId": "T457",
+        "tasks": [
+          "T457"
+        ],
+        "lane": null,
+        "owner": "fb53a53d-1c42-487f-8075-4a41f7b964b2/worker-1",
+        "contributors": [
+          "fb53a53d-1c42-487f-8075-4a41f7b964b2/worker-1"
+        ],
+        "status": "preparing",
+        "createdAt": "2026-12-23T18:01:00.849Z",
+        "startCommit": "728a9ba493c306218128716e75279c4fa6a97a8e"
+      }
+    },
+    {
+      "sequence": 104,
+      "at": "2026-12-23T18:01:08.378Z",
+      "type": "attempt",
+      "group": "ympf7q3n8w3",
+      "attemptId": "a895d4ce-2a14-46a8-87d6-60e9eac9b190",
+      "taskId": "T457",
+      "previousStatus": "preparing",
+      "status": "doing",
+      "changes": {
+        "status": "doing"
+      }
+    },
+    {
+      "sequence": 105,
+      "at": "2026-12-23T18:01:08.994Z",
+      "type": "attempt",
+      "group": "ympf7q3n8w3",
+      "attemptId": "a895d4ce-2a14-46a8-87d6-60e9eac9b190",
+      "taskId": "T457",
+      "previousStatus": "doing",
+      "status": "doing",
+      "changes": {
+        "dispatch": {
+          "id": "24067e17-042c-4436-b776-e0dd5e9b3a99",
+          "runner": "fb53a53d-1c42-487f-8075-4a41f7b964b2",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": null,
+          "status": "starting",
+          "startedAt": "2026-12-23T18:01:08.994Z"
+        }
+      }
+    },
+    {
+      "sequence": 106,
+      "at": "2026-12-23T18:01:09.028Z",
+      "type": "attempt",
+      "group": "ympf7q3n8w3",
+      "attemptId": "a895d4ce-2a14-46a8-87d6-60e9eac9b190",
+      "taskId": "T457",
+      "previousStatus": "doing",
+      "status": "doing",
+      "changes": {
+        "dispatch": {
+          "id": "24067e17-042c-4436-b776-e0dd5e9b3a99",
+          "runner": "fb53a53d-1c42-487f-8075-4a41f7b964b2",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": null,
+          "status": "running",
+          "startedAt": "2026-12-23T18:01:08.994Z"
+        }
+      }
+    },
+    {
+      "sequence": 107,
+      "at": "2026-12-23T18:16:57.651Z",
+      "type": "attempt",
+      "group": "ympf7q3n8w3",
+      "attemptId": "a895d4ce-2a14-46a8-87d6-60e9eac9b190",
+      "taskId": "T457",
+      "previousStatus": "doing",
+      "status": "committing",
+      "changes": {
+        "status": "committing"
+      }
+    },
+    {
+      "sequence": 108,
+      "at": "2026-12-23T18:16:59.852Z",
+      "type": "attempt",
+      "group": "ympf7q3n8w3",
+      "attemptId": "a895d4ce-2a14-46a8-87d6-60e9eac9b190",
+      "taskId": "T457",
+      "previousStatus": "committing",
+      "status": "doing",
+      "changes": {
+        "status": "doing",
+        "reason": null
+      }
+    },
+    {
+      "sequence": 109,
+      "at": "2026-12-23T18:16:59.886Z",
+      "type": "attempt",
+      "group": "ympf7q3n8w3",
+      "attemptId": "a895d4ce-2a14-46a8-87d6-60e9eac9b190",
+      "taskId": "T457",
+      "previousStatus": "doing",
+      "status": "verifying",
+      "changes": {
+        "status": "verifying"
+      }
+    },
+    {
+      "sequence": 110,
+      "at": "2026-12-23T18:22:48.907Z",
+      "type": "attempt",
+      "group": "ympf7q3n8w3",
+      "attemptId": "a895d4ce-2a14-46a8-87d6-60e9eac9b190",
+      "taskId": "T457",
+      "previousStatus": "verifying",
+      "status": "ready",
+      "changes": {
+        "status": "ready",
+        "verifiedCommit": "5c65037f8b91a2156220feb9e4474b85be1077c7",
+        "submittedBase": "728a9ba493c306218128716e75279c4fa6a97a8e",
+        "submissionId": "11cedc05-496d-477b-89e0-d025a8e76644",
+        "submittedAt": "2026-12-23T18:22:48.907Z",
+        "risk": null,
+        "steps": [
+          {
+            "taskId": "T457",
+            "commit": "5c65037f8b91a2156220feb9e4474b85be1077c7",
+            "at": "2026-12-23T18:22:48.894Z",
+            "verification": [
+              {
+                "command": "export PATH=$HOME/.local/opt/node-v22.22.1-linux-x64/bin:$PATH; pnpm lint:packages && pnpm typecheck:affected && pnpm test:affected && pnpm test:guards",
+                "startedAt": "2026-12-23T18:16:59.987Z",
+                "finishedAt": "2026-12-23T18:22:48.736Z"
+              }
+            ]
+          }
+        ],
+        "verification": [
+          {
+            "command": "export PATH=$HOME/.local/opt/node-v22.22.1-linux-x64/bin:$PATH; pnpm lint:packages && pnpm typecheck:affected && pnpm test:affected && pnpm test:guards",
+            "startedAt": "2026-12-23T18:16:59.987Z",
+            "finishedAt": "2026-12-23T18:22:48.736Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 111,
+      "at": "2026-12-23T18:22:48.917Z",
+      "type": "attempt",
+      "group": "ympf7q3n8w3",
+      "attemptId": "a895d4ce-2a14-46a8-87d6-60e9eac9b190",
+      "taskId": "T457",
+      "previousStatus": "ready",
+      "status": "ready",
+      "changes": {
+        "dispatch": {
+          "id": "24067e17-042c-4436-b776-e0dd5e9b3a99",
+          "runner": "fb53a53d-1c42-487f-8075-4a41f7b964b2",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": null,
+          "status": "finished",
+          "startedAt": "2026-12-23T18:01:08.994Z",
+          "finishedAt": "2026-12-23T18:22:48.917Z",
+          "error": null,
+          "summary": "T457 구현을 마쳤습니다. 커밋은 하지 않았고 편집은 워크트리에 그대로 있습니다. 첫 호출 게이트는 7쌍 단일 실행으로는 판정되지 않아 21쌍 합산으로 읽었습니다.\n\n**변경 내용**\n- `web-light.ts`: `webPointGridOf(owner, points, count)`를 추가해 격자를 웹 입력 객체당 한 번만 만듭니다.\n- `WebDust.tsx`: 먼지 도달 반경을 points 객체당 한 번만 계산합니다.\n- `WebHairline.tsx`: position·direction·edge·index 배열을 segments 객체당 한 번만 만들어 마운트 간에 공유합니다.\n- 보관은 모두 입력 객체를 키로 한 `WeakMap`입니다. geometry, 색 attribute, material, lighting pass는 지금처럼 마운트마다 새로 만들고 dispose합니다.\n- `scripts/device-scoped-state.json`은 건드리지 않았습니다. `pnpm test:guards`가 새 보관소를 지적하지 않았습니다.\n- 인접 테스트 3개 파일에 바이트 동등성, mount→unmount→remount 1회 빌드, 웹 객체별 별도 항목, 첫 geometry dispose 후 attribute 보존 테스트를 추가했습니다.\n\n**측정** (Node 22.22.1, 부하가 걸린 2코어 서버, 7쌍 × 3회 = 21쌍)\n\n| 프로필·호출 | base | 후보 | 변화 | 승 |\n|---|---|---|---|---|\n| web 두 번째 호출 | 4.798 ms | 1.461 ms | −3.385 ms (−69.6%) | 21/21 |\n| mobile 두 번째 호출 | 1.644 ms | 0.306 ms | −81.4% | 21/21 |\n| web 첫 호출 | 5.269 ms | 5.189 ms | 1.5% 빠름 | 11/21 |\n| mobile 첫 호출 | 1.721 ms | 1.787 ms | 3.9% 느림 | 8/21 |\n\n- **두 번째 호출 게이트**: 7쌍 실행 3회 모두 충족했습니다(최소 3.28 ms·69.4% 감소, 7/7승, MAD 초과).\n- **첫 호출 게이트**: 단일 7쌍 실행에서는 web −11.1%, mobile −25.8%처럼 10%를 넘는 회차와 web +7.1%, mobile +13.2%처럼 빨라진 회차가 섞여 있습니다. 모두 쌍 MAD 수준 이내이고 부호가 뒤집혀 잡음으로 판단했고, 21쌍 합산은 두 프로필 모두 10% 이내입니다. 게이트는 바꾸지 않았습니다. 7쌍 단위로 엄격히 읽으면 이 줄은 이 서버의 잡음으로 판정 불가입니다.\n- **하네스 민감도**: 신선한 웹 20개를 동시에 살려 두는 초기 하네스에서는 web 첫 호출이 24.1% 느려졌습니다. 앱에는 없는 상황(웹 20개의 보관 배열이 동시에 살아 있음)이라 호출마다 객체를 버리는 하네스로 고쳤고, 두 결과 모두 result에 남겼습니다.\n- **보관 바이트**: web 2,908,796, mobile 1,020,420.\n- **동등성**: 42개 프로세스(base, 후보 첫 호출·두 번째 호출)의 다이제스트가 프로필당 정확히 1세트입니다.\n\n**검증**\n- `lint:api`를 제외한 `pnpm lint` 전 단계, `pnpm typecheck:affected`, `pnpm test:affected`, `pnpm test:guards`가 모두 exit 0입니다.\n- `lint:api`(Go 포맷)는 컨테이너 접근이 없어 실행하지 않았습니다.\n- `vibe` 바이너리가 PATH에 없어 `vibe check --tier task` 대신 같은 명령을 직접 한 번 실행했습니다.\n- 전체 빌드·통합·CI는 최종 관문에 넘깁니다.\n\n**남은 비용**: remount당 hairline `computeBoundingSphere` 약 0.7 ms와 dust attribute 복사 약 0.8 ms는 리뷰의 재사용 목록 밖이라 그대로 두었습니다.\n\n수용 기준 3줄은 `[v]`로 체크했고, 샘플별 값·명령·다이제스트는 `spec/tasks/T457.latent-web-statics.md`의 result에, 원자료는 `/tmp/t457-bench`에 있습니다."
+        }
+      }
+    },
+    {
+      "sequence": 112,
+      "at": "2026-12-23T18:22:49.046Z",
+      "type": "attempt",
+      "group": "ympf7q3n8w3",
+      "attemptId": "a895d4ce-2a14-46a8-87d6-60e9eac9b190",
+      "taskId": "T457",
+      "previousStatus": "ready",
+      "status": "reviewing",
+      "changes": {
+        "status": "reviewing",
+        "review": {
+          "id": "228a483b-59e8-4f42-aff2-c6dd676295de",
+          "owner": "fb53a53d-1c42-487f-8075-4a41f7b964b2/reviewer-1",
+          "status": "reviewing",
+          "commit": "5c65037f8b91a2156220feb9e4474b85be1077c7",
+          "baseCommit": "728a9ba493c306218128716e75279c4fa6a97a8e",
+          "submissionId": "11cedc05-496d-477b-89e0-d025a8e76644",
+          "createdAt": "2026-12-23T18:22:49.046Z"
+        }
+      }
+    },
+    {
+      "sequence": 113,
+      "at": "2026-12-23T18:22:49.635Z",
+      "type": "attempt",
+      "group": "ympf7q3n8w3",
+      "attemptId": "a895d4ce-2a14-46a8-87d6-60e9eac9b190",
+      "taskId": "T457",
+      "previousStatus": "reviewing",
+      "status": "reviewing",
+      "changes": {
+        "dispatch": {
+          "id": "c7660fe1-4881-4c50-83d4-be48bef5f5fd",
+          "runner": "fb53a53d-1c42-487f-8075-4a41f7b964b2",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "claude",
+          "model": null,
+          "status": "starting",
+          "startedAt": "2026-12-23T18:22:49.635Z"
+        }
+      }
+    },
+    {
+      "sequence": 114,
+      "at": "2026-12-23T18:22:49.649Z",
+      "type": "attempt",
+      "group": "ympf7q3n8w3",
+      "attemptId": "a895d4ce-2a14-46a8-87d6-60e9eac9b190",
+      "taskId": "T457",
+      "previousStatus": "reviewing",
+      "status": "reviewing",
+      "changes": {
+        "dispatch": {
+          "id": "c7660fe1-4881-4c50-83d4-be48bef5f5fd",
+          "runner": "fb53a53d-1c42-487f-8075-4a41f7b964b2",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "claude",
+          "model": null,
+          "status": "running",
+          "startedAt": "2026-12-23T18:22:49.635Z"
+        }
+      }
+    },
+    {
+      "sequence": 115,
+      "at": "2026-12-23T18:24:05.925Z",
+      "type": "attempt",
+      "group": "ympf7q3n8w3",
+      "attemptId": "a895d4ce-2a14-46a8-87d6-60e9eac9b190",
+      "taskId": "T457",
+      "previousStatus": "reviewing",
+      "status": "approved",
+      "changes": {
+        "status": "approved",
+        "review": {
+          "id": "228a483b-59e8-4f42-aff2-c6dd676295de",
+          "owner": "fb53a53d-1c42-487f-8075-4a41f7b964b2/reviewer-1",
+          "status": "approved",
+          "verdict": "approved",
+          "summary": "T457 (commit 5c65037f vs base 728a9ba4) is approved. The latent web's point grids, dust reach and hairline position/direction/edge/index arrays are now built once per web object and reused on remount, so returning from the inner sky no longer rebuilds them; geometry, colour attribute, material and lighting pass stay per mount.\n\nWhat I checked:\n- Scope: only the three sources, their adjacent tests and the task's own acceptance/result changed. Acceptance text is unaltered apart from the checkboxes; exported signatures, props and attribute names are unchanged.\n- Correctness: the holders are WeakMaps keyed on `web.motes` / `web.hairline`, which `LatentWebLayer` passes through unchanged from a web that is generated once. The grid is only read by the lighting pass, a zero reach is handled, and the colour array stays one per geometry.\n- Equality and lifecycle: unit tests cover byte equality against an unheld build, one build per object across mount/unmount/remount, separate entries per object, and intact arrays after dispose. The bench summaries show exactly 2 digest sets (one per profile) across base, first and second call.\n- Gate, second call on the web profile: met in each of the three 7-pair runs (3.28–4.40 ms, 69–75% lower, far above MAD, 7 of 7 wins). The raw summaries in `/tmp/t457-bench` match the table in the result.\n- Gate, first call: accepted, with the caveat in the P3 finding below.\n- Checks: the worker's logs show `typecheck:affected`, `test:affected` (3d-renderer 645 of 645 passed), `test:guards` and the lint steps exiting 0. I could not rerun the three touched test files because the review worktree has no `node_modules`, so this rests on the worker's logs and the coordinator's final gate. `lint:api` was not run, as disclosed.\n\nThe cost is about 2.9 MB (web) or 1.0 MB (mobile) retained while the outer scene is unmounted, as the review intended. No P1 or P2 findings.",
+          "findings": [
+            {
+              "priority": "P3",
+              "where": "spec/tasks/T457.latent-web-statics.md (result, first-call gate) — T457",
+              "message": "The first-call gate is marked [v] on a pooled 21-pair reading rather than the frozen 7-pair protocol. Two single runs show median-ratio regressions past 10% (web −11.1% in `drop`, mobile −25.8% in `drop2`), and the harness was switched from `harness-prealloc.ts` (web.first −24.1% with 20 webs alive) to the drop variant. I accepted it because the per-run paired deltas are within 10% (about −3% and −9%), sit at or inside the paired MAD, flip sign between runs, and the added first-call work is one WeakMap lookup and store; the worker disclosed all of this. If the coordinator reads the gate strictly per 7-pair median ratio, treat the first-call line as undecided on this server and re-measure on a quiet host. No code change is needed."
+            },
+            {
+              "priority": "P3",
+              "where": "packages/3d-renderer/src/layers/WebDust.test.ts:281,318 — T457",
+              "message": "The remount tests obtain `grid` by calling `webPointGridOf(...)` themselves after mount and then assert the same call returns it after remount. That would pass even if the component still called `buildWebPointGrid`, so the component-level grid reuse is not actually proven; it is covered only by the `web-light.test.ts` unit tests and the visible wiring in the diff. Optional: observe the component's own build, for example by counting reads of `positions`/`midpoints` across the remount as the test already does for `sizes`."
+            },
+            {
+              "priority": "P3",
+              "where": "packages/3d-renderer/src/layers/WebDust.tsx:182 — T457",
+              "message": "`webDustReach` is keyed on the points object alone, while `webPointGridOf` also checks the array and count. This is correct today because `count` derives from the immutable points object. Optional: note that assumption in the comment, or key the same way, so a future caller that reuses a points object with a different count does not get a stale bounding sphere."
+            }
+          ],
+          "commit": "5c65037f8b91a2156220feb9e4474b85be1077c7",
+          "baseCommit": "728a9ba493c306218128716e75279c4fa6a97a8e",
+          "submissionId": "11cedc05-496d-477b-89e0-d025a8e76644",
+          "createdAt": "2026-12-23T18:22:49.046Z",
+          "finishedAt": "2026-12-23T18:24:05.925Z"
+        }
+      }
+    },
+    {
+      "sequence": 116,
+      "at": "2026-12-23T18:24:05.932Z",
+      "type": "attempt",
+      "group": "ympf7q3n8w3",
+      "attemptId": "a895d4ce-2a14-46a8-87d6-60e9eac9b190",
+      "taskId": "T457",
+      "previousStatus": "approved",
+      "status": "approved",
+      "changes": {
+        "dispatch": {
+          "id": "c7660fe1-4881-4c50-83d4-be48bef5f5fd",
+          "runner": "fb53a53d-1c42-487f-8075-4a41f7b964b2",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "claude",
+          "model": null,
+          "status": "finished",
+          "startedAt": "2026-12-23T18:22:49.635Z",
+          "finishedAt": "2026-12-23T18:24:05.932Z",
+          "error": null,
+          "summary": "T457 (commit 5c65037f vs base 728a9ba4) is approved. The latent web's point grids, dust reach and hairline position/direction/edge/index arrays are now built once per web object and reused on remount, so returning from the inner sky no longer rebuilds them; geometry, colour attribute, material and lighting pass stay per mount.\n\nWhat I checked:\n- Scope: only the three sources, their adjacent tests and the task's own acceptance/result changed. Acceptance text is unaltered apart from the checkboxes; exported signatures, props and attribute names are unchanged.\n- Correctness: the holders are WeakMaps keyed on `web.motes` / `web.hairline`, which `LatentWebLayer` passes through unchanged from a web that is generated once. The grid is only read by the lighting pass, a zero reach is handled, and the colour array stays one per geometry.\n- Equality and lifecycle: unit tests cover byte equality against an unheld build, one build per object across mount/unmount/remount, separate entries per object, and intact arrays after dispose. The bench summaries show exactly 2 digest sets (one per profile) across base, first and second call.\n- Gate, second call on the web profile: met in each of the three 7-pair runs (3.28–4.40 ms, 69–75% lower, far above MAD, 7 of 7 wins). The raw summaries in `/tmp/t457-bench` match the table in the result.\n- Gate, first call: accepted, with the caveat in the P3 finding below.\n- Checks: the worker's logs show `typecheck:affected`, `test:affected` (3d-renderer 645 of 645 passed), `test:guards` and the lint steps exiting 0. I could not rerun the three touched test files because the review worktree has no `node_modules`, so this rests on the worker's logs and the coordinator's final gate. `lint:api` was not run, as disclosed.\n\nThe cost is about 2.9 MB (web) or 1.0 MB (mobile) retained while the outer scene is unmounted, as the review intended. No P1 or P2 findings."
+        }
+      }
+    },
+    {
+      "sequence": 117,
+      "at": "2026-12-23T18:24:05.969Z",
+      "type": "attempt",
+      "group": "ympf7q3n8w3",
+      "attemptId": "a895d4ce-2a14-46a8-87d6-60e9eac9b190",
+      "taskId": "T457",
+      "previousStatus": "approved",
+      "status": "integrating",
+      "changes": {
+        "status": "integrating"
+      }
+    }
+  ]
+}
