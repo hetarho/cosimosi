@@ -1,0 +1,530 @@
+{
+  "schemaVersion": 1,
+  "snapshotAt": "2026-12-23T19:40:46.857Z",
+  "sourceCommit": "40dbbbc9000057dba3b84c162cb80ca51690aca5",
+  "group": {
+    "id": "ympf7q3n8w5",
+    "branch": "yammy/pf7q3n8w/5",
+    "status": "active",
+    "createdAt": "2026-12-23T19:22:37.653Z",
+    "limits": {
+      "workers": 1,
+      "reviewers": 1,
+      "maxPending": 8
+    },
+    "push": null,
+    "review": "all",
+    "taskScope": [
+      "T459"
+    ],
+    "runner": {
+      "id": "493a7bf3-d5e7-4ef1-8f68-704256684f21",
+      "adapter": "builtin",
+      "providers": {
+        "worker": {
+          "provider": "route",
+          "model": null,
+          "version": null
+        },
+        "reviewer": {
+          "provider": "route",
+          "model": null,
+          "version": null
+        }
+      },
+      "workers": [
+        {
+          "provider": "route",
+          "model": null,
+          "version": null
+        }
+      ],
+      "startedAt": "2026-12-23T19:22:38.157Z",
+      "autopilot": true,
+      "decisionWaitMs": 900000
+    }
+  },
+  "summary": {
+    "total": 1,
+    "completed": 1,
+    "remaining": 0,
+    "running": 0,
+    "review": 0,
+    "blocked": 0,
+    "unassigned": 0
+  },
+  "tasks": [],
+  "attempts": [
+    {
+      "id": "77b69576-38c4-4933-906a-dbba6b494c4b",
+      "group": "ympf7q3n8w5",
+      "taskId": "T459",
+      "tasks": [
+        "T459"
+      ],
+      "lane": null,
+      "owner": "493a7bf3-d5e7-4ef1-8f68-704256684f21/worker-1",
+      "contributors": [
+        "493a7bf3-d5e7-4ef1-8f68-704256684f21/worker-1"
+      ],
+      "status": "integrated",
+      "reason": null,
+      "createdAt": "2026-12-23T19:22:38.231Z",
+      "startCommit": "40dbbbc9000057dba3b84c162cb80ca51690aca5",
+      "verifiedCommit": "6f219ace045f49988cfcfd90769794f69f1a5648",
+      "submittedBase": "40dbbbc9000057dba3b84c162cb80ca51690aca5",
+      "submissionId": "70a1ec5f-1df9-4e21-bef2-ad0d7e16c4ff",
+      "submittedAt": "2026-12-23T19:40:03.497Z",
+      "risk": null,
+      "dispatch": {
+        "id": "5bc0c34d-2b66-4354-95ce-481aab804597",
+        "runner": "493a7bf3-d5e7-4ef1-8f68-704256684f21",
+        "role": "reviewer",
+        "slot": 1,
+        "provider": "claude",
+        "model": null,
+        "status": "finished",
+        "startedAt": "2026-12-23T19:40:04.120Z",
+        "finishedAt": "2026-12-23T19:40:45.944Z",
+        "error": null,
+        "summary": "T459 approved (commit 6f219ace vs base 40dbbbc9). The `GetUniverse` structural-sharing comparator now checks `universeRevision` (bigint, `===`) before the deep `equals`. This returns the same reference as before for every pair: `equals` already compares that field, so differing revisions always gave `next`, and equal revisions still fall through to the unchanged `equals`. Other query options, the query key and the CLIENT-39 refocus gate are untouched, and no package-level mutable value is added (CLIENT-11). The diff is limited to the two allowed paths plus the task's own acceptance/result.\n\nAcceptance:\n- AC1: the four tests the review names are present (revision only differs → next; equal revision with different content → next; all equal → previous; previous undefined → next). All twelve benchmark cases return the same reference for base and candidate.\n- AC2: I regenerated the report from the raw samples in `/tmp/t459-bench/out/run1-p1..7.json` and it matches the recorded table. Both gate scenarios fall by about 100% with 7/7 wins at both scales; \"identical\" moves −0.8% and −0.6%. The sha256 digests of the base source, candidate source, bundle and sample files match the result, the benchmark candidate copy differs from the committed file only in the `./gen/` import path, and the harness follows the frozen method (3 warm-ups, 21 timed calls, 7 alternating processes, seeded inputs).\n- AC3: the worker's format, lint and guard logs show passes, and `lint:api` is honestly reported as not run.\n\nNot verified here: I could not run the api-client tests because this review worktree has no `node_modules`. The worker's `test:affected` and `typecheck:affected` logs hold only the affected-project plan, not pass/fail output, so their exit-0 claim rests on the worker's statement and is left to the coordinator's final gate."
+      },
+      "review": {
+        "id": "abf02c34-8989-406f-9386-bc5072f2e9b5",
+        "owner": "493a7bf3-d5e7-4ef1-8f68-704256684f21/reviewer-1",
+        "status": "approved",
+        "verdict": "approved",
+        "summary": "T459 approved (commit 6f219ace vs base 40dbbbc9). The `GetUniverse` structural-sharing comparator now checks `universeRevision` (bigint, `===`) before the deep `equals`. This returns the same reference as before for every pair: `equals` already compares that field, so differing revisions always gave `next`, and equal revisions still fall through to the unchanged `equals`. Other query options, the query key and the CLIENT-39 refocus gate are untouched, and no package-level mutable value is added (CLIENT-11). The diff is limited to the two allowed paths plus the task's own acceptance/result.\n\nAcceptance:\n- AC1: the four tests the review names are present (revision only differs → next; equal revision with different content → next; all equal → previous; previous undefined → next). All twelve benchmark cases return the same reference for base and candidate.\n- AC2: I regenerated the report from the raw samples in `/tmp/t459-bench/out/run1-p1..7.json` and it matches the recorded table. Both gate scenarios fall by about 100% with 7/7 wins at both scales; \"identical\" moves −0.8% and −0.6%. The sha256 digests of the base source, candidate source, bundle and sample files match the result, the benchmark candidate copy differs from the committed file only in the `./gen/` import path, and the harness follows the frozen method (3 warm-ups, 21 timed calls, 7 alternating processes, seeded inputs).\n- AC3: the worker's format, lint and guard logs show passes, and `lint:api` is honestly reported as not run.\n\nNot verified here: I could not run the api-client tests because this review worktree has no `node_modules`. The worker's `test:affected` and `typecheck:affected` logs hold only the affected-project plan, not pass/fail output, so their exit-0 claim rests on the worker's statement and is left to the coordinator's final gate.",
+        "findings": [
+          {
+            "priority": "P3",
+            "where": "spec/tasks/T459.universe-refetch-compare.md (result, T459)",
+            "message": "The saved logs for `test:affected` and `typecheck:affected` (run with `pnpm -s`) contain only the affected-project plan JSON, with no pass/fail lines, so the recorded \"all 21 exit 0\" and \"28 tests passed\" cannot be confirmed from the artifacts. The review worktree has no `node_modules`, so the tests were not rerun here. No rework is needed; the coordinator's final gate should confirm `pnpm --filter @cosimosi/api-client test` and the affected typecheck."
+          }
+        ],
+        "commit": "6f219ace045f49988cfcfd90769794f69f1a5648",
+        "baseCommit": "40dbbbc9000057dba3b84c162cb80ca51690aca5",
+        "submissionId": "70a1ec5f-1df9-4e21-bef2-ad0d7e16c4ff",
+        "createdAt": "2026-12-23T19:40:03.598Z",
+        "finishedAt": "2026-12-23T19:40:45.934Z"
+      },
+      "steps": [
+        {
+          "taskId": "T459",
+          "commit": "6f219ace045f49988cfcfd90769794f69f1a5648",
+          "at": "2026-12-23T19:40:03.488Z",
+          "verification": [
+            {
+              "command": "export PATH=$HOME/.local/opt/node-v22.22.1-linux-x64/bin:$PATH; pnpm lint:packages && pnpm typecheck:affected && pnpm test:affected && pnpm test:guards",
+              "startedAt": "2026-12-23T19:33:43.591Z",
+              "finishedAt": "2026-12-23T19:40:03.379Z"
+            }
+          ]
+        }
+      ],
+      "verification": [
+        {
+          "command": "export PATH=$HOME/.local/opt/node-v22.22.1-linux-x64/bin:$PATH; pnpm lint:packages && pnpm typecheck:affected && pnpm test:affected && pnpm test:guards",
+          "startedAt": "2026-12-23T19:33:43.591Z",
+          "finishedAt": "2026-12-23T19:40:03.379Z"
+        }
+      ]
+    }
+  ],
+  "history": [
+    {
+      "sequence": 148,
+      "at": "2026-12-23T19:22:37.673Z",
+      "type": "group",
+      "group": "ympf7q3n8w5",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "ympf7q3n8w5",
+        "branch": "yammy/pf7q3n8w/5",
+        "status": "preparing",
+        "createdAt": "2026-12-23T19:22:37.653Z",
+        "limits": {
+          "workers": 1,
+          "reviewers": 1,
+          "maxPending": 8
+        },
+        "push": null,
+        "review": "all",
+        "taskScope": [
+          "T459"
+        ]
+      }
+    },
+    {
+      "sequence": 149,
+      "at": "2026-12-23T19:22:37.706Z",
+      "type": "group",
+      "group": "ympf7q3n8w5",
+      "previousStatus": "preparing",
+      "status": "active",
+      "changes": {
+        "status": "active"
+      }
+    },
+    {
+      "sequence": 150,
+      "at": "2026-12-23T19:22:38.163Z",
+      "type": "group",
+      "group": "ympf7q3n8w5",
+      "previousStatus": "active",
+      "status": "active",
+      "changes": {
+        "runner": {
+          "id": "493a7bf3-d5e7-4ef1-8f68-704256684f21",
+          "adapter": "builtin",
+          "providers": {
+            "worker": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            },
+            "reviewer": {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          },
+          "workers": [
+            {
+              "provider": "route",
+              "model": null,
+              "version": null
+            }
+          ],
+          "startedAt": "2026-12-23T19:22:38.157Z",
+          "autopilot": true,
+          "decisionWaitMs": 900000
+        }
+      }
+    },
+    {
+      "sequence": 151,
+      "at": "2026-12-23T19:22:38.231Z",
+      "type": "attempt",
+      "group": "ympf7q3n8w5",
+      "attemptId": "77b69576-38c4-4933-906a-dbba6b494c4b",
+      "taskId": "T459",
+      "previousStatus": null,
+      "status": "preparing",
+      "changes": {
+        "id": "77b69576-38c4-4933-906a-dbba6b494c4b",
+        "group": "ympf7q3n8w5",
+        "taskId": "T459",
+        "tasks": [
+          "T459"
+        ],
+        "lane": null,
+        "owner": "493a7bf3-d5e7-4ef1-8f68-704256684f21/worker-1",
+        "contributors": [
+          "493a7bf3-d5e7-4ef1-8f68-704256684f21/worker-1"
+        ],
+        "status": "preparing",
+        "createdAt": "2026-12-23T19:22:38.231Z",
+        "startCommit": "40dbbbc9000057dba3b84c162cb80ca51690aca5"
+      }
+    },
+    {
+      "sequence": 152,
+      "at": "2026-12-23T19:22:44.464Z",
+      "type": "attempt",
+      "group": "ympf7q3n8w5",
+      "attemptId": "77b69576-38c4-4933-906a-dbba6b494c4b",
+      "taskId": "T459",
+      "previousStatus": "preparing",
+      "status": "doing",
+      "changes": {
+        "status": "doing"
+      }
+    },
+    {
+      "sequence": 153,
+      "at": "2026-12-23T19:22:45.016Z",
+      "type": "attempt",
+      "group": "ympf7q3n8w5",
+      "attemptId": "77b69576-38c4-4933-906a-dbba6b494c4b",
+      "taskId": "T459",
+      "previousStatus": "doing",
+      "status": "doing",
+      "changes": {
+        "dispatch": {
+          "id": "4d6eb749-adde-47dd-b6b6-fa3c31c86ef1",
+          "runner": "493a7bf3-d5e7-4ef1-8f68-704256684f21",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": null,
+          "status": "starting",
+          "startedAt": "2026-12-23T19:22:45.016Z"
+        }
+      }
+    },
+    {
+      "sequence": 154,
+      "at": "2026-12-23T19:22:45.050Z",
+      "type": "attempt",
+      "group": "ympf7q3n8w5",
+      "attemptId": "77b69576-38c4-4933-906a-dbba6b494c4b",
+      "taskId": "T459",
+      "previousStatus": "doing",
+      "status": "doing",
+      "changes": {
+        "dispatch": {
+          "id": "4d6eb749-adde-47dd-b6b6-fa3c31c86ef1",
+          "runner": "493a7bf3-d5e7-4ef1-8f68-704256684f21",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": null,
+          "status": "running",
+          "startedAt": "2026-12-23T19:22:45.016Z"
+        }
+      }
+    },
+    {
+      "sequence": 155,
+      "at": "2026-12-23T19:33:41.935Z",
+      "type": "attempt",
+      "group": "ympf7q3n8w5",
+      "attemptId": "77b69576-38c4-4933-906a-dbba6b494c4b",
+      "taskId": "T459",
+      "previousStatus": "doing",
+      "status": "committing",
+      "changes": {
+        "status": "committing"
+      }
+    },
+    {
+      "sequence": 156,
+      "at": "2026-12-23T19:33:43.478Z",
+      "type": "attempt",
+      "group": "ympf7q3n8w5",
+      "attemptId": "77b69576-38c4-4933-906a-dbba6b494c4b",
+      "taskId": "T459",
+      "previousStatus": "committing",
+      "status": "doing",
+      "changes": {
+        "status": "doing",
+        "reason": null
+      }
+    },
+    {
+      "sequence": 157,
+      "at": "2026-12-23T19:33:43.510Z",
+      "type": "attempt",
+      "group": "ympf7q3n8w5",
+      "attemptId": "77b69576-38c4-4933-906a-dbba6b494c4b",
+      "taskId": "T459",
+      "previousStatus": "doing",
+      "status": "verifying",
+      "changes": {
+        "status": "verifying"
+      }
+    },
+    {
+      "sequence": 158,
+      "at": "2026-12-23T19:40:03.497Z",
+      "type": "attempt",
+      "group": "ympf7q3n8w5",
+      "attemptId": "77b69576-38c4-4933-906a-dbba6b494c4b",
+      "taskId": "T459",
+      "previousStatus": "verifying",
+      "status": "ready",
+      "changes": {
+        "status": "ready",
+        "verifiedCommit": "6f219ace045f49988cfcfd90769794f69f1a5648",
+        "submittedBase": "40dbbbc9000057dba3b84c162cb80ca51690aca5",
+        "submissionId": "70a1ec5f-1df9-4e21-bef2-ad0d7e16c4ff",
+        "submittedAt": "2026-12-23T19:40:03.497Z",
+        "risk": null,
+        "steps": [
+          {
+            "taskId": "T459",
+            "commit": "6f219ace045f49988cfcfd90769794f69f1a5648",
+            "at": "2026-12-23T19:40:03.488Z",
+            "verification": [
+              {
+                "command": "export PATH=$HOME/.local/opt/node-v22.22.1-linux-x64/bin:$PATH; pnpm lint:packages && pnpm typecheck:affected && pnpm test:affected && pnpm test:guards",
+                "startedAt": "2026-12-23T19:33:43.591Z",
+                "finishedAt": "2026-12-23T19:40:03.379Z"
+              }
+            ]
+          }
+        ],
+        "verification": [
+          {
+            "command": "export PATH=$HOME/.local/opt/node-v22.22.1-linux-x64/bin:$PATH; pnpm lint:packages && pnpm typecheck:affected && pnpm test:affected && pnpm test:guards",
+            "startedAt": "2026-12-23T19:33:43.591Z",
+            "finishedAt": "2026-12-23T19:40:03.379Z"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 159,
+      "at": "2026-12-23T19:40:03.506Z",
+      "type": "attempt",
+      "group": "ympf7q3n8w5",
+      "attemptId": "77b69576-38c4-4933-906a-dbba6b494c4b",
+      "taskId": "T459",
+      "previousStatus": "ready",
+      "status": "ready",
+      "changes": {
+        "dispatch": {
+          "id": "4d6eb749-adde-47dd-b6b6-fa3c31c86ef1",
+          "runner": "493a7bf3-d5e7-4ef1-8f68-704256684f21",
+          "role": "worker",
+          "slot": 1,
+          "provider": "claude",
+          "model": null,
+          "status": "finished",
+          "startedAt": "2026-12-23T19:22:45.016Z",
+          "finishedAt": "2026-12-23T19:40:03.506Z",
+          "error": null,
+          "summary": "T459 구현을 마쳤습니다. `GetUniverse` 구조 공유 비교자가 깊은 `equals` 전에 `universeRevision`을 먼저 비교하며, 고정된 기준은 1회차 측정에서 두 규모 모두 충족했습니다. 커밋은 하지 않았고 편집은 작업 트리에 남겨 두었습니다.\n\n- **변경**: `packages/api-client/src/memory.ts`에서 리비전이 다르면 바로 `next`를 돌려주고, 같으면 기존 `equals` 결과를 그대로 씁니다. 다른 쿼리 옵션과 쿼리 키는 그대로이고, 패키지 수준 가변 값은 없습니다.\n- **테스트**: 리뷰가 지정한 네 가지(리비전만 다름, 리비전 같고 내용 다름, 전부 같음, `previous` 없음)를 `memory.test.ts`에 추가했습니다. `pnpm --filter @cosimosi/api-client test`는 4개 파일 28개 테스트가 통과했습니다.\n- **측정** (Node 22.22.1, 2코어, 7개 짝 프로세스, 3회 워밍업 후 21회):\n\n| 시나리오 | 작은 규모 (1.23 MB) | 큰 규모 (6.19 MB) | 승 |\n|---|---|---|---|\n| 리비전과 `universeTime`만 | 4.4948 → 0.0002 ms | 30.0838 → 0.0001 ms | 7/7 |\n| 리비전과 마지막 기억 | 1.7248 → 0.0001 ms | 11.6534 → 0.0001 ms | 7/7 |\n| 동일 | 4.5815 → 4.5444 ms (−0.8%) | 29.6940 → 29.5247 ms (−0.6%) | 6/7, 3/7 |\n\n  반환 참조는 열두 경우 모두 기준 비교자와 같습니다. 큰 규모 \"동일\"의 짝 차이 중앙값은 +0.56 ms(+1.9%)로 10% 선 안입니다.\n- **검사**: `lint:api`를 뺀 `pnpm lint`의 18개 단계와 `pnpm typecheck:affected`, `pnpm test:affected`, `pnpm test:guards`가 모두 종료 코드 0으로 끝났습니다.\n- **실행하지 않은 것**: `lint:api`(Go 포맷)는 이 서버에 컨테이너 접근이 없어 돌리지 않았습니다. 빌드, 통합, 전체 스위트는 공동 최종 관문 몫입니다.\n- **CLI 차이**: 설치된 CLI에 `vibe check --tier task`와 `vibe observe add`가 없어(`--tier`, `add` 거부) 태스크 명령을 직접 한 번 돌렸고, 관찰 기록은 남기지 못했습니다.\n\n완료기준 세 줄은 `[v]`로 체크했고, 명령·프로세스별 중앙값·입력 다이제스트는 태스크 result에 적었습니다. 원시 측정 자료는 `/tmp/t459-bench`에 있습니다."
+        }
+      }
+    },
+    {
+      "sequence": 160,
+      "at": "2026-12-23T19:40:03.598Z",
+      "type": "attempt",
+      "group": "ympf7q3n8w5",
+      "attemptId": "77b69576-38c4-4933-906a-dbba6b494c4b",
+      "taskId": "T459",
+      "previousStatus": "ready",
+      "status": "reviewing",
+      "changes": {
+        "status": "reviewing",
+        "review": {
+          "id": "abf02c34-8989-406f-9386-bc5072f2e9b5",
+          "owner": "493a7bf3-d5e7-4ef1-8f68-704256684f21/reviewer-1",
+          "status": "reviewing",
+          "commit": "6f219ace045f49988cfcfd90769794f69f1a5648",
+          "baseCommit": "40dbbbc9000057dba3b84c162cb80ca51690aca5",
+          "submissionId": "70a1ec5f-1df9-4e21-bef2-ad0d7e16c4ff",
+          "createdAt": "2026-12-23T19:40:03.598Z"
+        }
+      }
+    },
+    {
+      "sequence": 161,
+      "at": "2026-12-23T19:40:04.120Z",
+      "type": "attempt",
+      "group": "ympf7q3n8w5",
+      "attemptId": "77b69576-38c4-4933-906a-dbba6b494c4b",
+      "taskId": "T459",
+      "previousStatus": "reviewing",
+      "status": "reviewing",
+      "changes": {
+        "dispatch": {
+          "id": "5bc0c34d-2b66-4354-95ce-481aab804597",
+          "runner": "493a7bf3-d5e7-4ef1-8f68-704256684f21",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "claude",
+          "model": null,
+          "status": "starting",
+          "startedAt": "2026-12-23T19:40:04.120Z"
+        }
+      }
+    },
+    {
+      "sequence": 162,
+      "at": "2026-12-23T19:40:04.133Z",
+      "type": "attempt",
+      "group": "ympf7q3n8w5",
+      "attemptId": "77b69576-38c4-4933-906a-dbba6b494c4b",
+      "taskId": "T459",
+      "previousStatus": "reviewing",
+      "status": "reviewing",
+      "changes": {
+        "dispatch": {
+          "id": "5bc0c34d-2b66-4354-95ce-481aab804597",
+          "runner": "493a7bf3-d5e7-4ef1-8f68-704256684f21",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "claude",
+          "model": null,
+          "status": "running",
+          "startedAt": "2026-12-23T19:40:04.120Z"
+        }
+      }
+    },
+    {
+      "sequence": 163,
+      "at": "2026-12-23T19:40:45.934Z",
+      "type": "attempt",
+      "group": "ympf7q3n8w5",
+      "attemptId": "77b69576-38c4-4933-906a-dbba6b494c4b",
+      "taskId": "T459",
+      "previousStatus": "reviewing",
+      "status": "approved",
+      "changes": {
+        "status": "approved",
+        "review": {
+          "id": "abf02c34-8989-406f-9386-bc5072f2e9b5",
+          "owner": "493a7bf3-d5e7-4ef1-8f68-704256684f21/reviewer-1",
+          "status": "approved",
+          "verdict": "approved",
+          "summary": "T459 approved (commit 6f219ace vs base 40dbbbc9). The `GetUniverse` structural-sharing comparator now checks `universeRevision` (bigint, `===`) before the deep `equals`. This returns the same reference as before for every pair: `equals` already compares that field, so differing revisions always gave `next`, and equal revisions still fall through to the unchanged `equals`. Other query options, the query key and the CLIENT-39 refocus gate are untouched, and no package-level mutable value is added (CLIENT-11). The diff is limited to the two allowed paths plus the task's own acceptance/result.\n\nAcceptance:\n- AC1: the four tests the review names are present (revision only differs → next; equal revision with different content → next; all equal → previous; previous undefined → next). All twelve benchmark cases return the same reference for base and candidate.\n- AC2: I regenerated the report from the raw samples in `/tmp/t459-bench/out/run1-p1..7.json` and it matches the recorded table. Both gate scenarios fall by about 100% with 7/7 wins at both scales; \"identical\" moves −0.8% and −0.6%. The sha256 digests of the base source, candidate source, bundle and sample files match the result, the benchmark candidate copy differs from the committed file only in the `./gen/` import path, and the harness follows the frozen method (3 warm-ups, 21 timed calls, 7 alternating processes, seeded inputs).\n- AC3: the worker's format, lint and guard logs show passes, and `lint:api` is honestly reported as not run.\n\nNot verified here: I could not run the api-client tests because this review worktree has no `node_modules`. The worker's `test:affected` and `typecheck:affected` logs hold only the affected-project plan, not pass/fail output, so their exit-0 claim rests on the worker's statement and is left to the coordinator's final gate.",
+          "findings": [
+            {
+              "priority": "P3",
+              "where": "spec/tasks/T459.universe-refetch-compare.md (result, T459)",
+              "message": "The saved logs for `test:affected` and `typecheck:affected` (run with `pnpm -s`) contain only the affected-project plan JSON, with no pass/fail lines, so the recorded \"all 21 exit 0\" and \"28 tests passed\" cannot be confirmed from the artifacts. The review worktree has no `node_modules`, so the tests were not rerun here. No rework is needed; the coordinator's final gate should confirm `pnpm --filter @cosimosi/api-client test` and the affected typecheck."
+            }
+          ],
+          "commit": "6f219ace045f49988cfcfd90769794f69f1a5648",
+          "baseCommit": "40dbbbc9000057dba3b84c162cb80ca51690aca5",
+          "submissionId": "70a1ec5f-1df9-4e21-bef2-ad0d7e16c4ff",
+          "createdAt": "2026-12-23T19:40:03.598Z",
+          "finishedAt": "2026-12-23T19:40:45.934Z"
+        }
+      }
+    },
+    {
+      "sequence": 164,
+      "at": "2026-12-23T19:40:45.944Z",
+      "type": "attempt",
+      "group": "ympf7q3n8w5",
+      "attemptId": "77b69576-38c4-4933-906a-dbba6b494c4b",
+      "taskId": "T459",
+      "previousStatus": "approved",
+      "status": "approved",
+      "changes": {
+        "dispatch": {
+          "id": "5bc0c34d-2b66-4354-95ce-481aab804597",
+          "runner": "493a7bf3-d5e7-4ef1-8f68-704256684f21",
+          "role": "reviewer",
+          "slot": 1,
+          "provider": "claude",
+          "model": null,
+          "status": "finished",
+          "startedAt": "2026-12-23T19:40:04.120Z",
+          "finishedAt": "2026-12-23T19:40:45.944Z",
+          "error": null,
+          "summary": "T459 approved (commit 6f219ace vs base 40dbbbc9). The `GetUniverse` structural-sharing comparator now checks `universeRevision` (bigint, `===`) before the deep `equals`. This returns the same reference as before for every pair: `equals` already compares that field, so differing revisions always gave `next`, and equal revisions still fall through to the unchanged `equals`. Other query options, the query key and the CLIENT-39 refocus gate are untouched, and no package-level mutable value is added (CLIENT-11). The diff is limited to the two allowed paths plus the task's own acceptance/result.\n\nAcceptance:\n- AC1: the four tests the review names are present (revision only differs → next; equal revision with different content → next; all equal → previous; previous undefined → next). All twelve benchmark cases return the same reference for base and candidate.\n- AC2: I regenerated the report from the raw samples in `/tmp/t459-bench/out/run1-p1..7.json` and it matches the recorded table. Both gate scenarios fall by about 100% with 7/7 wins at both scales; \"identical\" moves −0.8% and −0.6%. The sha256 digests of the base source, candidate source, bundle and sample files match the result, the benchmark candidate copy differs from the committed file only in the `./gen/` import path, and the harness follows the frozen method (3 warm-ups, 21 timed calls, 7 alternating processes, seeded inputs).\n- AC3: the worker's format, lint and guard logs show passes, and `lint:api` is honestly reported as not run.\n\nNot verified here: I could not run the api-client tests because this review worktree has no `node_modules`. The worker's `test:affected` and `typecheck:affected` logs hold only the affected-project plan, not pass/fail output, so their exit-0 claim rests on the worker's statement and is left to the coordinator's final gate."
+        }
+      }
+    },
+    {
+      "sequence": 165,
+      "at": "2026-12-23T19:40:45.975Z",
+      "type": "attempt",
+      "group": "ympf7q3n8w5",
+      "attemptId": "77b69576-38c4-4933-906a-dbba6b494c4b",
+      "taskId": "T459",
+      "previousStatus": "approved",
+      "status": "integrating",
+      "changes": {
+        "status": "integrating"
+      }
+    }
+  ]
+}

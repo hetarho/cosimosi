@@ -122,8 +122,12 @@ export function createGetUniverseQueryOptions(transport: Transport) {
     // `Message` per response, so without this the cheapest event in the system (a refocus refetch
     // that changed nothing) rebuilds all of it. Query's default structural sharing cannot help:
     // it walks plain JSON and leaves `Message` class instances alone.
+    // The revision is compared first: it advances in every graph-mutating transaction (MEM-21), so
+    // two responses that disagree on it cannot be equal and the deep walk is skipped.
     structuralSharing: (previous: unknown, next: unknown) =>
       previous !== undefined &&
+      (previous as GetUniverseResponseMessage).universeRevision ===
+        (next as GetUniverseResponseMessage).universeRevision &&
       equals(
         GetUniverseResponseSchema,
         previous as GetUniverseResponseMessage,
