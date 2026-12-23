@@ -7,6 +7,7 @@ import {
   buildWebPointGrid,
   createWebLightingPass,
   shadeWebPoints,
+  webPointGridOf,
   type WebLights,
 } from './web-light.ts'
 
@@ -705,5 +706,48 @@ describe('the dense point index', () => {
     const unlit = shadeBoth({ ...web, cell: 0, lights: NO_WEB_LIGHTS, buffer: null })
     expect(unlit.grid.dense).toBeNull()
     expect(bits(unlit.actual)).toEqual(bits(unlit.expected))
+  })
+})
+
+describe('the held point grid', () => {
+  // A seeded scatter wide enough to fill many cells of the default width.
+  function scatter(count: number, seed: number) {
+    const out = new Float32Array(count * 3)
+    let state = seed
+    for (let i = 0; i < out.length; i++) {
+      state = (state * 1664525 + 1013904223) >>> 0
+      out[i] = (state / 2 ** 32 - 0.5) * 120
+    }
+    return out
+  }
+  const bytes = (array: Int32Array) => Array.from(array)
+
+  it('is byte for byte the grid an unheld build gives, on the first call and the second', () => {
+    const owner = { positions: scatter(400, 7) }
+    const unheld = buildWebPointGrid(owner.positions, 400)
+    const first = webPointGridOf(owner, owner.positions, 400)
+    const second = webPointGridOf(owner, owner.positions, 400)
+    expect(second).toBe(first)
+    expect(first).not.toBe(unheld)
+    expect(first.cell).toBe(unheld.cell)
+    expect(first.dense).not.toBeNull()
+    const { starts, order, ...box } = first.dense!
+    const { starts: unheldStarts, order: unheldOrder, ...unheldBox } = unheld.dense!
+    expect(box).toEqual(unheldBox)
+    expect(bytes(starts)).toEqual(bytes(unheldStarts))
+    expect(bytes(order)).toEqual(bytes(unheldOrder))
+  })
+
+  it('holds one grid per owner, and rebuilds for other points or another count', () => {
+    const positions = scatter(60, 11)
+    const one = { positions }
+    const other = { positions }
+    const grid = webPointGridOf(one, positions, 60)
+    expect(webPointGridOf(other, positions, 60)).not.toBe(grid)
+    expect(webPointGridOf(one, positions, 60)).toBe(grid)
+    const fewer = webPointGridOf(one, positions, 30)
+    expect(fewer).not.toBe(grid)
+    expect(fewer.dense?.order.length).toBe(30)
+    expect(webPointGridOf(one, scatter(60, 13), 30)).not.toBe(fewer)
   })
 })

@@ -110,3 +110,54 @@ describe('web hairline geometry', () => {
     geometry.dispose()
   })
 })
+
+describe('web hairline statics', () => {
+  const STATIC = ['position', WEB_HAIRLINE_DIR, WEB_HAIRLINE_EDGE] as const
+  const withSpans = (): WebHairlineSegments => ({
+    ...hairline,
+    spans: new Float32Array([0, 0.5, 0.5, 1]),
+  })
+
+  it('shares one set of static arrays per segments object, equal to a separate build', () => {
+    const held = withSpans()
+    const first = createWebHairlineGeometry(held)
+    const second = createWebHairlineGeometry(held)
+    const separate = createWebHairlineGeometry(withSpans())
+    expect(second).not.toBe(first)
+    for (const name of STATIC) {
+      expect(second.getAttribute(name)).not.toBe(first.getAttribute(name))
+      expect(second.getAttribute(name).array).toBe(first.getAttribute(name).array)
+      expect(separate.getAttribute(name).array).not.toBe(first.getAttribute(name).array)
+      expect(Array.from(separate.getAttribute(name).array)).toEqual(
+        Array.from(first.getAttribute(name).array),
+      )
+    }
+    expect(second.getIndex()!.array).toBe(first.getIndex()!.array)
+    expect(separate.getIndex()!.array).not.toBe(first.getIndex()!.array)
+    expect(Array.from(separate.getIndex()!.array)).toEqual(Array.from(first.getIndex()!.array))
+    // The colour is the lighting pass's to write: one array per geometry.
+    expect(second.getAttribute(WEB_HAIRLINE_COLOR).array).not.toBe(
+      first.getAttribute(WEB_HAIRLINE_COLOR).array,
+    )
+    expect(second.drawRange).toEqual(first.drawRange)
+    expect(second.boundingSphere).not.toBe(first.boundingSphere)
+    expect(second.boundingSphere).toEqual(first.boundingSphere)
+    expect(separate.boundingSphere).toEqual(first.boundingSphere)
+    first.dispose()
+    second.dispose()
+    separate.dispose()
+  })
+
+  it('leaves a later geometry intact when the earlier one is disposed', () => {
+    const held = withSpans()
+    const first = createWebHairlineGeometry(held)
+    const before = STATIC.map((name) => Array.from(first.getAttribute(name).array))
+    const index = Array.from(first.getIndex()!.array)
+    first.dispose()
+    const second = createWebHairlineGeometry(held)
+    expect(STATIC.map((name) => Array.from(second.getAttribute(name).array))).toEqual(before)
+    expect(Array.from(second.getIndex()!.array)).toEqual(index)
+    expect(second.getAttribute('position').count).toBe(8)
+    second.dispose()
+  })
+})

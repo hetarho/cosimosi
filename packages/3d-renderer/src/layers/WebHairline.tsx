@@ -7,8 +7,8 @@ import { asFloatNode, attributeVec3Node } from '../tsl.ts'
 import type { CoordinateBufferRef } from './InstancedNodeLayer.tsx'
 import {
   NO_WEB_LIGHTS,
-  buildWebPointGrid,
   createWebLightingPass,
+  webPointGridOf,
   type WebLights,
 } from './web-light.ts'
 
@@ -110,8 +110,22 @@ export function createWebHairlineMaterial({ pixelScale }: WebHairlineMaterialOpt
   return mat
 }
 
-/** Four corners per segment in the fixed order a(-1) · a(+1) · b(-1) · b(+1), two triangles each. */
-export function createWebHairlineGeometry(hairline: WebHairlineSegments) {
+interface WebHairlineStatics {
+  readonly count: number
+  readonly positions: Float32Array
+  readonly dirs: Float32Array
+  readonly edges: Float32Array
+  readonly index: Uint32Array
+}
+
+// The corner arrays are a walk over input that never changes, and the layer remounts over the same
+// segments each time the outer scene returns: built once per segments object and shared by every
+// mount's attributes. Nothing writes them afterwards. Disposing a geometry frees its GPU buffers and
+// leaves the arrays alone, and the lighting pass writes only the colour attribute, which stays one
+// per geometry.
+const heldStatics = new WeakMap<WebHairlineSegments, WebHairlineStatics>()
+
+function buildWebHairlineStatics(hairline: WebHairlineSegments): WebHairlineStatics {
   const count = Math.max(0, Math.min(hairline.count, Math.floor(hairline.segments.length / 6)))
   const positions = new Float32Array(count * 4 * 3)
   const dirs = new Float32Array(count * 4 * 3)
@@ -141,6 +155,17 @@ export function createWebHairlineGeometry(hairline: WebHairlineSegments) {
     const base = s * 4
     index.set([base, base + 1, base + 2, base + 2, base + 1, base + 3], s * 6)
   }
+  return { count, positions, dirs, edges, index }
+}
+
+/** Four corners per segment in the fixed order a(-1) · a(+1) · b(-1) · b(+1), two triangles each. */
+export function createWebHairlineGeometry(hairline: WebHairlineSegments) {
+  let statics = heldStatics.get(hairline)
+  if (!statics) {
+    statics = buildWebHairlineStatics(hairline)
+    heldStatics.set(hairline, statics)
+  }
+  const { count, positions, dirs, edges, index } = statics
   const geometry = new THREE.BufferGeometry()
   geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3))
   geometry.setAttribute(WEB_HAIRLINE_DIR, new THREE.BufferAttribute(dirs, 3))
@@ -186,7 +211,7 @@ export function WebHairline({
   const pass = useMemo(() => {
     const colors = geometry.getAttribute(WEB_HAIRLINE_COLOR) as THREE.BufferAttribute
     return createWebLightingPass({
-      grid: buildWebPointGrid(hairline.midpoints, segmentCount),
+      grid: webPointGridOf(hairline, hairline.midpoints, segmentCount),
       points: hairline.midpoints,
       dims: hairline.dims,
       count: segmentCount,
