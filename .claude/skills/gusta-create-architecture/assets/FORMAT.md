@@ -15,7 +15,7 @@ gusta-kind: format
 8. A session is pair (a person drives it and decides: gusta-sketch, gusta-design-mode or a direct call) or autopilot (gusta-start's execution; nobody answers). There is no mode to choose. Autopilot never waits for input: it takes the recommended option, writes it as an ordinary decision, and lists it in the SESSIONS inbox and the session report for the owner to confirm. ssot/ never records that a decision was provisional.
 
 ## Frontmatter
-- Start each Markdown document with a YAML block between two `---` lines. Use flat, unquoted GUSTA fields. `gusta-kind` is state, settings, format, ssot, task, ideation, review, report, narrative, kit, intake, taste, choices or sessions. Keep changing values (status, revision, dependencies) in their existing quote line only.
+- Start each Markdown document with a YAML block between two `---` lines. Use flat, unquoted GUSTA fields. `gusta-kind` is state, settings, format, ssot, task, ideation, review, report, narrative, kit, intake, taste, choices, sessions or releases. Keep changing values (status, revision, dependencies) in their existing quote line only.
 - STATE has `gusta-registered: false` until registration. A true value is a hint. Check the machine registry in every clone. Never store a machine identifier or path in spec.
 - SSOT uses `gusta-parent: none` for a root, otherwise one existing domain ID. No cycles. `gusta-first: [1, 2]` lists local decision numbers to read before details, in order. Use only active [o] rules. Use [] when there are none. Keep details in children and link required rules explicitly.
 - Use `gusta outline --kind ssot --json` for the tree, then `vibe brief <ID-n> --summary` for the relevant path. Read `--only first` for prerequisites. Ancestor and local first decisions are required. Child domains are read on demand. Headerless files remain valid roots.
@@ -49,12 +49,17 @@ gusta-kind: format
 - finding line: `- Fn [?|o|x] P1|P2|P3 <where>: <what>` + ` ← <why it matters>`; append ` →T###` once a task exists (` →<ID>-n` / ` →cfg:<key>` if planning alone adopted it). P1 = correctness/security risk or blocks every change · P2 = slows every change · P3 = nice to have. A functional bug is a finding whose <what> starts with `bug:`
 - acceptance: `- [ ]` open → `- [v]` done; `[x]` means SSOT rejection. Each AC names one primary method (deterministic or computer-use), owner/stage, and affected evidence or explicit integration handoff. not-run never means observed/pass.
 - exploratory task: quote field `explore:<N>m|<N>h` is the timebox for work decided by running and measuring (calibrate·tune·balance). Its acceptance carries `- [ ] exit: <what gets recorded and why the task then counts as done when the timebox runs out>`
-- inbox line: `- YYMMDD decided|parked|suggest|waiting <refs>: <text>` — refs are space-separated decision IDs (AUTH-3), task IDs (T012), `review/<slug>`, `ideation/<slug>` or `-`. decided = autopilot took an option: `<question> → <choice> (alt: <a> | <b>)` · parked = work left for the user and what it needs · suggest = an optional next step
+- inbox line: `- YYMMDD decided|parked|suggest|waiting <refs>: <text>` — refs are space-separated decision IDs (AUTH-3), task IDs (T012), `review/<slug>`, `ideation/<slug>` or `-`. decided = autopilot took an option: `<question> → <choice> (alt: <a> | <b>)` · parked = work left for the user and what it needs · suggest = an optional next step · language of `<text>`: see Language
 - waiting line (inbox kind `waiting`): `<what runs and leaves> — until@<host>: \`<command that exits 0 when over>\`` — work going on outside any session (`vibe inbox add --kind waiting --until '<command>'`); a parked line may carry the same clause for a cause that can be checked. What a parked or waiting line names is not started; the loop host on `<host>` runs the command without a model, removes the line when it holds and continues that work.
   e.g. `- 261013 decided PERF-3 T001: target unmet at the timebox → recorded the measured values (alt: extend the timebox | change the target)`
 - time of day (SESSIONS active·unlanded, STATE work): ISO 8601 UTC, `2026-10-13T07:44Z`
 - rev: rN. +1 per policy change, one chg line (`- rN YYMMDD <ID>-n✎ summary`). First write: `- r1 YYMMDD initial`. A ✎ summary MUST keep the old value as `old→new` (e.g. `BM-11✎ limit 100→50`); a `-` summary states what was removed. Wording-only editing (gusta-doc-review) is not a policy change: no rev, no chg line.
 - chg lines are never deleted or folded away — an unconsumed delta and an in-flight task's freshness check both read them. A summary may be shortened, but its `<ID>-n` marks and `old→new` values stay.
+- renamed SSOT domain: the document moves to `ssot/<NEW>.md` and stays one document. Every decision keeps its number (`STORE-4` → `SHOP-4`). The rename alone adds no rev and no chg line.
+  - its quote line ends with `was:<OLD>@<rev>`, the old ID and the last rev written under it: `> r9 | what the shop sells | was:STORE@9`. After a second rename it names both, oldest first: `was:STORE@9 SHOP@14`. An old ID is never given to another domain.
+  - live documents take the new ID: SSOT, STATE, active tasks and ideation, kit records, and a review document that is open or ready.
+  - history keeps the old ID: `tasks/done/`, `ideation/done/`, a review document in st converted, `reports/`, the saved history under `work/`, RELEASES entries and the chg lines written before the rename.
+  - the rename waits while a doing task, or a task finished and not landed, cites the domain.
 - date: YYMMDD (260905). Inside a decision a date appears only as measurement provenance (`measured 260903: 424 of 572`), never as who decided when.
 - task st: `todo` → `doing@date.tag` → `done@date`. Stuck: `blocked@date` (one-line reason in the task's ## result). tag = 2-4 chars chosen by the claiming session
 - empty value: `-` (never leave a cell blank)
@@ -63,7 +68,7 @@ gusta-kind: format
 - commands anywhere (decision, task, report — verify etc.): backtick code, runnable as-is, no inline commentary
 
 ## Skeletons (section order fixed; only (opt) may be omitted; no sections beyond the skeleton)
-- ssot: `# <ID> <name>` / `> rN | <one-line purpose>` / `## decisions` / `## flow`(opt) / `## constraints`(opt) / `## chg`
+- ssot: `# <ID> <name>` / `> rN | <one-line purpose> | was:<OLD>@<rev>(opt)` / `## decisions` / `## flow`(opt) / `## constraints`(opt) / `## chg`
 - task: `# T### <title>` / `> st:.. | ssot:<decision IDs, space-separated> | base:<ID>@rev(per referenced domain, space-separated) | dep:T### or - | touches:<repo-relative paths or ->(opt) | lane:<kebab-case or ->(opt) | explore:<N>m or <N>h or ->(opt) | run:<tool>/<model>@<effort> or ->(opt) | ref:<branch or ->(opt) | kit:<name>@<version> or ->(opt)` / `## goal` / `## acceptance` / `## impl notes` / `## result`(filled at done·blocked — empty means untouched)
 - task result lines: `- outcome: <what works now>` / `- at: <git commit SHA the checks ran on, or ->` / `- verified: <the checks that actually ran>` / `- limits: <what is still open, or ->`. Anything a later change must obey is not a result — raise it to the SSOT.
 - ideation: `# IDEATION <slug>` / `> st:.. | stage:<n>(opt) | <one-line want>` / `## vision` / `## explored` / `## shape` / `## views`(opt) / `## prototype`(opt) / `## domains` / `## open`
@@ -71,7 +76,7 @@ gusta-kind: format
 - ideation = gusta-sketch's stage record: ideas, kept views, kept prototype, deferred directions and open questions; decided parts go to SSOTs. Active file ideation/<slug>.md, its wireframes (html·css·svg only) in ideation/<slug>/ — every draft while stage 2 is open, only the kept ones once it ends; converted archive ideation/done/<slug>.md; slug=kebab-case, not `done`, unique across both locations.
 - ideation stage: `stage:<n>` = the last stage finished or skipped — 0 none yet, 1 ideate, 2 visualize (`## views`), 3 prototype (`## prototype`); stage 4 (document) ends in conversion. The next stage's sections hold what it has settled so far: `vibe sketch save <slug>` commits the document with its wireframes and publishes them to the plan branch at every stop, so another device goes on from there after `vibe plan-sync`. Absent ⇒ 1; a stage not started keeps its section `- -`.
 - ideation views line: `- [o] <name>: <summary> → <slug>/<name>.html` (kept wireframe, committed at ideation/<slug>/<name>.html) · `- [x] <name>: <summary> ← <reason>` (dropped, no file) · `- -` = none.
-- ideation prototype line: `- [o] <variant>: <approach> → <branch>` (the one kept code variant: reference branch `sketch/<slug>` on the remote, never merged; cited by `ref:`) · `- [x] <variant>: <approach> ← <reason>` · `- -` = none. At most one [o].
+- ideation prototype line: `- [o] <variant>: <approach> → <branch>` (the one kept code variant: reference branch `sketch/<slug>` on the remote, never merged; cited by `ref:`) · `- [x] <variant>: <approach> ← <reason>` · `- -` = none. At most one [o]. A variant of a comparison always has its branch in parentheses in the approach: `- [x] <variant>: <approach> (ab/<slug>/<v>) ← <reason>`.
 - review: `# REVIEW <slug>` / `> st:.. | scope:<paths or all> | at:<git sha7 or -> | base:ARCH@rev` / `## summary` / `## findings` / `## notes` — file review/<slug>.md, slug=kebab-case (recommended `<scope>-<YYMMDD>`)
 - report: `# REPORT <YYMMDD>-<tag>` / `> mode:autopilot | host:<name> | from:<ISO> | to:<ISO or -> | push:<branch or ->` / `## done` / `## decided` / `## parked` / `## checks` / `## next` — file reports/<YYMMDD>-<tag>.md
 - kit: `# KIT <name>` / `> v:<semver> | st:installed@date or removed@date | source:<package path or id> | ssot:<ID>-<n> or - | vendor:..(opt) | sku:..(opt)` / `## tasks` / `## outputs` / `## verify` — file kits/<name>/KIT.md, the install record of one toolkit
@@ -83,6 +88,8 @@ gusta-kind: format
   - unlanded row `id|tag|branch|commit|at`: a finished task not on the land branch yet — the session that finished it (tag `work`, reserved: a work group integrated it) and the branch and commit holding it. No other session takes it; the row goes when it lands.
   - inbox and log lines as in Notation; a ref may name another worktree's task or decision not landed here. log keeps the newest 20 lines — detailed history lives in each SSOT's chg and in task files.
 - settings (opt): `# SETTINGS` / `> <one-line note>` / `- <key>: <value>  # <note>` lines — file SETTINGS.md, written by `vibe settings --set`
+- releases (opt): `# RELEASES` / `## waiting` / `## <name> | <YYMMDD>` per release, newest first — file RELEASES.md, the release record: what waits for the next release and what each release held. Only the CLI writes it. It names no branch and no commit.
+  - entry line `- <T### or -> <text>`: one line that says what changed for someone who uses the product. `T###` = the task it came from, `-` = code that landed without a task. A task has one waiting entry. `- -` = a part without entries. name = the version of that release, or its date where the CLI sets none.
 
 ## Reading
 - Read by purpose: the rule in force → that SSOT's decisions·flow·constraints · what changed → that SSOT's chg, only the rev range you need · how something was built and verified → the one tasks/done/ file you are investigating.
@@ -152,17 +159,20 @@ gusta-kind: format
   - `orchestrator` (`off`|`claude`|`codex`|`agy`|`copilot`|`gemini`|`opencode`, default `off`): terminal coordinator (`agy` is the Antigravity CLI). A skill invocation always keeps its calling session as coordinator. Worker routing uses `agents` independently.
   - `agents` (one-line policy|comma-separated `claude`·`codex`·`agy`, default: a built-in policy): the tools and models of every session gusta starts. A comma list means only those tools, in that order. A sentence is saved with its interpretation (`agents-route`) by `gusta agents policy --set`. Planning writes a task's `run:` from the interpreted tools only. `gusta agents` lists each installed tool's login, models and efforts with a capability score and a cost order, read without a model call.
   - `agents-route` (`-`|`<tools> switch:<1-100|-> text:<digest>`, default `-`): the interpretation of `agents`, written by `gusta agents policy --set`. It routes only while its digest matches `agents`.
-  - `agents-models` (`-`|`<tool>:<model>[,<tool>:<model>]`, default `-`): one model per tool for the delegated sessions the CLI starts (loop units, work workers and reviewers, scouts, variants). It replaces the model of a task's `run:` and keeps its effort where the model takes it. An explicit `--model` wins. A model the tool does not list is ignored with a warning.
-  - Hyper orchestrator server settings. One server covers every project, so it reads them from global settings (`gusta config --global`). A host is a bare host name or IP literal: no scheme, port, path, wildcard or all-interfaces address.
-  - `hyper-bind` (host, default `127.0.0.1`): the address of the control listener.
-  - `hyper-port` (1024–65535, default `4600`): the port of the control listener.
-  - `hyper-hosts` (`-`|comma-separated hosts, default `-`): extra host names the control plane accepts, such as the private network name.
-  - `hyper-preview-port` (1024–65535, default `4601`): the port of the preview listener.
-  - `hyper-external-host` (`-`|host name, default `-`): the public host name of external access, such as `remote.example.com`. `-` = external access is off.
-  - `hyper-external-port` (1024–65535, default `4603`): the port of the external listener, on loopback only.
-  - `hyper-dev-port` (1024–65535, default `4602`): the port of the dev control listener, which serves a change being checked.
-  - `hyper-preview-base` (`-`|host name, default `-`): the public base host of preview addresses, such as `preview.example.com`. `-` = previews on the private network only.
-  - `hyper-preview-limit` (1–50, default `6`): previews open at once across the server. Past it the longest-idle one stops first.
+  - `agents-models` (`-`|`<tool>:<model, difficulty or own>[,...]`, default `-`): what each tool runs in the delegated sessions the CLI starts (loop units, work workers and reviewers, scouts, variants). `<tool>:difficulty`, the default, also for `-` and a tool not named: the task's `run:`, else the difficulty of the work. `<tool>:own`: the tool's own setting. A session takes the model and the effort of a preference or of its task `run:` when it runs on the tool these name, and none otherwise, also none from the difficulty. `<tool>:<model>`: that model, with the effort of the `run:` or the difficulty where the model takes it. An explicit `--model` or `--effort` wins. A model the tool does not list is ignored with a warning.
+  - `agents-efforts` (`-`|`<role>:<effort>[,<role>:<effort>]`, default `-`): the effort of the sessions gusta starts, per role. Roles: `worker` (a loop unit or a work worker), `reviewer`, `scout`, `variant` (a comparison's scaffold and its variants), `coordinator` (the session of every conversation). Efforts: `low`·`medium`·`high`·`xhigh`·`max`·`ultra`. `-`, or a role not named: as without the setting. A set role's effort replaces that of a task's `run:` and of the difficulty, and changes neither the tool nor the model. An effort the model does not take runs as its highest one below, else its lowest. An explicit `--effort` wins. Probes and Yammy sessions take none.
+  - `strengths-renew` (true|false, default true): renew the table of model strengths automatically each week. Set it for the whole machine with `gusta config --global` only. `false` still allows manual renewal.
+  - Server settings of the always-on host. One server covers every project, so it reads them from global settings (`gusta config --global`). A host value is a bare host name or IP literal: no scheme, port, path, wildcard or all-interfaces address.
+  - The global file stores each of these under its former key, which starts with `hyper-`, until a later release. The CLI takes the names below.
+  - `web-bind` (host, default `127.0.0.1`): the address of the control listener.
+  - `web-port` (1024–65535, default `4600`): the port of the control listener.
+  - `web-hostnames` (`-`|comma-separated hosts, default `-`): extra host names the control plane accepts, such as the private network name.
+  - `publish-preview-port` (1024–65535, default `4601`): the port of the preview listener.
+  - `publish-external-hostname` (`-`|host name, default `-`): the public host name of external access, such as `remote.example.com`. `-` = external access is off.
+  - `publish-external-port` (1024–65535, default `4603`): the port of the external listener, on loopback only.
+  - `host-dev-port` (1024–65535, default `4602`): the port of the dev control listener, which serves a change being checked.
+  - `publish-preview-base` (`-`|host name, default `-`): the public base host of preview addresses, such as `preview.example.com`. `-` = previews on the private network only.
+  - `host-tools-update` (`on`|`off`, default `on`): `on` = the server updates an agent tool that stayed behind its newest version. `off` = it updates none and posts no notice about one, and still shows the versions. A tool's own automatic update is not affected.
 
 ## Sessions
 - `vibe loop` owns preflight once, active/report lifecycle, batching, headless fresh sessions, CI wait and stop cleanup. Unit mode (`GUSTA_VIBE_UNIT=1` or gusta-start autopilot unit1) finishes exactly the assigned task, or the one planning slice its recovery asks for (SSOT + gusta-create-task together); untasked SSOT deltas, reviews and ideation are never planned there — `vibe loop` stops with `needs-sketch`. It returns one JSON result: `{kind,id,outcome,pushed,next,agentChecks}`; agentChecks may be empty when no agent acceptance applies. No implementation subagents.
@@ -220,4 +230,6 @@ gusta-kind: format
 ## Language
 - Every spec/ doc is written in English. Code, identifiers, and paths stay as-is.
 - cfg.lang = the user's language: interviews, confirmations, and reports happen in it. cfg.docs = doc language (default en).
+- An inbox line has its text in cfg.lang. Its date, kind word and refs, and the identifiers, commands, literals and `until@<host>` clause inside the text, stay as written.
 - Exceptions: spec/NARRATIVE.md (written by gusta-create-narrative) is a human-facing prose doc in the user's language — FORMAT notation does not apply to it. It is a derived view of ssot/: it never introduces decisions, and on conflict ssot/ wins. reports/*.md are written for the owner in cfg.lang; their headings, quote-line keys and IDs stay as defined here.
+- spec/RELEASES.md: the text of an entry is written for the owner in cfg.lang. Its headings and refs stay as written.

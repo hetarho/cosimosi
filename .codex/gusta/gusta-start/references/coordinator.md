@@ -12,14 +12,17 @@ SKILL.md 2절의 조건일 때만 쓴다. 조정자(시작 대화)는 구현 단
 - preflight에서 `vibe preflight --probe '<태스크 단계 명령>' --allow-tool '<규칙>'`으로 실제 헤드리스 워커가 그 명령을 권한 확인 없이 실행하는지 실측한다. 거부되면 사용자가 떠나기 전 그 규칙을 허용할지 묻는다.
 
 ## 2. 실행
-- `work run --work <slug> --autopilot --json`을 셸 도구의 백그라운드 실행으로 띄운다. 도구는 CLI가 태스크 `run:`대로 배정하니 `--provider`·`--providers`는 사용자가 도구를 고정할 때만 넘긴다. 실행기가 배정·resume·통합·검증을 모델 턴 없이 맡는다 — 실행기가 실패하거나 예상과 다르게 동작할 때만 [runner.md](../../gusta-manage-work/references/runner.md)를 읽는다.
+- 이 대화의 첫 맡김 전과 맡긴 세션이 한도에 걸린 뒤에 `gusta agents brief`를 읽는다. 고른 조합은 `--prefer <tool>[/<model>][@<effort>][,…]`로 넘기고, 다른 조합이 돌았으면 이유와 함께 보고한다.
+- `--prefer`는 실행 전체에서 태스크 `run:`보다 앞선다. `run:`대로 맡길 때는 붙이지 않는다.
+- `--provider`·`--providers`·`--model`·`--effort`는 사용자가 말한 것에만 쓴다.
+- `work run --work <slug> --autopilot --json`을 셸 도구의 백그라운드 실행으로 띄운다. 실행기가 배정·resume·통합·검증을 모델 턴 없이 맡는다 — 실행기가 실패하거나 예상과 다르게 동작할 때만 [runner.md](../../gusta-manage-work/references/runner.md)를 읽는다.
   - 확인은 `work run --work <slug> --status`, 멈춤은 `kill` 대신 `work run --work <slug> --stop`.
   - 결정 요청만 남으면 실행기는 모델 호출 없이 기다린다(`--decision-wait-ms`, 기본 15분). 답은 아래 조정자 루프가 한다.
 
 ## 3. 조정자 루프
 `work next --work <slug> --owner <tag> --coordinator [--autopilot] --wait 3300 --json`을 반복하고 `action`대로 한다. 결정 요청이 생기면 바로 반환한다 — Claude는 셸 백그라운드 실행+완료 알림, Codex는 긴 timeout의 단일 블로킹 호출. 55분은 1시간 프롬프트 캐시가 식기 직전에 돌아오는 길이라 줄이거나 늘리지 않는다.
 - `decide`: 워커가 기획 결정을 요청했다(`attempt.decision`: question·options·recommendation).
-  - 추천안으로 gusta-update-ssot를 진행한다(잠정). inbox `decided`(`vibe inbox add`는 참조를 그 checkout에서 검사하니 기획 공간에서)·보고서 decided에 질문·선택·대안을 남긴다. 과금·데이터 삭제·개인정보·보안이면 정하지 않고 inbox `parked`, 그 attempt는 `work release --attempt <id> --reason parked`로 내려놓는다.
+  - 추천안으로 gusta-update-ssot를 진행한다(잠정). inbox `decided`(`vibe inbox add`는 참조를 그 checkout에서 검사하니 기획 공간에서)·보고서 decided에 질문·선택·대안을 남긴다. inbox 줄의 글은 cfg.lang으로 쓴다. 과금·데이터 삭제·개인정보·보안이면 정하지 않고 inbox `parked`, 그 attempt는 `work release --attempt <id> --reason parked`로 내려놓는다.
   - 기획은 묶음의 기획 공간(`group.path`)에서 하고 커밋한다. 결정을 요청한 태스크는 base를 새 rev로 올리고(내용은 그대로 — gusta-create-task의 todo 갱신 규칙) STATE ssot의 tasked도 rev로 맞춘다: 이 델타는 그 태스크가 소화한다. 기획 커밋 직후 `vibe plan-push`로 SETTINGS plan 브랜치에 올리고 바로 `work update --attempt <id> --status doing --note '<결정·rev·순서 조건>'`으로 재개한다. 선행 통합을 기다리겠다고 재개를 붙잡아 두지 않는다. 실행기가 기획 브랜치를 그 워커 공간에 합치고 같은 세션을 이어 실행한다.
   - 기획 공간에서는 조정자 하나만 문서를 쓴다. 활성 attempt(released·failed·integrated가 아닌 것)의 계약 불변과 영향 보고는 gusta-create-task 3절 dep 항목·gusta-update-ssot 2절 파급 확인을 따른다.
   - 통합 순서 같은 의존 관계는 태스크 deps(`dep:`)에 반영해 함께 커밋하고 메모로 넘긴다. 실제 순서를 맞추는 일은 실행기와 runtime이 맡는다.
